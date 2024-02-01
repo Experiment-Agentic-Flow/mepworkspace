@@ -18,6 +18,7 @@ export class EstimatesStateService extends StateService {
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
+  featureNECALabor$: Observable<boolean>;  
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
   region$: Observable<Region>;

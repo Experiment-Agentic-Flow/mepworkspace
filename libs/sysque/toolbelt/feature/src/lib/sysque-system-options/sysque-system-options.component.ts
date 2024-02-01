@@ -2,8 +2,11 @@ import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
-import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
+import { GlobalConstants } from '../constants/global-constants';
+import { Observable } from 'rxjs';
+import { SystemState } from '../models/system-state';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-system-options',
@@ -33,11 +36,32 @@ export class SysqueSystemOptionsComponent implements OnInit {
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;
-  constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade,
-  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) { }
- 
+  result: Observable<SystemOptionsReturnCodes>;
+  systemState: SysqueElectricalState;
+  categoryIndex: number = -1;
+  disabled: boolean = false;
+  displayExpr: string = '';
+  categories = SystemCategories.getSystemCategories();
+  
+  constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade) { }
+
   ngOnInit(): void {
-    this.toolbeltFacade.showWindow();
+    this.systemOptionsFacade.showWindow();
+    this.validateApply();
+  }
+
+  validateApply() {
+    if (this.data.buttonLabel === 'Apply') {
+      this.systemState = this.systemOptionsFacade.getSystemState();
+      this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
+      this.selectedCategory = this.systemState?.selectedCategory;
+      this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
+      if (this.categoryIndex > -1) {
+        this.disabled = true;
+      } else {
+        this.disabled = false;
+      }
+    }
   }
 
   onUserInputChanged() {
@@ -65,6 +89,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   showAlert() {
+    this.systemOptionsFacade.windowResize(this.alertHeight);
     this.showOrNotShow = true;
     this.height = this.alertHeight;
     this.showAlertInput();
@@ -94,6 +119,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   hideAlert() {
+    this.systemOptionsFacade.windowResize(this.nonAlertHeight);
     this.showOrNotShow = false;
     this.showClose = false;
     this.alertType = '';
@@ -106,33 +132,33 @@ export class SysqueSystemOptionsComponent implements OnInit {
       this.showAlertSelection()
     }
     else {
-      //TODO: Need to implement the logic for create system
       this.hideAlert();
-      console.log(this.systemName, this.selectedCategory);
-      const response = this.requestSystemOptions();
-      if (response != null) {
-        if (response == SystemOptionsReturnCodes.SystemExists) {
-          this.showAlertOnSystemExists()
-        }
-        else {
+      this.requestSystemOptions().subscribe((result) => {
+        if (result === SystemOptionsReturnCodes.SystemExists) {
+          this.showAlertOnSystemExists();
+        } else {
+          this.systemOptionsFacade.updateSystemInfo(this.systemName);
+          localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
+          localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true');
           this.closeWindow();
         }
-      }
+      });
     }
   }
 
   requestSystemOptions() {
     return this.data.buttonLabel == 'Create'
       ? this.systemOptionsFacade.requestSystemOptions('OnCreateSystemDialogClick', this.systemName, this.selectedCategory)
-      : this.systemOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);
+      : this.systemOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);   
   }
 
   closeWindow() {
+    this.systemOptionsFacade.closeWindow();
     this.visible = false;
     this.close.emit();
   }
 
-  categories = SystemCategories.getSystemCategories();
+  
 }
 
 export enum SystemOptionsReturnCodes {

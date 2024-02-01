@@ -52,6 +52,10 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
     }
   }
 
+  onManageModeDoneClick(){
+    this.facade.sendClosePopupActionForManageMode(false);
+  }
+
   ngOnDestroy(): void {
     if (this.isManageModeSubscription) {
       this.isManageModeSubscription.unsubscribe();

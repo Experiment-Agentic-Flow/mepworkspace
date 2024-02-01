@@ -107,7 +107,7 @@ export const environment = {
     contractor: {
       sysque: '2b9ae69f-f055-4e3d-b93a-439132b80a2e',
       fabShop: 'b9d40ee5-a2c2-4d93-8680-23ed69e95554',
-      accubid: '3ee03f46-24de-4c67-b140-8ea9e349f72b'
+      accubid: ' b248b695-7cce-4e49-aba7-8f0fe3715d10'
     },
     internal: {
       trimbleConstructionContent: '7feb83fc-9384-433b-88f8-d7ebe79810cf',
@@ -121,7 +121,8 @@ export const environment = {
       manufacturersGap: '8303ef0a-867b-411f-b388-9154cfe4b7c9',
       manufacturerSegmentation: '131e6558-77a0-4c24-be70-f698fac5a3d2',
       qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60',
-      sellerMap: 'a46d3c4d-ee21-43df-90d2-75d68175bfb0'
+      sellerMap: 'a46d3c4d-ee21-43df-90d2-75d68175bfb0',
+      contractorPrioritization: '028d5a74-4502-4d73-a361-6e8c1a4fadd7'
     }
   }
 };

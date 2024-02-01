@@ -33,8 +33,13 @@
       "MetricScale": "Metric (centimetres, metres)",
       "UsScale": "Imperial (feet, inches)"
     },
-    "mcaaLaborTranslationKey": "MCAA Labour",
-    "trimbleLaborTranslationKey": "Trimble Labour",
+    "laborUnitNames": {
+      "mcaaLabor": "MCAA Labour",
+      "trimbleLabor": "Trimble Labour",
+      "necaNormal":"NECA Normal",
+      "necaDifficult": "NECA Difficult",
+      "necaVeryDifficult": "NECA Very Difficult"
+    },
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",
