@@ -69,7 +69,7 @@ describe('AssemblyPriceLaborGridColumnDefinition', () => {
   it(`should provide the price column, custom locale`, () => {
     const transloco = TestBed.inject(TranslocoService);
     const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-    const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'getCurrencySymbol').and.returnValue('@');
+    const translocoLocaleServiceSpy = jest.spyOn(translocoLocaleService, 'getCurrencySymbol').mockReturnValue('@');
     const expected = {
       alignment: 'right',
       dataField: 'price',

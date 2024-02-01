@@ -1,5 +1,12 @@
 import { Route } from '@angular/router';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
+import {
+  DistributionboardComponent,
+  DistributionboardDetailsComponent,
+  DistributionboardEarthingComponent,
+  DistributionboardLoadingMethodComponent,
+  DistributionboardProtectionComponent
+} from '@hcworkspace/electricaldomain/distributionboard/feature';
 import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
@@ -9,14 +16,11 @@ import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/comp
 import { CableOldComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.old.component';
 import { LoadConnectionComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
 import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
+import { LoadVoltageDropComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-voltage-drop/load-voltage-drop.component';
 import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
 import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
 import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
-import { DistributionboardComponent, DistributionboardLoadingMethodComponent, 
-         DistributionboardDetailsComponent, 
-         DistributionboardEarthingComponent, 
-         DistributionboardProtectionComponent } from '@hcworkspace/electricaldomain/distributionboard/feature';
 
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
@@ -100,8 +104,9 @@ export const appRoutes: Route[] = [
     //loadComponent: () => import('libs/electricaldomain/load/feature/src/lib/components/load/load.component').then(mod => mod.LoadComponent),
     component: LoadComponent,
     children: [
-      { path: "Details", component: LoadDetailsComponent },
-      { path: "Connection", component: LoadConnectionComponent }
+      { path: "details", component: LoadDetailsComponent },
+      { path: "connection", component: LoadConnectionComponent },
+      { path: "voltageDrop", component: LoadVoltageDropComponent }
     ],
     canActivate : [DesktopAccessTokenGuard]
   },

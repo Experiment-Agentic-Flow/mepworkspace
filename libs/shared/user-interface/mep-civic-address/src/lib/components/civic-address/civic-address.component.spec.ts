@@ -538,6 +538,19 @@ describe('CivicAddress', () => {
       expect(component.civicAddress).toEqual(mockAddress);
       expect(loadInformationsSpy).toHaveBeenCalled();
     });
+
+    it('should set civicAddress form as disabled by event', () => {
+      const disableCivicAddressFields = spyOn((component as any), 'disableCivicAddressFields');
+      component.ngOnChanges({
+        isReadonly: new SimpleChange(
+          undefined,
+          true,
+          true
+        )
+      });
+      expect(component.isReadonly).toBe(true);
+      expect(disableCivicAddressFields).toHaveBeenCalled();
+    });
   });
 
   describe('Display Error Message', () => {
