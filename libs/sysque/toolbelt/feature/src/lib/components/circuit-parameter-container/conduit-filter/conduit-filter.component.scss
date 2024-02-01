@@ -178,7 +178,8 @@
         justify-content: flex-start;
         align-items: flex-end;
         gap: 10px;
-        display: flex;
+        display: flex;        
+        padding-left: 900px;
     }
 
     ::ng-deep .dx-placeholder {
