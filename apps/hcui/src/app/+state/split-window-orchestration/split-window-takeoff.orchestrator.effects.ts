@@ -1,15 +1,16 @@
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
-import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
 export class SplitWindowTakeOffOrchestratorEffects {
@@ -98,6 +99,52 @@ export class SplitWindowTakeOffOrchestratorEffects {
               selectedLineItemId: action.selectedLineItemId,
             })
           );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  measureTypeChanged$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          TakeoffActions.MeasureTakeoffAction.measureTypeSelected,
+          TakeoffActions.CoreTakeoffAction.measureTypeChanged
+        ),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([action, _]) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
+              measureType: action.measureType,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  lengthCleared$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffMeasureActions.MeasureTakeoffAction.lengthCleared),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastLengthCleared());
+        })
+      ),
+    { dispatch: false }
+  );
+
+  countCleared$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffMeasureActions.MeasureTakeoffAction.countCleared),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(() => {
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCountCleared());
         })
       ),
     { dispatch: false }
