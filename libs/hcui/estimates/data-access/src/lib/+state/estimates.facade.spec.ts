@@ -10,8 +10,7 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade, ngrxSignalr } from './estimates.facade';
 import { EstimatesPartialState, HcuiEstimatesState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
-
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 describe('HcuiEstimatesFacade', () => {
   const copyJobOrchestratorConfigStub = {
@@ -19,7 +18,7 @@ describe('HcuiEstimatesFacade', () => {
       url: 'test_url',
       hubName: 'duplicateEstimateTest',
     }
-  } as CopyJobOrchestratorConfig;
+  };
 
   beforeEach(() => {
     const initialState: HcuiEstimatesState = {
@@ -64,7 +63,7 @@ describe('HcuiEstimatesFacade', () => {
         provideMockStore({
           initialState,
         }),
-        { provide: CopyJobOrchestratorConfig, useFactory: () => copyJobOrchestratorConfigStub },
+        { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
       ],
     });
   });
@@ -303,11 +302,7 @@ describe('HcuiEstimatesFacade', () => {
   });
 
   it('duplicateEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      url: 'test_url',
-      hubName: 'createTakeoffTest',
-    };
+    const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
     spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -317,19 +312,15 @@ describe('HcuiEstimatesFacade', () => {
     subject.duplicateEstimateHubConnection(userId);
 
     const expectedHubConnection = {
-      hubName: copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
-      url: `${copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: copyJobOrchestratorConfig.hubName,
+      url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
       automaticReconnect: true
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
   });
 
   it('disconnectDuplicateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      url: 'test_url',
-      hubName: 'createTakeoffTest',
-    };
+    const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
     spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
 
     const storeMock = TestBed.inject(Store);
@@ -340,12 +331,11 @@ describe('HcuiEstimatesFacade', () => {
     subject.disconnectDuplicateEstimateHub(userId);
 
     const expectedHubConnection = {
-      hubName: copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
-      url: `${copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: copyJobOrchestratorConfig.hubName,
+      url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
   });
-
 
   it('should dispatch a loadCustomerEstimates action when loadCustomerEstimates is called', () => {
     const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;

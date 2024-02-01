@@ -1,7 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   EventEmitter,
   Input,
@@ -30,7 +29,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() itemTypesList: string[];
   @Input() manufacturersList: string[];
   @Input() selectCachedCreateCustomItemFormData: CustomItemFormModel;
-  @Input() isSwissRegion: boolean;
   @Input() isEUContent: boolean;
   @Input() industry: DiscriminatorIndustry;
   @Input() formTitle: string;
@@ -78,7 +76,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private decimalPipe: DecimalPipe,
-    private cdRef: ChangeDetectorRef
   ) {
     this.setFormData();
     this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;

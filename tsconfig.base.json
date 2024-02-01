@@ -138,11 +138,6 @@
       "@hcworkspace/hcui/content-provider/item-library/model": [
         "libs/hcui/content-provider/item-library/model/src/index.ts"
       ],
-      "@hcworkspace/hcui/content-provider/luckins/data-access": [
-        "libs/hcui/content-provider/luckins/data-access/src/index.ts"
-      ],
-      "@hcworkspace/hcui/content-provider/luckins/feature": ["libs/hcui/content-provider/luckins/feature/src/index.ts"],
-      "@hcworkspace/hcui/content-provider/luckins/model": ["libs/hcui/content-provider/luckins/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
       ],
@@ -158,7 +153,6 @@
       "@hcworkspace/hcui/item-manager/data-access": ["libs/hcui/item-manager/data-access/src/index.ts"],
       "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
       "@hcworkspace/hcui/item-manager/model": ["libs/hcui/item-manager/model/src/index.ts"],
-      "@hcworkspace/hcui/legacy/content-data": ["libs/hcui/legacy/content-data/src/index.ts"],
       "@hcworkspace/hcui/mcaa/data-access": ["libs/hcui/mcaa/data-access/src/index.ts"],
       "@hcworkspace/hcui/mcaa/feature": ["libs/hcui/mcaa/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
@@ -409,6 +403,7 @@
       "@hcworkspace/shared/estimating/drawings/feature": ["libs/shared/estimating/drawings/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/model": ["libs/shared/estimating/drawings/model/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/ui": ["libs/shared/estimating/drawings/ui/src/index.ts"],
+      "@hcworkspace/shared/estimating/estimates/tokens": ["libs/shared/estimating/estimates/tokens.ts"],
       "@hcworkspace/shared/estimating/estimates/data-access": [
         "libs/shared/estimating/estimates/data-access/src/index.ts"
       ],
@@ -437,6 +432,9 @@
       ],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/symbol-points/feature": [
+        "libs/shared/estimating/symbol-points/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/symbol-points/model": ["libs/shared/estimating/symbol-points/model/src/index.ts"],
       "@hcworkspace/shared/estimating/user-interface/content": [

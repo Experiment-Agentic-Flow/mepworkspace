@@ -1,7 +1,8 @@
 import {
+  AutocountContextType,
   Count,
-  MatchExtended,
   MatchSelection,
+  PatternSearchArea,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -9,9 +10,29 @@ import {
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
+  SecondarySearchArea,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
+
+export const toggleListingResults = createAction('[Autocount] Toggle Auto Count Results List');
+export const closeContext = createAction('[Autocount] Close Context');
+
+export const drawPrimarySearch = createAction('[Autocount] Draw Primary Search');
+export const definePrimarySearch = createAction('[Autocount] Define Primary Search', (area: PatternSearchArea) => ({
+  area,
+}));
+
+export const drawSecondarySearch = createAction(
+  '[Autocount] Draw Secondary Search',
+  (secondarySearchArea: SecondarySearchArea) => ({ secondarySearchArea })
+);
+export const defineSecondarySearch = createAction('[Autocount] Define Secondary Search', (area: PatternSearchArea) => ({
+  area,
+}));
+
+export const defineRepeatSearch = createAction('[Autocount] Define Repeat Search');
+export const editSearch = createAction('[Autocount] Edit Search');
 
 export const loadSearches = createAction('[Autocount] Load Searches', (drawingUrl: string) => ({ drawingUrl }));
 export const loadSearchesSuccess = createAction(
@@ -101,7 +122,7 @@ export const setTranslationLoaded = createAction(
 );
 
 export const updateSelectedMatches = createAction(
-  '[Autocount] Update Selected Mathches',
+  '[Autocount] Update Selected Matches',
   props<{ selectedMatches: MatchSelection[] }>()
 );
 
@@ -175,7 +196,5 @@ export const drawResults = createAction(
   '[AutoCount] Draw Results',
   (payload: { resultsToDraw: ResultsToDraw }) => payload
 );
-
-export const closeBottomPanel = createAction('[AutoCount] Close Bottom Panel');
 
 export const reviewSymbolsInGrid = createAction('[AutoCount] Review Symbols In Grid');

@@ -49,12 +49,12 @@
                     [searchable]='false'
                     [clearable]='false'
                     [ngModelOptions]='{ standalone: true }'
-                    [(ngModel)]='assignPopupData.status'
-                    [ngClass]='getStatusClass(assignPopupData.status)'
+                    [(ngModel)]='relationshipStatus'
+                    [ngClass]='getStatus(relationshipStatus)'
                   >
                     <ng-option id='selectedPointOfContactStatus' *ngFor='let status of statusList | keyvalue'
                                [value]='status.value'>
-                      <span attr.data-test-field='pointOfContactStatusDropdownValue'>{{ status.value }}</span>
+                      <span attr.data-test-field='pointOfContactStatusDropdownValue'>{{ getStatus(status.value) | titlecase }}</span>
                     </ng-option>
                   </ng-select>
                 </div>
@@ -87,7 +87,7 @@
                       [selectedItems]='selectedUsers'
                       [dataSource]='users'
                       [searchEnabled]='true'
-                      #usersList
+                      (onSelectionChanged)='onSelectionChange($event)'
                       [maxDisplayedTags]='0'
                       valueExpr='id'
                       itemTemplate='userItem'
@@ -108,8 +108,9 @@
             </div>
             <div class='fx-flex margin-top-25 margin-right-10'>
               <mep-sxui-point-of-contact-list
-                [userList]='usersList.selectedItems'
-                (updatedUserList)='updatedUserList($event)'
+                [userList]='pointOfContactList'
+                (onUserDelete)='onUserDelete($event)'
+                (onUserSettingsChange)='onUserSettingChange($event)'
                 [showDeleteIcon]='true'
               ></mep-sxui-point-of-contact-list>
             </div>
@@ -123,7 +124,7 @@
   </dxi-toolbar-item>
 
   <dxi-toolbar-item toolbar='bottom' location='after'>
-    <button id='pointOfContactSubmitBtn' class='theme-button-primary' (click)='onSubmit()' [disabled]="!isNewlyAddedContacts.length">Submit
+    <button id='pointOfContactSubmitBtn' class='theme-button-primary' (click)='onSubmit()' [disabled]='!changedContacts.length && !newlyAddedContacts.length && !deletedUsers.length && !statusChanged'>Submit
     </button>
   </dxi-toolbar-item>
 </dx-popup>

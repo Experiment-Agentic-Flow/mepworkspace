@@ -3,7 +3,6 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
 
@@ -20,8 +19,7 @@ export class QuoteAndOrderListComponent implements OnInit, OnDestroy {
 
   constructor(
     private translocoService: TranslocoService,
-    private stateService: StateService,
-    private ordersFacade: OrdersFacade
+    private stateService: StateService
   ) {}
 
   ngOnInit(): void {
@@ -29,35 +27,6 @@ export class QuoteAndOrderListComponent implements OnInit, OnDestroy {
       map((project) => this.setupBreadCrumb(project)),
       takeUntil(this.unsubscribe$)
     );
-
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      this.loadOrders(selectedProject?.id);
-    });
-  }
-
-  async loadOrders(projectId: string) {
-    this.ordersFacade.refreshOrderSummaries();
-
-    const response = await this.loadOrdersPerPage(projectId);
-
-    for (let index = 2; index <= response.totalPages; index++) {
-      await this.loadOrdersPerPage(projectId, index);
-    }
-  }
-
-  async loadOrdersPerPage(
-    projectId: string,
-    pageNumber = 1,
-    pageSize = 100
-  ): Promise<{ totalPages: number }> {
-    return new Promise((resolve) => {
-      this.ordersFacade.loadOrderSummariesByProjectId(projectId, pageNumber, pageSize);
-      this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-        if (response) {
-          resolve({ totalPages: response.totalPages });
-        }
-      });
-    });
   }
 
   private setupBreadCrumb(project) {
