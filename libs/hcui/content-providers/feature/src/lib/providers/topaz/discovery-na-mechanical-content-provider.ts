@@ -12,7 +12,6 @@ import { map, switchMap, take } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { de } from 'date-fns/locale';
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryNAMechanicalContentProvider implements ContentProvider {
