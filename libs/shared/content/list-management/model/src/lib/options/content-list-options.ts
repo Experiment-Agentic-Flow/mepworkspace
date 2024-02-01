@@ -14,6 +14,9 @@ export interface ContentListOptions {
   /** Options for the add item to list component */
   addListItemOptions: AddListItemOptions;
 
+  /** Whether to hide the add list item button */
+  isAddListItemButtonHidden?: boolean;
+
   /** Options for the column definitions of the grid */
   columnOptions: MEPColumnOptions[];
 }

@@ -1,0 +1,16 @@
+{
+  "columns": {
+    "description": "Artikelbeschreibung",
+    "material": "Material",
+    "itemType": "Artikeltyp",
+    "sizeString": "Abmessung",
+    "manufacturer": "Hersteller",
+    "price": "Preis",
+    "labor": "Arbeit",
+    "pricePer": "Preis / Arbeitseinheit",
+    "quantityIs": "Menge ist",
+    "catalogNumber": "Katalognummer",
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit"
+  }
+}

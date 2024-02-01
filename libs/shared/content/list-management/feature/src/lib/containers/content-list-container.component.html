@@ -1,4 +1,4 @@
-<div class="content-search-container">
+<div class="content-list-container">
   <as-split direction="horizontal" class="horizontal-splitter-container">
     <as-split-area [size]="25" [minSize]="25">
       <as-split direction="vertical">
@@ -15,6 +15,7 @@
         class="content-list-grid"
         [columnOptions]="options.columnOptions"
         [isAddListItemOpen]="isAddListItemOpened"
+        [isAddListItemButtonHidden]="options.isAddListItemButtonHidden"
       ></mep-content-list-items-grid>
     </as-split-area>
   </as-split>

@@ -1,0 +1,16 @@
+{
+  "columns": {
+    "description": "Description de l'article",
+    "material": "Matériel",
+    "itemType": "Type d'article",
+    "sizeString": "Taille",
+    "manufacturer": "Fabricant",
+    "price": "Prix",
+    "labor": "Main d'œuvre",
+    "pricePer": "Unité Main d'œuvre / Prix",
+    "quantityIs": "La quantité est",
+    "catalogNumber": "Référence catalogue",
+    "priceUnit": "Unité de prix",
+    "laborUnit": "Unité de travail"
+  }
+}

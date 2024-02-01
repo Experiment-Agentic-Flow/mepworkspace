@@ -1,0 +1,10 @@
+{
+  "columns": {
+    "catalogNumber": "Catalog Number",
+    "description": "Item Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "itemSource": "Item Source"
+  }
+}
