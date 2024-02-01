@@ -54,8 +54,9 @@ public class QuoteSteps
   {
     var projectName = _scenarioContext.ScenarioInfo.Title + " Project";
     _quoteHelper.CreateQuote(projectName);
+    _quoteHelper.SubmitQuote();
     _projectHelper.NavigateToProjects();
-    _projectsPage.ClickOnProjectName(projectName);
+    _projectsPage.DoubleClickOnProjectName(projectName);
   }
 
   [When(@"the user sends a quote")]
