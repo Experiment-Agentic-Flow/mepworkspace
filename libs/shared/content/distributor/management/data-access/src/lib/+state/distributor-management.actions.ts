@@ -1,7 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import {
   CreateRelationshipRequest,
-  DistributorResponse,
   ErpVendorResponse,
   Paginated,
   RelationshipResponse,
@@ -12,12 +11,6 @@ export enum ContractorActionTypes {
   LoadErpVendors = '[Contractor Integration] Load Erp Vendors',
   LoadErpVendorsSuccess = '[Contractor Integration] Load Erp Vendors Success',
   LoadErpVendorsFailure = '[Contractor Integration] Load Erp Vendors Failure',
-}
-
-export enum DistributorActionType {
-  LoadDistributor = '[Distributor] Load Distributor',
-  LoadDistributorSuccess = '[Distributor] Load Distributor Success',
-  LoadDistributorFailure = '[Distributor] Load Distributor Failure'
 }
 
 export enum RelationshipActionType {
@@ -44,12 +37,6 @@ export const loadRelationshipsSuccess = createAction(
 );
 
 export const loadRelationshipsFailure = createAction(RelationshipActionType.LoadRelationshipsFailure, props<{ errorMessage: any }>());
-
-export const loadDistributor = createAction(DistributorActionType.LoadDistributor, props<{ distributorId: string }>());
-
-export const loadDistributorSuccess = createAction(DistributorActionType.LoadDistributorSuccess, props<{ distributor: DistributorResponse }>());
-
-export const loadDistributorFailure = createAction(DistributorActionType.LoadDistributorFailure, props<{ errorMessage: any }>());
 
 export const loadErpVendors = createAction(ContractorActionTypes.LoadErpVendors, props<{ pageNumber: number; pageSize: number }>());
 

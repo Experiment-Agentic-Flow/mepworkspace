@@ -1,43 +1,28 @@
+@wbs
 Feature: ManageWBSFeature
-	Add,delete and reactivate tags in manage WBS slider
 
-Scenario: Add tag in manage WBS slider
-	Given the estimator for <regionIndustry> has logged in
-    And the estimator has created an estimate in a project
-	And the estimator has selected to continue without drawing
-    And the estimator navigates to custom items and opens create item slider
-    When the estimator add a new tag in manage wbs slider
-    Then Tag should be added for the category in WBS selector combo
-    And Tag should be added for the category in manage WBS slider
+	Test to Add a new WBS tag and Delete the WBS tag
+
+Scenario: Add a WBS tag 
+	 Given the estimator for <regionIndustry> has logged in
+   And the estimator creates a project, estimate and clicks the takeoff without drawings button
+   And the estimator choose to create a Custom Item
+   When the estimator adds a new WBS tag
+   Then Tag should be added for the category in WBS selector combo
+   And Tag should be added for the category in manage WBS slider
     
-  Examples:
+Examples:
 		| regionIndustry |
-		#| CAElec         |
-		#| CAMech         |
-		#| CHElec         |
-		#| CHMech         |
-		#| UKElec         |
-		#| UKMech         |
 		| USElec         |
-		#| USMech         |
-
-Scenario: Delete tag in manage WBS slider
+	
+Scenario: Delete All WBS tags
 	Given the estimator for <regionIndustry> has logged in
-    And the estimator has created an estimate in a project
-	And the estimator has selected to continue without drawing
-	And the estimator navigates to custom items and opens create item slider
-    And the estimator add a new tag in manage wbs slider
-    When the estimator delete a tag in manage wbs slider
-    Then Tag should be deleted from the WBS selector combo
-    And Tag should be deleted from manage WBS panel
+  And the estimator creates a project, estimate and clicks the takeoff without drawings button
+	And the estimator choose to create a Custom Item
+  When the estimator deletes all the WBS tags
+  Then All the Tags should be deleted from the WBS selector combo
 
-   Examples:
+Examples:
 		| regionIndustry |
-		#| CAElec         |
-		#| CAMech         |
-		#| CHElec         |
-		#| CHMech         |
-		#| UKElec         |
-		#| UKMech         |
 		| USElec         |
-		#| USMech         |
+

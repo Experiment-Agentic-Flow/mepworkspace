@@ -81,14 +81,12 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
   });
 
   describe('onClose', () => {
-    it('should emit close event', () => {
+    it('should call closeContext on autocountFacade', () => {
       createComponent();
-      spyOn(component.close, 'emit');
 
       component.onClose();
 
-      expect(component.close.emit).toHaveBeenCalled();
-      expect(autocountFacade.closeBottomPanel).toHaveBeenCalled();
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
     });
   });
   describe('onReviewSymbolsInGrid', () => {
@@ -109,5 +107,15 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
 
       expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({ name: 'expectedTitle' } as SearchResult);
     });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call closeContext on autoCountFacade', () => {
+      createComponent();
+
+      component.ngOnDestroy();
+     
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
+     });
   });
 });

@@ -33,22 +33,22 @@ export const updateScale = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[Split Primary Drawing] Start DeleteTakeoff',
-  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId: string }) => ({ payload })
+  (payload: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) => ({ payload })
 );
 
-export const deleteTakeoffCompleted = createAction(
-  '[Split Primary Drawing] Delete Takeoff Completed'
+export const deleteTakeoffCompleted = createAction('[Split Primary Drawing] Delete Takeoff Completed');
+
+export const setCurrentAnnotationGroup = createAction(
+  '[Split Primary Drawing] Set Current Annotation',
+  (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 
-export const cancelTakeoff = createAction(
-  '[Split Primary Drawing] Cancel Takeoff'
-);
+export const cancelTakeoff = createAction('[Split Primary Drawing] Cancel Takeoff');
 
-export const deleteLineItemsByAnnotations = createAction(
-  '[Split Primary Drawing] Delete LineItems By Annotations',
+export const updateLineItemByChangingAnnotationGroup = createAction(
+  '[Split Primary Drawing] Update Line Item By Changing Annotation Group',
   (payload: {
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
   }) => ({ payload })
 );
-
