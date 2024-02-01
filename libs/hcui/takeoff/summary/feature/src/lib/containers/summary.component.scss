@@ -4,20 +4,8 @@
   position: absolute;
 }
 
-:host ::ng-deep .dx-template-wrapper {
-  #updatePricesButtonToolbarItem,
-  #sendBomButtonToolbarItem {
-    color: $col_white;
-    &:hover {
-      color: $col_white !important;
-    }
-    &:disabled {
-      color: $col_white !important;
-    }
-    &:focus {
-      color: $col_white !important;
-    }
-  }
+:host ::ng-deep .mep-toolbar .dx-toolbar-items-container {
+  background-color: $col_neutral_gray_light !important;
 }
 
 .summary-container {
