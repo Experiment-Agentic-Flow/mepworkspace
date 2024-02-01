@@ -145,5 +145,11 @@ export class CableFacade {
   overrideCdUpdated(overrideCd: number): void { this.store.dispatch(CableActions.setOverrideCd({ overrideCd })); }
 
   updateShouldOverrideCd(shouldOverrideCd: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCd({ shouldOverrideCd })); }
+  
+  soilThermalResUpdated(str: number) : void { this.store.dispatch(CableActions.setSoilThermalResistivity({ soilThermalResistivity: str })); }
+
+  overrideCsUpdated(overrideCs: number): void { this.store.dispatch(CableActions.setOverrideCs({ overrideCs })); }
+
+  updateShouldOverrideCs(shouldOverrideCs: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCs({ shouldOverrideCs })); }
 
 }

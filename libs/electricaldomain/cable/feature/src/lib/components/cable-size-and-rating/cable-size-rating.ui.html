@@ -12,7 +12,7 @@
     <div class="dropdown-container" style="width: 224px;">
         <div class="dropdown-input-container" [ngClass]="{'disabled' : cableSize.setting.isAuto}" style="width: 224px;">
             <mat-select id="sizerating" class="dropdown-input-text dropdown-icon-16" [(ngModel)]="cableSize.setting.id"
-                (selectionChange)="onUpdateSizeId($event,cableSize.opts.id)"
+                (selectionChange)="onUpdateSizeId($event)"
                 [ngClass]="{'disabled' : cableSize.setting.isAuto}"
                 [disabled]="cableSize.setting.isAuto">
                 <mat-option class="dropdown-input-text dropdown-option-notick"
