@@ -15,13 +15,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ctui/content-providers/feature/src/test.ts",
-        "tsConfig": "libs/ctui/content-providers/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/ctui/content-providers/feature/karma.conf.js"
+        "jestConfig": "libs/ctui/content-providers/feature/jest.config.ts",
       },
-      "outputs": ["{workspaceRoot}/testreports/ctui-content-providers-feature"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/ctui-content-providers-feature"
+      ]
     }
   },
   "generators": {

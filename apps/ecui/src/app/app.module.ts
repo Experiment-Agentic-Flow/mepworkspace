@@ -160,6 +160,7 @@ import {
   StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
   SharedSymbolPointsDataAccessModule,
 } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
@@ -202,6 +203,7 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingSymbolPointsDataAccessStateService } from './module-services/shared-estimating-symbol-points-data-access-state.service';
+import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
@@ -293,6 +295,10 @@ const env = browserWindow['__environment'] || {};
     {
       provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
+    },
+    {
+      provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
+      useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
   ],
   imports: [

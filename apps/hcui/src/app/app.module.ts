@@ -180,6 +180,7 @@ import {
   StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
   SharedSymbolPointsDataAccessModule,
 } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import {
   MepFeatureApi,
@@ -208,6 +209,7 @@ import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { StateService as EstimateTakeoffDataAccessStateServiceInterface } from '@hcworkspace/takeoff/estimate/data-access';
@@ -255,7 +257,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { closeoutConfig } from './module-configs/closeout.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
-import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorConfig } from './module-configs/disrtibutor.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
@@ -328,6 +329,7 @@ import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from 
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingSymbolPointsDataAccessStateService } from './module-services/shared-estimating-symbol-points-data-access-state.service';
+import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -350,8 +352,6 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-
-import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -541,6 +541,10 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
     },
+    {
+      provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
+      useExisting: SharedEstimatingSymbolPointsFeatureStateService,
+    },
   ],
   imports: [
     AppEndpointModule,
@@ -653,7 +657,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedEstimatingFavoriteListsDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
-    HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig),
+    HcuiEstimatesDataAccessModule,
     HcuiSplitPrimaryDrawingFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
   ],

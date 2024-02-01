@@ -9,14 +9,14 @@
 
     </div>
     <dx-select-box class="input-selectbox" [items]="categories" displayExpr="text" [showClearButton]="true"
-      [placeholder]="'System Type'" (onValueChanged)="getSelectedVal($event)">
+       [placeholder]="'System Type'" (onValueChanged)="getSelectedVal($event)" [disabled]="disabled" [value]="categories[categoryIndex]">
       <div *dxTemplate="let data of 'item'">
         {{ data.text }}
       </div>
     </dx-select-box>
 
     <div style="margin-top: 20px; width: 100%;">
-      <sysque-alert [alertType]="alertType" [message]="alertMessage" [isDissmisible]="showClose" [alertName]="alertName"
+      <sysque-alert [alertType]="alertType" [message]="alertMessage" [isDissmisible]="showClose" [alertName]="alertName" [showAlertName]="true"
         *ngIf="showOrNotShow" (closeButtonClicked)="onDismissClick($event)"></sysque-alert>
    </div>
   </div>

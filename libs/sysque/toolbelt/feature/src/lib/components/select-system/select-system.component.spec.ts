@@ -44,7 +44,7 @@ describe('SelectSystemComponent', () => {
 
 
   it('should set the selected system to test', () => {
-    facade.getSystemState = jest.fn().mockReturnValue({});
+    facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test' });
     component.ngOnInit();
     expect(facade.selectManageMode).toHaveBeenCalled();
     expect(component.selectedSystem).toBe("test");
