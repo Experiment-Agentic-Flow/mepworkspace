@@ -28,8 +28,8 @@ export class CableSizeRatingUi {
     this.cableFacade.updateSizeIsAuto(!isAuto);
   }
 
-  onUpdateSizeId(event: MatSelectChange, opts: CableSizeSelectionOptions) {
-
+  onUpdateSizeId(event: MatSelectChange) {
+    this.cableFacade.updateSizeId(event.value);
   }
 
 }

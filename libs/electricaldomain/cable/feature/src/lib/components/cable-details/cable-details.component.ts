@@ -10,6 +10,7 @@ import { CableLengthUi } from '../cable-length/cable-length.ui';
 import { CableSizeRatingUi } from '../cable-size-and-rating/cable-size-rating.ui';
 import { CableComplianceRuleUi } from '../cable-compliance-rule/cable-compliance-rule.ui';
 import { CableDepthOfLayUi } from '../cable-depth-of-lay/cable-depth-of-lay.ui';
+import { CableSoilThermalResistivityUi } from '../cable-soil-thermal-resistivity/cable-soil-thermal-resistivity.ui';
 
 @Component({
   selector: 'mep-cable-details',
@@ -27,6 +28,7 @@ import { CableDepthOfLayUi } from '../cable-depth-of-lay/cable-depth-of-lay.ui';
     CableSizeRatingUi,
     CableComplianceRuleUi,
     CableDepthOfLayUi,
+    CableSoilThermalResistivityUi
   ],
   templateUrl: './cable-details.component.html',
   styleUrls: ['./cable-details.component.scss'],
