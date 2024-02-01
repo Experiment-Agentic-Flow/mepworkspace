@@ -2630,7 +2630,7 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{ projectId: undefined });
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{
         projectId: undefined,
       });
     });
@@ -2669,7 +2669,7 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{ projectId: selectedProject.id });
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{
         projectId: selectedProject.id,
       });
     });
