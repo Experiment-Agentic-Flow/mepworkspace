@@ -1,8 +1,10 @@
-import { MatchExtended, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContextType, MatchExtended, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AUTOCOUNT_FEATURE_KEY, AutocountPartialState, AutocountState, findSearch } from './autocount.reducer';
 
 const getAutocountState = createFeatureSelector<AutocountPartialState, AutocountState>(AUTOCOUNT_FEATURE_KEY);
+
+export const getActiveContext = createSelector(getAutocountState, (state) => state.activeContext);
 
 export const getActiveDrawingSearches = createSelector(getAutocountState, (state) => state.activeDrawingSearches);
 
@@ -91,7 +93,10 @@ export const isAnyUncountedMatchSelected = createSelector(
   }
 );
 
-export const getInReviewOnDrawing = createSelector(getAutocountState, (state) => state.inReviewOnDrawing);
+export const getInReviewOnDrawing = createSelector(
+  getActiveContext,
+  (activeContext) => activeContext.type === AutocountContextType.ReviewingOnDrawing
+);
 
 export const getResultsToReviewOnDrawing = createSelector(
   getInReviewOnDrawing,

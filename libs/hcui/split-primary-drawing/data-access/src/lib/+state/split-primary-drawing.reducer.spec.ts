@@ -39,12 +39,14 @@ describe('PrimaryDrawingReducer', () => {
           estimateLineItemId: '11',
           measureType: ItemMeasureType.Length,
           itemDescription: 'description1',
+          takeoffIdValue: '22',
         },
       },
       PrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
         estimateLineItemId: '1',
         measureType: ItemMeasureType.Count,
         itemDescription: 'description',
+        takeoffIdValue: '2',
       })
     );
 
@@ -52,6 +54,7 @@ describe('PrimaryDrawingReducer', () => {
       estimateLineItemId: '1',
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
+      takeoffIdValue: '2',
     });
   });
 
@@ -63,6 +66,7 @@ describe('PrimaryDrawingReducer', () => {
           estimateLineItemId: '11',
           measureType: ItemMeasureType.Length,
           itemDescription: 'description1',
+          takeoffIdValue: '22'
         },
       },
       PrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
@@ -74,6 +78,7 @@ describe('PrimaryDrawingReducer', () => {
       estimateLineItemId: '11',
       measureType: ItemMeasureType.Count,
       itemDescription: 'description1',
+      takeoffIdValue: '22'
     });
   });
 });

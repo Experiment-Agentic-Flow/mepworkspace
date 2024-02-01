@@ -24,7 +24,7 @@ describe('EstimatesStateService', () => {
   beforeEach(() => {
     const appSettingsConfig: ApplicationSettingsConfig = <any>{
       applicationSettingsURI: 'https://applicationsettingsTest',
-      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{

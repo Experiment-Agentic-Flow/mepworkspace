@@ -34,8 +34,6 @@ export interface IEnvironment {
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
-  readonly copyJobOrchestratorURI: string;
-  readonly copyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorURI: string;
   readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
@@ -65,8 +63,6 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
-  readonly luckinsURI: string;
-  readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
@@ -142,8 +138,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
-  copyJobOrchestratorURI = null;
-  copyJobSagaHubConfig = null;
   distributorURI = null;
   relationshipManagerURI = null;
   contractorIntegrationURI = null;
@@ -168,8 +162,6 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
-  luckinsURI = null;
-  luckinsURIv2 = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
   organizerURI = null;

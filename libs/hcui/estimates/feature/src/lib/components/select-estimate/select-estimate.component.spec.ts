@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectEstimateComponent } from './select-estimate.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
 
 describe('SelectEstimateComponent', () => {
   let component: SelectEstimateComponent;
@@ -17,21 +18,21 @@ describe('SelectEstimateComponent', () => {
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
-    
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
+        FormsModule,
+        MockModule(NgSelectModule),
       ],
-      declarations: [SelectEstimateComponent, MockComponent(NgSelectComponent)],
-      providers:[
-        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
-      ]
+      declarations: [SelectEstimateComponent],
+      providers: [{ provide: HcuiEstimatesFacade, useFactory: () => estimateFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SelectEstimateComponent);
