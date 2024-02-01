@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueOptionsLineComponent } from './sysque-options-line.component';
 import { CableTrayComponent } from '../../../../../../toolbelt/feature/src/lib/components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
+import { SysqueOptionLineVM } from '../../models/sysque-option-line-vm';
 
 describe('SysqueOptionsLineComponent', () => {
   let component: SysqueOptionsLineComponent;

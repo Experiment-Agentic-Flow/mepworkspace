@@ -52,6 +52,7 @@ export class OrderDetailsComponent implements OnInit {
   relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
   isStatusDisabled: boolean;
+  tabs = [];
 
   private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -173,7 +174,7 @@ export class OrderDetailsComponent implements OnInit {
           { emitEvent: false }
         );
         this.setupToolbar();
-
+        
         this.deliveryMethods=[
             this.translocoService.translate('orders.delivery'),
             this.translocoService.translate('orders.pickup')
@@ -204,6 +205,19 @@ export class OrderDetailsComponent implements OnInit {
           this.statusControl.disable();
           this.isStatusDisabled = true;
         }
+        
+        this.tabs = [
+          {
+            active: true,
+            id: this.isQuote ? 'quoteDetailsTab' : 'orderDetailsTab',
+            label: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
+          },
+          {
+            active: false,
+            id: 'deliveryDetailsTab',
+            label: this.translocoService.translate('orders.deliveryDetailsTab'),
+          },
+        ];
       });
   }
 
@@ -273,6 +287,11 @@ export class OrderDetailsComponent implements OnInit {
 
   onDelete(){
     this.deleteOrder.emit();
+  }
+
+  onTabChange(event: any) {
+    this.tabs.forEach(x => x.active = false);
+    this.tabs.find(x => x.id === event.detail).active = true;
   }
 
   onCivicAddressChanged(event: any, child: CivicAddressComponent) {

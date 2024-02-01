@@ -26,6 +26,14 @@ export class SysqueOptionsLineComponent {
         return;
     }
 
+    for (let i = 0; i < this.items.length; i++) {
+      if (this.items[i] === item) {
+        continue;
+      }
+
+      this.items[i].expanded = false;
+    }
+
     if (this.expandedItem) {
       this.expandedItem.expanded = false;
     }

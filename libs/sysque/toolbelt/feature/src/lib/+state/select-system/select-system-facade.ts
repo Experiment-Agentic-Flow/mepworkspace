@@ -29,6 +29,6 @@ export class SelectSystemFacade implements ISelectSystemFacade{
     }
 
     getSystemState() : any {
-        return this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
+        return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     }
 }

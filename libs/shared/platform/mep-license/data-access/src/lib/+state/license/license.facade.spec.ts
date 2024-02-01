@@ -487,6 +487,22 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
+    it('featureItemLibraryNew$ should return TruEst_ItemLibraryNew FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_ItemLibraryNew: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureItemLibraryNew$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
     it('featureTruEstDevTopazPriceUpdate$ should return TruEst_DEV_TopazPriceUpdate FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {

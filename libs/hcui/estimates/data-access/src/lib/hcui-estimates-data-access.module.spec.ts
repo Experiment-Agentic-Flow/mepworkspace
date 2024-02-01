@@ -5,7 +5,7 @@ describe('HcuiEstimatesDataAccessModule', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [HcuiEstimatesDataAccessModule.forRoot(<any>{})],
+        imports: [HcuiEstimatesDataAccessModule],
       }).compileComponents();
     })
   );
@@ -17,6 +17,5 @@ describe('HcuiEstimatesDataAccessModule', () => {
     };
 
     expect(HcuiEstimatesDataAccessModule).toBeDefined();
-    expect(HcuiEstimatesDataAccessModule.forRoot({copyJobSagaHubConfig: copyJobSagaHubConfig, copyJobOrchestratorURI: "copyJobOrchestratorUri" })).toBeDefined();
   });
 });
