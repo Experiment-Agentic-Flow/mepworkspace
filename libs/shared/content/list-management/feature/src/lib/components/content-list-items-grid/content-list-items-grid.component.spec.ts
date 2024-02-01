@@ -230,7 +230,7 @@ describe('ContentListItemsGridComponent', () => {
       expect(emits[0]).toEqual(expectedContentList.isSeeded);
     });
 
-    it('should show add item button', () => {
+    it('should show add item to list button', () => {
       fixture = TestBed.createComponent(ContentListItemsGridComponent);
       component = fixture.componentInstance;
       component.columnOptions = [
@@ -239,7 +239,7 @@ describe('ContentListItemsGridComponent', () => {
           dataField: 'test',
         },
       ];
-      component.isAddListItemButtonHidden = false;
+      component.isAddItemToListEnabled = true;
       fixture.detectChanges();
 
       const emits = [];
@@ -248,7 +248,7 @@ describe('ContentListItemsGridComponent', () => {
       expect(emits[0]).toBeFalsy();
     });
 
-    it('should hide add item button', () => {
+    it('should hide add item to list button', () => {
       fixture = TestBed.createComponent(ContentListItemsGridComponent);
       component = fixture.componentInstance;
       component.columnOptions = [
@@ -257,7 +257,7 @@ describe('ContentListItemsGridComponent', () => {
           dataField: 'test',
         },
       ];
-      component.isAddListItemButtonHidden = true;
+      component.isAddItemToListEnabled = false;
       fixture.detectChanges();
 
       const emits = [];

@@ -3,7 +3,6 @@ import { ItemLibraryContainerComponent } from './item-library-container.componen
 import { of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Region } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../application-services/state.service';
@@ -15,7 +14,7 @@ describe('ItemLibraryContainerComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const stateService = MockService(StateService, {
-      applicationSettings$: of({} as any),
+      region$: of({} as any),
     });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
@@ -53,10 +52,8 @@ describe('ItemLibraryContainerComponent', () => {
 
   describe('Content list configuration', () => {
     it('should configure the list categories based on the currently active industry, region and the default category', () => {
-      const applicationSettings = new ApplicationSettings();
-      applicationSettings.region = 'NA' as Region;
       const stateService = TestBed.inject(StateService);
-      stateService.applicationSettings$ = of(applicationSettings);
+      stateService.region$ = of('NA' as Region);
 
       initComponent();
 
@@ -75,6 +72,16 @@ describe('ItemLibraryContainerComponent', () => {
         .injector.get(ContentListContainerComponent);
 
       expect(contentListContainer.options.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
+    });
+
+    it('should configure not to enable add item to list', () => {
+      initComponent();
+
+      const contentListContainer = fixture.debugElement
+        .query(By.directive(ContentListContainerComponent))
+        .injector.get(ContentListContainerComponent);
+
+      expect(contentListContainer.options.isAddItemToListEnabled).toBeFalsy();
     });
   });
 });
