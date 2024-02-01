@@ -17,8 +17,6 @@ export interface IEnvironment {
   authenticationURI: string;
   authorizationURI: string;
   featureFlagURI: string;
-  copyJobOrchestratorURI: string;
-
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
   readonly estimateDataURI: string;
@@ -101,8 +99,6 @@ export class IEnvironmentTest implements IEnvironment {
   authenticationURI = null;
   authorizationURI = null;
   featureFlagURI = null;
-  copyJobOrchestratorURI = null;
-
   licenseURIv3 = null;
   licenseURIv4 = null;
   estimateDataURI = null;

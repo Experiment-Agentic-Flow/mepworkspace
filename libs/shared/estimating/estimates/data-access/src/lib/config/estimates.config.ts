@@ -3,7 +3,6 @@ import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
 
 @Injectable()
 export class EstimatesConfig {
-  copyJobOrchestratorURI: string;
   estimateDataURI: string;
   estimateDataURIV2: string;
   drawingsURI: string;
