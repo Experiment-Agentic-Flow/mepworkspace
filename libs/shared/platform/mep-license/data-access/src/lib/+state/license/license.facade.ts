@@ -53,6 +53,8 @@ export class LicenseFacade {
     map((data) => data.CX_Distributor_Management_NAMech)
   );
 
+  featureItemLibraryNew$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ItemLibraryNew));
+
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
   newCustomerSelection(customer: Customer) {
