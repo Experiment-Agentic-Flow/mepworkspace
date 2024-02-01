@@ -318,6 +318,19 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.setMaxCableSize, (state, { maxCableSize }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        cableSizing: {
+          ...state.loadEntity?.currentState?.cableSizing!, maxCableSize: maxCableSize
+        }
+      }
+    }
+  })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {
