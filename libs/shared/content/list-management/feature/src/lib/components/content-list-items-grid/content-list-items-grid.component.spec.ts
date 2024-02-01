@@ -39,7 +39,7 @@ describe('ContentListItemsGridComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       declarations: [
@@ -230,6 +230,42 @@ describe('ContentListItemsGridComponent', () => {
       expect(emits[0]).toEqual(expectedContentList.isSeeded);
     });
 
+    it('should show add item button', () => {
+      fixture = TestBed.createComponent(ContentListItemsGridComponent);
+      component = fixture.componentInstance;
+      component.columnOptions = [
+        {
+          caption: 'test',
+          dataField: 'test',
+        },
+      ];
+      component.isAddListItemButtonHidden = false;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[1].hideItem$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toBeFalsy();
+    });
+
+    it('should hide add item button', () => {
+      fixture = TestBed.createComponent(ContentListItemsGridComponent);
+      component = fixture.componentInstance;
+      component.columnOptions = [
+        {
+          caption: 'test',
+          dataField: 'test',
+        },
+      ];
+      component.isAddListItemButtonHidden = true;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[1].hideItem$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toBeTruthy();
+    });
+
     it('should refresh the grid when isAddListItemOpen is false', () => {
       initializeComponent();
 
@@ -287,7 +323,7 @@ describe('ContentListItemsGridComponent', () => {
     describe('deleteContentListItem', () => {
       it('should be disabled when no item is selected', () => {
         initializeComponent();
-        
+
         const emits = [];
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
 
@@ -296,10 +332,9 @@ describe('ContentListItemsGridComponent', () => {
 
       it('should be disabled when the content is changed', () => {
         initializeComponent();
-        
 
         component.gridOptions.onContentReady({} as any);
-        
+
         const emits = [];
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
 
@@ -353,7 +388,7 @@ describe('ContentListItemsGridComponent', () => {
         component.gridOptions.onRowClick({ data: { id: '1234' } } as any);
         fixture.detectChanges();
 
-        const emits = [];  
+        const emits = [];
         component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
 
         expect(emits).toEqual(['translated-message']);
@@ -369,10 +404,10 @@ describe('ContentListItemsGridComponent', () => {
             .and.returnValue('translated-message');
 
           initializeComponent();
-  
-          const emits = [];  
+
+          const emits = [];
           component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
-  
+
           expect(emits).toEqual(['translated-message']);
         });
 
@@ -397,7 +432,7 @@ describe('ContentListItemsGridComponent', () => {
 
           const emits = [];
           component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((value) => emits.push(value));
-  
+
           expect(emits).toEqual(['translated-message']);
         });
       });
