@@ -19,17 +19,17 @@ import { featureScopeName } from '../../transloco.scope';
   styleUrls: ['./autocount-search-popup.component.scss'],
 })
 export class AutoCountSearchPopupComponent implements OnDestroy {
-  @Input() public shouldSelectNameInput: boolean = false;
+  autoSelectNameInput = false;
 
   private readonly ORIGINAL_ROTATION = 'original';
-  private readonly CUSTOM_ROTATION = 'custom';
+  readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
   private readonly ORIGINAL_ROTATION_VALUES = [0];
   private readonly CARDINAL_ROTATION_VALUES = [0, 90, 180, 270];
 
   searchName = '';
   selectedConfidence = 80;
-  private rotationsList: Array<{ value: string; label: string }>;
+  rotationsList: Array<{ value: string; label: string }>;
   selectedRotation: { value: string; label: string };
   rotations = [0];
   customRotationResults = this.rotations.toString();
@@ -47,8 +47,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   searchId: string;
 
   @Output() editSearchArea = new EventEmitter<SecondarySearchArea>();
-  /** May emit parent search id of cancelled secondary search. */
-  @Output() close = new EventEmitter<string>();
+  @Output() close = new EventEmitter<void>();
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -119,16 +118,18 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     });
   }
 
-  search() {
-    this.shouldSelectNameInput = false;
+  selectNameInput() {
+    this.autoSelectNameInput = true;
+  }
 
+  search() {
     if (this.isEditSearch) {
       this.rerunSearch();
     } else {
       this.createPatternSearch();
     }
 
-    this.onClose();
+    this.reset();
   }
 
   private rerunSearch(): void {
@@ -164,12 +165,11 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   }
 
   cancel() {
-    this.shouldSelectNameInput = false;
-    this.onClose(this.searchId || this.area?.secondarySearchArea?.searchId);
+    this.onClose();
   }
 
   editSelection() {
-    this.onClose();
+    this.reset();
     this.editSearchArea.emit(this.area?.secondarySearchArea);
   }
 
@@ -232,12 +232,13 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.customRotationResults = this.rotations.toString();
   }
 
-  private onClose(parentSearchId?: string) {
+  private onClose() {
     this.reset();
-    this.close.emit(parentSearchId);
+    this.close.emit();
   }
 
   private reset() {
+    this.autoSelectNameInput = false;
     this.searchName = '';
     this.imgDataURL = '';
   }

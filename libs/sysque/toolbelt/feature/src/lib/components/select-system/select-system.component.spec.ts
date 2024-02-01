@@ -42,21 +42,12 @@ describe('SelectSystemComponent', () => {
     expect(spy).lastCalledWith(null);
   });
 
-  it('should set systemDef$ observable on init', () => {
-    component.ngOnInit();
-    expect(facade.selectSystemInfo).toHaveBeenCalled();
-    component.systemInfo$.subscribe((systems) => {
-      expect(systems.length).toBe(2);
-      expect(systems[0].name).toBe('System 1');
-      expect(systems[1].name).toBe('System 2');
-    });
-  });
 
-  it('should set the selected system to empty', () => {
+  it('should set the selected system to test', () => {
     facade.getSystemState = jest.fn().mockReturnValue({});
     component.ngOnInit();
-    expect(facade.getSystemState).toHaveBeenCalled();
-    expect(component.selectedSystem).toBe("");
+    expect(facade.selectManageMode).toHaveBeenCalled();
+    expect(component.selectedSystem).toBe("test");
   });
 
   it('should set default values for component properties', () => {

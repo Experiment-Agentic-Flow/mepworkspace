@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .sysque-alert-content {
   border-radius: 5px;
@@ -8,20 +8,26 @@
 }
 
 .sysque-alert-text {
-  display: flex;
+  font-family: $primary-font;
   align-items: center;
   gap: 8px;
   width: 100%;
   padding-left: 10px;
 }
 
-.ticons {
+.alert-name{
+  font-family: $primary-font;
+  font-weight: bold;
+  gap: 4px;
+  padding-left: 6px;
   display: flex;
-  padding-left: 5px;
-  padding-top: 3px;
-  height: 17px;
-  width: 18px;
-  align-items: flex-start;
+  align-items: center;
+}
+
+.ticons {
+  margin-top: 11px;
+  height: 16px;
+  width: 16px;
 }
 
 .ticonsX {
@@ -32,31 +38,36 @@
 }
 
 .warning {
-  background: var(--light-fill-color-system-caution-background, #FFF4CE);
+  background: $col_warning_light_orange;
   border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
 }
 
 .success {
-  background: var(--light-fill-color-system-success-background, #E6F4EA);
+  background: $col_success_light_green;
   border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
 }
 
 .error {
-  background: var(--light-fill-color-system-error-background, #FDECEC);
+  background: $col_error_light_red;
   border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
 }
 
 .info {
-  background: var(--light-stroke-color-control-stroke-default, #F6F6F680); 
+  background: $col_info; 
   border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
 }
 
 .msg-single{
   height: 50px;
+  display: flex;
   align-items: center;
+
+  .ticons {
+    margin-top: 0px;
+  }
 }
 
 .msg-multi{
-  height: 70px;
-  align-items: flex-start;
+  min-height: 50px;
+  max-height: 70px;
 }
