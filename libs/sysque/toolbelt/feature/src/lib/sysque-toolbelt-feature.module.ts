@@ -64,6 +64,9 @@ import { AnnotationSettingsComponent } from './components/workspace/annotation-s
 import { AnnotationSettingsTabComponent } from './components/workspace/annotation-settings/annotation-settings-tab/annotation-settings-tab.component';
 import { CableTrayComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
 import { ConduitSettingsComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/conduit-settings.component';
+import { AddFittingPanelFrameComponent } from './components/add-fitting-panel-frame/add-fitting-panel-frame.component';
+import { ManageModePanelFrameComponent } from './components/manage-mode-panel-frame/manage-mode-panel-frame.component';
+
 import { CableTrayElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/elevation-tag/cable-tray-elevation-tag.component';
 import { CableTrayItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/item-number-tag/cable-tray-item-number-tag.component';
 import { CableTraySpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/spool-tag/cable-tray-spool-tag.component';

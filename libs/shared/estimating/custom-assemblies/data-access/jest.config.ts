@@ -7,12 +7,6 @@ const jestJunitPath = "../../";
 export default {
   ...baseConfig,
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  globals: {
-    'ts-jest': {
-      ...baseConfig.globals['ts-jest'],
-      tsconfig: ['<rootDir>/tsconfig.spec.json']
-    }
-  },
   moduleNameMapper: {
     '^flat': `<rootDir>${workspacePath}node_modules/flat/index.js`,
     "@hcworkspace/shared-platform-mep-authenticate-data-access": `<rootDir>${workspacePath}libs/shared/platform/mep-authenticate/data-access/src/index.ts`,

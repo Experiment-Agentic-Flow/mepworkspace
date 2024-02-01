@@ -1,15 +1,16 @@
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, withLatestFrom } from 'rxjs/operators';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 
 @Injectable()
 export class SplitWindowTakeoffPublishOrchestrationEffects {
@@ -18,7 +19,7 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     private broadcastService: BroadcastService,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
     private coreTakeoffFacade: CoreTakeoffFacade
-  ) {}
+  ) { }
 
   showDrawingSnackbarInPrimaryDrawingWindow$ = createEffect(
     () =>
@@ -205,31 +206,27 @@ export class SplitWindowTakeoffPublishOrchestrationEffects {
     { dispatch: false }
   );
 
-  deleteLineItemsByAnnotationsFailed$ = createEffect(
+  updateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateTakeoffActions.estimateTakeoffError),
+        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess, GraphicalTakeoffActions.updateAnnotationGroupSuccess),
         withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsFailed()
-          );
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess());
         })
       ),
     { dispatch: false }
   );
 
-  deleteLineItemsByAnnotationsSuccess$ = createEffect(
+  updateLineItemByChangingAnnotationGroupFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
+        ofType(EstimateTakeoffActions.estimateTakeoffError, GraphicalTakeoffActions.updateAnnotationGroupFailure),
         withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(() => {
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess()
-          );
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure());
         })
       ),
     { dispatch: false }

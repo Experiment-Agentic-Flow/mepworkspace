@@ -7,12 +7,6 @@ const jestJunitPath = "../../";
 export default {
   ...baseConfig,
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  globals: {
-    'ts-jest': {
-      ...baseConfig.globals['ts-jest'],
-      tsconfig: ['<rootDir>/tsconfig.spec.json']
-    }
-  },
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
     '^flat': `<rootDir>${workspacePath}node_modules/flat/index.js`,
