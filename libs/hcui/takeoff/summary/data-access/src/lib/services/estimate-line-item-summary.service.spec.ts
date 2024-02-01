@@ -4,7 +4,7 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { of } from 'rxjs';
 
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';

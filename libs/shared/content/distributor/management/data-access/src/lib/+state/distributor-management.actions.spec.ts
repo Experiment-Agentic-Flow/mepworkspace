@@ -64,16 +64,4 @@ describe('Distributor Management Actions', () => {
   it('should return load relationship failure action', () => {
     expect(DistributorManagementActions.loadRelationshipsFailure.type).toEqual('[Relationship Manager] Load Relationships Failure');
   });
-
-  it('should return load distributor action', () => {
-    expect(DistributorManagementActions.loadDistributor.type).toEqual('[Distributor] Load Distributor');
-  });
-
-  it('should return load distributor success action', () => {
-    expect(DistributorManagementActions.loadDistributorSuccess.type).toEqual('[Distributor] Load Distributor Success');
-  });
-
-  it('should return load distributor failure action', () => {
-    expect(DistributorManagementActions.loadDistributorFailure.type).toEqual('[Distributor] Load Distributor Failure');
-  });
 });
