@@ -102,37 +102,4 @@ export class SplitWindowTakeOffOrchestratorEffects {
       ),
     { dispatch: false }
   );
-
-  updateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(
-          EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess,
-          GraphicalTakeoffActions.updateAnnotationGroupSuccess
-        ),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
-        map(() => {
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
-  updateLineItemByChangingAnnotationGroupFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateTakeoffActions.estimateTakeoffError, GraphicalTakeoffActions.updateAnnotationGroupFailure),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
-        map(() => {
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
-          );
-        })
-      ),
-    { dispatch: false }
-  );
 }
