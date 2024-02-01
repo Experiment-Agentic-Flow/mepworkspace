@@ -68,7 +68,8 @@ describe('ManageEstimateComponent', () => {
       return of(allUserProjects);
     },
     setProjectId(id: string) {},
-    trimbleConnectLicenseId$: EMPTY
+    trimbleConnectLicenseId$: EMPTY,
+    userId$: EMPTY
   };
 
   const estimatesFacadeStub = {
@@ -883,6 +884,59 @@ describe('ManageEstimateComponent', () => {
         component.setDefaultValues();
 
         expect(component.estimateForm.get('projectSelector').value).toBeNull();
+      });
+
+      it('should set estimateSelector to last duplicate estimate Id when exist on local storage lastDuplicateEstimateId and is copyFromEstimate and featureDuplicateEstimate are enabled ', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical],
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_DuplicateEstimate: true,
+        });
+        const trimbleConnectLicenseId = 'connectlicenseid1';
+        stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
+        const userId = 'userId1'
+        stateServiceStub.userId$ = of(userId);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.featureDuplicateEstimate = true;
+
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1')
+          .and.returnValue('selectedEstimateId')
+          .withArgs('lastIndustrySelected')
+          .and.returnValue(JSON.stringify({ type: 'Mechanical', name: 'mepEstimates.industry.mechanical' }));
+
+        component.setDefaultValues();
+
+        expect(component.selectedEstimateForCopy).toEqual({id:'selectedEstimateId', name:''});
+      });
+
+      it('should set estimateSelector to doNotCopyFromEstimateOption when copyFromEstimate and featureDuplicateEstimate are enabled', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.featureDuplicateEstimate = true;
+
+        component.setDefaultValues();
+
+        expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
+      });
+
+      it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.featureDuplicateEstimate = false;
+
+        component.setDefaultValues();
+
+        expect(component.selectedEstimateForCopy).toBe(undefined);
       });
     });
 
@@ -2960,28 +3014,6 @@ describe('ManageEstimateComponent', () => {
     expect((<any>component.doNotCopyFromEstimateOption).name).toEqual('Do not copy from Estimate');
   });
 
-  it('should set estimateSelector to doNotCopyFromEstimateOption when copyFromEstimate and featureDuplicateEstimate are enabled', () => {
-    const fixture = TestBed.createComponent(ManageEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.featureDuplicateEstimate = true;
-
-    component.setDefaultValues();
-
-    expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
-  });
-
-  it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', () => {
-    const fixture = TestBed.createComponent(ManageEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.featureDuplicateEstimate = false;
-
-    component.setDefaultValues();
-
-    expect(component.selectedEstimateForCopy).toBe(undefined);
-  });
-
   it('should set selectedEstimateForCopy to the selected value on onEstimateSelectionChanged', () => {
     const selectedEstimateForCopy = {
       id: 'testId',
@@ -3035,7 +3067,7 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, <any>{ projectId: undefined });
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{ projectId: undefined });
     });
 
     it('should duplicate the estimate in an existing project', () => {
@@ -3072,7 +3104,7 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, <any>{ projectId: selectedProject.id });
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{ projectId: selectedProject.id });
     });
 
     it('should duplicate the estimate in a new project', () => {
@@ -3090,6 +3122,8 @@ describe('ManageEstimateComponent', () => {
       });
       const trimbleConnectLicenseId = 'connectlicenseid1';
       stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
+      const userId = 'userId1'
+      stateServiceStub.userId$ = of(userId);
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -3111,7 +3145,7 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, true, <any>{
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, true, 'userId1', <any>{
         projectId: undefined,
         projectName: estName,
         trimbleConnectLicenseId: trimbleConnectLicenseId,
