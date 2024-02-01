@@ -1,6 +1,6 @@
 <div [ngClass]="getClassType()">
       <img *ngIf="alertType" class="ticons" alt={{altText}} src={{imagePath}}>
-      <div class="alert-name">{{alertName}}</div>
+      <div class="alert-name" *ngIf="showAlertName">{{alertName}}</div>
       <div class="sysque-alert-text" [innerHTML]="message"></div>     
       <img *ngIf="isDissmisible" class="ticonsX" alt="close" src="assets/img/close.png" (click)="onDismissClick()" >
 </div>

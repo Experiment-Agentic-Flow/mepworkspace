@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { setManageModeAction } from '../../+state/toolbelt.actions';
 import { Store } from '@ngrx/store';
 
@@ -9,11 +9,12 @@ import { Store } from '@ngrx/store';
 })
 export class ManageBtnComponent {
   rootPathValue="";
+  @Output()notify: EventEmitter<any> = new EventEmitter();
   constructor(private store:Store) {}
   
   setManageMode(){
+    this.notify.emit();
     this.store.dispatch(setManageModeAction({mode: true}))
-    console.log("toDo manage mode");
     
   }
 }
