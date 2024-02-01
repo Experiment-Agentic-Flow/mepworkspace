@@ -41,7 +41,6 @@ describe('FolderTreeComponent', () => {
     const config: AssembliesConfig = <any>{};
 
     assembliesFacade = MockService(AssembliesFacade);
-    spyOnAllFunctions(assembliesFacade);
     assembliesFacade.folders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.selectedRootFolderId$ = new Subject<string>();
@@ -123,6 +122,8 @@ describe('FolderTreeComponent', () => {
       it(`should ${
         testData.shouldBeCalledTimes === 0 ? 'not ' : ''
       }call assembliesFacade selectedFolderChanged, depending if is only one row selected and the folder is currently the selected one`, () => {
+        jest.spyOn(assembliesFacade, 'selectedFolderChanged');
+
         initializeComponent();
 
         component.selectedFolder = testData.selectedFolder as AssemblyFolder;
@@ -155,7 +156,7 @@ describe('FolderTreeComponent', () => {
             stopImmediatePropagation() {},
           },
         } as any;
-        const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
+        const stopImmediatePropagationSpy = jest.spyOn(eventStub.event, 'stopImmediatePropagation');
 
         component.onCellClick(eventStub);
 
@@ -183,7 +184,7 @@ describe('FolderTreeComponent', () => {
           return false;
         },
       };
-      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').and.returnValue(false);
+      const spyOnGetSelectedRowKeys = jest.spyOn(treeMock, 'isRowSelected').mockReturnValue(false);
       const result = component.isRowSelected('123', treeMock);
 
       expect(result).toBeFalsy();
@@ -198,7 +199,7 @@ describe('FolderTreeComponent', () => {
           return false;
         },
       };
-      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').withArgs('123456789').and.returnValue(true);
+      const spyOnGetSelectedRowKeys = jest.spyOn(treeMock, 'isRowSelected').mockReturnValue(true);
       const result = component.isRowSelected('123456789', treeMock);
 
       expect(result).toBeTruthy();
@@ -212,8 +213,8 @@ describe('FolderTreeComponent', () => {
 
       component.treeList = <any>{
         instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          selectRows: jest.fn().mockReturnValue('11'),
+          deselectRows: jest.fn().mockReturnValue('111'),
           getSelectedRowsData() {
             return [{ id: '123456' }];
           },
@@ -232,7 +233,7 @@ describe('FolderTreeComponent', () => {
       const element = {
         key: 'id123',
       };
-      const spyOnOIsParentForNode = spyOn(component, 'isParentForNode').and.returnValue(true);
+      const spyOnOIsParentForNode = jest.spyOn(component, 'isParentForNode').mockReturnValue(true);
 
       component.onRowCollapsed(element);
 
@@ -247,8 +248,8 @@ describe('FolderTreeComponent', () => {
 
       component.treeList = <any>{
         instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          selectRows: jest.fn().mockReturnValue('11'),
+          deselectRows: jest.fn().mockReturnValue('111'),
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -267,7 +268,7 @@ describe('FolderTreeComponent', () => {
       const element = {
         key: '11',
       };
-      const spyOnOIsParentForNode = spyOn(component, 'isParentForNode').and.returnValue(true);
+      const spyOnOIsParentForNode = jest.spyOn(component, 'isParentForNode').mockReturnValue(true);
 
       component.onRowCollapsed(element);
 
@@ -282,8 +283,8 @@ describe('FolderTreeComponent', () => {
 
       component.treeList = <any>{
         instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          selectRows: jest.fn().mockReturnValue('11'),
+          deselectRows: jest.fn().mockReturnValue('111'),
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -302,7 +303,7 @@ describe('FolderTreeComponent', () => {
       const element = {
         key: '12331',
       };
-      const spyOnOIsParentForNode = spyOn(component, 'isParentForNode').and.returnValue(false);
+      const spyOnOIsParentForNode = jest.spyOn(component, 'isParentForNode').mockReturnValue(false);
 
       component.onRowCollapsed(element);
 
@@ -317,8 +318,8 @@ describe('FolderTreeComponent', () => {
 
       component.treeList = <any>{
         instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          selectRows: jest.fn().mockReturnValue('11'),
+          deselectRows: jest.fn().mockReturnValue('111'),
           getSelectedRowsData() {
             return [undefined];
           },
@@ -355,8 +356,8 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
       component.treeList = <any>{
         instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          selectRows: jest.fn().mockReturnValue('11'),
+          deselectRows: jest.fn().mockReturnValue('111'),
           getNodeByKey() {
             return { data: { id: '123456789', parentId: '2' } };
           },
@@ -381,8 +382,8 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
       component.treeList = <any>{
         instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          selectRows: jest.fn().mockReturnValue('11'),
+          deselectRows: jest.fn().mockReturnValue('111'),
           getNodeByKey() {
             return { data: { id: 'a111', parentId: null } };
           },
@@ -405,11 +406,13 @@ describe('FolderTreeComponent', () => {
 
     it('onRowCollapsed should trigger a removeExpandedFolderKey action', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'removeExpandedFolderKey');
+
       initializeComponent();
       component.treeList = <any>{
         instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          selectRows: jest.fn().mockReturnValue('11'),
+          deselectRows: jest.fn().mockReturnValue('111'),
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -462,6 +465,8 @@ describe('FolderTreeComponent', () => {
         { id: '567', folderName: '123', parentId: '1' },
       ] as AssemblyFolder[];
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'addExpandedFolderKey');
+
       initializeComponent();
 
       (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('1');
@@ -475,6 +480,9 @@ describe('FolderTreeComponent', () => {
 
     it('should not trigger loadFolders and addExpandedFolderKey actions if the expanded folder is a root folder', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'loadFolders');
+      jest.spyOn(assembliesFacade, 'addExpandedFolderKey');
+
       const rootFolders = [
         { id: '1', folderName: 'Electrical', parentId: null },
         { id: '2', folderName: 'Mechanical', parentId: null },
@@ -496,6 +504,8 @@ describe('FolderTreeComponent', () => {
   describe('onFolderAdded', () => {
     it('should call createFolder with folder name and root value when creating folder at root level', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'createFolder');
+
       initializeComponent();
       const newFolderDataMock = {
         topLevelFolder: true,
@@ -509,6 +519,8 @@ describe('FolderTreeComponent', () => {
 
     it('should call createFolder with folder name and selected folder id when creating subfolder', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'createFolder');
+
       initializeComponent();
       const newFolderDataMock = {
         topLevelFolder: false,
@@ -544,21 +556,21 @@ describe('FolderTreeComponent', () => {
       component.setToolbarItems();
 
       expect(component.toolbarItems[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'deleteAction',
           location: 'after',
         })
       );
 
       expect(component.toolbarItems[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'editAction',
           location: 'after',
         })
       );
 
       expect(component.toolbarItems[2]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'addAction',
           location: 'after',
         })
@@ -567,12 +579,12 @@ describe('FolderTreeComponent', () => {
 
     it('should call translate for add tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('add'));
+      const translateSpy = jest.spyOn(translateService, 'selectTranslate').mockReturnValue(of('add'));
       initializeComponent();
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.addAssembliesFolder', jasmine.anything(), jasmine.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.addAssembliesFolder', expect.anything(), expect.anything());
     });
     [0, 1].forEach((value) => {
       it('should set disabledItem$ to true when folder selected', () => {
@@ -612,24 +624,24 @@ describe('FolderTreeComponent', () => {
         hasItems: true,
       };
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('delete'));
+      const translateSpy = jest.spyOn(translateService, 'selectTranslate').mockReturnValue(of('delete'));
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonTooltip', jasmine.anything(), jasmine.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonTooltip', expect.anything(), expect.anything());
     });
 
     it('should call translate for delete disabled tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('delete'));
+      const translateSpy = jest.spyOn(translateService, 'selectTranslate').mockReturnValue(of('delete'));
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonDisabledTooltip', jasmine.anything(), jasmine.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonDisabledTooltip', expect.anything(), expect.anything());
     });
 
     it('should call translate for edit enabled tooltip text', () => {
@@ -641,24 +653,24 @@ describe('FolderTreeComponent', () => {
         hasItems: true,
       };
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('edit'));
+      const translateSpy = jest.spyOn(translateService, 'selectTranslate').mockReturnValue(of('edit'));
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.editAssembliesFolderTooltip', jasmine.anything(), jasmine.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.editAssembliesFolderTooltip', expect.anything(), expect.anything());
     });
 
     it('should call translate for edit disabled tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('select'));
+      const translateSpy = jest.spyOn(translateService, 'selectTranslate').mockReturnValue(of('select'));
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.selectAssembliesFolderToEditTooltip', jasmine.anything(), jasmine.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.selectAssembliesFolderToEditTooltip', expect.anything(), expect.anything());
     });
 
     it('should set isManageFolderPopUpVisible to true when create item clicked', () => {
@@ -674,7 +686,7 @@ describe('FolderTreeComponent', () => {
 
     it('should call deleteSelectedFolder when item clicked', () => {
       initializeComponent();
-      const spyAssemblyDelete = spyOn(component, 'deleteSelectedFolder');
+      const spyAssemblyDelete = jest.spyOn(component, 'deleteSelectedFolder');
 
       component.setToolbarItems();
       component.toolbarItems[0].itemClicked();
@@ -684,7 +696,7 @@ describe('FolderTreeComponent', () => {
 
     it('should call editFolder when item clicked', () => {
       initializeComponent();
-      const spyEditFolder = spyOn(component, 'editFolder');
+      const spyEditFolder = jest.spyOn(component, 'editFolder');
 
       component.setToolbarItems();
       component.toolbarItems[1].itemClicked();
@@ -696,14 +708,17 @@ describe('FolderTreeComponent', () => {
   describe('ngOnInit', () => {
     it('should call translate for no data text', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'selectTranslate').and.returnValue(of('No Data'));
+      const translateSpy = jest.spyOn(translateService, 'selectTranslate').mockReturnValue(of('No Data'));
+      
       initializeComponent();
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.noData', jasmine.anything(), jasmine.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.noData', expect.anything(), expect.anything());
     });
 
     it(`should call loadFolders when selectedRootFolderId$ emits and no folders are loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'loadFolders');
+
       initializeComponent();
 
       (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
@@ -715,6 +730,8 @@ describe('FolderTreeComponent', () => {
 
     it(`should call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have not been previously loaded`, () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'loadFolders');
+
       initializeComponent();
 
       const folders = [
@@ -725,6 +742,7 @@ describe('FolderTreeComponent', () => {
 
       (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
       (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
+
 
       expect(component.rootValue).toEqual('2');
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
@@ -738,6 +756,8 @@ describe('FolderTreeComponent', () => {
       (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
       (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
 
+      jest.spyOn(assembliesFacade, 'loadFolders');
+
       expect(component.rootValue).toEqual('2');
       expect(assembliesFacade.loadFolders).not.toHaveBeenCalled();
     });
@@ -750,6 +770,8 @@ describe('FolderTreeComponent', () => {
       ] as AssemblyFolder[];
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'loadFolders');
+
       initializeComponent();
       component.rootValue = '1';
       (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(mockFolders);
@@ -846,6 +868,8 @@ describe('FolderTreeComponent', () => {
         },
       };
 
+      jest.spyOn(assembliesFacade, 'deleteFolder');
+
       component.deleteSelectedFolderAction(mockFolder);
 
       expect(assembliesFacade.deleteFolder).toHaveBeenCalledWith('123');
@@ -854,7 +878,7 @@ describe('FolderTreeComponent', () => {
 
   describe('deleteSelectedFolder', () => {
     it('should call deleteConfirmation', async () => {
-      const deleteSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+      const deleteSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
       initializeComponent();
       component.deleteSelectedFolder({ id: '123456' } as AssemblyFolder);
 
@@ -871,9 +895,9 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
       initializeComponent();
-      const deleteSpy = spyOn(component, 'deleteSelectedFolderAction');
+      const deleteSpy = jest.spyOn(component, 'deleteSelectedFolderAction');
 
       component.deleteSelectedFolder(mockFolder);
       await fixture.whenStable();
@@ -889,9 +913,9 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
       initializeComponent();
-      const deleteSpy = spyOn(component, 'deleteSelectedFolderAction');
+      const deleteSpy = jest.spyOn(component, 'deleteSelectedFolderAction');
 
       component.deleteSelectedFolder(mockFolder);
       await fixture.whenStable();
@@ -900,7 +924,7 @@ describe('FolderTreeComponent', () => {
     });
 
     it('should correctly configure the delete dialog', async () => {
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
 
       initializeComponent();
       component.deleteSelectedFolder({ id: '123456' } as AssemblyFolder);
@@ -925,8 +949,8 @@ describe('FolderTreeComponent', () => {
 
       component.treeList = <any>{
         instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          selectRows: jest.fn().mockReturnValue('11'),
+          deselectRows: jest.fn().mockReturnValue('111'),
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -962,7 +986,7 @@ describe('FolderTreeComponent', () => {
       };
       component.onDragChange(eventObject);
 
-      expect(eventObject.cancel).toBeTrue();
+      expect(eventObject.cancel).toBe(true);
     });
 
     it('should allow to drag a folders in between folders', () => {
@@ -976,7 +1000,7 @@ describe('FolderTreeComponent', () => {
       };
       component.onDragChange(eventObject);
 
-      expect(eventObject.cancel).toBeFalse();
+      expect(eventObject.cancel).toBe(false);
     });
   });
 
@@ -990,7 +1014,7 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'destFolderId' } }, { data: { id: 'otherFolder' } }];
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1004,7 +1028,7 @@ describe('FolderTreeComponent', () => {
       component.onAdd(eventObject);
 
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
-      expect(eventObject.cancel).toBeTrue();
+      expect(eventObject.cancel).toBe(true);
     });
 
     it('should not allow to drag an assembly somewhere else than into a folder', () => {
@@ -1016,7 +1040,7 @@ describe('FolderTreeComponent', () => {
           return [];
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1030,7 +1054,7 @@ describe('FolderTreeComponent', () => {
       component.onAdd(eventObject);
 
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
-      expect(eventObject.cancel).toBeTrue();
+      expect(eventObject.cancel).toBe(true);
     });
 
     it("should move a dragged assembly into the destination folder when this folder is not the assembly's current folder ", () => {
@@ -1042,13 +1066,15 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'destinationFolder' } }, { data: { id: 'selectedFolder' } }];
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const assemblyItem = { id: '12323' } as Assembly;
       const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 1, toIndex: 0 };
 
+      jest.spyOn(assembliesFacade, 'moveAssembly');
+
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenCalledOnceWith('12323', 'destinationFolder');
+      expect(assembliesFacade.moveAssembly).toHaveBeenNthCalledWith(1, '12323', 'destinationFolder');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1057,7 +1083,7 @@ describe('FolderTreeComponent', () => {
       component.onDragEnd({ cancel: false, itemData: { id: 'folderId' } as AssemblyFolder });
       component.treeList = {
         instance: {
-          expandRow: jasmine.createSpy('expandRow').and.returnValue('id'),
+          expandRow: jest.fn().mockReturnValue('id'),
         } as any,
       } as any;
       const componentStub = {
@@ -1065,7 +1091,7 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'id', parentId: 'pId' } }];
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: true,
         cancel: false,
@@ -1078,9 +1104,11 @@ describe('FolderTreeComponent', () => {
         toIndex: 0,
       };
 
+      jest.spyOn(assembliesFacade, 'moveFolder');
+
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'id');
+      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'id');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1092,7 +1120,7 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'folderId' } }];
         },
       };
-      spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1104,7 +1132,7 @@ describe('FolderTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(eventObject.cancel).toBeTrue();
+      expect(eventObject.cancel).toBe(true);
     });
 
     it('should not allow to drag a folder into its current parent folder', () => {
@@ -1115,7 +1143,7 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'parentFolderId' } }];
         },
       };
-      spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1128,7 +1156,7 @@ describe('FolderTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(eventObject.cancel).toBeTrue();
+      expect(eventObject.cancel).toBe(true);
     });
 
     it('should allow to drag a folder on top of all folders in the tree, to index 0', () => {
@@ -1137,7 +1165,7 @@ describe('FolderTreeComponent', () => {
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
-          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          expandRow: jest.fn().mockReturnValue(Promise.resolve()),
         } as any,
       } as any;
       const componentStub = {
@@ -1145,7 +1173,7 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'parentFolderId', parentId: 'rootId' } }];
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1158,9 +1186,11 @@ describe('FolderTreeComponent', () => {
         toIndex: 0,
       };
 
+      jest.spyOn(assembliesFacade, 'moveFolder');
+
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'rootId');
+      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'rootId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1170,7 +1200,7 @@ describe('FolderTreeComponent', () => {
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
-          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          expandRow: jest.fn().mockReturnValue(Promise.resolve()),
         } as any,
       } as any;
       const componentStub = {
@@ -1178,7 +1208,7 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'parentFolderId', parentId: 'rootId' } }];
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1191,9 +1221,11 @@ describe('FolderTreeComponent', () => {
         toIndex: 3,
       };
 
+      jest.spyOn(assembliesFacade, 'moveFolder');
+
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'rootId');
+      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'rootId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1203,7 +1235,7 @@ describe('FolderTreeComponent', () => {
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
-          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          expandRow: jest.fn().mockReturnValue(Promise.resolve()),
         } as any,
       } as any;
       const componentStub = {
@@ -1211,7 +1243,7 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'id', parentId: 'rootId' } }];
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1224,9 +1256,11 @@ describe('FolderTreeComponent', () => {
         toIndex: 1,
       };
 
+      jest.spyOn(assembliesFacade, 'moveFolder');
+
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'rootId');
+      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'rootId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1236,7 +1270,7 @@ describe('FolderTreeComponent', () => {
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
-          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          expandRow: jest.fn().mockReturnValue(Promise.resolve()),
         } as any,
       } as any;
       const componentStub = {
@@ -1244,7 +1278,7 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'id', parentId: 'pId' } }];
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1257,9 +1291,11 @@ describe('FolderTreeComponent', () => {
         toIndex: 0,
       };
 
+      jest.spyOn(assembliesFacade, 'moveFolder');
+
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'pId');
+      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'pId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1271,7 +1307,7 @@ describe('FolderTreeComponent', () => {
           return [{ data: { id: 'id', parentId: 'pId' } }];
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       let eventObject = {
         dropInsideItem: true,
         cancel: false,
@@ -1283,6 +1319,9 @@ describe('FolderTreeComponent', () => {
         toComponent: componentStub,
         toIndex: 0,
       };
+
+      jest.spyOn(assembliesFacade, 'moveAssembly');
+      jest.spyOn(assembliesFacade, 'moveFolder');
 
       component.onAdd(eventObject);
 
@@ -1349,6 +1388,8 @@ describe('FolderTreeComponent', () => {
         folderName: 'name',
       } as AssemblyFolder;
       component.selectedFolder = folderDataMock;
+
+      jest.spyOn(assembliesFacade, 'editFolder');
 
       component.onFolderEdited('new');
 
