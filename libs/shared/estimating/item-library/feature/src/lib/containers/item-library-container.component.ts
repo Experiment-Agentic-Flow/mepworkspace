@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs/operators';
-import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { map, take } from 'rxjs/operators';
+import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
 
 @Component({
@@ -20,18 +19,15 @@ export class ItemLibraryContainerComponent {
     private stateService: StateService,
     private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition
   ) {
-    this.contentListOptions$ = this.stateService.applicationSettings$.pipe(
-      takeUntilDestroyed(),
-      map((applicationSettings) => {
-        const options: ContentListOptions = {
+    this.contentListOptions$ = this.stateService.region$.pipe(
+      take(1),
+      map((region) => {
+        const options = createContentListOptions({
           scope: this.scope,
-          categories: [this.scope, applicationSettings.region],
-          addListItemOptions: {
-            searchConfigs: [],
-          },
-          isAddListItemButtonHidden: true,
+          categories: [this.scope, region],
+          isAddItemToListEnabled: false,
           columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
-        };
+        });
         return options;
       })
     );

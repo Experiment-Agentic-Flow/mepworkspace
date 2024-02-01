@@ -41,7 +41,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       this.mepGrid?.dxGrid.instance.refresh();
     }
   }
-  @Input() isAddListItemButtonHidden: boolean;
+  @Input() isAddItemToListEnabled: boolean;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   constructor(
@@ -98,7 +98,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
         disableItem$: this.isReadonlyContentList$,
-        hideItem$: of(this.isAddListItemButtonHidden),
+        hideItem$: of(!this.isAddItemToListEnabled),
         tooltipText$: this.isReadonlyContentList$.pipe(
           map((isReadonly) => {
             if(isReadonly) {

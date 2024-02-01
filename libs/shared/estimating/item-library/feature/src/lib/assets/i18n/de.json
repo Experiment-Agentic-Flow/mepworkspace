@@ -1,10 +1,15 @@
 {
   "columns": {
-    "catalogNumber": "Catalog Number",
-    "description": "Item Description",
-    "size": "Size",
-    "itemType": "Item Type",
-    "manufacturer": "Manufacturer",
-    "itemSource": "Item Source"
+    "description": "Artikelbeschreibung",
+    "material": "Material",
+    "itemType": "Artikeltyp",
+    "size": "Abmessung",
+    "manufacturer": "Hersteller",
+    "price": "Preis",
+    "labor": "Arbeit",
+    "quantityIs": "Menge ist",
+    "catalogNumber": "Katalognummer",
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit"
   }
 }

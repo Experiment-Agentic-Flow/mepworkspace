@@ -581,7 +581,8 @@
       "@hcworkspace/takeoff/shared/ui": ["libs/hcui/takeoff/shared/ui/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
-      "jszip": ["node_modules/jszip/dist/jszip.min.js"]
+      "jszip": ["node_modules/jszip/dist/jszip.min.js"],
+      "flat": ["node_modules/flat/index.js"]
     }
   },
   "exclude": ["node_modules", "tmp"]
