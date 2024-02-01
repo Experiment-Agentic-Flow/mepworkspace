@@ -1,0 +1,64 @@
+<div 
+    *ngIf="{settings: inGroudProperties$ | async, opts: inGroudPropertiesOptions$ | async, calcValue: calculatedCs$ | async } as inGroudProperties">
+    <div *ngIf="inGroudProperties.settings !== undefined && inGroudProperties.opts !== undefined && (inGroudProperties.opts.soilThermalResistivity.available || inGroudProperties.opts.showSoilResistivityDropDown)">
+        <div class="correction-factor-container">
+            <div class="correction-factor-sub-container">
+                <div class="modus-text-input correction-factor-label-inputtext-container" *ngIf="!inGroudProperties.opts.showSoilResistivityDropDown"
+                style="width: 240px; line-height: 32px; padding: 0px;">
+                    <div class="label-container">
+                        <label class="label-text-normal">Soil Thermal Resistivity (K.m/W)</label>
+                    </div>
+                    <div class="input-container medium"
+                        [ngClass]="{'error' : checkIfSoilThermalResValid(inGroudProperties.settings.soilThermalResistivity, inGroudProperties.opts.soilThermalResistivity) === false }">
+                        <input inputmode="numeric" maxlength="10" type="number" name="str" id="str"
+                            [(ngModel)]="inGroudProperties.settings.soilThermalResistivity"
+                            (change)="onUpdateSoilThermalRes(inGroudProperties.settings.soilThermalResistivity)"
+                            (keyup)="checkApplyBtnStatus()" />
+                    </div>
+                    <label *ngIf="!checkIfSoilThermalResValid(inGroudProperties.settings.soilThermalResistivity, inGroudProperties.opts.soilThermalResistivity)"
+                        class="sub-text error" style="line-height: normal">Soil Thermal Resistivity should be between {{inGroudProperties.opts.soilThermalResistivity.minValue}} and {{inGroudProperties.opts.soilThermalResistivity.maxValue}} K.m/W</label>
+                </div>
+
+                <!---->
+                <!-- <label class="cable-label-text" style="width: 200px;">Size and Rating</label> -->
+                <div class="dropdown-container" style="width: 240px; line-height: 32px;" *ngIf="inGroudProperties.opts.showSoilResistivityDropDown">
+                    <label class="cable-label-text" style="line-height: 36px;">Soil Thermal Resistivity (K.m/W)</label> 
+                    <div class="dropdown-input-container" style="width: 224px; height: 16px;">
+                        <mat-select id="strdropdown" class="dropdown-input-text dropdown-icon-16" [(ngModel)]="inGroudProperties.settings.soilThermalResistivity"
+                            (selectionChange)="onUpdateStr($event)">
+                            <mat-option class="dropdown-input-text dropdown-option-notick"
+                                *ngFor="let item of inGroudProperties.opts.soilThermalResistivitySelOptions.availableOptions" [value]="item.value" >
+                                {{item.value}}
+                            </mat-option>
+                        </mat-select>
+                    </div>
+                </div>
+                <!---->
+                <div class="modus-text-input correction-factor-label-inputtext-container" style="width: 240px; line-height: 32px; padding: 0px;">
+                    <div class="label-container">
+                        <label class="label-text-normal" style="width: 184px;">Cs</label>
+                        <div class="correction-factor-override-button-container">
+                            <mep-electricaldomain-override-button [shouldOverride]="inGroudProperties.settings.shouldOverrideCs"
+                                (updateOverride)="onUpdateShouldOverrideCs($event)">
+                            </mep-electricaldomain-override-button>
+                        </div>
+                    </div>
+                    <div class="modus-text-input"
+                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCs === false}"
+                        style="width: 240px; padding: 0px;">
+                        <div class="input-container medium correction-factor-input-text"
+                            [ngClass]="{'error' : checkIfCsValid(cs.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs) === false }">
+                            <input inputmode="numeric" maxlength="10" type="number" name="cs" id="cs" #cs
+                                [(ngModel)]="inGroudProperties.settings.shouldOverrideCs === true ? inGroudProperties.settings.overrideCs : inGroudProperties.calcValue"
+                                (change)="onUpdateOverrideCs(cs.value)" (keyup)="checkApplyBtnStatus()" />
+                        </div>
+                        <label *ngIf="!checkIfCsValid(cs.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)"
+                            class="sub-text error" style="line-height: normal">Overriden Cs should be between
+                            {{inGroudProperties.opts.overrideCs.minValue}} and {{inGroudProperties.opts.overrideCs.maxValue}}</label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
