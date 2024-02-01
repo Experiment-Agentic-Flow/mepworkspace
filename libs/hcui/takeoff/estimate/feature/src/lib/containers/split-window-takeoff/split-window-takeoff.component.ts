@@ -140,7 +140,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
     if (!linkSnackBarDetails.isOpen) {
       return;
     }
-    this.stateService.showLinkLineItemSnackbar(
+    this.estimateTakeoffFacade.linkAnnotation(
       linkSnackBarDetails.lineItem.id,
       linkSnackBarDetails.lineItem.itemDescription,
       linkSnackBarDetails.lineItemType

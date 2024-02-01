@@ -7,6 +7,7 @@ import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 import { Actions, ofType } from '@ngrx/effects';
 import { Observable } from 'rxjs';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -95,4 +96,15 @@ export class EstimateTakeoffFacade {
       })
     );
   }
+
+  linkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
+    this.store.dispatch(
+      EstimateTakeoffActions.linkAnnotation({
+        selectedLineItemId,
+        itemDescription,
+        lineItemType,
+      })
+    );
+  }
+
 }
