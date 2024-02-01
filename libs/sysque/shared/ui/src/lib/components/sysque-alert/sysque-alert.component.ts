@@ -12,7 +12,7 @@ export class SysqueAlertComponent implements OnInit {
   @Input() alertType: string;
   @Input() isShow: boolean;
   @Input() alertName?: string;
-  @Input() showAlertName?: boolean;
+  @Input() showAlertName: boolean;
 
   imagePath: string;
   classList: string;
