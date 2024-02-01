@@ -1,0 +1,207 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+.s-panel-frame {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 5px;
+  display: flex;
+  padding: 15px !important;
+  padding-left: 12px;
+  padding-top: 5px;
+  flex: 1;
+
+  .button.style-borderless {
+    background-color: var(--modus-btn-text-primary-bg, transparent);
+    color: rgba(0, 0, 0, 0.9) !important;
+    font-size: 14px;
+    font-family:  $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+  }
+
+  .panel_name {
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 14px;
+    font-family:  $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word;
+  }
+
+  .dropdown-toggle-c {
+    display: flex;
+  }
+
+  .dx-texteditor.dx-editor-outlined {
+    background: transparent !important;
+    border: unset !important;
+    border-radius: 4px;
+  }
+
+  .dx-dropdowneditor-button.dx-state-active .dx-dropdowneditor-icon,
+  .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon {
+    background-color: transparent !important;
+    border-color: transparent;
+    color: transparent !important;
+    opacity: unset;
+  }
+
+  .dx-dropdowneditor .dx-dropdowneditor-active .dx-dropdowneditor-icon {
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 0px solid transparent;
+    color: transparent;
+    font: '18px/18px DXIcons', system-ui, sans-serif;
+    width: 32px;
+    height: 100%;
+    text-align: center;
+    border-radius: 3px;
+    background-color: transparent !important;
+  }
+
+  .custom-select-system-icon {
+    color: rgba(0, 0, 0, 0.61);
+    height: 8px;
+    font-size: 12px;
+    font-family: 'Segoe Fluent Icons', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 12px;
+    word-wrap: break-word;
+    margin-top: 2px;
+  }
+
+  .panel-name {
+    padding-bottom: 2px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    display: inline-flex;
+  }
+
+  .panel-name ::ng-deep .dx-widget {
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 14px;
+    font-family:  $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word;
+  }
+
+  .panel-name ::ng-deep .dx-dropdowneditor-button .dx-button-content {
+    margin-top: 5px;
+  }
+
+  .panel-name ::ng-deep .dx-texteditor-input-container {
+    width: 120px !important;
+  }
+
+  .modus-checkbox-r {
+    align-items: center;
+    color: rgba(0, 0, 0, 0.9) !important;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: row;
+    font-family:  $primary-font !important;
+    font-size: 14px;
+    height: 1.5rem;
+    text-align: center;
+    white-space: break-word !important;
+    font-weight: 400;
+    line-height: 20px;
+  }
+
+  .modus-checkbox label {
+    color: rgba(0, 0, 0, 0.9) !important;
+    font-family:  $primary-font !important;
+    font-weight: 400;
+    line-height: 20px;
+    font-size: 14px;
+  }
+
+  .group-context-menu {
+    position: relative;
+  }
+
+  hcworkspace-context-menu {
+    position: absolute;
+    z-index: 9999;
+    width: 400px;
+    display: flex;
+    flex-direction: row-reverse;
+    margin-top: 33px;
+    padding-top: 4.82px;
+    padding-bottom: 4.82px;
+    right: 0;
+    top: 0;
+  }
+
+  .group-btn {
+    width: 26.43px;
+    margin-top: 30px;
+    height: 28.93px;
+    padding-top: 4.82px;
+    padding-bottom: 4.82px;
+    transform: rotate(-90deg);
+    transform-origin: 0 0;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex;
+    margin-left: 10px;
+  }
+
+  .apply-section {
+    text-align: center;
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 14px;
+    font-family:  $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word;
+    width: 100%;
+  }
+
+  .h-line {
+    width: 90%;
+    height: 0px;
+    border: 1px rgba(0, 0, 0, 0.08) solid;
+    margin: 12px;
+    margin-top: 20px;
+  }
+
+  .apply-container {
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+  }
+}
+
+.addFitting-mode {
+  width: 391px;
+  height: 863px;
+  padding: 18px;
+}
+
+.manage-mode {
+  width: 550px;
+  height: 863px;
+  padding: 18px;
+  gap: 16px;
+}
+
+::ng-deep .root-path-container {
+  background-color: rgba(255, 255, 255, 0);
+}
+
+.std-position{
+  position: absolute !important;
+  bottom: 0px !important;
+  display: flex;
+  flex-direction: column;
+}
+.manage-mode-position{
+  position: absolute !important;
+  bottom: 70px !important;
+}

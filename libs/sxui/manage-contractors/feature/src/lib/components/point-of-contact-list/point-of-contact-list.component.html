@@ -5,7 +5,7 @@
         <img [src]="user?.imageSrc" width="22" />
       </div>
       <div id="pointOfContactUsernameValue" class="fx-flex-username fx-layout-align-start">{{ user?.userName }}</div>
-      <div class="fx-flex-width-40 fx-layout-align-space-between-center">
+      <div class="fx-flex-width-40 fx-layout-align-space-between-center details-actions-container">
         <a id="pointOfContactNotificationIcon" class="margin-right-10" (click)="onClickNotification(user)">
           <img [src]="getNotificationImageUrl(user)" width="12" />
         </a>
