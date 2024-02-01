@@ -127,7 +127,6 @@ import {
   SxuiManageContractorsDataAccessModule,
 } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
@@ -303,7 +302,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SxuiManageContractorsDataAccessModule.forRoot(contractorConfig),
     SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
-    MatTabsModule,
     SxuiJobAnalysisFeatureModule,
     SxuiQuotesAndOrdersFeatureModule,
     SxuiSearchFeatureModule,
