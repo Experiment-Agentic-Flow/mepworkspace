@@ -1,11 +1,13 @@
+import { isEqual } from 'lodash.isequal';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectEstimateComponent } from './select-estimate.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { StateService } from '../../application-services/state.service';
 
 describe('SelectEstimateComponent', () => {
   let component: SelectEstimateComponent;
@@ -17,7 +19,11 @@ describe('SelectEstimateComponent', () => {
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
-    
+
+    const stateServiceStub = {
+      userId$: EMPTY
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -30,9 +36,15 @@ describe('SelectEstimateComponent', () => {
       ],
       declarations: [SelectEstimateComponent, MockComponent(NgSelectComponent)],
       providers:[
+         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
       ]
     }).compileComponents();
+
+    const _localStorage = Object.getPrototypeOf(localStorage);
+    spyOn(_localStorage, 'getItem');
+    spyOn(_localStorage, 'setItem');
+    spyOn(_localStorage, 'removeItem');
 
     fixture = TestBed.createComponent(SelectEstimateComponent);
     component = fixture.componentInstance;
@@ -98,6 +110,55 @@ describe('SelectEstimateComponent', () => {
 
       expect(component.ngUnsubscribe$.next).toHaveBeenCalled();
       expect(component.ngUnsubscribe$.complete).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should put name from all estimates for selectedEstimateForCopy', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const userId = 'userId1'
+      stateServiceStub.userId$ = of(userId);
+      const _localStorage = Object.getPrototypeOf(localStorage);
+        (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1')
+          .and.returnValue('id-1');
+
+      component.selectedEstimateForCopy = {id:'id-1', name:''};
+
+      component.ngOnChanges();
+
+      expect(component.selectedEstimateForCopy.name).toEqual('First Estimate');
+    });
+
+    it('should remove last duplicate estimate id from localstorage if is not on all estimates', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const userId = 'userId1'
+      stateServiceStub.userId$ = of(userId);
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1')
+          .and.returnValue('id-not-in-all-estimates')
+
+      component.stateUserId = userId;
+      component.selectedEstimateForCopy = {id:'id-not-in-all-estimates', name:''};
+
+      component.ngOnChanges();
+
+      expect(window.localStorage.removeItem).toHaveBeenCalledWith(
+            'lastDuplicateEstimateId-userId1'
+          );
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it(`should set stateUserId`, () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const userId = 'userId1'
+      stateServiceStub.userId$ = of(userId);
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.stateUserId).toEqual(userId);
     });
   });
 });
