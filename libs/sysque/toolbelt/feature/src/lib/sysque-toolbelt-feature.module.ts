@@ -64,9 +64,14 @@ import { AnnotationSettingsComponent } from './components/workspace/annotation-s
 import { AnnotationSettingsTabComponent } from './components/workspace/annotation-settings/annotation-settings-tab/annotation-settings-tab.component';
 import { CableTrayComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
 import { ConduitSettingsComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/conduit-settings.component';
-import { ElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/elevation-tag/elevation-tag.component';
-import { ItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/item-number-tag/item-number-tag.component';
-import { SpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/spool-tag/spool-tag.component';
+import { CableTrayElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/elevation-tag/cable-tray-elevation-tag.component';
+import { CableTrayItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/item-number-tag/cable-tray-item-number-tag.component';
+import { CableTraySpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/spool-tag/cable-tray-spool-tag.component';
+import { CableTraySizeTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/size-tag/cable-tray-size-tag.component';
+import { ConduitSettingsElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/elevation-tag/conduit-settings-elevation-tag.component';
+import { ConduitSettingsItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/item-number-tag/conduit-settings-item-number-tag.component';
+import { ConduitSettingsSizeTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/size-tag/conduit-settings-size-tag.component';
+import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/spool-tag/conduit-settings-spool-tag.component';
 
 @NgModule({
   imports: [
@@ -137,9 +142,14 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     AnnotationSettingsTabComponent,
     CableTrayComponent,
     ConduitSettingsComponent,
-    ElevationTagComponent,
-    ItemNumberTagComponent,
-    SpoolTagComponent
+    CableTrayElevationTagComponent,
+    CableTrayItemNumberTagComponent,
+    CableTraySizeTagComponent,
+    CableTraySpoolTagComponent,
+    ConduitSettingsElevationTagComponent,
+    ConduitSettingsItemNumberTagComponent,
+    ConduitSettingsSizeTagComponent,
+    ConduitSettingsSpoolTagComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -178,9 +188,14 @@ import { SpoolTagComponent } from './components/workspace/annotation-settings/an
     AnnotationSettingsTabComponent,
     CableTrayComponent,
     ConduitSettingsComponent,
-    ElevationTagComponent,
-    ItemNumberTagComponent,
-    SpoolTagComponent
+    CableTrayElevationTagComponent,
+    CableTrayItemNumberTagComponent,
+    CableTraySizeTagComponent,
+    CableTraySpoolTagComponent,
+    ConduitSettingsElevationTagComponent,
+    ConduitSettingsItemNumberTagComponent,
+    ConduitSettingsSizeTagComponent,
+    ConduitSettingsSpoolTagComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
