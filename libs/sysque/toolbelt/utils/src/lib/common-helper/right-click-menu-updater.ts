@@ -13,7 +13,7 @@ export class RightClickMenuUpdater {
         { text: '3.5x3.5' },
         { text: '4x4' },
     ];
-    menuItems = [];
+    menuItems: any = [];
 
     menuItemsUpdate(item: Item, defaultCategory: string) : any{
       this.menuItems = [];
@@ -32,7 +32,7 @@ export class RightClickMenuUpdater {
         this.menuItems.push({ text: 'Edit' }, { text: 'Delete' });
       }
       if (item.id != null && item.id != '' && item.shape != 'CustomContent') {
-        this.menuItems.push({ text: 'Download latest fitting' });
+        this.menuItems.push({ text: 'Download Latest Fitting' });
       }
     } else {
         this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
