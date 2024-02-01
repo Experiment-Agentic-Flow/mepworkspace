@@ -38,8 +38,10 @@ describe('SelectEstimateComponent', () => {
         MockModule(NgSelectModule),
       ],
       declarations: [SelectEstimateComponent],
-      providers: [{ provide: HcuiEstimatesFacade, useFactory: () => estimateFacade }],
-         { provide: StateService, useFactory: () => stateServiceStub },
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
+      ],
     }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
