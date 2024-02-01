@@ -7,9 +7,9 @@ export class GlobalConstants {
     // dialogs names according to the tool-item.data.ts structure
     public static ABOUT_ELECTRICAL_NAME_DIALOG: string = 'About Electrical';
     public static IMPORT_SCHEDULE_NAME_DIALOG: string = 'Import Schedule';
-    public static CREATE_SYSTEM_NAME_DIALOG: string = 'Apply Equipment Details'; //Create System
-    public static RENAME_SYSTEM_NAME_DIALOG: string = 'Code Checking'; //Rename System
-    public static REMOVE_SYSTEM_NAME_DIALOG: string = 'Go To System'; //Remove System
+    public static CREATE_SYSTEM_NAME_DIALOG: string = 'Create System';
+    public static RENAME_SYSTEM_NAME_DIALOG: string = 'Rename System';
+    public static REMOVE_SYSTEM_NAME_DIALOG: string = 'Remove System';
     public static APPLY_PANEL_DATA_NAME_DIALOG: string = 'Apply Panel/Circuit Data';
     public static CONFIGURATION_LOCATION_NAME_DIALOG: string = 'Configuration Location';
     public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
@@ -19,6 +19,7 @@ export class GlobalConstants {
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
     public static ELECTRIC_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
+    public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -28,6 +29,7 @@ export class GlobalConstants {
     public static DOCKED_SYSTEM_STATE: string = "dockedSystemState";
     public static ADD_FITTING_SYSTEM_STATE: string = "addFittingSystemState";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
+    public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
@@ -63,5 +65,6 @@ export const dialogMap = new Map<string, string>([
     ["apply-equipment-device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
     ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
     ["electrical-settings-dialog", GlobalConstants.ELECTRIC_SETTINGS_DIALOG],
-    ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG]
+    ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG],
+    ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG]
 ])

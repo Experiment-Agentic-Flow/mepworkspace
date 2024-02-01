@@ -26,6 +26,7 @@ export interface ViewLoad {
   loading?: Loading;
   disconnection?: EarthFaultDisconnectionTime;
   diversity?: Diversity;
+  cableSizing?: CableSizing;
 }
 
 export interface LoadOptions {
@@ -35,6 +36,7 @@ export interface LoadOptions {
   disconnection?: EarthFaultDisconnectionTimeOptions;
   regulation?: Regulation;
   diversity?: DiversityOptions;
+  cableSizing?: CableSizingOptions;
   nonEditableProperties: string[];
   unrestrictedProperties: string[];
 }
@@ -95,6 +97,10 @@ export interface Loading {
 export interface Diversity {
   diversityFactor: number;
   isDuty: boolean;
+}
+
+export interface CableSizing {
+  maxCableSize: number | null;
 }
 
 export interface LoadTypeOptions {
@@ -174,6 +180,13 @@ export interface DiversityOptions {
   diversityFactor: NumberOptions;
   isDuty: BooleanOptions;
   calculatedDiversityFactor: number;
+}
+
+export interface CableSizingOptions {
+  maxCableSize: SelectionOptions<number | null>;
+  isConnectedToCable: boolean;
+  isAutoCableSize: boolean;
+  fixedCableSize: number | null;
 }
 
 export interface CalculatedValues {

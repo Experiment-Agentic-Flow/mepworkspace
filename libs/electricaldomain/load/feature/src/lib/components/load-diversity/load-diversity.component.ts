@@ -47,7 +47,7 @@ export class LoadDiversityComponent implements OnInit {
     });
 
     this.loadFacade.diversityOptions$.pipe().subscribe(diversityOpts => {
-      //console.log('%cIn earthFaultDisconnectionTimeOptions$.pipe() in mep-load-diversity', 'background: black; color: LightGreen');
+      //console.log('%cIn diversityOptions$.pipe() in mep-load-diversity', 'background: black; color: LightGreen');
       if (diversityOpts !== null && diversityOpts !== undefined) {
         this.diversityOptions = diversityOpts;
       }

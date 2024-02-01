@@ -76,10 +76,6 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  get copyJobOrchestratorURI() {
-    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
-    //return "https://localhost:59445/copyjoborchestrators";
-  },
   get symbolPointsURI() {
     return 'https://dev-services.trimbleplatform.ninja/symbolpoint';
     //return 'http://localhost:7966/symbolpoint';
