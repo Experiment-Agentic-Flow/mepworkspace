@@ -42,6 +42,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.documentManager\MEP.automation.documentManager.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingCompare\MEP.automation.drawingCompare.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />

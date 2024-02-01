@@ -13,7 +13,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { FolderTreeComponent } from './folder-tree.component';
 import { FormsModule } from '@angular/forms';
-import { editFolder } from 'libs/shared/estimating/custom-assemblies/data-access/src/lib/+state/assemblies.actions';
 
 @Directive({
   selector: '[mepSpinner]',
