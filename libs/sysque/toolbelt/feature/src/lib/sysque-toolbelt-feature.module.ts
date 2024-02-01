@@ -55,7 +55,7 @@ import { ElectricalSettingsComponent } from './components/tools/electrical-setti
 import { MatTabsModule } from '@angular/material/tabs';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CircuitParameterContainerComponent } from './components/circuit-parameter-container/circuit-parameter-container.component';
-import { CircuitFilterComponent } from './components/circuit-parameter-container/circuit-filter/circuit-filter.component';
+import { PanelCircuitFilterComponent } from './components/circuit-parameter-container/panel-circuit-filter/panel-circuit-filter.component';
 import { SysqueSelectColorComponent } from './components/sysque-select-color/sysque-select-color.component';
 import { RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
 import { ManageModeComponent } from './components/manage-mode/manage-mode.component';
@@ -131,7 +131,7 @@ import { ContainmentFilterComponent } from './components/circuit-parameter-conta
     ResultContainerComponent,
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
-    CircuitFilterComponent,
+    PanelCircuitFilterComponent,
     RangeNumberBoxComponent,
     AddFittingModeComponent,
     ManageModeComponent,
@@ -176,7 +176,7 @@ import { ContainmentFilterComponent } from './components/circuit-parameter-conta
     ElectricalSettingsComponent,
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
-    CircuitFilterComponent,
+    PanelCircuitFilterComponent,
     RangeNumberBoxComponent,
     AnnotationSettingsComponent,
     AnnotationSettingsTabComponent,
