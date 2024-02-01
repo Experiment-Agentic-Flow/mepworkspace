@@ -3,7 +3,6 @@ export interface IFeatureToggle {
   IndirectLabor: boolean;
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
-  TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
@@ -38,7 +37,6 @@ export interface IFeatureToggle {
   SX_DEV_SendERP: boolean;
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
-  TruEst_TopazDiscoveryUK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -62,6 +60,7 @@ export interface IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
+  TruEst_ItemLibraryNew: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -70,7 +69,6 @@ export class FeatureToggleData implements IFeatureToggle {
   BreakdownFactor: boolean;
   TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
-  TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
@@ -109,7 +107,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_Alternates: boolean;
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
-  TruEst_TopazDiscoveryUK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -138,6 +135,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
+  TruEst_ItemLibraryNew: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -146,7 +144,6 @@ export const initialFeatureData: FeatureToggleData = {
   BreakdownFactor: false,
   TruestEventLog: false,
   TruEst_UKLicense: false,
-  TruEst_SwissLicense: false,
   TruEst_MCAA_Labor: false,
   TruEst_Takeoff_FullPricing: false,
   TruEst_Dev_SetCountLength: false,
@@ -185,7 +182,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_Alternates: false,
   CX_Distributor_Management_UK: false,
   TruEst_CX_Supplier_Pricing_UK: false,
-  TruEst_TopazDiscoveryUK: false,
   TruEst_HCUI_ClearLocalStorage: false,
   CT_Access3DViewer: false,
   SX_DEV_CreateBOM: false,
@@ -214,4 +210,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RecommendedProducts: false,
   TruEst_LC_AddImageToDrawing: false,
   TruEst_LC_CustomSymbolPoints: false,
+  TruEst_ItemLibraryNew: false,
 };

@@ -1,7 +1,7 @@
 import { getDebugNode } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ContentLanguage, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -14,89 +14,94 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from './manage-estimate.component';
-import { By } from '@angular/platform-browser';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 
 describe('ManageEstimateComponent', () => {
   beforeEach(waitForAsync(() => {
     const allUserProjects = [
-    {
-      name: 'Westminster Building',
-      startDate: new Date(2021, 6, 4),
-      endDate: new Date(2021, 7, 4),
-      lastVisited: new Date(2021, 6, 25),
-      modifiedOn: new Date(2021, 6, 20),
-      createdOn: new Date(2021, 6, 20),
-      modifiedBy: 'Ken Adams',
-    },
-    {
-      name: 'Project 1',
-      startDate: new Date(2021, 4, 3),
-      endDate: new Date(2021, 7, 4),
-      lastVisited: new Date(2021, 6, 25),
-      modifiedOn: new Date(2021, 6, 21),
-      createdOn: new Date(2021, 6, 21),
-      modifiedBy: 'Ken Adams',
-    },
-    {
-      name: 'Project 2',
-      startDate: new Date(2020, 11, 4),
-      endDate: new Date(2021, 3, 31),
-      lastVisited: new Date(2021, 6, 25),
-      modifiedOn: new Date(2021, 6, 22),
-      createdOn: new Date(2021, 6, 22),
-      modifiedBy: 'Ken Adams',
-    },
-  ];
+      {
+        name: 'Westminster Building',
+        startDate: new Date(2021, 6, 4),
+        endDate: new Date(2021, 7, 4),
+        lastVisited: new Date(2021, 6, 25),
+        modifiedOn: new Date(2021, 6, 20),
+        createdOn: new Date(2021, 6, 20),
+        modifiedBy: 'Ken Adams',
+      },
+      {
+        name: 'Project 1',
+        startDate: new Date(2021, 4, 3),
+        endDate: new Date(2021, 7, 4),
+        lastVisited: new Date(2021, 6, 25),
+        modifiedOn: new Date(2021, 6, 21),
+        createdOn: new Date(2021, 6, 21),
+        modifiedBy: 'Ken Adams',
+      },
+      {
+        name: 'Project 2',
+        startDate: new Date(2020, 11, 4),
+        endDate: new Date(2021, 3, 31),
+        lastVisited: new Date(2021, 6, 25),
+        modifiedOn: new Date(2021, 6, 22),
+        createdOn: new Date(2021, 6, 22),
+        modifiedBy: 'Ken Adams',
+      },
+    ];
 
-  const stateServiceStub = {
-    isUkLicense$: EMPTY,
-    isCHLicense$: of(false),
-    companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-    featureFlagData$: of({
-      TruEst_DEV_DuplicateEstimate: false
-    }),
-    estimateWbsReferenceTrees$: EMPTY,
-    featureMCAALabor$: EMPTY,
-    mcaaAuthDetails$: of({}),
-    applicationId$: of(),
-    get allUserProjects$() {
-      return of(allUserProjects);
-    },
-    setProjectId(id: string) {},
+    const stateServiceStub = {
+      isUkLicense$: EMPTY,
+      companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+      featureFlagData$: of({
+        TruEst_DEV_DuplicateEstimate: false,
+      }),
+      estimateWbsReferenceTrees$: EMPTY,
+      featureMCAALabor$: EMPTY,
+      mcaaAuthDetails$: of({}),
+      applicationId$: of(),
+      get allUserProjects$() {
+        return of(allUserProjects);
+      },
+      setProjectId(id: string) {},
     trimbleConnectLicenseId$: EMPTY,
     userId$: EMPTY
-  };
+    };
 
-  const estimatesFacadeStub = {
-    createEstimate() {},
-    editEstimate() {},
-    manageEstimateWithNewProject() {},
-    duplicateEstimate() {},
-    isActionResultSuccessfull$: of(true),
-  };
+    const estimatesFacadeStub = {
+      createEstimate() {},
+      editEstimate() {},
+      manageEstimateWithNewProject() {},
+      duplicateEstimate() {},
+      isActionResultSuccessfull$: of(true),
+    };
 
-  TestBed.configureTestingModule({
-    declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent), MockComponent(SelectEstimateComponent) ],
-    imports: [DevExtremeModule, FormsModule, ReactiveFormsModule,
-      TranslocoTestingModule.forRoot({
-        langs: { en: {} },
-        translocoConfig: {
-          availableLangs: ['en'],
-           defaultLang: 'en',
-        }
-      }),
-      NgSelectModule
-    ],
-    providers: [
-      { provide: StateService, useFactory: () => stateServiceStub },
-      { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-    ],
-  }).compileComponents();
+    TestBed.configureTestingModule({
+      declarations: [
+        ManageEstimateComponent,
+        MockDirective(SpinnerDirective),
+        MockComponent(SelectEstimateComponent),
+      ],
+      imports: [
+        DevExtremeModule,
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        MockModule(NgSelectModule),
+      ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+      ],
+    }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
     spyOn(_localStorage, 'getItem');
@@ -112,20 +117,16 @@ describe('ManageEstimateComponent', () => {
 
   describe('ngOnInit', () => {
     [
-      { industry: DiscriminatorIndustry.Mechanical, isChLicense: false, isUKLicense: false, result: true },
-      { industry: DiscriminatorIndustry.Mechanical, isChLicense: true, isUKLicense: false, result: false },
-      { industry: DiscriminatorIndustry.Mechanical, isChLicense: false, isUKLicense: true, result: false },
-      { industry: DiscriminatorIndustry.Mechanical, isChLicense: true, isUKLicense: true, result: false },
-      { industry: DiscriminatorIndustry.Electrical, isChLicense: false, isUKLicense: false, result: false },
-      { industry: DiscriminatorIndustry.Electrical, isChLicense: true, isUKLicense: false, result: false },
-      { industry: DiscriminatorIndustry.Electrical, isChLicense: false, isUKLicense: true, result: false },
-      { industry: DiscriminatorIndustry.Electrical, isChLicense: true, isUKLicense: true, result: false },
+      { industry: DiscriminatorIndustry.Mechanical, isUKLicense: false, result: true },
+      { industry: DiscriminatorIndustry.Mechanical, isUKLicense: true, result: false },
+      { industry: DiscriminatorIndustry.Mechanical, isUKLicense: true, result: false },
+      { industry: DiscriminatorIndustry.Electrical, isUKLicense: false, result: false },
+      { industry: DiscriminatorIndustry.Electrical, isUKLicense: true, result: false },
     ].forEach((value) => {
-      it(`should set isMechanicalNA to ${value.result} when industry is ${value.industry} and isChLicense is ${value.isChLicense} and isUKLicense is ${value.isUKLicense} `, () => {
+      it(`should set isMechanicalNA to ${value.result} when industry is ${value.industry} and isUKLicense is ${value.isUKLicense} `, () => {
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: value.industry });
         stateServiceStub.isUkLicense$ = of(value.isUKLicense);
-        stateServiceStub.isCHLicense$ = of(value.isChLicense);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
@@ -149,7 +150,6 @@ describe('ManageEstimateComponent', () => {
           selectedIndustries: value.arrayValue,
         });
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.isCHLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
@@ -197,7 +197,6 @@ describe('ManageEstimateComponent', () => {
           selectedIndustries: value.selectedIndustries,
         });
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.isCHLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
@@ -215,7 +214,6 @@ describe('ManageEstimateComponent', () => {
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -241,7 +239,6 @@ describe('ManageEstimateComponent', () => {
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -272,7 +269,6 @@ describe('ManageEstimateComponent', () => {
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -307,7 +303,6 @@ describe('ManageEstimateComponent', () => {
         ],
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
       stateServiceStub.featureFlagData$ = of({ TruEst_HVAC: false }) as any;
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -332,7 +327,7 @@ describe('ManageEstimateComponent', () => {
         ],
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       stateServiceStub.featureFlagData$ = of({ TruEst_HVAC: true }) as any;
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -354,7 +349,6 @@ describe('ManageEstimateComponent', () => {
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -420,7 +414,7 @@ describe('ManageEstimateComponent', () => {
     it('should not show Labor Units control for UK license', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
@@ -441,7 +435,7 @@ describe('ManageEstimateComponent', () => {
     it('should show Labor Units control for US license', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.estimateViewModel = new HcuiEstimateViewModel('testUser');
@@ -465,7 +459,7 @@ describe('ManageEstimateComponent', () => {
     it('should not show Measurements Units for UK license', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
@@ -484,7 +478,7 @@ describe('ManageEstimateComponent', () => {
     it('should show Measurements Units for US license', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.estimateViewModel = new HcuiEstimateViewModel('testUser');
@@ -600,29 +594,8 @@ describe('ManageEstimateComponent', () => {
     describe('setDefaultValues', () => {
       it('should set currentMeasuringUnit to metric for ukLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.isUkLicense$ = of(true);
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
-          component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          ];
-        });
-        fixture.detectChanges();
-
-        const expectedResult = 'MetricScale';
-
-        component.setDefaultValues();
-
-        expect(component.currentMeasuringUnit).toEqual(expectedResult);
-      });
-
-      it('should set currentMeasuringUnit to metric for chLicense', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(true);
-        stateServiceStub.isUkLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
@@ -642,7 +615,7 @@ describe('ManageEstimateComponent', () => {
 
       it(`should set currentMeasuringUnit to imperial for US user`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -658,7 +631,7 @@ describe('ManageEstimateComponent', () => {
 
       it(`should not preselect a measurement system for CA user`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -727,7 +700,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should set currentLaborUnit to UK labour for ukLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.isUkLicense$ = of(true);
         stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -744,30 +717,9 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentLaborUnit).toEqual(expectedResult);
       });
 
-      it('should set currentLaborUnit to CH labour for chLicense', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(true);
-        stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'CH', industry: 'Mechanical' });
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        const expectedResult = LaborUnits.CHLabour;
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
-          component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          ];
-        });
-        fixture.detectChanges();
-
-        component.setDefaultValues();
-
-        expect(component.currentLaborUnit).toEqual(expectedResult);
-      });
-
       it('should set currentLaborUnit to MCAA labour for MechanicalNA', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -790,7 +742,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should set currentLaborUnit to Trimble labour when not MechanicalNA', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Electrical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -810,30 +762,9 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentLaborUnit).toEqual(expectedResult);
       });
 
-      it('should set `contentLanguageSelector` control value to null', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
-        stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
-          component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          ];
-        });
-
-        fixture.detectChanges();
-
-        component.setDefaultValues();
-
-        expect(component.estimateForm.get('contentLanguageSelector').value).toBeNull();
-      });
-
       it('should set `measurementUnits` control value to null/undefined for Canadian user', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -992,35 +923,10 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.controls['estimateId'].value).toEqual('testId');
       });
 
-      using
-        .cases([true, false], [false, true])
-        .it(
-          'should set alowed labour units to [] when on UK or CH license and isNewEstimate = true',
-          (ukLicense, chLicense) => {
-            const expectedAllowedLabourUnits = [];
-            const stateServiceStub: StateService = TestBed.inject(StateService);
-            stateServiceStub.isUkLicense$ = of(ukLicense);
-            stateServiceStub.isCHLicense$ = of(chLicense);
-            const fixture = TestBed.createComponent(ManageEstimateComponent);
-            const component = fixture.componentInstance;
-            spyOn(component, 'setAllowedLaborUnits');
-            spyOn(component, 'setDefaultValues');
-            spyOn(component, 'mapViewModelToFormFields').and.returnValue();
-
-            component.isPopUpVisible = true;
-            component.isNewEstimate = true;
-            component.estimateViewModel = new HcuiEstimateViewModel('estimator');
-
-            component.onShowing();
-
-            expect(component.allowedLaborUnits).toEqual(expectedAllowedLabourUnits);
-          }
-        );
-
       it('should call setAllowedLaborUnits for isNewEstimate = true', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.isCHLicense$ = of(false);
+
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         component.isPopUpVisible = true;
@@ -1050,32 +956,10 @@ describe('ManageEstimateComponent', () => {
         expect(mapViewModelToFormFieldsSpy).toHaveBeenCalledTimes(1);
       });
 
-      using
-        .cases([true, false], [false, true])
-        .it(
-          'set alowed labour units to [] when on UK or CH license and isNewEstimate = false',
-          (ukLicense, chLicense) => {
-            const expectedAllowedLabourUnits = [];
-            const stateServiceStub: StateService = TestBed.inject(StateService);
-            stateServiceStub.isUkLicense$ = of(ukLicense);
-            stateServiceStub.isCHLicense$ = of(chLicense);
-            const fixture = TestBed.createComponent(ManageEstimateComponent);
-            const component = fixture.componentInstance;
-            spyOn(component, 'setAllowedLaborUnits');
-            component.isPopUpVisible = true;
-            component.isNewEstimate = false;
-            spyOn(component, 'mapViewModelToFormFields').and.returnValue();
-
-            component.onShowing();
-
-            expect(component.allowedLaborUnits).toEqual(expectedAllowedLabourUnits);
-          }
-        );
-
       it('should call setAllowedLaborUnits for isNewEstimate = false', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.isCHLicense$ = of(false);
+
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         component.estimateViewModel = new HcuiEstimateViewModel('testUser');
@@ -1091,37 +975,6 @@ describe('ManageEstimateComponent', () => {
 
         expect(setAllowedLaborUnitsSpy).toHaveBeenCalledTimes(1);
       });
-
-      using
-        .cases(
-          [true, true, NO_PROJECT, true],
-          [true, true, '2', true],
-          [true, false, NO_PROJECT, false],
-          [true, true, '2', true],
-          [false, true, NO_PROJECT, false],
-          [false, true, '2', false]
-        )
-        .it(
-          'should set isProjectRequired from list base on the othe variables. [isProjectSelectionEnabled, isNewEstimate, selectedProjectId, expectedResult]:',
-          (isProjectSelectionEnabled, isNewEstimate, selectedProjId, expectedResult) => {
-            const stateServiceStub: StateService = TestBed.inject(StateService);
-            stateServiceStub.isCHLicense$ = of(true);
-            const fixture = TestBed.createComponent(ManageEstimateComponent);
-            const component = fixture.componentInstance;
-            fixture.detectChanges();
-            spyOn(component, 'setDefaultValues').and.returnValue();
-            spyOn(component, 'mapViewModelToFormFields').and.returnValue();
-            component.statuses = [];
-            component.estimateViewModel = new HcuiEstimateViewModel('estimator');
-            component.isNewEstimate = isNewEstimate;
-            component.isProjectSelectionEnabled = isProjectSelectionEnabled;
-            component.projectId = selectedProjId;
-
-            component.onShowing();
-
-            expect(component.isProjectRequired).toEqual(expectedResult);
-          }
-        );
     });
 
     describe('mapViewModelToFormFields', () => {
@@ -1130,8 +983,6 @@ describe('ManageEstimateComponent', () => {
         const translateSpy = spyOn(translateService, 'translateObject')
           .withArgs('mepEstimates.status' as any)
           .and.returnValue({ won: 'Won' } as any)
-          .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
-          .and.returnValue({ DECH: 'German (Switzerland)' } as any)
           .withArgs('mepEstimates.selectProject' as any)
           .and.returnValue('Select project' as any)
           .withArgs('mepEstimates.createNewProject' as any)
@@ -1195,8 +1046,6 @@ describe('ManageEstimateComponent', () => {
         const translateSpy = spyOn(translateService, 'translateObject')
           .withArgs('mepEstimates.status' as any)
           .and.returnValue({ won: 'Won' } as any)
-          .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
-          .and.returnValue({ DECH: 'German (Switzerland)' } as any)
           .withArgs('mepEstimates.selectProject' as any)
           .and.returnValue('Select project' as any)
           .withArgs('mepEstimates.createNewProject' as any)
@@ -1250,111 +1099,6 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentIndustry).toEqual({
           type: DiscriminatorIndustry.Electrical,
           name: 'mepEstimates.industry.electrical',
-        });
-      });
-
-      [
-        {
-          contentLanguageVal: ContentLanguage.DECH,
-          expectedContentLanguage: { name: 'German (Switzerland)', type: 'DECH' },
-        },
-        {
-          contentLanguageVal: ContentLanguage.FRCH,
-          expectedContentLanguage: { name: 'Français (Suisse)', type: 'FRCH' },
-        },
-        { contentLanguageVal: ContentLanguage.EN, expectedContentLanguage: { name: 'EN', type: 'EN' } },
-      ].forEach((testData) => {
-        it(`isCHLicense=true; should set contentLanguage estimateViewModel field for ${testData.contentLanguageVal}`, () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isCHLicense$ = of(true);
-          const translateService = TestBed.inject(TranslocoService);
-          const translateObjectSpy = spyOn(translateService, 'translateObject')
-            .withArgs('mepEstimates.status' as any)
-            .and.returnValue({ won: 'Won' } as any)
-            .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
-            .and.returnValue({ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' } as any)
-            .withArgs('mepEstimates.selectProject' as any)
-            .and.returnValue('Select project' as any)
-            .withArgs('mepEstimates.createNewProject' as any)
-            .and.returnValue('Create project' as any)
-            .withArgs('mepEstimates.estimates.doNotCopy' as any)
-            .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
-          const translateSpy = spyOn(translateService, 'translate').and.returnValue(
-            <any>testData.expectedContentLanguage.name
-          );
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
-          component.estimateViewModel.name = 'testEstimate';
-          component.estimateViewModel.estimateid = 'testId';
-          component.estimateViewModel.status = 'Won';
-          const date = new Date();
-          component.estimateViewModel.dueDate = date;
-          component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
-          component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-          component.estimateViewModel.contentLanguage = testData.contentLanguageVal;
-          component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
-
-          component.mapViewModelToFormFields();
-
-          expect(component.estimateForm.controls['contentLanguageSelector'].value).toEqual(
-            testData.expectedContentLanguage
-          );
-          expect(component.currentContentLanguageName).toEqual(testData.expectedContentLanguage.name);
-          expect(component.availableIndustries).toEqual([
-            { type: DiscriminatorIndustry.Electrical, name: testData.expectedContentLanguage.name },
-          ]);
-          expect(component.currentIndustry).toEqual({
-            type: DiscriminatorIndustry.Electrical,
-            name: testData.expectedContentLanguage.name,
-          });
-        });
-
-        it('isCHLicense=false; should not set contentLanguage estimateViewModel field', () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isCHLicense$ = of(false);
-          const translateService = TestBed.inject(TranslocoService);
-          const translateSpy = spyOn(translateService, 'translateObject')
-            .withArgs('mepEstimates.status' as any)
-            .and.returnValue({ won: 'Won' } as any)
-            .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
-            .and.returnValue({ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' } as any)
-            .withArgs('mepEstimates.estimates.contentLanguageTypes.FRCH' as any)
-            .and.returnValue('Français (Suisse)' as any)
-            .withArgs('mepEstimates.estimates.contentLanguageTypes.DECH' as any)
-            .and.returnValue('German (Switzerland)' as any)
-            .withArgs('mepEstimates.selectProject' as any)
-            .and.returnValue('Select project' as any)
-            .withArgs('mepEstimates.createNewProject' as any)
-            .and.returnValue('Create project' as any)
-            .withArgs('mepEstimates.estimates.doNotCopy' as any)
-            .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
-          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
-          component.estimateViewModel.name = 'testEstimate';
-          component.estimateViewModel.estimateid = 'testId';
-          component.estimateViewModel.status = 'Won';
-          const date = new Date();
-          component.estimateViewModel.dueDate = date;
-          component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
-          component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-          component.estimateViewModel.contentLanguage = testData.contentLanguageVal;
-          component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
-
-          component.mapViewModelToFormFields();
-
-          expect(component.estimateForm.controls['contentLanguageSelector'].value).toBeNull();
-          expect(component.currentContentLanguageName).toEqual(undefined);
-          expect(component.availableIndustries).toEqual([
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-          ]);
-          expect(component.currentIndustry).toEqual({
-            type: DiscriminatorIndustry.Electrical,
-            name: 'mepEstimates.industry.electrical',
-          });
         });
       });
     });
@@ -1426,10 +1170,10 @@ describe('ManageEstimateComponent', () => {
           region: 'US',
           industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
-          selectedIndustries: [DiscriminatorIndustry.Electrical]
+          selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
         stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_DuplicateEstimate: false
+          TruEst_DEV_DuplicateEstimate: false,
         });
 
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -1464,10 +1208,10 @@ describe('ManageEstimateComponent', () => {
           region: 'US',
           industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
-          selectedIndustries: [DiscriminatorIndustry.Electrical]
+          selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
         stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_DuplicateEstimate: false
+          TruEst_DEV_DuplicateEstimate: false,
         });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -1489,37 +1233,9 @@ describe('ManageEstimateComponent', () => {
         expect(component.mapFormFieldsToViewModel).toHaveBeenCalled();
       });
 
-      [
-        { isNewEstimate: true, createCalled: 1, editCalled: 0 },
-        { isNewEstimate: false, createCalled: 0, editCalled: 1 },
-      ].forEach((testData) => {
-        it(`should call editEstimate/createEstimate from EstimatesFacade`, () => {
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-          const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          fixture.detectChanges();
-
-          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
-          component.estimateViewModel = new HcuiEstimateViewModel('estimator');
-          component.currentStatus = { type: 'draft', name: 'Draft' };
-          component.isNewEstimate = testData.isNewEstimate;
-          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
-          spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-          const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
-          const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
-
-          component.onSubmit();
-
-          expect(editEstimateSpy).toHaveBeenCalledTimes(testData.editCalled);
-          expect(createEstimateSpy).toHaveBeenCalledTimes(testData.createCalled);
-        });
-      });
-
       it('should call manageEstimateWithNewProject if the form is valid and user creates estimate with Create New Project option', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.isCHLicense$ = of(false);
 
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
@@ -1638,7 +1354,7 @@ describe('ManageEstimateComponent', () => {
       it('should set fields to estimateViewModel when isNewEstimate is true', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -1680,7 +1396,7 @@ describe('ManageEstimateComponent', () => {
       it('should set fields to estimateViewModel when projectId is null and keep initial value of viewModel', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -1724,7 +1440,7 @@ describe('ManageEstimateComponent', () => {
       it('should set fields to estimateViewModel when projectId is NO_PROJECT and keep initial value of viewModel', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -1766,7 +1482,6 @@ describe('ManageEstimateComponent', () => {
       });
 
       [
-        { region: 'CH', currency: Currency.CHF },
         { region: 'CA', currency: Currency.USD },
         { region: 'UK', currency: Currency.GBP },
       ].forEach((testData) => {
@@ -1790,7 +1505,7 @@ describe('ManageEstimateComponent', () => {
         it('should call setAppSettingsRequiredDataForNewEstimate() for isNewEstimate', () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
           stateServiceStub.isUkLicense$ = of(true);
-          stateServiceStub.isCHLicense$ = of(false);
+
           stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
@@ -1815,7 +1530,7 @@ describe('ManageEstimateComponent', () => {
         it('should not call setAppSettingsRequiredDataForNewEstimate() for isNewEstimate = false', () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
           stateServiceStub.isUkLicense$ = of(true);
-          stateServiceStub.isCHLicense$ = of(false);
+
           stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
@@ -1836,81 +1551,6 @@ describe('ManageEstimateComponent', () => {
 
           expect(component.setAppSettingsRequiredDataForNewEstimate).not.toHaveBeenCalled();
         });
-
-        it('should set contentLanguage to estimateViewModel on CHLicense for NewEstimate', () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isUkLicense$ = of(false);
-          stateServiceStub.isCHLicense$ = of(true);
-          stateServiceStub.companySettings$ = of(<any>{ region: 'CH', industry: 'Mechanical' });
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-
-          fixture.detectChanges();
-
-          component.statuses = [
-            { type: 'draft', name: 'Draft' },
-            { type: 'submited', name: 'Submited' },
-          ];
-          component.setDefaultValues();
-
-          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
-          component.isNewEstimate = true;
-          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
-
-          component.mapFormFieldsToViewModel();
-
-          expect(component.estimateViewModel.contentLanguage).toEqual(ContentLanguage.DECH);
-        });
-
-        it('should set `en` contentLanguage to estimateViewModel on CHLicense for isNewEstimate = false', () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isUkLicense$ = of(false);
-          stateServiceStub.isCHLicense$ = of(true);
-          stateServiceStub.companySettings$ = of(<any>{ region: 'CH', industry: 'Mechanical' });
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-
-          fixture.detectChanges();
-
-          component.statuses = [
-            { type: 'draft', name: 'Draft' },
-            { type: 'submited', name: 'Submited' },
-          ];
-          component.setDefaultValues();
-
-          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
-          component.isNewEstimate = false;
-          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
-
-          component.mapFormFieldsToViewModel();
-
-          expect(component.estimateViewModel.contentLanguage).toEqual('en');
-        });
-
-        it('should set `en` contentLanguage to estimateViewModel on UkLicense for NewEstimate', () => {
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.isUkLicense$ = of(true);
-          stateServiceStub.isCHLicense$ = of(false);
-          stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
-          const fixture = TestBed.createComponent(ManageEstimateComponent);
-          const component = fixture.componentInstance;
-
-          fixture.detectChanges();
-
-          component.statuses = [
-            { type: 'draft', name: 'Draft' },
-            { type: 'submited', name: 'Submited' },
-          ];
-          component.setDefaultValues();
-
-          component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
-          component.isNewEstimate = true;
-          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
-
-          component.mapFormFieldsToViewModel();
-
-          expect(component.estimateViewModel.contentLanguage).toEqual('en');
-        });
       });
     });
 
@@ -1926,7 +1566,7 @@ describe('ManageEstimateComponent', () => {
 
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.isCHLicense$ = of(false);
+
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
         stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -1994,77 +1634,6 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    describe('get() showWarningForInvalidContentLanguage', () => {
-      it('should show warning on isCHLicense=true when nothing selected and isOnSubmit=true', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(true);
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        component.isNewEstimate = true;
-        fixture.detectChanges();
-
-        const estimateNameControl = component.estimateForm.get('contentLanguageSelector');
-        estimateNameControl.setValue(null);
-        component.isOnSubmit = true;
-
-        expect(estimateNameControl.errors).toBeDefined();
-        expect(component.showWarningForInvalidContentLanguage).toBe(true);
-      });
-
-      it('should not show warning on isCHLicense=true when nothing selected and isOnSubmit=false', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(true);
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        component.isNewEstimate = true;
-        fixture.detectChanges();
-
-        const estimateNameControl = component.estimateForm.get('contentLanguageSelector');
-        estimateNameControl.setValue(null);
-        component.isOnSubmit = false;
-
-        expect(estimateNameControl.errors).toBeDefined();
-        expect(component.showWarningForInvalidContentLanguage).toBe(false);
-      });
-
-      using
-        .cases(['DECH'], ['FRCH'])
-        .it(
-          'should not show warning on isCHLicense=true when something is selected and isOnSubmit=true',
-          (contentLanguageName) => {
-            const stateServiceStub: StateService = TestBed.inject(StateService);
-            stateServiceStub.isCHLicense$ = of(true);
-            const fixture = TestBed.createComponent(ManageEstimateComponent);
-            const component = fixture.componentInstance;
-            component.isNewEstimate = true;
-            fixture.detectChanges();
-
-            const estimateNameControl = component.estimateForm.get('contentLanguageSelector');
-            estimateNameControl.setValue({ type: contentLanguageName });
-            component.isOnSubmit = true;
-
-            expect(estimateNameControl.errors).toBeNull();
-            expect(component.showWarningForInvalidContentLanguage).toBe(false);
-          }
-        );
-
-      it('should not show warning on isCHLicense=false when nothing selected and isOnSubmit=true', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        component.isNewEstimate = true;
-        fixture.detectChanges();
-
-        const estimateNameControl = component.estimateForm.get('contentLanguageSelector');
-        estimateNameControl.setValue(null);
-        component.isOnSubmit = true;
-
-        expect(estimateNameControl.errors).toBeNull();
-        expect(component.showWarningForInvalidContentLanguage).toBe(false);
-      });
-    });
-
     describe('get() showWarningForInvalidEstimateName', () => {
       using
         .cases([''], [' '], [null], [undefined])
@@ -2110,7 +1679,7 @@ describe('ManageEstimateComponent', () => {
           'measurementUnits should show required error message when measurement units field radio buttons are not selected during estimate creation',
           (measurementUnits) => {
             const stateServiceStub: StateService = TestBed.inject(StateService);
-            stateServiceStub.isCHLicense$ = of(false);
+
             stateServiceStub.isUkLicense$ = of(false);
             stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
             const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -2155,7 +1724,6 @@ describe('ManageEstimateComponent', () => {
         laborUnits: null,
         measurementUnits: null,
         estimateName: '',
-        contentLanguageSelector: '',
         projectSelector: null,
         industry: null,
         estimateSelector: null,
@@ -2181,7 +1749,6 @@ describe('ManageEstimateComponent', () => {
         laborUnits: null,
         measurementUnits: null,
         estimateName: 'name',
-        contentLanguageSelector: '',
         projectSelector: null,
         industry: null,
         estimateSelector: null,
@@ -2206,7 +1773,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: true,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isNewEstimate = true;
@@ -2227,7 +1794,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isNewEstimate = true;
@@ -2249,7 +1816,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: true,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isNewEstimate = true;
@@ -2271,7 +1838,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2293,7 +1860,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: true,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2317,7 +1884,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2342,7 +1909,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2367,7 +1934,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2392,7 +1959,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2415,7 +1982,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2439,7 +2006,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2461,7 +2028,7 @@ describe('ManageEstimateComponent', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
-      stateServiceStub.isCHLicense$ = of(false);
+
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2477,7 +2044,7 @@ describe('ManageEstimateComponent', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
-      stateServiceStub.isCHLicense$ = of(false);
+
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2489,11 +2056,11 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain('MCAA Labor');
     });
 
-    it('should not show  UKLabour and CHLabour as labor units options on create', () => {
+    it('should not show  UKLabour as labor units options on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
-      stateServiceStub.isCHLicense$ = of(false);
+
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2503,7 +2070,6 @@ describe('ManageEstimateComponent', () => {
 
       expect(component.allowedLaborUnits.length).toBe(2);
       expect(component.allowedLaborUnits).not.toContain('UKLabour');
-      expect(component.allowedLaborUnits).not.toContain('CHLabour');
     });
 
     it('should show Trimble Labor as an option in Labor Units if NA Electrical settings on create', () => {
@@ -2539,7 +2105,7 @@ describe('ManageEstimateComponent', () => {
     it('should show Trimble Labor as an option in Labor Units if edited estimate is NA Mechanical settings on edit', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
-      stateServiceStub.isCHLicense$ = of(false);
+
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2557,7 +2123,7 @@ describe('ManageEstimateComponent', () => {
       const expected = 'Mechanical';
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
-      stateServiceStub.isCHLicense$ = of(false);
+
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2571,11 +2137,11 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain('MCAA Labor');
     });
 
-    it('should not show  UKLabour and CHLabour as labor units options when editing an NA estimate on edit', () => {
+    it('should not show UKLabour as labor units options when editing an NA estimate on edit', () => {
       const expected = 'Mechanical';
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
-      stateServiceStub.isCHLicense$ = of(false);
+
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2587,7 +2153,6 @@ describe('ManageEstimateComponent', () => {
 
       expect(component.allowedLaborUnits.length).toBe(2);
       expect(component.allowedLaborUnits).not.toContain('UKLabour');
-      expect(component.allowedLaborUnits).not.toContain('CHLabour');
     });
 
     it('should show Trimble Labor as an option in Labor Units if editing a NA Electrical estimate on edit', () => {
@@ -2636,7 +2201,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: true,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -2654,7 +2219,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -2690,7 +2255,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2713,7 +2278,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2736,7 +2301,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: false,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2759,7 +2324,7 @@ describe('ManageEstimateComponent', () => {
         mcaaTokenExpired: true,
       });
       stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.isCHLicense$ = of(false);
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2998,8 +2563,6 @@ describe('ManageEstimateComponent', () => {
     spyOn(translateService, 'translateObject')
       .withArgs('mepEstimates.status' as any)
       .and.returnValue({ won: 'Won' } as any)
-      .withArgs('mepEstimates.estimates.contentLanguageTypes' as any)
-      .and.returnValue({ DECH: 'German (Switzerland)' } as any)
       .withArgs('mepEstimates.selectProject' as any)
       .and.returnValue('Select project' as any)
       .withArgs('mepEstimates.createNewProject' as any)
@@ -3048,10 +2611,10 @@ describe('ManageEstimateComponent', () => {
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
         tenant: '121',
-        selectedIndustries: [DiscriminatorIndustry.Electrical]
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
       });
       stateServiceStub.featureFlagData$ = of(<any>{
-        TruEst_DEV_DuplicateEstimate: true
+        TruEst_DEV_DuplicateEstimate: true,
       });
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -3068,6 +2631,8 @@ describe('ManageEstimateComponent', () => {
       component.onSubmit();
 
       expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{ projectId: undefined });
+        projectId: undefined,
+      });
     });
 
     it('should duplicate the estimate in an existing project', () => {
@@ -3078,10 +2643,10 @@ describe('ManageEstimateComponent', () => {
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
         tenant: '121',
-        selectedIndustries: [DiscriminatorIndustry.Electrical]
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
       });
       stateServiceStub.featureFlagData$ = of(<any>{
-        TruEst_DEV_DuplicateEstimate: true
+        TruEst_DEV_DuplicateEstimate: true,
       });
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -3097,7 +2662,7 @@ describe('ManageEstimateComponent', () => {
       component.currentStatus = { type: 'draft', name: 'Draft' };
       var selectedProject = {
         id: '112',
-        name: 'project1'
+        name: 'project1',
       };
       component.selectedProject = selectedProject;
       component.selectedProjectId = selectedProject.id;
@@ -3105,6 +2670,8 @@ describe('ManageEstimateComponent', () => {
       component.onSubmit();
 
       expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{ projectId: selectedProject.id });
+        projectId: selectedProject.id,
+      });
     });
 
     it('should duplicate the estimate in a new project', () => {
@@ -3160,10 +2727,10 @@ describe('ManageEstimateComponent', () => {
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
         tenant: '121',
-        selectedIndustries: [DiscriminatorIndustry.Electrical]
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
       });
       stateServiceStub.featureFlagData$ = of(<any>{
-        TruEst_DEV_DuplicateEstimate: true
+        TruEst_DEV_DuplicateEstimate: true,
       });
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);

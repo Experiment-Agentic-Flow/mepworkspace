@@ -38,3 +38,8 @@ export const getIsAfddRequiredFailure = createAction('Get Is Afdd Required Failu
 
 export const setMaxDisconnectionTimeMode = createAction('[Set Load Max Disconnection Time Mode]', props<{ maxDisconnectionTimeMode: MaxDisconnectionTimeMode }>());
 export const setDisconnectionTime = createAction('[Set Load Disconnection Time]', props<{ disconnectionTime: number }>());
+
+export const setDiversityFactor = createAction('[Set Load Diversity Factor]', props<{ diversityFactor: number }>());
+export const setIsDuty = createAction('[Set Load Is Duty]', props<{ isDuty: boolean }>());
+
+export const setMaxCableSize = createAction('[Set Load Max Cable Size]', props<{ maxCableSize: number | null }>());

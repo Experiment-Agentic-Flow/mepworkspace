@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { of, throwError } from 'rxjs';
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 import { AddEstimateBrowseType, AddEstimateItemComponent } from './add-estimate-item.component';
 

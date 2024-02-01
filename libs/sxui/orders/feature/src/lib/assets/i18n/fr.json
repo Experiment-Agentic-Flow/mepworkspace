@@ -239,6 +239,7 @@
   "orderDetailsTab": "ORDER DETAILS",
   "quoteDetailsTab": "Quote Details",
   "deliveryDetailsTab": "DELIVERY DETAILS",
+  "statusDisabledTooltip": "Please select a supplier before changing the status",
   "convertToOrder": {
     "buttonLabel": "Convert Quote to Order",
     "noResolutionTooltip": "All changes must be resolved to convert to order",

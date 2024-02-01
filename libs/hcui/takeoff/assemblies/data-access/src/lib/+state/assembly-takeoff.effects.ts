@@ -132,7 +132,7 @@ export class AssemblyTakeoffEffects {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
-          catalog: assemblyTakeoff.contentCatalog as Catalog,
+          catalog: assemblyTakeoff.contentCatalog ? assemblyTakeoff.contentCatalog as Catalog : coreTakeoff.catalog as Catalog,
           // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
           isAssembly: true

@@ -76,12 +76,11 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  get copyJobOrchestratorURI() {
-    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
-    //return "https://localhost:59445/copyjoborchestrators";
+  get symbolPointsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/symbolpoint';
+    //return 'http://localhost:7966/symbolpoint';
   },
-  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },

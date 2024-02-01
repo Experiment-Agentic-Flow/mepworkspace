@@ -304,27 +304,6 @@ describe('CivicAddress', () => {
 
     expect(response).toHaveBeenCalled();
   })
-
-  it('requiredValidator should return null when isQuote is true', () => {
-    const fixture = TestBed.createComponent(CivicAddressComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.isQuote = true;
-    component.civicAddress = mockAddress;
-    component.countryControl.setValue(data.country);
-    component.address1Control.setValue(data.address1);
-    component.address2Control.setValue(data.address2);
-    component.cityControl.setValue(data.city);
-    component.stateProvinceControl.setValue(data.stateProvince);
-    component.postalCodeControl.setValue(data.postalCode);
-
-    const response = spyOn<any>(component, 'requiredValidator').and.callThrough();
-
-    component['setupForm']();
-
-    expect(response).toHaveBeenCalled();
-  })
 });
 
 
@@ -416,21 +395,6 @@ describe('CivicAddress', () => {
       const result = component.setupRequiredField();
 
       expect(result).toEqual(true);
-    });
-
-    it('the setupRequiredField function should return false when isQuote is true', () => {
-      const fixture = TestBed.createComponent(CivicAddressComponent);
-      const component = fixture.componentInstance;
-
-      component.civicAddress = mockAddress;
-      component.isDigital = false;
-      component.isQuote = true;
-
-      fixture.detectChanges();
-
-      const result = component.setupRequiredField();
-
-      expect(result).toEqual(false);
     });
   });
 
@@ -573,6 +537,19 @@ describe('CivicAddress', () => {
       });
       expect(component.civicAddress).toEqual(mockAddress);
       expect(loadInformationsSpy).toHaveBeenCalled();
+    });
+
+    it('should set civicAddress form as disabled by event', () => {
+      const disableCivicAddressFields = spyOn((component as any), 'disableCivicAddressFields');
+      component.ngOnChanges({
+        isReadonly: new SimpleChange(
+          undefined,
+          true,
+          true
+        )
+      });
+      expect(component.isReadonly).toBe(true);
+      expect(disableCivicAddressFields).toHaveBeenCalled();
     });
   });
 

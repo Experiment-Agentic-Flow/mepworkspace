@@ -1,7 +1,7 @@
 import { SimpleChange, getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
+import { MatTabsModule } from '@angular/material/tabs';
 import { By } from '@angular/platform-browser';
 import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -195,6 +195,12 @@ describe('ManageProjectComponent', () => {
       stateService.userId$ = of('userId');
       createComponent();
       expect(component.currentUserId).toEqual('userId');
+    });
+
+    it('should populate tabs array', () => {
+      createComponent();
+
+      expect(component.tabs.length).toEqual(2);
     });
   });
 
@@ -544,6 +550,7 @@ describe('ManageProjectComponent', () => {
         usersToAdd: mockUsersToAdd,
         usersToRemove: mockUsersToRemove,
         currentUserRole: 'TEST_ADMIN',
+        resetProject: true,
       };
 
       component.onUpdateEvent();
@@ -863,6 +870,16 @@ describe('ManageProjectComponent', () => {
         expect(projectsFacade.createAddress).toHaveBeenCalledWith(expected);
         expect(closePopUpSpy).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('onTabChange()', () => {
+    it('should change tab', () => {
+      createComponent();
+
+      component.onTabChange({detail:"projectAddressTab"});
+
+      expect(component.tabs[1].active).toEqual(true);
     });
   });
 

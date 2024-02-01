@@ -53,7 +53,7 @@ describe('ManageProcurementProjectComponent', () => {
 
   it('should get the project form', () => {
     const mangeProcurementProjectService = TestBed.inject(ManageProcurementProjectService);
-    const getProjectFormSpy = spyOn(mangeProcurementProjectService, 'getProjectForm').and.callThrough();
+    const getProjectFormSpy = jest.spyOn(mangeProcurementProjectService, 'getProjectForm');
 
     const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
     const component = fixture.componentInstance;

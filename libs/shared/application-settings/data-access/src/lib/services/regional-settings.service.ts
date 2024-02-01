@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
   CASettings,
-  LCCHSettings,
   Region,
   RegionalSettings,
   UKSettings,
@@ -31,9 +30,6 @@ export class RegionalSettingsService {
     switch (region) {
       case 'UK': {
         return of(new UKSettings());
-      }
-      case 'CH': {
-        return of(new LCCHSettings());
       }
       case 'US': {
         return of(new USSettings());

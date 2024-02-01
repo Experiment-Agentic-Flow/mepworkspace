@@ -4,10 +4,12 @@ import { MockStore, provideMockStore } from "@ngrx/store/testing";
 import { TestBed } from "@angular/core/testing";
 import { ADD_FITTING_POPUP_FACADE_TOKEN } from "../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface";
 import { selectManageMode } from "../tool-belt.selector";
+import { SystemStateManager } from "../../../../../../toolbelt/utils/src/lib/system-state-manager.service";
 
 describe('AddFittingPopupFacade', () => {
     let store: MockStore;
     let facade: AddFittingPopupFacade;
+    let stateManager: SystemStateManager;
   
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -15,11 +17,13 @@ describe('AddFittingPopupFacade', () => {
               AddFittingPopupFacade,
               provideMockStore(),
             { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facade },
+            { provide: SystemStateManager, useValue: {saveChanges : jest.fn()} },
           ],
         });
     
         store = TestBed.inject(MockStore);
         facade = TestBed.inject(AddFittingPopupFacade);
+        stateManager = TestBed.inject(SystemStateManager);
       });
 
       it('should dispatch InitializeSystemInfo action', () => {

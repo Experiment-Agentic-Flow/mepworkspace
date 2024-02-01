@@ -247,10 +247,6 @@ describe('TakeoffItemGridComponent', () => {
           editing: jasmine.objectContaining({
             mode: 'cell',
           }),
-          toolbarOptions: jasmine.objectContaining({
-            visible: true,
-            showColumnPicker: true,
-          }),
           stateStoring: jasmine.objectContaining({
             type: 'custom',
             enabled: true,

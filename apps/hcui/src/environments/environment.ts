@@ -21,7 +21,7 @@ export const environment: IEnvironment = {
   productId: '3a7124ae-532e-4403-b9be-4943c90ffce5',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   trimbleConnectEnvironment: 'stage',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
 
   features: {
     addersElevation: false,
@@ -96,17 +96,6 @@ export const environment: IEnvironment = {
   get consumerURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
     //return 'http://localhost:50012/estimates/consumer';
-  },
-  get copyJobOrchestratorURI() {
-    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
-    //return 'https://localhost:59445/copyjoborchestrators'
-  },
-  get copyJobSagaHubConfig() {
-    return {
-      hubName: 'DuplicateHub',
-      url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
-    };
-    //return { hubName: 'DuplicateHub', url: 'https://localhost:59445/copyjoborchestrators/duplicatehub' };
   },
   get distributorURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor';
@@ -196,14 +185,6 @@ export const environment: IEnvironment = {
   },
   get logoutUrl() {
     return 'https://stage.id.trimblecloud.com/oauth/logout';
-  },
-  get luckinsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/luckinsservice';
-    //return "http://localhost:59792/luckinsservice";
-  },
-  get luckinsURIv2() {
-    return 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2';
-    //return "http://localhost:59792/luckinsservice/v2";
   },
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';

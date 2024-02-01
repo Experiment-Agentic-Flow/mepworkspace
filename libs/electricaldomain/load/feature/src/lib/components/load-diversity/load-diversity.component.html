@@ -1,0 +1,36 @@
+<div *ngIf="showDiversity()">
+    <div class="common-content-area-section-header-text">{{getStringDiversity()}}</div>
+    <div class="table">
+        <!-- 1st row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col" style="padding-top:8px; padding-left:25px;">
+                <mat-chip-list class="chips-section">
+                    <mat-chip id="diversityTypeDuty" class="common-chip" disableRipple [highlighted]="isDuty()"
+                        (click)="onClickDuty()">{{getStringDuty()}}</mat-chip>
+                    <mat-chip id="diversityTypeStandby" class="common-chip" disableRipple [highlighted]="isStandby()"
+                        (click)="onClickStandby()">{{getStringStandby()}}</mat-chip>
+                </mat-chip-list>
+            </div>
+        </div>
+        <!-- 2nd row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col" style="padding-top:8px; padding-left:25px;">
+                <!-- Diversity -->
+                <div class="modus-text-input" style="width:160px;"
+                    [ngClass]="{'disabled' : !isDiversityFactorEnabled()}">
+                    <div>
+                        <label class="label-text-normal">{{getStringDiversity()}}</label>
+                    </div>
+                    <div class="input-container medium"
+                        [ngClass]="{'error' : !isValidDiversityFactor }">
+                        <input id="diversityFactor" inputmode="numeric" type="number" maxlength="10" name="diversityFactor"
+                            [(ngModel)]="diversityFactor" (change)="onUpdateDiversityFactor()"/>
+                    </div>
+                    <label *ngIf="!isValidDiversityFactor" class="sub-text error">{{getStringDiversityFactorError()}}</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
