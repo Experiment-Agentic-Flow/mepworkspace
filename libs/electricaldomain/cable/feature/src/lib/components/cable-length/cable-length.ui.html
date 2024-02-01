@@ -71,7 +71,7 @@
                                 <label>Calculated Design allowance (m)</label>
                             </div>
                             <div class="input-container medium">
-                                <input inputmode="numeric" maxlength="10" type="number" name="calcDesignAllowance"
+                                <input inputmode="numeric" maxlength="10" type="text" name="calcDesignAllowance"
                                     disabled="true" id="calcDesignAllowance"
                                     [ngModel]="calculateDesignAllowance(cableLength.setting) | number: '0.0-2'" />
                                 <!--Banana syntax on ngModel deliberately changed to square bracket-->
@@ -84,7 +84,7 @@
                                 <label style="line-height: 32px;">Total Length (m)</label>
                             </div>
                             <div class="input-container medium">
-                                <input inputmode="numeric" maxlength="10" type="number" name="totalLength"
+                                <input inputmode="numeric" maxlength="10" type="text" name="totalLength"
                                     disabled="true" id="totalLength"
                                     [ngModel]="totalLength(cableLength.setting.length) | number: '0.0-2'" />
                                 <!--Banana syntax on ngModel deliberately changed to square bracket-->
