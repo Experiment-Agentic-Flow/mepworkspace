@@ -7,10 +7,11 @@
       <div class="order-details margin-top-10">
         <div class="order-details-header-container fx-layout-row fx-layout-align-space-between-center">
           <h3 id="orderDetailsHeader">{{ isQuote ? t('quoteDetails') : t('orderDetails') }}</h3>
-          <ng-select
+          <div  #statusTooltipTarget>
+            <ng-select
             *ngIf="!order.isDigital; else showStatusAsLabel"
             id="dropDownOrderStatus"
-            class="order-status-select"
+            [ngClass]="isStatusDisabled ? 'order-status-select-disabled' : 'order-status-select'"
             [items]="orderStatuses"
             bindLabel="translation"
             bindValue="key"
@@ -28,6 +29,10 @@
           <ng-template #showStatusAsLabel>
             <label id="orderStatus" class="order-field-value">{{ getStatusTranslation(order.status.value) }}</label>
           </ng-template>
+          <dx-tooltip [target]="statusTooltipTarget" *ngIf="isStatusDisabled" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            {{ t('statusDisabledTooltip')}}
+          </dx-tooltip>
+          </div>
         </div>
 
         <div class="order-details-content-container  fx-layout-column">
@@ -127,6 +132,7 @@
                 [disabled]="!isDraft"
                 [searchEnabled]="true"
                 (onSelectionChanged)="updateTextOfTooltip($event)"
+                (onValueChanged)="onSupplierChanged($event)"
                 formControlName="supplier"
               >
 

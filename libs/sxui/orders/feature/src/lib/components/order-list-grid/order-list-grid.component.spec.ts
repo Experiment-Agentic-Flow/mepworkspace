@@ -171,9 +171,33 @@ describe('OrderListGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     });
 
-    it('should set the "No Data" message when there is no data available', () => {
+    it('should set the "No Data" message when there is no data available and stop spinner', () => {
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      const component = fixture.componentInstance;
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
+      ordersFacade.orderSummaries$ = of(undefined);
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
       expect(mepGrid.gridOptions.noDataText).toEqual('orders.orderListGrid.noData');
+      expect(component.isLoading).toEqual(false);
+    });
+
+    it('should populate grid with data received from server and stop spinner', () => {
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      const component = fixture.componentInstance;
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
+      mockOrderSummaries.totalPages = 1;
+      ordersFacade.orderSummaries$ = of(mockOrderSummaries);
+
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockOrderSummaries.items);
+      expect(component.isLoading).toEqual(false);
     });
 
     it('should exclude projectName column from grid when it is configured not to show it', () => {

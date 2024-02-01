@@ -86,20 +86,7 @@ describe('ConnectViewerComponent', () => {
       selectedConnectFileId$: of('connectFileId'),
       allModels$: of([]),
       selectedEstimateId$: of('estimateId'),
-      selectedRowItem$: of(<any>[
-        {
-          id: 'id',
-          itemDescription: 'itemDescription',
-          itemType: 'itemTypeId',
-          origin: OriginType.model3D,
-          estimateId: 'estimateId',
-          referenceId: 'connectFileId',
-          model3DItemIdIndex: {
-            id: 'id',
-            idx: 0,
-          },
-        },
-      ]),
+      selectedRowItem$: of(undefined),
     });
     spyOnAllFunctions(stateService);
     await TestBed.configureTestingModule({
@@ -177,8 +164,6 @@ describe('ConnectViewerComponent', () => {
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jasmine.createSpy('connectViewer');
     // Act
-    component.ngOnInit();
-    stateService.selectedConnectFileId$ = of('modelConnectFileId');
     stateService.selectedRowItem$ = of(<any>[
       {
         id: 'id',
@@ -193,6 +178,8 @@ describe('ConnectViewerComponent', () => {
         },
       },
     ]);
+    component.ngOnInit();
+
     tick();
     // Assert
     expect(trimbleWorkspaceAPI.viewer.setSelection).toHaveBeenCalledWith(
@@ -201,6 +188,28 @@ describe('ConnectViewerComponent', () => {
           {
             modelId: component.selectedRowItem.referenceId,
             objectRuntimeIds: [component.selectedRowItem.model3DItemIdIndex.idx],
+          },
+        ],
+      },
+      'set'
+    );
+    expect(component.connectViewer).not.toHaveBeenCalled();
+  }));
+
+  it('should not highlight 3D element if selectedRowItem does not exist', fakeAsync(() => {
+    // Arrange
+    component.wsApi = trimbleWorkspaceAPI;
+    component.connectViewer = jasmine.createSpy('connectViewer');
+    // Act
+    component.ngOnInit();
+    tick();
+    // Assert
+    expect(trimbleWorkspaceAPI.viewer.setSelection).toHaveBeenCalledWith(
+      {
+        modelObjectIds: [
+          {
+            modelId: component.modelId,
+            objectRuntimeIds: null,
           },
         ],
       },

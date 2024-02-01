@@ -41,8 +41,7 @@ describe('Environment File Validations', () => {
       const result = validateKeys(testCase.file);
       if (result !== '') {
         fail(result);
-      } // using fail() to show custom error message
-      expect().nothing(); // nothing() prevents warning message that the test has no expectations
+      } 
     });
   });
 });
