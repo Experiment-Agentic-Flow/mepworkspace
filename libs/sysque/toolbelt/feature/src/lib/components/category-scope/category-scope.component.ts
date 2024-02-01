@@ -13,7 +13,6 @@ import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../.
 export class CategoryScopeComponent {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingsList$: Observable<Item[]>;
   @Input() manageMode: boolean;
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() defaultCategory: string;
@@ -30,14 +29,14 @@ export class CategoryScopeComponent {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    this.contextMenus.forEach((contextMenu) => {
+    this.contextMenus?.forEach((contextMenu) => {
       if (contextMenu.visible) {
         contextMenu.visible = false;
         this.isMenuUpdated = false;
       }
     });
 
-    this.fittingsList.forEach((fitting) => {
+    this.fittingsList?.forEach((fitting) => {
       fitting.tooltipVisible = false;
     });
 

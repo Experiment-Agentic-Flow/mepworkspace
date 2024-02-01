@@ -5,7 +5,8 @@ import * as ManageContractorsActions from './manage-contractors.actions';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 import {
   AssignPopupRequest,
-  DistributorContactModel,
+  DistributorContactOperationsModel,
+  DistributorUserModel,
   EditPopupRequest,
   UpdateRelationshipDetailsRequest,
   UploadPopupRequest
@@ -34,8 +35,13 @@ export class ManageContractorsFacade {
   isUpdatedRelationshipDetailsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsSuccess));
   isUpdatedRelationshipDetailsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updatedRelationshipDetailsFailure));
   isLoadDistributorUsersFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorUsersFailure));
+  isLoadDistributorContactsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorContactsSuccess));
+  isLoadDistributorContactFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.loadDistributorContactsFailure));
   isUpdateDistributorContactsSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsSuccess));
   isUpdateDistributorContactsFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactsFailure));
+  isUpdateDistributorContactSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.updateDistributorContactSuccess));
+  isDeleteDistributorContactSuccess$ = this.actions$.pipe(ofType(ManageContractorsActions.deleteDistributorContactSuccess));
+  isDeleteDistributorContactFailure$ = this.actions$.pipe(ofType(ManageContractorsActions.deleteDistributorContactFailure));
 
   constructor(private readonly store: Store, protected actions$: Actions) {
   }
@@ -83,11 +89,23 @@ export class ManageContractorsFacade {
     }));
   }
 
-  updateDistributorContacts(contact: DistributorContactModel, relationshipId: string) {
+  updateDistributorContacts(contact: DistributorUserModel, relationshipId: string) {
     this.store.dispatch(ManageContractorsActions.updateDistributorContacts({ contact, relationshipId }));
   }
 
+  updateDistributorContact(settings: { contactId: string, operation: DistributorContactOperationsModel }[]) {
+    this.store.dispatch(ManageContractorsActions.updateDistributorContact({ updatedSettings: settings }));
+  }
+
+  deleteDistributorContact(contactIds: string[]) {
+    this.store.dispatch(ManageContractorsActions.deleteDistributorContact({ contactIds }));
+  }
+
+  clearEditRelationshipPriceColumnData() {
+    this.store.dispatch(ManageContractorsActions.clearEditRelationshipPriceColumnData());
+  }
+
   resetDistributorContactsData(): void {
-    this.store.dispatch(ManageContractorsActions.resetDistributorContactsData())
+    this.store.dispatch(ManageContractorsActions.resetDistributorContactsData());
   }
 }

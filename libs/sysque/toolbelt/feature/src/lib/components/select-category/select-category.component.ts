@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Observable, Subscription, of } from 'rxjs';
 import { ISelectCategoryFacade, SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-category-facade-interface';
 
@@ -12,9 +12,9 @@ import { ISelectCategoryFacade, SELECT_CATEGORY_FACADE_TOKEN } from '../../../..
 })
 export class SelectCategoryComponent implements OnInit, OnDestroy {
 
-  categories$: Observable<any[]>;
+  @Input()categories$: Observable<any[]>;
   disabled = false;
-  key = "name";
+  key = "tabName";
   showClearButton = false;
   placeholder = "Categories";
   isManageMode$: Observable<boolean>;
@@ -22,7 +22,7 @@ export class SelectCategoryComponent implements OnInit, OnDestroy {
   height = "30px";
   className = "select-category-box"
   isManageModeSubscription: Subscription;
-  selectedCategory: string = "";
+  @Input() selectedCategory: string ;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
 
   constructor(@Inject(SELECT_CATEGORY_FACADE_TOKEN) private selectCategoryFacade: ISelectCategoryFacade) { }
