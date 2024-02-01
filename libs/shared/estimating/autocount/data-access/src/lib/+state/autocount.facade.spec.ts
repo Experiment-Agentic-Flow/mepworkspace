@@ -3,6 +3,7 @@ import {
   Count,
   MatchExtended,
   MatchSelection,
+  PatternSearchArea,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -10,6 +11,7 @@ import {
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
+  SecondarySearchArea,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, Store } from '@ngrx/store';
@@ -53,6 +55,85 @@ describe('AutocountFacade', () => {
     autocountFacade.activeDrawingSearches$.subscribe((data) => {
       expect(data).toEqual(activeDrawingSearches);
       done();
+    });
+  });
+
+  describe('toggleListingResults', () => {
+    it('should dispatch toggleListingResults', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.toggleListingResults();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.toggleListingResults());
+    });
+  });
+
+  describe('closeContext', () => {
+    it('should dispatch closeContext', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.closeContext();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.closeContext());
+    });
+  });
+
+  describe('drawPrimarySearch', () => {
+    it('should dispatch drawPrimarySearch', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.drawPrimarySearch();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawPrimarySearch());
+    });
+  });
+
+  describe('definePrimarySearch', () => {
+    it('should dispatch definePrimarySearch', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4 } as PatternSearchArea;
+      autocountFacade.definePrimarySearch(area);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.definePrimarySearch(area));
+    });
+  });
+
+  describe('drawSecondarySearch', () => {
+    it('should dispatch drawSecondarySearch', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const area = { searchId: 'test-search-id' } as SecondarySearchArea;
+      autocountFacade.drawSecondarySearch(area);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawSecondarySearch(area));
+    });
+  });
+
+  describe('defineSecondarySearch', () => {
+    it('should dispatch defineSecondarySearch', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const area = {
+        patternHeight: 1,
+        patternWidth: 2,
+        patternX: 3,
+        patternY: 4,
+        secondarySearchArea: { searchId: 'test-search-id' },
+      } as PatternSearchArea;
+      autocountFacade.defineSecondarySearch(area);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.defineSecondarySearch(area));
+    });
+  });
+
+  describe('defineRepeatSearch', () => {
+    it('should dispatch defineRepeatSearch', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.defineRepeatSearch();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.defineRepeatSearch());
+    });
+  });
+
+  describe('editSearch', () => {
+    it('should dispatch editSearch', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.editSearch();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.editSearch());
     });
   });
 
@@ -279,16 +360,6 @@ describe('AutocountFacade', () => {
       autocountFacade.drawResults(resultsToDraw);
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawResults({ resultsToDraw }));
-    });
-  });
-
-  describe('closeBottomPanel', () => {
-    it('should dispatch close bottom panel action', () => {
-      autocountFacade = TestBed.inject(AutocountFacade);
-
-      autocountFacade.closeBottomPanel();
-
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.closeBottomPanel());
     });
   });
 

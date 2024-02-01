@@ -167,18 +167,6 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       expect(result).toEqual(component.wbsBreakColumnWidths.fr);
     });
 
-    it('should use the object for German if Swiss German', () => {
-      fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('de-CH');
-
-      const result = component.determineColumnWidths();
-
-      expect(languageSpy).toHaveBeenCalled();
-      expect(result).toEqual(component.wbsBreakColumnWidths.de);
-    });
-
     it('should set currentColumnWidths.globalAdjHours to 42 if language is English', () => {
       const globalAdjHoursValue = 42;
       fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);

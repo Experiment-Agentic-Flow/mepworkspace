@@ -4,7 +4,7 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BomService } from './bom.service';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import CustomStore from 'devextreme/data/custom_store';
 import { JobContentsConfig } from '../config/job-contents.config';
 import {

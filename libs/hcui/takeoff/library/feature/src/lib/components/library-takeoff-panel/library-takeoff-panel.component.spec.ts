@@ -21,7 +21,7 @@ describe('LibraryTakeoffPanelComponent', () => {
   beforeEach(async () => {
     const libraryTakeoffPanelFacade = MockService(LibraryTakeoffPanelFacade);
     const stateService = MockService(HcuiTakeoffLibraryFeatureStateService, {
-      currency$: of('CHF'),
+      currency$: of('USD'),
     });
 
     await TestBed.configureTestingModule({

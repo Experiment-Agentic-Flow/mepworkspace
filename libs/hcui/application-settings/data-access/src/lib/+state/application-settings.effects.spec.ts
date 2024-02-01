@@ -5,12 +5,10 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoTestingModule} from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { ApplicationSettings, EUSettings } from '@hcworkspace/shared/application-settings/model';
-import {
-  ApplicationSettingsService,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettingsService } from '@hcworkspace/shared/application-settings/data-access';
 import { HcuiApplicationSettingsEffects } from './application-settings.effects';
 import * as ApplicationSettingsActions from './application-settings.actions';
 
@@ -33,8 +31,8 @@ describe('ApplicationSettingsEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -54,14 +52,11 @@ describe('ApplicationSettingsEffects', () => {
 
   describe('updateWbsForest$', () => {
     it('should return SaveCompanyWbsForestSuccess action', () => {
-      const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-      };
       const settings: ApplicationSettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: euSettings,
+        regionSettings: {},
         isEditMode: false,
       };
 
@@ -83,14 +78,11 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     it('should catchError when an error happens', () => {
-      const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-      };
       const settings: ApplicationSettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: euSettings,
+        regionSettings: {},
         isEditMode: false,
       };
 

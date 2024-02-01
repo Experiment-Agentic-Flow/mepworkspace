@@ -17,8 +17,6 @@ export const environment: IEnvironment = {
   patternURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
-  copyJobOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators',
-
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
@@ -39,7 +37,7 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';
   },

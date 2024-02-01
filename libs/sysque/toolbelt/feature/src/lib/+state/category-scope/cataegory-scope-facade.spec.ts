@@ -1,5 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
+import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
@@ -15,5 +16,56 @@ describe('CategoryScopeFacade', () => {
   it('should return the localStorageUpdate$ BehaviorSubject', () => {
     const result = facade.getLocalStorageUpdate();
     expect(result).toBe(localStorageServiceMock.localStorageUpdate$);
+  });
+
+  it('should update the menu items', () => {
+    const item: Item = {
+      description: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      id: '2474706480158611',
+      isDefault: false,
+      displayPosition: '1',
+      image: '',
+      fittingType: "FieldFabConduit",
+      isEditViewSettings: false,
+      isEnabled: false,
+      isSysQueConnectOn: false,
+      itemType: 'ElectricalTypeItems',
+      name: "Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE",
+      shape: "FieldFabConduit",
+      tooltipItems: [],
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
+    }
+    const result = facade.menuItemsUpdate(item, 'Conduit');
+    expect(result).toEqual(expect.arrayContaining([
+      expect.objectContaining({ text: 'Copy' }),
+      expect.objectContaining({ text: 'Duplicate' }),
+      expect.objectContaining({ text: 'Edit' }),
+      expect.objectContaining({ text: 'Delete' }),
+      expect.objectContaining({ text: 'Download latest fitting' })
+    ]));
   });
 });

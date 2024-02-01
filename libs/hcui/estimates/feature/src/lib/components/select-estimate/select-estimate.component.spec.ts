@@ -1,12 +1,13 @@
 import { isEqual } from 'lodash.isequal';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectEstimateComponent } from './select-estimate.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EMPTY, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 
 describe('SelectEstimateComponent', () => {
@@ -30,15 +31,15 @@ describe('SelectEstimateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
+        FormsModule,
+        MockModule(NgSelectModule),
       ],
-      declarations: [SelectEstimateComponent, MockComponent(NgSelectComponent)],
-      providers:[
+      declarations: [SelectEstimateComponent],
+      providers: [{ provide: HcuiEstimatesFacade, useFactory: () => estimateFacade }],
          { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
-      ]
     }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
