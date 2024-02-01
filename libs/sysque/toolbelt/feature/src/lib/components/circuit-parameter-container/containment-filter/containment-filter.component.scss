@@ -155,7 +155,7 @@
         justify-content: center;
         align-items: center;
         display: inline-flex;
-        margin-left: 0px;
+        margin-left: 60px;
     }
 
     .add-c {
@@ -175,10 +175,11 @@
         align-self: stretch;
         height: 32px;
         flex-direction: column;
-        justify-content: flex-start;
+        justify-content: flex-end;
         align-items: flex-end;
         gap: 10px;
         display: flex;
+        padding-left: 900px;
     }
 
     ::ng-deep .dx-placeholder {
