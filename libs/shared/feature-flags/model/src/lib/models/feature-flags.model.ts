@@ -61,6 +61,7 @@ export interface IFeatureToggle {
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
+  TruEst_DEV_NewCompanyWBSPage: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -136,6 +137,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
+  TruEst_DEV_NewCompanyWBSPage: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -211,4 +213,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AddImageToDrawing: false,
   TruEst_LC_CustomSymbolPoints: false,
   TruEst_ItemLibraryNew: false,
+  TruEst_DEV_NewCompanyWBSPage: false
 };
