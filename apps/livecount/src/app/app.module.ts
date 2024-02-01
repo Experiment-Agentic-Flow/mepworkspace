@@ -92,6 +92,7 @@ import {
   StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
   SharedSymbolPointsDataAccessModule,
 } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
@@ -188,6 +189,7 @@ import { SharedEstimatingDrawingsDataAccessStateService } from './module-service
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingSymbolPointsDataAccessStateService } from './module-services/shared-estimating-symbol-points-data-access-state.service';
+import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -372,6 +374,10 @@ import { TranslocoHttpLoader } from './transloco.loader';
     {
       provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
+    },
+    {
+      provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
+      useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
   ],
   bootstrap: [AppComponent],
