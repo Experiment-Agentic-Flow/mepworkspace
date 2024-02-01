@@ -93,7 +93,9 @@ export class SplitWindowTakeOffOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.selectAnnotationByEstimateLineItemId),
-        map((action) => {
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([action, _]) => {
           this.broadcastService.publish(
             SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({
               selectedLineItemId: action.selectedLineItemId,

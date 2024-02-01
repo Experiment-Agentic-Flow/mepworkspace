@@ -174,6 +174,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
 
   describe('selectAnnotationByEstimateLineItemId$', () => {
     it('should publish broadcastSelectAnnotationByEstimateLineItemId via broadcastService', () => {
+      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const selectedLineItemId = 'line_item_id';
       actions$ = hot('a', {
         a: EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),
