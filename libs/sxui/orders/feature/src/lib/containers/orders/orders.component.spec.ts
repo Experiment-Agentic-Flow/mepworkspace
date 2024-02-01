@@ -1,5 +1,5 @@
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
@@ -902,6 +902,27 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         expect(component.isOrderSaved).toBe(true);
+      });
+
+      it('should send order when it was successfully saved', () => {
+        initComponent();
+        component['setupToolbar']();
+        const sendOrderSpy = spyOn((component as any), 'sendOrder');
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isValid: true });
+        component.onOrderLineEditingChanged(false);
+        component.hasUnsavedChanges$.next(false);
+        const dialogFacade = TestBed.inject(MepDialogService);
+        spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+        saveSuccessSubject.next(true);
+
+        const sendToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendButton');
+        sendToolbarItem.itemClicked({});
+
+        fixture.detectChanges();
+
+        expect(sendOrderSpy).toHaveBeenCalled();
       });
 
       it('should return true when supplierName is on database', () => {
