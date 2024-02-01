@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { SysqueOptionLineVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-option-line-vm';
-import { ElevationTagComponent } from './tag-options/elevation-tag/elevation-tag.component';
-import { ItemNumberTagComponent } from './tag-options/item-number-tag/item-number-tag.component';
-import { SizeTagComponent } from './tag-options/size-tag/size-tag.component';
-import { SpoolTagComponent } from './tag-options/spool-tag/spool-tag.component';
+import { ConduitSettingsElevationTagComponent } from './tag-options/elevation-tag/conduit-settings-elevation-tag.component';
+import { ConduitSettingsItemNumberTagComponent } from './tag-options/item-number-tag/conduit-settings-item-number-tag.component';
+import { ConduitSettingsSizeTagComponent } from './tag-options/size-tag/conduit-settings-size-tag.component';
+import { ConduitSettingsSpoolTagComponent } from './tag-options/spool-tag/conduit-settings-spool-tag.component';
 
 @Component({
   selector: 'sysque-conduit-settings',
@@ -13,26 +13,26 @@ import { SpoolTagComponent } from './tag-options/spool-tag/spool-tag.component';
 export class ConduitSettingsComponent {
   options: SysqueOptionLineVM[] = [
     {
+      title: 'Size Tag',
+      content: ConduitSettingsSizeTagComponent,
+      expended: true,
+      enabled: true
+    },
+    {
       title: 'Elevation Tag',
-      content: ElevationTagComponent,
+      content: ConduitSettingsElevationTagComponent,
       expended: false,
       enabled: true
     },
     {
       title: 'Item Number Tag',
-      content: ItemNumberTagComponent,
-      expended: false,
-      enabled: true
-    },
-    {
-      title: 'Size Tag',
-      content: SizeTagComponent,
+      content: ConduitSettingsItemNumberTagComponent,
       expended: false,
       enabled: true
     },
     {
       title: 'Spool Tag',
-      content: SpoolTagComponent,
+      content: ConduitSettingsSpoolTagComponent,
       expended: false,
       enabled: true
     }
