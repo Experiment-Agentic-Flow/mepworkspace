@@ -60,6 +60,7 @@ export interface IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
+  TruEst_ItemLibraryNew: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -134,6 +135,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
+  TruEst_ItemLibraryNew: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -208,4 +210,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RecommendedProducts: false,
   TruEst_LC_AddImageToDrawing: false,
   TruEst_LC_CustomSymbolPoints: false,
+  TruEst_ItemLibraryNew: false,
 };
