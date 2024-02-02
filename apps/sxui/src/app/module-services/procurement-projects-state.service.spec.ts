@@ -338,20 +338,33 @@ describe('Service: ProjectsSharedStateService', () => {
     });
   });
 
-  describe('loadOrderSummariesByProjectId', () => {
+  describe('loadOrderSummaries', () => {
     it('should load order summaries by projectId', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       spyOn(ordersFacade, 'refreshOrderSummaries');
-      spyOn(ordersFacade, 'loadOrderSummariesByProjectId');
+      spyOn(ordersFacade, 'loadOrderSummaries');
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
-      subject.loadOrderSummariesByProjectId('1', 1, 2);
+      subject.loadOrderSummaries('1', 1, 2);
 
       expect(ordersFacade.refreshOrderSummaries).toHaveBeenCalled();
-      expect(ordersFacade.loadOrderSummariesByProjectId).toHaveBeenCalled();
+      expect(ordersFacade.loadOrderSummaries).toHaveBeenCalled();
     });
-  })
+  });
+
+  describe('deleteRelationship', () => {
+    it('should delete the relationship', () => {
+      const distributorFacade = TestBed.inject(DistributorManagementFacade);
+
+      spyOn(distributorFacade, 'deleteRelationship');
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      subject.deleteRelationship('1');
+
+      expect(distributorFacade.deleteRelationship).toHaveBeenCalled();
+    });
+  });
 
   describe('isCreateBomEnabled$', () => {
     [true, false].forEach((value) =>

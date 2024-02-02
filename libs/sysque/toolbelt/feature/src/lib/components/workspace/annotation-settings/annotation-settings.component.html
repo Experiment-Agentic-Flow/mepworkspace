@@ -7,7 +7,7 @@
         </div>
         <div class="bottom-container">
             <div class="alert-container">
-                <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false"
+                <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false" [showAlertName]="true"
                     *ngIf="warningMessage"></sysque-alert>
             </div>
             <dx-button id="discard-button" class="discard-button" text="{{data.discardButtonName}}"

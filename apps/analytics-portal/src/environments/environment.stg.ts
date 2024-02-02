@@ -125,7 +125,8 @@ export const environment = {
       manufacturersGap: 'c96d3c0a-6d9e-4c25-a13e-1b85c4c6ac0d',
       manufacturerSegmentation: '388acf4a-bd33-4b3e-88f0-31733c9e4957',
       qbr: '7d3c8e6f-586d-40c1-b776-a15c61fa1131',
-      sellerMap: 'be4f9a92-acdf-42d1-be69-c29195d7d744'
+      sellerMap: 'be4f9a92-acdf-42d1-be69-c29195d7d744',
+      contractorPrioritization: 'eb76e353-19e1-4b05-b6a7-ef3c5c2c2f58'
     }
   }
 };

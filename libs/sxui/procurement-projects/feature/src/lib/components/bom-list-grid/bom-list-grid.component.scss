@@ -1,7 +1,17 @@
 @import 'trimbleThemes/theme.scss';
 
 #bomGridContainer {
+  box-sizing: border-box;
+  background-color: white;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+#bomGrid {
+  flex-grow: 1;
+  padding-top: 1px;
+  overflow-y: auto;
 }
 
 .vertical-line {

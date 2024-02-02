@@ -99,7 +99,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
     const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
     const component = fixture.componentInstance;
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-    spyOnProperty(assembliesFacade, 'assemblyItems$').and.returnValue(
+    jest.spyOn(assembliesFacade, 'assemblyItems$', 'get').mockReturnValue(
       of([
         {
           id: '1',
@@ -109,7 +109,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         },
       ])
     );
-    spyOnProperty(assembliesFacade, 'topazItems$').and.returnValue(
+    jest.spyOn(assembliesFacade, 'topazItems$', 'get').mockReturnValue(
       of([
         {
           id: '12',
@@ -137,7 +137,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
     );
     const stateService: StateService = TestBed.inject(StateService);
 
-    const calculatePriceAndLaborSpy = spyOn(component, 'calculatePriceAndLabor');
+    const calculatePriceAndLaborSpy = jest.spyOn(component, 'calculatePriceAndLabor');
     const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
     activatedRouteSub.paramMap = of({
       get: () => '2',
@@ -284,7 +284,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
 
       const event = {
         component: {
-          deselectAll: jasmine.createSpy(),
+          deselectAll: jest.fn(),
         },
       };
 

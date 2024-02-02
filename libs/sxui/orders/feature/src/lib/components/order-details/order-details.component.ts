@@ -51,6 +51,8 @@ export class OrderDetailsComponent implements OnInit {
   tooltipText: string;
   relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
+  isStatusDisabled: boolean;
+  tabs = [];
 
   private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -172,7 +174,7 @@ export class OrderDetailsComponent implements OnInit {
           { emitEvent: false }
         );
         this.setupToolbar();
-
+        
         this.deliveryMethods=[
             this.translocoService.translate('orders.delivery'),
             this.translocoService.translate('orders.pickup')
@@ -198,6 +200,24 @@ export class OrderDetailsComponent implements OnInit {
         if(this.order.phaseType === PhaseTypeEnum.Quote) {
           this.loadApprovedRelationships();
         }
+
+        if(!this.supplierControl.value && this.isQuote && this.isDraft){
+          this.statusControl.disable();
+          this.isStatusDisabled = true;
+        }
+        
+        this.tabs = [
+          {
+            active: true,
+            id: this.isQuote ? 'quoteDetailsTab' : 'orderDetailsTab',
+            label: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
+          },
+          {
+            active: false,
+            id: 'deliveryDetailsTab',
+            label: this.translocoService.translate('orders.deliveryDetailsTab'),
+          },
+        ];
       });
   }
 
@@ -269,6 +289,11 @@ export class OrderDetailsComponent implements OnInit {
     this.deleteOrder.emit();
   }
 
+  onTabChange(event: any) {
+    this.tabs.forEach(x => x.active = false);
+    this.tabs.find(x => x.id === event.detail).active = true;
+  }
+
   onCivicAddressChanged(event: any, child: CivicAddressComponent) {
     if(this.sameAddressIsCheck) {
       this.order.billing = this.order.delivery = this.billingComponent.civicAddress;
@@ -291,6 +316,23 @@ export class OrderDetailsComponent implements OnInit {
     this.syncOrderEvent.emit(false);
     this.validateERPFields();
     this.validate();
+  }
+
+  onSupplierChanged(event: any) {
+
+    let isDraftQuote = this.isDraft && this.isQuote;
+
+    switch(true) {
+      case event.value && isDraftQuote:
+        this.statusControl.enable();
+        this.isStatusDisabled = false;
+        break;
+      case !event.value && isDraftQuote:
+        this.statusControl.disable();
+        this.isStatusDisabled = true;
+        break;
+    }
+
   }
 
   onSelectedContactsChange(contacts) {
