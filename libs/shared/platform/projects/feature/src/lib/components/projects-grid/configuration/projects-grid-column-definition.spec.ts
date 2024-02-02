@@ -55,9 +55,9 @@ describe('ProjectsGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'modificationDate',
+        propertyName: 'modifiedOn',
         expected: {
-          dataField: 'modificationDate',
+          dataField: 'modifiedOn',
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,
