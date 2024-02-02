@@ -242,7 +242,6 @@ import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orch
 import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { SplitWindowLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-link-unlink.orchestrator.effects';
 import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff.orchestrator.effects';
-import { SplitWindowUpdateScaleOrchestratorEffects } from './+state/split-window-orchestration/split-window-update-scale.orchestrator.effects';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
@@ -596,7 +595,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       SplitWindowDeleteOrchestratorEffects,
       SplitWindowLinkUnlinkOrchestratorEffects,
       SplitWindowTakeOffOrchestratorEffects,
-      SplitWindowUpdateScaleOrchestratorEffects,
       SplitWindowUpdateOrchestratorEffects,
     ]),
     SharedPlatformGainsightUtilModule,

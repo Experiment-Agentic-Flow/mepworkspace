@@ -1060,22 +1060,4 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(result[0]).toEqual(quantities);
   });
-
-  it('updateTakeoffCount should call updateTakeoffCount from coreTakeofFacade', () => {
-    const mockQuantity: number = 0;
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
-    coreTakeoffFacade.updateTakeoffCount(mockQuantity);
-
-    expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
-  });
-
-  it('updateTakeoffLength should call updateTakeoffLength from coreTakeofFacade', () => {
-    const mockQuantity: number = 0;
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
-    coreTakeoffFacade.updateTakeoffLength(mockQuantity);
-
-    expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
-  });
 });

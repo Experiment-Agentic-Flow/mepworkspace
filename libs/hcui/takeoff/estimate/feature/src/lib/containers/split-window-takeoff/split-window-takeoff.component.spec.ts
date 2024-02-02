@@ -38,6 +38,7 @@ describe('SplitWindowTakeoffComponent', () => {
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    spyOnAllFunctions(coreTakeoffFacade);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -166,8 +167,6 @@ describe('SplitWindowTakeoffComponent', () => {
     it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffCount with updated quantity when currentAnnotationLinkedQty emits', () => {
       const expectedCount = 1;
       const expectedLenght = 2;
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
       const mockQuantity = {
         countedCount: expectedCount,
         countedLength: expectedLenght,
@@ -176,13 +175,11 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(updateTakeoffCountSpy).toHaveBeenCalledOnceWith(expectedCount);
+      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledOnceWith(expectedCount);
     });
 
     it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffCount with null when currentAnnotationLinkedQty emits without countedCount', () => {
       const expectedLenght = 2;
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
       const mockQuantity = {
         countedLength: expectedLenght,
       } as Quantities;
@@ -190,14 +187,12 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(updateTakeoffCountSpy).toHaveBeenCalledOnceWith(null);
+      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledOnceWith(null);
     });
 
     it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffLength with updated quantity when currentAnnotationLinkedQty emits', () => {
       const expectedCount = 1;
       const expectedLenght = 2;
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
       const mockQuantity = {
         countedCount: expectedCount,
         countedLength: expectedLenght,
@@ -206,13 +201,11 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(updateTakeoffCountSpy).toHaveBeenCalledOnceWith(expectedLenght);
+      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledOnceWith(expectedLenght);
     });
 
     it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffLength with null when currentAnnotationLinkedQty emits without countedLenght', () => {
       const expectedCount = 1;
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
       const mockQuantity = {
         countedCount: expectedCount,
       } as Quantities;
@@ -220,7 +213,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(updateTakeoffCountSpy).toHaveBeenCalledOnceWith(null);
+      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledOnceWith(null);
     });
   });
 
