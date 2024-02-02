@@ -18,7 +18,6 @@ describe('Discovery UK Electrical Content Provider', () => {
 
   beforeEach(() => {
     componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
-    spyOnAllFunctions(componentSearchConfigFactory);
 
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
@@ -36,20 +35,20 @@ describe('Discovery UK Electrical Content Provider', () => {
   });
 
   it('should create', () => {
-    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
+    jest.spyOn(componentSearchConfigFactory, 'getSearchConfig').mockReturnValue(of());
     const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
     expect(subject).toBeDefined();
   });
 
   it('should declare the provider key', () => {
-    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
+    jest.spyOn(componentSearchConfigFactory, 'getSearchConfig').mockReturnValue(of());
     const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
   it('should provide expected search configuration', () => {
     const expectedConfig = { providerName: 'uk-electrical' } as ContentSearchProviderConfig;
-    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of(expectedConfig));
+    jest.spyOn(componentSearchConfigFactory, 'getSearchConfig').mockReturnValue(of(<any>expectedConfig));
 
     const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
 
@@ -57,7 +56,7 @@ describe('Discovery UK Electrical Content Provider', () => {
   });
 
   it('should be called with TopazComponentProvider.ElectricalUK search configuration', () => {
-    (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
+    jest.spyOn(componentSearchConfigFactory, 'getSearchConfig').mockReturnValue(of());
 
     TestBed.inject(DiscoveryUKElectricalContentProvider);
 
@@ -71,12 +70,9 @@ describe('Discovery UK Electrical Content Provider', () => {
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        spyOn(searchService, 'getItemDetails')
-          .withArgs('id-1')
-          .and.returnValue(of(<DiscoveryItemResponse>{}));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{})
-          .and.returnValue(<DiscoveryItem>{
+        jest.spyOn(searchService, 'getItemDetails').mockReturnValue(of(<DiscoveryItemResponse>{}));
+        jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue(
+          <DiscoveryItem> {
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
             itemDescription: 'item-description-1',
@@ -88,8 +84,9 @@ describe('Discovery UK Electrical Content Provider', () => {
             priceQuantity: 100,
             size: 'size-1',
             unitPrice: 1000,
-          });
-        (componentSearchConfigFactory.getSearchConfig as jasmine.Spy).and.returnValue(of());
+          }
+        );
+        jest.spyOn(componentSearchConfigFactory, 'getSearchConfig').mockReturnValue(of());
         const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
 
         let item: ContentItem;
