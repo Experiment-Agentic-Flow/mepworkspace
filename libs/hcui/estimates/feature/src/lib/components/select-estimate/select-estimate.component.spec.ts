@@ -5,7 +5,7 @@ import { MockModule, MockService } from 'ng-mocks';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EMPTY, of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -171,6 +171,10 @@ describe('SelectEstimateComponent', () => {
     });
 
     it('should remove last duplicate estimate id from localstorage if is not on all estimates', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translateObject')
+        .withArgs('mepEstimates.estimates.doNotCopy' as any)
+        .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
       const stateServiceStub = TestBed.inject(StateService);
       const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
@@ -185,6 +189,7 @@ describe('SelectEstimateComponent', () => {
       component.ngOnChanges();
 
       expect(window.localStorage.removeItem).toHaveBeenCalledWith('lastDuplicateEstimateId-userId1');
+      expect(translateSpy).toHaveBeenCalledTimes(1);
     });
   });
 
