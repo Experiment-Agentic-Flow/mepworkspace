@@ -1,42 +1,25 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { BehaviorSubject, Subject, combineLatest, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, filter, map, pairwise, take, takeUntil } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class TakeoffAutomaticFittingService {
-  private isAssemblyItemTakeoff = false;
-  isAutomaticFittings = false;
+  private isAutomaticFittingsFeature = false;
+  private isTakeoffItemAssembly = false;
   automaticFittingsEnabled = false;
   shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   unsubscribeAutomaticFittings$ = new Subject<void>();
-  private takeoffStarted = new Subject<ActiveTakeoff>();
-  takeoffStarted$ = this.takeoffStarted.asObservable();
-  private takeoffFinished = new Subject<void>();
-  takeoffFinished$ = this.takeoffFinished.asObservable();
 
   constructor(private stateService: StateService) {
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
-      this.isAutomaticFittings = featureAutomaticFittings;
+      this.isAutomaticFittingsFeature = featureAutomaticFittings;
     });
-
-    this.stateService.measureTypeChanged$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
-      this.shouldGenerateFittings$.next(takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff);
-    });
-
-    this.stateService.takeoffQuantityCleared$
-      .pipe(
-        withLatestFrom(this.stateService.isFittingGenerationEnabled$),
-        filter(([_, isFittingGenerationEnabled]) => !!isFittingGenerationEnabled && this.automaticFittingsEnabled),
-        takeUntilDestroyed()
-      )
-      .subscribe(() => this.stateService.clearSolutionsFromState());
 
     combineLatest([this.stateService.isFittingGenerationEnabled$, this.shouldGenerateFittings$])
       .pipe(
@@ -48,40 +31,41 @@ export class TakeoffAutomaticFittingService {
         takeUntilDestroyed()
       )
       .subscribe((enableAutomaticFittings) => {
+        this.automaticFittingsEnabled = enableAutomaticFittings;
         if (enableAutomaticFittings) {
           this.updateConnectorsOnAnnotationDrawn();
           this.updateConnectorsOnAnnotationUndo();
-          this.automaticFittingsEnabled = true;
         } else {
-          this.automaticFittingsEnabled = false;
           this.unsubscribeAutomaticFittings$.next();
         }
       });
+  }
 
-    //createRunOnTakeoffStartedSubscription
-    this.stateService.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
-      //emit takeoffStarted event, graphical-takeoff must take some additional actions
-      this.takeoffStarted.next(takeoff);
+  public initFittingsGeneration(takeoffItemMeasureType: ItemMeasureType, isTakeoffItemAssembly: boolean) {
+    this.isTakeoffItemAssembly = isTakeoffItemAssembly;
 
-      this.isAssemblyItemTakeoff = takeoff.isAssembly === true;
+    this.updateFittingsGeneration(takeoffItemMeasureType);
+  }
 
-      if (this.isAutomaticFittings) {
-        this.shouldGenerateFittings$.next(
-          takeoff.measureType === ItemMeasureType.Length && !this.isAssemblyItemTakeoff
-        );
-      }
-    });
+  public updateFittingsGeneration(takeoffItemMeasureType: ItemMeasureType) {
+    if (this.isAutomaticFittingsFeature) {
+      this.shouldGenerateFittings$.next(
+        takeoffItemMeasureType === ItemMeasureType.Length && !this.isTakeoffItemAssembly
+      );
+    }
+  }
 
-    //resetOnTakeoffFinishedSubscription
-    this.stateService.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
-      //emit takeoffFinished event; graphical-takeoff must take some additional actions
-      this.takeoffFinished.next();
+  public finalizeFittingGeneration() {
+    if (this.automaticFittingsEnabled) {
+      this.unsubscribeAutomaticFittings$.next();
+      this.stateService.clearSolutionsFromState();
+    }
+  }
 
-      if (this.automaticFittingsEnabled && this.isAutomaticFittings) {
-        this.unsubscribeAutomaticFittings$.next();
-        this.stateService.clearSolutionsFromState();
-      }
-    });
+  public clearSolutions() {
+    if (this.automaticFittingsEnabled) {
+      this.stateService.clearSolutionsFromState();
+    }
   }
 
   private updateConnectorsOnAnnotationDrawn() {
