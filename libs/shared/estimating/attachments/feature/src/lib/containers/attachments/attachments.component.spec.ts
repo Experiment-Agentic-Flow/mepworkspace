@@ -7,7 +7,7 @@ import { AttachmentsConfig } from '../../config/attachments.config';
 import { AttachmentsComponent, workspaceAPI } from './attachments.component';
 import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { hot } from 'jasmine-marbles';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('AttachmentsComponent', () => {
   let fixture: ComponentFixture<AttachmentsComponent>;
@@ -122,7 +122,7 @@ describe('AttachmentsComponent', () => {
   });
 
   describe('projectIsSet$', () => {
-    it('should set value to true when connectProject$ emits a valid project', () => {
+    it('should set value to true when connectProject$ emits a valid project', (done) => {
       stateService.connectProject$ = of({
         id: 'connectProjectId',
         name: 'connectProjectName',
@@ -131,19 +131,38 @@ describe('AttachmentsComponent', () => {
 
       createComponent();
 
-      component.projectIsSet$.subscribe((isSet) => expect(isSet).toBeTrue());
+      component.projectIsSet$.subscribe((isSet) => {
+        expect(isSet).toBeTrue();
+        done();
+      });
     });
 
-    it('should set value to false when connectProject$ emits a project without id', () => {
-      stateService.connectProject$ = of({ id: 'noproject', name: '', rootId: '' });
+    it('should set value to false when connectProject$ emits a project without id', (done) => {
+      stateService.connectProject$ = of({ id: NO_PROJECT, name: '', rootId: '' });
 
       createComponent();
 
-      component.projectIsSet$.subscribe((isSet) => expect(isSet).toBeFalse());
+      component.projectIsSet$.subscribe((isSet) => {
+        expect(isSet).toBeFalse();
+        done();
+      });
+    });
+
+    [null, undefined].forEach((testCase) => {
+      it(`should set value to false when connectProject$ emits ${testCase} value`, (done) => {
+        stateService.connectProject$ = of(testCase);
+
+        createComponent();
+
+        component.projectIsSet$.subscribe((isSet) => {
+          expect(isSet).toBeFalse();
+          done();
+        });
+      });
     });
 
     it('should update value after selecting or creating a project and initialize file explorer', fakeAsync(async () => {
-      const connectProject$ = new BehaviorSubject({ id: 'noproject', name: '', rootId: '' } as ProjectResponse);
+      const connectProject$ = new BehaviorSubject({ id: NO_PROJECT, name: '', rootId: '' } as ProjectResponse);
       stateService.connectProject$ = connectProject$;
 
       createComponent();

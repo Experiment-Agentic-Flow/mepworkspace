@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, ViewChild } from '@angular/core';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Subject, combineLatest } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
@@ -21,7 +21,7 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
 
   private readonly unsubscribe = new Subject<void>();
   projectIsSet$ = this.stateService.connectProject$.pipe(
-    map((connectProject) => Boolean(connectProject.id && connectProject.id !== 'noproject'))
+    map((connectProject) => Boolean(connectProject?.id && connectProject.id !== NO_PROJECT))
   );
 
   constructor(
