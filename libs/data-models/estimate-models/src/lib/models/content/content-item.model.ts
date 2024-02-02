@@ -15,13 +15,6 @@ export interface ContentItem<T = any> {
   measureType: ItemMeasureType;
   priceQuantity: number;
   laborQuantity: number;
-  // laborType?: string;
-  // laborValues: {
-  //   "trimble": number,
-  //   "necaNormal": number,
-  //   "necaDifficult": number,
-  //   "necaVeryDifficult": number,
-  // }
   size: string;
   availableSizes?: ContentItemSize[];
   unitPrice: number;

@@ -7,13 +7,6 @@ export interface ItemLibrarySearchResultsViewModel {
   priceQuantity: number;
   labor: number;
   laborQuantity: number;
-  // laborType?: string;
-  // laborValues: {
-  //   "trimble": number,
-  //   "necaNormal": number,
-  //   "necaDifficult": number,
-  //   "necaVeryDifficult": number,
-  // }
   sizeString: string;
   material: string;
   itemType: string;
