@@ -66,8 +66,8 @@ describe('ManageEstimateComponent', () => {
         return of(allUserProjects);
       },
       setProjectId(id: string) {},
-    trimbleConnectLicenseId$: EMPTY,
-    userId$: EMPTY
+      trimbleConnectLicenseId$: EMPTY,
+      userId$: EMPTY
     };
 
     const estimatesFacadeStub = {
@@ -845,7 +845,7 @@ describe('ManageEstimateComponent', () => {
 
         component.setDefaultValues();
 
-        expect(component.selectedEstimateForCopy).toEqual({id:'selectedEstimateId', name:''});
+        expect(component.selectedEstimateForCopy).toEqual({ id: 'selectedEstimateId' } as HcuiEstimateViewModel);
       });
 
       it('should set estimateSelector to doNotCopyFromEstimateOption when copyFromEstimate and featureDuplicateEstimate are enabled', () => {
