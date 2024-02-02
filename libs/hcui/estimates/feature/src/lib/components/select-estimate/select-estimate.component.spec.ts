@@ -125,7 +125,7 @@ describe('SelectEstimateComponent', () => {
         (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1')
           .and.returnValue('id-1');
 
-      component.selectedEstimateForCopy = {id:'id-1', name:''};
+      component.selectedEstimateForCopy = {id:'id-1', name:undefined};
 
       component.ngOnChanges();
 
@@ -140,8 +140,8 @@ describe('SelectEstimateComponent', () => {
       (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1')
           .and.returnValue('id-not-in-all-estimates')
 
-      component.stateUserId = userId;
-      component.selectedEstimateForCopy = {id:'id-not-in-all-estimates', name:''};
+      component.userId = userId;
+      component.selectedEstimateForCopy = {id:'id-not-in-all-estimates', name:undefined};
 
       component.ngOnChanges();
 
@@ -161,7 +161,7 @@ describe('SelectEstimateComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.stateUserId).toEqual(userId);
+      expect(component.userId).toEqual(userId);
     });
   });
 });

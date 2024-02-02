@@ -20,7 +20,7 @@ export class SelectEstimateComponent implements OnInit {
   @Output() notCopyFromEstimateOptionClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() estimateSelectionChanged: EventEmitter<EstimateInfo> = new EventEmitter();
   allEstimates: EstimateInfo[];
-  stateUserId: string;
+  userId: string;
   ngUnsubscribe$ = new Subject<void>();
 
   constructor(private estimateFacade: HcuiEstimatesFacade,
@@ -34,17 +34,17 @@ export class SelectEstimateComponent implements OnInit {
       });
 
     this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
-      this.stateUserId = userId;
+      this.userId = userId;
     });
   }
 
   ngOnChanges() {
-    if (this.selectedEstimateForCopy?.id?.length >= 0 && this.selectedEstimateForCopy.name == '') {
+    if (this.selectedEstimateForCopy?.id?.length >= 0 && this.selectedEstimateForCopy.name == undefined) {
         const duplicatedEstimate = this.allEstimates.find(element => element.id === this.selectedEstimateForCopy.id)
         if (duplicatedEstimate) {
           this.selectedEstimateForCopy.name = duplicatedEstimate.name
         } else {
-          localStorage.removeItem('lastDuplicateEstimateId-' + this.stateUserId);
+          localStorage.removeItem('lastDuplicateEstimateId-' + this.userId);
         }
     }
   }
