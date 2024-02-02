@@ -37,3 +37,15 @@
 :host ::ng-deep .dx-treeview-node-is-leaf[aria-level='2'] .dx-treeview-item-content {
   margin-left: 15px !important;
 }
+
+:host ::ng-deep input[type='checkbox']:indeterminate::after {
+  content: '-';
+  display: block;
+  height: 100%;
+  line-height: 7px;
+  font-size: 40px;
+  text-align: center;
+  background-color: $col_blue;
+  color: $col_neutral_white;
+  border-radius: 3px;
+}

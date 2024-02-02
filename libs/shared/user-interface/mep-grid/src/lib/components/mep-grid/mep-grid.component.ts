@@ -422,13 +422,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private createColumnPickerItem(column, parentColumn, visibleColumns) {
+    const isParent = !!column.columns;
+    const isVisibleColumn = (item) => visibleColumns.find((visibleColumn) => visibleColumn.name === item.name);
+    const notAllChildrenSelected = isParent && column.columns.some((child) => !isVisibleColumn(child));
+  
     return {
       key: column.name,
       text: column.caption,
       parentKey: parentColumn ? parentColumn.name : undefined,
       expanded: !!parentColumn,
-      isSelected: !!visibleColumns.find((vc) => vc.name === column.name),
+      isSelected: !!isVisibleColumn(column),
       children: parentColumn ? column.columns : [],
+      isIndeterminate: isParent && notAllChildrenSelected && !!isVisibleColumn(column)
     };
   }
 

@@ -1880,6 +1880,7 @@ describe('MEPGridComponent', () => {
             key: 'columnBand',
             text: '',
             isSelected: false,
+            isIndeterminate: false,
             expanded: false,
             parentKey: undefined,
             children: [
@@ -1887,6 +1888,7 @@ describe('MEPGridComponent', () => {
                 key: 'columnC',
                 text: '',
                 isSelected: false,
+                isIndeterminate: false,
                 expanded: true,
                 children: undefined,
                 parentKey: 'columnBand',
@@ -1895,6 +1897,7 @@ describe('MEPGridComponent', () => {
                 key: 'columnD',
                 text: '',
                 isSelected: false,
+                isIndeterminate: false,
                 expanded: true,
                 children: undefined,
                 parentKey: 'columnBand',
