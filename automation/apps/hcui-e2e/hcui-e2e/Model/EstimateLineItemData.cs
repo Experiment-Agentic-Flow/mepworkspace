@@ -25,6 +25,8 @@ namespace hcui_e2e.TestData
     public string TotalPrice { get; set; }
     public string Labor { get; set; }
     public string LaborUnit { get; set; }
+    // public string LaborType { get; set; }
+    // public Dictionary<string, decimal> LaborValues { get; set; } = new();
     public string TotalLabor { get; set; }
     public string Drawing { get; set; }
     public string DiscountMultiplier { get; set; }

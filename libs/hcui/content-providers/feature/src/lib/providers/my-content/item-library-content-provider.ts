@@ -76,6 +76,8 @@ export class ItemLibraryContentProvider implements ContentProvider {
           manufacturerName: itemLibraryItem.manufacturer,
           catalogNumber: itemLibraryItem.catalogNumber,
           laborHours: itemLibraryItem.labor || 0,
+          // laborType: itemLibraryItem.laborType,
+          // laborValues: itemLibraryItem.laborValues,
           unitPrice: itemLibraryItem.price || 0,
           itemType: itemLibraryItem.itemType,
           materialName: itemLibraryItem.material,

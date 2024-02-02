@@ -5,6 +5,7 @@ import {
   DiscoveryItem,
   DiscoveryItemResponse,
   LuckinsData,
+  NECAData,
   TraserData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
@@ -21,6 +22,7 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   const priceLaborDetail = determinePriceLaborDetail(response);
   discoveryItem.laborHours = priceLaborDetail.laborHours;
   discoveryItem.laborQuantity = priceLaborDetail.laborQuantity;
+  discoveryItem.laborValues = priceLaborDetail.laborValues;
   discoveryItem.priceQuantity = priceLaborDetail.priceQuantity;
   discoveryItem.unitPrice = priceLaborDetail.unitPrice;
 
@@ -45,6 +47,12 @@ const determinePriceLaborDetail = (
   priceQuantity: number;
   laborQuantity: number;
   laborUnit: string;
+  laborValues: {
+    "trimble": number,
+    "necaNormal": number,
+    "necaDifficult": number,
+    "necaVeryDifficult": number, 
+  };
   priceUnit: string;
   currency: string;
 } => {
@@ -53,6 +61,12 @@ const determinePriceLaborDetail = (
   let priceQuantity: number;
   let laborQuantity: number;
   let laborUnit: string;
+  let laborValues: {
+    "trimble": number,
+    "necaNormal": number,
+    "necaDifficult": number,
+    "necaVeryDifficult": number, 
+  }
   let priceUnit: string;
   let currency: string;
 
@@ -91,6 +105,20 @@ const determinePriceLaborDetail = (
       laborUnit = accubidData.uom.trim();
     }
 
+    const NECAData = response?.contributors?.find((contributor) => contributor.provider === Contributor.NECA)
+    ?.data as NECAData;
+
+    if (NECAData) {
+      laborQuantity = NECAData.uomQuantity as number;
+      laborUnit = NECAData.uom.trim();
+      laborValues = {
+        "trimble": null,
+        "necaNormal": NECAData.normalRate,
+        "necaDifficult": NECAData.difficultRate,
+        "necaVeryDifficult": NECAData.veryDifficultRate,
+      };
+    }
+
     if (!priceQuantity && laborQuantity) {
       priceQuantity = laborQuantity;
     } else if (!priceQuantity && !laborQuantity) {
@@ -107,6 +135,7 @@ const determinePriceLaborDetail = (
     priceQuantity,
     laborQuantity,
     laborUnit,
+    laborValues,
     priceUnit,
     currency,
   };
