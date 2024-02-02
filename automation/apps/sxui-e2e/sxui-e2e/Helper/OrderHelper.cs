@@ -67,7 +67,7 @@ namespace sxui_e2e.Helper
           _myQuotesOrdersPage.WaitUntilOrderNumberIsVisible();
           _myQuotesOrdersPage.ClickOrderNumber();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
-          _orderDetailPage.ClickDeleteOrderIcon();
+          _orderDetailPage.ClickDeleteOrderButton();
           DeleteConfirmation();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -81,7 +81,7 @@ namespace sxui_e2e.Helper
       _orderDetailPage.WaitUntilItemDeleteDisabledVisible();
       _orderDetailPage.ClickItemRow();
       _orderDetailPage.WaitUntilRowSelectedVisible();
-      _orderDetailPage.ClickDeleteItemIcon();
+      _orderDetailPage.ClickDeleteItemButton();
       DeleteConfirmation();
     }
 

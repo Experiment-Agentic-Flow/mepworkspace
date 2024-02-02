@@ -38,22 +38,6 @@ namespace MEP.automation.core.Helpers
       element.Clear();
     }
 
-    [Obsolete("Please use only By. No need to pass IWebElement")]
-    public void Clear(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
-    {
-      _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
-      elementName.Clear();
-    }
-
-    // TODO: modify calls to this method to call Clear and SendKeys separately, by locator. check if Click is needed.
-    [Obsolete("modify calls to this method to call Clear and SendKeys separately, by locator. check if Click is needed")]
-    public void ClearAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
-    {
-      Click(elementName, maxWaitMs);
-      elementName.Clear();
-      elementName.SendKeys(Text);
-    }
-
     #region Click Methods
 
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
@@ -97,6 +81,23 @@ namespace MEP.automation.core.Helpers
     }
 
     #endregion Click Methods
+
+    public void ClickShadowRootElement(By locator, int? index = null, double maxWaitMs = Times.MINUTE)
+    {
+      IWebElement element;
+
+      if (index.HasValue)
+      {
+        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
+        _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
+      }
+      else
+      {
+        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      }
+      element.Click();
+    }
 
     public bool DoesElementExist(By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -358,20 +359,6 @@ namespace MEP.automation.core.Helpers
       return list;
     }
 
-    public List<string> ReturnTextFromWebElementsCollection(By locator, double maxWaitMs = Times.MINUTE)
-    {
-      List<string> list = new List<string>();
-      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
-      foreach (var ele in elements)
-      {
-        if (ele.Displayed && ele.Enabled)
-        {
-          list.Add(ele.Text);
-        }
-      }
-      return list;
-    }
-
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public List<string> ReturnAttributeValues(IReadOnlyCollection<IWebElement> elementNames, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
     {
@@ -461,6 +448,20 @@ namespace MEP.automation.core.Helpers
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.Text;
+    }
+
+    public List<string> ReturnTextFromWebElementsCollection(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      List<string> list = new List<string>();
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      foreach (var ele in elements)
+      {
+        if (ele.Displayed && ele.Enabled)
+        {
+          list.Add(ele.Text);
+        }
+      }
+      return list;
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]

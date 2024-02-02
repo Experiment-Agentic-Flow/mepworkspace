@@ -12,178 +12,174 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _byBillingAddress1 = By.Id("billingAddress1");
-    private By _byBillingAddress2 = By.Id("billingAddress2");
-    private By _byBillingCity = By.Id("billingCity");
-    private By _byBillingCountry = By.CssSelector(".country-item");
-    private By _byBillingCountryDropDownArrow = By.Id("dropDownBillingCountry");
-    private By _byBillingCountryEntry = By.Id("inputBillingCountry");
-    private By _byBillingPostalCode = By.Id("billingPostalCode");
-    private By _byBillingState = By.CssSelector(".state-item");
-    private By _byBillingStateDropDownArrow = By.Id("dropDownBillingState");
-    private By _byBillingStateEntry = By.Id("inputBillingState");
-    private By _byBreadcrumbBom = By.CssSelector("a#bomName");
-    private By _byConfirmationButton = By.Id("modalSubmit");
-    private By _byConfirmationPopUp = By.Id("modalContainer");
-    private By _byContactEmail = By.CssSelector("[data-test-field='inputContactEmail']");
-    private By _byDeleteIcon = By.Id("deleteOrder");
-    private By _byDeleteItemIcon = By.Id("deleteItem");
-    private By _byDeliveryDetailsTab = By.CssSelector(".mat-tab-label[aria-posinset='2']");
-    private By _byDeliveryMethodDropDownArrow = By.Id("deliveryMethod");
-    private By _byDeliveryMethodDropDownItem = By.CssSelector(".delivery-method-item");
-    private By _byDeliveryMethodEntry = By.Id("inputDeliveryMethod");
-    private By _byDigitalOrderStatus = By.Id("orderStatus");
-    private By _byEmailOrderToSupplierCheckbox = By.Id("emailOrderToSupplierCheckbox");
-    private By _byEmailOrderToSupplierCheckboxReady = By.CssSelector("#emailOrderToSupplierCheckbox[aria-checked='false']");
-    private By _byInternalNote = By.Id("internalNotes");
-    private By _byInvalidQuantityMessage = By.CssSelector(".dx-overlay-wrapper.dx-datagrid-invalid-message");
-    private By _byItemDeleteDisabled = By.CssSelector("#deleteItem.btn-disabled");
-    private By _byItemInputQuantity = By.Id("inputQuantity");
-    private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
-    private By _byItemRowSelector = By.CssSelector(".row-selector.read-only-cell[role='gridcell']");
-
-    private By _byOrderDetailsTab = By.CssSelector(".mat-tab-label[aria-posinset='1']");
-    private By _byOrderNumber = By.Id("purchaseOrderNumber");
-    private By _byOrderStatus = By.Id("selectedStatus");
-    private By _byRequiredDateInput = By.Id("inputRequiredByDate");
-    private By _byRowSelected = By.CssSelector(".dx-selection");
-    private By _bySameAddressAsBilling = By.Id("sameAddressCheckbox");
-    private By _bySaveButton = By.Id("saveButton");
-    private By _bySendButton = By.Id("sendButton");
-    private By _byTotalOrderCost = By.Id("totalCostValue");
-    private By _byTotalOrderQuantity = By.Id("totalQuantityValue");
-    private By _bySendQuoteToastSuccess = By.Id("sendQuoteToastSuccess");
-    private By _bySendQuoteToastError = By.Id("sendQuoteToastError");
-    private By _bySendOrderToastSuccess = By.Id("sendOrderToastSuccess");
-    private By _bySendOrderToastError = By.Id("sendOrderToastError");
+    private By _billingAddress1 = By.Id("billingAddress1");
+    private By _billingAddress2 = By.Id("billingAddress2");
+    private By _billingCity = By.Id("billingCity");
+    private By _billingCountry = By.CssSelector(".country-item");
+    private By _billingCountryDropDownArrow = By.Id("dropDownBillingCountry");
+    private By _billingCountryEntry = By.Id("inputBillingCountry");
+    private By _billingPostalCode = By.Id("billingPostalCode");
+    private By _billingState = By.CssSelector(".state-item");
+    private By _billingStateDropDownArrow = By.Id("dropDownBillingState");
+    private By _billingStateEntry = By.Id("inputBillingState");
+    private By _breadcrumbBom = By.CssSelector("a#bomName");
+    private By _buttonConfirmation = By.Id("modalSubmit");
+    private By _buttonDeleteItem = By.Id("deleteItem");
+    private By _buttonDeleteOrder = By.Id("deleteOrder");
+    private By _buttonSave = By.Id("saveButton");
+    private By _buttonSend = By.Id("sendButton");
+    private By _confirmationPopUp = By.Id("modalContainer");
+    private By _contactEmail = By.CssSelector("[data-test-field='inputContactEmail']");
+    private By _deliveryMethodDropDownArrow = By.Id("deliveryMethod");
+    private By _deliveryMethodDropDownItem = By.CssSelector(".delivery-method-item");
+    private By _deliveryMethodEntry = By.Id("inputDeliveryMethod");
+    private By _digitalOrderStatus = By.Id("orderStatus");
+    private By _emailOrderToSupplierCheckbox = By.Id("emailOrderToSupplierCheckbox");
+    private By _emailOrderToSupplierCheckboxReady = By.CssSelector("#emailOrderToSupplierCheckbox[aria-checked='false']");
+    private By _internalNote = By.Id("internalNotes");
+    private By _invalidQuantityMessage = By.CssSelector(".dx-overlay-wrapper.dx-datagrid-invalid-message");
+    private By _itemDeleteDisabled = By.CssSelector("#deleteItem.btn-disabled");
+    private By _itemInputQuantity = By.Id("inputQuantity");
+    private By _itemQuantity = By.CssSelector("[data-test-field='quantity']");
+    private By _itemRowSelector = By.CssSelector(".row-selector.read-only-cell[role='gridcell']");
+    private By _orderNumber = By.Id("purchaseOrderNumber");
+    private By _orderStatus = By.Id("selectedStatus");
+    private By _requiredDateInput = By.Id("inputRequiredByDate");
+    private By _rowSelected = By.CssSelector(".dx-selection");
+    private By _sameAddressAsBilling = By.Id("sameAddressCheckbox");
+    private By _sendOrderToastSuccess = By.Id("sendOrderToastSuccess");
+    private By _sendQuoteToastSuccess = By.Id("sendQuoteToastSuccess");
+    private By _tabDeliveryDetails = By.CssSelector(".mat-tab-label[aria-posinset='2']");
+    private By _tabOrderDetails = By.CssSelector(".mat-tab-label[aria-posinset='1']");
+    private By _totalOrderCost = By.Id("totalCostValue");
+    private By _totalOrderQuantity = By.Id("totalQuantityValue");
 
     #endregion By Locators
 
     #region Methods
 
-    public void CheckSameAddressAsBilling() => ActionsHelper.Click(_bySameAddressAsBilling);
+    public void CheckSameAddressAsBilling() => ActionsHelper.Click(_sameAddressAsBilling);
 
-    public void ClickBreadcrumbBom() => ActionsHelper.Click(_byBreadcrumbBom);
+    public void ClickBreadcrumbBom() => ActionsHelper.Click(_breadcrumbBom);
 
-    public void ClickConfirmationButton() => ActionsHelper.Click(_byConfirmationButton);
+    public void ClickConfirmationButton() => ActionsHelper.Click(_buttonConfirmation);
 
-    public void ClickDeleteItemIcon() => ActionsHelper.Click(_byDeleteItemIcon);
+    public void ClickDeleteItemButton() => ActionsHelper.Click(_buttonDeleteItem);
 
-    public void ClickDeleteOrderIcon() => ActionsHelper.Click(_byDeleteIcon);
+    public void ClickDeleteOrderButton() => ActionsHelper.Click(_buttonDeleteOrder);
 
-    public void ClickDeliveryDetailsTab() => ActionsHelper.Click(_byDeliveryDetailsTab);
+    public void ClickDeliveryDetailsTab() => ActionsHelper.Click(_tabDeliveryDetails);
 
-    public void ClickEmailOrderToSupplierCheckbox() => ActionsHelper.Click(_byEmailOrderToSupplierCheckbox);
+    public void ClickEmailOrderToSupplierCheckbox() => ActionsHelper.Click(_emailOrderToSupplierCheckbox);
 
-    public void ClickItemQuantity(int index) => ActionsHelper.Click(_byItemQuantity, index: index);
+    public void ClickItemQuantity(int index) => ActionsHelper.Click(_itemQuantity, index: index);
 
-    public void ClickItemRow() => ActionsHelper.Click(_byItemRowSelector);
+    public void ClickItemRow() => ActionsHelper.Click(_itemRowSelector);
 
-    public void ClickOrderDetailsTab() => ActionsHelper.Click(_byOrderDetailsTab);
+    public void ClickOrderDetailsTab() => ActionsHelper.Click(_tabOrderDetails);
 
-    public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
+    public void ClickSaveButton() => ActionsHelper.Click(_buttonSave);
 
-    public void ClickSendOrderButton() => ActionsHelper.Click(_bySendButton);
+    public void ClickSendOrderButton() => ActionsHelper.Click(_buttonSend);
 
     public void EnterBillingAddress1(string address1)
     {
-      ActionsHelper.Clear(_byBillingAddress1);
-      ActionsHelper.SendKeys(_byBillingAddress1, address1);
+      ActionsHelper.Clear(_billingAddress1);
+      ActionsHelper.SendKeys(_billingAddress1, address1);
     }
 
     public void EnterBillingAddress2(string address2)
     {
-      ActionsHelper.Clear(_byBillingAddress2);
-      ActionsHelper.SendKeys(_byBillingAddress2, address2);
+      ActionsHelper.Clear(_billingAddress2);
+      ActionsHelper.SendKeys(_billingAddress2, address2);
     }
 
     public void EnterBillingCity(string city)
     {
-      ActionsHelper.Clear(_byBillingCity);
-      ActionsHelper.SendKeys(_byBillingCity, city);
+      ActionsHelper.Clear(_billingCity);
+      ActionsHelper.SendKeys(_billingCity, city);
     }
 
     public void EnterBillingCountry(string country)
     {
-      ActionsHelper.Click(_byBillingCountryDropDownArrow);
-      ActionsHelper.ClickOnEqualText(_byBillingCountry, country);
+      ActionsHelper.Click(_billingCountryDropDownArrow);
+      ActionsHelper.ClickOnEqualText(_billingCountry, country);
     }
 
     public void EnterBillingPostalCode(string postalCode)
     {
-      ActionsHelper.Clear(_byBillingPostalCode);
-      ActionsHelper.SendKeys(_byBillingPostalCode, postalCode);
+      ActionsHelper.Clear(_billingPostalCode);
+      ActionsHelper.SendKeys(_billingPostalCode, postalCode);
     }
 
     public void EnterBillingState(string state)
     {
-      ActionsHelper.Click(_byBillingStateDropDownArrow);
-      ActionsHelper.ClickOnEqualText(_byBillingState, state);
+      ActionsHelper.Click(_billingStateDropDownArrow);
+      ActionsHelper.ClickOnEqualText(_billingState, state);
     }
 
-    public void EnterContactEmail(string email) => ActionsHelper.SendKeys(_byContactEmail, email + Keys.Enter);
+    public void EnterContactEmail(string email) => ActionsHelper.SendKeys(_contactEmail, email + Keys.Enter);
 
     public void EnterDeliveryMethod(string method)
     {
-      ActionsHelper.Click(_byDeliveryMethodDropDownArrow);
-      ActionsHelper.ClickOnEqualText(_byDeliveryMethodDropDownItem, method);
+      ActionsHelper.Click(_deliveryMethodDropDownArrow);
+      ActionsHelper.ClickOnEqualText(_deliveryMethodDropDownItem, method);
     }
 
-    public void EnterInternalNote(string note) => ActionsHelper.SendKeys(_byInternalNote, note);
+    public void EnterInternalNote(string note) => ActionsHelper.SendKeys(_internalNote, note);
 
-    public void EnterItemQuantity(string quantity) => ActionsHelper.SendKeys(_byItemInputQuantity, quantity + Keys.Enter, index: 0);
+    public void EnterItemQuantity(string quantity) => ActionsHelper.SendKeys(_itemInputQuantity, quantity + Keys.Enter, index: 0);
 
-    public void EnterRequiredDate(string date) => ActionsHelper.SendKeys(_byRequiredDateInput, date);
+    public void EnterRequiredDate(string date) => ActionsHelper.SendKeys(_requiredDateInput, date);
 
-    public string ReturnBillingAddress1(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingAddress1, attributeValue);
+    public string ReturnBillingAddress1(string attributeValue) => ActionsHelper.ReturnAttributeValue(_billingAddress1, attributeValue);
 
-    public string ReturnBillingAddress2(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingAddress2, attributeValue);
+    public string ReturnBillingAddress2(string attributeValue) => ActionsHelper.ReturnAttributeValue(_billingAddress2, attributeValue);
 
-    public string ReturnBillingCity(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingCity, attributeValue);
+    public string ReturnBillingCity(string attributeValue) => ActionsHelper.ReturnAttributeValue(_billingCity, attributeValue);
 
-    public string ReturnBillingCountry(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingCountryEntry, attributeValue);
+    public string ReturnBillingCountry(string attributeValue) => ActionsHelper.ReturnAttributeValue(_billingCountryEntry, attributeValue);
 
-    public string ReturnBillingPostalCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingPostalCode, attributeValue);
+    public string ReturnBillingPostalCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_billingPostalCode, attributeValue);
 
-    public string ReturnBillingState(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingStateEntry, attributeValue);
+    public string ReturnBillingState(string attributeValue) => ActionsHelper.ReturnAttributeValue(_billingStateEntry, attributeValue);
 
-    public string ReturnDeliveryMethod(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byDeliveryMethodEntry, attributeValue);
+    public string ReturnDeliveryMethod(string attributeValue) => ActionsHelper.ReturnAttributeValue(_deliveryMethodEntry, attributeValue);
 
-    public string ReturnDigitalOrderStatus() => ActionsHelper.ReturnText(_byDigitalOrderStatus);
+    public string ReturnDigitalOrderStatus() => ActionsHelper.ReturnText(_digitalOrderStatus);
 
-    public string ReturnInvalidQuantityMessage() => ActionsHelper.ReturnText(_byInvalidQuantityMessage);
+    public string ReturnInvalidQuantityMessage() => ActionsHelper.ReturnText(_invalidQuantityMessage);
 
-    public int ReturnItemCount() => ActionsHelper.ReturnCount(_byItemRowSelector, Times.FIVE_SECONDS);
+    public int ReturnItemCount() => ActionsHelper.ReturnCount(_itemRowSelector, Times.FIVE_SECONDS);
 
-    public string ReturnOrderNumber() => ActionsHelper.ReturnText(_byOrderNumber);
+    public string ReturnOrderNumber() => ActionsHelper.ReturnText(_orderNumber);
 
-    public string ReturnOrderStatus() => ActionsHelper.ReturnText(_byOrderStatus);
+    public string ReturnOrderStatus() => ActionsHelper.ReturnText(_orderStatus);
 
-    public string ReturnRequiredByDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byRequiredDateInput, attributeValue);
+    public string ReturnRequiredByDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_requiredDateInput, attributeValue);
 
-    public string ReturnTotalCost() => ActionsHelper.ReturnText(_byTotalOrderCost);
+    public string ReturnTotalCost() => ActionsHelper.ReturnText(_totalOrderCost);
 
-    public string ReturnTotalQuantity() => ActionsHelper.ReturnText(_byTotalOrderQuantity);
+    public string ReturnTotalQuantity() => ActionsHelper.ReturnText(_totalOrderQuantity);
 
-    public void WaitUntilConfirmationPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byConfirmationPopUp);
+    public void WaitUntilConfirmationPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_confirmationPopUp);
 
-    public void WaitUntilEmailOrderToSupplierCheckboxReady() => WaitHelper.WaitUntilElementIsVisible(_byEmailOrderToSupplierCheckboxReady);
+    public void WaitUntilEmailOrderToSupplierCheckboxReady() => WaitHelper.WaitUntilElementIsVisible(_emailOrderToSupplierCheckboxReady);
 
-    public void WaitUntilItemDeleteDisabledVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDeleteDisabled);
+    public void WaitUntilItemDeleteDisabledVisible() => WaitHelper.WaitUntilElementIsVisible(_itemDeleteDisabled);
 
-    public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemQuantity);
+    public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_itemQuantity);
 
-    public void WaitUntilPurchaseOrderNumberVisible() => WaitHelper.WaitUntilElementIsVisible(_byOrderNumber);
+    public void WaitUntilPurchaseOrderNumberVisible() => WaitHelper.WaitUntilElementIsVisible(_orderNumber);
 
-    public void WaitUntilRowSelectedVisible() => WaitHelper.WaitUntilElementIsVisible(_byRowSelected);
+    public void WaitUntilRowSelectedVisible() => WaitHelper.WaitUntilElementIsVisible(_rowSelected);
 
-    public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_byTotalOrderCost);
+    public void WaitUntilSendOrderToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_sendOrderToastSuccess);
 
-    public void WaitUntilSendQuoteToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendQuoteToastSuccess);
+    public void WaitUntilSendQuoteToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_sendQuoteToastSuccess);
 
-    public void WaitUntilSendOrderToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendOrderToastSuccess);
+    public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_totalOrderCost);
 
-    
     #endregion Methods
   }
 }
