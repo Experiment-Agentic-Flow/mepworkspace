@@ -124,14 +124,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.activeToolbarItem = ToolbarOptions.AuditTrail;
         }
       });
-
-    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntilDestroyed()).subscribe((item) => {
-      this.takeoffAutomaticFittingService.updateFittingsGeneration(item.measureType);
-    });
-
-    this.coreTakeoffFacade.takeoffQuantityCleared$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.takeoffAutomaticFittingService.clearSolutions());
   }
 
   ngOnInit() {
@@ -352,6 +344,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (!(<any>takeoff).isInEditMode) {
           this.setTakeoffTool(takeoff.id, action.measureType, takeoff.description);
         }
+        this.takeoffAutomaticFittingService.updateFittingsGeneration(action.measureType);
       });
   }
 
@@ -361,6 +354,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([_, takeoff]) => {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
+        this.takeoffAutomaticFittingService.clearSolutions();
       });
   }
 

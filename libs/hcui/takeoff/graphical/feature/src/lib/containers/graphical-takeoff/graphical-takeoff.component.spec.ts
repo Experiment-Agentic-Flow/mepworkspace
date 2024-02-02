@@ -85,8 +85,10 @@ describe('GraphicalTakeoffComponent', () => {
     const toastService = MockService(MepToastService);
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: takeoffSubject.asObservable(),
+      takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
+      takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
 
     stateService = MockService(StateService, {
@@ -207,8 +209,7 @@ describe('GraphicalTakeoffComponent', () => {
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
-    takeoffAutomaticFittingService.takeoffStarted$ = takeoffSubject;
-    takeoffAutomaticFittingService.takeoffFinished$ = takeoffFinishedSubject;
+    spyOnAllFunctions(takeoffAutomaticFittingService);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -329,7 +330,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('Takeoff / Annotations Orchestration', () => {
     describe('measureTypeChanged$', () => {
-      it('should reset takeoff and create a new annotation group', fakeAsync(() => {
+      it('should reset takeoff, create a new annotation group and call takeoffAutomaticFittingService', fakeAsync(() => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
 
@@ -352,11 +353,12 @@ describe('GraphicalTakeoffComponent', () => {
           tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: undefined },
         };
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345');
+        expect(takeoffAutomaticFittingService.updateFittingsGeneration).toHaveBeenCalledWith(ItemMeasureType.Length);
       }));
     });
 
     describe('takeoffQuantityCleared$', () => {
-      it('should reset takeoff and create a new annotation group', fakeAsync(() => {
+      it('should reset takeoff, create a new annotation group and call takeoffAutomaticFittingService', fakeAsync(() => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
         component.activeDrawing = {
@@ -378,6 +380,7 @@ describe('GraphicalTakeoffComponent', () => {
           tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: undefined },
         };
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345');
+        expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
       }));
     });
 
@@ -399,7 +402,21 @@ describe('GraphicalTakeoffComponent', () => {
         };
       });
 
-      it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group when the canvas is visible', () => {
+      it('should call takeoffAutomaticFittingService.initFittingsGeneration with takeoff item is assembly on true', () => {
+        stateService.featureAutomaticFittings$ = of(true);
+        
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        fixture.detectChanges();
+
+        takeoffSubject.next({ id: '1', measureType: ItemMeasureType.Length, isAssembly: true } as ActiveTakeoff);
+
+        expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
+          ItemMeasureType.Length,
+          true
+        );
+      });
+
+      it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group when the canvas is visible and call takeoffAutomaticFittingService', () => {
         fixture.detectChanges();
 
         takeoffSubject.next({
@@ -414,6 +431,10 @@ describe('GraphicalTakeoffComponent', () => {
           tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
         };
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'test-takeoff-id');
+        expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
+          ItemMeasureType.Count,
+          false
+        );
       });
 
       it(`for non digital drawing - should close the bottom panel but not create a new annotation group`, () => {
@@ -468,7 +489,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('takeoffFinished$', () => {
-      it('should open the bottom panel and call the cancelCurrentTakeoff service to reset annotation state', () => {
+      it('should open the bottom panel, call the cancelCurrentTakeoff service to reset annotation state and call takeoffAutomaticFittingService', () => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
 
@@ -479,6 +500,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
         expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
+        expect(takeoffAutomaticFittingService.finalizeFittingGeneration).toHaveBeenCalled();
       });
     });
 
