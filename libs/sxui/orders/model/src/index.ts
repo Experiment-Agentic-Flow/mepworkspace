@@ -33,3 +33,4 @@ export * from './lib/models/update-order-lines-request.model';
 export * from './lib/models/common/batch-response.model';
 export * from './lib/models/common/pricing.model';
 export * from './lib/models/enum/phase-type-enum';
+export * from './lib/models/enum/delivery-method-enum';

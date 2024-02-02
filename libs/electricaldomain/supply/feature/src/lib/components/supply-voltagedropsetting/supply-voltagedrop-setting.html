@@ -1,7 +1,7 @@
 <div *ngIf="{sup: supply$ | async, voltDropSettingsOpts : voltageDropSettingsOptions$ | async } as voltageDropSettings">
     <div style="display: flex;align-items: flex-start;gap: 8px; flex-direction: column;">
         <mat-chip-listbox class="chips-section">
-            <mat-chip id="voltageDropSetting" class="voltage-drop-chip" *ngFor="let chip of voltageDropChips" [highlighted]="chip.selected"
+            <mat-chip id="voltageDropSetting" class="common-chip" *ngFor="let chip of voltageDropChips" [highlighted]="chip.selected"
                 (click)="onVoltageDropChipClick(chip,voltageDropSettings.sup!.voltageDropSettings!, voltageDropSettings.voltDropSettingsOpts!)">
                 {{chip.name}}
             </mat-chip>

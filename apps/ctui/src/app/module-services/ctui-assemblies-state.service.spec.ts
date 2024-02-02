@@ -12,7 +12,6 @@ describe('CtuiAssembliesStateService', () => {
   let licenseFacade: LicenseFacade;
   beforeEach(() => {
     licenseFacade = MockService(LicenseFacade);
-    spyOnAllFunctions(licenseFacade);
     licenseFacade.featureFlagData$ = EMPTY;
 
     const customerFacadeStub = {
