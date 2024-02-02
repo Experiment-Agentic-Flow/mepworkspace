@@ -1,7 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import {
   AuthenticatedLogin,
   MepAuthenticateFacade,
@@ -12,6 +12,7 @@ import {
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { of } from 'rxjs';
+import { HotObservable } from 'jest-marbles/typings/src/rxjs/hot-observable';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -48,13 +49,15 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should redirect to the main page after the token has been set', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new SetToken({ token: 'dummyToken' } as any) });
-
-    expect(subject.setToken$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['projects']);
+    
+    expect(subject.setToken$).toSatisfyOnFlush(() => {
+      expect(subject.setToken$).toBeObservable(actions$ as HotObservable);
+      expect(routerSpy).toHaveBeenCalledWith(['projects']);
+    });
   });
 
   describe('sendGainSightInfo', () => {
@@ -63,14 +66,14 @@ describe('LoginOrchestrationEffects', () => {
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenValue = {
         given_name: 'test',
         family_name: 'test2',
       };
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
       actions$ = hot('a', { a: new AuthenticatedLogin(null) });
 
@@ -84,7 +87,6 @@ describe('LoginOrchestrationEffects', () => {
           }),
           null
         );
-        getTestScheduler().flush();
       });
     });
 
@@ -94,14 +96,14 @@ describe('LoginOrchestrationEffects', () => {
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenValue = {
         family_name: null,
         given_name: null,
       };
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
       actions$ = hot('a', { a: new AuthenticatedLogin(null) });
 
@@ -115,7 +117,6 @@ describe('LoginOrchestrationEffects', () => {
           }),
           null
         );
-        getTestScheduler().flush();
       });
     });
 
@@ -124,24 +125,26 @@ describe('LoginOrchestrationEffects', () => {
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.throwError('error');
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(() => 
+      {
+        throw new Error('error');
+      });
 
       actions$ = hot('a', { a: new AuthenticatedLogin(null) });
 
       subject.sendGainSightInfo$.subscribe(() => {
         expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          {
             firstName: 'unknown',
             lastName: 'unknown',
             id: 'uuid',
             email: 'email',
-          }),
+          },
           null
         );
-        getTestScheduler().flush();
       });
     });
   });
