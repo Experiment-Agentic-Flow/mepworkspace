@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { SplitWindowEditOrchestratorEffects } from './split-window-edit.orchestrator.effect';
+import { SplitWindowUpdateOrchestratorEffects } from './split-window-update.orchestrator.effect';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
@@ -12,9 +12,9 @@ import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-acce
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { BehaviorSubject } from 'rxjs';
 
-describe('SplitWindowEditOrchestratorEffects', () => {
+describe('SplitWindowUpdateOrchestratorEffects', () => {
   let actions$;
-  let effects: SplitWindowEditOrchestratorEffects;
+  let effects: SplitWindowUpdateOrchestratorEffects;
   let broadcastService: BroadcastService;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
   let coreTakeoffFacade: CoreTakeoffFacade;
@@ -36,12 +36,12 @@ describe('SplitWindowEditOrchestratorEffects', () => {
         { provide: BroadcastService, useValue: broadcastService },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
-        SplitWindowEditOrchestratorEffects,
+        SplitWindowUpdateOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
     });
 
-    effects = TestBed.inject(SplitWindowEditOrchestratorEffects);
+    effects = TestBed.inject(SplitWindowUpdateOrchestratorEffects);
   });
 
   it('should be created', () => {
