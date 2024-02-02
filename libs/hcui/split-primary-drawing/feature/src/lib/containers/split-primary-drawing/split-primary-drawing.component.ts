@@ -235,13 +235,10 @@ export class SplitPrimaryDrawingComponent {
   }
 
   private getTakeoffTool(measureType: ItemMeasureType | AnnotationGroupType, itemDescription: string): CanvasCommand {
-    let takeoffTool;
-
-    if (measureType === ItemMeasureType.Length || measureType === AnnotationGroupType.lengthTakeoff) {
-      takeoffTool = this.toolsProvider.lengthTakeoffAnnotation;
-    } else {
-      takeoffTool = this.toolsProvider.manualCountTakeoffAnnotation;
-    }
+    const takeoffTool =
+      measureType === ItemMeasureType.Length || measureType === AnnotationGroupType.lengthTakeoff
+        ? this.toolsProvider.lengthTakeoffAnnotation
+        : this.toolsProvider.manualCountTakeoffAnnotation;
 
     takeoffTool.tool.itemDescription = itemDescription;
 
