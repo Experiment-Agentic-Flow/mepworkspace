@@ -239,7 +239,10 @@ export class SplitPrimaryDrawingComponent {
     )
       ? this.toolsProvider.lengthTakeoffAnnotation
       : this.toolsProvider.manualCountTakeoffAnnotation;
-    takeoffTool.tool.itemDescription = takeoff.itemDescription;
+
+    if (takeoff.itemDescription !== undefined) {
+      takeoffTool.tool.itemDescription = takeoff.itemDescription;
+    }
 
     return takeoffTool;
   }
