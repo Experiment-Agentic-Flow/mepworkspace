@@ -131,22 +131,6 @@ export class SplitWindowTakeoffComponent implements OnInit {
     this.activeBottomPanel = panel;
   }
 
-  onLinkChange(linkSnackBarDetails: {
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-    lineItemType: AnnotationGroupType;
-  }) {
-    if (!linkSnackBarDetails.isOpen) {
-      return;
-    }
-    this.estimateTakeoffFacade.linkAnnotation(
-      linkSnackBarDetails.lineItem.id,
-      linkSnackBarDetails.lineItem.itemDescription,
-      linkSnackBarDetails.lineItemType
-    );
-  }
-
   onSelectItemIdFromAuditTrail(selectedLineItemId: string) {
     this.estimateTakeoffFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
   }
