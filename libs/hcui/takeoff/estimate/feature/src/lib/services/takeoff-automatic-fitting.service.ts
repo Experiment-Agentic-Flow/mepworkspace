@@ -12,9 +12,9 @@ import { StateService } from '../application-services/state.service';
 export class TakeoffAutomaticFittingService {
   private isAutomaticFittingsFeature = false;
   private isTakeoffItemAssembly = false;
-  automaticFittingsEnabled = false;
-  shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
-  unsubscribeAutomaticFittings$ = new Subject<void>();
+  private automaticFittingsEnabled = false;
+  private shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
+  private unsubscribeAutomaticFittings$ = new Subject<void>();
 
   constructor(private stateService: StateService) {
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {

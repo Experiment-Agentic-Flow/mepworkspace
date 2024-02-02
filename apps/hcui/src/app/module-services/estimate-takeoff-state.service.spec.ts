@@ -54,7 +54,7 @@ describe('EstimateTakeoffStateService', () => {
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
   let automaticFittingsFacade: AutomaticFittingsFacade;
   let coreTakeoffFacade: CoreTakeoffFacade;
-  let automaticFittingsToggleFacade: AutomaticFittingsFacade;
+  let automaticFittingsToggleFacade: AutomaticFittingsToggleFacade;
 
   beforeEach(() => {
     const contentProviderFactoryStub = <any>{
@@ -201,7 +201,7 @@ describe('EstimateTakeoffStateService', () => {
     spyOnAllFunctions(automaticFittingsFacade);
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
-    automaticFittingsToggleFacade = MockService(AutomaticFittingsFacade);
+    automaticFittingsToggleFacade = MockService(AutomaticFittingsToggleFacade);
 
     TestBed.configureTestingModule({
       providers: [
@@ -1104,7 +1104,6 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   it('addConnector should call addConnector from automaticFittingsFacade', () => {
-    const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const connector = { id: 'id', connectionIds: [] } as LengthTakeoffCircleAnnotation;
     const line = { id: '1' } as LengthTakeoffLineAnnotation;
@@ -1121,7 +1120,6 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   it('removeLastConnector should call removeLastConnector from automaticFittingsFacade', () => {
-    const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     service.removeLastConnector();
@@ -1130,7 +1128,6 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   it('clearSolutionsFromState should call clearSolutionsFromState from automaticFittingsFacade', () => {
-    const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     service.clearSolutionsFromState();
