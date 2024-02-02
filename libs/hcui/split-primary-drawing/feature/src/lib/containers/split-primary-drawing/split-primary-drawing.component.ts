@@ -10,7 +10,7 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
@@ -140,7 +140,10 @@ export class SplitPrimaryDrawingComponent {
         this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
         this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
 
-        const takeoffTool = this.getTakeoffTool(selectedLineItemToBeLinked, true);
+        const takeoffTool = this.getTakeoffTool(
+          selectedLineItemToBeLinked.payload.lineItemType,
+          selectedLineItemToBeLinked.payload.itemDescription
+        );
 
         this.activeCanvasService.setNextTakeoff({
           takeoffId: this.selectedLineItemId,
@@ -164,7 +167,7 @@ export class SplitPrimaryDrawingComponent {
           return;
         }
 
-        const takeoffTool = this.getTakeoffTool(activeTakeoff);
+        const takeoffTool = this.getTakeoffTool(activeTakeoff.measureType, activeTakeoff.itemDescription);
 
         this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       });
@@ -225,24 +228,20 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.takeoffQuantityCleared$
       .pipe(takeUntilDestroyed(), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$))
       .subscribe(([_, takeoff]) => {
-        const takeoffTool = this.getTakeoffTool(takeoff);
+        const takeoffTool = this.getTakeoffTool(takeoff.measureType, takeoff.itemDescription);
 
         this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       });
   }
 
-  private getTakeoffTool(takeoff: any, useLineItemType: boolean = false) {
+  private getTakeoffTool(measureType: ItemMeasureType | AnnotationGroupType, itemDescription: string): CanvasCommand {
     const takeoffTool = (
-      useLineItemType
-        ? takeoff.payload.lineItemType === AnnotationGroupType.lengthTakeoff
-        : takeoff.measureType === ItemMeasureType.Length
+      measureType ? measureType === ItemMeasureType.Length || measureType === AnnotationGroupType.lengthTakeoff : false
     )
       ? this.toolsProvider.lengthTakeoffAnnotation
       : this.toolsProvider.manualCountTakeoffAnnotation;
 
-    if (takeoff.itemDescription !== undefined) {
-      takeoffTool.tool.itemDescription = takeoff.itemDescription;
-    }
+    takeoffTool.tool.itemDescription = itemDescription;
 
     return takeoffTool;
   }
