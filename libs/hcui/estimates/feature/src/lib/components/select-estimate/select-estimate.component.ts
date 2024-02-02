@@ -45,6 +45,7 @@ export class SelectEstimateComponent implements OnInit {
       if (duplicatedEstimate) {
         this.selectedEstimateForCopy.name = duplicatedEstimate.name;
       } else {
+        //Remove last duplicate id if is deleted from all estimates and select do not copy option
         localStorage.removeItem('lastDuplicateEstimateId-' + this.userId);
         this.selectedEstimateForCopy = <any>{
           name: this.translocoService.translateObject('mepEstimates.estimates.doNotCopy'),
