@@ -66,6 +66,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   addressUuid: string;
   selectedTab: number;
   PROJECT_DESCRIPTION_MAX_LENGTH = 1024;
+  tabs = [];
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -105,6 +106,19 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
       this.currentUserId = userId;
     });
+    
+    this.tabs = [
+      {
+        active: true,
+        id: 'projectDetailsTab',
+        label: this.translocoService.translate('projects.tab.projectDetails')
+      },
+      {
+        active: false,
+        id: 'projectAddressTab',
+        label: this.translocoService.translate('projects.tab.projectAddress')
+      }
+    ];
   }
 
   onCreateEvent() {
@@ -118,6 +132,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       //the below code from this if block is used on the MEPEstimation project to create only project
       this.onCreateWithoutAddress();
     }
+  }
+  
+  onTabChange(event: any) {
+    this.tabs.forEach(x => x.active = false);
+    this.tabs.find(x => x.id === event.detail).active = true;
   }
 
   private onCreateWithAddress() {

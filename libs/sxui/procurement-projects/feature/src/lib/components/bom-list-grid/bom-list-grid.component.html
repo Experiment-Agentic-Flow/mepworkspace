@@ -1,10 +1,12 @@
-<div class="h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid'"
-  [ngClass]="{ 'container-fluid': tableBuffering }"
-  [mepSpinner]="isLoading"
-	mepSpinnerPosition="centre"
-  mepSpinnerSize="large">
+<div class="container-fluid h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid'">
   <div id="bomGridContainer" class="mep-grid mep-grid-list">
-    <mep-grid id="bomGrid" (selectedRowEvent)="onRowSelect($event)" [gridOptions]="gridOptions">
+    <mep-grid
+      id="bomGrid"
+      (selectedRowEvent)="onRowSelect($event)"
+      [gridOptions]="gridOptions"
+      [mepSpinner]="isLoading"
+      mepSpinnerPosition="centre"
+      mepSpinnerSize="large">
     </mep-grid>
     <footer class="bom-footer" *ngIf="isBomImportLoading" id="bomGridFooter">
       <div

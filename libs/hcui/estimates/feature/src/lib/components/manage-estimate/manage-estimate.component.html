@@ -99,6 +99,7 @@
                 name="laborUnits"
                 [(ngModel)]="currentLaborUnit"
                 [ngModelOptions]="{ standalone: true }"
+                [readonly]="laborUnitsReadOnly"
                 [multiple]="false"
                 [clearable]="false"
                 [searchable]="false"

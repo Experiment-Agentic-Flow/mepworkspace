@@ -3,7 +3,6 @@
   "boms": "BOMs",
   "bom": "BOM",
   "projectDetails": {
-    "projectIdTitle": "Project ID",
     "projectDescription": "Description",
     "startDate": "Start Date",
     "completionDate": "Completion Date",
