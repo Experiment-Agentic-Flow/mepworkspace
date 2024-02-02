@@ -229,4 +229,8 @@
     </Compile>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\TakeoffOnSeparateWindow\" />
+  </ItemGroup>
+
 </Project>
