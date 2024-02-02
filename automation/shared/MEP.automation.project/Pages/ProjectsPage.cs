@@ -57,7 +57,8 @@ namespace MEP.automation.project.Pages
     private By _byStateDropDownArrow = By.Id("dropDownProjectState");
     private By _byStateProvince = By.CssSelector(".state-item");
     private By _byStateProvinceEntry = By.Id("inputProjectState");
-    private By _byTabProjectAddress = By.CssSelector("#projectForm modus-tabs /deep/ .modus-tabs [class='tab medium resizable']");
+    private By _byTabParentAddress = By.CssSelector("modus-tabs");
+    private By _byTabProjectAddress = By.CssSelector("[class='tab medium resizable']");
 
     #endregion By Elements
 
@@ -83,7 +84,7 @@ namespace MEP.automation.project.Pages
 
     public void ClickOnSelectProjectButton() => ActionsHelper.Click(_byButtonSelectProject);
 
-    public void ClickProjectAddressTab() => ActionsHelper.Click(_byTabProjectAddress);
+    public void ClickProjectAddressTab() => ActionsHelper.ClickShadowRootElement(_byTabParentAddress, _byTabProjectAddress);
 
     public void ClickProjectNameInGrid(int index = 0) => ActionsHelper.Click(_byProjectName, index);
 

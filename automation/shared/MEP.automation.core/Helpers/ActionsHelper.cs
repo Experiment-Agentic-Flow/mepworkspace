@@ -82,20 +82,13 @@ namespace MEP.automation.core.Helpers
 
     #endregion Click Methods
 
-    public void ClickShadowRootElement(By locator, int? index = null, double maxWaitMs = Times.MINUTE)
+    public void ClickShadowRootElement(By parentlocator, By locator, double maxWaitMs = Times.MINUTE)
     {
       IWebElement element;
 
-      if (index.HasValue)
-      {
-        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
-        _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
-      }
-      else
-      {
-        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
-      }
+      var shadowHost = _waitHelper.WaitUntilElementIsClickable(parentlocator, maxWaitMs);
+      var shadowRoot = shadowHost!.GetShadowRoot();
+      element = shadowRoot.FindElement(locator)!;
       element.Click();
     }
 
