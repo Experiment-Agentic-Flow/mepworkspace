@@ -62,7 +62,8 @@ export class TakeoffContentService {
       });
   }
 
-  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
+  //Change ContentItem to any
+  private mapToEstimateLine(contentItem: any, estimateId, drawingId = null, drawingName = null) {
     const estimateLineItem: EstimateLineItem = {
       assemblyType: contentItem.assemblyType,
       id: Guid.create().toString(),
@@ -81,6 +82,13 @@ export class TakeoffContentService {
       origin: Origin.Manual,
       priceQuantity: contentItem.priceQuantity || 1,
       laborQuantity: contentItem.laborQuantity || 1,
+      // laborType: null,
+      laborValues: {
+        "trimble": null,
+        "necaNormal": contentItem.laborValues?.necaNormal,
+        "necaDifficult": null,
+        "necaVeryDifficult": null,
+      },
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
       sizes:
