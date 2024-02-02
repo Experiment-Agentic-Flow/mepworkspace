@@ -111,13 +111,23 @@ export class MenuDefinition {
     };
   }
 
+  companyWBS(): Menu {
+    return {
+      id: 'menuCompanyWBS',
+      text: this.translocoService.translate('leftNavigation.companyWBS'),
+      link: '/companywbs',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
   myContent(): Menu {
     return {
       id: 'menuMycontent',
       text: this.translocoService.translate('leftNavigation.myContent'),
       link: '/mycontent',
       icon: 'icon-mycontent.svg',
-      items: [this.itemLibrary(), this.favorites(), this.assemblies()],
+      items: [this.itemLibrary(), this.favorites(), this.assemblies(), this.companyWBS()],
       dataProductAttribute: 'myContentTab',
     };
   }

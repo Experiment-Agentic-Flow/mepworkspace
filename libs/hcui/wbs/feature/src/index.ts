@@ -4,3 +4,4 @@ export * from './lib/components/templates/wbs-audit-trail-extended-cell-template
 export * from './lib/components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
 export * from './lib/components/templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
 export * from './lib/components/wbs-extended-selection/wbs-extended-selection.component';
+export * from './lib/containers/company-wbs/company-wbs.component';
