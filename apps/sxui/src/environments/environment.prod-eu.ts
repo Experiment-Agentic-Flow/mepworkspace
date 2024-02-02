@@ -34,6 +34,7 @@ export const environment: IEnvironment = {
   region: 'EU',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionKeys: ['UK', 'US', 'CA'],
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl: '',

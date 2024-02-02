@@ -27,6 +27,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionKeys: ['UK', 'US', 'CA'],
   regionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },

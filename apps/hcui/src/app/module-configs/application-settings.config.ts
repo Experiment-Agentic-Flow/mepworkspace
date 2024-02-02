@@ -4,4 +4,5 @@ import { ApplicationSettingsConfig } from '@hcworkspace/shared/application-setti
 export const applicationSettingsConfig: ApplicationSettingsConfig = {
   applicationSettingsURI: environment.applicationSettingsURI,
   applicationHome: environment.applicationHome,
+  regionKeys: environment.regionKeys,
 };

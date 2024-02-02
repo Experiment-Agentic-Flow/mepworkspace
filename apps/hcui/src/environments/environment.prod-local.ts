@@ -20,6 +20,7 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionKeys: ['UK', 'US', 'CA'],
   features: {
     addersElevation: false,
     settings: true,
