@@ -1,17 +1,16 @@
 import { Inject, Injectable } from '@angular/core';
 import {
+  EstimateActions,
   EstimateDataService,
   EstimatesEffects,
-  EstimateActions,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
-import * as HcuiEstimateActions from './estimates.actions';
-import { HcuiEstimatesFacade } from './estimates.facade';
 import {
   HubAction,
   signalrDisconnected,
@@ -19,8 +18,10 @@ import {
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { EMPTY, merge, of } from 'rxjs';
+import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
+import * as HcuiEstimateActions from './estimates.actions';
+import { HcuiEstimatesFacade } from './estimates.facade';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -156,7 +157,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     { dispatch: false }
   );
 
- loadCustomerEstimates$ = createEffect(() =>
+  loadCustomerEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.loadCustomerEstimates),
       switchMap((action) => {
@@ -176,6 +177,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   constructor(
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,
+    protected projectsFacade: ProjectsFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected actions$: Actions,
@@ -183,6 +185,14 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected actionsHub$: Actions<HubAction>,
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub
   ) {
-    super(estimateDataService, estimatesFacade, toastService, translocoService, actions$, aptrinsicService);
+    super(
+      estimateDataService,
+      estimatesFacade,
+      projectsFacade,
+      toastService,
+      translocoService,
+      actions$,
+      aptrinsicService
+    );
   }
 }
