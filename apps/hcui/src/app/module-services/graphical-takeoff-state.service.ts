@@ -22,7 +22,7 @@ import { map, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
-export class GraphicalTakeoffStateService extends StateService {
+export class GraphicalTakeoffStateService extends StateService {  
   isPrimaryDrawingDetachable$: Observable<boolean>;
   isPrimaryDrawingDetached$: Observable<boolean>;
   alive = true;
@@ -48,6 +48,7 @@ export class GraphicalTakeoffStateService extends StateService {
     itemDescription: string;
   }>;
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
+  linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;  
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;

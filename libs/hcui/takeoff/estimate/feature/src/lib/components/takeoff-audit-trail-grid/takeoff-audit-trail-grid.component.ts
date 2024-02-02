@@ -81,12 +81,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() linkAnnotationClicked = new EventEmitter<{
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-    lineItemType: AnnotationGroupType;
-  }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -405,14 +399,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             annotationGroupId: linkSuccessResult.annotationGroupId,
           };
           this.selectedRows.next([linkedLineItem]);
-          const lineItemType = this.getLineItemType(linkedLineItem);
-          var linkSnackBarDetails = {
-            isOpen: false,
-            lineItem: linkedLineItem,
-            isAnnotationDetailsPanelVisible: true,
-            lineItemType,
-          };
-          this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
       });
 
@@ -549,13 +535,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   linkAnnotation() {
     const lineItem = this.selectedRows.value[0];
     const lineItemType = this.getLineItemType(lineItem);
-    const linkSnackBarDetails = {
-      isOpen: true,
-      lineItem,
-      isAnnotationDetailsPanelVisible: false,
-      lineItemType,
-    };
-    this.linkAnnotationClicked.emit(linkSnackBarDetails);
+    this.estimateTakeoffFacade.linkAnnotation(lineItem.id, lineItem.itemDescription, lineItemType);
   }
 
   private getLineItemType(lineItem: EstimateLineItem): AnnotationGroupType {
