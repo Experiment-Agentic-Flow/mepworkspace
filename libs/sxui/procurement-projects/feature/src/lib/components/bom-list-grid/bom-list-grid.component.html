@@ -26,7 +26,7 @@
   [showCloseButton]="true"
   (onHidden)="closePopUp()"
   [wrapperAttr]="{ class: 'delete-bom-line-dialog' }"
-  titleTemplate="deleteBomDialogTitle"
+  titleTemplate="deleteBomTitle"
   >
   <div  class="title-container" *dxTemplate="let data of 'deleteBomTitle'">
     <img src="/assets/images/notification-warning.svg" *ngIf="!deleteBomDialogProperties.isBomDeleteAllowed" id="deleteBomWarning">
