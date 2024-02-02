@@ -6,6 +6,7 @@ import { takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { Subject, take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-select-estimate',
@@ -13,7 +14,6 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./select-estimate.component.scss'],
 })
 export class SelectEstimateComponent implements OnInit {
-
   @ViewChild('estimateSelector') estimateSelector: NgSelectComponent;
 
   @Input() selectedEstimateForCopy: EstimateInfo;
@@ -23,15 +23,16 @@ export class SelectEstimateComponent implements OnInit {
   userId: string;
   ngUnsubscribe$ = new Subject<void>();
 
-  constructor(private estimateFacade: HcuiEstimatesFacade,
-    private estimateStateService: StateService) { }
+  constructor(
+    private estimateFacade: HcuiEstimatesFacade,
+    private translocoService: TranslocoService,
+    private estimateStateService: StateService
+  ) {}
   ngOnInit(): void {
-    this.estimateFacade.allEstimatesInfo$
-      .pipe(takeUntil(this.ngUnsubscribe$))
-      .subscribe((allEstimates) => {
-        const estimatesCopy = cloneDeep(allEstimates);
-        this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));
-      });
+    this.estimateFacade.allEstimatesInfo$.pipe(takeUntil(this.ngUnsubscribe$)).subscribe((allEstimates) => {
+      const estimatesCopy = cloneDeep(allEstimates);
+      this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));
+    });
 
     this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.userId = userId;
@@ -40,12 +41,15 @@ export class SelectEstimateComponent implements OnInit {
 
   ngOnChanges() {
     if (this.selectedEstimateForCopy?.id?.length >= 0 && this.selectedEstimateForCopy.name == undefined) {
-        const duplicatedEstimate = this.allEstimates.find(element => element.id === this.selectedEstimateForCopy.id)
-        if (duplicatedEstimate) {
-          this.selectedEstimateForCopy.name = duplicatedEstimate.name
-        } else {
-          localStorage.removeItem('lastDuplicateEstimateId-' + this.userId);
-        }
+      const duplicatedEstimate = this.allEstimates.find((element) => element.id === this.selectedEstimateForCopy.id);
+      if (duplicatedEstimate) {
+        this.selectedEstimateForCopy.name = duplicatedEstimate.name;
+      } else {
+        localStorage.removeItem('lastDuplicateEstimateId-' + this.userId);
+        this.selectedEstimateForCopy = <any>{
+          name: this.translocoService.translateObject('mepEstimates.estimates.doNotCopy'),
+        };
+      }
     }
   }
 
