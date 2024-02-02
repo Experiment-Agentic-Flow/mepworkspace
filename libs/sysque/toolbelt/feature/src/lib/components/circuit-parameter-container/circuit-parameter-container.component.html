@@ -77,9 +77,10 @@
   </div>
   <div class="content-container">
     <div class="filter-container">
+      <sysque-circuit-filter *ngIf="showCircuitFilter"></sysque-circuit-filter>
       <sysque-conduit-filter *ngIf="showConduitFilter"></sysque-conduit-filter>
       <sysque-containment-filter *ngIf="showContainmentFilter"></sysque-containment-filter>
-      <sysque-panel-circuit-filter *ngIf="showFilter"></sysque-panel-circuit-filter>
+      <sysque-panel-circuit-filter *ngIf="showPanelCircuitFilter"></sysque-panel-circuit-filter>
     </div>
     <div class="data-grid-container">@toDo dxDataGid placeholder</div>
   </div>

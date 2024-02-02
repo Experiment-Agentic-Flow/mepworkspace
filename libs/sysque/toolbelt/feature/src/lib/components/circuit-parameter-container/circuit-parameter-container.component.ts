@@ -8,16 +8,19 @@ import { Component } from '@angular/core';
 export class CircuitParameterContainerComponent {
 
   menuState: Map<string, boolean> = new Map<string, boolean>();
-  showFilter = false;
+  showCircuitFilter = false;
   showConduitFilter = false;
   showContainmentFilter = false;
+  showPanelCircuitFilter = false;
   projects = ['project1', 'project2', 'project3'];
+
   constructor() {
     this.menuState.set("circuit", true);
     this.menuState.set("conduitData", false);
     this.menuState.set("cableTrayData", false);
     this.menuState.set("viewPanel", false);
   }
+
   onClick(targetKey: string) {
     this.menuState.forEach((value, key) => {
       if (key === targetKey) {
@@ -28,10 +31,10 @@ export class CircuitParameterContainerComponent {
     });
 
     if (targetKey == "viewPanel") {
-      this.showFilter = true;
+      this.showPanelCircuitFilter = true;
     }
     else {
-      this.showFilter = false;
+      this.showPanelCircuitFilter = false;
     }
 
     if (targetKey == "conduitData") {
@@ -46,6 +49,13 @@ export class CircuitParameterContainerComponent {
     }
     else {
       this.showContainmentFilter = false;
+    }
+
+    if (targetKey == "circuit") {
+      this.showCircuitFilter = true;
+    }
+    else {
+      this.showCircuitFilter = false;
     }
   }
 
