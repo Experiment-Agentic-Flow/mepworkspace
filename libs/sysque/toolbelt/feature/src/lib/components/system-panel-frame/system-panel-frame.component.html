@@ -43,6 +43,7 @@
 
     <sysque-category-scope
       *ngIf="showAddFittingBtn"
+      [selectedSystem]="dockedState.selectedSystem"
       [addFittingMode]="false"
       [manageMode]="false"
       [categoryList$]="stateCategoryList$"
