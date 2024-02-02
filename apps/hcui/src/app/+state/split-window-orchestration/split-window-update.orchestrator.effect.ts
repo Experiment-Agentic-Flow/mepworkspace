@@ -8,7 +8,7 @@ import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-ac
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
-export class SplitWindowEditOrchestratorEffects {
+export class SplitWindowUpdateOrchestratorEffects {
   constructor(
     private actions$: Actions,
     private broadcastService: BroadcastService,
