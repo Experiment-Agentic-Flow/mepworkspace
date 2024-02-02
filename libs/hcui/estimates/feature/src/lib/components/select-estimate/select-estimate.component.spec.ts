@@ -8,6 +8,7 @@ import { EMPTY, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
 
 describe('SelectEstimateComponent', () => {
@@ -22,7 +23,7 @@ describe('SelectEstimateComponent', () => {
     ] as Estimate[]);
 
     const stateServiceStub = {
-      userId$: EMPTY
+      userId$: EMPTY,
     };
 
     await TestBed.configureTestingModule({
@@ -116,16 +117,53 @@ describe('SelectEstimateComponent', () => {
     });
   });
 
+  describe('ngSelect', () => {
+    it('should have virtualScroll set to true', () => {
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      fixture.detectChanges();
+
+      const selectElement = fixture.debugElement.query(By.css('#copyEstimate')).nativeElement as HTMLElement;
+
+      expect(selectElement.getAttribute('ng-reflect-virtual-scroll')).toEqual('true');
+    });
+
+    it('should have searchable set to true', () => {
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      fixture.detectChanges();
+
+      const selectElement = fixture.debugElement.query(By.css('#copyEstimate')).nativeElement as HTMLElement;
+
+      expect(selectElement.getAttribute('ng-reflect-searchable')).toEqual('true');
+    });
+
+    it('should have multiple set to false', () => {
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      fixture.detectChanges();
+
+      const selectElement = fixture.debugElement.query(By.css('#copyEstimate')).nativeElement as HTMLElement;
+
+      expect(selectElement.getAttribute('ng-reflect-multiple')).toEqual('false');
+    });
+
+    it('should have clearable set to false', () => {
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      fixture.detectChanges();
+
+      const selectElement = fixture.debugElement.query(By.css('#copyEstimate')).nativeElement as HTMLElement;
+
+      expect(selectElement.getAttribute('ng-reflect-clearable')).toEqual('false');
+    });
+  });
+
   describe('ngOnChanges', () => {
     it('should put name from all estimates for selectedEstimateForCopy', () => {
       const stateServiceStub = TestBed.inject(StateService);
-      const userId = 'userId1'
+      const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
       const _localStorage = Object.getPrototypeOf(localStorage);
-        (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1')
-          .and.returnValue('id-1');
+      (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1').and.returnValue('id-1');
 
-      component.selectedEstimateForCopy = {id:'id-1', name:undefined};
+      component.selectedEstimateForCopy = { id: 'id-1', name: undefined };
 
       component.ngOnChanges();
 
@@ -134,27 +172,26 @@ describe('SelectEstimateComponent', () => {
 
     it('should remove last duplicate estimate id from localstorage if is not on all estimates', () => {
       const stateServiceStub = TestBed.inject(StateService);
-      const userId = 'userId1'
+      const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
       const _localStorage = Object.getPrototypeOf(localStorage);
-      (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1')
-          .and.returnValue('id-not-in-all-estimates')
+      (_localStorage.getItem as jasmine.Spy)
+        .withArgs('lastDuplicateEstimateId-userId1')
+        .and.returnValue('id-not-in-all-estimates');
 
       component.userId = userId;
-      component.selectedEstimateForCopy = {id:'id-not-in-all-estimates', name:undefined};
+      component.selectedEstimateForCopy = { id: 'id-not-in-all-estimates', name: undefined };
 
       component.ngOnChanges();
 
-      expect(window.localStorage.removeItem).toHaveBeenCalledWith(
-            'lastDuplicateEstimateId-userId1'
-          );
+      expect(window.localStorage.removeItem).toHaveBeenCalledWith('lastDuplicateEstimateId-userId1');
     });
   });
 
   describe('ngOnInit', () => {
     it(`should set stateUserId`, () => {
       const stateServiceStub = TestBed.inject(StateService);
-      const userId = 'userId1'
+      const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
       const fixture = TestBed.createComponent(SelectEstimateComponent);
       const component = fixture.componentInstance;
