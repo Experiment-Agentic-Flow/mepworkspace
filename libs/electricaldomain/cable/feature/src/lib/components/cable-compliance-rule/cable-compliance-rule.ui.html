@@ -3,7 +3,7 @@
     <div class="compliance-sub-container" *ngIf="compRules.setting !== undefined && compRules.opts !== undefined">
         <div class="complaince-header-chip-container" *ngIf="isConcealedInWall(compRules.opts) || isConcealedInCeiling(compRules.opts)">
             <div class="complaince-header-chip-sub-container">
-                <label class="compliance-text">Cables concealed in walls or partitions</label>
+                <label class="compliance-text">Cables concealed in {{isConcealedInCeiling(compRules.opts) ? "cielings or floors" : "walls or partitions" }}</label>
                 <mat-chip id="complaint" class="compliance-chip" disableRipple="true" editable="false"
                     highlighted="true" [ngClass]="{'compliant': isCompliant(compRules.setting, compRules.opts)}">
                     {{getComplianceDesc(compRules.setting, compRules.opts)}}
