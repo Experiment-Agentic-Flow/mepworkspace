@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -123,6 +124,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.activeToolbarItem = ToolbarOptions.AuditTrail;
         }
       });
+
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntilDestroyed()).subscribe((item) => {
+      this.takeoffAutomaticFittingService.updateFittingsGeneration(item.measureType);
+    });
+
+    this.coreTakeoffFacade.takeoffQuantityCleared$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.takeoffAutomaticFittingService.clearSolutions());
   }
 
   ngOnInit() {
@@ -318,19 +327,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private createRunOnTakeoffStarted() {
-    this.takeoffAutomaticFittingService.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.closeAndDisableBottomPanel();
 
       if (!(<any>takeoff).isInEditMode) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
       }
+      this.takeoffAutomaticFittingService.initFittingsGeneration(takeoff.measureType, takeoff.isAssembly === true);
     });
   }
 
   private resetOnTakeoffFinished() {
-    this.takeoffAutomaticFittingService.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.openAndEnableBottomPanel();
       this.canvasManager.cancelRun(true);
+      this.takeoffAutomaticFittingService.finalizeFittingGeneration();
     });
   }
 

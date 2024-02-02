@@ -104,10 +104,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
   isFittingGenerationEnabled$ = this.automaticFittingsToggleFacade.isFittingGenerationEnabled$;
-  measureTypeChanged$ = this.coreTakeoffFacade.measureTypeChanged$;
-  takeoffQuantityCleared$ = this.coreTakeoffFacade.takeoffQuantityCleared$;
-  takeoffStarted$ = this.coreTakeoffFacade.takeoffStarted$;
-  takeoffFinished$ = this.coreTakeoffFacade.takeoffFinished$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
