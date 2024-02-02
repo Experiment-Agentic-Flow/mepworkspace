@@ -1,0 +1,51 @@
+<div class="conduit-container">
+    <div class="c-c-1">
+      <div class="c-c-2">        
+        <sysque-select-box
+          [data]="conduits"
+          [disabled]="'false'"
+          [showClearButton]="'false'"
+          placeholder="Conduit#"
+          [width]="150"
+          (valueChanged)="onConduitValueChanged($event)"
+        ></sysque-select-box>
+      </div>
+      <div class="group-btn">
+        <modus-button button-style="borderless">
+          <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+        </modus-button>
+      </div>
+    </div>
+    <div class="p-conatienr">
+      <div class="p-c-1">
+        <div class="p-c-2">
+          <div class="p-c-3">
+            <sysque-select-box
+              [data]="circuits"
+              [disabled]="'false'"
+              [showClearButton]="'false'"
+              placeholder="Circuit#"
+              [width]="150"
+              (valueChanged)="onCircuitValueChanged($event)"
+            ></sysque-select-box>
+          </div>          
+        </div>        
+      </div>
+      <div class="color-t-1">
+        <div class="color-t-2">
+          <div class="color-t-3">
+            <div class="color-t-4">From:</div>
+            <input type="text" class="color-t-5" placeholder="Text"/>
+          </div>
+          <div class="range-t-2">
+            <div class="range-t-3">To:</div>
+            <input type="text" class="color-t-5" placeholder="Text"/>
+          </div>          
+        </div>        
+      </div>
+    </div>
+    <div class="btn-c">
+      <Button class="add-c"> Apply Data</Button>
+    </div>
+  </div>
+  
