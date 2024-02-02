@@ -27,7 +27,7 @@ defineCustomElements();
     RouterModule],
   standalone: true,
   templateUrl: './cable.component.html',
-  styleUrls: ['./cable.component.scss', '../../../../../../common/styles/common.styles.scss'],
+  styleUrls: ['./cable.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 

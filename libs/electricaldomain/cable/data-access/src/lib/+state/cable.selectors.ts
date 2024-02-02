@@ -36,6 +36,10 @@ export const instMethod = createSelector(getCableState, (state: CableState) => s
 export const cableConfig = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.configuration);
 export const thermalSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableThermalSettings);
 export const phase = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.phase);
+export const length = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableLength);
+export const size = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.size);
+export const complianceRules = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.complianceRules);
+export const inGroundProperties = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.inGroundProperties);
 
 export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);
