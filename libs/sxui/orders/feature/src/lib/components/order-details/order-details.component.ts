@@ -594,6 +594,7 @@ export class OrderDetailsComponent implements OnInit {
       this.vendorCodeControl.disable();
       this.internalNotesControl.disable();
       this.supplierControl.disable();
+      this.deliveryMethodControl.disable();
     }
   }
 
