@@ -714,7 +714,7 @@ describe('BomListGridComponent', () => {
     }));
 
 
-    [OrderStatusEnum.Ordered, OrderStatusEnum.Submitted]
+    [OrderStatusEnum.Ordered, OrderStatusEnum.Submitted, OrderStatusEnum.ChangesPending, OrderStatusEnum.Resubmitted]
     .forEach((testCase) => {
       it(`it should display cannot delete bom dialog if bom have orderlines with status ${testCase}` , fakeAsync(() => {
         const translocoService = TestBed.inject(TranslocoService);

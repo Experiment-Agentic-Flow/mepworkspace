@@ -229,7 +229,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
   checkBomAssociationWithOrders(): void {
     this.loadAllBomLines(this.selectedBom?.id).then((bomLines) => {
-      const nonDeletableStatuses = [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered];
+      const nonDeletableStatuses = [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.ChangesPending, OrderStatusEnum.Resubmitted];
       const deletableSatuses = [OrderStatusEnum.Declined, OrderStatusEnum.Draft];
 
       const hasNonDeletableOrders = bomLines.length && bomLines?.some((item) => this.hasOrderWithStatus(nonDeletableStatuses, item?.orderLines));
