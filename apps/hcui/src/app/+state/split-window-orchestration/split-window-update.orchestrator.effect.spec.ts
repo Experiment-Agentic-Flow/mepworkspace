@@ -9,6 +9,7 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { BehaviorSubject } from 'rxjs';
 
@@ -118,6 +119,19 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
 
         expect(broadcastService.publish).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('broadcastUpdateScale$', () => {
+    it('should call TakeoffOrchestratorActions.updateScale when have featureSplitPrimaryDrawing', () => {
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
+      });
+
+      const expected = hot('a', {
+        a: TakeoffOrchestratorActions.updateScale({ drawingId: 'test', scaleMultiplierRatio: 1.4 }),
+      });
+      expect(effects.broadcastUpdateScale$).toBeObservable(expected);
     });
   });
 });
