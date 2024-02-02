@@ -93,6 +93,7 @@ describe('SummaryGridComponent', () => {
       priceUpdateEstimateLineItemsLoaded$: EMPTY,
       priceUpdateEstimateLineItems$: EMPTY,
       summaryGridLoaded$: EMPTY,
+      pricingUpdateStatus$: EMPTY,
 
       areMissingLaborItemsFiltered$: EMPTY,
       areMissingPriceItemsFiltered$: EMPTY,
@@ -2495,6 +2496,23 @@ describe('SummaryGridComponent', () => {
         );
         expect(saveAsSpy).toHaveBeenCalledTimes(1);
       }));
+    });
+  });
+
+  describe('pricingUpdateStatus$', () => {
+    it('should refresh the grid once the price update got success', () => {
+      const pricingUpdateStatusSubject = new Subject<any>();
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{ instance: { refresh: () => {} } };
+      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+      pricingUpdateStatusSubject.next({progress: 100});
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
   });
 });
