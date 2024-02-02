@@ -15,7 +15,7 @@ import { ManageProjectComponent } from './components/manage-project/manage-proje
 import { ProjectsComponent } from './components/projects-grid/projects.component';
 import { SelectProjectComponent } from './components/select-project/select-project.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
+import { MatTabsModule } from '@angular/material/tabs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';

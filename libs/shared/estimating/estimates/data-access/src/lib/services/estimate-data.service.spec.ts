@@ -6,6 +6,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { EstimatesConfig } from '../config/estimates.config';
 import { EstimateDataService } from './estimate-data.service';
+import { COPYJOB_ORCHESTRATOR_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
@@ -16,7 +17,9 @@ describe('EstimateDataService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [EstimateDataService, { provide: EstimatesConfig, useFactory: () => config }],
+      providers: [EstimateDataService,
+        { provide: EstimatesConfig, useFactory: () => config },
+        { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://service/copyjoborchestrator' }],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -482,10 +485,9 @@ describe('EstimateDataService', () => {
 
   describe('duplicateEstimate', () => {
     it('should make a httpClient POST request with correct URL to duplicate estimate endpoint', () => {
-      const config = TestBed.inject(EstimatesConfig);
-      config.copyJobOrchestratorURI = 'http://service/copyjoborchestrator';
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(EstimateDataService);
+      const copyJobOrchestratorUri = TestBed.inject(COPYJOB_ORCHESTRATOR_URI_BASE);
 
       const estimateIdToCopyFrom = '112';
       const estimate: Estimate = <any>{
@@ -501,7 +503,7 @@ describe('EstimateDataService', () => {
 
       subject.duplicateEstimate(estimateIdToCopyFrom, estimate, isNewEstimate, projectInfo).subscribe();
 
-      const requestResult = httpTestingController.expectOne(config.copyJobOrchestratorURI + '/copyjob/duplicate');
+      const requestResult = httpTestingController.expectOne(copyJobOrchestratorUri + '/copyjob/duplicate');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateId).toEqual(estimateIdToCopyFrom);
@@ -524,7 +526,7 @@ describe('EstimateDataService', () => {
           name: 'estimate 1',
           projectName: 'project 1',
           projectId: '231231',
-          estimatorName: 'test 1',          
+          estimatorName: 'test 1',
           status: 'Draft',
         }),
         jasmine.objectContaining({
@@ -532,7 +534,7 @@ describe('EstimateDataService', () => {
           name: 'estimate 2',
           projectName: 'project 2',
           projectId: '231231',
-          estimatorName: 'test 2',        
+          estimatorName: 'test 2',
           status: 'Draft',
         }),
         jasmine.objectContaining({
@@ -540,7 +542,7 @@ describe('EstimateDataService', () => {
           name: 'estimate 3',
           projectName: 'project 3',
           projectId: '231231',
-          estimatorName: 'test 3',         
+          estimatorName: 'test 3',
           status: 'Draft',
         }),
       ];
