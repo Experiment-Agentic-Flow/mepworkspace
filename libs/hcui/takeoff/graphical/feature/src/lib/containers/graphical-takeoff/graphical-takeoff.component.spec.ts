@@ -404,7 +404,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       it('should call takeoffAutomaticFittingService.initFittingsGeneration with takeoff item is assembly on true', () => {
         stateService.featureAutomaticFittings$ = of(true);
-        
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
 
