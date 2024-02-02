@@ -9,6 +9,7 @@ export const environment: IEnvironment = {
   type: 'stg',
   production: false,
   productId: '77a8fe40-dd4b-4c02-b800-2deae40086f5',
+  regionKeys: ['UK', 'US', 'CA', 'BE', 'NL'],
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',

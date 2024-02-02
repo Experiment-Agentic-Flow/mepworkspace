@@ -48,6 +48,7 @@ export interface IEnvironment {
   readonly topazDiscoveryURI: string,
   readonly region: 'NA' | 'EU';
   readonly type: 'dev' | 'stg' | 'prod';
+  readonly regionKeys: string[];
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -98,6 +99,8 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierToName = null;
   features = null;
   topazDiscoveryURI = null;
+  regionKeys = null;
+
 }
 
 interface IEnvironmentFeatures {

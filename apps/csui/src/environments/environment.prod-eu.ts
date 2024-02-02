@@ -28,6 +28,7 @@ export const environment: IEnvironment = {
   production: true,
   redirectUrl: 'https://csui-eu.trimbleplatform.com/login',
   regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionKeys: ['UK', 'US', 'CA'],
   region: 'EU',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
