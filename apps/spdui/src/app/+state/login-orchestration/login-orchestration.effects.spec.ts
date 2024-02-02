@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
+import { ObservableWithSubscriptions } from 'jest-marbles/typings';
 import {
   AuthenticatedLogin,
   MepAuthenticateFacade,
@@ -12,7 +13,6 @@ import {
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { of } from 'rxjs';
-import { HotObservable } from 'jest-marbles/typings/src/rxjs/hot-observable';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -55,7 +55,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: new SetToken({ token: 'dummyToken' } as any) });
     
     expect(subject.setToken$).toSatisfyOnFlush(() => {
-      expect(subject.setToken$).toBeObservable(actions$ as HotObservable);
+      expect(subject.setToken$).toBeObservable(actions$ as ObservableWithSubscriptions);
       expect(routerSpy).toHaveBeenCalledWith(['projects']);
     });
   });
