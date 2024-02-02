@@ -1,0 +1,213 @@
+import { TestBed } from '@angular/core/testing';
+import { ManageModePanelFrameFacade } from './manage-mode-panel-frame-facade';
+import { Store } from '@ngrx/store';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { of } from 'rxjs';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { sendPopupRoutingAction } from '../toolbelt.actions';
+
+describe('ManageModePanelFrameFacade', () => {
+  let facade: ManageModePanelFrameFacade;
+  let store: Store;
+  let localStorageService: LocalStorageService;
+  let backendService: BackendService;
+  let stateManager: SystemStateManager;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        ManageModePanelFrameFacade,
+        { provide: Store, useValue: { dispatch: jest.fn() } },
+        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } },
+        { provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() } } },
+        { provide: SystemStateManager, useValue: { 
+          selectSystemsForDestination: jest.fn().mockReturnValue(of([])),
+          selectSystemsForSource: jest.fn().mockReturnValue(of([])),
+          selectFittingForDestination: jest.fn().mockReturnValue(of([])),
+          selectFittingForSource: jest.fn().mockReturnValue(of([])),
+          selectCategoriesForSource: jest.fn().mockReturnValue(of([])),
+          selectCategoriesForDestination: jest.fn().mockReturnValue(of([])),
+          getManageModeSourceState: jest.fn(),
+          getManageModeDestinationState: jest.fn(),
+          getDockedModeState: jest.fn(),
+          getAddFittingModeState: jest.fn(),
+          saveChanges: jest.fn(),
+          resetFittingMode: jest.fn(),
+          resetManageMode: jest.fn(),
+        } },
+      ],
+    });
+
+    facade = TestBed.inject(ManageModePanelFrameFacade);
+    store = TestBed.inject(Store);
+    localStorageService = TestBed.inject(LocalStorageService);
+    backendService = TestBed.inject(BackendService);
+    stateManager = TestBed.inject(SystemStateManager);
+  });
+
+  it('should be created', () => {
+    expect(facade).toBeTruthy();
+  });
+
+  it('should select systems for destination', (done) => {
+    facade.selectSystemsForDestination().subscribe(() => {
+      expect(stateManager.selectSystemsForDestination).toHaveBeenCalled();
+      done();
+    });
+  });
+
+  it('should select systems for source', (done) => {
+    facade.selectSystemsForSource().subscribe(() => {
+      expect(stateManager.selectSystemsForSource).toHaveBeenCalled();
+      done();
+    });
+  });
+
+  it('should select fitting for destination', (done) => {
+    const fittings: Item[] = [];
+    stateManager.selectFittingForDestination = jest.fn().mockReturnValue(of(fittings));
+  
+    facade.selectFittingForDestination().subscribe((result) => {
+      expect(stateManager.selectFittingForDestination).toHaveBeenCalled();
+      expect(result).toEqual(fittings);
+      done();
+    });
+  });
+  
+  it('should select fitting for source', (done) => {
+    const fittings: Item[] = [];
+    stateManager.selectFittingForSource = jest.fn().mockReturnValue(of(fittings));
+  
+    facade.selectFittingForSource().subscribe((result) => {
+      expect(stateManager.selectFittingForSource).toHaveBeenCalled();
+      expect(result).toEqual(fittings);
+      done();
+    });
+  });
+  
+  it('should select categories for source system', (done) => {
+    const categories: TabDescription[] = [];
+    stateManager.selectCategoriesForSource = jest.fn().mockReturnValue(of(categories));
+  
+    facade.selectCategoriesForSourceSystem().subscribe((result) => {
+      expect(stateManager.selectCategoriesForSource).toHaveBeenCalled();
+      expect(result).toEqual(categories);
+      done();
+    });
+  });
+  
+  it('should select categories for destination system', (done) => {
+    const categories: TabDescription[] = [];
+    stateManager.selectCategoriesForDestination = jest.fn().mockReturnValue(of(categories));
+  
+    facade.selectCategoriesForDestinationSystem().subscribe((result) => {
+      expect(stateManager.selectCategoriesForDestination).toHaveBeenCalled();
+      expect(result).toEqual(categories);
+      done();
+    });
+  });
+  
+  it('should get manage mode source state', () => {
+    const state: SysqueElectricalState = new SysqueElectricalState();
+    stateManager.getManageModeSourceState = jest.fn().mockReturnValue(state);
+  
+    const result = facade.getManageModeSourceState();
+  
+    expect(stateManager.getManageModeSourceState).toHaveBeenCalled();
+    expect(result).toEqual(state);
+  });
+  
+  it('should get manage mode destination state', () => {
+    const state: SysqueElectricalState = new SysqueElectricalState()
+    stateManager.getManageModeDestinationState = jest.fn().mockReturnValue(state);
+  
+    const result = facade.getManageModeDestinationState();
+  
+    expect(stateManager.getManageModeDestinationState).toHaveBeenCalled();
+    expect(result).toEqual(state);
+  });
+
+  it('should update localStorage when updateLocalStorage is called', () => {
+    const key = 'testKey';
+    const value = 'testValue';
+    facade.updateLocalStorage(key, value);
+    expect(localStorageService.updateStorage).toHaveBeenCalledWith(key, value);
+  });
+  
+  it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
+    const route = 'testRoute';
+    const width = 100;
+    const height = 100;
+    facade.sendPopupRoutingAction(route, width, height);
+    expect(store.dispatch).toHaveBeenCalledWith(sendPopupRoutingAction({ route, width, height }));
+  });
+  
+  it('should save changes when saveChanges is called', () => {
+    const actionName = 'testAction';
+    facade.saveChanges(actionName);
+    expect(stateManager.saveChanges).toHaveBeenCalledWith(actionName);
+  });
+  
+  it('should reset fitting mode state when resetFittingModeState is called', () => {
+    facade.resetFittingModeState();
+    expect(stateManager.resetFittingMode).toHaveBeenCalled();
+  });
+  
+  it('should reset manage state when resetManageState is called', () => {
+    facade.resetManageState();
+    expect(stateManager.resetManageMode).toHaveBeenCalled();
+  });
+  
+  it('should get docked mode state when resetDockedState is called', () => {
+    facade.resetDockedState();
+    expect(stateManager.getDockedModeState).toHaveBeenCalled();
+  });
+
+  it('should get docked mode state when getDockedState is called', () => {
+    const state: SysqueElectricalState = new SysqueElectricalState();
+    stateManager.getDockedModeState = jest.fn().mockReturnValue(state);
+  
+    const result = facade.getDockedState();
+  
+    expect(stateManager.getDockedModeState).toHaveBeenCalled();
+    expect(result).toEqual(state);
+  });
+  
+  it('should get add fitting mode state when getAddFittingState is called', () => {
+    const state: SysqueElectricalState = new SysqueElectricalState();
+    stateManager.getAddFittingModeState = jest.fn().mockReturnValue(state);
+  
+    const result = facade.getAddFittingState();
+  
+    expect(stateManager.getAddFittingModeState).toHaveBeenCalled();
+    expect(result).toEqual(state);
+  });
+  
+  it('should send request to get fittings list when notifyGetFittingsListAction is called', () => {
+    const systemName = 'testSystem';
+    const categoryName = 'testCategory';
+    const items: Item[] = [];
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(items);
+  
+    const result = facade.notifyGetFittingsListAction(systemName, categoryName);
+  
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [systemName, categoryName]);
+    expect(result).toEqual(items);
+  });
+  
+  it('should send request to get category list when notifyGetCategoryListAction is called', (done) => {
+    const systemName = 'testSystem';
+    const categories: TabDescription[] = [];
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(categories);
+  
+    facade.notifyGetCategoryListAction(systemName).subscribe((result) => {
+      expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetCategories', [systemName]);
+      expect(result).toEqual(categories);
+      done();
+    });
+  });
+  });

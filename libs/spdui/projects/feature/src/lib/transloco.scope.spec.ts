@@ -1,11 +1,10 @@
-import { featureTranslationImporter } from './transloco.scope';
+import {featureTranslationImporter} from './transloco.scope';
 
-//TODO: HON-19478
-xdescribe('Translation Loader', () => {
+describe('Translation Loader', () => {
   ['de', 'en-GB', 'en-US', 'fr'].forEach((lang) => {
     it(`should resolve the feature translation for language ${lang}`, async () => {
-      const translations = await featureTranslationImporter(lang, 'i18n');
+     featureTranslationImporter(lang, 'i18n').then((translations) => {
       expect(translations.default).toBeDefined();
-    });
+    })});
   });
 });

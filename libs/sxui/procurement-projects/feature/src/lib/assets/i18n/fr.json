@@ -3,7 +3,6 @@
   "boms": "Nomenclatures",
   "bom": "Liste de matériaux",
   "projectDetails": {
-    "projectIdTitle": "Project ID",
     "projectDescription": "Description",
     "startDate": "Date de début",
     "completionDate": "Date de réalisation",

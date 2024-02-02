@@ -7,10 +7,12 @@ import { Paginated } from 'libs/shared/content/distributor/management/model/src/
 import { RelationshipManagerConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   DistributorContactModel,
+  DistributorContactOperationsModel,
+  DistributorUserModel,
+  DistributorUserResponseModel,
   Relationship,
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
-import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 const defaultVersion = 'v1';
 
@@ -68,7 +70,7 @@ export class RelationshipManagerService {
     return this.httpClient.get<Paginated<DistributorContactModel>>(url, { observe: 'response' });
   }
 
-  updateDistributorContacts(user: DistributorContactModel, relationshipId: string) {
+  updateDistributorContacts(user: DistributorUserModel, relationshipId: string) {
     const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorContacts`;
 
     const contactPayload = {
@@ -81,5 +83,19 @@ export class RelationshipManagerService {
     return this.httpClient.post(url,
       contactPayload
     );
+  }
+
+  updateDistributorContact(distributorContactId: string, operation: DistributorContactOperationsModel) {
+    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
+
+    return this.httpClient.patch(url,
+      [operation]
+    );
+  }
+
+  deleteDistributorContact(distributorContactId: string) {
+    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
+
+    return this.httpClient.delete(url);
   }
 }

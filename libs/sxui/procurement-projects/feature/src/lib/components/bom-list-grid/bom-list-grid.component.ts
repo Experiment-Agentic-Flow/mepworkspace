@@ -37,7 +37,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
   @Input() defaultConfiguration = true;
   @Input() isMyBomsPage: boolean = false;
-  tableBuffering: boolean;
   gridOptions: MEPGridOptions;
   toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
   deleteTooltipText$ = new BehaviorSubject('');
@@ -103,16 +102,11 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       this.isLoading = false;
     });
 
-    if (this.router.url.includes('projects')) {
-      this.tableBuffering = true;
-    }
-
     this.projectsFacade.bomImportStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((isBomImportStarted) => {
       if (isBomImportStarted) {
         this.projectsFacade.startBomImport(false);
         this.handleCreateBomSignalREvents();
       }
-
     })
   }
 

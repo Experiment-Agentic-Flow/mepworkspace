@@ -122,6 +122,8 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+
+    this.manageContractorsFacade.clearEditRelationshipPriceColumnData();
   }
 
   setEditRelationshipForm() {
