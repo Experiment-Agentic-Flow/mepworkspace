@@ -140,10 +140,7 @@ export class SplitPrimaryDrawingComponent {
         this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
         this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
 
-        const takeoffTool =
-          selectedLineItemToBeLinked.payload.lineItemType === AnnotationGroupType.lengthTakeoff
-            ? this.toolsProvider.lengthTakeoffAnnotation
-            : this.toolsProvider.manualCountTakeoffAnnotation;
+        const takeoffTool = this.getTakeoffTool(selectedLineItemToBeLinked, true);
 
         this.activeCanvasService.setNextTakeoff({
           takeoffId: this.selectedLineItemId,
@@ -167,11 +164,7 @@ export class SplitPrimaryDrawingComponent {
           return;
         }
 
-        const takeoffTool =
-          activeTakeoff.measureType === ItemMeasureType.Length
-            ? this.toolsProvider.lengthTakeoffAnnotation
-            : this.toolsProvider.manualCountTakeoffAnnotation;
-        takeoffTool.tool.itemDescription = activeTakeoff.itemDescription;
+        const takeoffTool = this.getTakeoffTool(activeTakeoff);
 
         this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       });
@@ -232,13 +225,22 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.takeoffQuantityCleared$
       .pipe(takeUntilDestroyed(), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$))
       .subscribe(([_, takeoff]) => {
-        const takeoffTool =
-          takeoff.measureType === ItemMeasureType.Length
-            ? this.toolsProvider.lengthTakeoffAnnotation
-            : this.toolsProvider.manualCountTakeoffAnnotation;
-        takeoffTool.tool.itemDescription = takeoff.itemDescription;
+        const takeoffTool = this.getTakeoffTool(takeoff);
 
         this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       });
+  }
+
+  private getTakeoffTool(takeoff: any, useLineItemType: boolean = false) {
+    const takeoffTool = (
+      useLineItemType
+        ? takeoff.payload.lineItemType === AnnotationGroupType.lengthTakeoff
+        : takeoff.measureType === ItemMeasureType.Length
+    )
+      ? this.toolsProvider.lengthTakeoffAnnotation
+      : this.toolsProvider.manualCountTakeoffAnnotation;
+    takeoffTool.tool.itemDescription = takeoff.itemDescription;
+
+    return takeoffTool;
   }
 }
