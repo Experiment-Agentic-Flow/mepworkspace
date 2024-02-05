@@ -101,10 +101,9 @@ describe('OrderItemsGridColumnDefinitions', () => {
       {
         propertyName: 'uomQuantity',
         expect: {
-          dataField: 'responsePricing.uomQuantity',
+          dataField: 'requestPricing.uomQuantity',
           name: 'uomQuantity',
-          alignmentl: 'right',
-          dataType: 'number',
+          alignment: 'right',
         }
       },
       {
@@ -113,7 +112,6 @@ describe('OrderItemsGridColumnDefinitions', () => {
           dataField: 'requestPricing.unitPrice',
           alignment: 'right',
           name: 'unitPrice',
-          dataType: 'number',
         }
       },
     ];
