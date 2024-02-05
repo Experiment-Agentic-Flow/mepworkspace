@@ -10,7 +10,7 @@ import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
@@ -78,20 +78,22 @@ describe('LoginOrchestrationEffects', () => {
   describe('sameCustomerSelection$', () => {
     it('should navigate to assemblies page', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+      expect(subject.sameCustomerSelection$).toSatisfyOnFlush(() => {
+        expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+      });
     });
   });
 
   it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
     const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -156,7 +158,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should redirect to region page on selectRegionForApplicationSettings action', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
@@ -165,7 +167,9 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['region']);
+    expect(subject.selectRegion$).toSatisfyOnFlush(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['region']);
+    });
   });
 
   it('should dispatch updateApplicationSettingsLoading, loadFeatureFlagsByGroup and AssembliesActions.createFolderStructure on saveApplicationSettingsSuccess action', () => {
@@ -218,19 +222,21 @@ describe('LoginOrchestrationEffects', () => {
     ] as AssemblyFolder[];
 
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: AssembliesActions.createFolderStructureSuccess({ folders: foldersResponse }) });
 
     expect(subject.navigateToHome$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+    expect(subject.navigateToHome$).toSatisfyOnFlush(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+    });
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
     const customer = { id: '1234', sku: 'sku22' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const trimbleLicense: TrimbleLicense = {
@@ -251,8 +257,6 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     const payload = {

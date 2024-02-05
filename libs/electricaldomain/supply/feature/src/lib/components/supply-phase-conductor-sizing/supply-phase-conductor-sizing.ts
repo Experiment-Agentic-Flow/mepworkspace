@@ -7,7 +7,7 @@ import { MatRadioChange } from '@angular/material/radio';
 @Component({
   selector: 'mep-supply-phase-conductor-sizing-sd',
   templateUrl: './supply-phase-conductor-sizing.html',
-  styleUrls: ['./supply-phase-conductor-sizing.scss', '../../../../../../common/styles/common.modus.scss'],
+  styleUrls: ['./supply-phase-conductor-sizing.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class SupplyPhaseConductorSizingComponentSd implements OnInit {
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
