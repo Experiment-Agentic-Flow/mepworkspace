@@ -16,6 +16,7 @@ export class JobAnalysisFacade {
   isImportCrossReferencePopUpVisible$ = this.store.select(JobAnalysisSelectors.isImportCrossReferencePopUpVisible);
   importcrossReferencePopUpData$ = this.store.select(JobAnalysisSelectors.getImportCrossReferenceData);
   jobs$ = this.store.select(JobAnalysisSelectors.getJobsByPriceRequestId);
+  getJobsByPriceRequestIdErrorMessage$ = this.store.select(JobAnalysisSelectors.getJobsByPriceRequestIdErrorMessage);
 
   constructor(private readonly store: Store) { };
 

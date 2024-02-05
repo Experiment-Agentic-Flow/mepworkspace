@@ -169,5 +169,17 @@ describe('JobAnalysis Reducer', () => {
 
       expect(result.jobs).toEqual(jobsResponseMockData);
     });
+
+    it('should get jobs by price request id failure', () => {
+      const errorMessage = 'Failed to load jobs';
+      const action = JobAnalysisActions.loadJobsByPriceRequestIdFailure({ errorMessage });
+
+      const result = jobAnalysisReducer(
+          { jobs: jobsResponseMockData } as JobAnalysisState,
+          action
+      );
+
+      expect(result.errorMessage).toEqual(errorMessage);
+    });
   });
 });

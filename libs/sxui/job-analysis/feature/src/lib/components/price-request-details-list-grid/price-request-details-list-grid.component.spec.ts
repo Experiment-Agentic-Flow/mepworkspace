@@ -1,14 +1,15 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PriceRequestDetailsListGridComponent } from './price-request-details-list-grid.component';
 import { DxTreeListComponent } from 'devextreme-angular';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { using } from 'jasmine-test-cases';
 import { AltCellTemplateComponent } from './templates/alt-cell-template.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 describe('PriceRequestDetailsListGridComponent', () => {
   let component: PriceRequestDetailsListGridComponent;
@@ -42,6 +43,7 @@ describe('PriceRequestDetailsListGridComponent', () => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       isCrossReferencePopUpVisible$: of(false),
       jobs$: of(null),
+      getJobsByPriceRequestIdErrorMessage$: EMPTY,
     });
     TestBed.configureTestingModule({
       imports: [
@@ -337,6 +339,23 @@ describe('PriceRequestDetailsListGridComponent', () => {
           component.loadJobs();
 
           expect(getJobsByPriceRequestIdSpy).toHaveBeenCalledWith('0cc2ddef-cdf4-4343-bc6e-e98bf3cf6fe3', 0);
+      }));
+
+      it('should loadJobs', fakeAsync(() => {
+          const translocoService = TestBed.inject(TranslocoService);
+          const toastService = TestBed.inject(MepToastService);
+          spyOn(translocoService, 'translateObject')
+              .withArgs('jobAnalysis.jobAnalysisListGrid.loadJobsError' as any)
+              .and.returnValue(<any>'Failed to load jobs');
+          spyOn(toastService, 'error');
+          spyOn(jobAnalysisFacade, 'getJobsByPriceRequestId');
+          jobAnalysisFacade.getJobsByPriceRequestIdErrorMessage$ = of('Error');
+
+          component.loadJobs();
+          tick(100);
+
+          expect(component.isBusy).toBeFalse();
+          expect(toastService.error).toHaveBeenCalledWith('jobAnalysis.jobAnalysisListGrid.loadJobsError');
       }));
   });
 });

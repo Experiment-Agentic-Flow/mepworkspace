@@ -14,6 +14,7 @@ export interface JobAnalysisState {
   importCrossReferencePopUpVisible: boolean;
   importCrossReferencePopUpData: JobDetails;
   jobs: JobsResponseModel;
+  errorMessage: string;
 }
 
 export interface JobAnalysisPartialState {
@@ -28,6 +29,7 @@ export const initialJobAnalysisState: JobAnalysisState = {
   importCrossReferencePopUpVisible: false,
   importCrossReferencePopUpData: null,
   jobs: null,
+  errorMessage: null,
 };
 const reducer = createReducer(
   initialJobAnalysisState,
@@ -63,7 +65,13 @@ const reducer = createReducer(
       ...state,
       jobs: action.jobs,
     };
-  })
+  }),
+  on(JobAnalysisActions.loadJobsByPriceRequestIdFailure, (state, action) => {
+    return {
+      ...state,
+      errorMessage: action.errorMessage
+    };
+  }),
 );
 
 export function jobAnalysisReducer(state: JobAnalysisState | undefined, action: Action) {

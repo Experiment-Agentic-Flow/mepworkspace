@@ -120,7 +120,7 @@ describe('JobAnalysisFacade', () => {
     });
   });
 
-  describe('jobsByPriceRequestId$', () => {
+  describe('jobs$', () => {
     const jobsResponseMockData = {
       groupCount: 0,
       summary: null,
@@ -174,6 +174,23 @@ describe('JobAnalysisFacade', () => {
       const emits = [];
       subject.jobs$.subscribe((data) => emits.push(data));
       expect(emits[0]).toEqual(jobsResponseMockData);
+    });
+  });
+
+  describe('getJobsByPriceRequestIdErrorMessage$', () => {
+    it('should return jobs by price request id error message', () => {
+      const store = TestBed.inject(Store);
+      const errorMessage = 'Failed to load jobs';
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === JobAnalysisSelectors.getJobsByPriceRequestIdErrorMessage) {
+          return of(errorMessage);
+        }
+        return EMPTY;
+      });
+      const subject = TestBed.inject(JobAnalysisFacade);
+      const emits = [];
+      subject.getJobsByPriceRequestIdErrorMessage$.subscribe((data) => emits.push(data));
+      expect(emits[0]).toEqual(errorMessage);
     });
   });
 

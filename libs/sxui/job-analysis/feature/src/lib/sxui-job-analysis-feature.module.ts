@@ -36,6 +36,7 @@ import { ExportButtonComponent } from './components/export-button/export-button.
 import { SxuiUtilsCommonModule } from 'libs/sxui/utils-common/src';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AltItemsCustomCellTemplateComponent } from './search-config/templates/alt-items-custom-cell-template.component';
+import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -75,6 +76,7 @@ export const JobAnalysisFeatureRoute: Route[] = [
     DxProgressBarModule,
     SxuiUtilsCommonModule,
     SharedContentUnifiedSearchFeatureModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     PriceRequestListGridComponent,
