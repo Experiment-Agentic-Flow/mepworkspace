@@ -83,7 +83,6 @@ type excelExporterType = { exportDataGrid };
 export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
   @Output() quoteContactFormChanged = new EventEmitter();
-  @Output() gridSelectionChanged = new EventEmitter();
   @Output() emptyGridStatus = new EventEmitter<boolean>();
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
@@ -389,7 +388,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private onSelectionChanged = (event) => {
     this.selectedRows$.next(event.selectedRowsData || []);
-    this.gridSelectionChanged.emit(event.selectedRowsData.length > 0);
   };
 
   private addNoDataText(event: any) {
