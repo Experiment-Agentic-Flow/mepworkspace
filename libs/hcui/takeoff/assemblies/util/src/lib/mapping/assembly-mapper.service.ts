@@ -22,8 +22,7 @@ export class AssemblyMapperService {
     return assembly;
   };
 
-  //Changed ContentItem to any
-  mapContentItemToAssemblyItem = (assemblyItemContent: any) => {
+  mapContentItemToAssemblyItem = (assemblyItemContent: ContentItem) => {
     const item: AssemblyItem = {
       estimateLineItemId: '',
       assemblyItemId: Guid.create().toString(),
