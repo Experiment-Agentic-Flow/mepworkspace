@@ -18,7 +18,6 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
   providerName = "Trade Service"
   contentSearchConfig: ContentSearchProviderConfig;
-  isFeatureNECALabor$: Observable<boolean>;
   isAlive: boolean;
   isNECAFeatureFlag = false;
 
@@ -32,9 +31,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((config) => {
       this.contentSearchConfig = config;
     });
-    this.isFeatureNECALabor$ = this.stateService.featureNECALabor$;
-
-    this.isFeatureNECALabor$.pipe(takeWhile(() => this.isAlive))
+    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive))
     .subscribe((result) => {
       this.isNECAFeatureFlag = result;
     });
@@ -58,7 +55,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          laborValues: discoveryItem.laborValues,
+          laborValues: this.isNECAFeatureFlag ? discoveryItem.laborValues : new Map<string, number>(),
           itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
         } as ContentItem;
 
