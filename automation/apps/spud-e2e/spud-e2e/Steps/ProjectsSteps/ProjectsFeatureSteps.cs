@@ -53,7 +53,7 @@ namespace spud_e2e.Steps.ProjectsSteps
     {
       ProjectSetup(_projectFieldsClass);
       _projectsPage.DoubleClickOnProjectName(_originalProjectName);
-      _projectsPage.ClickEditIcon();
+      _projectsPage.ClickEditButton();
       _projectsPage.WaitUntilInviteEmailIsVisible();
     }
 
@@ -72,7 +72,7 @@ namespace spud_e2e.Steps.ProjectsSteps
       InitializeProjectClass(1);
       _projectHelper.EditProject(_originalProjectName, _updatedProjectName, _projectFieldsClass);
       _projectsPage.DoubleClickOnProjectName(_updatedProjectName);
-      _projectsPage.ClickEditIcon();
+      _projectsPage.ClickEditButton();
       _projectsPage.WaitUntilInviteEmailIsVisible();
       _projectsPage.WaitUntilInternalProjectIdIsVisible();
     }

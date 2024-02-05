@@ -18,14 +18,15 @@ namespace MEP.automation.project.Pages
     private By _byButtonCancel = By.Id("btnCancelProject");
     private By _byButtonCreate = By.Id("btnCreateProject");
     private By _byButtonCreateProject = By.Id("createButton");
+    private By _byButtonDelete = By.Id("deleteButton");
+    private By _byButtonEdit = By.Id("editButton");
     private By _byButtonSave = By.Id("btnCreateProject");
+    private By _byButtonSelectProject = By.Id("selectToolbarButton");
     private By _byCity = By.Id("projectCity");
     private By _byCountry = By.CssSelector(".country-item");
     private By _byCountryDropDownArrow = By.Id("dropDownProjectCountry");
     private By _byCountryEntry = By.Id("inputProjectCountry");
-    private By _byDeleteIcon = By.Id("deleteButton");
     private By _byDescription = By.Id("projectDescription");
-    private By _byEditIcon = By.Id("editButton");
     private By _byEndDateClear = By.CssSelector("#endDate .dx-icon.dx-icon-clear");
     private By _byEndDateHeader = By.CssSelector("[data-test-header='endDate']");
     private By _byEndDateProjectGrid = By.CssSelector("[data-test-field='endDate']");
@@ -45,13 +46,10 @@ namespace MEP.automation.project.Pages
     private By _byPagePopUp = By.CssSelector(".dx-popup-inherit-height");
     private By _byPagePopUpTitle = By.CssSelector(".dx-popup-title");
     private By _byPostalCode = By.Id("projectPostalCode");
-    private By _byProjectAddressTab = By.Id("mat-tab-label-0-1");
-    private By _byProjectAddressTabForEdit = By.Id("mat-tab-label-1-1");
     private By _byProjectManager = By.Id("projectManager");
     private By _byProjectName = By.CssSelector("[data-test-field='name']");
     private By _byProjectOwnershipHeader = By.CssSelector("[data-test-header='projectOwnership']");
     private By _byProjectsLink = By.Id("menuProjects");
-    private By _bySelectProjectButton = By.Id("selectToolbarButton");
     private By _byStartDateClear = By.CssSelector("#startDate .dx-icon.dx-icon-clear");
     private By _byStartDateHeader = By.CssSelector("[data-test-header='startDate']");
     private By _byStartDateProjectGrid = By.CssSelector("[data-test-field='startDate']");
@@ -59,6 +57,8 @@ namespace MEP.automation.project.Pages
     private By _byStateDropDownArrow = By.Id("dropDownProjectState");
     private By _byStateProvince = By.CssSelector(".state-item");
     private By _byStateProvinceEntry = By.Id("inputProjectState");
+    private By _byTabParentAddress = By.CssSelector("modus-tabs");
+    private By _byTabProjectAddress = By.CssSelector("[class='tab medium resizable']");
 
     #endregion By Elements
 
@@ -72,9 +72,9 @@ namespace MEP.automation.project.Pages
 
     public void ClickCreateProjectButton() => ActionsHelper.Click(_byButtonCreateProject);
 
-    public void ClickDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);
+    public void ClickDeleteButton() => ActionsHelper.Click(_byButtonDelete);
 
-    public void ClickEditIcon() => ActionsHelper.Click(_byEditIcon);
+    public void ClickEditButton() => ActionsHelper.Click(_byButtonEdit);
 
     public void ClickInviteEmailClear() => ActionsHelper.Click(_byInviteEmailClear);
 
@@ -82,11 +82,9 @@ namespace MEP.automation.project.Pages
 
     public void ClickOnProjectName(string projectName) => ActionsHelper.Click(By.CssSelector("div[title='" + projectName + "']"));
 
-    public void ClickOnSelectProjectButton() => ActionsHelper.Click(_bySelectProjectButton);
+    public void ClickOnSelectProjectButton() => ActionsHelper.Click(_byButtonSelectProject);
 
-    public void ClickProjectAddressTab() => ActionsHelper.Click(_byProjectAddressTab);
-
-    public void ClickProjectAddressTabForEdit() => ActionsHelper.Click(_byProjectAddressTabForEdit);
+    public void ClickProjectAddressTab() => ActionsHelper.ClickShadowRoot(_byTabParentAddress, _byTabProjectAddress);
 
     public void ClickProjectNameInGrid(int index = 0) => ActionsHelper.Click(_byProjectName, index);
 
