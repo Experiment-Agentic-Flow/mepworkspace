@@ -49,8 +49,8 @@ namespace sxui_e2e.Pages
     private By _sameAddressAsBilling = By.Id("sameAddressCheckbox");
     private By _sendOrderToastSuccess = By.Id("sendOrderToastSuccess");
     private By _sendQuoteToastSuccess = By.Id("sendQuoteToastSuccess");
-    private By _tabDeliveryDetails = By.CssSelector(".mat-tab-label[aria-posinset='2']");
-    private By _tabOrderDetails = By.CssSelector(".mat-tab-label[aria-posinset='1']");
+    private By _tabInactive = By.CssSelector("[class='tab medium']");
+    private By _tabParent = By.CssSelector("modus-tabs");
     private By _totalOrderCost = By.Id("totalCostValue");
     private By _totalOrderQuantity = By.Id("totalQuantityValue");
 
@@ -68,15 +68,13 @@ namespace sxui_e2e.Pages
 
     public void ClickDeleteOrderButton() => ActionsHelper.Click(_buttonDeleteOrder);
 
-    public void ClickDeliveryDetailsTab() => ActionsHelper.Click(_tabDeliveryDetails);
-
     public void ClickEmailOrderToSupplierCheckbox() => ActionsHelper.Click(_emailOrderToSupplierCheckbox);
+
+    public void ClickInactiveTab() => ActionsHelper.ClickShadowRoot(_tabParent, _tabInactive);
 
     public void ClickItemQuantity(int index) => ActionsHelper.Click(_itemQuantity, index: index);
 
     public void ClickItemRow() => ActionsHelper.Click(_itemRowSelector);
-
-    public void ClickOrderDetailsTab() => ActionsHelper.Click(_tabOrderDetails);
 
     public void ClickSaveButton() => ActionsHelper.Click(_buttonSave);
 
