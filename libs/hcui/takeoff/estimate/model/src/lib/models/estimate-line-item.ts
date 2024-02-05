@@ -42,7 +42,7 @@ export interface EstimateLineItem {
   origin: Origin;
   priceQuantity: number;
   laborQuantity: number;
-  laborValues: Map<string, number>;
+  laborValues: {};
   priceOrigin?: PriceOrigin;
   priceTotal: number;
   quantity: number;

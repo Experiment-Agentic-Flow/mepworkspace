@@ -55,7 +55,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          laborValues: this.isNECAFeatureFlag ? discoveryItem.laborValues : new Map<string, number>(),
+          laborValues: this.isNECAFeatureFlag ? discoveryItem.laborValues : {},
           itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
         } as ContentItem;
 

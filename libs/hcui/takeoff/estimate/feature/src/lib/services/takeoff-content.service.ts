@@ -62,8 +62,7 @@ export class TakeoffContentService {
       });
   }
 
-  //Change ContentItem to any
-  private mapToEstimateLine(contentItem: any, estimateId, drawingId = null, drawingName = null) {
+  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
     const estimateLineItem: EstimateLineItem = {
       assemblyType: contentItem.assemblyType,
       id: Guid.create().toString(),
