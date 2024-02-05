@@ -1,22 +1,41 @@
 /* eslint-disable */
+import baseConfig from '../../../../../jest.config';
+
+const { pathsToModuleNameMapper } = require('ts-jest');
+const { compilerOptions } = require('./../../../../../tsconfig.base.json');
+
+const libName = 'shared-estimating-wbs-feature';
+const workspacePath = '../../../../../'; // Same as baseConfig
+const jestJunitPath = '../../';
+
 export default {
+  ...baseConfig,
   displayName: 'shared-estimating-wbs-feature',
-  preset: '../../../../../jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
-  coverageDirectory: '../../../../../coverage/libs/shared/estimating/wbs/feature',
-  transform: {
-    '^.+\\.(ts|mjs|js|html)$': [
-      'jest-preset-angular',
+  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
+  coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
+  coverageThreshold: {
+    global: {
+      branches: 100,
+      functions: 100,
+      lines: 100,
+      statements: 100,
+    },
+  },
+  reporters: [
+    'default',
+    [
+      'jest-html-reporter',
       {
-        tsconfig: '<rootDir>/tsconfig.spec.json',
-        stringifyContentPathRegex: '\\.(html|svg)$',
+        outputPath: `<rootDir>${workspacePath}testreports/${libName}/${libName}.html`,
       },
     ],
-  },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
-  snapshotSerializers: [
-    'jest-preset-angular/build/serializers/no-ng-attributes',
-    'jest-preset-angular/build/serializers/ng-snapshot',
-    'jest-preset-angular/build/serializers/html-comment',
+    [
+      'jest-junit',
+      {
+        outputDirectory: `<rootDir>${jestJunitPath}testreports/${libName}`,
+        outputName: `${libName}.xml`,
+      },
+    ],
   ],
 };
