@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
@@ -10,7 +10,6 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { map, takeWhile } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
-import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
@@ -42,7 +41,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       map((response) => {
         const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
         
-        const item = {
+        const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
           measureType: discoveryItem.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
@@ -57,7 +56,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           laborValues: this.isNECAFeatureFlag ? discoveryItem.laborValues : {},
           itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
-        } as ContentItem;
+        };
 
         return item;
       })

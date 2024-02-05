@@ -98,15 +98,13 @@ const determinePriceLaborDetail = (
       laborUnit = accubidData.uom.trim();
     }
 
-    const NECAData = response?.contributors?.find((contributor) => contributor.provider === Contributor.NECA)
+    const necaData = response?.contributors?.find((contributor) => contributor.provider === Contributor.NECA)
     ?.data as NECAData;
 
-    if (NECAData) {
-      laborQuantity = NECAData.uomQuantity as number;
-      laborUnit = NECAData.uom.trim();
-      laborValues['NECANormal'] = NECAData.normalRate;
-      laborValues['NECADifficult'] = NECAData.difficultRate;
-      laborValues['NECAVeryDifficult'] = NECAData.veryDifficultRate;
+    if (necaData) {
+      laborValues['NECANormal'] = necaData.normalRate;
+      laborValues['NECADifficult'] = necaData.difficultRate;
+      laborValues['NECAVeryDifficult'] = necaData.veryDifficultRate;
     }
 
     if (!priceQuantity && laborQuantity) {
