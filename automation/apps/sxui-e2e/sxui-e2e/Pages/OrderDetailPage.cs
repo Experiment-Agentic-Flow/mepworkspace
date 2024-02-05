@@ -60,6 +60,8 @@ namespace sxui_e2e.Pages
 
     public void CheckSameAddressAsBilling() => ActionsHelper.Click(_sameAddressAsBilling);
 
+    public void ClickAddressDetailsTab() => ActionsHelper.ClickShadowRoot(_tabParent, _tabInactive);
+
     public void ClickBreadcrumbBom() => ActionsHelper.Click(_breadcrumbBom);
 
     public void ClickConfirmationButton() => ActionsHelper.Click(_buttonConfirmation);
@@ -70,11 +72,11 @@ namespace sxui_e2e.Pages
 
     public void ClickEmailOrderToSupplierCheckbox() => ActionsHelper.Click(_emailOrderToSupplierCheckbox);
 
-    public void ClickInactiveTab() => ActionsHelper.ClickShadowRoot(_tabParent, _tabInactive);
-
     public void ClickItemQuantity(int index) => ActionsHelper.Click(_itemQuantity, index: index);
 
     public void ClickItemRow() => ActionsHelper.Click(_itemRowSelector);
+
+    public void ClickOrderDetailsTab() => ActionsHelper.ClickShadowRoot(_tabParent, _tabInactive);
 
     public void ClickSaveButton() => ActionsHelper.Click(_buttonSave);
 

@@ -13,12 +13,12 @@ namespace sxui_e2e.Helper
   public class OrderHelper
   {
     public BOMCreation _bOMCreation;
+    public OrderFieldsData _orderFieldsData;
     private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
     private NavigationPanelPage _navigationPanelPage;
     private OrderDetailPage _orderDetailPage;
-    public OrderFieldsData _orderFieldsData;
     private OrderFieldsData _orderFieldsDataEdits;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
@@ -109,7 +109,7 @@ namespace sxui_e2e.Helper
 
     public void EnterDeliveryDetails(OrderFieldsData orderFieldsData)
     {
-      _orderDetailPage.ClickInactiveTab();
+      _orderDetailPage.ClickAddressDetailsTab();
       _orderDetailPage.EnterRequiredDate(orderFieldsData.RequiredDate);
       _orderDetailPage.EnterDeliveryMethod(orderFieldsData.DeliveryMethod);
       _orderDetailPage.EnterBillingCountry(orderFieldsData.BillingCountry);
@@ -119,7 +119,7 @@ namespace sxui_e2e.Helper
       _orderDetailPage.EnterBillingState(orderFieldsData.BillingState);
       _orderDetailPage.EnterBillingPostalCode(orderFieldsData.BillingPostalCode);
       _orderDetailPage.CheckSameAddressAsBilling();
-      _orderDetailPage.ClickInactiveTab();
+      _orderDetailPage.ClickOrderDetailsTab();
     }
 
     public void EnterQuantity(string quantity, int index = 0)
@@ -172,7 +172,7 @@ namespace sxui_e2e.Helper
     public void PerformAsserts(OrderFieldsData orderFieldsData)
     {
       var attributeValue = "value";
-      _orderDetailPage.ClickInactiveTab();
+      _orderDetailPage.ClickAddressDetailsTab();
       Assert.Equal(orderFieldsData.RequiredDate, _orderDetailPage.ReturnRequiredByDate(attributeValue));
       Assert.Equal(orderFieldsData.BillingCountry, _orderDetailPage.ReturnBillingCountry(attributeValue));
       Assert.Equal(orderFieldsData.BillingAddress1, _orderDetailPage.ReturnBillingAddress1(attributeValue));
