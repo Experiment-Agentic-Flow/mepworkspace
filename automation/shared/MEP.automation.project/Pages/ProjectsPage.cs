@@ -84,7 +84,7 @@ namespace MEP.automation.project.Pages
 
     public void ClickOnSelectProjectButton() => ActionsHelper.Click(_byButtonSelectProject);
 
-    public void ClickProjectAddressTab() => ActionsHelper.ClickShadowRootElement(_byTabParentAddress, _byTabProjectAddress);
+    public void ClickProjectAddressTab() => ActionsHelper.ClickShadowRoot(_byTabParentAddress, _byTabProjectAddress);
 
     public void ClickProjectNameInGrid(int index = 0) => ActionsHelper.Click(_byProjectName, index);
 

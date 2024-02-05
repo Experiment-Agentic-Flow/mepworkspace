@@ -82,7 +82,7 @@ namespace MEP.automation.core.Helpers
 
     #endregion Click Methods
 
-    public void ClickShadowRootElement(By parentlocator, By locator, double maxWaitMs = Times.MINUTE)
+    public void ClickShadowRoot(By parentlocator, By locator, double maxWaitMs = Times.MINUTE)
     {
       IWebElement element;
 
