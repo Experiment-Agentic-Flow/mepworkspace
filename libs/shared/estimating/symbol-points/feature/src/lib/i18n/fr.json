@@ -7,5 +7,9 @@
   "companySymbols": "Symboles de l'entreprise",
   "defaultSymbols": "Symboles par défaut",
   "selectPointStyle": "Sélectionner un style de puce",
-  "manageCustomSymbolPoint": "Symbole personnalisé"
+  "manageCustomSymbolPoint": "Symbole personnalisé",
+  "toast": {
+    "drawCustomSymbolPointToastContent": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour créer un symbole personnalisé",
+    "cancelButton": "Annuler"
+  }
 }

@@ -7,5 +7,9 @@
   "companySymbols": "Company Symbols",
   "defaultSymbols": "Default Symbols",
   "manageCustomSymbolPoint": "Custom Symbol",
-  "selectPointStyle": "Select Point Style"
+  "selectPointStyle": "Select Point Style",
+  "toast": {
+    "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
+    "cancelButton": "Cancel"
+  }
 }

@@ -186,11 +186,9 @@ export class DrawingCanvasSnackbarService {
     if (isShown) {
       this.manageSymbolPointsConfig = {
         id: SnackbarNames.ManageSymbolPoints,
-        content: this.translocoService.translate(
-          'sharedAnnotations.manageSymbolPoints.drawCustomSymbolPointToastContent'
-        ),
+        content: this.translocoService.translate('symbolPoints.toast.drawCustomSymbolPointToastContent'),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate('sharedAnnotations.manageSymbolPoints.cancelButton'),
+        cancelBtnText: this.translocoService.translate('symbolPoints.toast.cancelButton'),
       };
     } else {
       this.manageSymbolPointsConfig = null;
