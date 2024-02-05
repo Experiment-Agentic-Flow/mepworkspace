@@ -13,9 +13,6 @@ export default {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@hcworkspace/(.*)$": `<rootDir>${workspacePath}libs/$1/src/index.ts`,
   },
-  transformIgnorePatterns: [
-    `<rootDir>${workspacePath}node_modules/@trimble-creator`,
-  ],
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {

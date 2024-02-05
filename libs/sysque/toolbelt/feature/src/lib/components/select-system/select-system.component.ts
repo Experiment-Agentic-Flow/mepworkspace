@@ -37,7 +37,9 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
       this.width = data ? "490px" : "323px";
     });
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
-  }     
+    this.systemState = this.selectSystemFacade.getSystemState();
+    this.selectedSystem = this.systemState?.selectedSystem ?? "";
+  }
 
   onValueChanged(e: any) {
     this.valueChanged.emit(e);
@@ -64,6 +66,10 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
       this.zone.run(() => {
         this.systemInfo$ = of(data);
       });
+    }
+
+    if (event.key === GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+      this.systemInfo$ = this.selectSystemFacade.selectSystemInfo();
     }
   }
 }
