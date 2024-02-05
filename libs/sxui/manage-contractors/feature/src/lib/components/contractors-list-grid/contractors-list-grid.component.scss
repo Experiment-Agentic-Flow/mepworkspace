@@ -1,7 +1,10 @@
 @import 'trimbleThemes/theme.scss';
+
 .contractors-container {
   padding: 16px;
   background-color: $col_white;
+  height: calc(100vh - 60px);
+  overflow: hidden;
 }
 
 #contractorsListContainer {
@@ -24,6 +27,7 @@
   flex-grow: 1;
   padding-top: 1px;
   overflow-y: auto;
+
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
@@ -70,14 +74,17 @@
     line-height: 20px !important;
     color: $col_gray_14 !important;
   }
+
   .dx-datagrid-column-chooser-button {
     background: $col-white;
     border: none;
+
     .dx-icon {
       width: 28px;
       height: 28px;
     }
   }
+
   .dx-datagrid .dx-header-filter {
     color: #464b52;
     margin-left: 6px;
@@ -95,6 +102,7 @@
 
 :host ::ng-deep #contractorsListGrid .action-icons-wrapper {
   width: 100%;
+
   a {
     padding-right: 16px;
     cursor: pointer;
@@ -215,6 +223,7 @@
 
 :host ::ng-deep #relationshipSideDrawer {
   height: calc(100vh - 124px);
+
   .side-drawer-template.dx-template-wrapper {
     width: 360px;
     background: $col-white;
@@ -269,9 +278,10 @@
   }
 
   .dx-button.download-btn {
-    .dx-button-content{
+    .dx-button-content {
       display: block;
     }
+
     .dx-icon {
       float: right;
       margin-left: 10px;
@@ -312,9 +322,11 @@
   .dx-overlay-content {
     padding-bottom: 16px;
   }
+
   .dx-popup-content {
     padding: 16px;
   }
+
   .dx-popup-bottom {
     padding-top: 0px !important;
   }
