@@ -46,8 +46,8 @@ namespace liveCount_e2e.Hooks
       LcSeleniumProject
     }
 
-    [AfterTestRun]
-    public static void AfterTestRun(WebDriverManager webDriverManager)
+    [AfterFeature]
+    public static void AfterFeatureRun(WebDriverManager webDriverManager)
     {
       webDriverManager.ReleaseWebDrivers();
     }
@@ -112,9 +112,7 @@ namespace liveCount_e2e.Hooks
         // landing page for next text execution set to Projects page then Jobs page
         else
         {
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-          _projectsPage.IsClickJobsWithoutProjectsVisible();
-          _projectsPage.ClickJobsWithoutProjectsLink();
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
           _jobsPage.IsCreateJobButtonDisplayed();
         }
       }
@@ -127,9 +125,7 @@ namespace liveCount_e2e.Hooks
       }
       else
       {
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-        _projectsPage.IsClickJobsWithoutProjectsVisible();
-        _projectsPage.ClickJobsWithoutProjectsLink();
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
         _jobsPage.IsCreateJobButtonDisplayed();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
