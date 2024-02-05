@@ -46,7 +46,7 @@ const determinePriceLaborDetail = (
   priceQuantity: number;
   laborQuantity: number;
   laborUnit: string;
-  laborValues: Map<string, number>;
+  laborValues: {};
   priceUnit: string;
   currency: string;
 } => {
@@ -55,11 +55,11 @@ const determinePriceLaborDetail = (
   let priceQuantity: number;
   let laborQuantity: number;
   let laborUnit: string;
-  let laborValues: Map<string, number>;
+  let laborValues: {};
   let priceUnit: string;
   let currency: string;
 
-  laborValues = new Map<string, number>();
+  laborValues = {};
 
   if (response.contributors) {
     const traserPricing = response.contributors?.find(
@@ -75,7 +75,7 @@ const determinePriceLaborDetail = (
 
     if (luckinsData && luckinsPricing) {
       laborHours = isNaN(+luckinsData.labor) ? undefined : +luckinsData.labor;
-      laborValues.set("TrimbleLabor", laborHours);
+      laborValues["TrimbleLabor"] = laborHours;
       laborQuantity = luckinsPricing.uomQuantity;
       priceQuantity = luckinsPricing.uomQuantity;
       unitPrice = luckinsPricing.list;
@@ -93,7 +93,7 @@ const determinePriceLaborDetail = (
 
     if (accubidData) {
       laborHours = accubidData.accubidLabor as number;
-      laborValues.set('TrimbleLabor', laborHours);
+      laborValues["TrimbleLabor"] = laborHours;
       laborQuantity = accubidData.uomQuantity as number;
       laborUnit = accubidData.uom.trim();
     }
@@ -104,9 +104,9 @@ const determinePriceLaborDetail = (
     if (NECAData) {
       laborQuantity = NECAData.uomQuantity as number;
       laborUnit = NECAData.uom.trim();
-      laborValues.set('NECANormal', NECAData.normalRate);
-      laborValues.set('NECADifficult', NECAData.difficultRate);
-      laborValues.set('NECAVeryDifficult', NECAData.veryDifficultRate);
+      laborValues['NECANormal'] = NECAData.normalRate;
+      laborValues['NECADifficult'] = NECAData.difficultRate;
+      laborValues['NECAVeryDifficult'] = NECAData.veryDifficultRate;
     }
 
     if (!priceQuantity && laborQuantity) {
