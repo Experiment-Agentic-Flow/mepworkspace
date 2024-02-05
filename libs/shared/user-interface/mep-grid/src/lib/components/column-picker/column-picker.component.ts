@@ -26,8 +26,8 @@ export class MEPColumnPickerComponent implements OnInit {
         this.selectionChanged.emit({ selection: [currentItem] });
       });
     } else {
+      parent.isSelected = true;
       parent.isIndeterminate = isAnyChildUnselected;
-      parent.isSelected = !isAnyChildUnselected;
       this.selectionChanged.emit({ selection: [item, parent] });
     }
   }
@@ -37,7 +37,7 @@ export class MEPColumnPickerComponent implements OnInit {
     parent: ColumnPickerItem,
     e: any,
     countOfParentsUnselected: number,
-    allChildrenUnselected: number,
+    countOfChildrenSelected: number,
     isAnyChildUnselected: boolean
   ) {
     if (isAnyChildUnselected) {
@@ -46,11 +46,9 @@ export class MEPColumnPickerComponent implements OnInit {
 
     if (countOfParentsUnselected === this.items.length) {
       e.target.checked = item.isSelected = true;
-      if (item.children.length > 0) {
-        e.target.indeterminate = item.isIndeterminate = true;
-      } else {
-        e.target.indeterminate = item.isIndeterminate = false;
-      }
+      e.target.indeterminate = item.isIndeterminate =
+        item.children.length > 0 && item.children.some((x) => !x.isSelected);
+      this.selectionChanged.emit({ selection: [item] });
       return;
     }
 
@@ -59,12 +57,11 @@ export class MEPColumnPickerComponent implements OnInit {
         currentItem.isSelected = false;
         this.selectionChanged.emit({ selection: [currentItem] });
       });
-      return;
     }
 
-    if (allChildrenUnselected === 0 && countOfParentsUnselected === this.items.length - 1) {
+    if (countOfChildrenSelected === 0 && countOfParentsUnselected === this.items.length - 1) {
       e.target.checked = item.isSelected = true;
-    } else if (allChildrenUnselected === 0) {
+    } else if (countOfChildrenSelected === 0) {
       parent.isSelected = false;
       parent.isIndeterminate = false;
       this.selectionChanged.emit({ selection: [parent] });

@@ -433,7 +433,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       expanded: !!parentColumn,
       isSelected: !!isVisibleColumn(column),
       children: parentColumn ? column.columns : [],
-      isIndeterminate: isParent && notAllChildrenSelected && !!isVisibleColumn(column)
+      isIndeterminate: notAllChildrenSelected && !!isVisibleColumn(column)
     };
   }
 
