@@ -112,10 +112,7 @@ export const environment: IEnvironment = {
     organizeDrawings: false,
     isProjectAddressVisible: false,
   },
-  get applicationSettingsURI() {
-    //return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
-    return 'http://localhost:50009/applicationsettings';
-  },
+  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
