@@ -16,7 +16,7 @@ export class JobAnalysisEffects {
             return this.jobsService.getJobsByPriceRequestId(action.priceRequestId, action.skip).pipe(
                 map(jobs => JobAnalysisActions.loadJobsByPriceRequestIdSuccess({ jobs })),
                 catchError(error => {
-                  return of(JobAnalysisActions.loadJobsByPriceRequestIdFailure({ errorMessage: error }));
+                    return of(JobAnalysisActions.loadJobsByPriceRequestIdFailure({ errorMessage: error?.error || error?.message }));
                 })
             );
           })

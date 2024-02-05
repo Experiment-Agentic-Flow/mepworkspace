@@ -8,6 +8,7 @@ import { Observable, Subject, takeUntil } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { DxTreeListComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 @Component({
   selector: 'mep-price-request-details-list-grid',
@@ -21,14 +22,16 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
   isCrossReferencePopUpVisible$: Observable<boolean>;
   @ViewChild('priceRequestDetailTreeListGrid', { static: false }) dataGrid: DxTreeListComponent;
   parentRowsCount: string;
+  isBusy = true;
   private readonly unsubscribe = new Subject<void>();
-
+  readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';
 
   constructor(
     private router: Router,
     private jobAnalysisFacade: JobAnalysisFacade,
     private cdref: ChangeDetectorRef,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
   ) {
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
     if(!this.breadcrumbList) {
@@ -48,6 +51,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
         }),
         requireTotalCount: true,
       });
+      this.isBusy = false;
     });
   }
 
@@ -73,6 +77,13 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
   ): Promise<{ data: JobsResponseDataItemModel[]; totalCount: number }> {
     return new Promise((resolve) => {
       this.jobAnalysisFacade.getJobsByPriceRequestId('0cc2ddef-cdf4-4343-bc6e-e98bf3cf6fe3', skip * 100);
+      this.jobAnalysisFacade.getJobsByPriceRequestIdErrorMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((errorMessage: string) => {
+        if (errorMessage) {
+          this.isBusy = false;
+          this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.loadJobsError`));
+          resolve({ data: [], totalCount: 0 });
+        }
+      });
       this.jobAnalysisFacade.jobs$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
         if (response && response.data) {
           resolve({ data: response.data, totalCount: response.totalCount });

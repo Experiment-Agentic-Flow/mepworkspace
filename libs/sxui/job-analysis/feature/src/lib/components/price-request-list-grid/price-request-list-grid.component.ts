@@ -19,6 +19,7 @@ export class PriceRequestListGridComponent implements OnInit {
   requestedDateOption: string = "between";
   startDate: any;
   endDate: any;
+  isBusy = true;
 
   @ViewChild('priceRequestDataGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -35,7 +36,10 @@ export class PriceRequestListGridComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    // todo: this is just for testing spinner, will remove setTimeout once we have real data on this page
+    setTimeout(() => this.isBusy = false);
+  }
 
   getTranslation = (count: number) => {
     return count > 1 ? 'jobs' : 'job';

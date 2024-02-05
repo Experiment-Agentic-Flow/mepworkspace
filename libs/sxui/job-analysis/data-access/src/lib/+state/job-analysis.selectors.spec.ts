@@ -143,5 +143,16 @@ describe('JobAnalysis Selectors', () => {
       const result = JobAnalysisSelectors.getJobsByPriceRequestId(state);
       expect(result).toEqual(jobsResponseMockData);
     });
+    it('should return jobs by price request id error message', () => {
+      const errorMessage = 'Failed to load jobs';
+      state = {
+        jobAnalysis: {
+          ...initialJobAnalysisState,
+          errorMessage
+        }
+      };
+      const result = JobAnalysisSelectors.getJobsByPriceRequestIdErrorMessage(state);
+      expect(result).toEqual(errorMessage);
+    });
   });
 });

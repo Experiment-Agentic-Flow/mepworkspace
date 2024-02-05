@@ -96,7 +96,7 @@ describe('JobAnalysisEffects', () => {
         it('should return an action when getJobsByPriceRequestId got failed', () => {
             const request = {priceRequestId: 'priceRequestId', skip: 0};
             const jobsService = TestBed.inject(JobsService);
-            spyOn(jobsService, 'getJobsByPriceRequestId').and.returnValue(throwError('error'));
+            spyOn(jobsService, 'getJobsByPriceRequestId').and.returnValue(throwError({message: 'Failed to load jobs'}));
             const effects = TestBed.inject(JobAnalysisEffects);
             const emits = [];
             effects.getJobsByPriceRequestId$.subscribe((result) => emits.push(result));
@@ -107,7 +107,7 @@ describe('JobAnalysisEffects', () => {
                 )
             );
 
-            expect(emits[0]).toEqual(JobAnalysisActions.loadJobsByPriceRequestIdFailure({errorMessage: 'error'}));
+            expect(emits[0]).toEqual(JobAnalysisActions.loadJobsByPriceRequestIdFailure({errorMessage: 'Failed to load jobs'}));
         });
     });
 });
