@@ -12,8 +12,9 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -69,11 +70,16 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         }),
         FormsModule,
-        MockModule(DxSelectBoxModule),
-        MockModule(DxTextBoxModule),
+        DevextremeTestDoublesModule,
+        MockModule(NgSelectModule),
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
-      declarations: [AnnotationStyleInputsComponent, FormGroupStubDirective, MockComponent(PointStyleViewerComponent)],
+      declarations: [
+        AnnotationStyleInputsComponent,
+        FormGroupStubDirective,
+        MockComponent(PointStyleViewerComponent),
+        MockComponent(NgSelectComponent),
+      ],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
@@ -854,7 +860,7 @@ describe('AnnotationStyleInputsComponent', () => {
       createComponent();
       component.ngOnInit();
 
-      component.onPointStyleChanged({ value: component.selectedPointStyle });
+      component.onPointStyleChanged(component.selectedPointStyle);
 
       expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalled();
     });
@@ -879,7 +885,9 @@ describe('AnnotationStyleInputsComponent', () => {
       component.ngOnInit();
 
       component.onPointStyleChanged({
-        value: { label: 'symbolPoint_Name', pointStyle: CircleStyle.symbolPoint, symbolPointId: 'symbolPoint_Id' },
+        label: 'symbolPoint_Name',
+        pointStyle: CircleStyle.symbolPoint,
+        symbolPointId: 'symbolPoint_Id',
       });
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({

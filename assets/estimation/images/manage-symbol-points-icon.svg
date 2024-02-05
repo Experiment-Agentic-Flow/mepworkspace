@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+  <mask id="svgMask_highlighterFreehand" width="17" height="17" x="2" y="2" mask-type="alpha"
+        maskUnits="userSpaceOnUse">
+    <path style="fill: var(--fill);" fill="#000"
+          d="M3 15.67V19h3.33l9.83-9.83-3.33-3.33L3 15.67Zm15.74-9.08a.89.89 0 0 0 0-1.25l-2.08-2.08a.89.89 0 0 0-1.25 0l-1.63 1.63 3.33 3.33 1.63-1.63Z"/>
+  </mask>
+  <g mask="url(#svgMask_highlighterFreehand)">
+    <path style="fill: var(--fill);" fill="#000"
+          d="M3 15.67V19h3.33l9.83-9.83-3.33-3.33L3 15.67Zm15.74-9.08a.89.89 0 0 0 0-1.25l-2.08-2.08a.89.89 0 0 0-1.25 0l-1.63 1.63 3.33 3.33 1.63-1.63Z"/>
+  </g>
+</svg>

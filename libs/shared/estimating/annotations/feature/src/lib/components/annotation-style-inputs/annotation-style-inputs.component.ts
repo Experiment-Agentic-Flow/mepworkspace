@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -17,7 +18,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 
@@ -275,12 +276,10 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     private symbolPointsFacade: SymbolPointsFacade,
     private linePatternsOptions: LinePatternProvider
   ) {
-    console.log('AnnotationStyleInputsComponent');
     this.symbolPointsFacade.selectedSymbolPoints$
       .pipe(
+        takeUntilDestroyed(),
         map((points) => {
-          console.log('points', points);
-          console.log('this.defaultPointStyles', this.defaultPointStyles);
           return [
             ...this.defaultPointStyles,
             ...points.map((point) => ({
@@ -292,7 +291,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         })
       )
       .subscribe((symbolPoints) => {
-        console.log('symbolPoints', symbolPoints);
         this.allPointStyles = symbolPoints;
       });
 
@@ -420,8 +418,8 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.unsubscribe$.next();
   }
 
-  onPointStyleChanged(event: { value: { label: string; pointStyle: string; symbolPointId: string } }) {
-    const newSelectedPointStyle: { label: string; pointStyle: string; symbolPointId: string } = event.value;
+  onPointStyleChanged(value: { label: string; pointStyle: string; symbolPointId: string }) {
+    const newSelectedPointStyle: { label: string; pointStyle: string; symbolPointId: string } = value;
 
     if (newSelectedPointStyle === this.selectedPointStyle) {
       return;
@@ -433,6 +431,10 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
       circleStyle: newSelectedPointStyle.pointStyle,
       symbolPointId: newSelectedPointStyle.symbolPointId,
     });
+  }
+
+  onManageSymbolPoint() {
+    this.symbolPointsFacade.toggleManageSymbolPoints(true);
   }
 
   private opacityToTransparency(opacity: number) {

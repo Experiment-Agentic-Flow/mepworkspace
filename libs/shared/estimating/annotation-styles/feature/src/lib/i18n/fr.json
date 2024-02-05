@@ -11,8 +11,8 @@
     "search": "Rechercher"
   },
   "style": {
-    "company":"Entreprise",
-    "job":"Job",
+    "company": "Entreprise",
+    "job": "Job",
     "createStyle": "Créer un style",
     "editStyle": "Editer le style",
     "duplicate": "Dupliquer",
@@ -82,7 +82,8 @@
     "addCompanyStyles": "Importer des styles",
     "addCompanyStylesDialogDescription": "Importez les styles de l'entreprise dans ce job.",
     "addStyles": "Ajouter des styles",
-    "selectAll": "Sélectionner tout"
+    "selectAll": "Sélectionner tout",
+    "manageCustomSymbolPoint": "Symbole personnalisé"
   },
   "styleSelector": {
     "manageStyles": "Gérer les styles",
