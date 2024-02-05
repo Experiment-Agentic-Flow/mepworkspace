@@ -9,6 +9,7 @@ namespace MEP.automation.quantityTakeoff.Pages
   {
     private Actions _actions;
     private WebDriverManager _webDriverManager;
+
     public TakeoffManagerTablePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -21,6 +22,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byColumnPickerButton = By.Id("columnPicker");
     private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
+    private By _byExpandCollapseIcon = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[class*=dx-datagrid-group]");
     private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
     private By _byItemDescriptionCell = By.CssSelector("td[class='item-description-class'] div[data-test-field='itemDescription']");
     private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class dx-datagrid-validator dx-validator dx-visibility-change-handler'] div[data-test-field='itemDescription']");
@@ -31,6 +33,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
     private By _byViewSelectorDropdownOptions = By.CssSelector("div[class*='ng-option ng-option-']");
+
     #endregion By Elements
 
     #region Methods
@@ -40,6 +43,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void ClickColumnPickerButton() => ActionsHelper.Click(_byColumnPickerButton);
 
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
+
+    public void ClickExpandCollapseIcon(int index) => ActionsHelper.Click(_byExpandCollapseIcon, index);
 
     public void ClickGridCellByIndex(string gridCellDataTestFieldAttributeValue, int index)
     {
@@ -139,6 +144,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void WaitUntilColumnPickerPopoverIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byColumnPickerPopover);
 
     public void WaitUntilColumnPickerPopoverIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnPickerPopover);
+
     #endregion Methods
   }
 }
