@@ -235,9 +235,5 @@
     "cancel": "Annuler",
     "saveChanges": "Enregistrer les changements",
     "pleaseEnterAUniqueStyleName": "Veuillez entrer un nom de style unique"
-  },
-  "manageSymbolPoints": {
-    "drawCustomSymbolPointToastContent": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour créer un symbole personnalisé",
-    "cancelButton": "Annuler"
   }
 }

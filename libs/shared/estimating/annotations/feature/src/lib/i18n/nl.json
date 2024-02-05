@@ -232,9 +232,5 @@
     "cancel": "Cancel",
     "saveChanges": "Save Changes",
     "pleaseEnterAUniqueStyleName": "Please enter a unique style name"
-  },
-  "manageSymbolPoints": {
-    "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
-    "cancelButton": "Cancel"
   }
 }
