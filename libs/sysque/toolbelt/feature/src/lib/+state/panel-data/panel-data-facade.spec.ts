@@ -11,14 +11,12 @@ import {
   InitializeCircuitData,
   InitializePanelData,
   InitializeProjectData,
-  ValidatePanelCircuitData,
 } from './panel-data-actions';
 import {
   selectApplyPanelDataState,
   selectCircuitList,
   selectPanelList,
   selectProjectList,
-  selectValidElementSelection,
 } from './panel-data-selector';
 import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';

@@ -33,6 +33,12 @@ describe('OrderItemsGridConfig', () => {
       resolution: {
         dataField: 'resolution',
       },
+      uomQuantity: {
+        dataField: 'uomQuantity',
+      },
+      unitPrice: {
+        dataField: 'unitPrice',
+      },
     });
 
     TestBed.configureTestingModule({
@@ -49,9 +55,11 @@ describe('OrderItemsGridConfig', () => {
       'componentName',
       'size',
       'costCode',
+      'quantity',
+      'uomQuantity',
+      'unitPrice',
       'totalPrice',
       'supplierPrice',
-      'quantity',
       'supplierQuantity',
       'resolution',
     ];
