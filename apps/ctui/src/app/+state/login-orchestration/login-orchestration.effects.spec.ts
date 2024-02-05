@@ -10,7 +10,7 @@ import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
@@ -84,7 +84,9 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+      expect(subject.sameCustomerSelection$).toSatisfyOnFlush(() => {
+        expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+      });
     });
   });
 
@@ -165,7 +167,9 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['region']);
+    expect(subject.selectRegion$).toSatisfyOnFlush(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['region']);
+    });
   });
 
   it('should dispatch updateApplicationSettingsLoading, loadFeatureFlagsByGroup and AssembliesActions.createFolderStructure on saveApplicationSettingsSuccess action', () => {
@@ -224,7 +228,9 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: AssembliesActions.createFolderStructureSuccess({ folders: foldersResponse }) });
 
     expect(subject.navigateToHome$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+    expect(subject.navigateToHome$).toSatisfyOnFlush(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+    });
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
