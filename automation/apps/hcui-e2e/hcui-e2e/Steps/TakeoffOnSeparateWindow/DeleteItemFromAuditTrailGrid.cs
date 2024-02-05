@@ -31,8 +31,8 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _projectHelper = projectHelper;
     }
 
-    [Given(@"the estimator clicks on Separate Windows button")]
-    public void GivenTheEstimatorClicksOnSeparateWindowsButton()
+    [When(@"the estimator clicks on Separate Windows button")]
+    public void WhenTheEstimatorClicksOnSeparateWindowsButton()
     {
       _graphicalTakeOffHelper.SeparateWindows();
     }
