@@ -9,7 +9,6 @@ export const environment: IEnvironment = {
   type: 'prod',
   production: true,
   productId: '2b3c583c-73ce-4470-9cb5-97f3f533c781',
-  regionKeys: ['UK', 'US', 'CA', 'BE', 'NL'],
   tpaasUrl:
     'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workspace_livecount_prod&response_type=code&redirect_uri=',
   redirectUrl: 'https://livecount-next-na.trimbleplatform.com/login',

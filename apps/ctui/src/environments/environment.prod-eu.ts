@@ -27,7 +27,6 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://workbench-eu.trimble.com/login',
   region: 'EU',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
-  regionKeys: ['UK', 'US', 'CA'],
   regionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],
