@@ -80,8 +80,7 @@
     "addCompanyStyles": "Stile importieren",
     "addCompanyStylesDialogDescription": "Importieren Sie Unternehmensstile in diesem Auftrag.",
     "addStyles": "Stile hinzufügen",
-    "selectAll": "Alle auswählen",
-    "manageCustomSymbolPoint": "Custom Symbol"
+    "selectAll": "Alle auswählen"
   },
   "styleSelector": {
     "manageStyles": "Verwalten von Stile",
