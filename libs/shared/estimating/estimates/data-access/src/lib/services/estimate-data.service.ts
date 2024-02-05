@@ -96,8 +96,8 @@ export class EstimateDataService {
         projectName: 'project 1',
         projectId: '231231',
         estimatorName: 'test 1',
-        dueDate: new Date(),
-        createdDate:  new Date(),
+        dueDate: '01/03/2021',
+        createdDate:  '02/03/2021',
         status:'Draft',
       },
       {
@@ -127,7 +127,7 @@ export class EstimateDataService {
         projectId: '231231',
         estimatorName: 'test 3',
         dueDate: new Date(),
-        createdDate:  new Date(),
+        createdDate:  '01/03/2021',
         status:'Draft',
       },
       {
@@ -137,7 +137,7 @@ export class EstimateDataService {
         projectId: '231231',
         estimatorName: 'test 3',
         dueDate: '01/03/2026',
-        createdDate:  new Date(),
+        createdDate:  '03/03/2021',
         status:'Draft',
       },
       {
@@ -147,7 +147,7 @@ export class EstimateDataService {
         projectId: '231231',
         estimatorName: 'test 3',
         dueDate: new Date(),
-        createdDate:  new Date(),
+        createdDate: '04/03/2021',
         status:'Draft',
       },
     ];

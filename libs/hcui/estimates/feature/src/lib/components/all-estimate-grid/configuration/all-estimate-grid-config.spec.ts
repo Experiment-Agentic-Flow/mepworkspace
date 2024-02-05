@@ -24,7 +24,7 @@ describe('AllEstimateGridConfig', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should provide the right columns to All Estimates grid', () => {
+  it('should provide the right columns with their correct options for All Estimates grid', () => {
     const dataFields = ['name','projectName','status','estimatorName','createdDate','dueDate', ];
     const config = TestBed.inject(AllEstimateGridConfig);
 
@@ -34,7 +34,9 @@ describe('AllEstimateGridConfig', () => {
       expect(config.options.columns[index].allowResizing).toBeTruthy();
       expect(config.options.columns[index].allowReordering).toBeTruthy();
       expect(config.options.columns[index].allowSorting).toBeTruthy();
-      expect(config.options.columns[index].sortOrder).toEqual('asc');
+      if(config.options.columns[index].dataField==='createdDate'){
+        expect(config.options.columns[index].sortOrder).toEqual('desc');
+      }
     });
   });
 
