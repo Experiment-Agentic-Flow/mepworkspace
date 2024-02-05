@@ -174,9 +174,9 @@ export class SummaryComponent implements CanComponentDeactivate {
         hideItem$: this.sendBomHidden$,
         disableItem$: this.isGridEmpty$,
         tooltipText$: this.isGridEmpty$.asObservable().pipe(
-          map((disabled) => {
+          map((isGridEmpty) => {
             return this.translocoService.translate(
-              disabled === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
+              isGridEmpty === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
             );
           })
         ),
@@ -193,9 +193,9 @@ export class SummaryComponent implements CanComponentDeactivate {
         hideItem$: this.updatePricesHidden$,
         disableItem$: this.isGridEmpty$,
         tooltipText$: this.isGridEmpty$.asObservable().pipe(
-          map((disabled) => {
+          map((isGridEmpty) => {
             return this.translocoService.translate(
-              disabled === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
+              isGridEmpty === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
             );
           })
         ),
