@@ -6,6 +6,8 @@ import { filter, take, withLatestFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { StateService } from '../../application-services/state.service';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -19,8 +21,12 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   hideEditEstimateButton = false;
   private readonly destroy: DestroyRef = inject(DestroyRef);
   isDataLoaded: boolean = false;
+  isCreateEstimatePopUpVisible: boolean;
+  estimateViewModel: HcuiEstimateViewModel;
+  isNewEstimate: boolean;
+  user: string;
 
-  constructor(private gridConfig: AllEstimateGridConfig, private estimatesFacade: HcuiEstimatesFacade,  private stateService: StateService,) {
+  constructor(private gridConfig: AllEstimateGridConfig, private estimatesFacade: HcuiEstimatesFacade,  private stateService: StateService, private route: ActivatedRoute,) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
@@ -41,5 +47,17 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.allEstimates = allEstimates;
         this.isDataLoaded = true;
       });
+
+      this.user = this.route.snapshot.data['user'];
+  }
+
+  onCreateEstimate() {
+    this.isNewEstimate = true;
+    this.estimateViewModel = new HcuiEstimateViewModel(this.user);
+    this.isCreateEstimatePopUpVisible = true;
+  }
+
+  onClosePopup() {
+    this.isCreateEstimatePopUpVisible = false;
   }
 }
