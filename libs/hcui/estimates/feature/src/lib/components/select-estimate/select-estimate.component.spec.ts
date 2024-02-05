@@ -59,20 +59,6 @@ describe('SelectEstimateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should sort projects alphabetically by name', () => {
-    const expectedEstimates = [
-      { id: 'id-2', name: 'Estimate 2' },
-      { id: 'id-1', name: 'First Estimate' },
-    ] as Estimate[];
-
-    const fixture = TestBed.createComponent(SelectEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.allEstimates).not.toBeNull();
-    expect(component.allEstimates).toEqual(expectedEstimates);
-  });
-
   describe('onEstimateSelectionChanged', () => {
     it('should emit a estimateSelectionChanged event if the estimate selection was changed', () => {
       const event = { id: 'id-1', name: 'First Estimate' };
@@ -156,6 +142,18 @@ describe('SelectEstimateComponent', () => {
   });
 
   describe('ngOnChanges', () => {
+    it('should sort all estimates alphabetically by name', () => {
+      const expectedEstimates = [
+        { id: 'id-2', name: 'Estimate 2' },
+        { id: 'id-1', name: 'First Estimate' },
+      ] as Estimate[];
+
+      component.ngOnChanges();
+
+      expect(component.allEstimates).not.toBeNull();
+      expect(component.allEstimates).toEqual(expectedEstimates);
+    });
+
     it('should put name from all estimates for selectedEstimateForCopy', () => {
       const stateServiceStub = TestBed.inject(StateService);
       const userId = 'userId1';
@@ -191,17 +189,15 @@ describe('SelectEstimateComponent', () => {
       expect(window.localStorage.removeItem).toHaveBeenCalledWith('lastDuplicateEstimateId-userId1');
       expect(translateSpy).toHaveBeenCalledTimes(1);
     });
-  });
 
-  describe('ngOnInit', () => {
-    it(`should set stateUserId`, () => {
+     it(`should set stateUserId`, () => {
       const stateServiceStub = TestBed.inject(StateService);
       const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
       const fixture = TestBed.createComponent(SelectEstimateComponent);
       const component = fixture.componentInstance;
 
-      fixture.detectChanges();
+      component.ngOnChanges();
 
       expect(component.userId).toEqual(userId);
     });
