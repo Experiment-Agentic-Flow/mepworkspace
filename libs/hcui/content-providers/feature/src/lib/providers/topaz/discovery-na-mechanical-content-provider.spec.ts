@@ -16,6 +16,7 @@ import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 
 describe('Discovery NA Mechanical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
+  
   beforeEach(() => {
     componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
     spyOnAllFunctions(componentSearchConfigFactory);
