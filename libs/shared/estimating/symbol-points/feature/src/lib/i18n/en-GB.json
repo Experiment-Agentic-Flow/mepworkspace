@@ -5,5 +5,7 @@
   "symbolPointsUpdated": "Symbol points updated",
   "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated",
   "companySymbols": "Company Symbols",
-  "defaultSymbols": "Default Symbols"
+  "defaultSymbols": "Default Symbols",
+  "selectPointStyle": "Select Point Style",
+  "manageCustomSymbolPoint": "Custom Symbol"
 }

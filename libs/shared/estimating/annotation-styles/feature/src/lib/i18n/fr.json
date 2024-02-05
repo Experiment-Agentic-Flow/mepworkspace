@@ -82,8 +82,7 @@
     "addCompanyStyles": "Importer des styles",
     "addCompanyStylesDialogDescription": "Importez les styles de l'entreprise dans ce job.",
     "addStyles": "Ajouter des styles",
-    "selectAll": "Sélectionner tout",
-    "manageCustomSymbolPoint": "Symbole personnalisé"
+    "selectAll": "Sélectionner tout"
   },
   "styleSelector": {
     "manageStyles": "Gérer les styles",
