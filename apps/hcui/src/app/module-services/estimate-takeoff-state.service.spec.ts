@@ -53,7 +53,6 @@ describe('EstimateTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
   let automaticFittingsFacade: AutomaticFittingsFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
   let automaticFittingsToggleFacade: AutomaticFittingsToggleFacade;
 
   beforeEach(() => {
@@ -200,7 +199,6 @@ describe('EstimateTakeoffStateService', () => {
     automaticFittingsFacade = MockService(AutomaticFittingsFacade);
     spyOnAllFunctions(automaticFittingsFacade);
 
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
     automaticFittingsToggleFacade = MockService(AutomaticFittingsToggleFacade);
 
     TestBed.configureTestingModule({
@@ -266,7 +264,6 @@ describe('EstimateTakeoffStateService', () => {
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
       ],
     });
