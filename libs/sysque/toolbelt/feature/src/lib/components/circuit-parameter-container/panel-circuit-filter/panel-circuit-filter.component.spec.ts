@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import {  CircuitFilterComponent } from './circuit-filter.component';
+import { PanelCircuitFilterComponent } from './panel-circuit-filter.component';
 
-describe('CircuitParameterContainerComponent', () => {
-  let component: CircuitFilterComponent;
-  let fixture: ComponentFixture<CircuitFilterComponent>;
+describe('PanelCircuitFilterComponent', () => {
+  let component: PanelCircuitFilterComponent;
+  let fixture: ComponentFixture<PanelCircuitFilterComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CircuitFilterComponent],
+      declarations: [PanelCircuitFilterComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
      
 
@@ -16,7 +16,7 @@ describe('CircuitParameterContainerComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CircuitFilterComponent);
+    fixture = TestBed.createComponent(PanelCircuitFilterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

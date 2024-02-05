@@ -6,15 +6,19 @@ import { Injectable } from "@angular/core";
 import { ICategoryScopeFacade } from "../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { BehaviorSubject } from "rxjs";
-import { RightClickMenuUpdater } from "./right-click-menu-updater";
+import { RightClickMenuUpdater } from "../../../../../utils/src/lib/common-helper/right-click-menu-updater";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//tooltip-item-info";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
+import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 
 @Injectable({
     providedIn: 'root'
 })
 export class CategoryScopeFacade implements ICategoryScopeFacade {
     menuUpdater = new RightClickMenuUpdater();
-    constructor(private localStorageService: LocalStorageService) { }
+    tooltipInfo = new TooltipItemInfo();
+    constructor(private localStorageService: LocalStorageService, private backendService: BackendService) { }
 
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
@@ -22,5 +26,17 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
     menuItemsUpdate(item: Item, defaultCategory: string): any{
         return this.menuUpdater.menuItemsUpdate(item, defaultCategory);
+    }
+
+    downloadFitting(itemId: string): boolean {
+        return this.backendService.downloadFitting(itemId);
+    }
+
+    getFittings(systemName: string, categoryName: string): Item[] {
+        return this.backendService.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, categoryName]);
+    }
+
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
+        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
     }
 }
