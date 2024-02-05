@@ -4,6 +4,7 @@ import { Item } from "../item";
 import { TabDescription } from "../tab-description";
 import { SystemInfo } from "../system-info";
 import { SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
+import { TooltipItem } from "../tooltip-item";
 
 export interface ISystemPanelFrameFacade{
     
@@ -26,6 +27,8 @@ export interface ISystemPanelFrameFacade{
     selectFitting():Observable<Item[]>;
 
     selectSystems():Observable<SystemInfo[]>;
+
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[];
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>('SYSTEM_PANEL_FRAME_FACADE_TOKEN');
