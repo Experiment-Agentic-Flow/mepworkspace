@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
 import { CtuiDiscoveryNAStateService } from './ctui-discovery-na-state.service';
 
