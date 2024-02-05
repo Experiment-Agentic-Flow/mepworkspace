@@ -26,8 +26,9 @@
       "Manufacturer Gap Analysis",
       "Manufacturer Segmentation",
       "Qbr",
-      "TC1 Seller Map"
-    ]  
+      "TC1 Seller Map",
+      "Contractor Prioritization"
+    ]
   },
   "ReportsPageUrls": {
     "Manufacturer": [
@@ -56,7 +57,8 @@
       "manufacturersGap",
       "manufacturerSegmentation",
       "qbr",
-      "sellerMap"
+      "sellerMap",
+      "contractorPrioritization"
     ]
   }
 }
