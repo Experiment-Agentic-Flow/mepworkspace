@@ -19,6 +19,7 @@ export class GlobalConstants {
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
     public static ELECTRIC_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
+    public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -64,5 +65,6 @@ export const dialogMap = new Map<string, string>([
     ["apply-equipment-device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
     ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
     ["electrical-settings-dialog", GlobalConstants.ELECTRIC_SETTINGS_DIALOG],
-    ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG]
+    ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG],
+    ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG]
 ])
