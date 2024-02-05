@@ -17,9 +17,11 @@ describe('EstimateDataService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [EstimateDataService,
+      providers: [
+        EstimateDataService,
         { provide: EstimatesConfig, useFactory: () => config },
-        { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://service/copyjoborchestrator' }],
+        { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://service/copyjoborchestrator' },
+      ],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -518,39 +520,76 @@ describe('EstimateDataService', () => {
   describe('loadCustomerEstimates', () => {
     it('should return the estimates for customer from the server', () => {
       config.estimateDataURI = 'http://service/estimatedata/estimate';
-
       const subject = TestBed.inject(EstimateDataService);
-      const estimates = [
-        jasmine.objectContaining({
+      const expectedEstimates = [
+        {
           id: 'a',
           name: 'estimate 1',
           projectName: 'project 1',
           projectId: '231231',
           estimatorName: 'test 1',
+          dueDate: '01/03/2021',
+          createdDate: '02/03/2021',
           status: 'Draft',
-        }),
-        jasmine.objectContaining({
+        },
+        {
           id: 'ab',
           name: 'estimate 2',
           projectName: 'project 2',
           projectId: '231231',
           estimatorName: 'test 2',
+          dueDate: new Date(),
+          createdDate: new Date(),
           status: 'Draft',
-        }),
-        jasmine.objectContaining({
+        },
+        {
           id: 'abc',
           name: 'estimate 3',
           projectName: 'project 3',
           projectId: '231231',
           estimatorName: 'test 3',
+          dueDate: new Date(),
+          createdDate: '01/03/2021',
           status: 'Draft',
-        }),
+        },
+        {
+          id: '1',
+          name: 'estimate mock',
+          projectName: 'project 3',
+          projectId: '231231',
+          estimatorName: 'test 3',
+          dueDate: new Date(),
+          createdDate: '01/03/2021',
+          status: 'Draft',
+        },
+        {
+          id: '2',
+          name: 'new name',
+          projectName: 'project 3',
+          projectId: '231231',
+          estimatorName: 'test 3',
+          dueDate: '01/03/2026',
+          createdDate: '03/03/2021',
+          status: 'Draft',
+        },
+        {
+          id: '3',
+          name: 'something',
+          projectName: 'project 3',
+          projectId: '231231',
+          estimatorName: 'test 3',
+          dueDate: new Date(),
+          createdDate: '04/03/2021',
+          status: 'Draft',
+        },
       ];
+
       const emissions = [];
       subject.loadCustomerEstimates(['123']).subscribe((e) => emissions.push(e));
 
-      expect(emissions[0].length).toEqual(estimates.length);
-      expect(emissions[0]).toEqual(jasmine.objectContaining(estimates));
+      expect(emissions[0].length).toEqual(expectedEstimates.length);
+
+       expect(emissions[0]).toEqual(expectedEstimates);
     });
   });
 });

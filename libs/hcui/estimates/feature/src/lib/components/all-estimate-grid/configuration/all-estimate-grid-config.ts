@@ -23,38 +23,33 @@ export class AllEstimateGridConfig {
   private getGridColumns() {
     const columnName = this.columnDefinitions.name;
     this.allowReorderingAndResizing(columnName);
-    this.allowSorting(columnName);
+    columnName.allowSorting = true;
 
     const columnProjectName = this.columnDefinitions.projectName;
     this.allowReorderingAndResizing(columnProjectName);
-    this.allowSorting(columnProjectName);
+    columnProjectName.allowSorting = true;
 
     const columnStatus = this.columnDefinitions.status;
     this.allowReorderingAndResizing(columnStatus);
-    this.allowSorting(columnStatus);
+    columnStatus.allowSorting = true;
 
     const columnCreatedBy = this.columnDefinitions.createdBy;
     this.allowReorderingAndResizing(columnCreatedBy);
-    this.allowSorting(columnCreatedBy);
+    columnCreatedBy.allowSorting = true;
 
     const columnCreatedDate = this.columnDefinitions.createdDate;
     this.allowReorderingAndResizing(columnCreatedDate);
-    this.allowSorting(columnCreatedDate);
+    columnCreatedDate.allowSorting = true;
+    columnCreatedDate.sortOrder = 'desc';
 
     const columnSubmitByDate = this.columnDefinitions.submitByDate;
     this.allowReorderingAndResizing(columnSubmitByDate);
-    this.allowSorting(columnSubmitByDate);
-
+    columnSubmitByDate.allowSorting = true;
     return [columnName, columnProjectName, columnStatus, columnCreatedBy, columnCreatedDate, columnSubmitByDate];
   }
 
   private allowReorderingAndResizing(column: MEPColumnOptions) {
     column.allowReordering = true;
     column.allowResizing = true;
-  }
-
-  private allowSorting(column: MEPColumnOptions) {
-    column.allowSorting = true;
-    column.sortOrder = 'asc';
   }
 }
