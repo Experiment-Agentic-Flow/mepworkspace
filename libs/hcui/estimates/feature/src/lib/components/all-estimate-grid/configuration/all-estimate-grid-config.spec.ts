@@ -33,6 +33,8 @@ describe('AllEstimateGridConfig', () => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
       expect(config.options.columns[index].allowResizing).toBeTruthy();
       expect(config.options.columns[index].allowReordering).toBeTruthy();
+      expect(config.options.columns[index].allowSorting).toBeTruthy();
+      expect(config.options.columns[index].sortOrder).toEqual('asc');
     });
   });
 
@@ -42,4 +44,5 @@ describe('AllEstimateGridConfig', () => {
     expect(config.options.toolbarOptions.items.length).toEqual(0);
     expect(config.options.toolbarOptions.visible).toBeFalsy();
   });
+
 });

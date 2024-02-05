@@ -23,21 +23,27 @@ export class AllEstimateGridConfig {
   private getGridColumns() {
     const columnName = this.columnDefinitions.name;
     this.allowReorderingAndResizing(columnName);
+    this.allowSorting(columnName);
 
     const columnProjectName = this.columnDefinitions.projectName;
     this.allowReorderingAndResizing(columnProjectName);
+    this.allowSorting(columnProjectName);
 
     const columnStatus = this.columnDefinitions.status;
     this.allowReorderingAndResizing(columnStatus);
+    this.allowSorting(columnStatus);
 
     const columnCreatedBy = this.columnDefinitions.createdBy;
     this.allowReorderingAndResizing(columnCreatedBy);
+    this.allowSorting(columnCreatedBy);
 
     const columnCreatedDate = this.columnDefinitions.createdDate;
     this.allowReorderingAndResizing(columnCreatedDate);
+    this.allowSorting(columnCreatedDate);
 
     const columnSubmitByDate = this.columnDefinitions.submitByDate;
     this.allowReorderingAndResizing(columnSubmitByDate);
+    this.allowSorting(columnSubmitByDate);
 
     return [columnName, columnProjectName, columnStatus, columnCreatedBy, columnCreatedDate, columnSubmitByDate];
   }
@@ -45,5 +51,10 @@ export class AllEstimateGridConfig {
   private allowReorderingAndResizing(column: MEPColumnOptions) {
     column.allowReordering = true;
     column.allowResizing = true;
+  }
+
+  private allowSorting(column: MEPColumnOptions) {
+    column.allowSorting = true;
+    column.sortOrder = 'asc';
   }
 }

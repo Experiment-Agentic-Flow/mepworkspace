@@ -8,10 +8,9 @@ import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { of } from 'rxjs';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { By } from '@angular/platform-browser';
 
 describe('HcuiAllEstimateGridComponent', () => {
   beforeEach(() => {
@@ -37,6 +36,9 @@ describe('HcuiAllEstimateGridComponent', () => {
           elementAttr: '',
           visible: false,
           items: [],
+        },
+        sorting: {
+          mode: undefined,
         },
       },
     };
@@ -120,4 +122,13 @@ describe('HcuiAllEstimateGridComponent', () => {
     fixture.detectChanges();
     expect(component.gridOptions.stateStoring.storageKey).toEqual('all-estimates-user-state-user-id-1');
   });
+
+  it('should allow sorting on multiple columns', () => {
+    const fixture = TestBed.createComponent(HcuiAllEstimateGridComponent);
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(EstimateGridComponent)).componentInstance as EstimateGridComponent;
+    expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+  });
+
 });
