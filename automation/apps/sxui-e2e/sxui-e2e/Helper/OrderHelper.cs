@@ -109,7 +109,7 @@ namespace sxui_e2e.Helper
 
     public void EnterDeliveryDetails(OrderFieldsData orderFieldsData)
     {
-      _orderDetailPage.ClickAddressDetailsTab();
+      _orderDetailPage.ClickDeliveryDetailsTab();
       _orderDetailPage.EnterRequiredDate(orderFieldsData.RequiredDate);
       _orderDetailPage.EnterDeliveryMethod(orderFieldsData.DeliveryMethod);
       _orderDetailPage.EnterBillingCountry(orderFieldsData.BillingCountry);
@@ -172,7 +172,7 @@ namespace sxui_e2e.Helper
     public void PerformAsserts(OrderFieldsData orderFieldsData)
     {
       var attributeValue = "value";
-      _orderDetailPage.ClickAddressDetailsTab();
+      _orderDetailPage.ClickDeliveryDetailsTab();
       Assert.Equal(orderFieldsData.RequiredDate, _orderDetailPage.ReturnRequiredByDate(attributeValue));
       Assert.Equal(orderFieldsData.BillingCountry, _orderDetailPage.ReturnBillingCountry(attributeValue));
       Assert.Equal(orderFieldsData.BillingAddress1, _orderDetailPage.ReturnBillingAddress1(attributeValue));
