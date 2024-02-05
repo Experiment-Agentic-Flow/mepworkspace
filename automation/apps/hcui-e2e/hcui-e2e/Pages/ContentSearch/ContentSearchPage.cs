@@ -60,10 +60,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     #region methods
 
-    public void AppendCustomToDescription()
-    {
-      ActionsHelper.SendKeys(_byDescription, ActionsHelper.ReturnText(_byDescription) + " Custom");
-    }
+    public void AppendCustomToDescription() => ActionsHelper.SendKeys(_byDescription, ActionsHelper.ReturnText(_byDescription) + " Custom");
 
     public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
 
