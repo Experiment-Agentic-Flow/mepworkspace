@@ -8,6 +8,7 @@ import {
   Output,
   TemplateRef,
   ViewChild,
+  effect,
 } from '@angular/core';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -68,7 +69,8 @@ import {
   RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SnackbarConfig, FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -347,12 +349,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
+    private symbolPointsFacade: SymbolPointsFacade,
     private toastService: MepToastService,
     private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService
-  ) {}
+  ) {
+    effect(() => {
+      this.snackbarService.toggleManageSymbolPoints(this.symbolPointsFacade.manageSymbolPointsSignal());
+    });
+  }
 
   private getUnitOfMeasureForKnownLength(isMetric: boolean): UnitOfMeasure {
     if (isMetric)
@@ -1912,5 +1919,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAutocountSearchPopupShown() {
     this.autoCountSearchPopupComponent.selectNameInput();
+  }
+
+  onManageSymbolPointsCancelled() {
+    this.symbolPointsFacade.toggleManageSymbolPoints(false);
   }
 }

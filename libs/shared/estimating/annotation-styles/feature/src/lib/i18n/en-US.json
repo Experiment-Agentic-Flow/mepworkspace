@@ -11,8 +11,8 @@
     "search": "Search"
   },
   "style": {
-    "company":"Company",
-    "job":"Job",
+    "company": "Company",
+    "job": "Job",
     "createStyle": "Create Style",
     "editStyle": "Edit Style",
     "duplicate": "Duplicate",
@@ -82,7 +82,8 @@
     "addCompanyStyles": "Import Styles",
     "addCompanyStylesDialogDescription": "Import company styles into this job.",
     "addStyles": "Add Styles",
-    "selectAll": "Select All"
+    "selectAll": "Select All",
+    "manageCustomSymbolPoint": "Custom Symbol"
   },
   "styleSelector": {
     "manageStyles": "Manage Styles",

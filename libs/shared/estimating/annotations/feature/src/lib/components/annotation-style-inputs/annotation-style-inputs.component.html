@@ -2,15 +2,18 @@
   <div class="properties-container" *ngIf="canApplyPointSize$ | async">
     <div class="form-group">
       <label class="theme-input-label theme-input-required-asterisk">{{ t('pointStyle') }}</label>
-      <dx-select-box
+      <ng-select
         id="pointStylesSelectBox"
-        [dataSource]="allPointStyles"
-        [value]="selectedPointStyle"
-        (onValueChanged)="onPointStyleChanged($event)"
-        [dropDownOptions]="{ maxHeight: 200 }"
-        fieldTemplate="field"
+        [clearable]="false"
+        [searchable]="false"
+        [items]="allPointStyles"
+        [ngModel]="selectedPointStyle"
+        bindLabel="label"
+        (change)="onPointStyleChanged($event)"
+        placeholder="{{ t('selectPointStyle') }}"
+        [ngModelOptions]="{ standalone: true }"
       >
-        <div *dxTemplate="let data of 'field'" class="point-style-field-container">
+        <ng-template ng-label-tmp let-data="item">
           <div class="point-style-container">
             <mep-point-style-viewer
               *ngIf="data"
@@ -24,16 +27,10 @@
               [width]="19"
             >
             </mep-point-style-viewer>
-            <dx-text-box
-              class="point-style-field-label"
-              placeholder="{{ t('selectPointStyle') }}"
-              [value]="data && data.label"
-              [readOnly]="true"
-              [disabled]="true"
-            ></dx-text-box>
+            <div class="point-style-field-label">{{ data && data.label }}</div>
           </div>
-        </div>
-        <div *dxTemplate="let data of 'item'">
+        </ng-template>
+        <ng-template ng-option-tmp let-data="item" let-index="index">
           <div class="point-style-container">
             <mep-point-style-viewer
               [circleStyle]="data.pointStyle"
@@ -48,8 +45,13 @@
             </mep-point-style-viewer>
             <div class="point-style-item-label">{{ data.label }}</div>
           </div>
-        </div>
-      </dx-select-box>
+        </ng-template>
+        <ng-template ng-footer-tmp>
+          <div id="manage-symbol-points" (click)="onManageSymbolPoint()">
+            {{ t('manageCustomSymbolPoint') }}
+          </div>
+        </ng-template>
+      </ng-select>
     </div>
 
     <div class="form-group">
@@ -93,7 +95,6 @@
       </dx-select-box>
     </div>
   </div>
-
   <div class="properties-container" *ngIf="canApplyLinePattern$ | async">
     <div class="form-group">
       <label class="theme-input-label">{{ t('linePattern') }}</label>
