@@ -65,7 +65,7 @@ export const priceTotalCalculated = createAction(
 
 export const laborLoaded = createAction(
   '[Core Takeoff] Labor Loaded',
-  props<{ labor: number; laborQuantity: number }>()
+  props<{ labor: number; laborQuantity: number, laborValues?: Map<string, number> }>()
 );
 
 export const laborTotalCalculated = createAction(

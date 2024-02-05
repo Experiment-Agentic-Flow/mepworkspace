@@ -42,13 +42,7 @@ export interface EstimateLineItem {
   origin: Origin;
   priceQuantity: number;
   laborQuantity: number;
-  // laborType?: string;
-  laborValues: {
-    "trimble": number,
-    "necaNormal": number,
-    "necaDifficult": number,
-    "necaVeryDifficult": number,
-  }
+  laborValues: Map<string, number>;
   priceOrigin?: PriceOrigin;
   priceTotal: number;
   quantity: number;

@@ -5,12 +5,7 @@ export class DiscoveryItem {
   itemType: string;
   laborHours: number;
   laborQuantity: number;
-  laborValues: {
-    "trimble": number,
-    "necaNormal": number,
-    "necaDifficult": number,
-    "necaVeryDifficult": number,
-  }
+  laborValues: Map<string, number>;
   measureType: string;
   manufacturerName: string;
   priceQuantity: number;

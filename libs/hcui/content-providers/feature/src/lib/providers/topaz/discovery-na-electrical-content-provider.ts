@@ -45,29 +45,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       map((response) => {
         const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
         
-        let item;
-        if (this.isNECAFeatureFlag) {
-          item = {
-            itemDescription: discoveryItem.itemDescription,
-            size: discoveryItem.size,
-            measureType: discoveryItem.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
-            laborHours: discoveryItem.laborHours,
-            unitPrice: discoveryItem.unitPrice,
-            itemId: itemId,
-            manufacturerName: discoveryItem.manufacturerName,
-            catalogNumber: discoveryItem.catalogNumber,
-            itemType: discoveryItem.itemType,
-            priceQuantity: discoveryItem.priceQuantity,
-            laborQuantity: discoveryItem.laborQuantity,
-            catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-            laborValues: discoveryItem.laborValues,
-  
-            itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
-          };
-        }
-        
-        //Changed from ContentItem
-        item = {
+        const item = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
           measureType: discoveryItem.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
@@ -80,9 +58,10 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-
+          laborValues: discoveryItem.laborValues,
           itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
         } as ContentItem;
+
         return item;
       })
     );

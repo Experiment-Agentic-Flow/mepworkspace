@@ -82,13 +82,7 @@ export class TakeoffContentService {
       origin: Origin.Manual,
       priceQuantity: contentItem.priceQuantity || 1,
       laborQuantity: contentItem.laborQuantity || 1,
-      // laborType: null,
-      laborValues: {
-        "trimble": null,
-        "necaNormal": contentItem.laborValues?.necaNormal,
-        "necaDifficult": null,
-        "necaVeryDifficult": null,
-      },
+      laborValues: contentItem.laborValues,
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
       sizes:
