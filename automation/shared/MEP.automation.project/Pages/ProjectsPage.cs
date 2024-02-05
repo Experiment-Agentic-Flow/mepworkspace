@@ -192,7 +192,7 @@ namespace MEP.automation.project.Pages
 
     public string GetCreateProjectPopUpTitle() => ActionsHelper.ReturnText(_byPagePopUpTitle);
 
-    public void IsClickJobsWithoutProjectsVisible() => ActionsHelper.IsElementVisible(_byJobsWithoutProjectsLink);
+    public void IsClickJobsWithoutProjectsVisible() => ActionsHelper.IsElementDisplayed(_byJobsWithoutProjectsLink);
 
     public bool IsCreateProjectPopUpDisplayed() => ActionsHelper.IsElementDisplayed(_byPagePopUp);
 
