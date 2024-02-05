@@ -29,17 +29,27 @@ export class SelectEstimateComponent implements OnInit {
     private estimateStateService: StateService
   ) {}
   ngOnInit(): void {
-    this.estimateFacade.allEstimatesInfo$.pipe(takeUntil(this.ngUnsubscribe$)).subscribe((allEstimates) => {
-      const estimatesCopy = cloneDeep(allEstimates);
-      this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));
-    });
-
-    this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
-      this.userId = userId;
-    });
   }
 
-  ngOnChanges() {
+  ngOnChanges(){
+    this.getAllEstimatesAndUserId();
+
+    this.setDataFromPreviousSelectedEstimateOnDuplicate();
+  }
+
+  private getAllEstimatesAndUserId() {
+    if (this.allEstimates === undefined) {
+      this.estimateFacade.allEstimatesInfo$.pipe(takeUntil(this.ngUnsubscribe$)).subscribe((allEstimates) => {
+        const estimatesCopy = cloneDeep(allEstimates);
+        this.allEstimates = estimatesCopy.sort((a, b) => a.name.localeCompare(b.name));
+      });
+      this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
+        this.userId = userId;
+      });
+    }
+  }
+
+  private setDataFromPreviousSelectedEstimateOnDuplicate() {
     if (this.selectedEstimateForCopy?.id?.length >= 0 && this.selectedEstimateForCopy.name == undefined) {
       const duplicatedEstimate = this.allEstimates.find((element) => element.id === this.selectedEstimateForCopy.id);
       if (duplicatedEstimate) {
