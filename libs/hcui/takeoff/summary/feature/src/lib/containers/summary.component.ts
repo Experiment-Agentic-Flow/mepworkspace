@@ -33,12 +33,9 @@ import { DxFileUploaderComponent } from 'devextreme-angular';
 })
 export class SummaryComponent implements CanComponentDeactivate {
   sendBomHidden$ = new BehaviorSubject(false);
-  disableSendBom$ = new BehaviorSubject(true);
   updatePricesHidden$ = new BehaviorSubject(false);
-  disableUpdatePrices$ = new BehaviorSubject(true);
-  isAlive = true;
+  isGridEmpty$ = new BehaviorSubject(true);
   cannotDeactivate = false;
-  isBusy = false;
   toolbarItems = [];
   estimateId: string;
   estimateName: string;
@@ -95,12 +92,8 @@ export class SummaryComponent implements CanComponentDeactivate {
       );
   }
 
-  onGridSelectionChanged(event: boolean) {
-    this.disableSendBom$.next(!event);
-  }
-
   onGridEmptyStatusCheck(event: boolean) {
-    this.disableUpdatePrices$.next(event);
+    this.isGridEmpty$.next(event);
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
@@ -179,11 +172,11 @@ export class SummaryComponent implements CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.sendBomText'),
         templateCssClass: 'theme-button-secondary btn-sm',
         hideItem$: this.sendBomHidden$,
-        disableItem$: this.disableSendBom$,
-        tooltipText$: this.disableSendBom$.asObservable().pipe(
-          map((disabled) => {
+        disableItem$: this.isGridEmpty$,
+        tooltipText$: this.isGridEmpty$.asObservable().pipe(
+          map((isGridEmpty) => {
             return this.translocoService.translate(
-              disabled === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
+              isGridEmpty === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
             );
           })
         ),
@@ -198,11 +191,11 @@ export class SummaryComponent implements CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
         hideItem$: this.updatePricesHidden$,
-        disableItem$: this.disableUpdatePrices$,
-        tooltipText$: this.disableUpdatePrices$.asObservable().pipe(
-          map((disabled) => {
+        disableItem$: this.isGridEmpty$,
+        tooltipText$: this.isGridEmpty$.asObservable().pipe(
+          map((isGridEmpty) => {
             return this.translocoService.translate(
-              disabled === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
+              isGridEmpty === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
             );
           })
         ),
