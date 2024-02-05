@@ -13,12 +13,7 @@ export interface AssemblyItem {
     laborHours: number;
     laborQuantity: number;
     // laborType?: string;
-    laborValues: {
-      "trimble": number,
-      "necaNormal": number,
-      "necaDifficult": number,
-      "necaVeryDifficult": number,
-    }
+    laborValues: Map<string, number>;
     manufacturer?: string;
     material?: string;
     measureType: ItemMeasureType;

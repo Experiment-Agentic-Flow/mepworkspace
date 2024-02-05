@@ -6,7 +6,6 @@ import {
   DiscoveryItemResponse,
   LuckinsData,
   NECAData,
-  TraserData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
@@ -47,12 +46,7 @@ const determinePriceLaborDetail = (
   priceQuantity: number;
   laborQuantity: number;
   laborUnit: string;
-  laborValues: {
-    "trimble": number,
-    "necaNormal": number,
-    "necaDifficult": number,
-    "necaVeryDifficult": number, 
-  };
+  laborValues: Map<string, number>;
   priceUnit: string;
   currency: string;
 } => {
@@ -61,14 +55,11 @@ const determinePriceLaborDetail = (
   let priceQuantity: number;
   let laborQuantity: number;
   let laborUnit: string;
-  let laborValues: {
-    "trimble": number,
-    "necaNormal": number,
-    "necaDifficult": number,
-    "necaVeryDifficult": number, 
-  }
+  let laborValues: Map<string, number>;
   let priceUnit: string;
   let currency: string;
+
+  laborValues = new Map<string, number>();
 
   if (response.contributors) {
     const traserPricing = response.contributors?.find(
@@ -84,6 +75,7 @@ const determinePriceLaborDetail = (
 
     if (luckinsData && luckinsPricing) {
       laborHours = isNaN(+luckinsData.labor) ? undefined : +luckinsData.labor;
+      laborValues.set("TrimbleLabor", laborHours);
       laborQuantity = luckinsPricing.uomQuantity;
       priceQuantity = luckinsPricing.uomQuantity;
       unitPrice = luckinsPricing.list;
@@ -101,6 +93,7 @@ const determinePriceLaborDetail = (
 
     if (accubidData) {
       laborHours = accubidData.accubidLabor as number;
+      laborValues.set('TrimbleLabor', laborHours);
       laborQuantity = accubidData.uomQuantity as number;
       laborUnit = accubidData.uom.trim();
     }
@@ -111,12 +104,9 @@ const determinePriceLaborDetail = (
     if (NECAData) {
       laborQuantity = NECAData.uomQuantity as number;
       laborUnit = NECAData.uom.trim();
-      laborValues = {
-        "trimble": null,
-        "necaNormal": NECAData.normalRate,
-        "necaDifficult": NECAData.difficultRate,
-        "necaVeryDifficult": NECAData.veryDifficultRate,
-      };
+      laborValues.set('NECANormal', NECAData.normalRate);
+      laborValues.set('NECADifficult', NECAData.difficultRate);
+      laborValues.set('NECAVeryDifficult', NECAData.veryDifficultRate);
     }
 
     if (!priceQuantity && laborQuantity) {
