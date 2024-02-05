@@ -34,7 +34,6 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://dev-sxui.trimbleplatform.ninja/login',
   region: 'NA',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
-  regionKeys: ['UK', 'US', 'CA'],
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:

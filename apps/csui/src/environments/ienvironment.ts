@@ -35,7 +35,6 @@ export interface IEnvironment {
   readonly type: string;
   readonly mantaEmailServiceURI: string;
   readonly features: IEnvironmentFeatures;
-  readonly regionKeys: string[];
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -73,7 +72,6 @@ export class IEnvironmentTest implements IEnvironment {
   type = null;
   mantaEmailServiceURI = null;
   features = null;
-  regionKeys = null;
 }
 
 interface IEnvironmentFeatures {
