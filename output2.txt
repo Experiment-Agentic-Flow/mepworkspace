@@ -1,0 +1,212 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  SpecFlowFeatureFiles: Features\Contacts\Contacts.feature;Features\ContentSearch\ContentSearch.feature;Features\ContentSearch\DrillDown Search.feature;Features\CustomItem\CustomItemFeature.feature;Features\Drawing\ContinueWithDrawing.feature;Features\Drawing\ContinueWithoutDrawing.feature;Features\Estimate\CopyEstimateFeature.feature;Features\Estimate\EstimateSelectingAnExistingProject.feature;Features\Estimate\EstimatesFeature.feature;Features\Estimate\EstimateWithCreateNewProject.feature;Features\GraphicalTakeoff\ChangeScaleInGraphicalTakeoff.feature;Features\GraphicalTakeoff\DeleteAnItemFromGraphicalTakeoff.feature;Features\GraphicalTakeoff\GraphicalTakeOff_ContentSearch.feature;Features\GraphicalTakeoff\GraphicalTakeOff_CustomItem.feature;Features\GraphicalTakeoff\LinkAnnotation.feature;Features\GraphicalTakeoff\UnlinkAnnotation.feature;Features\Login\LoginFeature.feature;Features\MyContent\FavoritesLists.feature;Features\MyContent\ItemLibrary.feature;Features\MyContent\NewFavoritesLists.feature;Features\Navigation\Closeout.feature;Features\Navigation\Summary.feature;Features\Projects\ProjectsFeature.feature;Features\SearchAndReplace\ReplaceCustomItem.feature;Features\SearchAndReplace\ReplaceEmptySizeItem.feature;Features\SearchAndReplace\ReplaceItemLibrary.feature;Features\SearchAndReplace\ReplaceItemNAMech.feature;Features\SearchAndReplace\ReplaceMultipleInstanceCustomItem.feature;Features\SearchAndReplace\ReplaceMultipleInstanceItemLibrary.feature;Features\SearchAndReplace\ReplaceMultipleInstanceItemsWithFavoriteListItem.feature;Features\SearchAndReplace\ReplaceMultipleInstanceTradeServiceItem.feature;Features\SearchAndReplace\ReplaceTradeServiceItem.feature;Features\Summary\EditItemDetails.feature;Features\Summary\SendQuotes.feature;Features\Summary\SummaryGridContent.feature;Features\Summary\SummaryGrouping.feature;Features\Summary\SummaryNotifications.feature;Features\Takeoff\AssemblyLibrary_Takeoff.feature;Features\Takeoff\Assembly_TakeOff_From_DrillDown.feature;Features\Takeoff\CustomAssembly_TakeOff .feature;Features\Takeoff\DeleteAnItemFromFullscreenTakeoff.feature;Features\Takeoff\EditAuditTrail.feature;Features\Takeoff\Favorites-ItemLibrary-CustomAssembly.feature;Features\Takeoff\Favorites-TradeSevice-CustomAssembly.feature;Features\Takeoff\Favourites_TakeOff.feature;Features\Takeoff\ItemLibrary-CustomAssembly_TakeOff.feature;Features\Takeoff\ItemLibrary_TakeOff.feature;Features\Takeoff\TradeService-CustomAssembly_TakeOff.feature;Features\WBS\ManageWBSFeature.feature
+  -> Using default config
+  SpecFlowGeneratedFiles: Features\Contacts\Contacts.feature.cs
+  SpecFlowGeneratedFiles: Features\ContentSearch\ContentSearch.feature.cs
+  SpecFlowGeneratedFiles: Features\ContentSearch\DrillDown Search.feature.cs
+  SpecFlowGeneratedFiles: Features\CustomItem\CustomItemFeature.feature.cs
+  SpecFlowGeneratedFiles: Features\Drawing\ContinueWithDrawing.feature.cs
+  SpecFlowGeneratedFiles: Features\Drawing\ContinueWithoutDrawing.feature.cs
+  SpecFlowGeneratedFiles: Features\Estimate\CopyEstimateFeature.feature.cs
+  SpecFlowGeneratedFiles: Features\Estimate\EstimateSelectingAnExistingProject.feature.cs
+  SpecFlowGeneratedFiles: Features\Estimate\EstimatesFeature.feature.cs
+  SpecFlowGeneratedFiles: Features\Estimate\EstimateWithCreateNewProject.feature.cs
+  SpecFlowGeneratedFiles: Features\GraphicalTakeoff\ChangeScaleInGraphicalTakeoff.feature.cs
+  SpecFlowGeneratedFiles: Features\GraphicalTakeoff\DeleteAnItemFromGraphicalTakeoff.feature.cs
+  SpecFlowGeneratedFiles: Features\GraphicalTakeoff\GraphicalTakeOff_ContentSearch.feature.cs
+  SpecFlowGeneratedFiles: Features\GraphicalTakeoff\GraphicalTakeOff_CustomItem.feature.cs
+  SpecFlowGeneratedFiles: Features\GraphicalTakeoff\LinkAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\GraphicalTakeoff\UnlinkAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Login\LoginFeature.feature.cs
+  SpecFlowGeneratedFiles: Features\MyContent\FavoritesLists.feature.cs
+  SpecFlowGeneratedFiles: Features\MyContent\ItemLibrary.feature.cs
+  SpecFlowGeneratedFiles: Features\MyContent\NewFavoritesLists.feature.cs
+  SpecFlowGeneratedFiles: Features\Navigation\Closeout.feature.cs
+  SpecFlowGeneratedFiles: Features\Navigation\Summary.feature.cs
+  SpecFlowGeneratedFiles: Features\Projects\ProjectsFeature.feature.cs
+  SpecFlowGeneratedFiles: Features\SearchAndReplace\ReplaceCustomItem.feature.cs
+  SpecFlowGeneratedFiles: Features\SearchAndReplace\ReplaceEmptySizeItem.feature.cs
+  SpecFlowGeneratedFiles: Features\SearchAndReplace\ReplaceItemLibrary.feature.cs
+  SpecFlowGeneratedFiles: Features\SearchAndReplace\ReplaceItemNAMech.feature.cs
+  SpecFlowGeneratedFiles: Features\SearchAndReplace\ReplaceMultipleInstanceCustomItem.feature.cs
+  SpecFlowGeneratedFiles: Features\SearchAndReplace\ReplaceMultipleInstanceItemLibrary.feature.cs
+  SpecFlowGeneratedFiles: Features\SearchAndReplace\ReplaceMultipleInstanceItemsWithFavoriteListItem.feature.cs
+  SpecFlowGeneratedFiles: Features\SearchAndReplace\ReplaceMultipleInstanceTradeServiceItem.feature.cs
+  SpecFlowGeneratedFiles: Features\SearchAndReplace\ReplaceTradeServiceItem.feature.cs
+  SpecFlowGeneratedFiles: Features\Summary\EditItemDetails.feature.cs
+  SpecFlowGeneratedFiles: Features\Summary\SendQuotes.feature.cs
+  SpecFlowGeneratedFiles: Features\Summary\SummaryGridContent.feature.cs
+  SpecFlowGeneratedFiles: Features\Summary\SummaryGrouping.feature.cs
+  SpecFlowGeneratedFiles: Features\Summary\SummaryNotifications.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\AssemblyLibrary_Takeoff.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\Assembly_TakeOff_From_DrillDown.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\CustomAssembly_TakeOff .feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\DeleteAnItemFromFullscreenTakeoff.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\EditAuditTrail.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\Favorites-ItemLibrary-CustomAssembly.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\Favorites-TradeSevice-CustomAssembly.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\Favourites_TakeOff.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\ItemLibrary-CustomAssembly_TakeOff.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\ItemLibrary_TakeOff.feature.cs
+  SpecFlowGeneratedFiles: Features\Takeoff\TradeService-CustomAssembly_TakeOff.feature.cs
+  SpecFlowGeneratedFiles: Features\WBS\ManageWBSFeature.feature.cs
+  SpecFlowFeatureFiles: Features\Annotations\Arrow\BasicDraw\BasicDrawArrowAnnotation.feature;Features\Annotations\Arrow\CopyPaste\CopyPasteArrowAnnotation.feature;Features\Annotations\Arrow\Delete\DeleteArrowAnnotations.feature;Features\Annotations\Arrow\Move\MoveArrowAnnotations.feature;Features\Annotations\AutoCount\PrimaryAutoCount\BasicDraw\BasicDrawPrimarySearchAutoCount.feature;Features\Annotations\AutoCount\PrimaryAutoCount\Delete\DeletePrimarySearchAutoCount.feature;Features\Annotations\AutoCount\PrimaryAutoCount\RepeatPrimaryAutoCountSearch\RepeatPrimaryAutoCountSearch.feature;Features\Annotations\AutoCount\PrimaryAutoCount\ReviewOnDrawing\ReviewOnDrawing.feature;Features\Annotations\AutoCount\SecondaryAutoCount\CreateSecondaryAutoCount.feature;Features\Annotations\Circle\BasicDraw\BasicDrawCircleAnnotation.feature;Features\Annotations\Circle\CopyPaste\CopyPasteCircleAnnotation.feature;Features\Annotations\Circle\Delete\DeleteCircleAnnotation.feature;Features\Annotations\Circle\ScaleChange\ScaleChangeCircle.feature;Features\Annotations\Dimension\BasicDraw\BasicDrawDimensionAnnotation.feature;Features\Annotations\Dimension\CopyPaste\CopyPasteDimensionAnnotation.feature;Features\Annotations\Dimension\Delete\DeleteDimensionAnnotations.feature;Features\Annotations\Dimension\Move\MoveDimensionAnnotations.feature;Features\Annotations\FreehandHighlighter\BasicDraw\BasicDrawFreehandHighlighter.feature;Features\Annotations\FreehandHighlighter\CopyPaste\CopyPasteFreehandHighlighter.feature;Features\Annotations\FreehandHighlighter\Delete\DeleteFreehandHighlighter.feature;Features\Annotations\LineHighlighter\Basic Draw\BasicDrawLineHighlighter.feature;Features\Annotations\LineHighlighter\CopyPaste\CopyPasteLineHighlighter.feature;Features\Annotations\LineHighlighter\Delete\DeleteLineHighlighter.feature;Features\Annotations\LinkedArea\Basic Draw\BasicDrawLinkedAreaAnnotation.feature;Features\Annotations\LinkedArea\CopyPaste\CopyPasteLinkedAreaAnnotation.feature;Features\Annotations\LinkedArea\Delete\DeleteLinkedAreaAnnotations.feature;Features\Annotations\LinkedArea\Move\MoveLinkedAreaAnnotations.feature;Features\Annotations\LinkedLength\AddToRun\AddToRunLinkedLength.feature;Features\Annotations\LinkedLength\BasicDraw\BasicDrawLinkedLengthAnnotation.feature;Features\Annotations\LinkedLength\DisconnectedTakeoff\DisconnectedLinkedLength.feature;Features\Annotations\LinkedLength\InsertPoint\InsertPointLinkedLength.feature;Features\Annotations\LinkedLength\Isometric\BasicDrawLinkedLengthAnnotation.feature;Features\Annotations\LinkedLength\Merge\MergeLinkedLength.feature;Features\Annotations\LinkedLength\Move\MoveLinkedLength.feature;Features\Annotations\LinkedLength\MultiPage\MultiPageLinkedLength.feature;Features\Annotations\LinkedLength\ScaleChange\ScaleChangeLinkedLength.feature;Features\Annotations\LinkedLength\Split\SplitLinkedLength.feature;Features\Annotations\LinkedLength\VerticalTakeoff\AddersLinkedLength.feature;Features\Annotations\LinkedLength\VerticalTakeoff\ElevationLinkedLength.feature;Features\Annotations\LinkedManualCount\AddToRun\AddToRunLinkedManualCount.feature;Features\Annotations\LinkedManualCount\BasicDraw\BasicDrawLinkedManualCount.feature;Features\Annotations\LinkedManualCount\Merge\MergeLinkedManualCount.feature;Features\Annotations\LinkedManualCount\Split\SplitLinkedManualCount.feature;Features\Annotations\LinkedManualCount\Uncount\UncountLinkedManualCount.feature;Features\Annotations\LinkedManualCount\Undo\UndoLinkedManualCount.feature;Features\Annotations\LinkedViews\BasicDraw\BasicDrawLinkedViews.feature;Features\Annotations\Note\BasicDraw\BasicDrawNoteAnnotation.feature;Features\Annotations\Note\CopyPaste\CopyPasteNoteAnnotation.feature;Features\Annotations\PolygonWorkspace\BasicDraw\PolygonWorkspaceBasicDraw.feature;Features\Annotations\PolygonWorkspace\CalibrateScale\PolygonWorkspaceCalibrateScale.feature;Features\Annotations\PolygonWorkspace\CopyPaste\PolygonWorkspaceCopyPaste.feature;Features\Annotations\PolygonWorkspace\CustomScaledPolygonWorkspaceWithAnnotation\CustomScaledPolygonWorkspaceWithAnnotations.feature;Features\Annotations\Polygon\BasicDraw\BasicDrawPolygonAnnotation.feature;Features\Annotations\Polygon\CopyPaste\CopyPastePolygonAnnotation.feature;Features\Annotations\RectangleAnnotation.feature;Features\Annotations\RectangularWorkspace\BasicDraw\RectangularWorkspaceBasicDraw.feature;Features\Annotations\RectangularWorkspace\CalibrateScale\RectangularWorkspaceCalibrateScale.feature;Features\Annotations\RectangularWorkspace\CopyPaste\RectangularWorkspaceCopyPaste.feature;Features\Annotations\RectangularWorkspace\CustomScaledWorkspaceWithAnnotations\CustomScaledRectangularWorkspaceWithAnnotations.feature;Features\Annotations\UnlinkedArea\BasicDraw\BasicDrawUnlinkedAreaAnnotation.feature;Features\Annotations\UnlinkedArea\CopyPaste\CopyPasteUnlinkedAreaAnnotation.feature;Features\Annotations\UnlinkedArea\Delete\DeleteUnlinkedAreaAnnotations.feature;Features\Annotations\UnlinkedArea\Move\MoveUnlinkedAreaAnnotations.feature;Features\Annotations\UnlinkedLength\AddToRun\AddToRunUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\AnnotationProperties\CreateNewStyleFromCanvas.feature;Features\Annotations\UnlinkedLength\AnnotationProperties\UpdateAnnotationPropertiesUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\BasicDraw\BasicDrawUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\CopyPaste\CopyPasteUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\Delete\DeleteUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\Disconnected\DisconnectedUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\InsertPoint\InsertPointUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\Isometric\BasicDrawIsometricUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\LinkToEstimating\LinkToEstimatingUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\Merge\MergeUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\Move\MoveUnlinkedLinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\MultiPage\MultiPageUnlinkedLength.feature;Features\Annotations\UnlinkedLength\ScaleChange\ScaleChangeUnlinkedLength.feature;Features\Annotations\UnlinkedLength\Split\SplitUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\Uncount\UncountUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\Undo\UndoUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\VerticalTakeoff\AddersUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedLength\VerticalTakeoff\ElevationUnlinkedLengthAnnotation.feature;Features\Annotations\UnlinkedManualCount\AddToRun\AddToRunUnlinkedManualCount.feature;Features\Annotations\UnlinkedManualCount\BasicDraw\BasicDrawUnlinkedManualCount.feature;Features\Annotations\UnlinkedManualCount\Merge\MergeUnlinkedManualCount.feature;Features\Annotations\UnlinkedManualCount\Split\SplitUnlinkedManualCount.feature;Features\Annotations\UnlinkedManualCount\Uncount\UncountUnlinkedManualCount.feature;Features\Annotations\UnlinkedManualCount\Undo\UndoUnlinkedManualCount.feature;Features\CanvasDrawingsList\CanvasDrawingsList.feature;Features\Drawing Upload\DrawingUpload.feature;Features\DrawingCompare\AutoAlignment\AutoAlignment.feature;Features\DrawingCompare\ManualAlignment\ManualAlignment.feature;Features\DrawingDownload\DrawingDownloadCanvas.feature;Features\DrawingRename\Canvas\CanvasDrawingRename.feature;Features\DrawingRename\DrawingsPageList\DrawingsPageDrawingRename.feature;Features\DrawingsPage\DrawingsPageSetScale.feature;Features\EstimatingClient\EstimatingClient.feature;Features\Jobs\CreateJobFeature.feature;Features\Jobs\DeleteJobFeature.feature;Features\Login\LoginFeature.feature;Features\MeasurementSummary\MeasurementSummary.feature;Features\NamedViews\CreateNamedViews.feature;Features\Projects\CreateLcProject.feature;Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\LaunchSecondaryDrawingWindow.feature;Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\SyncDrawnAnnotationsFromPrimaryToSecondary.feature;Features\SecondaryDrawingWindow\SyncFromSecondaryToPrimary\SyncDrawnAnnotationsFromSecondaryToPrimary.feature;Features\Settings\CompanyStyles.feature;Features\Settings\LayerTemplates.feature;Features\TakeoffManager\AddTakeoffItemSidePanel\AddTakeoffItemSidePanel.feature;Features\TakeoffManager\AddTakeoff\ManualTakeoffWithHardcodedQuantities.feature;Features\TakeoffManager\AddTakeoff\ManualTakeoffWithLinkedQuantities.feature;Features\TakeoffManager\CancelTakeoff\CancelTakeoff.feature;Features\TakeoffManager\DeleteTakeoffItem\DeleteTakeoffItem.feature;Features\TakeoffManager\EditTakeoffItem\EditTakeoffItem.feature;Features\TakeoffManager\TakeoffManagerViews\HideOrShowColumn.feature
+  -> Using default config
+  MEP.automation.core -> C:\Users\sdevara\Workspace\mepworkspace\automation\shared\MEP.automation.core\bin\Debug\net6.0\MEP.automation.core.dll
+  MEP.automation.authentication -> C:\Users\sdevara\Workspace\mepworkspace\automation\shared\MEP.automation.authentication\bin\Debug\net6.0\MEP.automation.authentication.dll
+  MEP.automation.drawingUpload -> C:\Users\sdevara\Workspace\mepworkspace\automation\shared\MEP.automation.drawingUpload\bin\Debug\net6.0\MEP.automation.drawingUpload.dll
+  MEP.automation.assemblyLibrary -> C:\Users\sdevara\Workspace\mepworkspace\automation\shared\MEP.automation.assemblyLibrary\bin\Debug\net6.0\MEP.automation.assemblyLibrary.dll
+  MEP.automation.settings -> C:\Users\sdevara\Workspace\mepworkspace\automation\shared\MEP.automation.settings\bin\Debug\net6.0\MEP.automation.settings.dll
+  MEP.automation.project -> C:\Users\sdevara\Workspace\mepworkspace\automation\shared\MEP.automation.project\bin\Debug\net6.0\MEP.automation.project.dll
+  MEP.automation.graphicalTakeoff -> C:\Users\sdevara\Workspace\mepworkspace\automation\shared\MEP.automation.graphicalTakeoff\bin\Debug\net6.0\MEP.automation.graphicalTakeoff.dll
+  SpecFlowGeneratedFiles: Features\Annotations\Arrow\BasicDraw\BasicDrawArrowAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Arrow\CopyPaste\CopyPasteArrowAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Arrow\Delete\DeleteArrowAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Arrow\Move\MoveArrowAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\AutoCount\PrimaryAutoCount\BasicDraw\BasicDrawPrimarySearchAutoCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\AutoCount\PrimaryAutoCount\Delete\DeletePrimarySearchAutoCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\AutoCount\PrimaryAutoCount\RepeatPrimaryAutoCountSearch\RepeatPrimaryAutoCountSearch.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\AutoCount\PrimaryAutoCount\ReviewOnDrawing\ReviewOnDrawing.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\AutoCount\SecondaryAutoCount\CreateSecondaryAutoCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Circle\BasicDraw\BasicDrawCircleAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Circle\CopyPaste\CopyPasteCircleAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Circle\Delete\DeleteCircleAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Circle\ScaleChange\ScaleChangeCircle.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Dimension\BasicDraw\BasicDrawDimensionAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Dimension\CopyPaste\CopyPasteDimensionAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Dimension\Delete\DeleteDimensionAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Dimension\Move\MoveDimensionAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\FreehandHighlighter\BasicDraw\BasicDrawFreehandHighlighter.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\FreehandHighlighter\CopyPaste\CopyPasteFreehandHighlighter.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\FreehandHighlighter\Delete\DeleteFreehandHighlighter.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LineHighlighter\Basic Draw\BasicDrawLineHighlighter.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LineHighlighter\CopyPaste\CopyPasteLineHighlighter.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LineHighlighter\Delete\DeleteLineHighlighter.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedArea\Basic Draw\BasicDrawLinkedAreaAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedArea\CopyPaste\CopyPasteLinkedAreaAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedArea\Delete\DeleteLinkedAreaAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedArea\Move\MoveLinkedAreaAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\AddToRun\AddToRunLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\BasicDraw\BasicDrawLinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\DisconnectedTakeoff\DisconnectedLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\InsertPoint\InsertPointLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\Isometric\BasicDrawLinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\Merge\MergeLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\Move\MoveLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\MultiPage\MultiPageLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\ScaleChange\ScaleChangeLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\Split\SplitLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\VerticalTakeoff\AddersLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedLength\VerticalTakeoff\ElevationLinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedManualCount\AddToRun\AddToRunLinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedManualCount\BasicDraw\BasicDrawLinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedManualCount\Merge\MergeLinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedManualCount\Split\SplitLinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedManualCount\Uncount\UncountLinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedManualCount\Undo\UndoLinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\LinkedViews\BasicDraw\BasicDrawLinkedViews.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Note\BasicDraw\BasicDrawNoteAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Note\CopyPaste\CopyPasteNoteAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\PolygonWorkspace\BasicDraw\PolygonWorkspaceBasicDraw.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\PolygonWorkspace\CalibrateScale\PolygonWorkspaceCalibrateScale.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\PolygonWorkspace\CopyPaste\PolygonWorkspaceCopyPaste.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\PolygonWorkspace\CustomScaledPolygonWorkspaceWithAnnotation\CustomScaledPolygonWorkspaceWithAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Polygon\BasicDraw\BasicDrawPolygonAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\Polygon\CopyPaste\CopyPastePolygonAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\RectangleAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\RectangularWorkspace\BasicDraw\RectangularWorkspaceBasicDraw.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\RectangularWorkspace\CalibrateScale\RectangularWorkspaceCalibrateScale.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\RectangularWorkspace\CopyPaste\RectangularWorkspaceCopyPaste.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\RectangularWorkspace\CustomScaledWorkspaceWithAnnotations\CustomScaledRectangularWorkspaceWithAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedArea\BasicDraw\BasicDrawUnlinkedAreaAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedArea\CopyPaste\CopyPasteUnlinkedAreaAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedArea\Delete\DeleteUnlinkedAreaAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedArea\Move\MoveUnlinkedAreaAnnotations.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\AddToRun\AddToRunUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\AnnotationProperties\CreateNewStyleFromCanvas.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\AnnotationProperties\UpdateAnnotationPropertiesUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\BasicDraw\BasicDrawUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\CopyPaste\CopyPasteUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\Delete\DeleteUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\Disconnected\DisconnectedUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\InsertPoint\InsertPointUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\Isometric\BasicDrawIsometricUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\LinkToEstimating\LinkToEstimatingUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\Merge\MergeUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\Move\MoveUnlinkedLinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\MultiPage\MultiPageUnlinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\ScaleChange\ScaleChangeUnlinkedLength.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\Split\SplitUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\Uncount\UncountUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\Undo\UndoUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\VerticalTakeoff\AddersUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedLength\VerticalTakeoff\ElevationUnlinkedLengthAnnotation.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedManualCount\AddToRun\AddToRunUnlinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedManualCount\BasicDraw\BasicDrawUnlinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedManualCount\Merge\MergeUnlinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedManualCount\Split\SplitUnlinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedManualCount\Uncount\UncountUnlinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\Annotations\UnlinkedManualCount\Undo\UndoUnlinkedManualCount.feature.cs
+  SpecFlowGeneratedFiles: Features\CanvasDrawingsList\CanvasDrawingsList.feature.cs
+  SpecFlowGeneratedFiles: Features\Drawing Upload\DrawingUpload.feature.cs
+  SpecFlowGeneratedFiles: Features\DrawingCompare\AutoAlignment\AutoAlignment.feature.cs
+  SpecFlowGeneratedFiles: Features\DrawingCompare\ManualAlignment\ManualAlignment.feature.cs
+  SpecFlowGeneratedFiles: Features\DrawingDownload\DrawingDownloadCanvas.feature.cs
+  SpecFlowGeneratedFiles: Features\DrawingRename\Canvas\CanvasDrawingRename.feature.cs
+  SpecFlowGeneratedFiles: Features\DrawingRename\DrawingsPageList\DrawingsPageDrawingRename.feature.cs
+  SpecFlowGeneratedFiles: Features\DrawingsPage\DrawingsPageSetScale.feature.cs
+  SpecFlowGeneratedFiles: Features\EstimatingClient\EstimatingClient.feature.cs
+  SpecFlowGeneratedFiles: Features\Jobs\CreateJobFeature.feature.cs
+  SpecFlowGeneratedFiles: Features\Jobs\DeleteJobFeature.feature.cs
+  SpecFlowGeneratedFiles: Features\Login\LoginFeature.feature.cs
+  SpecFlowGeneratedFiles: Features\MeasurementSummary\MeasurementSummary.feature.cs
+  SpecFlowGeneratedFiles: Features\NamedViews\CreateNamedViews.feature.cs
+  SpecFlowGeneratedFiles: Features\Projects\CreateLcProject.feature.cs
+  SpecFlowGeneratedFiles: Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\LaunchSecondaryDrawingWindow.feature.cs
+  SpecFlowGeneratedFiles: Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\SyncDrawnAnnotationsFromPrimaryToSecondary.feature.cs
+  SpecFlowGeneratedFiles: Features\SecondaryDrawingWindow\SyncFromSecondaryToPrimary\SyncDrawnAnnotationsFromSecondaryToPrimary.feature.cs
+  SpecFlowGeneratedFiles: Features\Settings\CompanyStyles.feature.cs
+  SpecFlowGeneratedFiles: Features\Settings\LayerTemplates.feature.cs
+  SpecFlowGeneratedFiles: Features\TakeoffManager\AddTakeoffItemSidePanel\AddTakeoffItemSidePanel.feature.cs
+  SpecFlowGeneratedFiles: Features\TakeoffManager\AddTakeoff\ManualTakeoffWithHardcodedQuantities.feature.cs
+  SpecFlowGeneratedFiles: Features\TakeoffManager\AddTakeoff\ManualTakeoffWithLinkedQuantities.feature.cs
+  SpecFlowGeneratedFiles: Features\TakeoffManager\CancelTakeoff\CancelTakeoff.feature.cs
+  SpecFlowGeneratedFiles: Features\TakeoffManager\DeleteTakeoffItem\DeleteTakeoffItem.feature.cs
+  SpecFlowGeneratedFiles: Features\TakeoffManager\EditTakeoffItem\EditTakeoffItem.feature.cs
+  SpecFlowGeneratedFiles: Features\TakeoffManager\TakeoffManagerViews\HideOrShowColumn.feature.cs
+  MEP.automation.drawingCompare -> C:\Users\sdevara\Workspace\mepworkspace\automation\shared\MEP.automation.drawingCompare\bin\Debug\net6.0\MEP.automation.drawingCompare.dll
+  MEP.automation.quantityTakeoff -> C:\Users\sdevara\Workspace\mepworkspace\automation\shared\MEP.automation.quantityTakeoff\bin\Debug\net6.0\MEP.automation.quantityTakeoff.dll
+Features\Annotations\AutoCount\BasicDraw\BasicDrawPrimarySearchAutoCount.feature.cs;Features\Annotations\AutoCount\Delete\DeletePrimarySearchAutoCount.feature.cs;Features\Annotations\AutoCount\RepeatPrimaryAutoCountSearch\RepeatPrimaryAutoCountSearch.feature.cs;Features\Annotations\AutoCount\ReviewOnDrawing\ReviewOnDrawing.feature.cs;Features\Annotations\LinkedArea\Basic Draw\BasicDrawAreaAnnotation.feature.cs;Features\Annotations\LinkedArea\CopyPaste\CopyPasteAreaAnnotation.feature.cs;Features\Annotations\UnlinkedArea\BasicDraw\BasicDrawAreaAnnotation.feature.cs;Features\Annotations\UnlinkedArea\CopyPaste\CopyPasteAreaAnnotation.feature.cs;Features\DrawingDownload\Canvas\DrawingDownloadCanvas.feature.cs;Features\DrawingDownload\DrawingsPageList\DrawingDownloadDrawingsPageList.feature.cs;Features\QuantityTakeoff\AddTakeoffItem\AddTakeoffItemWithManuallyEnteredQuantityValues.feature.cs;Features\QuantityTakeoff\AddTakeoffItem\AddTakeoffItemWithQuantitiesLinkedToAnnotations.feature.cs;Features\QuantityTakeoff\CancelTakeoff\CancelTakeoff.feature.cs;Features\QuantityTakeoff\DeleteTakeoffItem\DeleteTakeoffItem.feature.cs;Features\QuantityTakeoff\EditTakeoffItem\EditTakeoffItem.feature.cs;Features\QuantityTakeoff\TakeoffManagerViews\HideOrShowColumn.feature.cs : warning : For codebehind file 'Features\Annotations\AutoCount\BasicDraw\BasicDrawPrimarySearchAutoCount.feature.cs;Features\Annotations\AutoCount\Delete\DeletePrimarySearchAutoCount.feature.cs;Features\Annotations\AutoCount\RepeatPrimaryAutoCountSearch\RepeatPrimaryAutoCountSearch.feature.cs;Features\Annotations\AutoCount\ReviewOnDrawing\ReviewOnDrawing.feature.cs;Features\Annotations\LinkedArea\Basic Draw\BasicDrawAreaAnnotation.feature.cs;Features\Annotations\LinkedArea\CopyPaste\CopyPasteAreaAnnotation.feature.cs;Features\Annotations\UnlinkedArea\BasicDraw\BasicDrawAreaAnnotation.feature.cs;Features\Annotations\UnlinkedArea\CopyPaste\CopyPasteAreaAnnotation.feature.cs;Features\DrawingDownload\Canvas\DrawingDownloadCanvas.feature.cs;Features\DrawingDownload\DrawingsPageList\DrawingDownloadDrawingsPageList.feature.cs;Features\QuantityTakeoff\AddTakeoffItem\AddTakeoffItemWithManuallyEnteredQuantityValues.feature.cs;Features\QuantityTakeoff\AddTakeoffItem\AddTakeoffItemWithQuantitiesLinkedToAnnotations.feature.cs;Features\QuantityTakeoff\CancelTakeoff\CancelTakeoff.feature.cs;Features\QuantityTakeoff\DeleteTakeoffItem\DeleteTakeoffItem.feature.cs;Features\QuantityTakeoff\EditTakeoffItem\EditTakeoffItem.feature.cs;Features\QuantityTakeoff\TakeoffManagerViews\HideOrShowColumn.feature.cs', no feature file was found. [C:\Users\sdevara\Workspace\mepworkspace\automation\apps\liveCount-e2e\liveCount-e2e\liveCount-e2e.csproj]
+  liveCount-e2e -> C:\Users\sdevara\Workspace\mepworkspace\automation\apps\liveCount-e2e\liveCount-e2e\bin\Debug\net6.0\liveCount-e2e.dll
+Features\CustomItem\CustomItemExtended.feature.cs;Features\Projects\CreateProjectPopUpFeature.feature.cs;Features\Takeoff\CustomAssembly\CustomAssembly_TakeOff .feature.cs;Features\Takeoff\CustomAssembly\TakeOff_CustomAssembly_Favorites_ItemLibrary.feature.cs;Features\WBS\AddItemsWithWBS.feature.cs : warning : For codebehind file 'Features\CustomItem\CustomItemExtended.feature.cs;Features\Projects\CreateProjectPopUpFeature.feature.cs;Features\Takeoff\CustomAssembly\CustomAssembly_TakeOff .feature.cs;Features\Takeoff\CustomAssembly\TakeOff_CustomAssembly_Favorites_ItemLibrary.feature.cs;Features\WBS\AddItemsWithWBS.feature.cs', no feature file was found. [C:\Users\sdevara\Workspace\mepworkspace\automation\apps\hcui-e2e\hcui-e2e\hcui-e2e.csproj]
+  hcui-e2e -> C:\Users\sdevara\Workspace\mepworkspace\automation\apps\hcui-e2e\hcui-e2e\bin\Debug\net6.0\hcui-e2e.dll
+Test run for C:\Users\sdevara\Workspace\mepworkspace\automation\apps\hcui-e2e\hcui-e2e\bin\Debug\net6.0\hcui-e2e.dll (.NETCoreApp,Version=v6.0)
+Microsoft (R) Test Execution Command Line Tool Version 17.7.1 (x64)
+Copyright (c) Microsoft Corporation.  All rights reserved.
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+-> Loading plugin C:\Users\sdevara\Workspace\mepworkspace\automation\apps\hcui-e2e\hcui-e2e\bin\Debug\net6.0\LivingDoc.SpecFlowPlugin.dll
+-> Loading plugin C:\Users\sdevara\Workspace\mepworkspace\automation\apps\hcui-e2e\hcui-e2e\bin\Debug\net6.0\TechTalk.SpecFlow.xUnit.SpecFlowPlugin.dll
+-> Loading plugin C:\Users\sdevara\Workspace\mepworkspace\automation\apps\hcui-e2e\hcui-e2e\bin\Debug\net6.0\hcui-e2e.dll
+-> Using default config
+Starting ChromeDriver 120.0.6099.71 (9729082fe6174c0a371fc66501f5efc5d69d3d2b-refs/branch-heads/6099_56@{#13}) on port 50944
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully.
+Attempting to cancel the build...
+Attempting to cancel the build...
+Attempting to cancel the build...
+Attempting to cancel the build...
+Attempting to cancel the build...
+Attempting to cancel the build...
+Attempting to cancel the build...
+Attempting to cancel the build...
+Attempting to cancel the build...
+Attempting to cancel the build...
+-> LivingDocPlugin: Output generated in: C:\Users\sdevara\Workspace\mepworkspace\automation\apps\hcui-e2e\hcui-e2e\bin\Debug\net6.0\TestExecution.json
+Starting ChromeDriver 120.0.6099.71 (9729082fe6174c0a371fc66501f5efc5d69d3d2b-refs/branch-heads/6099_56@{#13}) on port 50980
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully.
