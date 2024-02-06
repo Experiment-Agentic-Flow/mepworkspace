@@ -21,6 +21,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Navigation, NavigationExtras, NavigationStart, Router } from '@angular/router';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { DxPopupModule } from 'devextreme-angular';
 
@@ -114,6 +115,10 @@ describe('BomListGridComponent', () => {
       },
     });
 
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      ordersBreadcrumbs$: EMPTY,
+    });
+
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
       createBomRequest$: EMPTY,
       createBomSuccess$: EMPTY,
@@ -182,7 +187,8 @@ describe('BomListGridComponent', () => {
         { provide: MepDialogService, useFactory: () => mepDialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        {provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub}
+        { provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
       ],
     }).compileComponents();
   });
@@ -202,6 +208,32 @@ describe('BomListGridComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should add new breadcrumb based on router.url', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/bomlist');
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'addNewBreadcrumb');
+
+      component.ngOnInit();
+
+      expect(ordersFacade.addNewBreadcrumb).toHaveBeenCalled();
+    });
+
+    it('should set breadcrumbs based on router.url', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/myboms');
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'setOrdersBreadcrumbs');
+
+      component.ngOnInit();
+
+      expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalled();
+    });
   });
 
   describe('Grid options', () => {
