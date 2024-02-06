@@ -72,6 +72,7 @@ namespace hcui_e2e.Helpers.Common
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
+    private NavigationHelper _navigationHelper;
     private NavigationMenuPage _navigationMenuPage;
     private NewFavoritesListsHelper _newFavoritesListsHelper;
     private ProjectHelper _projectHelper;
@@ -102,8 +103,8 @@ namespace hcui_e2e.Helpers.Common
       ItemHelper itemHelper, FavoritesListsHelper favoritesListsHelper, ScenarioContext scenarioContext,
       ItemLibraryHelper itemLibraryHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
-      NewFavoritesListsHelper newFavoritesListsHelper,
+      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationHelper navigationHelper,
+      NavigationMenuPage navigationMenuPage, NewFavoritesListsHelper newFavoritesListsHelper,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper, CustomAssemblyHelper customAssemblyHelper
       )
@@ -128,6 +129,7 @@ namespace hcui_e2e.Helpers.Common
       _lcuiDrawingHelper = lcuiDrawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
+      _navigationHelper = navigationHelper;
       _navigationMenuPage = navigationMenuPage;
       _newFavoritesListsHelper = newFavoritesListsHelper;
       _projectHelper = projectHelper;
@@ -659,6 +661,17 @@ namespace hcui_e2e.Helpers.Common
         _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
         _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem, toastMessageDataList[5]);
       }
+    }
+
+    public void NavigateToPrimaryApplicationWindow()
+    {
+      _navigationHelper.SwitchBowserTabs(0);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void NavigateToPrimaryDrawingWindow()
+    {
+      _navigationHelper.SwitchBowserTabs(1);
     }
   }
 }
