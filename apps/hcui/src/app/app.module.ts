@@ -354,6 +354,11 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import {
+  StateService as ItemLibraryFeatureStateServiceInterface,
+  SharedEstimatingItemLibraryFeatureModule,
+} from '@hcworkspace/shared/estimating/item-library/feature';
+import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -547,6 +552,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   ],
   imports: [
     AppEndpointModule,
@@ -664,6 +670,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiEstimatesDataAccessModule,
     HcuiSplitPrimaryDrawingFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
+    SharedEstimatingItemLibraryFeatureModule,
   ],
   bootstrap: [AppComponent],
 })
