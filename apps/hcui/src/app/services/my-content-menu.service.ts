@@ -27,6 +27,7 @@ export class MyContentMenuService {
       withLatestFrom(this.licenseFacade.license$, this.applicationSettingsFacade.applicationSettings$),
       map(([featureData, license, applicationSettings]) => {
         const accessFavoriteNewUX = featureData.TruEst_DEV_FavouritesNewUX;
+        const accessNewItemLibrary = featureData.TruEst_ItemLibraryNew;
         const accessCraftTableEnabled =
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
           this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
@@ -35,12 +36,12 @@ export class MyContentMenuService {
             applicationSettings.selectedIndustries
           );
         const removeCompanyWBSMenuItem = !featureData.TruEst_DEV_NewCompanyWBSPage;
-        return this.configureMyContentItems(accessCraftTableEnabled, accessFavoriteNewUX, removeCompanyWBSMenuItem);
+        return this.configureMyContentItems(accessCraftTableEnabled, accessFavoriteNewUX, accessNewItemLibrary, removeCompanyWBSMenuItem);
       })
     );
   }
 
-  private configureMyContentItems(accessCraftTableEnabled: boolean, accessFavoriteNewUX: boolean, removeCompanyWBSMenuItem: boolean): Menu {
+  private configureMyContentItems(accessCraftTableEnabled: boolean, accessFavoriteNewUX: boolean, accessNewItemLibrary: boolean, removeCompanyWBSMenuItem: boolean): Menu {
     const myContentMenu = this.menuDefinition.myContent();
 
     if (!accessCraftTableEnabled) {
@@ -49,6 +50,10 @@ export class MyContentMenuService {
 
     if (accessFavoriteNewUX) {
       this.replaceMenuItemById(myContentMenu, this.menuDefinition.favorites().id, this.menuDefinition.newFavorites());
+    }
+
+    if (accessNewItemLibrary) {
+      this.replaceMenuItemById(myContentMenu, this.menuDefinition.itemLibrary().id, this.menuDefinition.newItemLibrary());
     }
 
     if (removeCompanyWBSMenuItem) {

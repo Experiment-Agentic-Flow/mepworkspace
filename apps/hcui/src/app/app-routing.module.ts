@@ -281,6 +281,18 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'mycontent/item-library-new',
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/item-library/feature').then((m) => m.SharedEstimatingItemLibraryFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_ItemLibraryNew', redirectTo: 'mycontent', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuNewItemLibrary', 'menuMycontent'],
+    },
+  },
+  {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, DistributorsGuard],
