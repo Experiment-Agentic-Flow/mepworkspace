@@ -78,9 +78,8 @@ describe('QuoteAndOrderListComponent', () => {
       spyOn(ordersFacade, 'addNewBreadcrumb');
 
       fixture = TestBed.createComponent(QuoteAndOrderListComponent);
+      
       fixture.detectChanges();
-
-      fixture.componentInstance.ngOnInit();
 
       expect(ordersFacade.addNewBreadcrumb).toHaveBeenCalled();
     });
@@ -93,9 +92,8 @@ describe('QuoteAndOrderListComponent', () => {
                   {name: 'Quotes & Orders', path: "/orders/quoteandorderlist"}]);
 
       fixture = TestBed.createComponent(QuoteAndOrderListComponent);
-      fixture.detectChanges();
 
-      fixture.componentInstance.ngOnInit();
+      fixture.detectChanges();
 
       const breadCrumbComponent = fixture.debugElement
       .query(By.directive(MepBreadcrumbComponent))

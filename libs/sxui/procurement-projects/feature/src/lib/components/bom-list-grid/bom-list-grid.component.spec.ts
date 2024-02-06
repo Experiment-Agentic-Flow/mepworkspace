@@ -218,7 +218,9 @@ describe('BomListGridComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'addNewBreadcrumb');
 
-      component.ngOnInit();
+      fixture = TestBed.createComponent(BomListGridComponent);      
+
+      fixture.detectChanges();
 
       expect(ordersFacade.addNewBreadcrumb).toHaveBeenCalled();
     });
@@ -230,7 +232,9 @@ describe('BomListGridComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'setOrdersBreadcrumbs');
 
-      component.ngOnInit();
+      fixture = TestBed.createComponent(BomListGridComponent);      
+
+      fixture.detectChanges();
 
       expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalled();
     });
