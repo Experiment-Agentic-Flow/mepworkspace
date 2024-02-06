@@ -281,7 +281,7 @@ describe('PrimaryDrawingFacade', () => {
       actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCountCleared());
 
       expect(emits[0]).toEqual({
-        type: '[Broadcast Takeoff Measure] Count Cleared',
+        type: '[Split Primary Drawing Broadcast Takeoff Measure] Count Cleared',
       });
     });
 
@@ -294,7 +294,7 @@ describe('PrimaryDrawingFacade', () => {
       actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastLengthCleared());
 
       expect(emits[0]).toEqual({
-        type: '[Broadcast Takeoff Measure] Length Cleared',
+        type: '[Split Primary Drawing Broadcast Takeoff Measure] Length Cleared',
       });
     });
   });

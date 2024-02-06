@@ -1080,26 +1080,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(quantities);
   });
 
-  it('updateTakeoffCount should call updateTakeoffCount from coreTakeofFacade', () => {
-    const mockQuantity: number = 0;
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.updateTakeoffCount(mockQuantity);
-
-    expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
-  });
-
-  it('updateTakeoffLength should call updateTakeoffLength from coreTakeofFacade', () => {
-    const mockQuantity: number = 0;
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.updateTakeoffLength(mockQuantity);
-
-    expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
-  });
-
   it('addConnector should call addConnector from automaticFittingsFacade', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const connector = { id: 'id', connectionIds: [] } as LengthTakeoffCircleAnnotation;
