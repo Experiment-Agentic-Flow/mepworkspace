@@ -89,7 +89,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   ngOnInit() {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
       this.selectedProject = <any>project;
-      this.addressUuid = project.address?.text;
+      this.addressUuid = project?.address?.text;
 
       if (!this.isNewProject) {
         this.setEditValues();
