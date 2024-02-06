@@ -1,11 +1,6 @@
 using hcui_e2e.Pages.ContentSearch;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace hcui_e2e.Helpers.Takeoff.EstimateItems
 {
