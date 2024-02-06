@@ -9,6 +9,7 @@ import { BomBreadcrumbsService } from '../../services/bom-breadcrumbs.service';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Url } from '../../assets/constants/create-bom-constants';
+import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   templateUrl: './bom.component.html',
@@ -48,10 +49,13 @@ export class BomComponent implements OnInit, OnDestroy {
     });
   }
 
-  onCreateOrdersFailure() {
+  onCreateOrdersFailure(phaseType: string) {
+    phaseType === PhaseTypeEnum.Order ? 
     this.toastService.error(
-      this.translocoService.translateObject('procurementProjects.projectDetails.bomGrid.createOrdersFailure')
-    );
+      this.translocoService.translateObject('procurementProjects.projectDetails.bomGrid.createOrdersFailure'))
+    :
+    this.toastService.error(
+      this.translocoService.translateObject('procurementProjects.projectDetails.bomGrid.createQuotesFailure'))
   }
 
   ngOnDestroy(): void {
