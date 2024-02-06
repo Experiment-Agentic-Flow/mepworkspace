@@ -12,8 +12,6 @@ export interface ISystemPanelFrameFacade{
 
     getDockedState():SysqueElectricalState;
 
-    getStateChangeNotifications():Observable<string>;
-
     notifyGetFittingsListAction(system: string, value: any): unknown;
 
     notifyGetCategoryListAction(systemName: string):void;
@@ -29,6 +27,8 @@ export interface ISystemPanelFrameFacade{
     selectSystems():Observable<SystemInfo[]>;
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];
+
+    updateSystemList():void;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>('SYSTEM_PANEL_FRAME_FACADE_TOKEN');

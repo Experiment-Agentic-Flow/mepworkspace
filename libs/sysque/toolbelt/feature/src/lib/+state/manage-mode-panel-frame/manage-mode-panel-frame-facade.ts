@@ -5,12 +5,13 @@ import { Injectable } from "@angular/core";
 import { Observable, of } from "rxjs";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
-import {  sendPopupRoutingAction } from "../toolbelt.actions";
+import {  InitializeSystemInfo, sendPopupRoutingAction } from "../toolbelt.actions";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
+import { selectSystemInfo } from "../tool-belt.selector";
 
 @Injectable({providedIn:'root'})
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
@@ -45,6 +46,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
         
         return this.stateManager.getManageModeSourceState();
     }
+
     getManageModeDestinationState(): SysqueElectricalState {
         console.log('source dest state', this.stateManager.getManageModeDestinationState());
 
@@ -99,5 +101,21 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
 
     resetDockedState(){
         this.stateManager.getDockedModeState();
+    }
+
+    updateSystemList(){
+        const manageModeState = this.getManageModeSourceState();
+        this.store.dispatch(InitializeSystemInfo());
+
+        this.store.select(selectSystemInfo).subscribe((data) => {
+            manageModeState.systemList = data
+        });
+        this.stateManager.setManageModeState(manageModeState);
+        
+    }
+
+    selectSystems():Observable<SystemInfo[]>{
+        const state = this.stateManager.getAddFittingModeState();
+        return of(state.systemList)
     }
 }
