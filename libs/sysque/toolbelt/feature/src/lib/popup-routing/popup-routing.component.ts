@@ -59,7 +59,7 @@ showSysquePopup(dialogName: string) {
   if (dialog === null) {
     return;
   }
-  this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  sysquePopupConfig && this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
 }
 
 

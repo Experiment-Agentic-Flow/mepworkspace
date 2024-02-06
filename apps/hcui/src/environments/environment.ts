@@ -97,17 +97,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
     //return 'http://localhost:50012/estimates/consumer';
   },
-  get copyJobOrchestratorURI() {
-    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
-    //return 'https://localhost:59445/copyjoborchestrators'
-  },
-  get copyJobSagaHubConfig() {
-    return {
-      hubName: 'DuplicateHub',
-      url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
-    };
-    //return { hubName: 'DuplicateHub', url: 'https://localhost:59445/copyjoborchestrators/duplicatehub' };
-  },
   get distributorURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor';
     //return 'https://localhost:10025/distributor';
@@ -136,8 +125,8 @@ export const environment: IEnvironment = {
     //return "http://localhost:29791/drawings";
   },
   get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
-    //return 'https://localhost:50013/estimatedata/estimate';
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata';
+    //return 'https://localhost:50013/estimatedata';
   },
   get estimateDataURIV2() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';

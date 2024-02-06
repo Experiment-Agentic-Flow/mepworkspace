@@ -41,9 +41,7 @@
   "symbolPoints": {
     "applyChanges": "Apply Changes",
     "search": "Search",
-    "noDataFound": "No data found",
-    "symbolPointsUpdated": "Symbol points updated",
-    "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated"
+    "noDataFound": "No data found"
   },
   "performanceSettings": {
     "performance": "Performance",

@@ -14,6 +14,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+    <EmbeddedResource Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+    <None Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+    <SpecFlowFeatureFiles Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <UpToDateCheckInput Remove="features\annotations\unlinkedlength\annotationproperties\CreateNewStyleFromCanvas.feature" />
   </ItemGroup>
   <ItemGroup>
@@ -42,6 +50,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.documentManager\MEP.automation.documentManager.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingCompare\MEP.automation.drawingCompare.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />
@@ -67,9 +76,6 @@
       <DependentUpon>%(Filename)</DependentUpon>
     </Compile>
     <Compile Update="Features\TakeoffManager\EditTakeoffItem\EditTakeoffItem.feature.cs">
-      <DependentUpon>%(Filename)</DependentUpon>
-    </Compile>
-    <Compile Update="Features\TakeoffManager\TakeoffManagerViews\HideOrShowColumn.feature.cs">
       <DependentUpon>%(Filename)</DependentUpon>
     </Compile>
     <Compile Update="TestData\AlertMessages\AlertMessages.cs">
@@ -674,6 +680,7 @@
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />
     <Folder Include="Steps\Annotations\LinkedLength\ScaleChange\" />
+    <Folder Include="Steps\TakeoffManager\TakeoffManagerViews\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -694,10 +701,6 @@
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\TakeoffManager\EditTakeoffItem\EditTakeoffItem.feature">
-      <Visible>$(UsingMicrosoftNETSdk)</Visible>
-      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
-    </SpecFlowFeatureFiles>
-    <SpecFlowFeatureFiles Update="Features\TakeoffManager\TakeoffManagerViews\HideOrShowColumn.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
