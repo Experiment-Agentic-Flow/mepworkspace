@@ -118,8 +118,6 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
     }
 
     selectSystems():Observable<SystemInfo[]>{
-        // const systemList$ =  this.store.select(selectSystemInfo);
-        // return systemList$
        const state = this.stateManager.getAddFittingModeState();
         return of(state.systemList)
     }
