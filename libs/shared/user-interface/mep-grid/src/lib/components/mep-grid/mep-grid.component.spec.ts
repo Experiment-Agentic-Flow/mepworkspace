@@ -1934,8 +1934,8 @@ describe('MEPGridComponent', () => {
         component.dxGrid.instance.getVisibleColumns = () => [
           { name: 'columnA' },
           { name: 'columnA-1' },
-          { name: 'columnA-2' }
-      ];
+          { name: 'columnA-2' },
+        ];
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
@@ -1945,6 +1945,76 @@ describe('MEPGridComponent', () => {
         const columnA = component.columnPickerItems.find((c) => c.key === 'columnA');
         
         expect(columnA.isSelected).toEqual(true);
+        expect(columnA.children.filter((c) => c.isSelected)).toEqual([
+          jasmine.objectContaining({ key: 'columnA-1' }),
+          jasmine.objectContaining({ key: 'columnA-2' }),
+        ]);
+      });
+
+      it('should set indeterminate to true for the parent when a child is unselected', () => {
+        component.gridOptions.columns = [
+          {
+            caption: '',
+            name: 'columnA',
+            showInColumnChooser: true,
+            visible: true,
+            columns: [
+              { caption: '', name: 'columnA-1', showInColumnChooser: true, visible: false },
+              { caption: '', name: 'columnA-2', showInColumnChooser: true, visible: true },
+            ],
+          },
+        ];
+        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
+        dxGridElementRefSpy.nativeElement = {
+          offsetHeight: 200,
+        };
+        component.dxGridElementRef = dxGridElementRefSpy;
+        component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }, { name: 'columnA-2' }];
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        columnPickerItem.itemClicked();
+
+        const columnA = component.columnPickerItems.find((c) => c.key === 'columnA');
+
+        expect(columnA.isIndeterminate).toEqual(true);
+        expect(columnA.children.filter((c) => c.isSelected)).toEqual([jasmine.objectContaining({ key: 'columnA-2' })]);
+        expect(columnA.children.filter((c) => !c.isSelected)).toEqual([jasmine.objectContaining({ key: 'columnA-1' })]);
+      });
+
+      it('should set indeterminate to false for the parent when it has all children selected', () => {
+        component.gridOptions.columns = [
+          {
+            caption: '',
+            name: 'columnA',
+            showInColumnChooser: true,
+            visible: true,
+            columns: [
+              { caption: '', name: 'columnA-1', showInColumnChooser: true, visible: true },
+              { caption: '', name: 'columnA-2', showInColumnChooser: true, visible: true },
+            ],
+          },
+        ];
+        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
+        dxGridElementRefSpy.nativeElement = {
+          offsetHeight: 200,
+        };
+        component.dxGridElementRef = dxGridElementRefSpy;
+        component.dxGrid.instance.getVisibleColumns = () => [
+          { name: 'columnA' },
+          { name: 'columnA-1' },
+          { name: 'columnA-2' },
+        ];
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        columnPickerItem.itemClicked();
+
+        const columnA = component.columnPickerItems.find((c) => c.key === 'columnA');
+
+        expect(columnA.isIndeterminate).toEqual(false);
         expect(columnA.children.filter((c) => c.isSelected)).toEqual([
           jasmine.objectContaining({ key: 'columnA-1' }),
           jasmine.objectContaining({ key: 'columnA-2' }),
