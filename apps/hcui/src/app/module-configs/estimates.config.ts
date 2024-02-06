@@ -6,4 +6,5 @@ export const estimatesConfig: EstimatesConfig = {
   estimateDataURIV2: environment.estimateDataURIV2,
   drawingsURI: environment.drawingsURI,
   applicationId: environment.applicationId,
+
 };
