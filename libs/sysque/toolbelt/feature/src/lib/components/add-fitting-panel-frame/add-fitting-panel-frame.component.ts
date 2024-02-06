@@ -183,6 +183,13 @@ this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.ad
 
   }
 
+  if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+    this.categoryList$ = of([]); 
+    this.fittingsList$ = of([]);
+    this.fittingsList = []; 
+    
+  }
+
   }
 
 }

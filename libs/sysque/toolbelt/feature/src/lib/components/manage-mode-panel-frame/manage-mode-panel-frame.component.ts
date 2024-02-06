@@ -207,8 +207,16 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
 
     if (event && systemActions.includes(event.key)) {
       this.facade.updateSystemList();
-      this.systemInfo$ = this.facade.selectSystems();
+      this.systemInfo$ = this.facade.selectSystems();  
     }
+
+    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+      this.categoryList$ = of([]); 
+      this.fittingsList$ = of([]);
+      this.fittingsList = []; 
+      
+    }
+
   }
 
   updateState() {
