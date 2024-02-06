@@ -191,11 +191,6 @@ describe('EstimateTakeoffStateService', () => {
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
 
-    const coreTakeofFacadeStub = <any>{
-      updateTakeoffCount() {},
-      updateTakeoffLength() {},
-    };
-
     automaticFittingsFacade = MockService(AutomaticFittingsFacade);
     spyOnAllFunctions(automaticFittingsFacade);
 
@@ -255,10 +250,6 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: RegionsIndustriesHelper,
           useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
-        },
-        {
-          provide: CoreTakeoffFacade,
-          useFactory: () => coreTakeofFacadeStub,
         },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
