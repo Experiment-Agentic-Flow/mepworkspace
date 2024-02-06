@@ -20,7 +20,7 @@ export const environment: IEnvironment = {
   patternURI: 'https://services.trimbleplatform.com/autocount',
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
-  estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
+  estimateDataURI: 'https://services.trimbleplatform.com/estimatedata',
   estimateDataURIV2: 'https://services.trimbleplatform.com/estimatedata/v2/estimate',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   drawingCompareSettings: {
