@@ -80,9 +80,9 @@ export const broadcastSetCurrentAnnotationGroup = createAction(
   (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 
-export const broadcastCountCleared = createAction('[Broadcast Takeoff Measure] Count Cleared');
+export const broadcastCountCleared = createAction('[Split Primary Drawing Broadcast Takeoff Measure] Count Cleared');
 
-export const broadcastLengthCleared = createAction('[Broadcast Takeoff Measure] Length Cleared');
+export const broadcastLengthCleared = createAction('[Split Primary Drawing Broadcast Takeoff Measure] Length Cleared');
 
 export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
   '[Split Primary Drawing Broadcast] Update Line Item By Changing Annotation Group',

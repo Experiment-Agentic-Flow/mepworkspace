@@ -5,6 +5,6 @@
     <mep-sxui-bom-item-grid
       [selectedBom]="selectedBom$ | async"
       (createOrdersSuccess)="onCreateOrdersSuccess($event)"
-      (createOrdersFailure)="onCreateOrdersFailure()"
+      (createOrdersFailure)="onCreateOrdersFailure($event)"
     ></mep-sxui-bom-item-grid>
 </div>
