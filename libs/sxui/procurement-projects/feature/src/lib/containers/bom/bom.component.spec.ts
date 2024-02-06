@@ -12,6 +12,7 @@ import { BomItemGridComponent } from '../../components/bom-item-grid/bom-item-gr
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('BomComponent', () => {
@@ -172,30 +173,32 @@ describe('BomComponent', () => {
   });
 
   describe('Create Orders Failure', () => {
-    it('should show red toast when create orders got failure', () => {
-      router = TestBed.inject(Router);
-      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras>{
-          finalUrl: '/testRoute',
-        },
+    [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach(value => {
+      it(`should show red toast when create ${value} got failure`, () => {
+        router = TestBed.inject(Router);
+        spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+          previousNavigation: <NavigationExtras>{
+            finalUrl: '/testRoute',
+          },
+        });
+  
+        sessionStorage.setItem('previousRoute', JSON.stringify({route: '/testRoute'}));
+        initComponent();
+  
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translateObject')
+          .withArgs(`procurementProjects.projectDetails.bomGrid.create${value}sFailure` as any)
+          .and.returnValue(<any>`create${value}sFailure`);
+        const toastService = TestBed.inject(ToastService);
+        spyOn(toastService, 'error');
+        const bomItemGridComponent = fixture.debugElement
+          .query(By.directive(BomItemGridComponent))
+          .injector.get(BomItemGridComponent);
+  
+        bomItemGridComponent.createOrdersFailure.emit(value);
+  
+        expect(toastService.error).toHaveBeenCalledWith(`create${value}sFailure`);
       });
-
-      sessionStorage.setItem('previousRoute', JSON.stringify({route: '/testRoute'}));
-      initComponent();
-
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
-        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure' as any)
-        .and.returnValue(<any>'createOrdersFailure');
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      const bomItemGridComponent = fixture.debugElement
-        .query(By.directive(BomItemGridComponent))
-        .injector.get(BomItemGridComponent);
-
-      bomItemGridComponent.createOrdersFailure.emit();
-
-      expect(toastService.error).toHaveBeenCalledWith('createOrdersFailure');
     });
   });
 

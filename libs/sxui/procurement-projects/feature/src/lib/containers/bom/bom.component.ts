@@ -8,6 +8,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Url } from '../../assets/constants/create-bom-constants';
+import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
@@ -57,10 +58,10 @@ export class BomComponent implements OnInit, OnDestroy {
     });
   }
 
-  onCreateOrdersFailure() {
+  onCreateOrdersFailure(phaseType: string) {
     this.toastService.error(
-      this.translocoService.translateObject('procurementProjects.projectDetails.bomGrid.createOrdersFailure')
-    );
+      this.translocoService.translateObject(
+        `procurementProjects.projectDetails.bomGrid.${phaseType === PhaseTypeEnum.Order ? 'createOrdersFailure' : 'createQuotesFailure'}`));
   }
 
   onItemSelected($event: any) {

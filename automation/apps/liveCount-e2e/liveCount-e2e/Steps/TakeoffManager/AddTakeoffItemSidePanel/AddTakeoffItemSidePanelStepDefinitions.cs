@@ -37,6 +37,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoffItemSidePanel
     [Then(@"the Count quantity cell for the added Takeoff Item should be empty")]
     public void ThenTheCountQuantityCellForTheAddedTakeoffItemShouldBeEmpty()
     {
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       Assert.Equal("", _takeoffManagerTablePage.GetGridCellValueByIndex(Quantity.count.ToString(), 0));
     }
 
