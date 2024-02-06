@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.TestData;
 using Newtonsoft.Json;
@@ -13,15 +12,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
   public class TakeoffSteps
   {
     private CommonHelper _commonHelper;
-    private ContentSearchHelper _contentSearchHelper;
     private TakeoffAssembliesHelper _takeoffAssembliesHelper;
     private List<EstimateLineItemData> assemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"));
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
 
-    public TakeoffSteps(CommonHelper commonHelper, ContentSearchHelper contentSearchHelper, TakeoffAssembliesHelper takeoffAssembliesHelper)
+    public TakeoffSteps(CommonHelper commonHelper, TakeoffAssembliesHelper takeoffAssembliesHelper)
     {
       _commonHelper = commonHelper;
-      _contentSearchHelper = contentSearchHelper;
       _takeoffAssembliesHelper = takeoffAssembliesHelper;
     }
 

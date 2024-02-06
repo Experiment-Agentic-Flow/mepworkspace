@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
@@ -31,7 +30,6 @@ namespace hcui_e2e.Steps.ContentSearch
     private CommonHelper _commonHelper;
     private TakeoffAssembliesHelper _takeoffAssembliesHelper;
     private TakeoffTradeServiceHelper _takeoffTradeServiceHelper;
-    private ContentSearchHelper _contentSearchHelper;
     private ContentSearchPage _contentSearchPage;
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
@@ -66,7 +64,7 @@ namespace hcui_e2e.Steps.ContentSearch
 
     public ContenteSearchStep(AuditTrailPage auditTrailPage,
       CommonHelper commonHelper, ContentSearchPage contentSearchPage,
-      CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper,
+      CustomAssemblyHelper customAssemblyHelper,
       TakeoffAssembliesHelper takeoffAssembliesHelper,
       NavigationMenuPage navigationMenuPage,
       TakeoffTradeServiceHelper takeoffTradeServiceHelper,
@@ -77,7 +75,6 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
-      _contentSearchHelper = contentSearchHelper;
       _contentSearchPage = contentSearchPage;
       _customAssemblyHelper = customAssemblyHelper;
       _estimateHelper = estimateHelper;
@@ -458,7 +455,7 @@ namespace hcui_e2e.Steps.ContentSearch
       for (int i = 0; i < 2; i++)
       {
         _takeoffTradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
-        _commonHelper.TakeoffContent(_countBasedTradeServiceContent, quantity, true);
+        _commonHelper.Takeoff(_countBasedTradeServiceContent, quantity, true);
       }
     }
 
@@ -469,7 +466,7 @@ namespace hcui_e2e.Steps.ContentSearch
       for (int i = 0; i < 2; i++)
       {
         _takeoffTradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
-        _commonHelper.TakeoffContent(_lengthBasedTradeService, quantity, true);
+        _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
       }
     }
 
@@ -572,44 +569,44 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator takes off the count based assembly content")]
     public void WhenTheEstimatorTakesOffTheCountBasedAssemblyContent()
     {
-      _commonHelper.TakeoffContent(_countBasedAssembly, quantity, true);
+      _commonHelper.Takeoff(_countBasedAssembly, quantity, true);
     }
 
     [When(@"the estimator takes off the length and count based assembly content")]
     public void WhenTheEstimatorTakesOffTheLengthAndCountBasedAssemblyContent()
     {
-      _commonHelper.TakeoffContent(_lengthAndCountBasedAssembly, quantity, true);
+      _commonHelper.Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
 
     [When(@"the estimator takes off the length based assembly content")]
     public void WhenTheEstimatorTakesOffTheLengthBasedAssemblyContent()
     {
-      _commonHelper.TakeoffContent(_lengthBasedAssembly, quantity, true);
+      _commonHelper.Takeoff(_lengthBasedAssembly, quantity, true);
     }
 
     [When(@"the estimator takes off the length based Trade Service content")]
     public void WhenTheEstimatorTakesOffTheLengthBasedTradeServiceContent()
     {
-      _commonHelper.TakeoffContent(_lengthBasedTradeService, quantity, true);
+      _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
     }
 
     [When(@"the estimator takes off the NA Mech count based Trade Service content")]
     public void WhenTheEstimatorTakesOffTheNAMechCountBasedTradeServiceContent()
     {
-      _commonHelper.TakeoffContent(_naMechCountBasedMCAATradeServiceItem, quantity, true, _scenarioRegionIndustry);
+      _commonHelper.Takeoff(_naMechCountBasedMCAATradeServiceItem, quantity, true, _scenarioRegionIndustry);
     }
 
     [When(@"the estimator takes off the NA Mech length based Trade Service content")]
     public void WhenTheEstimatorTakesOffTheNAMechLengthBasedTradeServiceContent()
     {
-      _commonHelper.TakeoffContent(_naMechLengthBasedMCAATradeServiceItem, quantity, true, _scenarioRegionIndustry);
+      _commonHelper.Takeoff(_naMechLengthBasedMCAATradeServiceItem, quantity, true, _scenarioRegionIndustry);
     }
 
     [When(@"the estimator take off the item")]
     [When(@"the estimator takes off the Trade Service content")]
     public void WhenTheEstimatorTakesOffTheTradeServiceContent()
     {
-      _commonHelper.TakeoffContent(_countBasedTradeServiceContent, quantity, true);
+      _commonHelper.Takeoff(_countBasedTradeServiceContent, quantity, true);
     }
 
     [When(@"the estimator cancels assembly take off")]
@@ -625,7 +622,7 @@ namespace hcui_e2e.Steps.ContentSearch
       for (int i = 0; i < 2; i++)
       {
         _takeoffTradeServiceHelper.SearchForContent(_naElecNoSize.Source, _naElecNoSize.CatalogNumber);
-        _commonHelper.TakeoffContent(_naElecNoSize, _naElecNoSize.Quantity, true);
+        _commonHelper.Takeoff(_naElecNoSize, _naElecNoSize.Quantity, true);
       }
     }
 
@@ -681,7 +678,7 @@ namespace hcui_e2e.Steps.ContentSearch
       for (int i = 0; i < 2; i++)
       {
         _takeoffTradeServiceHelper.SearchForContent(_naMechCountBasedTradeServiceItem.Source, _naMechCountBasedTradeServiceItem.SearchString);
-        _commonHelper.TakeoffContent(_naMechCountBasedTradeServiceItem, _naMechCountBasedTradeServiceItem.Quantity, true, _scenarioRegionIndustry);
+        _commonHelper.Takeoff(_naMechCountBasedTradeServiceItem, _naMechCountBasedTradeServiceItem.Quantity, true, _scenarioRegionIndustry);
       }
     }
 
@@ -692,7 +689,7 @@ namespace hcui_e2e.Steps.ContentSearch
       for (int i = 0; i < 2; i++)
       {
         _takeoffTradeServiceHelper.SearchForContent(_naMechLengthBasedTradeServiceItem.Source, _naMechLengthBasedTradeServiceItem.SearchString);
-        _commonHelper.TakeoffContent(_naMechLengthBasedTradeServiceItem, _naMechLengthBasedTradeServiceItem.Quantity, true, _scenarioRegionIndustry);
+        _commonHelper.Takeoff(_naMechLengthBasedTradeServiceItem, _naMechLengthBasedTradeServiceItem.Quantity, true, _scenarioRegionIndustry);
       }
     }
 

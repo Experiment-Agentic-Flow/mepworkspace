@@ -1,6 +1,5 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
 using hcui_e2e.Pages.AuditTrail;
@@ -30,7 +29,6 @@ namespace hcui_e2e.Steps.SummarySteps
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private CommonHelper _commonHelper;
-    private ContentSearchHelper _contentSearchHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private WaitHelper _waitHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
@@ -48,7 +46,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private string quantity = "  10  ";
     private TakeoffTradeServiceHelper _takeoffTradeServiceHelper;
 
-    public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CanvasSetupHelper canvasSetupHelper, CommonHelper commonHelper,
+    public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CanvasSetupHelper canvasSetupHelper, CommonHelper commonHelper,
       NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryHelper summaryHelper,
       SummaryPage summaryPage, WaitHelper waitHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       TakeoffTradeServiceHelper takeoffTradeServiceHelper, Spinners spinner)
@@ -62,7 +60,6 @@ namespace hcui_e2e.Steps.SummarySteps
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
       _waitHelper = waitHelper;
-      _contentSearchHelper = contentSearchHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _spinner = spinner;
@@ -253,7 +250,7 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
       _takeoffTradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
-      _commonHelper.TakeoffContent(_lengthBasedTradeService, quantity, true);
+      _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
       _navigationMenuPage.ClickSummaryLink();
     }
 

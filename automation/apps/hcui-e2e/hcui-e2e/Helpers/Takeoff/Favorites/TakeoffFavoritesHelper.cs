@@ -28,5 +28,14 @@ namespace hcui_e2e.Helpers.Takeoff.TakeoffFavoritesHelper
       _contentSearchPage.ClickFavoritesFirstItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
+    public void SearchForFavoritesInGraphical()
+    {
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _contentSearchPage.ClickFavoritesLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _contentSearchPage.ClickFavoritesFirstItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
   }
 }

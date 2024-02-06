@@ -34,7 +34,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
     public void TakeoffCustomAssembly(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
       _commonHelper.CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
-      _commonHelper.CommonStepsAfterTakeoffAssembly();
+      _commonHelper.CommonStepsAfterTakeoff();
     }
   }
 }

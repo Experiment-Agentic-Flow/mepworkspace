@@ -1,7 +1,6 @@
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
-using hcui_e2e.Pages.WBS;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -13,7 +12,6 @@ namespace hcui_e2e.Helpers.CustomItemHelper
 {
   public class CustomItemHelper
   {
-    private ActionsHelper _actionsHelper;
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
@@ -23,12 +21,11 @@ namespace hcui_e2e.Helpers.CustomItemHelper
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
 
-    public CustomItemHelper(ActionsHelper actionsHelper, AuditTrailPage auditTrailPage,
+    public CustomItemHelper(AuditTrailPage auditTrailPage,
       CanvasAnnotationHelper canvasAnnotationHelper, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
       CustomItemPage customItemPage, Spinners spinners, TakeoffCustomItemSliderPage takeoffCustomItemSliderPage,
       WaitHelper waitHelper, WBSHelper wbsHelper)
     {
-      _actionsHelper = actionsHelper;
       _auditTrailPage = auditTrailPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
