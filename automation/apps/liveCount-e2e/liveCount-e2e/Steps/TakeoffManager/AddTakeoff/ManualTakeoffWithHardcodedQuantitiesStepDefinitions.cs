@@ -80,6 +80,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
     [Then(@"the Takeoff Item should be added to the Takeoff Manager Table")]
     public void ThenTheTakeoffItemShouldBeAddedToTheTakeoffManagerTable()
     {
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       if (_windowBasedTakeoffItemDataJson != null)
       {
         TakeoffItemDto takeoffItemDataReturnedFromTakeoffManagerTable = new TakeoffItemDto();
