@@ -1,9 +1,12 @@
-import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -17,11 +20,21 @@ export class CategoryScopeComponent {
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() defaultCategory: string;
   @Input() fittingsList: Item[];
+  @Input() selectedSystem: any;
+  fittings: Item[];
   defaultItems: any;
   isSelectBoxVisible = false;
   isMenuUpdated = false;
+  isLoading = false;
+  isError = false;
+  loadingMessage = '';
+  alertType: string;
+  alertMessage: string;
+  showClose = false;
+  downloadProgress = 10;
+  dockedState = new SysqueElectricalState();
 
-  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade) {}
+  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
@@ -61,6 +74,48 @@ export class CategoryScopeComponent {
         contextMenu.visible = false;
       }
     });
+  }
+
+  onContextMenuItemClick($event, item: Item, i: number) {
+    switch ($event.itemData.text) {
+      case 'Download Latest Fitting': {
+        this.isLoading = true;
+        this.loadingMessage = item.description;
+        this.showClose = false;
+        this.alertType = AlertType.Info;
+        this.alertMessage = "<strong>Downloading</strong>" + "  " + item.description;
+        this.downloadProgress = 10;
+        const intervalId = setInterval(() => {
+          this.zone.run(() => {
+            this.downloadProgress = (this.downloadProgress || 0) + 20;
+            if (this.downloadProgress >= 100) {
+              clearInterval(intervalId); 
+              this.isError = !this.categoryFacade.downloadFitting(item.id);
+              if (!this.isError) {
+                this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
+                for (let index = 0; index < this.fittings.length; index++) {
+                  if (this.fittings[index].description === item.description) {
+                    this.fittingsList[i] = this.fittings[index];
+                    this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+                  }
+                }
+              }
+              this.isLoading = false;
+            }
+          });
+        }, 1500);
+        
+        break;
+      }
+    }
+  }
+
+  handleComplete(e) {
+    alert('Completed');
+}
+
+  onOkClick(){
+    this.isError = false;
   }
 
   onCategoryChanged(e: any) {

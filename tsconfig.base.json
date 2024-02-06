@@ -403,12 +403,12 @@
       "@hcworkspace/shared/estimating/drawings/feature": ["libs/shared/estimating/drawings/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/model": ["libs/shared/estimating/drawings/model/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/ui": ["libs/shared/estimating/drawings/ui/src/index.ts"],
-      "@hcworkspace/shared/estimating/estimates/tokens": ["libs/shared/estimating/estimates/tokens.ts"],
       "@hcworkspace/shared/estimating/estimates/data-access": [
         "libs/shared/estimating/estimates/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/estimates/feature": ["libs/shared/estimating/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/estimates/tokens": ["libs/shared/estimating/estimates/tokens.ts"],
       "@hcworkspace/shared/estimating/favorite-lists/data-access": [
         "libs/shared/estimating/favorite-lists/data-access/src/index.ts"
       ],
@@ -430,6 +430,9 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/model": [
         "libs/shared/estimating/graphical-takeoff/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/item-library/feature": [
+        "libs/shared/estimating/item-library/feature/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
       ],
@@ -446,6 +449,7 @@
       "@hcworkspace/shared/estimating/utilities/regions-industries": [
         "libs/shared/estimating/utilities/regions-industries/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/wbs/feature": ["libs/shared/estimating/wbs/feature/src/index.ts"],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/hvac/hvac-settings/feature": ["libs/shared/hvac/hvac-settings/feature/src/index.ts"],
@@ -578,7 +582,8 @@
       "@hcworkspace/takeoff/shared/ui": ["libs/hcui/takeoff/shared/ui/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
-      "jszip": ["node_modules/jszip/dist/jszip.min.js"]
+      "jszip": ["node_modules/jszip/dist/jszip.min.js"],
+      "flat": ["node_modules/flat/index.js"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -20,6 +20,7 @@ export class LicenseFacade {
 
   isNALicenseFlag$ = this.featureFlagData$.pipe(map((data) => !data.TruEst_UKLicense));
   featureMCAALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor));
+  featureNECALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NECALabor));  
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail));
@@ -54,6 +55,7 @@ export class LicenseFacade {
   );
 
   featureItemLibraryNew$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ItemLibraryNew));
+  featureNewCompanyWBSPage$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NewCompanyWBSPage));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

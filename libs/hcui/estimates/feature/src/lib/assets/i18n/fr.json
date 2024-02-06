@@ -33,8 +33,13 @@
       "MetricScale": "Métrique (centimètres, mètres)",
       "UsScale": "Impériale (pieds, pouces)"
     },
-    "mcaaLaborTranslationKey": "Main d'oeuvre MCAA",
-    "trimbleLaborTranslationKey": "Main d'oeuvre Trimble",
+    "laborUnitNames": {
+      "mcaaLabor": "Main d'oeuvre MCAA",
+      "trimbleLabor": "Main d'oeuvre Trimble",
+      "necaNormal": "NECA normal",      
+      "necaDifficult": "NECA difficile",
+      "necaVeryDifficult": "NECA très difficile"
+    },    
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",
@@ -80,7 +85,7 @@
       "hvac": "CVC",
       "search": "Rechercher",
       "lastUpdatedDate": "Last Updated",
-      "projectName": "[Project]"
+      "projectName": "Projet"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",
@@ -104,5 +109,5 @@
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",
   "createNewProject": "Créer un nouveau projet",
-  "allEstimates": "[All Estimates]"
+  "allEstimates": "Toutes les offres"
 }

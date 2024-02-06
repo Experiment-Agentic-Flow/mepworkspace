@@ -82,6 +82,7 @@ namespace hcui_e2e.Helpers.Common
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+    private NavigationHelper _navigationHelper;
     private NavigationMenuPage _navigationMenuPage;
     private NewFavoritesListsHelper _newFavoritesListsHelper;
     private ProjectHelper _projectHelper;
@@ -104,7 +105,7 @@ namespace hcui_e2e.Helpers.Common
       AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
       CanvasSetupHelper canvasSetupHelper, ContentSearchPage contentSearchPage, CustomItemHelper.CustomItemHelper customItemHelper,
-      DrawingHelper.DrawingHelper hcuiDrawingHelper,
+      ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
       EstimateHelper estimateHelper, EstimatesPage estimatesPage,
       FavoritesListsPage favoritesListsPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
@@ -114,10 +115,7 @@ namespace hcui_e2e.Helpers.Common
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       NewFavoritesListsHelper newFavoritesListsHelper,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
-      Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper, CustomAssemblyHelper customAssemblyHelper,
-      TakeoffAssembliesHelper takeoffAssembliesHelper, TakeoffFavoritesHelper takeoffFavoritesHelper,
-      TakeoffTradeServiceHelper takeoffTradeServiceHelper, TakeoffItemLibraryHelper takeoffItemLibraryHelper,
-      WBSHelper wbsHelper
+      Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper, CustomAssemblyHelper customAssemblyHelper
       )
     {
       _assembliesHelper = assembliesHelper;
@@ -139,6 +137,7 @@ namespace hcui_e2e.Helpers.Common
       _lcuiDrawingHelper = lcuiDrawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
+      _navigationHelper = navigationHelper;
       _navigationMenuPage = navigationMenuPage;
       _newFavoritesListsHelper = newFavoritesListsHelper;
       _projectHelper = projectHelper;
@@ -789,6 +788,17 @@ namespace hcui_e2e.Helpers.Common
         _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
         _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem, toastMessageDataList[5]);
       }
+    }
+
+    public void NavigateToPrimaryApplicationWindow()
+    {
+      _navigationHelper.SwitchBowserTabs(0);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void NavigateToPrimaryDrawingWindow()
+    {
+      _navigationHelper.SwitchBowserTabs(1);
     }
 
     public void SearchForLibraryInGraphicalTakeOff(string contentSource, string catalogNumber)

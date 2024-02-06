@@ -1,9 +1,20 @@
+.override-button-container {
+    display: flex;
+    border: solid #E0E1E9 2px;
+    border-radius: 2px;
+    height: 20px;
+    gap: 4px;
+    // flex: 1 0 0;
+}
+
+
 .override-button-icon {
     border: 0px;
-    height: 16px;
-    width: 16px;
+    height: 20px;
+    width: 20px;
     background-color: transparent;
     padding: 0px;
+    padding: 2px;
     cursor: pointer
 }
 
@@ -13,6 +24,7 @@
 }
 
 .override-button-lock {
+    border-radius: 2px;
     height: 16px;
     width: 16px;
     background-color: transparent;
@@ -20,6 +32,7 @@
 }
 
 .override-button-unlock {
+    border-radius: 2px;
     height: 16px;
     width: 16px;
     background-color: transparent;

@@ -5,15 +5,14 @@ const libName = 'shared-estimating-symbol-points-feature';
 const workspacePath = '../../../../../'; // Same as baseConfig
 const jestJunitPath = '../../';
 
+const { pathsToModuleNameMapper } = require('ts-jest');
+const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
+
 export default {
   ...baseConfig,
   displayName: 'shared-estimating-symbol-points-feature',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
-  moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/src/$1',
-    '^flat': `<rootDir>${workspacePath}node_modules/flat/index.js`,
-    '^@hcworkspace/(.*)$': `<rootDir>${workspacePath}libs/$1/src/index.ts`,
-  },
+  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {

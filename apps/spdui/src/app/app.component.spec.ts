@@ -59,7 +59,7 @@ describe('AppComponent', () => {
       } as SessionToken);
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+      const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
       const fixture = TestBed.createComponent(AppComponent);
       fixture.detectChanges();
@@ -71,7 +71,7 @@ describe('AppComponent', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(null);
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+      const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
       const fixture = TestBed.createComponent(AppComponent);
       fixture.detectChanges();

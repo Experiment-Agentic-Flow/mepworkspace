@@ -309,7 +309,7 @@ export interface InGroundPropertiesOptions {
   overrideCs: NumberOptions;
   soilThermalResistivitySelOptions: SelectionOptions<number>;
   calculatedCs: number; 
-  shouldShowDropDown: boolean;
+  showSoilResistivityDropDown: boolean;
 }
 
 export interface CableThermalInsulationOptions {
