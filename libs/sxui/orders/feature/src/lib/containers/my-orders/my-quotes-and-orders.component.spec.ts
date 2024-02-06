@@ -60,7 +60,9 @@ describe('MyQuotesAndOrdersComponent', () => {
 
       mockTranslateObject("orders.myQuotesAndOrders", "My Quotes & Orders");
 
-      fixture.componentInstance.ngOnInit();
+      fixture = TestBed.createComponent(MyQuotesAndOrdersComponent);      
+
+      fixture.detectChanges();
 
       expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalledWith([
         {
