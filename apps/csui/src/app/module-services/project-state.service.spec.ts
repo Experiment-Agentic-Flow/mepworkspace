@@ -5,14 +5,6 @@ import { EMPTY, of } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => { }),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
 describe('ProjectsStateService', () => {
   const mepAuthenticateFacadeStub = {
     logout: () => {},

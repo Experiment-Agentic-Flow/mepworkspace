@@ -55,7 +55,7 @@ export const environment = {
     };
   },
   get estimateDataURI() {
-    return 'https://services.trimbleplatform.com/estimatedata/estimate';
+    return 'https://services.trimbleplatform.com/estimatedata';
   },
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',

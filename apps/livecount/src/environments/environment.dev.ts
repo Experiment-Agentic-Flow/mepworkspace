@@ -18,11 +18,9 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
-  copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
-
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
-  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
+  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata',
   estimateDataURIV2: 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {

@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, from, map, switchMap, takeUntil } from 'rxjs';
 import {
+  EstimateLineItemSummaryService,
   PricingUpdateCompleted,
   PricingUpdateFailed,
   ProcurementService,
@@ -23,6 +24,7 @@ import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
 import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { DxFileUploaderComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-summary',
@@ -31,12 +33,9 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 })
 export class SummaryComponent implements CanComponentDeactivate {
   sendBomHidden$ = new BehaviorSubject(false);
-  disableSendBom$ = new BehaviorSubject(true);
   updatePricesHidden$ = new BehaviorSubject(false);
-  disableUpdatePrices$ = new BehaviorSubject(true);
-  isAlive = true;
+  isGridEmpty$ = new BehaviorSubject(true);
   cannotDeactivate = false;
-  isBusy = false;
   toolbarItems = [];
   estimateId: string;
   estimateName: string;
@@ -44,6 +43,8 @@ export class SummaryComponent implements CanComponentDeactivate {
   userId: string;
   private unsubscribe$ = new Subject<void>();
   progressDialogRef: DialogRef;
+
+  @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
 
   constructor(
     private summaryFacade: SummaryFacade,
@@ -53,7 +54,8 @@ export class SummaryComponent implements CanComponentDeactivate {
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private procurementService: ProcurementService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private estimateLineItemSummaryService: EstimateLineItemSummaryService
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
@@ -90,12 +92,8 @@ export class SummaryComponent implements CanComponentDeactivate {
       );
   }
 
-  onGridSelectionChanged(event: boolean) {
-    this.disableSendBom$.next(!event);
-  }
-
   onGridEmptyStatusCheck(event: boolean) {
-    this.disableUpdatePrices$.next(event);
+    this.isGridEmpty$.next(event);
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
@@ -174,11 +172,11 @@ export class SummaryComponent implements CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.sendBomText'),
         templateCssClass: 'theme-button-secondary btn-sm',
         hideItem$: this.sendBomHidden$,
-        disableItem$: this.disableSendBom$,
-        tooltipText$: this.disableSendBom$.asObservable().pipe(
-          map((disabled) => {
+        disableItem$: this.isGridEmpty$,
+        tooltipText$: this.isGridEmpty$.asObservable().pipe(
+          map((isGridEmpty) => {
             return this.translocoService.translate(
-              disabled === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
+              isGridEmpty === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
             );
           })
         ),
@@ -193,14 +191,22 @@ export class SummaryComponent implements CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
         hideItem$: this.updatePricesHidden$,
-        disableItem$: this.disableUpdatePrices$,
-        tooltipText$: this.disableUpdatePrices$.asObservable().pipe(
-          map((disabled) => {
+        disableItem$: this.isGridEmpty$,
+        tooltipText$: this.isGridEmpty$.asObservable().pipe(
+          map((isGridEmpty) => {
             return this.translocoService.translate(
-              disabled === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
+              isGridEmpty === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
             );
           })
         ),
+      }),
+      createToolbarItem({
+        ...defaultCustomButtonToolbarItem,
+        id: 'uploadManufacturerPricesButton',
+        hideItem$: this.updatePricesHidden$,
+        tooltipText: 'Upload Manufacturer Updated prices file',
+        templateCssClass: 'ticons ticons-file_upload',
+        iconOnly: true,
       }),
     ] as MEPToolbarItem[];
   }
@@ -271,6 +277,23 @@ export class SummaryComponent implements CanComponentDeactivate {
       this.progressDialogRef?.close();
       this.toastService.error(this.translocoService.translate(`summaryFeature.${PricingUpdateFailed.name}`));
     }
+  }
+
+  async uploadFile(e) {
+    if (e.value.length === 0) return;
+
+    const file = e.value[0];
+    const text = await file.text();
+    this.fileUploader.instance.reset();
+
+    this.estimateLineItemSummaryService.updateManufacturerPrices(JSON.parse(text)).subscribe({
+      next: () => {
+        this.toastService.success('Manufacturer prices uploaded successfully');
+      },
+      error: () => {
+        this.toastService.error('Manufacturer prices upload failed');
+      },
+    });
   }
 
   ngOnDestroy(): void {

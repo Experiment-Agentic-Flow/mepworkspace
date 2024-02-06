@@ -1,6 +1,9 @@
 /* eslint-disable */
 import baseConfig from '../../../../../jest.config';
 
+const { pathsToModuleNameMapper } = require('ts-jest');
+const { compilerOptions } = require('./../../../../../tsconfig.base.json');
+
 const libName = 'shared-estimating-symbol-points-feature';
 const workspacePath = '../../../../../'; // Same as baseConfig
 const jestJunitPath = '../../';
@@ -9,18 +12,7 @@ export default {
   ...baseConfig,
   displayName: 'shared-estimating-symbol-points-feature',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
-
-  globals: {
-    'ts-jest': {
-      ...baseConfig.globals['ts-jest'],
-      tsconfig: ['<rootDir>/tsconfig.spec.json'],
-    },
-  },
-  moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/src/$1',
-    '^flat': `<rootDir>${workspacePath}node_modules/flat/index.js`,
-    '^@hcworkspace/(.*)$': `<rootDir>${workspacePath}libs/$1/src/index.ts`,
-  },
+  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {
