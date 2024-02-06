@@ -226,7 +226,14 @@ export class SystemPanelFrameComponent implements OnInit {
     if (event &&  systemActions.includes(event.key)) {
       this.facade.updateSystemList();
       this.stateSystemInfo$ = this.facade.selectSystems();
-     
+    }
+
+    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+      this.categoryList$ = of([]); 
+      this.fittingsList$ = of([]);
+      this.stateCategoryList$ = of([]);
+      this.fittingsList = []; 
+      
     }
   }
 

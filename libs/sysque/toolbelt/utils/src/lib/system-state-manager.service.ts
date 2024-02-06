@@ -45,7 +45,6 @@ export class SystemStateManager {
     this.dockedModeState = state && JSON.parse(state) ;
     this.addFittingModeState = this.dockedModeState;
     localStorage.setItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE, JSON.stringify(this.addFittingModeState));
-   // this.stateChangeTrigger.next(GlobalConstants.ADD_FITTING_SYSTEM_STATE);
   }
 
   fromAddFittingModeToDockedMode() {
@@ -54,7 +53,6 @@ export class SystemStateManager {
     this.dockedModeState = this.addFittingModeState;
     localStorage.setItem(GlobalConstants.DOCKED_SYSTEM_STATE, JSON.stringify(this.dockedModeState));
     this.resetFittingMode();
-  //  this.stateChangeTrigger.next(GlobalConstants.DOCKED_SYSTEM_STATE);
   }
 
   fromAddFittingModeToManageMode() {
