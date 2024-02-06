@@ -1,11 +1,11 @@
 using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
-using hcui_e2e.Pages.WBS;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -18,6 +18,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
     private CustomItemPage _customItemPage;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private Spinners _spinners;
     private TakeoffCustomItemSliderPage _takeoffCustomItemSliderPage;
     private WaitHelper _waitHelper;
@@ -25,7 +26,8 @@ namespace hcui_e2e.Helpers.CustomItemHelper
 
     public CustomItemHelper(ActionsHelper actionsHelper, AuditTrailPage auditTrailPage,
       CanvasAnnotationHelper canvasAnnotationHelper, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
-      CustomItemPage customItemPage, Spinners spinners, TakeoffCustomItemSliderPage takeoffCustomItemSliderPage,
+      CustomItemPage customItemPage, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      Spinners spinners, TakeoffCustomItemSliderPage takeoffCustomItemSliderPage,
       WaitHelper waitHelper, WBSHelper wbsHelper)
     {
       _actionsHelper = actionsHelper;
@@ -33,6 +35,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
       _customItemPage = customItemPage;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _spinners = spinners;
       _takeoffCustomItemSliderPage = takeoffCustomItemSliderPage;
       _waitHelper = waitHelper;
@@ -95,6 +98,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.CatalogNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(customItemData.MeasureType);
       _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
 
