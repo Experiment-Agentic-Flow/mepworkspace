@@ -335,7 +335,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.linkAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((linkAnnotation) => {
       this.selectedLineItemId = linkAnnotation.selectedLineItemId;
       this.itemDescription = linkAnnotation.itemDescription;
-      //TODO: create a function to create CanvasCommand
+      
       const takeoffTool =
         linkAnnotation.lineItemType === AnnotationGroupType.lengthTakeoff
           ? this.toolsProvider.lengthTakeoffAnnotation

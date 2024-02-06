@@ -2500,4 +2500,48 @@ describe('GraphicalTakeoffComponent', () => {
       expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledOnceWith(expectedPayload);
     });
   });
+
+  describe('linkAnnotation', () => {
+    it('should set NextTakeoff on active canvas with lengthTakeoffAnnotation for lengthTakeoff', () => {
+      const selectedLineItemId = '1';
+      const itemDescription = 'description';
+      const lineItemType = AnnotationGroupType.lengthTakeoff;
+
+      stateService.linkAnnotation$ = of({ selectedLineItemId, itemDescription, lineItemType });
+      createComponent();
+
+      const expectedTakeoffTool = {
+        ...toolsProvider.lengthTakeoffAnnotation,
+        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
+      };
+
+      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledOnceWith({
+        takeoffId: '1',
+        command: expectedTakeoffTool,
+        isLinkToEstimatingStep: true,
+        canDraw: false,
+      });
+    });
+
+    it('should set NextTakeoff on active canvas with manualCountTakeoffAnnotation for manualCountTakeoff', () => {
+      const selectedLineItemId = '1';
+      const itemDescription = 'description';
+      const lineItemType = AnnotationGroupType.manualCountTakeoff;
+
+      stateService.linkAnnotation$ = of({ selectedLineItemId, itemDescription, lineItemType });
+      createComponent();
+
+      const expectedTakeoffTool = {
+        ...toolsProvider.manualCountTakeoffAnnotation,
+        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
+      };
+
+      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledOnceWith({
+        takeoffId: '1',
+        command: expectedTakeoffTool,
+        isLinkToEstimatingStep: true,
+        canDraw: false,
+      });
+    });
+  });
 });
