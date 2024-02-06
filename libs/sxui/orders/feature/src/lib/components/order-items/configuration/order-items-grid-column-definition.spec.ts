@@ -1,15 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-definition';
 
 describe('OrderItemsGridColumnDefinitions', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         OrderItemsGridColumnDefinitions,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        provideTranslocoLocale(),
       ],
     });
   });
@@ -89,6 +98,22 @@ describe('OrderItemsGridColumnDefinitions', () => {
           visible: false,
         },
       },
+      {
+        propertyName: 'uomQuantity',
+        expect: {
+          dataField: 'requestPricing.uomQuantity',
+          name: 'uomQuantity',
+          alignment: 'right',
+        }
+      },
+      {
+        propertyName: 'unitPrice',
+        expect: {
+          dataField: 'requestPricing.unitPrice',
+          alignment: 'right',
+          name: 'unitPrice',
+        }
+      },
     ];
 
     cases.forEach((testData) => {
@@ -128,4 +153,10 @@ describe('OrderItemsGridColumnDefinitions', () => {
 
     expect(orderItemsGridColumnDefinitions.totalPrice.customizeText({ value: 1000.1234 })).toEqual('1,000.12');
   });
+
+  it('should have two decimal places for unit price column value', () => {
+    const orderItemsGridColumnDefinitions = TestBed.inject(OrderItemsGridColumnDefinitions);
+
+    expect(orderItemsGridColumnDefinitions.unitPrice.customizeText({ value: 1000.1234 })).toEqual('1,000.12');
+  })
 });

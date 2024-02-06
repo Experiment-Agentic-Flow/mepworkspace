@@ -1,8 +1,12 @@
-import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
+import { GlobalConstants } from '../constants/global-constants';
+import { Observable } from 'rxjs';
+import { SystemState } from '../models/system-state';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-system-options',
@@ -10,7 +14,7 @@ import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../d
   styleUrls: ['./sysque-system-options.component.scss'],
 })
 
-export class SysqueSystemOptionsComponent {
+export class SysqueSystemOptionsComponent implements OnInit {
   @Input() visible: boolean;
   @Input() button: string;
   @Input() width: number;
@@ -26,12 +30,39 @@ export class SysqueSystemOptionsComponent {
   isCreateButtonDisabled: boolean = true;
   alertMessage: string;
   alertType: string;
+  alertName: string;
   alertHeight = 355;
   nonAlertHeight = 295;
   showOrNotShow = false;
   showClose = false;
   selectedCategory: string;
+  result: Observable<SystemOptionsReturnCodes>;
+  systemState: SysqueElectricalState;
+  categoryIndex: number = -1;
+  disabled: boolean = false;
+  displayExpr: string = '';
+  categories = SystemCategories.getSystemCategories();
+  
   constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade) { }
+
+  ngOnInit(): void {
+    this.systemOptionsFacade.showWindow();
+    this.validateApply();
+  }
+
+  validateApply() {
+    if (this.data.buttonLabel === 'Apply') {
+      this.systemState = this.systemOptionsFacade.getSystemState();
+      this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
+      this.selectedCategory = this.systemState?.selectedCategory;
+      this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
+      if (this.categoryIndex > -1) {
+        this.disabled = true;
+      } else {
+        this.disabled = false;
+      }
+    }
+  }
 
   onUserInputChanged() {
     this.validateCreateButton();
@@ -58,6 +89,7 @@ export class SysqueSystemOptionsComponent {
   }
 
   showAlert() {
+    this.systemOptionsFacade.windowResize(this.alertHeight);
     this.showOrNotShow = true;
     this.height = this.alertHeight;
     this.showAlertInput();
@@ -66,24 +98,28 @@ export class SysqueSystemOptionsComponent {
   showAlertInput() {
     this.showClose = false;
     this.alertType = AlertType.Info;
-    this.alertMessage = "<strong>Hint</strong>" + "  " + "Name must start with alphabetic character";
+    this.alertName = '';
+    this.alertMessage = "Name must start with alphabetic character";
   }
 
   showAlertSelection() {
     this.showAlert();
     this.showClose = true;
     this.alertType = AlertType.Warning;
-    this.alertMessage = "<strong>Failure</strong>" + "  " + "Please select System Type";
+    this.alertName = 'Failure';
+    this.alertMessage = "Please select System Type";
   }
 
   showAlertOnSystemExists() {
     this.showAlert();
     this.showClose = false;
     this.alertType = AlertType.Warning;
-    this.alertMessage = "<strong>Failure</strong>" + "  " + "System name already exist.";
+    this.alertName = 'Failure';
+    this.alertMessage = "System name already exists";
   }
 
   hideAlert() {
+    this.systemOptionsFacade.windowResize(this.nonAlertHeight);
     this.showOrNotShow = false;
     this.showClose = false;
     this.alertType = '';
@@ -96,33 +132,33 @@ export class SysqueSystemOptionsComponent {
       this.showAlertSelection()
     }
     else {
-      //TODO: Need to implement the logic for create system
       this.hideAlert();
-      console.log(this.systemName, this.selectedCategory);
-      const response = this.requestSystemOptions();
-      if (response != null) {
-        if (response == SystemOptionsReturnCodes.SystemExists) {
-          this.showAlertOnSystemExists()
-        }
-        else {
+      this.requestSystemOptions().subscribe((result) => {
+        if (result === SystemOptionsReturnCodes.SystemExists) {
+          this.showAlertOnSystemExists();
+        } else {
+          this.systemOptionsFacade.updateSystemInfo(this.systemName);
+          localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
+          localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true');
           this.closeWindow();
         }
-      }
+      });
     }
   }
 
   requestSystemOptions() {
     return this.data.buttonLabel == 'Create'
       ? this.systemOptionsFacade.requestSystemOptions('OnCreateSystemDialogClick', this.systemName, this.selectedCategory)
-      : this.systemOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);
+      : this.systemOptionsFacade.requestSystemOptions('OnRenameSystemDialogClick', this.systemName, this.selectedCategory, this.oldSystemName);   
   }
 
   closeWindow() {
+    this.systemOptionsFacade.closeWindow();
     this.visible = false;
     this.close.emit();
   }
 
-  categories = SystemCategories.getSystemCategories();
+  
 }
 
 export enum SystemOptionsReturnCodes {

@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemCatalogDescriptionComponent } from './item-catalog-description.component';
 
 describe('ItemCatalogDescriptionComponent', () => {
@@ -12,12 +12,19 @@ describe('ItemCatalogDescriptionComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [ItemCatalogDescriptionComponent],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));

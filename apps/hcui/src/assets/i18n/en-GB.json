@@ -626,10 +626,9 @@
     "TopazNaElectrical": "Trade Service",
     "TopazComponent": "Trade Service",
     "CustomAssembly": "Custom Assembly",
-    "EstimateAssemblies": "Estimate Assemblies",
     "AssemblyLibrary": "Assembly Library",
     "UPCCODE": "Supplier Priced",
-    "EstimateAssembly": "Estimate Assembly"
+    "EstimateAssembly": "Estimate Assemblies"
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -808,6 +807,7 @@
     "drawingCompare": "Drawing Compare",
     "renameDrawing": "Rename Drawing",
     "measurementSummary": "Measurement Summary",
+    "addImage": "Add Image",
     "downloadActiveDrawing": "Download Active Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
@@ -1318,7 +1318,8 @@
     "contacts": "Contacts",
     "attachments": "Document Manager",
     "projects": "Projects",
-    "allEstimates": "All Estimates"
+    "allEstimates": "All Estimates",
+    "companyWBS": "Work Breakdown Structure"
   },
   "linkedView": {
     "nextStepToast": {

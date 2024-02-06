@@ -30,7 +30,7 @@ describe('MenuConfigFactory', () => {
     menuOptions.menuBottom = [];
 
     const menuHomeConfig = TestBed.inject(MenuHomeConfig);
-    spyOnProperty(menuHomeConfig, 'menuOptions$').and.returnValue(of(menuOptions));
+    jest.spyOn(menuHomeConfig, 'menuOptions$', 'get').mockReturnValue(of(menuOptions));
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];

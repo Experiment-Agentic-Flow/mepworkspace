@@ -7,56 +7,8 @@
   [hideOnOutsideClick]="hideOnOutsideClick"
   [showCloseButton]="showCloseButton"
 >
-  <div [ngClass]="{ 'add-fittings-container-p': true, 'manage-container-p': isManageMode ? true : false }">
-    <div [ngClass]="{ 'add-fittings-container': true, 'manage-container': isManageMode ? true : false }">
-      <div [ngClass]="!isManageMode ? 'add-fitting-tab' : ''">
-        <hcworkspace-add-fitting-tab *ngIf="!isManageMode"></hcworkspace-add-fitting-tab>
-      </div>
 
-      <div class="v-line" *ngIf="!isManageMode"></div>
+<sysque-add-fitting-mode (notifyDoneClick)="onDoneClick()" *ngIf="!isManageMode"></sysque-add-fitting-mode>
 
-      <div class="fitting-result" *ngIf="!isManageMode">
-        <hcworkspace-result-container></hcworkspace-result-container>
-      </div>
-
-      <div class="v-line" *ngIf="!isManageMode"></div>
-
-      <div>
-        <div class="container-label" *ngIf="isManageMode">
-          <label class="label">Source System</label>
-        </div>
-        <hcworkspace-system-panel-frame
-          [addFittingMode]="true"
-          [manageMode]="false"
-          [showRootPath]="true"
-          *ngIf="isManageMode || addFittingMode"
-        ></hcworkspace-system-panel-frame>
-      </div>
-
-      <div [ngClass]="{ 'v-line': true, 'v-line-manage-mode': isManageMode ? true : false }" *ngIf="isManageMode"></div>
-
-      <div>
-        <div class="container-label" *ngIf="isManageMode">
-          <label class="label">Destination System</label>
-        </div>
-        <hcworkspace-system-panel-frame
-          [addFittingMode]="true"
-          [manageMode]="isManageMode"
-          [showRootPath]="false"
-          *ngIf="isManageMode"
-        ></hcworkspace-system-panel-frame>
-      </div>
-    </div>
-    <div [ngClass]="{'done-scope': true,
-                     'done-scope-manage-mode': isManageMode ? true : false}">
-      <div class="ds-1">
-        <div class="ds-2">
-          <div class="ds-3">
-            <div class="ds-4"></div>
-            <modus-button (buttonClick)="onDoneClick()"> <div class="ds-font">Done</div></modus-button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+<sysque-manage-mode  (notifyDoneClick)="onManageModeDoneClick()" *ngIf="isManageMode"></sysque-manage-mode>
 </sysque-popup>

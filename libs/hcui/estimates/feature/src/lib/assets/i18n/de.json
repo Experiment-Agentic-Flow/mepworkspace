@@ -15,13 +15,6 @@
     "systems": "Systeme",
     "closeoutInfo": "Ausschreibungsinformationen",
     "laborUnits": "Arbeitseinheiten",
-    "contentLanguage": "Sprache des Inhalts",
-    "contentLanguageRequired": "Die Katalogsprache ist erforderlich",
-    "contentLanguagePlaceholder": "Katalogsprache auswählen",
-    "contentLanguageTypes": {
-      "DECH": "Deutsch (Schweiz)",
-      "FRCH": "Französisch (Schweiz)"
-    },
     "deleteEstimate": "Offerte löschen",
     "laborNotHavingMCAA": "MCAA-Arbeitseinheiten können nicht kopiert werden, da MCAA nicht vorhanden ist. Klicken",
     "laborExpiredMCAA": "MCAA-Arbeitseinheiten können aufgrund des abgelaufenen MCAA-Tokens nicht kopiert werden. Klicken",
@@ -40,8 +33,13 @@
       "MetricScale": "Metrisch (Zentimeter, Meter)",
       "UsScale": "Imperial (Fuss, Zoll)"
     },
-    "mcaaLaborTranslationKey": "MCAA Arbeit",
-    "trimbleLaborTranslationKey": "Trimble Arbeit",
+    "laborUnitNames": {
+      "mcaaLabor": "MCAA Arbeit",
+      "trimbleLabor": "Trimble Arbeit",
+      "necaNormal": "[NECA Normal]",      
+      "necaDifficult": "[NECA Difficult]",
+      "necaVeryDifficult": "[NECA Very Difficult]"
+    },    
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",

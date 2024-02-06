@@ -27,7 +27,7 @@ export const environment: IEnvironment = {
   productId: 'ef52986c-a476-4473-a742-1228c056d946',
   production: false,
   redirectUrl: 'https://dev-csui.trimbleplatform.ninja/login',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   region: 'NA',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',

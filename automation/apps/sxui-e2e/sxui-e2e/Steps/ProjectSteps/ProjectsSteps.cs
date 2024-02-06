@@ -26,7 +26,6 @@ namespace sxui_e2e.Steps.ProjectSteps
 
     public ProjectsSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper,
                                 ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner)
-
     {
       _projectDetailPage = projectDetailPage;
       _projectHelper = projectHelper;
@@ -61,6 +60,24 @@ namespace sxui_e2e.Steps.ProjectSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Project List page is valid")]
+    public void ThenTheProjectListPageIsValid()
+    {
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _projectsPage.ReturnGridName());
+      Assert.Equal(_projectFields.StartDate, _projectsPage.ReturnStartDateProjectGrid());
+      Assert.Equal(_projectFields.EndDate, _projectsPage.ReturnEndDateProjectGrid());
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [When(@"the user creates a new project")]
+    public void WhenTheUserCreatesANewProject()
+    {
+      SetUpProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
+      _projectDetailPage.WaitUntilProjectDetailsPanelIsVisible();
+      _projectsPage.ClickProjectsLink();
+      _projectsPage.WaitUntilCreateButtonVisible();
+    }
+
     [When(@"the user creates a project")]
     public void WhenTheUserCreatesAProject()
     {
@@ -85,7 +102,7 @@ namespace sxui_e2e.Steps.ProjectSteps
       _projectHelper.EditProject(_scenarioContext.ScenarioInfo.Title + " Project", _scenarioContext.ScenarioInfo.Title + " Project Edited", _projectFieldsEdited);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _projectsPage.ClickOnProjectName(_scenarioContext.ScenarioInfo.Title + " Project Edited");
-      _projectsPage.ClickEditIcon();
+      _projectsPage.ClickEditButton();
       _projectsPage.WaitUntilInviteEmailIsVisible();
     }
 
@@ -102,7 +119,7 @@ namespace sxui_e2e.Steps.ProjectSteps
       Assert.Equal(projectFields.AccountId, _projectsPage.ReturnAccountId(attributeValue));
       Assert.Equal(projectFields.InviteEmail, _projectsPage.ReturnInviteEmail());
       Assert.Equal(projectFields.ERPJobCode, _projectsPage.ReturnERPJobCode(attributeValue));
-      _projectsPage.ClickProjectAddressTabForEdit();
+      _projectsPage.ClickProjectAddressTab();
       Assert.Equal(projectFields.Address1, _projectsPage.ReturnAddress1(attributeValue));
       Assert.Equal(projectFields.Address2, _projectsPage.ReturnAddress2(attributeValue));
       Assert.Equal(projectFields.Country, _projectsPage.ReturnCountry(attributeValue));

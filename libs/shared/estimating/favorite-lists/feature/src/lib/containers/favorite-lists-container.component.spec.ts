@@ -3,7 +3,7 @@ import { FavoriteListsContainerComponent } from './favorite-lists-container.comp
 import { Observable, Subject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { MockComponent, MockService } from 'ng-mocks';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
@@ -105,7 +105,7 @@ describe('FavoriteListsContainerComponent', () => {
     });
   });
 
-  it('should set the selected industry to the first available industry', () => { 
+  it('should set the selected industry to the first available industry', () => {
     const availableIndustries = [
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
@@ -125,9 +125,14 @@ describe('FavoriteListsContainerComponent', () => {
   });
 
   describe('Content list configuration', () => {
-    it('should configure the list catagories based on the currently active industry and the default category', () => {
+    it('should configure the list categories based on the currently active industry, region and the default category', () => {
       const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
       favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+
+      const applicationSettings = new ApplicationSettings();
+      applicationSettings.region = 'NA' as Region;
+      const stateService = TestBed.inject(StateService);
+      stateService.applicationSettings$ = of(applicationSettings);
 
       initComponent();
 
@@ -135,7 +140,7 @@ describe('FavoriteListsContainerComponent', () => {
         .query(By.directive(ContentListContainerComponent))
         .injector.get(ContentListContainerComponent);
 
-      expect(contentListContainer.options.categories).toEqual(['Favorites', 'Electrical']);
+      expect(contentListContainer.options.categories).toEqual(['Favorites', 'Electrical', 'NA']);
     });
 
     it('should configure the add item options with search configurations for the active industry', () => {

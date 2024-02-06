@@ -39,7 +39,6 @@ export const environment = {
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   azureSignalRConnectionInfoURI: 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection',
-  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
   get drawingCompareSettings() {
@@ -50,12 +49,11 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
+  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
-  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   // local URIs
   //projectURI: "http://localhost:2016/projects",

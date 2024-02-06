@@ -12,6 +12,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('Service: ProjectsSharedStateService', () => {
 
@@ -78,8 +79,8 @@ describe('Service: ProjectsSharedStateService', () => {
       featureFlagData$: of({ SX_DEV_SendERP: true }),
     };
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-      loadMyDistributors() { },
-      myDistributors$: EMPTY,
+      loadRelationships() { },
+      relationships$: EMPTY,
     });
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
       publishPricingItems: () => { },
@@ -150,22 +151,22 @@ describe('Service: ProjectsSharedStateService', () => {
     });
   });
 
-  describe('loadMyDistributors', () => {
+  describe('loadRelationships', () => {
     it('should load my distributors', () => {
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      spyOn(distributorManagementFacade, 'loadMyDistributors');
+      spyOn(distributorManagementFacade, 'loadRelationships');
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
-      subject.loadMyDistributors();
+      subject.loadRelationships(1, 10, RelationshipStatus.Approved);
 
-      expect(distributorManagementFacade.loadMyDistributors).toHaveBeenCalled();
+      expect(distributorManagementFacade.loadRelationships).toHaveBeenCalled();
     });
   });
 
-  describe('myDistributors$', () => {
-    it('should provide the myDistributors$', () => {
+  describe('relationships$', () => {
+    it('should provide the relationships$', () => {
       const distributorManagementFacadeStub = TestBed.inject(DistributorManagementFacade);
-      const distributors = {
+      const relationships = {
         items: [
           {
             distributorId: '1',
@@ -180,21 +181,21 @@ describe('Service: ProjectsSharedStateService', () => {
         pageSize: 1
       } as any;
 
-      distributorManagementFacadeStub.myDistributors$ = of(distributors);
+      distributorManagementFacadeStub.relationships$ = of(relationships);
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
-      subject.myDistributors$.subscribe((result) => emits.push(result.items));
+      subject.relationships$.subscribe((result) => emits.push(result.items));
       expect(emits[0].length).toEqual(1);
     });
 
-    it('should provide undefined myDistributors$ when myDistributors is undefined', () => {
+    it('should provide undefined relationships$ when relationships is undefined', () => {
       const distributorManagementFacadeStub = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacadeStub.myDistributors$ = of(null);
+      distributorManagementFacadeStub.relationships$ = of(null);
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
-      subject.myDistributors$.subscribe((e) => emits.push(e));
+      subject.relationships$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(null);
     });
   });
@@ -337,20 +338,33 @@ describe('Service: ProjectsSharedStateService', () => {
     });
   });
 
-  describe('loadOrderSummariesByProjectId', () => {
+  describe('loadOrderSummaries', () => {
     it('should load order summaries by projectId', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
 
       spyOn(ordersFacade, 'refreshOrderSummaries');
-      spyOn(ordersFacade, 'loadOrderSummariesByProjectId');
+      spyOn(ordersFacade, 'loadOrderSummaries');
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
-      subject.loadOrderSummariesByProjectId('1', 1, 2);
+      subject.loadOrderSummaries('1', 1, 2);
 
       expect(ordersFacade.refreshOrderSummaries).toHaveBeenCalled();
-      expect(ordersFacade.loadOrderSummariesByProjectId).toHaveBeenCalled();
+      expect(ordersFacade.loadOrderSummaries).toHaveBeenCalled();
     });
-  })
+  });
+
+  describe('deleteRelationship', () => {
+    it('should delete the relationship', () => {
+      const distributorFacade = TestBed.inject(DistributorManagementFacade);
+
+      spyOn(distributorFacade, 'deleteRelationship');
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      subject.deleteRelationship('1');
+
+      expect(distributorFacade.deleteRelationship).toHaveBeenCalled();
+    });
+  });
 
   describe('isCreateBomEnabled$', () => {
     [true, false].forEach((value) =>

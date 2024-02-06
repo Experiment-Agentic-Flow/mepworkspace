@@ -2,7 +2,7 @@
   "name": "sysque-shared-ui",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/sysque/shared/ui/src",
-  "prefix": "hcworkspace",
+  "prefix": "sysque",
   "tags": [],
   "projectType": "library",
   "targets": {

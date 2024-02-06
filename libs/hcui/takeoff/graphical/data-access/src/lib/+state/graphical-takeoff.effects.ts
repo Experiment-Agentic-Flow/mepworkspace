@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, filter, tap } from 'node_modules/rxjs/operators';
 import { combineLatest, concat, forkJoin, of, throwError } from 'rxjs';
-import { concatMap, map, retry, switchMap, take } from 'rxjs/operators';
+import { concatMap, map, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../../../application-services/state.service';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -18,56 +18,11 @@ export class GraphicalTakeoffEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private annotationsFacade: AnnotationsFacade,
     private estimateLineItemService: EstimateLineItemService,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private translocoService: TranslocoService,
     private canvasManager: CanvasManager,
     private stateService: StateService
   ) {}
-
-  updateLineItemsForScaleChange$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.updateScale),
-      concatMap((action) => {
-        const drawingId = action.drawingId;
-        const scaleMultiplierRatio = action.scaleMultiplierRatio;
-        const inputs$ = of({ drawingId, scaleMultiplierRatio });
-        const updateEstimateLineItem$ = inputs$.pipe(
-          take(1),
-          switchMap(({ drawingId, scaleMultiplierRatio }) =>
-            this.estimateLineItemService.updateEstimateItemsOnScaleChange(drawingId, scaleMultiplierRatio).pipe(
-              catchError((error) => {
-                this.toastService.error(
-                  this.translocoService.translate(
-                    'graphicalTakeoffFeature.takeoff.failedScaleChangeQuantityUpdateOnEstimateItems'
-                  )
-                );
-                return throwError(error);
-              })
-            )
-          ),
-          retry(3)
-        );
-
-        return updateEstimateLineItem$.pipe(
-          map((_) => {
-            return GraphicalTakeoffActions.updateScaleSuccess({ drawingId: action.drawingId });
-          }),
-          catchError((_) => {
-            return of(GraphicalTakeoffActions.updateScaleFailure({ message: null }));
-          })
-        );
-      })
-    )
-  );
-
-  updateScaleSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.updateScaleSuccess),
-      switchMap((action) => {
-        return of(GraphicalTakeoffActions.auditTrailRefreshed());
-      })
-    )
-  );
 
   updateAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
@@ -280,6 +235,28 @@ export class GraphicalTakeoffEffects {
       switchMap((action) => {
         this.canvasManager.hideAnnotationsByTakeoffIdsOnCanvas([action.estimateLineItemId]);
         return of(GraphicalTakeoffActions.deleteTakeoffCommandSent());
+      })
+    )
+  );
+
+  updateLineItemByChangingAnnotationGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup),
+      withLatestFrom(this.stateService.featureAutomaticFittings$),
+      map(([action, featureAutomaticFittings]) => {
+        if (featureAutomaticFittings && action.itemIds && action.itemIds.length > 0) {
+
+          return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
+            itemIds: action.itemIds,
+            annotationDetails: action.annotationDetails,
+          });
+        } else {
+          return GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+            annotationGroup: action.annotationDetails.annotationGroup,
+            count: action.annotationDetails.countedCount,
+            length: action.annotationDetails.countedLength,
+          });
+        }
       })
     )
   );

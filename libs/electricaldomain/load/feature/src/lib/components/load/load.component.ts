@@ -15,10 +15,15 @@ defineCustomElements();
   selector: 'mep-load',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule, MatDividerModule, MatSidenavModule, MatListModule, RouterModule, MatToolbarModule],
+  imports: [CommonModule,
+    MatToolbarModule,
+    MatSidenavModule,
+    MatListModule,
+    RouterModule,
+    MatDividerModule],
   templateUrl: './load.component.html',
-  styleUrls: ['./load.component.scss'],
-  providers: [{ provide: LoadFacade }]
+  styleUrls: ['./load.component.scss', '../../../../../../common/styles/common.styles.scss'],
+  providers: [{ provide: LoadFacade }],
 })
 
 export class LoadComponent implements OnInit {

@@ -1,19 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
+import { of } from 'rxjs';
 
 describe('DimensionsGridColumnDefinition', () => {
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() {
+      return {};
+    },
+    translate(item) {
+      return item;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
 
   let definitions: DimensionsGridColumnDefinition;
   const unitConversionServiceStub = <any>{
@@ -25,14 +35,26 @@ describe('DimensionsGridColumnDefinition', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, SharedUserInterfaceMepGridModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        SharedUserInterfaceMepGridModule
+      ],
       providers: [
         DimensionsGridColumnDefinition,
         PropertiesConfigurationService,
         {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
-        }]
+        },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+      
+      ]
     });
 
     definitions = TestBed.inject(DimensionsGridColumnDefinition);

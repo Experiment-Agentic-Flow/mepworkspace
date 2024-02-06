@@ -44,6 +44,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
+  @Input() resetProject: boolean = true;
   /**
    * Optionally defines the project name to be filled for a new project.
    */
@@ -65,6 +66,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   addressUuid: string;
   selectedTab: number;
   PROJECT_DESCRIPTION_MAX_LENGTH = 1024;
+  tabs = [];
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -87,7 +89,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   ngOnInit() {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
       this.selectedProject = <any>project;
-      this.addressUuid = project.address?.text;
+      this.addressUuid = project?.address?.text;
 
       if (!this.isNewProject) {
         this.setEditValues();
@@ -117,6 +119,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       //the below code from this if block is used on the MEPEstimation project to create only project
       this.onCreateWithoutAddress();
     }
+  }
+
+  onTabChange(event: any) {
+    this.tabs.forEach(x => x.active = false);
+    this.tabs.find(x => x.id === event.detail).active = true;
   }
 
   private onCreateWithAddress() {
@@ -220,6 +227,19 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onShowing() {
+    this.tabs = [
+      {
+        active: true,
+        id: 'projectDetailsTab',
+        label: this.translocoService.translate('projects.tab.projectDetails')
+      },
+      {
+        active: false,
+        id: 'projectAddressTab',
+        label: this.translocoService.translate('projects.tab.projectAddress')
+      }
+    ];
+
     this.open.emit();
   }
 
@@ -299,6 +319,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     return filteredUsers.map((user) => user.email);
   }
 
+  onStartDateChanged() {
+    this.projectForm.get('endDate').updateValueAndValidity();
+  }
+
   ngOnDestroy() {
     this.unsubscribe.next();
   }
@@ -321,6 +345,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       usersToAdd: this.getUsersToAdd(false),
       usersToRemove: this.getUsersToRemove(),
       currentUserRole: this.selectedProject.currentUserRole,
+      resetProject: this.resetProject,
     };
     this.projectsFacade.editProject(config);
 

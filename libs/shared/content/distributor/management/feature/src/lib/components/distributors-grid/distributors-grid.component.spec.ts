@@ -1,9 +1,9 @@
-import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { EMPTY, Subject, of, throwError } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -11,9 +11,7 @@ import { DistributorsGridComponent } from './distributors-grid.component';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import {
   DistributorManagementFacade,
-  DistributorManagementService,
-} from '@hcworkspace/shared/content/distributor/management/data-access';
-import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+  } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -25,21 +23,27 @@ describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
   let fixture: ComponentFixture<DistributorsGridComponent>;
 
-  const mockDistributors = [
+  const mockRelationships = [
     {
-      distributorId: '1',
-      name: 'example1',
-      status: DistributorStatus.Approved
+      id: '1',
+      distributor: {
+        id: 'distributor-1',
+        name: 'example1',
+        status: RelationshipStatus.Approved
+      }
     },
     {
-      distributorId: '2',
-      name: 'example2',
-      status: DistributorStatus.Submitted
+      id: '2',
+      distributor: {
+        id: 'distributor-1',
+        name: 'example2',
+        status: RelationshipStatus.Submitted
+      }
     }
-  ] as MyDistributor[];
+  ];
 
   const mockResponse = {
-    items : mockDistributors,
+    items : mockRelationships,
     itemCount: 3,
     totalPages: 1,
     totalItems: 3,
@@ -81,17 +85,13 @@ describe('DistributorsGridComponent', () => {
       const routerStub = MockService(Router);
 
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-        myDistributors$: EMPTY,
+        relationships$: EMPTY,
         erpVendors$: EMPTY,
-        approvedDistributors$: EMPTY,
+        isLoadedRelationshipFailure$: EMPTY,
         isDeletedRelationshipSuccess$: EMPTY,
         isDeletedRelationshipFailure$: EMPTY,
-        loadMyDistributors() {},
+        loadRelationships() {},
         deleteRelationship() {},
-      });
-
-      const distributorManagementServiceStub = MockService(DistributorManagementService, {
-        getMyDistributors: () => EMPTY
       });
 
       const contractorIntegrationServiceStub = MockService(ContractorIntegrationService, {
@@ -109,15 +109,21 @@ describe('DistributorsGridComponent', () => {
       });
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }),
+        ],
         declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent), MockComponent(EditRelationshipComponent), MockDirective(SpinnerDirective)],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
+            { provide: DistributorsGridConfig, useFactory: () => gridConfigStub },
           { provide: Router, useFactory: () => routerStub },
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
-          { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
           { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationServiceStub },
           { provide: StateService, useFactory: () => stateServiceStub },
         ],
@@ -191,60 +197,38 @@ describe('DistributorsGridComponent', () => {
     });
   });
 
-  describe('Load Distributors', () => {
+  describe('Load Relationships', () => {
     [{}, {pageNumber:1, pageSize: 20}].forEach((pagination) => {
-      it(`should call the loadDistributor with pageNumber=${pagination.pageNumber} and pageSize=${pagination.pageSize}`, () => {
-        let loadDistributorsSpy;
+      it(`should call the loadRelationships with pageNumber=${pagination.pageNumber} and pageSize=${pagination.pageSize}`, () => {
+        let loadRelationshipsSpy;
         const fixture = TestBed.createComponent(DistributorsGridComponent);
         const component = fixture.componentInstance;
 
         const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+        distributorManagementFacade.isCreatedRelationshipFailure$ = EMPTY;
 
         if(pagination.pageNumber && pagination.pageSize) {
-          loadDistributorsSpy = spyOn(distributorManagementFacade, "loadMyDistributors")
+          loadRelationshipsSpy = spyOn(distributorManagementFacade, "loadRelationships")
             .withArgs(pagination.pageNumber, pagination.pageSize).and.returnValue();
-          distributorManagementFacade.myDistributors$ = of(mockResponse);
 
-          component.loadDistributors({skip: 0, take: pagination.pageSize} as any);
+          distributorManagementFacade.relationships$ = of(mockResponse);
+
+          component.loadRelationships({skip: 0, take: pagination.pageSize} as any);
         } else {
-          loadDistributorsSpy = spyOn(distributorManagementFacade, "loadMyDistributors")
+          loadRelationshipsSpy = spyOn(distributorManagementFacade, "loadRelationships")
             .withArgs(1, 100).and.returnValue();
-          distributorManagementFacade.myDistributors$ = of(mockResponse);
+          distributorManagementFacade.relationships$ = of(mockResponse);
 
-          component.loadDistributors({skip: 0, take: 100} as any);
+          component.loadRelationships({skip: 0, take: 100} as any);
         }
 
         fixture.detectChanges();
 
         if(pagination.pageNumber && pagination.pageSize) {
-          expect(loadDistributorsSpy).toHaveBeenCalledWith(1, 20);
+          expect(loadRelationshipsSpy).toHaveBeenCalledWith(1, 20);
         } else {
-          expect(loadDistributorsSpy).toHaveBeenCalledWith(1, 100);
+          expect(loadRelationshipsSpy).toHaveBeenCalledWith(1, 100);
         }
-      });
-
-      it('should return valid data', () => {
-        const fixture = TestBed.createComponent(DistributorsGridComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const distributorManagementService = TestBed.inject(DistributorManagementService);
-        spyOn(distributorManagementService, "getMyDistributors")
-          .withArgs(1, 99).and.returnValue(
-            of({
-              items: [...mockDistributors],
-              pageSize: 1,
-              totalItems: 2,
-            } as Paginated<MyDistributor>)
-          );
-
-      component.loadDistributors({skip: 0, take: 99} as any)
-        .then((result) => {
-          expect(result).toEqual({
-            data: mockDistributors,
-            totalCount: 2,
-          });
-        });
       });
     });
 
@@ -254,11 +238,11 @@ describe('DistributorsGridComponent', () => {
       fixture.detectChanges();
 
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      spyOn(distributorManagementFacade, 'loadMyDistributors').and.returnValue();
-      distributorManagementFacade.myDistributors$ = of(null);
+      spyOn(distributorManagementFacade, 'loadRelationships').and.returnValue();
+      distributorManagementFacade.relationships$ = of(null);
 
       component
-        .loadDistributors({
+        .loadRelationships({
           skip: 40,
           take: 20,
         } as any)
@@ -268,6 +252,32 @@ describe('DistributorsGridComponent', () => {
             totalCount: 0,
           } as any);
         });
+    });
+
+    it('should stop the spinner and display a tost error message when the GET relationship operation failed', () => {
+      const fixture = TestBed.createComponent(DistributorsGridComponent);
+      const component = fixture.componentInstance;
+      let isLoadedRelationshipFailureSubject: Subject<any>;
+
+      fixture.detectChanges();
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+
+      isLoadedRelationshipFailureSubject = new Subject();
+      distributorManagementFacade.isLoadedRelationshipFailure$ = isLoadedRelationshipFailureSubject.asObservable();
+
+      spyOn(distributorManagementFacade, 'loadRelationships');
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.loadDistributorsFailure' as any)
+        .and.returnValue(<any>'Failed to load distributors');
+      spyOn(toastService, 'error');
+
+      component.loadRelationships({skip: 0, take: 100} as any);
+      isLoadedRelationshipFailureSubject.next(true);
+
+      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors');
     });
   });
 
@@ -368,7 +378,7 @@ describe('DistributorsGridComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: RelationshipStatus.Submitted }] });
       mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toEqual('Submitted distributors cannot be removed');
@@ -382,7 +392,7 @@ describe('DistributorsGridComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Approved }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: RelationshipStatus.Approved }] });
       mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toEqual('Remove Distributor');
@@ -409,7 +419,7 @@ describe('DistributorsGridComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: RelationshipStatus.Submitted }] });
       mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
 
       expect(emit).toBeTruthy();
@@ -423,7 +433,7 @@ describe('DistributorsGridComponent', () => {
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: DistributorStatus.Approved }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ status: RelationshipStatus.Approved }] });
       mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toBeFalsy();
@@ -436,7 +446,7 @@ describe('DistributorsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ distributorId: '1', relationshipId: '123', status: DistributorStatus.Approved }],
+        selectedRowsData: [{ id: '123', distributor: { id: '1', status: RelationshipStatus.Approved } }],
       });
 
       const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
@@ -476,7 +486,7 @@ describe('DistributorsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
+        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: RelationshipStatus.Approved }],
       });
 
       const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
@@ -517,7 +527,7 @@ describe('DistributorsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
+        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: RelationshipStatus.Approved }],
       });
 
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
@@ -539,7 +549,7 @@ describe('DistributorsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
+        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: RelationshipStatus.Approved }],
       });
 
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
@@ -557,7 +567,7 @@ describe('DistributorsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
+        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: RelationshipStatus.Approved }],
       });
 
       const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
@@ -598,7 +608,7 @@ describe('DistributorsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
+        selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: RelationshipStatus.Approved }],
       });
 
       const spinnerStates = [];
@@ -612,6 +622,30 @@ describe('DistributorsGridComponent', () => {
       spinnerStates.push(component.showBusy);
 
       expect(spinnerStates).toEqual([true, false]);
+    });
+  });
+
+  describe('onEditCompleted', () => {
+    it('should reload the dataSource on onEditCompleted', () => {
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getDataSource: jasmine.createSpy("getDataSource").and.returnValue({
+              reload: mockReload
+            })
+          }
+        },
+      };
+
+      component.onEditCompleted();
+
+      expect(component.mepGrid.dxGrid.instance.getDataSource).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.getDataSource().reload).toHaveBeenCalled();
     });
   });
 });

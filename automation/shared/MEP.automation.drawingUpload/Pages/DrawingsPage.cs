@@ -28,10 +28,14 @@ namespace MEP.automation.drawingUpload.Pages
 
     public By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
+    private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
+    private By _byDeleteDrawingsButton = By.Id("new-drawing-list-delete-button");
     private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
+    private By _byDrawingRestrictedPrompt = By.CssSelector("[class=\"dx-popup-content dx-dialog-content\"]");
     private By _byDrawingThumbnail = By.CssSelector("#newDrawingsListGrid .thumbnail-body");
+    private By _byNoDrawingsMessage = By.CssSelector("[class=\"infographic-title\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-row='0'][title='None']");
     private By _byScaleDropdown = By.CssSelector(".dx-texteditor-container [aria-label=\"Select\"]");
@@ -57,6 +61,10 @@ namespace MEP.automation.drawingUpload.Pages
     #region Methods
 
     public void ClickAssignedDrawingScale() => ActionsHelper.Click(_byAssignedDrawingScale);
+
+    public void ClickConfirmDrawingDeleteButton() => ActionsHelper.Click(_byConfirmDrawingDeleteButton);
+
+    public void ClickDeleteDrawingsButton() => ActionsHelper.Click(_byDeleteDrawingsButton);
 
     public void ClickDownloadDrawingsButton() => ActionsHelper.Click(_byDownloadDrawingsButton);
 
@@ -110,6 +118,10 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(_byDrawingName, index: index);
 
+    public string ReturnTextDrawingRestrictedPrompt() => ActionsHelper.ReturnText(_byDrawingRestrictedPrompt);
+
+    public string ReturnTextNoDrawingsMessage() => ActionsHelper.ReturnText(_byNoDrawingsMessage);
+
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(_byUploadedDate, index: index);
 
     public void SendKeysDrawingRenameTextField(string updatedDrawingName) => ActionsHelper.SendKeys(_byDrawingNameTextField, updatedDrawingName);
@@ -139,6 +151,17 @@ namespace MEP.automation.drawingUpload.Pages
       var finalPath = string.Join(" \n ", paths);
 
       UploadDrawingInputField.SendKeys(finalPath);
+    }
+
+    public void UploadDrawingToDocumentManager(string drawingFileName, FileExtension fileExtension)
+    {
+      WaitHelper.WaitUntilUrlContains("attachments", Times.MINUTE);
+
+      var currentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+      var s = Path.DirectorySeparatorChar;
+      var drawingPath = $"{currentPath}{s}DrawingFiles{s}{drawingFileName}.{fileExtension.ToString().ToLower()}";
+
+      UploadDrawingInputField.SendKeys(drawingPath);
     }
 
     public void WaitForDrawingNameToBeVisible(string drawingName)

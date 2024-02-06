@@ -2,12 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { PriceFileProcessingListGridColumnDefinition } from './price-file-processing-list-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { PriceFileProcessingListGridConfig } from './price-file-processing-list-grid-config';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 describe('PriceFileProcessingListGridConfig', () => {
   beforeEach(() => {
     const priceFileProcessingListGridColumnDefinition = MockService(PriceFileProcessingListGridColumnDefinition, {
-      processedOn: {
-        dataField: 'processedOn',
+      dateProcessed: {
+        dataField: 'dateProcessed',
       },
       distributorBranch: {
         dataField: 'distributorBranch',
@@ -28,33 +28,40 @@ describe('PriceFileProcessingListGridConfig', () => {
         dataField: 'status',
       },
       action: {
-        dataField: 'action',
+        dataField: 'hasPriceAlerts',
       },
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         PriceFileProcessingListGridConfig,
         {
           provide: PriceFileProcessingListGridColumnDefinition,
           useFactory: () => priceFileProcessingListGridColumnDefinition,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
 
   it('should provide right columns to the price file processing list grid and right setup for pagination', () => {
     const dataFields = [
-      'processedOn',
+      'dateProcessed',
       'distributorBranch',
       'fileName',
       'source',
       'totalItems',
       'processedItems',
       'status',
-      'action',
+      'hasPriceAlerts',
     ];
     const allowedPageSizes: number[] = [25, 50, 100];
 

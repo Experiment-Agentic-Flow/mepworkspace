@@ -6,7 +6,7 @@
       </div>
       <div class="project-gr">
         <div class="project-gr-1">
-          <hcworkspace-sysque-select-box
+          <sysque-select-box
             [data]="projects"
             placeholder="Project"
             [key]="null"
@@ -14,7 +14,7 @@
             [showClearButton]="true"
             [width]="150"
             [height]="30"
-          ></hcworkspace-sysque-select-box>
+          ></sysque-select-box>
 
           <div class="group-btn">
             <modus-button button-style="borderless">
@@ -77,7 +77,9 @@
   </div>
   <div class="content-container">
     <div class="filter-container">
-      <hcworkspace-circuit-filter *ngIf="showFilter"></hcworkspace-circuit-filter>
+      <sysque-conduit-filter *ngIf="showConduitFilter"></sysque-conduit-filter>
+      <sysque-containment-filter *ngIf="showContainmentFilter"></sysque-containment-filter>
+      <sysque-panel-circuit-filter *ngIf="showFilter"></sysque-panel-circuit-filter>
     </div>
     <div class="data-grid-container">@toDo dxDataGid placeholder</div>
   </div>

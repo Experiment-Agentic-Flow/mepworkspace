@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import {
     FieldPath, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, ChangeType, ChangeMethod, HistoryFieldChange, DataType,FieldInfo,
     ChangeModel, ConditionCriteria, RepositoryById
@@ -27,10 +27,17 @@ describe(EstimateChangeHelper.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+            ],
             providers: [
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-                TranslocoHelper.provide()
+                        TranslocoHelper.provide()
             ]
         }).compileComponents();
     });

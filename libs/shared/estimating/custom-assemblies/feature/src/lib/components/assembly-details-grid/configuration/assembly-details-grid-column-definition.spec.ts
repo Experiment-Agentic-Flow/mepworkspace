@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService} from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -13,10 +13,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [],
       providers: [
         AssemblyDetailsGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useValue: { translate: () => { return '' } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
@@ -100,7 +100,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
 
       const result = columnDefinitions.validateQuantity({ value: 3 });
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
 
     [0, -2].forEach((quantity) => {
@@ -113,7 +113,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
 
         const result = columnDefinitions.validateQuantity({ value: quantity });
 
-        expect(result).toBeFalse();
+        expect(result).toBe(false);
       });
     });
 
@@ -225,7 +225,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
 
     it('should added validation "validateQuantityForCountWith3D" when access3DViewer is true', () => {
       const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate').and.returnValue('assembly3DQuantityMessage');
+      jest.spyOn(transloco, 'translate').mockReturnValue('assembly3DQuantityMessage');
 
       const stateService = TestBed.inject(StateService);
       stateService.access3DViewer$ = of(true);

@@ -57,6 +57,12 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickSpecificStatusInDropdown(drawingStatus);
     }
 
+    public void DeleteDrawings()
+    {
+      _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _drawingsPage.ClickDeleteDrawingsButton();
+    }
+
     public string[] ReturnScaleTextAllDrawings()
     {
       var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
@@ -140,6 +146,11 @@ namespace MEP.automation.drawingUpload.Helper
     public void UploadAnyDrawings(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
     {
       _drawingsPage.UploadDrawings(drawings);
+    }
+
+    public void UploadAnyDrawingToDocumentManager(string drawingFileName, FileExtension fileExtension)
+    {
+      _drawingsPage.UploadDrawingToDocumentManager(drawingFileName, fileExtension);
     }
 
     public void UploadDrawingsAndWaitToBeUploaded(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)

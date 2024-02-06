@@ -119,8 +119,8 @@ describe('ImportDialogHandler', () => {
 
   describe('importDialogCallback', () => {
 
-    [{ shopStandards, requests: standardRequests }, { shopStandards: shopStandardsDuplicateNames, requests: standardDuplicatesRequests }].forEach(testCase => {
-      it('should prepare data and call import shop standard from facade', () => {
+    test.each([{ shopStandards, requests: standardRequests }, { shopStandards: shopStandardsDuplicateNames, requests: standardDuplicatesRequests }])
+      ('should prepare data and call import shop standard from facade', (testCase) => {
         const shopStandardIds = ['ShopStandard 1', 'AShopStandard 2', 'UiStandard 3']
         jest.spyOn(importDialogHandler, "dialogHide").mockImplementation();
         jest.spyOn(hvacFacade, "importShopStandards").mockImplementation();
@@ -132,7 +132,6 @@ describe('ImportDialogHandler', () => {
 
         expect(importDialogHandler.dialogHide).toHaveBeenCalled();
         expect(hvacFacade.importShopStandards).toHaveBeenCalledWith(dummyShopId, dummyProjectId, testCase.requests);
-      });
     });
 
     it('empty shop standards ids to import', () => {

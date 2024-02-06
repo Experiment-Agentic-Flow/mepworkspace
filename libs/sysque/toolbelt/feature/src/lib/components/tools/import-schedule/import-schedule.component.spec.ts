@@ -8,6 +8,8 @@ import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-ty
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
 import { of } from 'rxjs';
 import { IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
+import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
@@ -17,12 +19,17 @@ describe('ImportScheduleComponent', () => {
     windowResize: jest.fn(),
     browseImportSchedule: jest.fn()
   }
+  const mockToolbeltFacade = {
+    showWindow: jest.fn()
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
       imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule],
       providers: [        
-        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },],
+        { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },
+        {provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade}],
     }).compileComponents();
   });
 
@@ -35,6 +42,18 @@ describe('ImportScheduleComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call showWindow method of toolbeltFacade on initialization', () => {
+    const spy = jest.spyOn(mockToolbeltFacade, 'showWindow');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should add an event listener for storage events on initialization', () => {
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+    component.ngOnInit();
+    expect(addEventListenerSpy).toHaveBeenCalled();
   });
 
   it('should disable the import button if the selected file has an invalid extension', () => {
@@ -106,7 +125,7 @@ describe('ImportScheduleComponent', () => {
     });
     component.scheduleName = 'Test Schedule';
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Success</b>&nbsp <b>"' + component.scheduleName + '"</b> was imported successfully');
+    expect(component.warningMessage).toEqual('<b>"' + component.scheduleName + '"</b> was imported successfully');
   });
 
   it('should show the alert Error message when OnImportClick returns ExcelNotFound', () => {
@@ -115,7 +134,7 @@ describe('ImportScheduleComponent', () => {
       newValue: JSON.stringify(ImportScheduleReturnCodes.ExcelNotFound)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Failure</b>&nbsp Microsoft Excel application not found');
+    expect(component.warningMessage).toEqual('Microsoft Excel application not found');
   });
 
   it('should show the alert Warning message when OnImportClick returns DataNotFound', () => {
@@ -124,7 +143,7 @@ describe('ImportScheduleComponent', () => {
       newValue: JSON.stringify(ImportScheduleReturnCodes.DataNotFound)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp File does not contain importable data');
+    expect(component.warningMessage).toEqual('File does not contain importable data');
   });
 
   it('should show the alert Warning message when OnImportClick returns DuplicateName', () => {
@@ -134,7 +153,7 @@ describe('ImportScheduleComponent', () => {
     });
     component.scheduleName = 'Test Schedule';
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp <b>"' + component.scheduleName + '"</b> is already in use, please input a unique unused name');
+    expect(component.warningMessage).toEqual('<b>"' + component.scheduleName + '"</b> is already in use, please input a unique unused name');
   });
 
   it('should show the alert Warning message when OnImportClick returns GeneralError', () => {
@@ -143,6 +162,6 @@ describe('ImportScheduleComponent', () => {
       newValue: JSON.stringify(ImportScheduleReturnCodes.GeneralError)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Something went wrong, please try again');    
+    expect(component.warningMessage).toEqual('Something went wrong, please try again');    
   });
 });

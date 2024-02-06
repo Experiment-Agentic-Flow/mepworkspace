@@ -18,6 +18,7 @@
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings",
     "updateUserAppSettingsError": "Failed to update user app settings",
+    "customSymbolPoints": "Symbol Points",
     "stylesSettings": "Styles",
     "layerTemplatesSettings": "Layer Templates",
     "symbolPointsSettings": "Symbol Points",
@@ -40,9 +41,7 @@
   "symbolPoints": {
     "applyChanges": "Apply Changes",
     "search": "Search",
-    "noDataFound": "No data found",
-    "symbolPointsUpdated": "Symbol points updated",
-    "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated"
+    "noDataFound": "No data found"
   },
   "performanceSettings": {
     "performance": "Performance",

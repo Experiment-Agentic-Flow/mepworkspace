@@ -10,9 +10,10 @@ import { LocalStorageService } from '../../../../../../utils/src/lib/local-stora
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemState } from '../../../models/system-state';
 import { Router } from '@angular/router';
+import { BackendService } from '../../../../../../utils/src/lib/sysque-backend/backend.service';
 
 @Component({
-  selector: 'hcworkspace-convert-options',
+  selector: 'sysque-convert-options',
   templateUrl: './convert-options.component.html',
   styleUrls: ['./convert-options.component.scss'],
 })
@@ -50,12 +51,14 @@ export class ConvertOptionsComponent implements OnInit {
     public messageHandler: DotNetRequestMessageService,
     public localStorageService: LocalStorageService,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private router: Router
+    private router: Router,
+    private service: BackendService
   ) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
   }
   ngOnInit(): void {
+    this.service.onShowWindow();
     this.getButtonContent();
     this.systemState = this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
     this.systemName = this.systemState?.selectedSystem ?? '';
@@ -118,10 +121,11 @@ export class ConvertOptionsComponent implements OnInit {
 
   closeWindow() {
     this.visible = false;
-    const response = this.messageHandler.sendRequest('CloseBtnClick');
+    this.messageHandler.sendRequest('CloseBtnClick');
     this.ngOnDestroy();
     this.close.emit();
   }
+
   savedata(event) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.convertSystemInfo.SystemName = this.systemName;
@@ -130,9 +134,10 @@ export class ConvertOptionsComponent implements OnInit {
     this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
     this.closeWindow();
   }
+
   showAlert() {
     this.warningMessage =
-      '<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
+      '<span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
     this.alertType = AlertType.WarningNextLine;
     this.showOrNotShow = true;
     this.showClose = false;

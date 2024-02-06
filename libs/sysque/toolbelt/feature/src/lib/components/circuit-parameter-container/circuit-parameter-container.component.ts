@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-circuit-parameter-container',
+  selector: 'sysque-circuit-parameter-container',
   templateUrl: './circuit-parameter-container.component.html',
   styleUrls: ['./circuit-parameter-container.component.scss'],
 })
@@ -9,6 +9,8 @@ export class CircuitParameterContainerComponent {
 
   menuState: Map<string, boolean> = new Map<string, boolean>();
   showFilter = false;
+  showConduitFilter = false;
+  showContainmentFilter = false;
   projects = ['project1', 'project2', 'project3'];
   constructor() {
     this.menuState.set("circuit", true);
@@ -32,6 +34,19 @@ export class CircuitParameterContainerComponent {
       this.showFilter = false;
     }
 
+    if (targetKey == "conduitData") {
+      this.showConduitFilter = true;
+    }
+    else {
+      this.showConduitFilter = false;
+    }
+
+    if (targetKey == "cableTrayData") {
+      this.showContainmentFilter = true;
+    }
+    else {
+      this.showContainmentFilter = false;
+    }
   }
 
   onColorValueChange(e: any) {

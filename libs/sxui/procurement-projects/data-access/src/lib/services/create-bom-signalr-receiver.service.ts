@@ -12,10 +12,12 @@ export class CreateBomSignalRReceiverService {
 
   public createBomSuccessSubject = new Subject<string>();
   public createBomFailedSubject = new Subject<string>();
+  public createBomProgressUpdatedSubject = new Subject<number>();
   public createBomRequest = new Subject<string>();
 
   public createBomSuccess$ = this.createBomSuccessSubject.asObservable();
   public createBomFailed$ = this.createBomFailedSubject.asObservable();
+  public createBomProgressUpdated$ = this.createBomProgressUpdatedSubject.asObservable();
   public createBomRequest$ = this.createBomRequest.asObservable();
   public signalRConnected$ = this.signalRConnectedSubject.asObservable();
 
@@ -42,6 +44,9 @@ export class CreateBomSignalRReceiverService {
     this.hubConnection
       .start()
       .then(() => {
+        this.hubConnection.on('BomDefinitionProgressUpdated', progress =>{
+          this.createBomProgressUpdatedSubject.next(progress);
+        });
         this.hubConnection.on('BomDefinitionCompleted', bomId => {
           this.createBomSuccessSubject.next(bomId);
         });
@@ -53,6 +58,7 @@ export class CreateBomSignalRReceiverService {
       .catch((e) => {
         console.log(e);
         this.signalRConnectedSubject.next(false);
+        this.createBomProgressUpdatedSubject.next(undefined);
         this.createBomSuccessSubject.next(undefined);
         this.createBomFailedSubject.next(undefined);
     });

@@ -23,7 +23,6 @@ export interface IEnvironment {
 
   readonly ampURI: string;
   readonly patternURI: string;
-  readonly annotationsURI: string;
   readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
@@ -35,9 +34,6 @@ export interface IEnvironment {
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
-  readonly copyJobOrchestratorURI: string;
-  readonly copyJobSagaHubConfig: { hubName: string; url: string };
-  readonly distributorManagementURI: string;
   readonly distributorURI: string;
   readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
@@ -67,16 +63,11 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
-  readonly luckinsURI: string;
-  readonly luckinsURIv2: string;
   readonly mcaaWebLemURI: string;
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
-  readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
-  readonly takeoffOrchestratorURI: string;
-  readonly takeoffSagaHubConfig: { hubName: string; url: string };
   readonly termsCommonTag: string;
   readonly toolsURI: string;
   readonly topazAssembliesURI: string;
@@ -84,7 +75,6 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly viewsURI: string;
-  readonly wbsReferenceDataURI: string;
   readonly workbenchRegionsIndustries: RegionIndustries[];
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
@@ -136,7 +126,6 @@ export class IEnvironmentTest implements IEnvironment {
 
   ampURI = null;
   patternURI = null;
-  annotationsURI = null;
   applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
@@ -148,9 +137,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
-  copyJobOrchestratorURI = null;
-  copyJobSagaHubConfig = null;
-  distributorManagementURI = null;
   distributorURI = null;
   relationshipManagerURI = null;
   contractorIntegrationURI = null;
@@ -175,16 +161,11 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
-  luckinsURI = null;
-  luckinsURIv2 = null;
   mcaaWebLemURI = null;
   myTrimbleURI = null;
   organizerURI = null;
   scalesURI = null;
-  symbolPointsURI = null;
   summaryV2_URI = null;
-  takeoffOrchestratorURI = null;
-  takeoffSagaHubConfig = null;
   termsCommonTag = null;
   toolsURI = null;
   topazAssembliesURI = null;
@@ -192,7 +173,6 @@ export class IEnvironmentTest implements IEnvironment {
   topazURI = null;
   trimbleEcom = null;
   viewsURI = null;
-  wbsReferenceDataURI = null;
   logRocketKey = null;
   mantaEmailServiceURI = null;
   requestSupplierFromAddress = null;

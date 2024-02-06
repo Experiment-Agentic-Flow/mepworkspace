@@ -4,6 +4,7 @@
   "distributorsGrid": {
     "deleteDistributorSuccess": "Successfully removed supplier",
     "deleteDistributorFailure": "Failed to remove supplier",
+    "loadDistributorsFailure": "Failed to load suppliers",
     "deleteTooltip": "Remove Supplier",
     "disableDeleteTooltip": "Select a supplier to remove",
     "disableDeleteTooltipOnSubmittedStatus": "Submitted suppliers cannot be removed",
@@ -108,6 +109,10 @@
     "title": "Edit Supplier Details",
     "erpVendorCodeLabel": "ERP Vendor Code",
     "erpVendorCodePlaceholder": "Select ERP Vendor Code",
+    "supplierName": "Supplier Name",
+    "address": "Address",
+    "email": "Email",
+    "infoLabel": "Add multiple emails by separating them with a comma.",
     "cancel": "Cancel",
     "save": "Save Changes"
   },

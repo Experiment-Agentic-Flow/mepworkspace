@@ -5,9 +5,10 @@
 import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { ADD_FITTING_POPUP_FACADE_TOKEN, IAddFittingPopupFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
+import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
-  selector: 'add-fitting-popup',
+  selector: 'sysque-add-fitting-popup',
   templateUrl: './add-fitting-popup.component.html',
   styleUrls: ['./add-fitting-popup.component.scss'],
 })
@@ -29,9 +30,11 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
   isManageMode: boolean = false;
   isApplyButtonDisabled: boolean = true;
   isManageModeSubscription: Subscription;
-  constructor( @Inject(ADD_FITTING_POPUP_FACADE_TOKEN) public facade: IAddFittingPopupFacade) {}
+  constructor( @Inject(ADD_FITTING_POPUP_FACADE_TOKEN) public facade: IAddFittingPopupFacade,
+  @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade) {}
 
   ngOnInit(): void {
+    this.toolbeltFacade.showWindow();
     this.facade.InitializeSystemInfo();
 
     this.isManageMode$ = this.facade.selectManageMode();
@@ -47,6 +50,10 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
     } else {
       this.facade.sendClosePopupAction(false);
     }
+  }
+
+  onManageModeDoneClick(){
+    this.facade.sendClosePopupActionForManageMode(false);
   }
 
   ngOnDestroy(): void {

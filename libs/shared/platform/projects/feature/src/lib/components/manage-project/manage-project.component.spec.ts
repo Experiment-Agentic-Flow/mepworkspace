@@ -1,7 +1,7 @@
 import { SimpleChange, getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
+import { MatTabsModule } from '@angular/material/tabs';
 import { By } from '@angular/platform-browser';
 import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -14,7 +14,7 @@ import {
 } from '@hcworkspace/shared/platform/projects/model';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -65,7 +65,15 @@ describe('ManageProjectComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, MockModule(MatTabsModule)],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        MockModule(MatTabsModule)
+      ],
       declarations: [
         ManageProjectComponent,
         MockDirective(SpinnerDirective),
@@ -73,7 +81,6 @@ describe('ManageProjectComponent', () => {
         MockComponent(CivicAddressComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: FormBuilder, useValue: formBuilder },
         { provide: ManageProjectService, useValue: manageProjectService },
@@ -189,6 +196,12 @@ describe('ManageProjectComponent', () => {
       createComponent();
       expect(component.currentUserId).toEqual('userId');
     });
+
+    it('should populate tabs array', () => {
+      createComponent();
+      component.onShowing();
+      expect(component.tabs.length).toEqual(2);
+    });
   });
 
   describe('onShown()', () => {
@@ -204,6 +217,7 @@ describe('ManageProjectComponent', () => {
 
     it('should focus on projectNameInput nativeElement', () => {
       createComponent(() => {
+        component.onShowing();
         component.isPopUpVisible = true;
       });
       const compiled = fixture.debugElement.nativeElement;
@@ -363,6 +377,17 @@ describe('ManageProjectComponent', () => {
 
       expect(manageProjectService.patchFormValue).toHaveBeenCalled();
       expect(getUsersForViewSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onStartDateChanged', () => {
+    it('should call updateValueAndValidity for endDate when startDate is changed', () => {
+      createComponent();
+      const spy = spyOn(component.projectForm.controls['endDate'], 'updateValueAndValidity');
+
+      component.onStartDateChanged();
+
+      expect(spy).toHaveBeenCalled();
     });
   });
 
@@ -526,6 +551,7 @@ describe('ManageProjectComponent', () => {
         usersToAdd: mockUsersToAdd,
         usersToRemove: mockUsersToRemove,
         currentUserRole: 'TEST_ADMIN',
+        resetProject: true,
       };
 
       component.onUpdateEvent();
@@ -629,6 +655,7 @@ describe('ManageProjectComponent', () => {
     it('should be called on enter key', () => {
       createComponent(() => {
         spyOn(component, 'onCreateEvent');
+        component.onShowing();
         component.isPopUpVisible = component.isNewProject = true;
       });
 
@@ -845,6 +872,17 @@ describe('ManageProjectComponent', () => {
         expect(projectsFacade.createAddress).toHaveBeenCalledWith(expected);
         expect(closePopUpSpy).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('onTabChange()', () => {
+    it('should change tab', () => {
+      createComponent();
+
+      component.onShowing();
+      component.onTabChange({detail:"projectAddressTab"});
+
+      expect(component.tabs[1].active).toEqual(true);
     });
   });
 

@@ -176,3 +176,9 @@ Scenario: Copy paste rectangle annotation on different drawing with custom layer
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
+
+@annotationLock
+Scenario: Lock rectangular annotation via the context menu
+  Given the estimator for LcSelenium has logged in
+  When the estimator locks the rectangular annotation via the context menu
+  Then the estimator validates the annotation is locked via the context menu

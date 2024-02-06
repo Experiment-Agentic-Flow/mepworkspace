@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { ApplyResponse, Phase } from '../../../../../common/data-access/src/lib/common.models';
-import { LoadEntity, LoadType, Loading, ViewLoad } from './load.models';
+import { ApplyResponse, MaxDisconnectionTimeMode, Phase } from '../../../../../common/data-access/src/lib/common.models';
+import { LoadEntity, Loading, ViewLoad } from './load.models';
 
 // export const initLoad = createAction('[Load Page] Init');
 export const getLoadOptions = createAction('[Get Load Options]', props<{ projectId: string, loadId: string }>());
@@ -35,3 +35,11 @@ export const getIs30mARcdRequiredFailure = createAction('Get Is 30 mA Rcd Requir
 export const getIsAfddRequired = createAction('[Get Is Afdd Required]');
 export const getIsAfddRequiredSuccess = createAction('Get Is Afdd Required Success', props<{ isAfddRequired: boolean | null | undefined }>());
 export const getIsAfddRequiredFailure = createAction('Get Is Afdd Required Failure', props<{ error: any }>());
+
+export const setMaxDisconnectionTimeMode = createAction('[Set Load Max Disconnection Time Mode]', props<{ maxDisconnectionTimeMode: MaxDisconnectionTimeMode }>());
+export const setDisconnectionTime = createAction('[Set Load Disconnection Time]', props<{ disconnectionTime: number }>());
+
+export const setDiversityFactor = createAction('[Set Load Diversity Factor]', props<{ diversityFactor: number }>());
+export const setIsDuty = createAction('[Set Load Is Duty]', props<{ isDuty: boolean }>());
+
+export const setMaxCableSize = createAction('[Set Load Max Cable Size]', props<{ maxCableSize: number | null }>());

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { EstimateActions, EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -13,8 +13,8 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -37,20 +37,22 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const copyJobOrchestratorConfigStub = {
-      copyJobSagaHubConfig: {
-        url: 'test_url',
-        hubName: 'duplicateEstimateTest',
-      },
-    } as CopyJobOrchestratorConfig;
+        hubName: 'DuplicateHub',
+        url: 'http://copyJobOrchestrator.service'
+    };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule],
+      imports: [HttpClientTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         HcuiEstimatesEffects,
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
         { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
@@ -66,7 +68,7 @@ describe('HcuiEstimatesEffects', () => {
               },
             }),
         },
-        { provide: CopyJobOrchestratorConfig, useFactory: () => copyJobOrchestratorConfigStub },
+        { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
       ],
@@ -268,12 +270,6 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   it('should start hub and handle "DuplicateEstimateCompleted" event', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      hubName: 'DuplicateHub',
-      url: 'http://copyJobOrchestrator.service',
-    };
-
     const estimate: Estimate = <any>{
       id: 'estimate-1',
     };
@@ -307,6 +303,7 @@ describe('HcuiEstimatesEffects', () => {
     expect(hcuiEstimatesEffect.listenToDuplicateEvents$).toBeObservable(
       hot('(ab|)', {
         a: HcuiEstimateActions.duplicateEstimateSuccess({
+          isNewProject: undefined,
           duplicateEstimateInformation: { success: true, estimate: duplicateResult.estimate },
         }),
         b: { type: 'fake-startSignalRHub', hub },
@@ -315,12 +312,6 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   it('should start hub and handle "DuplicateEstimateFailed" event', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      hubName: 'DuplicateHub',
-      url: 'http://copyJobOrchestrator.service',
-    };
-
     const errorMessage: string = 'duplicate estimate failed';
     const duplicateResult = { success: true, errorMessage: errorMessage };
     const hub = {
@@ -360,12 +351,6 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   it('should filter the hub', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      hubName: 'DuplicateHub',
-      url: 'http://copyJobOrchestrator.service',
-    };
-
     spyOn(ngrxSignalr, 'switchMapHubToAction').and.callThrough();
     spyOn(ngrxSignalr, 'startSignalRHub').and.callThrough();
 
@@ -383,11 +368,6 @@ describe('HcuiEstimatesEffects', () => {
     actions$ = hot('a|', {
       a: signalrDisconnected({ hubName: 'DuplicateHub', url: 'http://copyJobOrchestrator.service' }),
     });
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      hubName: 'DuplicateHub',
-      url: 'http://copyJobOrchestrator.service',
-    };
 
     const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
 
@@ -434,9 +414,7 @@ describe('HcuiEstimatesEffects', () => {
       ] as EstimateInfo[];
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(of(estimates));
       actions$ = hot('a', {
-        a: HcuiEstimateActions.loadCustomerEstimates({
-          allUserProjects: ['1234'],
-        }),
+        a: HcuiEstimateActions.loadCustomerEstimates(),
       });
       subject.loadCustomerEstimates$.subscribe();
       expect(subject.loadCustomerEstimates$).toBeObservable(
@@ -452,9 +430,7 @@ describe('HcuiEstimatesEffects', () => {
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(throwError(errorMessage));
 
       actions$ = hot('a', {
-        a: HcuiEstimateActions.loadCustomerEstimates({
-          allUserProjects: ['1234'],
-        }),
+        a: HcuiEstimateActions.loadCustomerEstimates(),
       });
 
       expect(subject.loadCustomerEstimates$).toBeObservable(

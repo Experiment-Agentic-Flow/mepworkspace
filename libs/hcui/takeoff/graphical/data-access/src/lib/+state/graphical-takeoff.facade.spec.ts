@@ -20,18 +20,6 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  describe('updateScale', () => {
-    it('should dispatch an action to update scale', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(GraphicalTakeoffFacade);
-      subject.updateScale('drawing-id', 0.75);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
-        GraphicalTakeoffActions.updateScale({ drawingId: 'drawing-id', scaleMultiplierRatio: 0.75 })
-      );
-    });
-  });
-
   describe('updateAnnotationGroup', () => {
     it('should dispatch an action to update annotations', () => {
       const annotations = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
@@ -59,6 +47,29 @@ describe('ItemManagerFacade', () => {
           annotationGroup: annotations,
           count: 12.34,
           length: 56.78,
+        })
+      );
+    });
+  });
+
+  describe('updateLineItemByChangingAnnotationGroup', () => {
+    it('should dispatch an action that updates or deletes line item after annotation is changed or deleted', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+      const annotationDetails = {
+        annotationGroup: <any>{},
+        countedCount: 5,
+        countedLength: 2,
+      };
+
+      subject.updateLineItemByChangingAnnotationGroup(['id1', 'id2'], annotationDetails);
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+          itemIds: ['id1', 'id2'],
+          annotationDetails: annotationDetails,
         })
       );
     });
@@ -121,57 +132,5 @@ describe('ItemManagerFacade', () => {
     subject.initializeStateForCreateLineItemsAnnotation();
 
     expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
-  });
-
-  describe('showDrawingSnackbarInPrimaryDrawingWindow', () => {
-    it('should dispatch an action that show drawing snackbar in primary drawing window', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(GraphicalTakeoffFacade);
-
-      const takeoffTool = {
-        id: 'manualCountTakeoff',
-        executeImmediately: true,
-        name: 'manualCountTakeoff',
-        tool: {
-          isAddition: false,
-          groupId: '',
-          takeoffId: null,
-        },
-        svgIcon: '',
-        enabled: true,
-        active: false,
-      } as CanvasCommand;
-
-      subject.showDrawingSnackbarInPrimaryDrawingWindow('id1', 'description', takeoffTool);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        GraphicalTakeoffActions.showDrawingSnackbarInPrimaryDrawingWindow({
-          selectedLineItemId: 'id1',
-          itemDescription: 'description',
-          takeoffTool: takeoffTool,
-        })
-      );
-    });
-  });
-
-  describe('setTakeoffToolInSplitWindow', () => {
-    it('should dispatch an action to start drawing takeoff in split window', () => {
-      const takeoffTool = <CanvasCommand>{ id: 'test-id' };
-      const estimateLineItemId = 'test-id';
-
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(GraphicalTakeoffFacade);
-
-      subject.setTakeoffToolInSplitWindow(takeoffTool, estimateLineItemId);
-
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
-        GraphicalTakeoffActions.setTakeoffToolInSplitWindow({
-          takeoffTool: takeoffTool,
-          estimateLineItemId: estimateLineItemId,
-        })
-      );
-    });
   });
 });

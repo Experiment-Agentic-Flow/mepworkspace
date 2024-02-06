@@ -1,11 +1,12 @@
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
 
 export const broadcastShowSnackbarToLinkAnnotation = createAction(
   '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
-  (payload: { selectedLineItemId: string; itemDescription: string; takeoffTool: CanvasCommand }) => ({ payload })
+  (payload: { selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }) => ({ payload })
 );
 
 export const broadcastLinkLineItemAnnotation = createAction(
@@ -36,21 +37,65 @@ export const broadcastUpdateScale = createAction(
   (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
 );
 
-export const broadcastSetTakeoffTool = createAction(
-  '[Split Primary Drawing Broadcast] Set Takeoff Tool',
-  (payload: { takeoffTool: CanvasCommand; estimateLineItemId: string }) => ({ payload })
+export const broadcastSetActiveTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Set Active Takeoff',
+  (payload: {
+    estimateLineItemId: string;
+    measureType: ItemMeasureType;
+    itemDescription: string;
+    takeoffIdValue: string;
+  }) => ({ payload })
 );
 
-export const  broadcastStartDeleteTakeoff = createAction(
+export const broadcastChangeMeasureType = createAction(
+  '[Split Primary Drawing Broadcast] Change Measure Type',
+  (payload: { measureType: ItemMeasureType }) => ({ payload })
+);
+
+export const broadcastStartDeleteTakeoff = createAction(
   '[Split Primary Drawing Broadcast] Start DeleteTakeoff',
-  (payload: { estimateLineItemId: string; annotationGroupId: string, estimateId:string }) => ({ payload })
+  (payload: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) => ({ payload })
 );
 
-export const broadcastDeleteAnnotationFailed = createAction(
-  '[Split Primary Drawing Broadcast] Delete Annotation Failed'
+export const broadcastDeleteTakeoffFailed = createAction(
+  '[Split Primary Drawing Broadcast] Delete Takeoff Failed',
+  (payload: { annotationGroupId: string }) => ({ payload })
 );
 
-export const broadcastDeleteAnnotationSuccess = createAction(
-  '[Split Primary Drawing Broadcast] Delete Annotation Success'
+export const broadcastCancelTakeoffFromSplitTakeoff = createAction(
+  '[Split Primary Drawing Broadcast] Cancel Takeoff From Split Takeoff'
 );
 
+export const broadcastCancelTakeoffFromSplitDrawing = createAction(
+  '[Split Primary Drawing Broadcast] Cancel Takeoff From Split Drawing'
+);
+
+export const broadcastSelectAnnotationByEstimateLineItemId = createAction(
+  '[Split Primary Drawing Broadcast] Select Annotation By Estimate Line Item Id',
+  (payload: { selectedLineItemId: string }) => ({ payload })
+);
+
+export const broadcastSetCurrentAnnotationGroup = createAction(
+  '[Split Primary Drawing Broadcast] Set Current Annotation',
+  (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
+);
+
+export const broadcastCountCleared = createAction('[Split Primary Drawing Broadcast Takeoff Measure] Count Cleared');
+
+export const broadcastLengthCleared = createAction('[Split Primary Drawing Broadcast Takeoff Measure] Length Cleared');
+
+export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
+  '[Split Primary Drawing Broadcast] Update Line Item By Changing Annotation Group',
+  (payload: {
+    itemIds: string[];
+    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  }) => ({ payload })
+);
+
+export const broadcastUpdateLineItemByChangingAnnotationGroupSuccess = createAction(
+  '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Success'
+);
+
+export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
+  '[Split Primary Drawing Broadcast] Update Line Item Annotation Group Failure'
+);

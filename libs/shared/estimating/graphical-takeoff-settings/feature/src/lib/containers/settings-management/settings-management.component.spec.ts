@@ -12,11 +12,12 @@ import {
   VerticalLengths,
   verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';
 import { MaximumZoomLevelComponent } from '../../components/maximum-zoom-level/maximum-zoom-level.component';
@@ -70,6 +71,9 @@ describe('SettingsManagementComponent', () => {
     get enableSymbolPointsFeature$() {
       return of(true);
     },
+    get enableCustomSymbolPointsFeature$() {
+      return EMPTY;
+    },
     get userSettings$() {
       return of(settingsData);
     },
@@ -85,8 +89,14 @@ describe('SettingsManagementComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
         DevextremeTestDoublesModule,
       ],
       declarations: [
@@ -99,10 +109,10 @@ describe('SettingsManagementComponent', () => {
         MockComponent(SettingsToolbarComponent),
         MockComponent(ScalesSettingsComponent),
         MockComponent(MaximumZoomLevelComponent),
+        MockComponent(SymbolPointsOverviewComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Location, useValue: locationStub },
       ],
     }).compileComponents();
@@ -302,6 +312,44 @@ describe('SettingsManagementComponent', () => {
       const symbolPointsElement = fixture.debugElement.query(By.css('#symbol-points-settings'));
 
       expect(symbolPointsElement).toBeDefined();
+    });
+  });
+
+  describe('Custom Symbol Points feature', () => {
+    it('should add custom symbol points tab when enableCustomSymbolPointsFeature$ is true', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'enableCustomSymbolPointsFeature$').and.returnValue(of(true));
+
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const customSymbolPointSetting = component.settingsToolbarSections.find(
+        (settingsToolbarSection) =>
+          settingsToolbarSection.name === 'canvasSettings.companySettings' &&
+          settingsToolbarSection.links.find(
+            (link) => link.template === 'customSymbolPoints' && link.name === 'canvasSettings.customSymbolPoints'
+          )
+      );
+      expect(customSymbolPointSetting).toBeDefined();
+    });
+
+    it('should not add custom symbol points tab when enableCustomSymbolPointsFeature$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'enableCustomSymbolPointsFeature$').and.returnValue(of(false));
+
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const customSymbolPointSetting = component.settingsToolbarSections.find(
+        (settingsToolbarSection) =>
+          settingsToolbarSection.name === 'canvasSettings.companySettings' &&
+          settingsToolbarSection.links.find(
+            (link) => link.template === 'customSymbolPoints' && link.name === 'canvasSettings.customSymbolPoints'
+          )
+      );
+      expect(customSymbolPointSetting).toBeUndefined();
     });
   });
 

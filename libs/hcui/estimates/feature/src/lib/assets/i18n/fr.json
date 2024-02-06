@@ -15,13 +15,6 @@
     "systems": "Systèmes",
     "closeoutInfo": "Informations sur les offres",
     "laborUnits": "Unités de main d'œuvre",
-    "contentLanguage": "Langue du contenu",
-    "contentLanguageRequired": "La langue du catalogue est requise",
-    "contentLanguagePlaceholder": "Sélectionner la langue du contenu",
-    "contentLanguageTypes": {
-      "DECH": "Allemand (Suisse)",
-      "FRCH": "Français (Suisse)"
-    },
     "deleteEstimate": "Supprimer l'offre",
     "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
     "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
@@ -40,8 +33,13 @@
       "MetricScale": "Métrique (centimètres, mètres)",
       "UsScale": "Impériale (pieds, pouces)"
     },
-    "mcaaLaborTranslationKey": "Main d'oeuvre MCAA",
-    "trimbleLaborTranslationKey": "Main d'oeuvre Trimble",
+    "laborUnitNames": {
+      "mcaaLabor": "Main d'oeuvre MCAA",
+      "trimbleLabor": "Main d'oeuvre Trimble",
+      "necaNormal": "NECA normal",      
+      "necaDifficult": "NECA difficile",
+      "necaVeryDifficult": "NECA très difficile"
+    },    
     "createEstimateButton": "Créer une offre",
     "nameRequired": "Le nom est requis",
     "saveEstimateButton": "Enregistrer l'offre",
@@ -87,7 +85,7 @@
       "hvac": "CVC",
       "search": "Rechercher",
       "lastUpdatedDate": "Last Updated",
-      "projectName": "[Project]"
+      "projectName": "Projet"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",
@@ -111,5 +109,5 @@
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",
   "createNewProject": "Créer un nouveau projet",
-  "allEstimates": "[All Estimates]"
+  "allEstimates": "Toutes les offres"
 }

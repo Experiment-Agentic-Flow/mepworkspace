@@ -24,7 +24,15 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     const mepToastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         EstimateAssembliesDataSourceBuilderService,
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
@@ -87,7 +95,6 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
   
       const expectedFilterOptions = [
         ['estimateId', '=', '123'],
-        ['catalog', '=', ContentCatalog.Custom]
       ];
   
       const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
@@ -102,7 +109,6 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       const result = service.getDataSourceConfiguration(null);
   
       expect(result).toBeDefined();
-      //expect(result.key()).toEqual('id');
     });
   });
 

@@ -1,0 +1,40 @@
+import baseConfig from '../../jest.config';
+
+const appName = "csui";
+const workspacePath = "../../"; // Same as baseConfig
+const jestJunitPath = "../../";
+
+const { pathsToModuleNameMapper } = require('ts-jest');
+const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
+
+export default {
+  ...baseConfig,
+  setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
+  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
+  coverageDirectory: `<rootDir>${workspacePath}testreports/${appName}/coverage`,
+  coverageThreshold: {
+    global: {
+      branches: 100,
+      functions: 100,
+      lines: 100,
+      statements: 100
+    }
+  },
+
+  reporters: [
+    'default',
+    [
+      'jest-html-reporter',
+      {
+        outputPath: `<rootDir>${workspacePath}testreports/${appName}/${appName}.html`,
+      }
+    ],
+    [
+      'jest-junit',
+      {
+        outputDirectory: `<rootDir>${jestJunitPath}testreports/${appName}`,
+        outputName: `${appName}.xml`,
+      }
+    ]
+  ]
+};

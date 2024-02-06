@@ -5,7 +5,7 @@ import { Observable, Subscription } from 'rxjs';
 import { CURATE_SEARCH_FACADE_TOKEN ,ICurateSearchFacade} from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/curate-search-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-curate-search',
+  selector: 'sysque-curate-search',
   templateUrl: './curate-search.component.html',
   styleUrls: ['./curate-search.component.scss'],
 })

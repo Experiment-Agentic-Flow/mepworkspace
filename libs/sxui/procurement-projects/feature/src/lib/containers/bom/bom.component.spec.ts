@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -13,6 +13,7 @@ import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BomBreadcrumbsService } from '../../services/bom-breadcrumbs.service';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 
 describe('BomComponent', () => {
   let component: BomComponent;
@@ -51,11 +52,19 @@ describe('BomComponent', () => {
     } as BomModel;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, RouterTestingModule
+      ],
       declarations: [BomComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomItemGridComponent)],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: BomBreadcrumbsService, useFactory: () => bomBreadcrumbsServiceStub },
       ],
@@ -162,30 +171,32 @@ describe('BomComponent', () => {
   });
 
   describe('Create Orders Failure', () => {
-    it('should show red toast when create orders got failure', () => {
-      router = TestBed.inject(Router);
-      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras>{
-          finalUrl: '/testRoute',
-        },
+    [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach(value => {
+      it(`should show red toast when create ${value} got failure`, () => {
+        router = TestBed.inject(Router);
+        spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+          previousNavigation: <NavigationExtras>{
+            finalUrl: '/testRoute',
+          },
+        });
+  
+        sessionStorage.setItem('previousRoute', JSON.stringify({route: '/testRoute'}));
+        initComponent();
+  
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translateObject')
+          .withArgs(`procurementProjects.projectDetails.bomGrid.create${value}sFailure` as any)
+          .and.returnValue(<any>`create${value}sFailure`);
+        const toastService = TestBed.inject(ToastService);
+        spyOn(toastService, 'error');
+        const bomItemGridComponent = fixture.debugElement
+          .query(By.directive(BomItemGridComponent))
+          .injector.get(BomItemGridComponent);
+  
+        bomItemGridComponent.createOrdersFailure.emit(value);
+  
+        expect(toastService.error).toHaveBeenCalledWith(`create${value}sFailure`);
       });
-
-      sessionStorage.setItem('previousRoute', JSON.stringify({route: '/testRoute'}));
-      initComponent();
-
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
-        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure' as any)
-        .and.returnValue(<any>'createOrdersFailure');
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      const bomItemGridComponent = fixture.debugElement
-        .query(By.directive(BomItemGridComponent))
-        .injector.get(BomItemGridComponent);
-
-      bomItemGridComponent.createOrdersFailure.emit();
-
-      expect(toastService.error).toHaveBeenCalledWith('createOrdersFailure');
     });
   });
 

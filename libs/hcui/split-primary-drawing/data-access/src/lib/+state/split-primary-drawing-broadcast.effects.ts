@@ -99,4 +99,76 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  broadcastCancelTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.cancelTakeoff),
+        map(() =>
+          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing())
+        )
+      ),
+    { dispatch: false }
+  );
+
+  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
+              itemIds: action.payload.itemIds,
+              annotationDetails: action.payload.annotationDetails,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
+
+  broadcastUpdateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess),
+
+        map(() => {
+          this.toastService.success(
+            this.translocoService.translate(
+              'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
+            )
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastUpdateLineItemByChangingAnnotationGroupFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure),
+        map(() => {
+          this.toastService.error(
+            this.translocoService.translate(
+              'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
+            )
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  broadcastSetCurrentAnnotationGroup$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.setCurrentAnnotationGroup),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+              currentAnnotation: action.payload.currentAnnotation,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
 }

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -41,13 +41,18 @@ describe('ManageJobComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         DevExtremeModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
       declarations: [ManageJobComponent, MockDirective(SpinnerDirective)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
         { provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade },
         {
@@ -71,6 +76,7 @@ describe('ManageJobComponent', () => {
       { id: 'test', name: 'test' },
       { id: 'test1', name: 'test1' },
     ] as any);
+    stateService.hasProjectsFeatureOnLC$ = of(true);
 
     fixture = TestBed.createComponent(ManageJobComponent);
     component = fixture.componentInstance;
@@ -155,6 +161,7 @@ describe('ManageJobComponent', () => {
     it('should set default values and selected project as create new project on no project id', () => {
       const component = createComponent();
       component.projectId = NO_PROJECT;
+      component.isNoProjectSelected = true;
       component.availableIndustries = [{ name: 'test', type: DiscriminatorIndustry.Mechanical }];
 
       const _localStorage = Object.getPrototypeOf(localStorage);
@@ -185,10 +192,12 @@ describe('ManageJobComponent', () => {
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+      component.isNoProjectSelected = true;
 
       component.onSubmit();
 
       expect(stateService.createEstimate).toHaveBeenCalled();
+      expect(component.isNoProjectSelected).toBeFalsy();
     });
 
     it('should emit close event', () => {

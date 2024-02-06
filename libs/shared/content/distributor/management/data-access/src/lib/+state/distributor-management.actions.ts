@@ -2,16 +2,10 @@ import { createAction, props } from '@ngrx/store';
 import {
   CreateRelationshipRequest,
   ErpVendorResponse,
-  MyDistributor,
   Paginated,
+  RelationshipResponse,
   UpdateRelationshipRequest
 } from '@hcworkspace/shared/content/distributor/management/model';
-
-export enum MyDistributorsActionTypes {
-  LoadMyDistributors = '[DistributorManagement] Load MyDistributors',
-  LoadMyDistributorsSuccess = '[DistributorManagement] Load MyDistributors Success',
-  LoadMyDistributorsFailure = '[DistributorManagement] Load MyDistributors Failure'
-}
 
 export enum ContractorActionTypes {
   LoadErpVendors = '[Contractor Integration] Load Erp Vendors',
@@ -29,17 +23,20 @@ export enum RelationshipActionType {
   DeleteRelationship = '[Relationship Manager] Delete Relationship',
   DeleteRelationshipSuccess = '[Relationship Manager] Delete Relationship Success',
   DeleteRelationshipFailure = '[Relationship Manager] Delete Relationship Failure',
+  LoadRelationships = '[Relationship Manager] Load Relationships',
+  LoadRelationshipsSuccess = '[Relationship Manager] Load Relationships Success',
+  LoadRelationshipsFailure = '[Relationship Manager] Load Relationships Failure',
   SelectedRelationshipId = '[Relationship Manager] Selected RelationshipId'
 }
 
-export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors,  props<{ pageNumber: number; pageSize: number }>());
+export const loadRelationships = createAction(RelationshipActionType.LoadRelationships,  props<{pageNumber: number; pageSize: number, status: string }>());
 
-export const loadMyDistributorsSuccess = createAction(
-  MyDistributorsActionTypes.LoadMyDistributorsSuccess,
-  props<{ payload: Paginated<MyDistributor> }>()
+export const loadRelationshipsSuccess = createAction(
+  RelationshipActionType.LoadRelationshipsSuccess,
+  props<{ relationships: Paginated<RelationshipResponse> }>()
 );
 
-export const loadMyDistributorsFailure = createAction(MyDistributorsActionTypes.LoadMyDistributorsFailure);
+export const loadRelationshipsFailure = createAction(RelationshipActionType.LoadRelationshipsFailure, props<{ errorMessage: any }>());
 
 export const loadErpVendors = createAction(ContractorActionTypes.LoadErpVendors, props<{ pageNumber: number; pageSize: number }>());
 

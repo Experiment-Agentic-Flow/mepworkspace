@@ -47,7 +47,7 @@ describe('ProjectDetailsResolverService', () => {
     const sharedProjectsDesktopUiProjectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
     sharedProjectsDesktopUiProjectsFacade.selectedProject$ = of(<any>{});
 
-    const getProjectSpy = spyOn(sharedProjectsDesktopUiProjectsFacade, 'getProject');
+    const getProjectSpy = jest.spyOn(sharedProjectsDesktopUiProjectsFacade, 'getProject');
 
     let emit = {};
     const service = TestBed.inject(ProjectDetailsResolverService);
@@ -69,7 +69,7 @@ describe('ProjectDetailsResolverService', () => {
     const sharedProjectsDesktopUiProjectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
     sharedProjectsDesktopUiProjectsFacade.selectedProject$ = of(<any>{});
 
-    const getProjectSpy = spyOn(sharedProjectsDesktopUiProjectsFacade, 'getProject');
+    const getProjectSpy = jest.spyOn(sharedProjectsDesktopUiProjectsFacade, 'getProject');
 
     let emit = {};
     const service = TestBed.inject(ProjectDetailsResolverService);

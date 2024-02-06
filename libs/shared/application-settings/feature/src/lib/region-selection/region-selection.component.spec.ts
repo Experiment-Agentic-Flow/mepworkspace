@@ -5,11 +5,11 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings, DiscriminatorIndustry, Region } from '@hcworkspace/shared/application-settings/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
@@ -62,15 +62,31 @@ describe('RegionSelectionComponent', () => {
       },
     };
 
+    const config: ApplicationSettingsConfig = <any>{
+      applicationSettingsURI: 'https://applicationsettingsTest',
+      regionKeys: ['UK', 'US', 'CA'],
+    };
+
     location = MockService(Location);
     spyOnAllFunctions(location);
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, FormsModule, CommonModule, NgSelectModule],
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        FormsModule, 
+        CommonModule,
+        NgSelectModule
+      ],
       declarations: [RegionSelectionComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: StateService,
           useFactory: () =>
@@ -92,6 +108,7 @@ describe('RegionSelectionComponent', () => {
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: Location, useValue: location },
+        { provide: ApplicationSettingsConfigService, useFactory: () => config },
       ],
     });
   });
@@ -736,11 +753,11 @@ describe('RegionSelectionComponent', () => {
   });
 
   describe('initRegions', () => {
-    it('should correctly map the regions to the correct localization', () => {
+    it('should correctly map the regions to the correct localization and sort them by localisedRegion', () => {
       const expectedPairs: { region: string; localisedRegion: string }[] = [
+        { region: 'CA', localisedRegion: 'Canada' },
         { region: 'UK', localisedRegion: 'United Kingdom' },
         { region: 'US', localisedRegion: 'United States' },
-        { region: 'CA', localisedRegion: 'Canada' },
       ];
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;

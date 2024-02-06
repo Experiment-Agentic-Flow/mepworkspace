@@ -1,19 +1,9 @@
 <div class="connvltg-content-area">
-
-  <div class="phase-section">
-    <label class="common-content-area-section-header-text">Phase</label>
-    <mat-chip-list class="chips-section" *ngIf="phaseOptions !== null">
-      <mat-chip class="phase-chip" *ngFor="let phaseOpt of phaseOptions.availableOptions" [editable]="false" disableRipple="true"
-        [highlighted]="phaseOpt.value === phase" (click)="onClickPhase(phaseOpt?.value)">
-        {{phaseOpt.displayValue}}
-      </mat-chip>
-    </mat-chip-list>
-  </div>
-
+  <mep-supply-phase-ui></mep-supply-phase-ui>
   <div class="frequency-section">
     <label class="common-content-area-section-header-text">Supply Frequency (Hz)</label>
     <mat-chip-listbox class="chips-section" *ngIf="frequencyOptions !== null">
-      <mat-chip class="frequency-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true" [editable]="false"
+      <mat-chip id="frequency" class="common-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true" [editable]="false"
         [highlighted]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)">
         {{freqOpt.displayValue}}
       </mat-chip>

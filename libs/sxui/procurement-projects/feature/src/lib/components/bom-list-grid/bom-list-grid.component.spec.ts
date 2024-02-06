@@ -7,24 +7,22 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import {
   CreateBomSignalRReceiverService,
   SxuiProjectsActions,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomLineResponse, BomModel, OrderLineModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
-import {
-  defaultDialogOptions,
-  MEPDialogOptions,
-  MepDialogService
-} from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { Navigation, NavigationExtras, Router } from '@angular/router';
+import { Navigation, NavigationExtras, NavigationStart, Router } from '@angular/router';
+import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { DxPopupModule } from 'devextreme-angular';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -73,6 +71,7 @@ describe('BomListGridComponent', () => {
           isDeleted: false,
           orderId: 'order-id',
           quantity: 1,
+          status: 'Draft'
         } as OrderLineModel,
       ] as OrderLineModel[],
     } as BomLineResponse;
@@ -115,17 +114,25 @@ describe('BomListGridComponent', () => {
       },
     });
 
+    const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
+      createBomRequest$: EMPTY,
+      createBomSuccess$: EMPTY,
+      createBomFailed$: EMPTY
+    })
+
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
       selectedProject$: EMPTY,
       selectedProjectId$: EMPTY,
       isDeleteBomSuccess$: of(),
       isDeleteBomFailure$: of(),
       isDeleteBomLinesSuccess$: EMPTY,
+      bomImportStarted$: of(),
       boms$: EMPTY,
       bomsAll$: EMPTY,
       loadBoms: () => {},
       deleteBom: () => {},
-      loadBomLines: () => {}
+      loadBomLines: () => {},
+      startBomImport: () => {}
     };
 
     const dialogServiceStub = <any>{
@@ -157,16 +164,25 @@ describe('BomListGridComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxPopupModule
+      ],
       declarations: [BomListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
         { provide: DialogService, useFactory: () => dialogServiceStub },
         { provide: MepDialogService, useFactory: () => mepDialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: MepToastService, useFactory: () => toastServiceStub }
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+        {provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub}
       ],
     }).compileComponents();
   });
@@ -197,6 +213,39 @@ describe('BomListGridComponent', () => {
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.dataSource).toEqual(mockBoms.items);
+    });
+
+    [
+      { defaultConfiguration: true, unsubscribed: false },
+      { defaultConfiguration: false, unsubscribed: true },
+    ].forEach((testCase) => {
+      it('should unsubscribe when navigating to another page and !defaultConfiguration', fakeAsync(() => {
+        const router = TestBed.inject(Router);
+        const routerEventsSubject = new Subject<any>();
+        spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
+
+        const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+        sxuiProjectsFacade.boms$ = of(mockBoms);
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+        component.defaultConfiguration = testCase.defaultConfiguration;
+
+        let unsubscribed = false;
+        component.unsubscribe$.subscribe(() => {
+          if (!unsubscribed) {
+            unsubscribed = true;
+          }
+        });
+
+        fixture.detectChanges();
+
+        const navigationStartEvent = new NavigationStart(1, '/myboms');
+        routerEventsSubject.next(navigationStartEvent);
+
+        tick(100);
+
+        expect(unsubscribed).toEqual(testCase.unsubscribed);
+      }));
     });
 
      it('should get count of boms from state', () => {
@@ -269,8 +318,16 @@ describe('BomListGridComponent', () => {
     });
 
     it('should set the "No Data" message when there is no data available', () => {
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const fixture = TestBed.createComponent(BomListGridComponent);
+      const component = fixture.componentInstance;
+
+      projectsFacade.boms$ = of(undefined);
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual('en.procurementProjects.projectDetails.bomListGrid.noData');
+      expect(mepGrid.gridOptions.noDataText).toEqual('procurementProjects.projectDetails.bomListGrid.noData');
+      expect(component.isLoading).toEqual(false)
     });
 
     it('should handle create new bom click from the toolbar', () => {
@@ -308,6 +365,19 @@ describe('BomListGridComponent', () => {
         expect(gridTitle.visible).toEqual(testCase.exepected);
       });
     });
+
+      it('should not show the default load panel', () => {
+        const fixture = TestBed.createComponent(BomListGridComponent);
+        const component = fixture.componentInstance;
+
+        component.defaultConfiguration = true;
+        fixture.detectChanges();
+
+        const loadPanel = fixture.componentInstance.gridOptions.loadPanel;
+
+        expect(loadPanel).toBeTruthy();
+        expect(loadPanel.enabled).toEqual(false);
+      });
 
     [
       { defaultConfiguration: true, exepected: false },
@@ -426,56 +496,6 @@ describe('BomListGridComponent', () => {
     });
   });
 
-  describe('displayDialog method', () => {
-    it('should return custom dialog with options on displayDeleteDialog call', () => {
-      const dialogService = TestBed.inject(MepDialogService);
-      const dialogSpy = spyOn(dialogService, 'customDialog');
-      const dialogOptions = {
-        title: `en.${component.bomListGridTranslationKey}.deleteBom`,
-        message: `en.${component.bomListGridTranslationKey}.deleteBomPermanently`,
-        primaryButtonText: `en.${component.bomListGridTranslationKey}.yesDelete`,
-        secondaryButtonText: `en.${component.bomListGridTranslationKey}.cancel`,
-      }
-
-      component.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
-
-      expect(dialogSpy).toHaveBeenCalledWith({
-        title: dialogOptions.title,
-        message: dialogOptions.message,
-        primaryButtonText: dialogOptions.primaryButtonText,
-        secondaryButtonText: dialogOptions.secondaryButtonText,
-        dialogWidth: '307px',
-        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
-        dialogHeight: defaultDialogOptions.dialogHeight,
-        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
-      } as MEPDialogOptions);
-    });
-
-    it('should return customDialog with options on displayDeleteWarningDialog call', () => {
-      const dialogService = TestBed.inject(MepDialogService);
-      const dialogSpy = spyOn(dialogService, 'customDialog');
-      const dialogOptions = {
-        title: `en.${component.bomListGridTranslationKey}.cannotDeleteBOM`,
-        message: `en.${component.bomListGridTranslationKey}.deleteBomWarning`,
-        primaryButtonText: '',
-        secondaryButtonText: `en.${component.bomListGridTranslationKey}.close`,
-      }
-
-      component.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
-
-      expect(dialogSpy).toHaveBeenCalledWith({
-        title: dialogOptions.title,
-        message: dialogOptions.message,
-        primaryButtonText: dialogOptions.primaryButtonText,
-        secondaryButtonText: dialogOptions.secondaryButtonText,
-        dialogWidth: '307px',
-        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
-        dialogHeight: defaultDialogOptions.dialogHeight,
-        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
-      } as MEPDialogOptions);
-    });
-  });
-
   describe('selectedProjectId$ subscription', () => {
     it('should set selectedProjectId on selectedProjectId$ trigger', () => {
       const projId = 'id';
@@ -500,7 +520,7 @@ describe('BomListGridComponent', () => {
       component.ngOnInit();
       isDeleteBomSuccessSubject.next(SxuiProjectsActions.deleteBomSuccess);
       tick()
-      expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
+      expect(toastService.success).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBOMSuccessMessage`);
       expect(toolBarDeleteButtonDisabledSpy).toHaveBeenCalledWith(true);
     }));
   });
@@ -516,8 +536,89 @@ describe('BomListGridComponent', () => {
       component.ngOnInit();
       isDeleteBomFailureSubject.next(SxuiProjectsActions.deleteBomFailure);
       tick()
-      expect(toastService.error).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMFailed`);
+      expect(toastService.error).toHaveBeenCalledWith(`${translocoScopeKey}.deleteBOMFailed`);
     }));
+  });
+
+  describe('bomImportStarted$ subscription', () => {
+
+      let signalR: CreateBomSignalRReceiverService;
+      let translocoService: TranslocoService;
+      let toastService: MepToastService;
+      let projectsFacade: SxuiProjectsFacade;
+      let bomImportStartedSubject = new Subject<boolean>();
+
+    beforeEach(() => {
+      signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      translocoService = TestBed.inject(TranslocoService);
+      toastService = TestBed.inject(MepToastService);
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+      signalR.createBomSuccessSubject = new Subject<string>();
+      signalR.createBomProgressUpdatedSubject = new Subject<number>();
+      signalR.createBomFailedSubject = new Subject<string>();
+
+      projectsFacade.bomImportStarted$ = bomImportStartedSubject.asObservable();
+      signalR.createBomSuccess$ = signalR.createBomSuccessSubject.asObservable();
+      signalR.createBomProgressUpdated$ = signalR.createBomProgressUpdatedSubject.asObservable();
+      signalR.createBomFailed$ = signalR.createBomFailedSubject.asObservable();
+
+      signalR.createBomRequest = new Subject<string>;
+    })
+
+    it('should create BOM with toast message after success signalR', () =>{
+      const bomId = '7f882a5c-dc14-4248-b85d-059a9dec1b7c';
+      spyOn(translocoService, 'translate').and.returnValue(<any>'BOM created.');
+      spyOn(toastService, 'success');
+      spyOn(projectsFacade, 'startBomImport');
+
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate').and.returnValue(Promise.resolve(true) as any);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      bomImportStartedSubject.next(true);
+      signalR.createBomSuccessSubject.next(bomId);
+
+
+      expect(router.navigate).toHaveBeenCalledWith([`/bom/${bomId}`]);
+      expect(component.isBomImportLoading).toBe(false);
+      expect(toastService.success).toHaveBeenCalledWith('BOM created.');
+      expect(projectsFacade.startBomImport).toHaveBeenCalledOnceWith(false);
+    })
+
+    it('should show spinner with percentage when BOM import is in progress', () => {
+      spyOn(translocoService, 'translate').and.returnValue(<any>'Preparing BOM table...   10%');
+      spyOn(projectsFacade, 'startBomImport');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      bomImportStartedSubject.next(true);
+      signalR.createBomProgressUpdatedSubject.next(10);
+
+      expect(component.isBomImportLoading).toBe(true);
+      expect(component.spinnerText).toBe('Preparing BOM table...   10%');
+      expect(projectsFacade.startBomImport).toHaveBeenCalledOnceWith(false);
+    })
+
+    it('should display error toast message after failed signalR message', () => {
+      spyOn(translocoService, 'translate').and.returnValue(<any>'Error processing BOM file.');
+      spyOn(toastService, 'error');
+      spyOn(projectsFacade, 'startBomImport');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      bomImportStartedSubject.next(true);
+      signalR.createBomFailedSubject.next('reason');
+
+      expect(component.isBomImportLoading).toBe(false);
+      expect(toastService.error).toHaveBeenCalledWith('Error processing BOM file.');
+      expect(projectsFacade.startBomImport).toHaveBeenCalledOnceWith(false);
+    })
+
   });
 
   describe('deleteBomToolbarItem', () => {
@@ -531,9 +632,61 @@ describe('BomListGridComponent', () => {
     })
   });
 
-  describe('checkBomAssociationWithOrders', () => {
+
+  describe('closePopup', () => {
+
+    it('should set display dialog to false when called', () => {
+      component.displayDeleteDialog = true;
+
+      component.closePopUp();
+
+      expect(component.displayDeleteDialog).toBeFalsy();
+      expect(component.deleteBomDialogProperties).toEqual({});
+    })
+  })
+
+  describe('onSubmit()', () => {
+
     let projectsFacade;
     let deleteBomSpy;
+    let navigateBomSpy;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+      fixture = TestBed.createComponent(BomListGridComponent);
+      component = fixture.componentInstance;
+      component.selectedBom = mockedBom
+
+      fixture.detectChanges();
+    })
+
+    it('should delete bom and close popup if delete bom is allowed', () => {
+      deleteBomSpy = spyOn(projectsFacade, 'deleteBom').and.returnValue(of(true));
+      component.deleteBomDialogProperties = { isBomDeleteAllowed: true};
+
+      component.onSubmit();
+
+      expect(component.isLoading).toBeTruthy();
+      expect(deleteBomSpy).toHaveBeenCalledWith(mockedBom.id);
+
+    })
+
+    it('should navigate to bom if delete bom is not allowed', () => {
+      deleteBomSpy = spyOn(projectsFacade, 'deleteBom');
+      navigateBomSpy = spyOn<any>(component, 'navigateToBOM');
+      component.deleteBomDialogProperties = { isBomDeleteAllowed: false};
+
+      component.onSubmit();
+
+      expect(navigateBomSpy).toHaveBeenCalledWith(mockedBom.id);
+      expect(deleteBomSpy).not.toHaveBeenCalled();
+    })
+
+  })
+
+  describe('checkBomAssociationWithOrders', () => {
+    let projectsFacade;
     let deleteBomButton;
 
     beforeEach(() => {
@@ -560,40 +713,67 @@ describe('BomListGridComponent', () => {
       expect(checkSpy).toHaveBeenCalled();
     }));
 
-    it('should handle delete bom click  and display warning dialog if some bom lines has orders', fakeAsync(() => {
-      projectsFacade.bomLines$ = of(mockBomLines);
-      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLine]));
-      spyOn(component, 'displayDialog');
 
-      component.checkBomAssociationWithOrders();
-      tick()
-      expect(component.loadAllBomLines).toHaveBeenCalledWith(mockedBom.id);
-      expect(component.displayDialog).toHaveBeenCalled();
-    }));
+    [OrderStatusEnum.Ordered, OrderStatusEnum.Submitted, OrderStatusEnum.ChangesPending, OrderStatusEnum.Resubmitted]
+    .forEach((testCase) => {
+      it(`it should display cannot delete bom dialog if bom have orderlines with status ${testCase}` , fakeAsync(() => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.returnValue(<any>'Cannot delete BOM');
+        projectsFacade.bomLines$ = of(mockBomLines);
+        mockBomLine.orderLines[0].status = testCase;
+        spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLine]));
+
+        component.checkBomAssociationWithOrders();
+        tick();
+
+        expect(component.loadAllBomLines).toHaveBeenCalledWith(mockedBom.id);
+        expect(component.displayDeleteDialog).toBeTruthy();
+        expect(component.deleteBomDialogProperties.isBomDeleteAllowed).toBeFalsy();
+        expect(component.deleteBomDialogProperties.title).toEqual('Cannot delete BOM');
+        expect(component.deleteBomDialogProperties.isMainButtonRed).toBeFalsy();
+      }));
+    });
+
+
+    [OrderStatusEnum.Draft, OrderStatusEnum.Declined]
+    .forEach((testCase) => {
+      it(`should display bom & linked dialog if bom has orderlines with status ${testCase}`, fakeAsync(() => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.returnValue(<any>'Delete BOM');
+        projectsFacade.bomLines$ = of(mockBomLines);
+        mockBomLine.orderLines[0].status = testCase;
+        spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLine]));
+
+        component.checkBomAssociationWithOrders();
+        tick();
+
+        expect(component.loadAllBomLines).toHaveBeenCalledWith(mockedBom.id);
+        expect(component.displayDeleteDialog).toBeTruthy();
+        expect(component.deleteBomDialogProperties.isBomDeleteAllowed).toBeTruthy();
+        expect(component.deleteBomDialogProperties.title).toEqual('Delete BOM');
+        expect(component.deleteBomDialogProperties.isMainButtonRed).toBeTruthy();
+      }));
+    });
+
 
     it('should handle delete bom click  and display delete dialog', fakeAsync(() => {
-      deleteBomSpy = spyOn(projectsFacade, 'deleteBom')
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue(<any>'Delete BOM');
       projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
 
-      spyOn(component, 'displayDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
-
       component.checkBomAssociationWithOrders();
       tick()
 
-      expect(component.displayDialog).toHaveBeenCalled()
-      expect(deleteBomSpy).toHaveBeenCalled()
+      expect(component.displayDeleteDialog).toBeTruthy();
+      expect(component.deleteBomDialogProperties.isBomDeleteAllowed).toBeTruthy();
+      expect(component.deleteBomDialogProperties.title).toEqual('Delete BOM');
+      expect(component.deleteBomDialogProperties.isMainButtonRed).toBeFalsy();
     }));
 
     it('should call loadBomLinesByBomId on loadAllBomLines call only ones', fakeAsync(() => {
       projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
       spyOn(component, 'loadBomLinesByBomId').and.returnValue(Promise.resolve({totalPages: 1, bomLines: [mockBomLineWithoutOrderLines]}));
-
-      spyOn(component, 'displayDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
 
       component.loadAllBomLines(component.selectedBom.id);
       tick(100)
@@ -605,10 +785,6 @@ describe('BomListGridComponent', () => {
     it('should call loadAllBomLines and loadBomLinesByBomId call multiple times based on totalPages value', fakeAsync(() => {
       projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
       spyOn(component, 'loadBomLinesByBomId').and.returnValue(Promise.resolve({totalPages: 2, bomLines: [mockBomLineWithoutOrderLines]}));
-
-      spyOn(component, 'displayDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
 
       component.loadAllBomLines(component.selectedBom.id);
       tick(100)
@@ -624,10 +800,6 @@ describe('BomListGridComponent', () => {
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
       spyOn(component, 'checkBomAssociationWithOrders');
 
-      spyOn(component, 'displayDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
-
       component.loadBomLinesByBomId(component.selectedBom.id);
       tick()
 
@@ -640,10 +812,6 @@ describe('BomListGridComponent', () => {
 
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
       spyOn(component, 'checkBomAssociationWithOrders');
-
-      spyOn(component, 'displayDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
 
       component.loadBomLinesByBomId(component.selectedBom.id);
       tick()
@@ -658,25 +826,10 @@ describe('BomListGridComponent', () => {
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
       spyOn(component, 'checkBomAssociationWithOrders');
 
-      spyOn(component, 'displayDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
-
       component.loadBomLinesByBomId(component.selectedBom.id);
       tick()
 
       expect(loadBomLinesSpy).toHaveBeenCalled()
     }));
-  });
-
-  describe('tableBuffering', () => {
-    it('should add buffering around table / grid',()=>{
-      const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/id');
-
-      component.ngOnInit();
-
-      expect(component.tableBuffering).toBe(true);
-    });
   });
 });

@@ -25,6 +25,7 @@ export class OrdersFacade {
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
   projectInfo$ = this.store.select(OrdersSelectors.getProjectInfo);
 
+  isLoadOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.loadOrderSuccess));
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
   isSyncOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.syncOrderSuccess));
@@ -91,16 +92,12 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
   }
 
-  loadOrderSummaries(pageNumber = 1, pageSize= 100) {
-    this.store.dispatch(OrdersActions.loadOrderSummaries({ pageNumber, pageSize }));
+  loadOrderSummaries(projectId = '', pageNumber = 1, pageSize= 100) {
+    this.store.dispatch(OrdersActions.loadOrderSummaries({ projectId, pageNumber, pageSize }));
   }
 
   refreshOrderSummaries() {
     this.store.dispatch(OrdersActions.refreshOrderSummaries());
-  }
-
-  loadOrderSummariesByProjectId(projectId = '', pageNumber = 1, pageSize = 100) {
-    this.store.dispatch(OrdersActions.loadOrderSummariesByProjectId({ projectId, pageNumber, pageSize }));
   }
 
   loadOrdersByOrderIds(orderIds: string[]) {

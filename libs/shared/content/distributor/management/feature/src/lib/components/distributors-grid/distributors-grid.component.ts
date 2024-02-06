@@ -6,7 +6,7 @@ import { map, take, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { DistributorStatus, ErpVendorResponse, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus, ErpVendorResponse, RelationshipResponse, SummaryView } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -22,7 +22,7 @@ import { StateService } from '../../application-services/state.service';
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  private selectedRows = new BehaviorSubject<MyDistributor[]>([]);
+  private selectedRows = new BehaviorSubject<RelationshipResponse[]>([]);
   private unsubscribe = new Subject<void>();
   showBusy = false;
   erpVendors: ErpVendorResponse[] = [];
@@ -46,7 +46,7 @@ export class DistributorsGridComponent implements OnInit {
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.loadPanel = { enabled: false };
-    options.onSelectionChanged = (e: { selectedRowsData: MyDistributor[] }) => {
+    options.onSelectionChanged = (e: { selectedRowsData: RelationshipResponse[] }) => {
       this.selectedRows.next(e.selectedRowsData);
     };
     options.toolbarOptions.visible = true;
@@ -59,7 +59,7 @@ export class DistributorsGridComponent implements OnInit {
             if (rows.length > 0) {
               return this.translocoService.translateObject(
                 `distributorManagement.distributorsGrid.${
-                  rows[0].status === DistributorStatus.Submitted
+                  rows[0].status === RelationshipStatus.Submitted
                     ? 'disableDeleteTooltipOnSubmittedStatus'
                     : 'deleteTooltip'
                 }`
@@ -73,10 +73,10 @@ export class DistributorsGridComponent implements OnInit {
         ),
         disableItem$: this.selectedRows.pipe(
           map((rows) => {
-            return rows.length === 0 || rows[0].status === DistributorStatus.Submitted;
+            return rows.length === 0 || rows[0].status === RelationshipStatus.Submitted;
           })
         ),
-        itemClicked: (_) => this.onDeleteDistributorClicked(this.selectedRows.value[0].relationshipId)
+        itemClicked: (_) => this.onDeleteDistributorClicked(this.selectedRows.value[0].id)
       },
       {
         ...defaultCreateToolbarItem,
@@ -145,26 +145,34 @@ export class DistributorsGridComponent implements OnInit {
 
   private setupDatasource() {
     this.gridOptions.dataSource = new CustomStore({
-      load: this.loadDistributors
+      load: this.loadRelationships
     });
   }
 
-  loadDistributors = (loadOptions): Promise<{ data: MyDistributor[], totalCount: number }> => {
+  loadRelationships = (loadOptions): Promise<{ data: RelationshipResponse[], totalCount: number }> => {
     const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
+    this.showBusy = true;
 
-    this.distributorManagementFacade.loadMyDistributors(pageNumber, pageSize);
+    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
+    this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
+      this.showBusy = false;
+      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
+      return;
+    });
 
     return new Promise((resolve, reject) => {
-      this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe))
+      this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe))
         .subscribe((response) => {
-          if(response) {
+          if(response && response.items && response.totalPages) {
+            this.showBusy = false;
             resolve({data: response.items, totalCount: response.totalItems})
           }
         }
       ),
       (error) => {
-        reject({data: [], totalCount: 0})
+        this.showBusy = false;
+        reject({data: [], totalCount: 0});
       }
     });
   };
@@ -189,6 +197,10 @@ export class DistributorsGridComponent implements OnInit {
         this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')
       );
     });
+  }
+
+  onEditCompleted() {
+    this.mepGrid.dxGrid.instance.getDataSource().reload();
   }
 
   onCloseEditDialog() {

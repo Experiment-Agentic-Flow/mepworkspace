@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
@@ -19,15 +19,19 @@ describe('OverlaySettingsComponent', () => {
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
 
-    stateServiceMock = MockService(StateService, {
-      featureOverlaySettings$: of(false),
-    });
-
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), MockModule(ColorPickerModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, MockModule(ColorPickerModule)
+      ],
       declarations: [OverlaySettingsComponent, MockComponent(ToggleButtonComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: StateService, useFactory: () => stateServiceMock },
       ],
@@ -153,40 +157,6 @@ describe('OverlaySettingsComponent', () => {
         expect(component.overlayImageToggle.option).toHaveBeenCalledWith('value', false);
         expect(component.activeImageToggle.option).toHaveBeenCalledWith('value', false);
       });
-    });
-  });
-
-  describe('featureOverlaySettings$', () => {
-    it('should set the value showColorAndTransparency to the value emitted', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureOverlaySettings$ = of(true);
-
-      const fixture = TestBed.createComponent(OverlaySettingsComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.showColorAndTransparency).toBe(true);
-    });
-
-    it('should show the colour and transparency controls if featureOverlaySettings is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureOverlaySettings$ = of(true);
-
-      const fixture = TestBed.createComponent(OverlaySettingsComponent);
-      fixture.detectChanges();
-      const colorAndTransparencyContainer = fixture.debugElement.query(By.css('#colorAndTransparencyContainer'));
-
-      expect(colorAndTransparencyContainer).toBeTruthy();
-    });
-
-    it('should hide the colour and transparency controls if featureOverlaySettings is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureOverlaySettings$ = of(false);
-
-      const fixture = TestBed.createComponent(OverlaySettingsComponent);
-      fixture.detectChanges();
-      const colorAndTransparencyContainer = fixture.debugElement.query(By.css('#colorAndTransparencyContainer'));
-
-      expect(colorAndTransparencyContainer).toBeFalsy();
     });
   });
 

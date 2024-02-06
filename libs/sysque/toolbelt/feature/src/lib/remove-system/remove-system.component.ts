@@ -1,9 +1,12 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { SystemOptionsReturnCodes } from '../sysque-system-options/sysque-system-options.component';
+import { Observable } from 'rxjs';
+import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
-  selector: 'hcworkspace-remove-system',
+  selector: 'sysque-remove-system',
   templateUrl: './remove-system.component.html',
   styleUrls: ['./remove-system.component.scss'],
 })
@@ -18,20 +21,26 @@ export class RemoveSystemComponent {
   @Input() data: RemoveSystem;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
-  isCreatretButtonDisabled: boolean = true;
-  systemName: string = '';
-  removeSystemName: RemoveSystem;
-  constructor(public messageHandler: DotNetRequestMessageService) { }
+  result: Observable<SystemOptionsReturnCodes>;
+  systemState: SysqueElectricalState;
+  constructor(@Inject(REMOVE_SYSTEM_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemFacade) { }
+
+  ngOnInit(): void {
+    this.removeSystemFacade.showWindow();
+    this.systemState = this.removeSystemFacade.getSystemState();
+    this.data.msgSystemName = this.systemState?.selectedSystem;
+  }
 
   closeWindow() {
+    this.removeSystemFacade.closeWindow();
     this.visible = false;
     this.close.emit();
   }
 
   removeSystem() {
-    //TODO: Need to implement the logic for remove system
-    const response = this.messageHandler.sendRequest('OnRemoveSystemDialogClick', [this.data.msgSystemName]);
-    if (response != null) {
+    this.result = this.removeSystemFacade.removeSystem('OnRemoveSystemDialogClick', this.data.msgSystemName);
+    if (this.result != null) {
+      this.removeSystemFacade.updateSystemInfo(this.data.msgSystemName);
       this.closeWindow();
     }
   }

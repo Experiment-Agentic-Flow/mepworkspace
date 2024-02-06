@@ -7,41 +7,33 @@
   }"
 >
   <div style="display: flex; height: 30px">
-    <hcworkspace-select-system (valueChanged)="onValueChanged($event)"></hcworkspace-select-system>
+    <sysque-select-system (valueChanged)="onValueChanged($event)" [systemInfo$]="stateSystemInfo$" [selectedSystem]="dockedState.selectedSystem"></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
         <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
           <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
         </modus-button>
       </div>
-      <hcworkspace-context-menu
+      <sysque-context-menu
         #contextMenu
         target="#modus-button"
         (contextMenuItemSelected)="handleContextMenuItem($event)"
         [menuItems]="menuItems"
-      ></hcworkspace-context-menu>
+      ></sysque-context-menu>
     </div>
   </div>
   <modus-checkbox *ngIf="showAddFittingBtn" class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
 
-  <div style="display: flex; height: 30px" *ngIf="addFittingMode">
-    <hcworkspace-select-category (valueChanged)="onValueChanged($event)"></hcworkspace-select-category>
-    <div class="group-btn">
-      <modus-button button-style="borderless">
-        <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-      </modus-button>
-    </div>
-  </div>
   <ng-container style="height: 350px">
-    <hcworkspace-panel-system
-      *ngIf="isPanelSystem && showAddFittingBtn && !manageMode && !addFittingMode"
+    <sysque-panel-system
+      *ngIf="isPanelSystem && showAddFittingBtn"
       [checkBoxConfigs]="checkBoxConfigs"
-    ></hcworkspace-panel-system>
+    ></sysque-panel-system>
 
-    <hcworkspace-cable-tray-system
-      *ngIf="!isPanelSystem && !addFittingMode && showAddFittingBtn && !manageMode && !addFittingMode"
-      [addFittingMode]="addFittingMode"
-    ></hcworkspace-cable-tray-system>
+    <sysque-cable-tray-system
+      *ngIf="!isPanelSystem && showAddFittingBtn"
+      [addFittingMode]="false"
+    ></sysque-cable-tray-system>
 
     <div class="apply-container" *ngIf="showAddFittingBtn">
       <div class="apply-section">Apply to Selection</div>
@@ -49,26 +41,27 @@
       <div class="h-line"></div>
     </div>
 
-    <hcworkspace-category-scope
-      *ngIf="showAddFittingBtn || addFittingMode"
-      [addFittingMode]="addFittingMode"
-      [manageMode]="manageMode"
-      [categoryList$]="categoryList$"
+    <sysque-category-scope
+      *ngIf="showAddFittingBtn"
+      [selectedSystem]="dockedState.selectedSystem"
+      [addFittingMode]="false"
+      [manageMode]="false"
+      [categoryList$]="stateCategoryList$"
       [fittingsList]="fittingsList"
-      [defaultCategory]="defaultCategory"
+      [defaultCategory]="this.dockedState.selectedCategory"
       (categoryChanged)="onCategoryChanged($event)"
     >
-    </hcworkspace-category-scope>
+    </sysque-category-scope>
   </ng-container>
 
   <div
     [ngClass]="{
     'std-position': addFittingMode ? false : true,
-    'manage-mode-position': addFittingMode ? true : false,
+    'manage-mode-position': addFittingMode || manageMode ? true : false,
     }"
   >
-    <hcworkspace-add-fitting-btn *ngIf="showAddFittingBtn && !addFittingMode"></hcworkspace-add-fitting-btn>
-    <hcworkspace-manage-btn *ngIf="addFittingMode && !manageMode"></hcworkspace-manage-btn>
-    <hcworkspace-root-path-selector [manageMode]="manageMode"></hcworkspace-root-path-selector>
+    <sysque-add-fitting-btn *ngIf="showAddFittingBtn" (notify)="addFittingClickedNotification()"></sysque-add-fitting-btn>
+    <!-- <sysque-manage-btn *ngIf="addFittingMode && !manageMode"></sysque-manage-btn> -->
+    <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
   </div>
 </div>

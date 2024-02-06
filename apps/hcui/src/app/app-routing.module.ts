@@ -61,6 +61,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
+import { CompanyWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -242,7 +243,12 @@ const appRoutes: Routes = [
     component: ProjectsComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard],
-    resolve: { ProjectsResolverService, EstimatesWithoutProjectResolverService, EstimatesResolverService, user: UserResolverService },
+    resolve: {
+      ProjectsResolverService,
+      EstimatesWithoutProjectResolverService,
+      EstimatesResolverService,
+      user: UserResolverService,
+    },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
@@ -272,6 +278,18 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_DEV_FavouritesNewUX', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuNewFavorites', 'menuMycontent'],
+    },
+  },
+  {
+    path: 'mycontent/item-library-new',
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/item-library/feature').then((m) => m.SharedEstimatingItemLibraryFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_ItemLibraryNew', redirectTo: 'mycontent', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuNewItemLibrary', 'menuMycontent'],
     },
   },
   {
@@ -312,13 +330,7 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [
-      MepAuthenticateGuard,
-      AccessGuard,
-      AssembliesGuard,
-      AssemblyBuilderGuard,
-      FeatureGuard,
-    ],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, AssemblyBuilderGuard, FeatureGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
@@ -379,11 +391,43 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'split-window-takeoff',
+    loadChildren: () =>
+      import('@hcworkspace/takeoff/estimate/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      breadcrumbScopeName: estimateTakeoffScope,
+      routeTranslationKey: 'takeoff',
+      estimatesGuard: { redirectTo: 'estimates' },
+      estimateV2Guard: {
+        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeGraphicalTakeoff: 'graphical-takeoff',
+      },
+      menuType: menuType.estimates,
+      menuItemIds: ['menuGraphicalTakeoff'],
+      featureFlagGuard: {
+        name: 'TruEst_DEV_2DTakeoffCanvasSeparateWindow',
+        redirectTo: 'apiError',
+        useDefaultRedirect: false,
+      },
+    },
+    resolve: {
+      WbsNodesResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesTakeoffResolver,
+    },
+  },
+  {
     path: 'primary-drawing',
     loadChildren: () =>
-    import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
-      canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-      data: {
+      import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
       breadcrumb: { skip: true },
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -392,12 +436,16 @@ const appRoutes: Routes = [
         isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
-      featureFlagGuard: { name: 'TruEst_DEV_2DTakeoffCanvasSeparateWindow', redirectTo: 'apiError',  useDefaultRedirect: false},
+      featureFlagGuard: {
+        name: 'TruEst_DEV_2DTakeoffCanvasSeparateWindow',
+        redirectTo: 'apiError',
+        useDefaultRedirect: false,
+      },
     },
   },
   {
     path: 'summary',
-    loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
+    loadChildren: () => import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       //the breadcrumbs are added on the child routes
@@ -510,7 +558,6 @@ const appRoutes: Routes = [
     component: McaaUserSettingComponent,
     outlet: 'mep-user-settings-menu-custom-content',
   },
-
   {
     path: 'all-estimates',
     component: AllEstimatesComponent,
@@ -521,6 +568,18 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAllEstimates'],
+    },
+  },
+  {
+    path: 'companywbs',
+    component: CompanyWbsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_DEV_NewCompanyWBSPage', redirectTo: 'mycontent', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuCompanyWBS'],
     },
   },
 ];
