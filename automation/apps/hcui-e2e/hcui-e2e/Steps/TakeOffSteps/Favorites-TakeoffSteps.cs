@@ -2,6 +2,7 @@ using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.ItemLibrary;
+using hcui_e2e.Helpers.Takeoff.TakeoffFavoritesHelper;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
@@ -20,12 +21,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private AssertHelper _assertHelper;
     private CommonHelper _commonHelper;
     private ContentSearchHelper _contentSearchHelper;
+    private TakeoffFavoritesHelper _takeoffFavoritesHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
+    private List<EstimateLineItemData> item = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private string quantity = "10";
 
     public Favorites_TakeoffSteps(
@@ -33,7 +36,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       CommonHelper commonHelper, Spinners spinners,
       ContentSearchHelper contentSearchHelper,
       ScenarioContext scenarioContext,
-      ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper
+      ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper,
+      TakeoffFavoritesHelper takeoffFavoritesHelper
       )
     {
       _assertHelper = assertHelper;
@@ -44,6 +48,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper = projectHelper;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
+      _takeoffFavoritesHelper = takeoffFavoritesHelper;
     }
 
     [Then(@"the favorite Assembly item is displayed in the audit trail")]
@@ -67,16 +72,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorTakeOffAFavoritesAssemblyItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForFavorites();
-      _contentSearchHelper.TakeoffContent(quantity, true);
+      _takeoffFavoritesHelper.SearchForFavorites();
+      _commonHelper.TakeoffContent(item[8], quantity, true);
     }
 
     [When(@"the estimator takeoff a favorite item")]
     public void WhenTheEstimatorTakeOffAFavoritesItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForFavorites();
-      _contentSearchHelper.TakeoffContent(quantity);
+      _takeoffFavoritesHelper.SearchForFavorites();
+      _commonHelper.TakeoffContent(item[9], quantity, true);
     }
   }
 }

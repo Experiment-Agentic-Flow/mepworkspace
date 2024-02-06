@@ -1,4 +1,4 @@
-using hcui_e2e.Helpers.WBS;
+using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;

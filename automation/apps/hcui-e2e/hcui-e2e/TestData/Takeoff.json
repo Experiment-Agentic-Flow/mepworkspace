@@ -62,7 +62,8 @@
     "Size": "1-1/4\" D",
     "ItemType": "4\" Octagon Steel Plaster Ring",
     "Manufacturer": "ABB Steel City",
-    "ItemSource": "Trade Service"
+    "ItemSource": "Trade Service",
+    "WorkBreakdown": "WBS"
   },
   {
     "RegionIndustry": "USMech",
@@ -71,7 +72,8 @@
     "Size": "",
     "ItemType": "Elbow",
     "Manufacturer": "Enfield",
-    "ItemSource": "Trade Service"
+    "ItemSource": "Trade Service",
+    "WorkBreakdown": "WBS"
   },
   {
     "RegionIndustry": "USElec",
@@ -80,7 +82,8 @@
     "Size": "",
     "ItemType": "Distribution",
     "Manufacturer": "",
-    "ItemSource": "Trimble Assemblies"
+    "ItemSource": "Trimble Assemblies",
+    "WorkBreakdown": "WBS"
   },
   {
     "RegionIndustry": "USElec",
@@ -89,7 +92,8 @@
     "Size": "2xDx1\/2",
     "ItemType": "item type",
     "Manufacturer": "manufacturer",
-    "ItemSource": "Item Library"
+    "ItemSource": "Item Library",
+    "WorkBreakdown": "WBS"
   },
   // Used in CommonHelper to takeoff a Length based Trade Service from Favorites
   {
@@ -99,6 +103,7 @@
     "Size": "",
     "ItemType": "",
     "Manufacturer": "",
-    "ItemSource": "Trade Service"
+    "ItemSource": "Trade Service",
+    "WorkBreakdown": "WBS"
   }
 ]
