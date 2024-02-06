@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
@@ -158,7 +158,6 @@ export class SysqueSystemOptionsComponent implements OnInit {
       localStorage.removeItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS) ;
       localStorage.setItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS, 'true')
     }
-
   }
 
   requestSystemOptions() {

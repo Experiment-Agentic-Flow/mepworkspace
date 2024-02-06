@@ -144,12 +144,13 @@ describe('AddFittingPanelFrameComponent', () => {
   });
   
   it('should update addFittingState if event key matches', () => {
+    const state = new SysqueElectricalState();
     const testEvent = new StorageEvent('storage', {
       key: GlobalConstants.ADD_FITTING_SYSTEM_STATE,
-      newValue: JSON.stringify({ key: 'testKey', value: 'testValue' })
+      newValue: JSON.stringify(state)
     });
     component.storageEventListener(testEvent);
-    expect(component.addFittingState).toEqual({ key: 'testKey', value: 'testValue' });
+    expect(component.addFittingState).toEqual(state);
   });
   
 });

@@ -49,8 +49,11 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
     }
 
     getSystemState(): SysqueElectricalState {
-        const scope = JSON.parse(localStorage.getItem('scope'));
-        const state = JSON.parse(localStorage.getItem(scope)) as SysqueElectricalState;
+        // const scope = JSON.parse(localStorage.getItem('scope'));
+        // const state = JSON.parse(localStorage.getItem(scope)) as SysqueElectricalState;
+
+        const scope = this.localStorageService.getStorage('scope');
+        const state = this.localStorageService.getStorage(scope) as SysqueElectricalState;
         return state;
     }
 
