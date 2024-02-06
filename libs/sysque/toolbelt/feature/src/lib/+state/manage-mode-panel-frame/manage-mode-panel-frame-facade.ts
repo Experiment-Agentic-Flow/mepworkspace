@@ -104,18 +104,23 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
     }
 
     updateSystemList(){
-        const manageModeState = this.getManageModeSourceState();
+        const manageModeSourceState = this.getManageModeSourceState();
+        const manageModeDestinationState = this.getManageModeDestinationState();
         this.store.dispatch(InitializeSystemInfo());
 
         this.store.select(selectSystemInfo).subscribe((data) => {
-            manageModeState.systemList = data
+            manageModeSourceState.systemList = data
+            manageModeDestinationState.systemList = data
         });
-        this.stateManager.setManageModeState(manageModeState);
+        this.stateManager.setManageModeSourceState(manageModeSourceState);
+        this.stateManager.setManageModeDestinationState(manageModeDestinationState);
         
     }
 
     selectSystems():Observable<SystemInfo[]>{
-        const state = this.stateManager.getAddFittingModeState();
+        // const systemList$ =  this.store.select(selectSystemInfo);
+        // return systemList$
+       const state = this.stateManager.getAddFittingModeState();
         return of(state.systemList)
     }
 }

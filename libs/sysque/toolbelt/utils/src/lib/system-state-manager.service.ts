@@ -156,8 +156,12 @@ setAddFittingState(addFittingState: SysqueElectricalState) {
   localStorage.setItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE, JSON.stringify(addFittingState));
 }
 
-setManageModeState(manageModeState: SysqueElectricalState) {
-  localStorage.setItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE, JSON.stringify(manageModeState));
+setManageModeSourceState(manageModeState: SysqueElectricalState) {
+  localStorage.setItem(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, JSON.stringify(manageModeState));
+}
+
+setManageModeDestinationState(manageModeState: SysqueElectricalState) {
+  localStorage.setItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, JSON.stringify(manageModeState));
 }
 
 }

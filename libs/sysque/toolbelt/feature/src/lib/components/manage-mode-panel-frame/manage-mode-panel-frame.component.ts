@@ -29,7 +29,11 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   systemInfo$: Observable<SystemInfo[]>;
   state: SysqueElectricalState = new SysqueElectricalState();
   system: string = '';
-  menuItems: any[];
+  menuItems: any[] =  [
+    { label: 'Create System', disabled: false },
+    { label: 'Rename System', disabled: this.system === '' },
+    { label: 'Remove System', disabled: this.system === '' },
+  ];
 
   isContextMenuVisible: boolean = this.system != '';
   fittingsList: Item[];
@@ -51,7 +55,7 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
       { label: 'Rename System', disabled: this.system === '' },
       { label: 'Remove System', disabled: this.system === '' },
     ];
-
+    //this.systemInfo$ = this.facade.selectSystems();
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.state.fittingList;
@@ -60,6 +64,7 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
+  //  this.systemInfo$ = this.facade.selectSystems();
   }
 
   onValueChanged(e: any) {
@@ -188,9 +193,6 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   storageEventListener(event: StorageEvent) {
-    if (JSON.stringify(event.oldValue) !== JSON.stringify(event.newValue)) {
-      return;
-    }
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
@@ -215,5 +217,8 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     this.isSystemSource
       ? this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state)
       : this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
+
+     // this.systemInfo$ = this.facade.selectSystems();
+
   }
 }
