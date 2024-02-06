@@ -83,6 +83,7 @@
     "ItemType": "Distribution",
     "Manufacturer": "",
     "ItemSource": "Trimble Assemblies",
+    "MeasureType": "Count Based",
     "WorkBreakdown": "WBS"
   },
   {
@@ -104,6 +105,7 @@
     "ItemType": "",
     "Manufacturer": "",
     "ItemSource": "Trade Service",
+    "MeasureType": "Length Based",
     "WorkBreakdown": "WBS"
   }
 ]

@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Helpers.SearchReplace;

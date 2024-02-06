@@ -1,4 +1,3 @@
-using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.FavoritesLists;
@@ -53,7 +52,6 @@ namespace hcui_e2e.Helpers.Common
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private CanvasSetupHelper _canvasSetupHelper;
-    private ContentSearchHelper _contentSearchHelper;
     private ContentSearchPage _contentSearchPage;
     private CustomAssemblyHelper _customAssemblyHelper;
     private CustomItemHelper.CustomItemHelper _customItemHelper;
@@ -95,9 +93,9 @@ namespace hcui_e2e.Helpers.Common
     private string quantity = "  10  ";
     private TakeoffAssembliesHelper _takeoffAssembliesHelper;
     private TakeoffFavoritesHelper _takeoffFavoritesHelper;
-    private TakeoffTradeServiceHelper _takeoffTradeServiceHelper;
     private TakeoffItemLibraryHelper _takeoffItemLibraryHelper;
     private TakeoffOptionsPage _takeoffOptionsPage;
+    private TakeoffTradeServiceHelper _takeoffTradeServiceHelper;
     private UserSettingsHelper _userSettingsHelper;
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
@@ -106,7 +104,7 @@ namespace hcui_e2e.Helpers.Common
       AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
       CanvasSetupHelper canvasSetupHelper, ContentSearchPage contentSearchPage, CustomItemHelper.CustomItemHelper customItemHelper,
-      ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
+      DrawingHelper.DrawingHelper hcuiDrawingHelper,
       EstimateHelper estimateHelper, EstimatesPage estimatesPage,
       FavoritesListsPage favoritesListsPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
@@ -127,7 +125,6 @@ namespace hcui_e2e.Helpers.Common
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasSetupHelper = canvasSetupHelper;
-      _contentSearchHelper = contentSearchHelper;
       _contentSearchPage = contentSearchPage;
       _customAssemblyHelper = customAssemblyHelper;
       _customItemHelper = customItemHelper;
@@ -148,13 +145,32 @@ namespace hcui_e2e.Helpers.Common
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
       _takeoffAssembliesHelper = takeoffAssembliesHelper;
+      _takeoffFavoritesHelper = takeoffFavoritesHelper;
+      _takeoffItemLibraryHelper = takeoffItemLibraryHelper;
       _takeoffOptionsPage = takeoffOptionsPage;
+      _takeoffTradeServiceHelper = takeoffTradeServiceHelper;
       _userSettingsHelper = userSettingsHelper;
       _waitHelper = waitHelper;
-      _takeoffFavoritesHelper = takeoffFavoritesHelper;
-      _takeoffTradeServiceHelper = takeoffTradeServiceHelper;
-      _takeoffItemLibraryHelper = takeoffItemLibraryHelper;
       _wbsHelper = wbsHelper;
+    }
+
+    public void CancelTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
+    {
+      CommonStepsToTakeoff(content, quantity, takeoffAssembly, regionIndustry);
+      _contentSearchPage.ClickCancelButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickAuditTrailLink();
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CommonStepsAfterTakeoff()
+    {
+      _contentSearchPage.ClickCommitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickAuditTrailLink();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void CommonStepsAfterTakeoffAssemblyLibrary()
@@ -258,429 +274,55 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffACountBasedCustomItemInFullscreen()
+    public void CommonStepsToEnterDataInTakeoffPanel(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem);
-    }
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
 
-    public void CommonStepsToTakeoffACountBasedCustomItemInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_countBasedCustomItem, xyCoords);
-      CommonStepsToContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInFullscreen()
-    {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem);
-      NavigateToAppropriateFavoritesPage(naElecItem);
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffFavoritesHelper.SearchForFavorites();
-      TakeoffContent(naElecItem, quantity);
-    }
-
-    public void CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical()
-    {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem);
-      NavigateToAppropriateFavoritesPage(naElecItem);
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForFavoritesInGraphical();
-      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffACountBasedItemLibraryItemInFullscreen()
-    {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem);
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffItemLibraryHelper.SearchForItemLibrary(naElecItem.Source);
-      _itemHelper.TakeoffItem(naElecItem, quantity);
-      CommonStepsAfterTakeoffAssembly();
-    }
-
-    public void CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical()
-    {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem);
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(naElecItem.Source, naElecItem.CatalogNumber);
-      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen()
-    {
-      NavigateToAppropriateFavoritesPage(_countBasedTradeServiceFavoriteItem);
-      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffFavoritesHelper.SearchForFavorites();
-      TakeoffContent(_countBasedTradeServiceFavoriteItem, quantity);
-    }
-
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical()
-    {
-      NavigateToAppropriateFavoritesPage(_countBasedTradeServiceFavoriteItem);
-      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForFavoritesInGraphical();
-      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen()
-    {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffTradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
-      TakeoffContent(_countBasedTradeServiceContent, quantity, true);
-    }
-
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
-      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen()
-    {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffAssembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
-      TakeoffContent(_countBasedAssembly, quantity, true);
-    }
-
-    public void CommonStepsToTakeoffACountOnlyAssemblyItemInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToEnterDataInTakeoffPanel(_countBasedAssembly, quantity, true);
-      CommonStepsAfterTakeoffAssembly();
-      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
-    }
-
-    public void CommonStepsToTakeoffALengthAndCountAssemblyItemInFullscreen()
-    {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffAssembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
-      TakeoffContent(_lengthAndCountBasedAssembly, quantity, true);
-    }
-
-    public void CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphicalWithoutAnnotations()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToEnterDataInTakeoffPanel(_lengthAndCountBasedAssembly, quantity, true);
-      CommonStepsAfterTakeoffAssembly();
-      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
-    }
-
-    public void CommonStepsToTakeoffALengthBasedCustomItemInFullscreen()
-    {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
-    }
-
-    public void CommonStepsToTakeoffALengthBasedCustomItemInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_lengthBasedCustomItem, xyCoords);
-      CommonStepsToContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen()
-    {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem_lengthBased, true);
-      NavigateToAppropriateFavoritesPage(naElecItem_lengthBased);
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffFavoritesHelper.SearchForFavorites();
-      TakeoffContent(naElecItem_lengthBased, quantity);
-    }
-
-    public void CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphical()
-    {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem_lengthBased, true);
-      NavigateToAppropriateFavoritesPage(naElecItem_lengthBased);
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForFavoritesInGraphical();
-      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffALengthBasedItemLibraryItemInFullscreen()
-    {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem_lengthBased, true);
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffItemLibraryHelper.SearchForItemLibrary(naElecItem_lengthBased.Source);
-      _itemHelper.TakeoffItem(naElecItem_lengthBased, quantity);
-      CommonStepsAfterTakeoffAssembly();
-    }
-
-    public void CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical()
-    {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem_lengthBased, true);
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(naElecItem_lengthBased.Source, naElecItem_lengthBased.CatalogNumber);
-      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen()
-    {
-      NavigateToAppropriateFavoritesPage(_lengthBasedTradeServiceFavoriteItem);
-      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffFavoritesHelper.SearchForFavorites();
-      TakeoffContent(_lengthBasedTradeServiceFavoriteItem, quantity);
-    }
-
-    public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical()
-    {
-      NavigateToAppropriateFavoritesPage(_lengthBasedTradeServiceFavoriteItem);
-      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForFavoritesInGraphical();
-      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen()
-    {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffTradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
-      TakeoffContent(_lengthBasedTradeService, quantity, true);
-    }
-
-    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
-      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphicalWithoutAnnotations()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
-      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToEnterDataInTakeoffPanel(_lengthBasedTradeService, quantity, true);
-      CommonStepsAfterTakeoffAssembly();
-      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
-    }
-
-    public void CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.CommonStepsToSearchForAssemblies(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      _customAssemblyHelper.AddFavoriteToCustomAssembly();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen()
-    {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffAssembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
-      TakeoffContent(_lengthBasedAssembly, quantity, true);
-    }
-
-    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphicalWithoutAnnotations()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToEnterDataInTakeoffPanel(_lengthBasedAssembly, quantity, true);
-      CommonStepsAfterTakeoffAssembly();
-      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
-    }
-
-    public void CommonStepsToTakeoffAMultipleCustomItemsInFullscreen()
-    {
-      var _customItems = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
-      CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      for (int i = 0; i < _customItems.Count; i++)
+      if (takeoffAssembly == false)
       {
-        _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItems[i]);
-      }
-    }
-
-    public void CommonStepsToTakeoffAMultipleCustomItemsInGraphical()
-    {
-      var _customItems = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _auditTrailPage.ClickCustomItemsLink();
-      for (int i = 0; i < _customItems.Count; i++)
-      {
-        _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItems[i]);
-      }
-    }
-
-    public void CommonStepsToTakeoffCountOnlyAssemblyItemsWithMultipleDrawingsAndNoDrawingInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-
-      CommonStepsToUploadAMultiPageDrawingAndSetScale();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-      _auditTrailPage.ClickAuditTrailLink();
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-
-      _canvasDrawingDropdownPage.ClickDrawingDropdown();
-      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(0);
-      _takeoffAssembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
-      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      CommonStepsToEnterDataInTakeoffPanel(_countBasedAssembly, quantity, true);
-      CommonStepsAfterTakeoffAssembly();
-    }
-
-    public void CommonStepsToTakeoffMultipleTradeserviceitemsInGraphical()
-    {
-      CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();
-      _contentSearchPage.EnterDataInContentSourceSearchTextbox(_lengthBasedTradeService.CatalogNumber);
-      _contentSearchPage.ClickSearchButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
-    }
-
-    public void CommonStepsToUploadAMultiPageDrawingAndSetScale()
-    {
-      _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.multiPageDrawing1, FileExtension.Png);
-      _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.multiPageDrawing1);
-      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
-    }
-
-    public void CommonStepsToUploadASinglePageDrawingAndSetScale()
-    {
-      _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.singlePageDrawing, FileExtension.Png);
-      _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.singlePageDrawing);
-      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
-    }
-
-    public void NavigateToAppropriateFavoritesPage(EstimateLineItemData searchItem)
-    {
-      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _favoritesListsPage.ClickMenuMyContent();
-      }
-      if (_favoritesListsPage.CheckForFavoritesLists())
-      {
-        _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
-        _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem);
+        _contentSearchPage.EnterDataInQuantityTextbox("0");
+        _contentSearchPage.EnterDataInQuantityTextbox(quantity);
+        _contentSearchPage.WaitForPriceFieldToBeVisible();
       }
       else
       {
-        _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
-        _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem, toastMessageDataList[5]);
+        _contentSearchPage.WaitForPriceFieldToBeVisible();
+
+        switch (content.MeasureType)
+        {
+          case "Count Based":
+            _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.IsLengthQuantityTextBoxDisabled();
+            break;
+
+          case "Length Based":
+            _contentSearchPage.EnterDataInLengthTextbox(quantity);
+            _contentSearchPage.IsCountQuantityTextBoxDisabled();
+            break;
+
+          default:
+            _contentSearchPage.IsCountQuantityTextBoxEnabled();
+            _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.IsLengthQuantityTextBoxEnabled();
+            _contentSearchPage.EnterDataInLengthTextbox(quantity);
+            break;
+        }
+      }
+      if (content.WorkBreakdown != "")
+      {
+        _wbsHelper.SetWBSTag(content.WorkBreakdown);
       }
     }
 
-    public void CommonStepsForTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
+    public void CommonStepsToSearchForLibrariesInGraphicalTakeOff(string contentSource)
+    {
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _contentSearchPage.ClickLibraryLink();
+      _contentSearchPage.ClickContentSourcesDropdownArrow();
+      _contentSearchPage.SelectContentSource(contentSource);
+    }
+
+    public void CommonStepsToTakeoff(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRow();
@@ -727,68 +369,455 @@ namespace hcui_e2e.Helpers.Common
       }
     }
 
-    public void CancelTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
+    public void CommonStepsToTakeoffACountBasedCustomItemInFullscreen()
     {
-      CommonStepsForTakeoffContent(content, quantity, takeoffAssembly, regionIndustry);
-      _contentSearchPage.ClickCancelButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickAuditTrailLink();
-      _waitHelper.WaitUntilUrlContains("audit-trail");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem);
     }
 
-    public void CommonStepsToEnterDataInTakeoffPanel(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
+    public void CommonStepsToTakeoffACountBasedCustomItemInGraphical()
     {
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_countBasedCustomItem, xyCoords);
+      CommonStepsToContextMenuCommit();
+    }
 
-      if (takeoffAssembly == false)
+    public void CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInFullscreen()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem);
+      NavigateToAppropriateFavoritesPage(naElecItem);
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffFavoritesHelper.SearchForFavorites();
+      Takeoff(naElecItem, quantity);
+    }
+
+    public void CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem);
+      NavigateToAppropriateFavoritesPage(naElecItem);
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffFavoritesHelper.SearchForFavoritesInGraphical();
+      TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountBasedItemLibraryItemInFullscreen()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem);
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffItemLibraryHelper.SearchForItemLibrary(naElecItem.Source);
+      _itemHelper.TakeoffItem(naElecItem, quantity);
+      CommonStepsAfterTakeoff();
+    }
+
+    public void CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem);
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      SearchForLibraryInGraphicalTakeOff(naElecItem.Source, naElecItem.CatalogNumber);
+      TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen()
+    {
+      NavigateToAppropriateFavoritesPage(_countBasedTradeServiceFavoriteItem);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffFavoritesHelper.SearchForFavorites();
+      Takeoff(_countBasedTradeServiceFavoriteItem, quantity);
+    }
+
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical()
+    {
+      NavigateToAppropriateFavoritesPage(_countBasedTradeServiceFavoriteItem);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffFavoritesHelper.SearchForFavoritesInGraphical();
+      TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffTradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      Takeoff(_countBasedTradeServiceContent, quantity, true);
+    }
+
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffAssembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      Takeoff(_countBasedAssembly, quantity, true);
+    }
+
+    public void CommonStepsToTakeoffACountOnlyAssemblyItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToEnterDataInTakeoffPanel(_countBasedAssembly, quantity, true);
+      CommonStepsAfterTakeoff();
+      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
+    }
+
+    public void CommonStepsToTakeoffALengthAndCountAssemblyItemInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffAssembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      Takeoff(_lengthAndCountBasedAssembly, quantity, true);
+    }
+
+    public void CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToEnterDataInTakeoffPanel(_lengthAndCountBasedAssembly, quantity, true);
+      CommonStepsAfterTakeoff();
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedCustomItemInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
+    }
+
+    public void CommonStepsToTakeoffALengthBasedCustomItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_lengthBasedCustomItem, xyCoords);
+      CommonStepsToContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+      NavigateToAppropriateFavoritesPage(naElecItem_lengthBased);
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffFavoritesHelper.SearchForFavorites();
+      Takeoff(naElecItem_lengthBased, quantity);
+    }
+
+    public void CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphical()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+      NavigateToAppropriateFavoritesPage(naElecItem_lengthBased);
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffFavoritesHelper.SearchForFavoritesInGraphical();
+      TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedItemLibraryItemInFullscreen()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffItemLibraryHelper.SearchForItemLibrary(naElecItem_lengthBased.Source);
+      _itemHelper.TakeoffItem(naElecItem_lengthBased, quantity);
+      CommonStepsAfterTakeoff();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      SearchForLibraryInGraphicalTakeOff(naElecItem_lengthBased.Source, naElecItem_lengthBased.CatalogNumber);
+      TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen()
+    {
+      NavigateToAppropriateFavoritesPage(_lengthBasedTradeServiceFavoriteItem);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffFavoritesHelper.SearchForFavorites();
+      Takeoff(_lengthBasedTradeServiceFavoriteItem, quantity);
+    }
+
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical()
+    {
+      NavigateToAppropriateFavoritesPage(_lengthBasedTradeServiceFavoriteItem);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffFavoritesHelper.SearchForFavoritesInGraphical();
+      TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffTradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      Takeoff(_lengthBasedTradeService, quantity, true);
+    }
+
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToEnterDataInTakeoffPanel(_lengthBasedTradeService, quantity, true);
+      CommonStepsAfterTakeoff();
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffAssembliesHelper.CommonStepsToSearchForAssemblies(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _customAssemblyHelper.AddFavoriteToCustomAssembly();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _takeoffAssembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      Takeoff(_lengthBasedAssembly, quantity, true);
+    }
+
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToEnterDataInTakeoffPanel(_lengthBasedAssembly, quantity, true);
+      CommonStepsAfterTakeoff();
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
+    public void CommonStepsToTakeoffAMultipleCustomItemsInFullscreen()
+    {
+      var _customItems = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
+      CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      for (int i = 0; i < _customItems.Count; i++)
       {
-        _contentSearchPage.EnterDataInQuantityTextbox("0");
-        _contentSearchPage.EnterDataInQuantityTextbox(quantity);
-        _contentSearchPage.WaitForPriceFieldToBeVisible();
+        _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItems[i]);
+      }
+    }
+
+    public void CommonStepsToTakeoffAMultipleCustomItemsInGraphical()
+    {
+      var _customItems = new List<EstimateLineItemData>() { customItemDataList[10], customItemDataList[9], customItemDataList[1] };
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _auditTrailPage.ClickCustomItemsLink();
+      for (int i = 0; i < _customItems.Count; i++)
+      {
+        _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItems[i]);
+      }
+    }
+
+    public void CommonStepsToTakeoffCountOnlyAssemblyItemsWithMultipleDrawingsAndNoDrawingInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+
+      CommonStepsToUploadAMultiPageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+      _auditTrailPage.ClickAuditTrailLink();
+      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(0);
+      _takeoffAssembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToEnterDataInTakeoffPanel(_countBasedAssembly, quantity, true);
+      CommonStepsAfterTakeoff();
+    }
+
+    public void CommonStepsToTakeoffMultipleTradeserviceitemsInGraphical()
+    {
+      CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();
+      _contentSearchPage.EnterDataInContentSourceSearchTextbox(_lengthBasedTradeService.CatalogNumber);
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToUploadAMultiPageDrawingAndSetScale()
+    {
+      _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.multiPageDrawing1, FileExtension.Png);
+      _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.multiPageDrawing1);
+      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
+    }
+
+    public void CommonStepsToUploadASinglePageDrawingAndSetScale()
+    {
+      _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.singlePageDrawing, FileExtension.Png);
+      _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.singlePageDrawing);
+      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
+    }
+
+    public void NavigateToAppropriateFavoritesPage(EstimateLineItemData searchItem)
+    {
+      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
+      {
+        _favoritesListsPage.ClickMenuMyContent();
+      }
+      if (_favoritesListsPage.CheckForFavoritesLists())
+      {
+        _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
+        _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem);
       }
       else
       {
-        _contentSearchPage.WaitForPriceFieldToBeVisible();
-
-        switch (content.MeasureType)
-        {
-          case "Count Based":
-            _contentSearchPage.EnterDataInCountTextbox(quantity);
-            _contentSearchPage.IsLengthQuantityTextBoxDisabled();
-            break;
-
-          case "Length Based":
-            _contentSearchPage.EnterDataInLengthTextbox(quantity);
-            _contentSearchPage.IsCountQuantityTextBoxDisabled();
-            break;
-
-          default:
-            _contentSearchPage.IsCountQuantityTextBoxEnabled();
-            _contentSearchPage.EnterDataInCountTextbox(quantity);
-            _contentSearchPage.IsLengthQuantityTextBoxEnabled();
-            _contentSearchPage.EnterDataInLengthTextbox(quantity);
-            break;
-        }
-      }
-      if (content.WorkBreakdown != "")
-      {
-        _wbsHelper.SetWBSTag(content.WorkBreakdown);
+        _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
+        _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem, toastMessageDataList[5]);
       }
     }
 
-    public void TakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
+    public void SearchForLibraryInGraphicalTakeOff(string contentSource, string catalogNumber)
     {
-      CommonStepsForTakeoffContent(content, quantity, takeoffAssembly, regionIndustry); // common helper
-      CommonStepsAfterTakeoffAssembly();
-    }
-
-    public void CommonStepsAfterTakeoffAssembly()
-    {
-      _contentSearchPage.ClickCommitButton();
+      CommonStepsToSearchForLibrariesInGraphicalTakeOff(contentSource);
+      _contentSearchPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
+      _contentSearchPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickAuditTrailLink();
+    }
+
+    public void Takeoff(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
+    {
+      CommonStepsToTakeoff(content, quantity, takeoffAssembly, regionIndustry);
+      CommonStepsAfterTakeoff();
+    }
+
+    public void TakeOffLibraryContentInGraphicalTakeOff()
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickFirstDataRowForGraphicalLibrary();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void TakeOffMyContentInGraphicalTakeOff()
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
+      _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
   }

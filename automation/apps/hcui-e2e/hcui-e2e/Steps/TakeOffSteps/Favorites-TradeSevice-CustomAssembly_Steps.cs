@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
@@ -14,7 +13,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
   [Binding]
   public class Favorites_TradeSevice_CustomAssembly_Steps
   {
-    private ContentSearchHelper _contentSearchHelper;
     private CommonHelper _commonHelper;
     private CustomAssemblyHelper _customAssemblyHelper;
     private ScenarioContext _scenarioContext;
@@ -30,10 +28,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateLineItemData lncAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
     private EstimateLineItemData naElecAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
 
-    public Favorites_TradeSevice_CustomAssembly_Steps(ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomAssemblyHelper customAssemblyHelper,
+    public Favorites_TradeSevice_CustomAssembly_Steps(CommonHelper commonHelper, CustomAssemblyHelper customAssemblyHelper,
       TakeoffAssembliesHelper takeoffAssembliesHelper, TakeoffEstimateAssembliesHelper takeoffEstimateAssembliesHelper, ScenarioContext scenarioContext)
     {
-      _contentSearchHelper = contentSearchHelper;
       _commonHelper = commonHelper;
       _customAssemblyHelper = customAssemblyHelper;
       _scenarioContext = scenarioContext;

@@ -65,5 +65,33 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
     }
+
+    //***********Graphical Takeoff***********//
+    public void SearchForAssemblyInGraphicalTakeOff(string contentSource, string searchString)
+    {
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
+    }
+
+    //***********Graphical Takeoff***********//
+    public void CommonStepsToSearchForAssembliesInGraphicalTakeOff(string contentSource, string searchString)
+    {
+      _contentSearchPage.ClickAssembliesLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _contentSearchPage.ClickAssemblySourcesDropdownArrow();
+      _contentSearchPage.SelectAssemblySource(contentSource);
+      _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    //***********Graphical Takeoff***********//
+    public void TakeOffAssemblyContentInGraphicalTakeOff()
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
   }
 }

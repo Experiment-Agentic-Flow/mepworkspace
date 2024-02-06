@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.AssertHelper;
-using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
@@ -20,7 +19,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
   {
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
-    private ContentSearchHelper _contentSearchHelper;
     private CustomAssemblyHelper _customAssemblyHelper;
     private TakeoffAssembliesHelper _takeoffAssembliesHelper;
     private ProjectHelper _projectHelper;
@@ -50,11 +48,10 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     public TradeService_CustomAssembly_TakeOff_Steps(AssertHelper assertHelper,
       TakeoffAssembliesHelper takeoffAssembliesHelper,
-      AuditTrailPage auditTrailPage, TakeoffEstimateAssembliesHelper takeoffEstimateAssembliesHelper, ContentSearchHelper contentSearchHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+      AuditTrailPage auditTrailPage, TakeoffEstimateAssembliesHelper takeoffEstimateAssembliesHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
-      _contentSearchHelper = contentSearchHelper;
       _customAssemblyHelper = customAssemblyHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;

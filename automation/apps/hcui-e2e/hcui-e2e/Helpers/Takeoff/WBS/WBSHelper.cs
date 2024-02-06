@@ -139,7 +139,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTag);
     }
 
-    public bool IsSelectWbsTagFromCombo(string tagName)
+    public bool TrySelectWbsTagFromCombo(string tagName)
     {
       try
       {
@@ -150,6 +150,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       }
       catch (Exception)
       {
+        SetWbsTagFromManageButton(tagName);
         return false;
       }
     }
@@ -158,11 +159,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     {
       if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
       {
-        IsSelectWbsTagFromCombo(wbsTagName);
-      }
-      else if (!IsSelectWbsTagFromCombo(wbsTagName))
-      {
-        SetWbsTagFromManageButton(wbsTagName);
+        TrySelectWbsTagFromCombo(wbsTagName);
       }
       else
       {
