@@ -1,13 +1,13 @@
 <div class="toolbelt-container">
 
-  <sysque-switch-with-label-v [label]="'Processing Enabled'" [value]="true"
+  <sysque-switch-with-label-v [label]="'Processing Enabled'" [value]="true" (onProcessToggleChange)="onProcessToggleChange($event)"
     >Process</sysque-switch-with-label-v
   >
 
-  <sysque-switch-with-label-v [label]="'Process Fittings Only'"
-    [value]="false">Process</sysque-switch-with-label-v>
+  <sysque-switch-with-label-v [label]="'Process Fittings Only'" (onProcessToggleChange)="onProcessToggleChange($event)"
+    [value]="dockedState.onlyFittingProcess">Process</sysque-switch-with-label-v>
 
-  <sysque-switch-with-label-v [label]="'Show Non Standard'"
+  <sysque-switch-with-label-v [label]="'Show Non Standard'" (onProcessToggleChange)="onProcessToggleChange($event)"
     [value]="false">Process</sysque-switch-with-label-v>
 
   <sysque-shift-segment (emitShiftValue)="emitShiftValue"></sysque-shift-segment>

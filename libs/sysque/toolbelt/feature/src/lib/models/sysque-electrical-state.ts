@@ -1,21 +1,28 @@
-import { CheckBoxConfig } from "libs/sysque/shared/ui/src/lib/models/check-box-config";
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
-import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
-import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
+import { NumberBoxType } from 'devextreme/ui/number_box';
+import { CheckBoxConfig } from 'libs/sysque/shared/ui/src/lib/models/check-box-config';
+import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
-export class SysqueElectricalState{
-    systemList: SystemInfo[] = [];
-    categoryList: TabDescription[] = [];
-    fittingList: Item[] = [];
-    selectedCategory: string = '';
-    selectedSystem: string = '';
-
-    checkBoxConfigs: CheckBoxConfig[]=[]  
-    isHangerNeeded=false;
-    isCableTrayClearanceNeeded = false;
-    showCategoryList=false;
-    showAddFittingBtn=false;
-    isCableTrayClearance=false;
-
+export class SysqueElectricalState {
+  systemList: SystemInfo[] = [];
+  categoryList: TabDescription[] = [];
+  fittingList: Item[] = [];
+  selectedCategory: string = '';
+  selectedSystem: string = '';
+  checkBoxConfigs: CheckBoxConfig[] = [];
+  isHangerNeeded = false;
+  isCableTrayClearanceNeeded = false;
+  showCategoryList = false;
+  showAddFittingBtn = false;
+  isCableTrayClearance = false;
+  onlyFittingProcess = false;
+  processingEnabled: any;
+  showNonStandard: any;
+  cableTraynumberText:SysqueNumberBoxVM[]=[];
+  projectName: string = '';
+  projectAndpanelName: string[] = [];
+  wirefillSpec: string = '';
 
 }

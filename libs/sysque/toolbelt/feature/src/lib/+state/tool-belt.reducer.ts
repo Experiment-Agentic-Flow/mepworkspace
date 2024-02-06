@@ -11,6 +11,17 @@ import {
   getFittingsListActionSuccess,
   setAddFittingModeAction,
   setManageModeAction,
+  initializeProjectListSuccess,
+  initializeWireFillListSuccess,
+  getProcessFittingStatusSuccess,
+  getSystemTypeSuccess,
+  InitializePanelListSuccess,
+  getDockableCircuitListSuccess,
+  InitializeDockableVariablesSuccess,
+
+  updateIsClearanceSuccess,
+  updateOnlyFittingSuccess,
+  updateIsHangerNeededSuccess,
 } from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -20,7 +31,10 @@ import { CurateSearchVm } from '../models/curate-search-vm';
 ;
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
+import { PanelList } from '../models/paneldata-info';
 
+import { PanelDetails } from '../models/panel-detail';
+import { BooleanObject } from '../models/boolean-object';
 export const toolBeltFeatureKey = 'ToolBelt';
 
 export interface ToolBeltState {
@@ -39,6 +53,18 @@ export interface ToolBeltState {
   rootPath: string;
   treeViewItems: any;
   updatedTreeViewItem: FittingTreeView;
+  projectList: string[];
+  wireFillList:string[];
+  varList:boolean[];
+  processStatus:BooleanObject;
+  isCableTaryType: BooleanObject;
+  dockablePanelList: PanelDetails[];
+  circuitList:string[];
+  dockVariables:boolean[];
+  isHangerUpdated : BooleanObject;
+  isClearanceUpdated : BooleanObject;
+  updatedIsOnlyFitting : BooleanObject;
+  updated:BooleanObject;
 }
 
 export const initialState: ToolBeltState = {
@@ -56,6 +82,19 @@ export const initialState: ToolBeltState = {
   updateRootPath: "",
   treeViewItems: [],
   updatedTreeViewItem: new FittingTreeView(),
+  projectList: [],
+  wireFillList:[],
+  varList:[],
+  processStatus: {value: false } as BooleanObject,
+  isCableTaryType: {value: false } as BooleanObject,
+  dockablePanelList: [],
+  circuitList:[],
+  dockVariables:[false,false],
+  isHangerUpdated : {value: false } as BooleanObject,
+  isClearanceUpdated : {value: false } as BooleanObject,
+  updatedIsOnlyFitting : {value: false } as BooleanObject,
+  updated: {value: false } as BooleanObject
+  
 };
 
 export const toolbeltReducer = createReducer(
@@ -121,4 +160,51 @@ export const toolbeltReducer = createReducer(
       updateRootPath: action.updatedRootPath,
     });
   }),
+  on(initializeProjectListSuccess, (state, action) => ({
+    ...state,
+    projectList: action.projectList,
+  })),
+
+  on(initializeWireFillListSuccess, (state, action) => ({
+    ...state,
+    wireFillList: action.wireFillList,
+  })),
+
+  on(getProcessFittingStatusSuccess, (state, action) => ({
+    ...state,
+    processStatus: action.status,
+  })),
+
+  on(getSystemTypeSuccess, (state, action) => ({
+    ...state,
+    isCableTaryType: action.isPanelType,
+  })),
+
+  on(InitializePanelListSuccess, (state, action) => ({
+    ...state,
+    dockablePanelList: action.dockPanelList,
+  })),
+
+  on(getDockableCircuitListSuccess, (state, action) => ({
+    ...state,
+    circuitList: action.circuitList,
+  })),
+
+  on(InitializeDockableVariablesSuccess, (state, action) => ({
+    ...state,
+    dockVariables:action.itemList,
+  })),
+
+  on(updateIsHangerNeededSuccess, (state, action) => ({
+    ...state,
+    isHangerUpdated:action.isHangerUpdated,
+  })),
+  on(updateIsClearanceSuccess, (state, action) => ({
+    ...state,
+    isClearanceUpdated:action.isClearanceUpdated,
+  })),
+  on(updateOnlyFittingSuccess, (state, action) => ({
+    ...state,
+    updated:action.isOnlyFittingUpdated,
+  })),
 );

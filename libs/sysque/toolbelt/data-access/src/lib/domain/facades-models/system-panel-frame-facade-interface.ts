@@ -3,8 +3,9 @@ import { Observable } from "rxjs";
 import { Item } from "../item";
 import { TabDescription } from "../tab-description";
 import { SystemInfo } from "../system-info";
-import { SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
+import { BooleanObject, SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
 import { TooltipItem } from "../tooltip-item";
+import { PanelDetails } from "libs/sysque/toolbelt/feature/src/lib/models/panel-detail";
 
 export interface ISystemPanelFrameFacade{
     
@@ -29,6 +30,38 @@ export interface ISystemPanelFrameFacade{
     selectSystems():Observable<SystemInfo[]>;
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];
+   
+    selectDockablePanelList():Observable<PanelDetails[]>;
+
+    notifyGetDockablePanelListAction():void;
+
+    checkPanelType(systemName:string):void;
+
+    selectPanelType(): Observable<BooleanObject>;
+
+    getcircuitList(projectName:string,panelName:string):void;
+
+    selectCircuitList():Observable<string[]>;
+
+    getLocalStorage(key: string):any;
+
+    getDockableVars(systemName:string):void;
+    selectDockableVars():Observable<boolean[]>;
+    
+    updateHangerNeeded(systemName:string,isChecked:boolean):void;
+
+    selectHangerNeeded(): Observable<BooleanObject>;
+    updateClearance(systemName:string,isChecked:boolean):void;
+
+    selectClearance(): Observable<BooleanObject>;
+
+    getPorjectList(systemName:string):void;
+    
+    selectProjectList():Observable<string[]>;
+
+    getWireFillList(projectName:string):void;
+    
+    selectWireFillList():Observable<string[]>;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>('SYSTEM_PANEL_FRAME_FACADE_TOKEN');

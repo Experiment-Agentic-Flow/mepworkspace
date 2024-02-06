@@ -25,4 +25,21 @@ export const selectCurateSearchLastIndex= createSelector(selectElectricalToolBel
 export const selectHideGetMoreCurateSearchResult= createSelector(selectElectricalToolBeltState, (state) => state.hideGetMoreCurateSearchResult);
 
 export const selectRootPath = createSelector(selectElectricalToolBeltState, (state) => state.rootPath);
+export const selectDockableProjectList = createSelector(selectElectricalToolBeltState, (state) => state.projectList);
+
+export const selectDockableWireSpecList = createSelector(selectElectricalToolBeltState, (state) => state.wireFillList);
+
+export const selectProcessFittStatus = createSelector(selectElectricalToolBeltState, (state) => state.processStatus);
+
+export const selectDockablePanelList = createSelector(selectElectricalToolBeltState, (state) => state.dockablePanelList);
+
+export const selectSystemType = createSelector(selectElectricalToolBeltState, (state) => state.isCableTaryType);
+
+export const selectDockableCircuitList = createSelector(selectElectricalToolBeltState, (state) => state.circuitList);
+
+export const selectDockableVariables = createSelector(selectElectricalToolBeltState, (state) => state.dockVariables);
+
+export const selectHangerNeeded = createSelector(selectElectricalToolBeltState, (state) => state.isHangerUpdated);
+export const selectIsClearance = createSelector(selectElectricalToolBeltState, (state) => state.isClearanceUpdated);
+export const selectOnlyFitting = createSelector(selectElectricalToolBeltState, (state) => state.updated);
 
