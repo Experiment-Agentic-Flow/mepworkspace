@@ -18,12 +18,12 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   hideCreateEstimateButton = false;
   hideEditEstimateButton = false;
   private readonly destroy: DestroyRef = inject(DestroyRef);
+  isDataLoaded: boolean = false;
 
   constructor(private gridConfig: AllEstimateGridConfig, private estimatesFacade: HcuiEstimatesFacade,  private stateService: StateService,) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
-
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `all-estimates-user-state-${userId}`;
     });
@@ -39,6 +39,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       )
       .subscribe(([allEstimates, loaded]) => {
         this.allEstimates = allEstimates;
+        this.isDataLoaded = true;
       });
   }
 }

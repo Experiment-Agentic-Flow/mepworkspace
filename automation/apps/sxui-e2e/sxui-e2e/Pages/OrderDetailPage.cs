@@ -23,12 +23,13 @@ namespace sxui_e2e.Pages
     private By _byBillingStateDropDownArrow = By.Id("dropDownBillingState");
     private By _byBillingStateEntry = By.Id("inputBillingState");
     private By _byBreadcrumbBom = By.CssSelector("a#bomName");
-    private By _byConfirmationButton = By.Id("modalSubmit");
+    private By _byButtonConfirmation = By.Id("modalSubmit");
+    private By _byButtonDeleteItem = By.Id("deleteItem");
+    private By _byButtonDeleteOrder = By.Id("deleteOrder");
+    private By _byButtonSave = By.Id("saveButton");
+    private By _byButtonSend = By.Id("sendButton");
     private By _byConfirmationPopUp = By.Id("modalContainer");
     private By _byContactEmail = By.CssSelector("[data-test-field='inputContactEmail']");
-    private By _byDeleteIcon = By.Id("deleteOrder");
-    private By _byDeleteItemIcon = By.Id("deleteItem");
-    private By _byDeliveryDetailsTab = By.CssSelector(".mat-tab-label[aria-posinset='2']");
     private By _byDeliveryMethodDropDownArrow = By.Id("deliveryMethod");
     private By _byDeliveryMethodDropDownItem = By.CssSelector(".delivery-method-item");
     private By _byDeliveryMethodEntry = By.Id("inputDeliveryMethod");
@@ -41,21 +42,17 @@ namespace sxui_e2e.Pages
     private By _byItemInputQuantity = By.Id("inputQuantity");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byItemRowSelector = By.CssSelector(".row-selector.read-only-cell[role='gridcell']");
-
-    private By _byOrderDetailsTab = By.CssSelector(".mat-tab-label[aria-posinset='1']");
     private By _byOrderNumber = By.Id("purchaseOrderNumber");
     private By _byOrderStatus = By.Id("selectedStatus");
     private By _byRequiredDateInput = By.Id("inputRequiredByDate");
     private By _byRowSelected = By.CssSelector(".dx-selection");
     private By _bySameAddressAsBilling = By.Id("sameAddressCheckbox");
-    private By _bySaveButton = By.Id("saveButton");
-    private By _bySendButton = By.Id("sendButton");
+    private By _bySendOrderToastSuccess = By.Id("sendOrderToastSuccess");
+    private By _bySendQuoteToastSuccess = By.Id("sendQuoteToastSuccess");
+    private By _byTabInactive = By.CssSelector("[class='tab medium']");
+    private By _byTabParent = By.CssSelector("modus-tabs");
     private By _byTotalOrderCost = By.Id("totalCostValue");
     private By _byTotalOrderQuantity = By.Id("totalQuantityValue");
-    private By _bySendQuoteToastSuccess = By.Id("sendQuoteToastSuccess");
-    private By _bySendQuoteToastError = By.Id("sendQuoteToastError");
-    private By _bySendOrderToastSuccess = By.Id("sendOrderToastSuccess");
-    private By _bySendOrderToastError = By.Id("sendOrderToastError");
 
     #endregion By Locators
 
@@ -65,13 +62,13 @@ namespace sxui_e2e.Pages
 
     public void ClickBreadcrumbBom() => ActionsHelper.Click(_byBreadcrumbBom);
 
-    public void ClickConfirmationButton() => ActionsHelper.Click(_byConfirmationButton);
+    public void ClickConfirmationButton() => ActionsHelper.Click(_byButtonConfirmation);
 
-    public void ClickDeleteItemIcon() => ActionsHelper.Click(_byDeleteItemIcon);
+    public void ClickDeleteItemButton() => ActionsHelper.Click(_byButtonDeleteItem);
 
-    public void ClickDeleteOrderIcon() => ActionsHelper.Click(_byDeleteIcon);
+    public void ClickDeleteOrderButton() => ActionsHelper.Click(_byButtonDeleteOrder);
 
-    public void ClickDeliveryDetailsTab() => ActionsHelper.Click(_byDeliveryDetailsTab);
+    public void ClickDeliveryDetailsTab() => ActionsHelper.ClickShadowRoot(_byTabParent, _byTabInactive);
 
     public void ClickEmailOrderToSupplierCheckbox() => ActionsHelper.Click(_byEmailOrderToSupplierCheckbox);
 
@@ -79,11 +76,11 @@ namespace sxui_e2e.Pages
 
     public void ClickItemRow() => ActionsHelper.Click(_byItemRowSelector);
 
-    public void ClickOrderDetailsTab() => ActionsHelper.Click(_byOrderDetailsTab);
+    public void ClickOrderDetailsTab() => ActionsHelper.ClickShadowRoot(_byTabParent, _byTabInactive);
 
-    public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
+    public void ClickSaveButton() => ActionsHelper.Click(_byButtonSave);
 
-    public void ClickSendOrderButton() => ActionsHelper.Click(_bySendButton);
+    public void ClickSendOrderButton() => ActionsHelper.Click(_byButtonSend);
 
     public void EnterBillingAddress1(string address1)
     {
@@ -177,13 +174,12 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilRowSelectedVisible() => WaitHelper.WaitUntilElementIsVisible(_byRowSelected);
 
-    public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_byTotalOrderCost);
+    public void WaitUntilSendOrderToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendOrderToastSuccess);
 
     public void WaitUntilSendQuoteToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendQuoteToastSuccess);
 
-    public void WaitUntilSendOrderToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendOrderToastSuccess);
+    public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_byTotalOrderCost);
 
-    
     #endregion Methods
   }
 }
