@@ -25,7 +25,7 @@ describe('AllEstimateGridConfig', () => {
   });
 
   it('should provide the right columns to All Estimates grid', () => {
-    const dataFields = ['name','projectName','status','estimatorName','createdDate','dueDate', ];
+    const dataFields = ['name','projectId','status','estimatorName','createdDate','dueDate', ];
     const config = TestBed.inject(AllEstimateGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

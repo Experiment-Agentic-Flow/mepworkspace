@@ -15,18 +15,10 @@ describe('AllEstimatesResolverService', () => {
     const estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
 
-    stateService = MockService(StateService);
-    stateService.userId$ = of('test');
-    stateService.allUserProjects$ = of([]);
-    stateService.isProjectsLoaded$ = of(true);
-    stateService.loadCustomerProjects = () => {};
-    spyOnAllFunctions(stateService);
-
     TestBed.configureTestingModule({
       providers: [
         AllEstimatesResolverService,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: StateService, useFactory: () => stateService },
         provideMockActions(() => actions$),
       ],
     });
@@ -38,9 +30,7 @@ describe('AllEstimatesResolverService', () => {
   });
 
   it('should emit an error if there is an error when load customer estimates', () => {
-
-    stateService.isProjectsLoaded$ = of(false);
-    stateService.allUserProjects$ = of([]);
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
 
     const checkEstimatesError = EstimateActions.loadCustomerEstimatesFailed({ errorMessage: 'error' });
     actions$ = hot('a', { a: checkEstimatesError });
@@ -48,35 +38,23 @@ describe('AllEstimatesResolverService', () => {
     const expected$ = hot('#', null, checkEstimatesError);
 
     expect(service.resolve()).toBeObservable(expected$);
-    expect(stateService.loadCustomerProjects).toHaveBeenCalled();
+    expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalled();
+
   });
 
-  it('should emit success when load customer estimates successful', () => {
-    const estimates = [
-      {
-        id: 'a',
-        name: 'estimate 1',
-        projectName: 'project 1',
-        projectId: '231231',
-        estimatorName: 'test 1',
-        dueDate: new Date(),
-        createdDate: new Date(),
-        status: 'Draft',
-      },
-    ];
-
-    stateService.isProjectsLoaded$ = of(true);
-    stateService.allUserProjects$ = of([
-      {
-        id: 'test1',
-        name: 'Test 1',
-      },
-    ]);
+  it('should emit success when customer estimates are loaded successful ', () => {
     const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     actions$ = hot('-a', { a: EstimateActions.loadCustomerEstimatesSuccess({ allEstimates: [] }) });
     const expected$ = hot('-(b|)', { b: true });
 
     expect(service.resolve()).toBeObservable(expected$);
+    expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalled();
+  });
+
+  it('should call loadCustomerEstimates on the estimate facade', () => {
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    service.resolve();
+
     expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalled();
   });
 });
