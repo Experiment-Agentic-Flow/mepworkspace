@@ -20,13 +20,6 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _waitHelper = waitHelper;
     }
 
-    public void SearchForItemLibrary(string contentSource)
-    {
-      CommonStepsToSelectContentSourceFromLibrary(contentSource);
-      _contentSearchPage.ClickFirstItemListName();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
     public void CommonStepsToSelectContentSourceFromLibrary(string contentSource)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
@@ -34,6 +27,13 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
+    }
+
+    public void SearchForItemLibrary(string contentSource)
+    {
+      CommonStepsToSelectContentSourceFromLibrary(contentSource);
+      _contentSearchPage.ClickFirstItemListName();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
   }
 }

@@ -7,10 +7,10 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
 {
   public class TakeoffAssembliesHelper
   {
+    private AddAssemblyPage _addAssemblyPage;
     private ContentSearchPage _contentSearchPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
-    private AddAssemblyPage _addAssemblyPage;
 
     public TakeoffAssembliesHelper(
        AddAssemblyPage addAssemblyPage, ContentSearchPage contentSearchPage, Spinners spinner,
@@ -23,15 +23,13 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _waitHelper = waitHelper;
     }
 
-    public void SearchForAssembly(string contentSource, string searchString)
+    public void CommonStepsBeforeTakeoffAssembly()
     {
-      CommonStepsToSearchForAssemblies(contentSource, searchString);
-    }
-
-    public void DrilldownForAssembly()
-    {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
-      CommonStepsToDrilldownForAssemblies();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickFirstDataRow();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
     }
 
     public void CommonStepsToDrilldownForAssemblies()
@@ -57,23 +55,6 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CommonStepsBeforeTakeoffAssembly()
-    {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickFirstDataRow();
-      _contentSearchPage.ClickTakeoffButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
-    }
-
-    //***********Graphical Takeoff***********//
-    public void SearchForAssemblyInGraphicalTakeOff(string contentSource, string searchString)
-    {
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
-    }
-
-    //***********Graphical Takeoff***********//
     public void CommonStepsToSearchForAssembliesInGraphicalTakeOff(string contentSource, string searchString)
     {
       _contentSearchPage.ClickAssembliesLink();
@@ -85,7 +66,23 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    //***********Graphical Takeoff***********//
+    public void DrilldownForAssembly()
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      CommonStepsToDrilldownForAssemblies();
+    }
+
+    public void SearchForAssembly(string contentSource, string searchString)
+    {
+      CommonStepsToSearchForAssemblies(contentSource, searchString);
+    }
+
+    public void SearchForAssemblyInGraphicalTakeOff(string contentSource, string searchString)
+    {
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
+    }
+
     public void TakeOffAssemblyContentInGraphicalTakeOff()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

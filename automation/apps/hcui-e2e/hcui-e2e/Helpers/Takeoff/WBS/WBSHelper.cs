@@ -139,6 +139,19 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTag);
     }
 
+    public void SetWBSTag(string wbsTagName)
+    {
+      if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
+      {
+        TrySelectWbsTagFromCombo(wbsTagName);
+      }
+      else
+      {
+        _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
+        AddEnterAndSelectWbsTag(wbsTagName);
+      }
+    }
+
     public bool TrySelectWbsTagFromCombo(string tagName)
     {
       try
@@ -155,25 +168,6 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       }
     }
 
-    public void SetWBSTag(string wbsTagName)
-    {
-      if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
-      {
-        TrySelectWbsTagFromCombo(wbsTagName);
-      }
-      else
-      {
-        _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
-        AddEnterAndSelectWbsTag(wbsTagName);
-      }
-    }
-
-    private void SetWbsTagFromManageButton(string wbsTagName)
-    {
-      _wbsComboAndSliderPage.ClickManageWbsButton();
-      AddEnterAndSelectWbsTag(wbsTagName);
-    }
-
     private void AddEnterAndSelectWbsTag(string wbsTagName)
     {
       _wbsComboAndSliderPage.ClickAddWBSIcon();
@@ -183,6 +177,12 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       _wbsComboAndSliderPage.CloseManageWbsPanel();
       _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
       SelectWbsTag(wbsTagName);
+    }
+
+    private void SetWbsTagFromManageButton(string wbsTagName)
+    {
+      _wbsComboAndSliderPage.ClickManageWbsButton();
+      AddEnterAndSelectWbsTag(wbsTagName);
     }
   }
 }
