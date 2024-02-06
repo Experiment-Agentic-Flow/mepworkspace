@@ -19,13 +19,9 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   isPanelSystem = true;
   system: string = '';
-  menuItems: any[] = [
-    { label: 'Create System', disabled: false },
-    { label: 'Rename System', disabled: this.system === '' },
-    { label: 'Remove System', disabled: this.system === '' },
-  ];
+  menuItems: any[];
   isContextMenuVisible: boolean = this.system != '';
-  systemState: SystemState = new SystemState();
+  //systemState: SystemState = new SystemState();
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
@@ -37,16 +33,20 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   systemInfo$: Observable<SystemInfo[]>;
 
   
-  constructor( private cdRef: ChangeDetectorRef   ,
+  constructor(
             @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) private facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
   }
   ngAfterViewInit(): void {
     this.addFittingState = this.facade.getAddFittingState();
-    console.log('add state', this.addFittingState);
+    this.system = this.addFittingState.selectedSystem;
+    this.menuItems = [
+      { label: 'Create System', disabled: false },
+      { label: 'Rename System', disabled: this.system === '' },
+      { label: 'Remove System', disabled: this.system === '' },
+    ];
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
-    this.cdRef.detectChanges(); 
   }
 
 
@@ -102,6 +102,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   onCategoryChanged(e: any) {
     if(e.value === undefined) return;
+    this.addFittingState.selectedCategory = e.value;
     this.fittingsList$ = of([]);    
     this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value))
     this.addFittingState.selectedCategory = e.value;
@@ -112,10 +113,11 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
         this.addFittingState.fittingList.push(item);
       });
   });
-
+this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
   }
 
   handleContextMenuItem(item: string) {
+    this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case 'Create System':
@@ -158,13 +160,21 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   storageEventListener(event: StorageEvent) {
    console.log('storage event', event);
+       if(  JSON.stringify(event.oldValue) !== JSON.stringify(event.newValue)){return;}
 
+   const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
 
    if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
     const data = JSON.parse(event.newValue);
     this.addFittingState = data;
   }
    
+  if (event &&  systemActions.includes(event.key)) {
+    this.facade.updateSystemList();
+    this.systemInfo$ = this.facade.selectSystems();
+   
+  }
+
   }
  
 }

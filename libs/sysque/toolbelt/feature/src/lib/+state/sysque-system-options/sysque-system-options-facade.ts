@@ -38,6 +38,7 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
     }
 
     updateSystemInfo(sytemName: string) {
+        
         let systemInfo = [];
         this.store.select(selectSystemInfo).subscribe((data: SystemInfo[]) => {
             systemInfo = data;
@@ -48,7 +49,9 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
     }
 
     getSystemState(): SysqueElectricalState {
-        return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+        const scope = JSON.parse(localStorage.getItem('scope'));
+        const state = JSON.parse(localStorage.getItem(scope)) as SysqueElectricalState;
+        return state;
     }
 
     showWindow() {
