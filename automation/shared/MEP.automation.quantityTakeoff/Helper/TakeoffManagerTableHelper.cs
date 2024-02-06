@@ -1,14 +1,26 @@
-using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.quantityTakeoff.Pages;
-using OpenQA.Selenium;
 
 namespace MEP.automation.quantityTakeoff.Helper
 {
   public class TakeoffManagerTableHelper
   {
+    private Spinners _spinner;
+    private TakeoffManagerTablePage _takeoffManagerTablePage;
 
-    public TakeoffManagerTableHelper()
+    public TakeoffManagerTableHelper(
+      TakeoffManagerTablePage takeoffManagerTablePage,
+      Spinners spinner)
     {
+      _takeoffManagerTablePage = takeoffManagerTablePage;
+      _spinner = spinner;
+    }
+
+    public void RemoveItemTypeGrouping()
+    {
+      _takeoffManagerTablePage.RemoveItemTypeGrouping();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }
