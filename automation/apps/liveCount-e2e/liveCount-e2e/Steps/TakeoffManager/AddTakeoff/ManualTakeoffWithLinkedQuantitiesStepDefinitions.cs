@@ -92,6 +92,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       _takeoffManagerHelper.AddTakeoffItemWithLinkedQuantity(TakeoffItemDescription, ItemType.Window, Quantity.count);
     }
 
+    [Given(@"performed a takeoff for a Window-based Item with the quantities linked to annotations on the drawing")]
     [When(@"the estimator performs a takeoff for a Window-based Item with the quantities linked to annotations on the drawing")]
     public void WhenTheEstimatorPerformsATakeoffForAWindow_BasedItemWithTheQuantitiesLinkedToAnnotationsOnTheDrawing()
     {

@@ -121,6 +121,16 @@ export class MenuDefinition {
     };
   }
 
+  newItemLibrary(): Menu {
+    return {
+      id: 'menuNewItemLibrary',
+      text: this.translocoService.translate('leftNavigation.itemLibrary'),
+      link: '/mycontent/item-library-new',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
   myContent(): Menu {
     return {
       id: 'menuMycontent',
