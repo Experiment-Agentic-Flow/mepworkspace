@@ -33,6 +33,7 @@ export class GlobalConstants {
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
+    public static DOCKABLE_CIRCUIT: string =  'dockableCircuit'
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";

@@ -1,7 +1,7 @@
 import { Component, HostListener, Inject, Input, OnInit } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, of } from 'rxjs';
+import { Observable, Subscription, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -13,14 +13,17 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-
+import { PanelDetails } from '../../models/panel-detail';
+import { BooleanObject } from '../../models/boolean-object';
+import { NumberBoxType } from 'devextreme/ui/number_box';
+import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 @Component({
   selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
 })
 export class SystemPanelFrameComponent implements OnInit {
-  isPanelSystem = true;
+  isPanelSystem = false;
   tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
   system: string = '';
   menuItems: any[] = [
@@ -39,50 +42,41 @@ export class SystemPanelFrameComponent implements OnInit {
   tooltipItems: TooltipItem[] = [];
   defaultCategory: string;
   dockedState = new SysqueElectricalState();
+  projectList$: Observable<string[]>;
+  panelList$: Observable<PanelDetails[]>;
+  circuitList$: Observable<string[]>;
+  panelType$: Observable<BooleanObject>;
+  panelsList: PanelDetails[] = [];
+  circuitList: string[] = [];
+  isHangerNeed: boolean = false;
+  isClearanceNeed: boolean = false;
+  isClearanceNeed$: Observable<BooleanObject>;
+  isHangerNeed$: Observable<BooleanObject>;
+  dockVars$: Observable<boolean[]>;
+  showClearance: boolean = false;
   //as sample data
-  checkBoxConfigs: CheckBoxConfig[] = [
-    CheckBoxConfig.create('11', true),
-    CheckBoxConfig.create('22', false),
-    CheckBoxConfig.create('12', false),
-    CheckBoxConfig.create('12', false),
-    CheckBoxConfig.create('1', false),
-    CheckBoxConfig.create('12', false),
-    CheckBoxConfig.create('11', true),
-    CheckBoxConfig.create('12', false),
-    CheckBoxConfig.create('10', true),
-    CheckBoxConfig.create('7', true),
-    CheckBoxConfig.create('1', false),
-    CheckBoxConfig.create('12', false),
-    CheckBoxConfig.create('11', true),
-    CheckBoxConfig.create('12', false),
-    CheckBoxConfig.create('10', true),
-    CheckBoxConfig.create('7', true),
-    CheckBoxConfig.create('12', false),
-    CheckBoxConfig.create('10', true),
-    CheckBoxConfig.create('7', true),
-    CheckBoxConfig.create('1', false),
-    CheckBoxConfig.create('12', false),
-    CheckBoxConfig.create('11', true),
-    CheckBoxConfig.create('12', false),
-    CheckBoxConfig.create('10', true),
-    CheckBoxConfig.create('7', true),
-  ];
+  checkBoxConfigs: CheckBoxConfig[] = [];
+  checkedCircuit: CheckBoxConfig[] = [];
+  numberInput: SysqueNumberBoxVM[] = [];
 
   systemInfo$: Observable<SystemInfo[]>;
 
   stateSystemInfo$: Observable<SystemInfo[]>;
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
+  ProjectList$: Observable<string[]>;
+  projectSubscription: Subscription;
+  WireSpecList$: Observable<string[]>;
+  wireSpecSubscription: Subscription;
+  projectList: string[] = [];
+  wireSpecList: string[] = [];
+  constructor(@Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) private facade: ISystemPanelFrameFacade) {}
 
-  constructor(
-    @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) private facade: ISystemPanelFrameFacade
-  ) {}
-
-  
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.system = '';
-    this.isPanelSystem = true;
+    this.isPanelSystem = false;
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.fittingsList$ = this.facade.selectFitting();
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
@@ -102,7 +96,6 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 
- 
   onValueChanged(e: any) {
     if (e.value === undefined) {
       return;
@@ -117,16 +110,122 @@ export class SystemPanelFrameComponent implements OnInit {
     this.setDefaultCategoryAndFittingList();
   }
 
+  onHangertValueChanged(event: any) {
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState.isHangerNeeded = event.detail;
+    this.facade.updateHangerNeeded(this.system, event.detail as boolean);
+
+    this.isHangerNeed$ = this.facade.selectHangerNeeded();
+    this.isHangerNeed$.subscribe((data) => {
+      this.isHangerNeed = data.value;
+    });
+
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+  }
+
+  updateIsClearance(event: boolean) {
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState.isCableTrayClearanceNeeded = event;
+    this.facade.updateClearance(this.system, event);
+    this.isClearanceNeed$ = this.facade.selectClearance();
+    this.isClearanceNeed$.subscribe((data) => {
+      this.isClearanceNeed = data.value;
+    });
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+  }
+
+  onProjectValueChanged(event: any) {
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+
+    this.circuitList$ = of([]);
+    this.circuitList = [];
+    this.WireSpecList$ = of([]);
+    this.wireSpecList = [];
+    this.dockedState.projectName = event;
+    this.dockedState.wirefillSpec = '';
+    this.facade.getWireFillList(event);
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.WireSpecList$ = this.facade.selectWireFillList();
+    this.wireSpecSubscription = this.WireSpecList$.subscribe((response) => {
+      this.wireSpecList = response;
+    });
+  }
+  onWireFillValueChanged(event: any) {
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+
+    this.dockedState.wirefillSpec = event;
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+  }
+  onTextInputChanged(event: any) {
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    if (this.numberInput.some((item) => item.label === event.label)) {
+      this.numberInput = this.numberInput.filter((item) => item.label !== event.label);
+      this.dockedState.cableTraynumberText = [];
+      this.numberInput.push(event);
+    } else {
+      this.numberInput.push(event);
+    }
+    this.dockedState.cableTraynumberText = this.numberInput;
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+  }
+
   private clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.categoryList$ = of([]);
+    this.circuitList$ = of([]);
+    this.panelList$ = of([]);
+    this.projectList$ = of([]);
+    this.projectList = [];
+    this.wireSpecList = [];
+    this.dockedState.projectName = '';
+    this.dockedState.wirefillSpec = '';
+    this.dockedState.cableTraynumberText = [];
+    this.dockedState.projectAndpanelName = [];
+    this.dockedState.checkBoxConfigs = [];
+    this.checkBoxConfigs = [];
+    this.panelsList = [];
   }
 
   private initializeSystem(selectedSystem: any) {
     this.showAddFittingBtn = true;
     this.system = selectedSystem;
     this.dockedState.selectedSystem = selectedSystem;
+    this.InitializeSystemTypeInfo(selectedSystem);
+  }
+
+  private InitializeSystemTypeInfo(selectedSystem: any) {
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.facade.getDockableVars(selectedSystem);
+    this.facade.checkPanelType(selectedSystem);
+    this.dockVars$ = this.facade.selectDockableVars();
+    this.dockVars$.subscribe((data) => {
+      this.isHangerNeed = data[1];
+      this.dockedState.isHangerNeeded = this.isHangerNeed;
+      this.dockedState.isCableTrayClearanceNeeded = data[0];
+
+      this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    });
+    this.panelType$ = this.facade.selectPanelType();
+    this.panelType$.subscribe((data) => {
+      this.isPanelSystem = data.value;
+    });
+    if (this.isPanelSystem) {
+      this.facade.notifyGetDockablePanelListAction();
+      this.panelList$ = this.facade.selectDockablePanelList();
+
+      this.panelList$.subscribe((data) => {
+        this.panelsList = data;
+      });
+      this.facade.updateLocalStorage('panelList', this.panelsList);
+    } else {
+      this.facade.getPorjectList(selectedSystem);
+      this.ProjectList$ = this.facade.selectProjectList();
+      this.projectSubscription = this.ProjectList$.subscribe((response) => {
+        this.projectList = response;
+        this.facade.updateLocalStorage('projectList', this.projectList);
+      });
+    }
   }
 
   private updateMenuItems() {
@@ -140,7 +239,6 @@ export class SystemPanelFrameComponent implements OnInit {
     this.stateCategoryList$ = this.facade.selectCategories();
 
     this.categoryList$.subscribe((categories) => {
-      console.log('categories', categories);
       this.dockedState.categoryList = categories;
     });
   }
@@ -154,11 +252,48 @@ export class SystemPanelFrameComponent implements OnInit {
     if (this.defaultCategory !== undefined) {
       this.facade.notifyGetFittingsListAction(this.system, this.defaultCategory);
     }
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.dockedState.selectedCategory = this.defaultCategory;
+    if (this.defaultCategory == 'Conduit' || this.defaultCategory == 'FieldFabConduit') {
+      this.showClearance = false;
+    } else {
+      this.showClearance = true;
+    }
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+  }
+
+  getUpdatedCircuit(event: any) {
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    if (event.checked == false) {
+      this.checkedCircuit = this.checkedCircuit.filter((item) => item.label !== event.label);
+    } else {
+      this.checkedCircuit.push(event);
+    }
+    this.dockedState.checkBoxConfigs = this.checkedCircuit;
+    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+  }
+  onPanelValueChanged(event: any) {
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.checkBoxConfigs = [];
+    this.checkedCircuit = [];
+    this.circuitList$ = of([]);
+    this.facade.getcircuitList(event[1], event[0]);
+    this.circuitList$ = this.facade.selectCircuitList();
+    this.circuitList$.subscribe((data) => {
+      this.circuitList = data;
+    });
+
+    this.circuitList.forEach((element) => {
+      this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));
+    });
+
+    this.dockedState.projectAndpanelName = event;
+    this.dockedState.checkBoxConfigs = [];
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 
   onCategoryChanged(e: any) {
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     if (e.value === undefined) {
       return;
     }
@@ -207,19 +342,16 @@ export class SystemPanelFrameComponent implements OnInit {
 
   @HostListener('window:beforeunload', ['$event'])
   beforeunloadHandler(event) {
-    console.log('By refreshing this page you may lost all data.');
-    this.showAddFittingBtn = false; }
-
-  addFittingClickedNotification() {
-    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE,  this.dockedState);
+    this.showAddFittingBtn = false;
   }
 
+  addFittingClickedNotification() {
+    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState);
+  }
 
   storageEventListener(event: StorageEvent) {
     if (event && event.key === GlobalConstants.DOCKED_SYSTEM_STATE) {
       this.dockedState = event.newValue && JSON.parse(event.newValue);
     }
   }
-
 }
-

@@ -9,7 +9,7 @@ import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ConfigurationLocationReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
-
+import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
 @Injectable({
   providedIn: 'root',
 })
@@ -54,5 +54,52 @@ export class DataInitializerService {
   InitializeRootPath(): Observable<string> {
     const result = this.messageHandler.sendRequest('GetRootPath');
     return of(result);
+  }
+  getDockVariables(systemName: any) {
+    const result = this.messageHandler.sendRequest('GetDockableVariable',[systemName]);
+    return of(result as boolean[]);
+  }
+
+  getCircuitList(projectName:string,panelName:string) {
+    const result = this.messageHandler.sendRequest('GetCircuitList',[projectName,panelName]);
+    return of(result as string[]);
+  }
+  InitializeProjectList(systemName: string): Observable<string[]> {
+    
+    const result = this.messageHandler.sendRequest('GetProjectList', [systemName]);
+    return of(result as string[]);
+  }
+
+  InitializeWireList(projectName: string) {
+    const result = this.messageHandler.sendRequest('GetWireSpecList', [projectName]);
+    return of(result as string[]);
+  }
+
+  getProcessStatus() {
+    const result = this.messageHandler.sendRequest('GetProcessStatus');
+    return of({value: result})
+  }
+
+  getSystemType(systemName:string) {
+    const result = this.messageHandler.sendRequest('GetSystemsType', [systemName]);
+    return of({value: result})
+  }
+
+  getDockPanelList() {
+    const result = this.messageHandler.sendRequest('GetPanelList');
+    return of(result as PanelDetails[]);
+  }
+
+  updateHangerNeeded(systemName: string,isChecked: boolean) {
+    const result = this.messageHandler.sendRequest('UpdateIsHangerNeeded', [systemName,isChecked]);
+    return of({value: result})
+  }
+  updateClearance(systemName: string,isChecked: boolean) {
+    const result = this.messageHandler.sendRequest('UpdateIsClearance', [systemName,isChecked]);
+    return of({value: result})
+  }
+  updateOnlyFitting(systemName: string,isChecked: boolean) {
+    const result = this.messageHandler.sendRequest('UpdateIsOnlyFitting', [systemName,isChecked]);
+    return of({value: result})
   }
 }

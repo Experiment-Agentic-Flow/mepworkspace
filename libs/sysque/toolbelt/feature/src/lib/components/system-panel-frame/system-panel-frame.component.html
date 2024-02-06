@@ -22,18 +22,18 @@
       ></sysque-context-menu>
     </div>
   </div>
-  <modus-checkbox *ngIf="showAddFittingBtn" class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
+  <modus-checkbox *ngIf="showAddFittingBtn  && !manageMode && !addFittingMode" [checked]="dockedState.isHangerNeeded" (checkboxClick)="onHangertValueChanged($event)" class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
 
   <ng-container style="height: 350px">
     <sysque-panel-system
-      *ngIf="isPanelSystem && showAddFittingBtn"
-      [checkBoxConfigs]="checkBoxConfigs"
-    ></sysque-panel-system>
+    *ngIf="isPanelSystem && showAddFittingBtn && !manageMode && !addFittingMode" (circuitListUpdated)="getCheckedCircuit($event)" 
+    [checkBoxConfigs]="checkBoxConfigs" [panelsList]="panelsList" (panelValueChanged)="onPanelValueChanged($event)" (checkedCircuit)="getUpdatedCircuit($event)"
+  ></sysque-panel-system>
 
-    <sysque-cable-tray-system
-      *ngIf="!isPanelSystem && showAddFittingBtn"
-      [addFittingMode]="false"
-    ></sysque-cable-tray-system>
+  <sysque-cable-tray-system
+  *ngIf="!isPanelSystem && !addFittingMode && showAddFittingBtn && !manageMode && !addFittingMode" (onProjectChanged)="onProjectValueChanged($event)" [projectList]="projectList"  [wireSpecList]="wireSpecList"  [isClearance]="dockedState.isCableTrayClearanceNeeded" (updateIsClearance)="updateIsClearance($event)" [needToShow]="showClearance"
+  [addFittingMode]="addFittingMode" [isClearance]="dockedState.isCableTrayClearanceNeeded"  (numberBoxItemsChnaged)="onTextInputChanged($event)" (onWireFillChanged)="onWireFillValueChanged($event)"  (updateIsClearance)="updateIsClearance($event)" [needToShow]="showClearance"
+></sysque-cable-tray-system>
 
     <div class="apply-container" *ngIf="showAddFittingBtn">
       <div class="apply-section">Apply to Selection</div>
