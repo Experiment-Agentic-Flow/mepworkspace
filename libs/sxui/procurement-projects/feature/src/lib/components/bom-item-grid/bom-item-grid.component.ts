@@ -826,7 +826,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     this.stateService.isCreateOrdersFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.createOrdersFailure.emit();
+      this.createOrdersFailure.emit(this.phaseType);
     });
   }
 

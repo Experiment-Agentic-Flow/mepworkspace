@@ -1,7 +1,6 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
     #drawingTab
-    *ngFor="let tab of tabs"
     [selectedDrawing]="activeDrawing"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
@@ -18,7 +17,7 @@
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="graphicalTakeoffToolsDisabled$ | async"
-    [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
+    [isAutoCountResultsEnabled]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -132,20 +131,23 @@
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="false"
-    [visible]="isAutoCountSearchPatternVisible$ | async"
+    [visible]="
+      (autocountContextType$ | async) === AutocountContextType.DefiningPrimarySearch ||
+      (autocountContextType$ | async) === AutocountContextType.DefiningSecondarySearch ||
+      (autocountContextType$ | async) === AutocountContextType.EditingSearch
+    "
     (onContentReady)="onContentReady($event)"
-    (onShown)="onShown()"
+    (onShown)="onAutocountSearchPopupShown()"
   >
     <mep-autocount-search-popup
-      [shouldSelectNameInput]="isAutoCountSearchPopupShown"
-      (editSearchArea)="activateAutoCountTool($event)"
-      (close)="onCloseAutoCountSearchPattern($event)"
+      (editSearchArea)="drawAutocountSearch($event)"
+      (close)="onCloseAutoCountSearchPattern()"
     >
     </mep-autocount-search-popup>
   </dx-popup>
   <dx-popup
-    id="{{ autoCountSearchResultPopupId }}"
-    [visible]="isAutoCountReviewInGrid$ | async"
+    id="{{ autoCountReviewInGridPopupId }}"
+    [visible]="(autocountContextType$ | async) === AutocountContextType.ReviewingInGrid"
     [width]="'calc(100% - 56px)'"
     [height]="'calc(100% - 128px)'"
     [showTitle]="false"
@@ -154,15 +156,14 @@
   >
     <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
     <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
-    <mep-autocount-search-result
+    <mep-autocount-review-in-grid
       (close)="onCloseAutoCountSearchResult()"
-      (drawResults)="onDrawAutoCountResults($event)"
-      (defineSecondarySearchArea)="activateAutoCountTool($event)"
-      (editSearch)="onEditPrimarySearch()"
+      (defineSecondarySearchArea)="drawAutocountSearch($event)"
     >
-    </mep-autocount-search-result>
+    </mep-autocount-review-in-grid>
   </dx-popup>
   <dx-popup
+    *ngIf="(autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch"
     id="{{ autoCountRepeatSearchPopupId }}"
     [height]="'auto'"
     [width]="'800px'"
@@ -171,13 +172,10 @@
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="false"
-    [visible]="isAutoCountRepeatSearchVisible"
+    [visible]="true"
     (onContentReady)="onContentReady($event)"
   >
-    <mep-autocount-repeat-search
-      *ngIf="isAutoCountRepeatSearchVisible"
-      (close)="onCloseAutoCountRepeatSearch()"
-    ></mep-autocount-repeat-search>
+    <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
@@ -213,7 +211,7 @@
     [isOpen]="isFilterAndViewsPanelOpen"
     [panelHeight]="'100%'"
     [panelTopPosition]="'0px'"
-    [panelWidth]="225"
+    [panelWidth]="'225'"
     [showCloseBtn]="true"
     (close)="onFilterAndViewsPanelClose()"
   >
@@ -271,8 +269,7 @@
 
   <mep-autocount-review-on-drawing-bottom-panel
     id="autocountReviewOnDrawingBottomPanel"
-    [hidden]="!(reviewOnDrawingPanelBottomVisibleSubject$ | async)"
-    (close)="onCloseReviewOnDrawing()"
+    [hidden]="(autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing"
   >
   </mep-autocount-review-on-drawing-bottom-panel>
 
@@ -346,10 +343,10 @@
 </mep-annotation-properties>
 
 <mep-autocount-side-panel
-  [isOpen]="isAutoCountPanelOpen"
+  [isOpen]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
-  (newSearchClicked)="activateAutoCountTool()"
+  (newSearchClicked)="drawAutocountSearch()"
   (repeatSearchClicked)="onShowRepeatSearch()"
 >
 </mep-autocount-side-panel>
@@ -366,13 +363,13 @@
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"
-  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  (snackbarCancel)="onPrimaryAutoCountSnackbarCancelled()"
   [config]="snackbarService.autoCountDrawConfig"
 ></mep-snackbar>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawSecondaryConfig"
-  (snackbarCancel)="onAutoCountSnackbarCancelled()"
+  (snackbarCancel)="onSecondaryAutoCountSnackbarCancelled()"
   [config]="snackbarService.autoCountDrawSecondaryConfig"
 ></mep-snackbar>
 
@@ -444,7 +441,7 @@
   [mepSpinner]="isStyleSaving$ | async"
   mepSpinnerSize="large"
 >
-  <mep-new-style [style]="style" [styleLevel]="styleLevel"></mep-new-style>
+  <mep-new-style [styleLevel]="styleLevel"></mep-new-style>
 </dx-popup>
 
 <mep-snackbar
@@ -456,4 +453,17 @@
 
 <ng-container *ngIf="multipleAnnotationGroupsSelectedConfig$ | async as config">
   <mep-snackbar [config]="config"></mep-snackbar>
+</ng-container>
+
+<ng-container *ngIf="autoTakeoffReviewConfig$ | async as featureConfig">
+  <mep-feature-snackbar
+    *transloco="let t; read: 'automateTakeoff'"
+    [config]="featureConfig"
+    (snackbarCancel)="onAutoTakeoffReviewCancelled()"
+    (snackbarOk)="onAutoTakeoffReviewOpened()"
+  >
+    {{ t('toast.autoTakeoffReviewOnDrawingPart1') }}
+    <b>{{ autoTakeoffSearchResultsCount$ | async }} {{ t('toast.autoTakeoffReviewOnDrawingUM') }}</b>
+    {{ t('toast.autoTakeoffReviewOnDrawingPart2') }}
+  </mep-feature-snackbar>
 </ng-container>

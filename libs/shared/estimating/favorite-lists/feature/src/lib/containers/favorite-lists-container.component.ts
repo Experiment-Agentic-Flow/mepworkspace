@@ -3,11 +3,10 @@ import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/
 import { Observable } from 'rxjs';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { StateService } from '../application-services/state.service';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { combineLatest } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, switchMap } from 'rxjs/operators';
-import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
 
 @Component({
@@ -17,7 +16,6 @@ import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-
 })
 export class FavoriteListsContainerComponent {
   availableIndustries: DiscriminatorIndustry[] = [];
-  contentSearchProviderConfigs: ContentSearchProviderConfig[];
   contentListOptions$: Observable<ContentListOptions>;
   selectedIndustry: DiscriminatorIndustry;
 
@@ -36,19 +34,22 @@ export class FavoriteListsContainerComponent {
           : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
       });
 
-    this.contentListOptions$ = this.favoriteListsFacade.activeIndustry$.pipe(
+    this.contentListOptions$ = combineLatest([
+      this.favoriteListsFacade.activeIndustry$,
+      this.stateService.applicationSettings$,
+    ]).pipe(
       takeUntilDestroyed(),
-      switchMap((activeIndustry) => {
+      switchMap(([activeIndustry, applicationSettings]) => {
         return this.stateService.getSearchConfigs(DiscriminatorIndustry[activeIndustry]).pipe(
           map((searchConfigs) => {
-            const options: ContentListOptions = {
+            const options = createContentListOptions({
               scope: this.scope,
-              categories: [this.scope, DiscriminatorIndustry[activeIndustry]],
+              categories: [this.scope, DiscriminatorIndustry[activeIndustry], applicationSettings.region],
               addListItemOptions: {
                 searchConfigs: searchConfigs,
               },
               columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
-            };
+            });
             return options;
           })
         );

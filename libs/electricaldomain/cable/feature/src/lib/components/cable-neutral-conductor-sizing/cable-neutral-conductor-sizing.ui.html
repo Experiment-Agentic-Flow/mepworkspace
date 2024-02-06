@@ -6,7 +6,7 @@
                 <div class="details-section-header-label-icon-container">
                     <label class="details-section-header-label-text">Neutral Conductor Sizing</label>
 
-                    <mat-icon class="modus-icons details-section-help-icon" matTooltip="This is a tooltip"
+                    <mat-icon id="neutralConductorSizingInfo" class="modus-icons details-section-help-icon" matTooltip="This is a tooltip"
                         matTooltipClass="large-tooltip">help
                     </mat-icon>
 
@@ -35,7 +35,7 @@
             <div class="details-section-dropdown-container" style="flex-direction: column;"
                 *ngIf="nsc.opts?.reducedNeutralSizeId !== undefined && nsc.setting?.reducedNeutralSizeId !== undefined">
                 <div class="details-section-dropdown-header-container">
-                    <label class="details-section-dropdown-header-label-text">Size mm²</label>
+                    <label class="details-section-dropdown-header-label-text">Size</label>
                 </div>
                 <div class="details-section-dropdown-container">
                     <div class="details-section-dropdown-input-container"

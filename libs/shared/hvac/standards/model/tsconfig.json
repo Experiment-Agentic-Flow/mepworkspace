@@ -1,11 +1,7 @@
 {
   "extends": "../../../../../tsconfig.base.json",
-  "compilerOptions": {
-    "types": ["jasmine"],
-    "target": "es2020"
-  },
-  "include": [],
   "files": [],
+  "include": [],
   "references": [
     {
       "path": "./tsconfig.lib.json"
@@ -13,5 +9,8 @@
     {
       "path": "./tsconfig.spec.json"
     }
-  ]
+  ],
+  "compilerOptions": {
+    "target": "es2020"
+  }
 }

@@ -311,23 +311,6 @@ describe('Orders Reducer', () => {
     });
   });
 
-  describe('Load OrderSummaries by projectId', () => {
-    it('should assign list of orderSummaries when load order summaries by projectId got success', () => {
-      const action = OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries: mockOrderSummaries });
-      const result = reducer(initialState, action);
-
-      expect(result.orderSummaries).toEqual(mockOrderSummaries);
-    });
-
-    it('should assign empty list of orderSummaries when load order summaries by projectId return undefined', () => {
-      const action = OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries: undefined });
-      const result = reducer(initialState, action);
-
-      expect(result.orderSummaries).toBeTruthy();
-      expect(result.orderSummaries.items).toEqual([]);
-    });
-  });
-
   describe('Set Orders Breadcrumbs', () => {
     it('should set orders breadcrumbs', () => {
       const action = OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs: [{ name: 'orders', path: '/orders' }] });

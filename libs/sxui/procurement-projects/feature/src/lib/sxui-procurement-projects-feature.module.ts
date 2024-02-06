@@ -82,7 +82,7 @@ export const projectRoutes: Route[] = [
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
-    resolve: { data: BomsResolverService },
+    resolve: { data: BomsResolverService }
   },
   {
     path: 'myboms',
@@ -120,7 +120,7 @@ export const projectRoutes: Route[] = [
     CommonModule,
     SharedPlatformProjectsFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepDialogModule,

@@ -1,36 +1,31 @@
-import { TakeoffOrchestratorConfig } from './../config/takeoff-orchestrator.config';
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { ISignalRHub } from 'ngrx-signalr-core';
-import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
 import { EMPTY, of } from 'rxjs';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
 
 describe('Service: TakeoffOrchestrator', () => {
-  const configStub = {
-    takeoffSagaHubConfig: { hubName: '', url: '' },
-  } as TakeoffOrchestratorConfig;
+  const takeoffOrchestratorHubConfigStub = {
+    takeoffSagaHubConfig: { hubName: undefined, url: 'undefined' },
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorFacade,
         provideMockStore(),
-        { provide: TakeoffOrchestratorConfig, useFactory: () => configStub },
+        { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
   });
 
   it('createTakeoffHubConnection() should dispatch a createSignalRHub() action', () => {
-    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
-    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
-      url: 'test_url',
-      hubName: 'createTakeoffTest',
-    };
     spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -41,19 +36,15 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.createTakeoffHubConnection(estimateId, userId);
 
     const expectedHubConnection = {
-      hubName: takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
-      url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
+      hubName: takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.hubName,
+      url: `${takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       automaticReconnect: true,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
   });
 
   it('disconnectTakeoffHub() should dispatch a stopSignalRHub() action and call off for events', () => {
-    const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = TestBed.inject(TakeoffOrchestratorConfig);
-    takeoffOrchestratorConfig.takeoffSagaHubConfig = {
-      url: 'test_url',
-      hubName: 'createTakeoffTest',
-    };
+    const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE);
     spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
 
     const hub: ISignalRHub = <any>{
@@ -72,8 +63,8 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.disconnectTakeoffHub(estimateId, userId);
 
     const expectedHubConnection = {
-      hubName: takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
-      url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
+      hubName: takeoffOrchestratorConfig.hubName,
+      url: `${takeoffOrchestratorConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
   });
@@ -158,7 +149,7 @@ describe('Service: TakeoffOrchestrator', () => {
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
-      annotationSourceName: 'recepticle'
+      annotationSourceName: 'recepticle',
     };
 
     subject.linkLineItemAnnotation(item);
@@ -224,5 +215,69 @@ describe('Service: TakeoffOrchestrator', () => {
     const emits = [];
     subject.deleteErrorInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
+  });
+
+  it('showLinkLineItemSnackbar() should dispatch an showLinkLineItemSnackbar() action with the selected line item id, item description and takeoff tool', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const selectedLineItemId = 'estimateLineItemId1';
+    const itemDescription = 'itemDescription';
+
+    subject.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, AnnotationGroupType.manualCountTakeoff);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
+        selectedLineItemId,
+        itemDescription,
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+      })
+    );
+  });
+
+  it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const drawingId = 'id';
+    const scaleMultiplierRatio = 1;
+
+    subject.updateScale(drawingId, scaleMultiplierRatio);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.updateScale({ drawingId, scaleMultiplierRatio })
+    );
+  });
+
+  it('updateScaleInformation$ should return the update scale success value from state', () => {
+    const storeMock = TestBed.inject(Store);
+
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === TakeoffOrchestratorSelectors.getUpdateScaleInformation) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+    const emits = [];
+    subject.updateScaleInformation$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('deleteLineItem should dispatch an deleteLineItem action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+    subject.deleteLineItem('testEstimateLineItemId', 'testEstimateLineItemDescription');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.deleteLineItem({
+        estimateLineItemId: 'testEstimateLineItemId',
+        estimateLineItemDescription: 'testEstimateLineItemDescription',
+      })
+    );
   });
 });

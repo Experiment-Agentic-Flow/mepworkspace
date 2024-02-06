@@ -78,8 +78,9 @@ import {
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -96,7 +97,6 @@ import { contractorIntegrationConfig } from './module-configs/contractor-integra
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { distributorConfig } from './module-configs/distributor.config';
 import { contractorConfig } from './module-configs/contractor.config';
-import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
@@ -111,7 +111,6 @@ import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.se
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { TranslocoRootModule } from './transloco-root.module';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
@@ -128,7 +127,6 @@ import {
   SxuiManageContractorsDataAccessModule,
 } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
@@ -162,6 +160,11 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader
+    }),
+    provideTranslocoLocale(),
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
@@ -276,9 +279,8 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
-    TranslocoRootModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
@@ -288,7 +290,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(
-      distributorManagementConfig,
       distributorConfig,
       relationshipManagerConfig,
       contractorIntegrationConfig
@@ -301,7 +302,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SxuiManageContractorsDataAccessModule.forRoot(contractorConfig),
     SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
-    MatTabsModule,
     SxuiJobAnalysisFeatureModule,
     SxuiQuotesAndOrdersFeatureModule,
     SxuiSearchFeatureModule,

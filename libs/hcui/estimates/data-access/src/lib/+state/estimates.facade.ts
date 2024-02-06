@@ -6,9 +6,9 @@ import { Store } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
 import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE  } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -25,7 +25,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
 
   constructor(
-    @Inject(CopyJobOrchestratorConfig) private copyJobOrchestratorConfig: CopyJobOrchestratorConfig,
+    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE ) private copyJobSagaHub,
     protected store: Store<fromEstimates.EstimatesPartialState>) {
     super(store);
   }
@@ -48,8 +48,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   duplicateEstimateHubConnection(userId: string) {
     const hub = {
-      url: `${this.copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
-      hubName: this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
+      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
+      hubName: this.copyJobSagaHub.hubName,
       automaticReconnect: true
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
@@ -57,13 +57,13 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   disconnectDuplicateEstimateHub(userId: string) {
     const hub = {
-      url: `${this.copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
-      hubName: this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
+      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
+      hubName: this.copyJobSagaHub.hubName,
     };
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  loadCustomerEstimates(allUserProjects: string[]) {
-    this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates({allUserProjects: allUserProjects}));
+  loadCustomerEstimates() {
+    this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates());
   }
 }

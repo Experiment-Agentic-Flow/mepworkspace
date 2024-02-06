@@ -8,7 +8,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -32,10 +32,23 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      imports: [RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { 
+          provide: TranslocoService, 
+          useFactory: () => MockService(TranslocoService, {
+            missingHandler: { logMissingKey: false },
+            events$: of(EMPTY),
+          } as any),
+        },
+        { 
+          provide: TranslocoLocaleService, 
+          useValue: {
+            getLocale() { return 'en-US' },
+            setLocale() {},
+          }
+        },
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
@@ -81,7 +94,7 @@ describe('AppComponent', () => {
     router.initialNavigation();
 
     const linkElement = document.createElement('link');
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
+    document.getElementById = jest.fn().mockReturnValue(linkElement);
   });
 
   it('should create the app', () => {
@@ -100,7 +113,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = jest.spyOn(mepAuthenticateFacade, 'logout');
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
@@ -110,7 +123,7 @@ describe('AppComponent', () => {
     mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+    const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -126,7 +139,7 @@ describe('AppComponent', () => {
     } as SessionToken);
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+    const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -143,7 +156,7 @@ describe('AppComponent', () => {
     } as SessionToken);
 
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+    const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -158,7 +171,7 @@ describe('AppComponent', () => {
     translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
     const navigationFacade = TestBed.inject(NavigationFacade);
-    const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
+    const navigationFacadeSpy = jest.spyOn(navigationFacade, 'setUserSettings');
     fixture.detectChanges();
 
     expect(navigationFacadeSpy).toHaveBeenCalled();
@@ -168,7 +181,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket');
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
     mepAuthenticateFacade.sessionToken$ = of({
@@ -185,7 +198,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket');
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
     mepAuthenticateFacade.sessionToken$ = of({
@@ -205,7 +218,7 @@ describe('AppComponent', () => {
     applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'UK' });
 
     const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-    const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+    const translocoLocaleServiceSpy = jest.spyOn(translocoLocaleService, 'setLocale');
     fixture.detectChanges();
 
     expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-GB');
@@ -218,7 +231,7 @@ describe('AppComponent', () => {
     applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{});
 
     const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-    const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+    const translocoLocaleServiceSpy = jest.spyOn(translocoLocaleService, 'setLocale');
     fixture.detectChanges();
 
     expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');

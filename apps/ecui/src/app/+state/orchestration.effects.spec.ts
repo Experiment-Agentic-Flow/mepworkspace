@@ -251,6 +251,36 @@ describe('OrchestrationEffects', () => {
     });
   });
 
+  describe('loadCompanySelectedSymbolPointIds$', () => {
+    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsSuccess action', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
+
+    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsFailure action', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure,
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
+        hot('a', {
+          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
+        })
+      );
+    });
+  });
+
   describe('workBehindFeatureFlagDone$', () => {
     it('should dispatch loginAndCustomerSetupDone on workBehindFeatureFlagDone action', () => {
       actions$ = hot('a', {

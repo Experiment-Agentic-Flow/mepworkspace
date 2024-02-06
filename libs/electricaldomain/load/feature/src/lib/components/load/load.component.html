@@ -2,7 +2,7 @@
   <div style="width:100%">
     <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
       <span class="common-toolbar-text">Load Settings</span>
-      <span class="toolbar-spacer"></span>
+      <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
   </div>
 
@@ -10,11 +10,14 @@
     <mat-sidenav-container class="common-side-nav">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
-          <mat-list-item routerLink="Details" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+          <mat-list-item id="loadDetailsTab" routerLink="details" class="common-nav-list-item" [routerLinkActive]="['is-active']">
             Details
           </mat-list-item>
-          <mat-list-item routerLink="Connection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+          <mat-list-item id="loadConnectionTab" routerLink="connection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
             Connection
+          </mat-list-item>
+          <mat-list-item id="loadVoltageDropTab" routerLink="voltageDrop" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+            Voltage Drop
           </mat-list-item>
         </mat-nav-list>
       </mat-sidenav>
@@ -29,9 +32,9 @@
 
   </div>
 
-  <div class="common-nav-button-area">
-    <div class="common-apply-button-container">
-      <button class="apply-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" [disabled]="!loaded">
+  <div class="common-footer">
+    <div class="common-footer-button-container">
+      <button id="applyLoadChanges" class="common-footer-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" [disabled]="!loaded">
         <span *ngIf="!loaded">
           <modus-spinner color="white" size=".5rem"></modus-spinner>
           &nbsp;Applying...

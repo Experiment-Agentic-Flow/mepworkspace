@@ -67,7 +67,7 @@ namespace hcui_e2e.Pages.CustomItem
 
     public void EnterSizeTwo(string sizeTwo) => ActionsHelper.SendKeys(_bySizeTwoTxtBox, sizeTwo + Keys.Tab);
 
-    public void IsQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byQuantityTxtBox, Times.FIVE_SECONDS);
+    public void IsQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byQuantityTxtBox, Times.THREE_SECONDS);
 
     public void SelectItemIs(string itemIs)
     {
@@ -75,7 +75,7 @@ namespace hcui_e2e.Pages.CustomItem
       ActionsHelper.ClickOnEqualText(_byItemIsComboBox, itemIs);
     }
 
-    public void WaitForItemDescriptionToBeVisible(string itemDescription) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
+    public void WaitForItemDescriptionToBeVisible(string itemDescription) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"));
 
     #endregion methods
   }

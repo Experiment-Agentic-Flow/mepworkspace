@@ -22,7 +22,7 @@ export const graphicalTakeoffRoutes: Route[] = [
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedAnnotationsFeatureModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     RouterModule.forChild(graphicalTakeoffRoutes),

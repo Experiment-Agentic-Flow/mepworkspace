@@ -2,8 +2,8 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
-import { IEnvironment } from './ienvironment';
 import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -20,7 +20,7 @@ export const environment: IEnvironment = {
   productId: 'ac3878df-b778-447d-9495-5c3903e795cb',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   trimbleConnectEnvironment: 'stage',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   features: {
     addersElevation: false,
     settings: true,
@@ -46,7 +46,6 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   patternURI: 'https://stg-services.trimbleplatform.ninja/autocount',
-  annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   assembliesURI: 'https://stg-services.trimbleplatform.ninja/assemblyservices',
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
@@ -58,12 +57,6 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
-  copyJobOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators',
-  copyJobSagaHubConfig: {
-    hubName: 'DuplicateHub',
-    url: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
-  },
-  distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
   relationshipManagerURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
@@ -77,7 +70,7 @@ export const environment: IEnvironment = {
     drawingCompareFeaturePercent: 40,
   },
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
-  estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
+  estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata',
   estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
@@ -93,19 +86,11 @@ export const environment: IEnvironment = {
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  luckinsURI: 'https://stg-services.trimbleplatform.ninja/luckinsservice',
-  luckinsURIv2: 'https://stg-services.trimbleplatform.ninja/luckinsservice/v2',
   mcaaWebLemURI: 'https://stg-services.trimbleplatform.ninja/mcaaweblems',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
-  symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
-  takeoffOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
-  takeoffSagaHubConfig: {
-    hubName: 'TakeoffHub',
-    url: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
-  },
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
@@ -113,7 +98,6 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
-  wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
   workbenchRegionsIndustries: <RegionIndustries[]>[
     { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },

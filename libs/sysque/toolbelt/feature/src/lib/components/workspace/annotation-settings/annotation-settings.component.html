@@ -1,0 +1,21 @@
+<sysque-popup [(visible)]="visible" [componentTitle]="componentTitle" [width]="width" [height]="height"
+    [dragEnabled]="dragEnabled" [hideOnOutsideClick]="hideOnOutsideClick" (onHiding)="closeWindow()">
+
+    <div class="content-container">
+        <div class="tab-container">
+            <sysque-annotation-settings-tab></sysque-annotation-settings-tab>
+        </div>
+        <div class="bottom-container">
+            <div class="alert-container">
+                <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false" [showAlertName]="true"
+                    *ngIf="warningMessage"></sysque-alert>
+            </div>
+            <dx-button id="discard-button" class="discard-button" text="{{data.discardButtonName}}"
+                (onClick)="discard()" [disabled]="isDiscardButtonDisabled">
+            </dx-button>
+            <dx-button id="apply-button" class="apply-button" text="{{data.applyButtonName}}" (onClick)="apply()"
+                [disabled]="isApplyButtonDisabled">
+            </dx-button>
+        </div>
+    </div>
+</sysque-popup>

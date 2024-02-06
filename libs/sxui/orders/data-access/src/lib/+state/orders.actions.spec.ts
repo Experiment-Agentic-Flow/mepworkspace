@@ -77,18 +77,6 @@ describe('Orders Actions', () => {
     expect(OrdersActions.loadOrdersByOrderIds.type).toEqual('[Orders] Load Orders By Order Ids');
   });
 
-  it('should return load order summaries by projectId action', () => {
-    expect(OrdersActions.loadOrderSummariesByProjectId.type).toEqual('[Orders] Load Order Summaries By ProjectId');
-  });
-
-  it('should return load order summaries by projectId success action', () => {
-    expect(OrdersActions.loadOrderSummariesByProjectIdSuccess.type).toEqual('[Orders] Load Order Summaries By ProjectId Success');
-  });
-
-  it('should return load order summaries by projectId failure action', () => {
-    expect(OrdersActions.loadOrderSummariesByProjectIdFailure.type).toEqual('[Orders] Load Order Summaries By ProjectId Failure');
-  });
-
   it('should return load project info action', () => {
     expect(OrdersActions.loadProjectInfo.type).toEqual('[Orders] Load Project Info');
   });

@@ -23,7 +23,7 @@ import { PressureClassesComponent } from '../pressure-classes/pressure-classes.c
 import { ActivatedRoute } from '@angular/router';
 import { ImportDialogHandler } from './import-dialog-handler';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { cloneDeep } from 'lodash/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component';
 import { ImportDialogComponent } from '../import-dialog/import-dialog.component';
 import { DxTemplateModule } from 'devextreme-angular/core';

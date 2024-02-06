@@ -1,11 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectEstimateComponent } from './select-estimate.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { of } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 
 describe('SelectEstimateComponent', () => {
   let component: SelectEstimateComponent;
@@ -17,14 +19,21 @@ describe('SelectEstimateComponent', () => {
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
-    
+
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [SelectEstimateComponent, MockComponent(NgSelectComponent)],
-      providers:[
-        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ]
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        FormsModule,
+        MockModule(NgSelectModule),
+      ],
+      declarations: [SelectEstimateComponent],
+      providers: [{ provide: HcuiEstimatesFacade, useFactory: () => estimateFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SelectEstimateComponent);
@@ -91,6 +100,44 @@ describe('SelectEstimateComponent', () => {
 
       expect(component.ngUnsubscribe$.next).toHaveBeenCalled();
       expect(component.ngUnsubscribe$.complete).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngSelect', () => {
+    it('should have virtualScroll set to true', () => {
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      fixture.detectChanges();
+
+      const selectElement = fixture.debugElement.query(By.css('#copyEstimate')).nativeElement as HTMLElement;
+
+      expect(selectElement.getAttribute('ng-reflect-virtual-scroll')).toEqual('true');
+    });
+
+    it('should have searchable set to true', () => {
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      fixture.detectChanges();
+
+      const selectElement = fixture.debugElement.query(By.css('#copyEstimate')).nativeElement as HTMLElement;
+
+      expect(selectElement.getAttribute('ng-reflect-searchable')).toEqual('true');
+    });
+
+    it('should have multiple set to false', () => {
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      fixture.detectChanges();
+
+      const selectElement = fixture.debugElement.query(By.css('#copyEstimate')).nativeElement as HTMLElement;
+
+      expect(selectElement.getAttribute('ng-reflect-multiple')).toEqual('false');
+    });
+
+    it('should have clearable set to false', () => {
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      fixture.detectChanges();
+
+      const selectElement = fixture.debugElement.query(By.css('#copyEstimate')).nativeElement as HTMLElement;
+
+      expect(selectElement.getAttribute('ng-reflect-clearable')).toEqual('false');
     });
   });
 });

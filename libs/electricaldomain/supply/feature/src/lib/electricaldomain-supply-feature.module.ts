@@ -4,12 +4,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SupplyComponentModus } from './components/supply/supply.modus.component';
 import { SupplyComponent } from './components/supply/supply.component';
-import { MatLegacyProgressSpinnerModule as MatProgressSpinnerModule } from '@angular/material/legacy-progress-spinner';
-import { MatLegacyProgressBarModule as MatProgressBarModule } from '@angular/material/legacy-progress-bar';
-import { MatLegacyRadioModule as MatRadioModule, MAT_LEGACY_RADIO_DEFAULT_OPTIONS as MAT_RADIO_DEFAULT_OPTIONS } from '@angular/material/legacy-radio';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatRadioModule, MAT_RADIO_DEFAULT_OPTIONS } from '@angular/material/radio';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
-import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { SupplyPhaseComponent } from './components/supply-phase/supply-phase.component';
 import { SupplyFrequencyComponent } from './components/supply-frequency/supply-frequency.component';
@@ -36,6 +36,7 @@ import { SupplyConnectionVoltageComponent } from './components/supply-connection
 import { SupplyPhaseConductorSizingComponentSd } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing';
 import { SupplyVoltagedropsettingModusComponent } from './components/supply-voltagedropsetting/supply-voltagedrop-setting';
 import { SupplyParallelSuppliesModusComponent } from './components/supply-parallel-supplies/supply-parallel-supplies';
+import { SupplyPhaseUi } from './components/supply-phase/supply-phase.ui';
 
 export const supplyRoutes: Route[] = [
   {
@@ -68,6 +69,7 @@ export const supplyRoutes: Route[] = [
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
+    SupplyPhaseUi
   ],
   declarations: [
     SupplyComponent,

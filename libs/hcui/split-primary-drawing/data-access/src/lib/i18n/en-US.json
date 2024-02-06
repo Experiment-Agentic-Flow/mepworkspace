@@ -4,5 +4,13 @@
   },
   "unlinkAnnotation": {
     "failedUnlink": "Failed to unlink item from annotation"
+  },
+  "deleteLineItemsByAnnotations": {
+    "success": "Takeoff successfully updated",
+    "failed": "Failed to update the Audit Trail"
+  },
+  "updateLineItemByChangingAnnotationGroup": {
+    "updateSuccess": "Takeoff successfully updated",
+    "updateFailure": "Failed to update the Audit Trail"
   }
 }

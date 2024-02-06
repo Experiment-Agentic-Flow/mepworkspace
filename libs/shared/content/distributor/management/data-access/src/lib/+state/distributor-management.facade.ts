@@ -9,11 +9,11 @@ import { CreateRelationshipRequest, UpdateRelationshipRequest } from '@hcworkspa
 
 @Injectable()
 export class DistributorManagementFacade {
-  myDistributors$ = this.store.select(distributorManagementQuery.getMyDistributors);
-  approvedDistributors$ = this.store.select(distributorManagementQuery.getApprovedDistributors);
+  relationships$ = this.store.select(distributorManagementQuery.getRelationships);
   erpVendors$ = this.store.select(distributorManagementQuery.getErpVendors);
   selectedRelationshipId$ = this.store.select(distributorManagementQuery.getSelectedRelationshipId);
 
+  isLoadedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.loadRelationshipsFailure));
   isCreatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.createRelationshipSuccess));
   isCreatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.createRelationshipFailure));
   isUpdatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipSuccess));
@@ -23,8 +23,8 @@ export class DistributorManagementFacade {
 
   constructor(private store: Store<DistributorManagementPartialState>, protected actions$: Actions) {}
 
-  loadMyDistributors(pageNumber = 1, pageSize= 100) {
-    this.store.dispatch(DistributorManagementActions.loadMyDistributors({ pageNumber, pageSize }));
+  loadRelationships(pageNumber = 1, pageSize= 100, status = '',) {
+    this.store.dispatch(DistributorManagementActions.loadRelationships({ pageNumber, pageSize, status }));
   }
 
   loadErpVendors(pageNumber = 1, pageSize = 100) {

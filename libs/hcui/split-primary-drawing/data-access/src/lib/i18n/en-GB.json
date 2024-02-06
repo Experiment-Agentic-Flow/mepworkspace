@@ -4,5 +4,9 @@
   },
   "unlinkAnnotation": {
     "failedUnlink": "Failed to unlink item from annotation"
+  },
+  "updateLineItemByChangingAnnotationGroup": {
+    "updateSuccess": "Takeoff successfully updated",
+    "updateFailure": "Failed to update the Audit Trail"
   }
 }

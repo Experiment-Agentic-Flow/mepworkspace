@@ -11,6 +11,7 @@ import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { of } from 'rxjs';
 import { APPLY_ID_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
+import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 describe('ApplyIdComponent', () => {
   let component: ApplyIdComponent;
@@ -21,13 +22,17 @@ describe('ApplyIdComponent', () => {
     applyIdClick: jest.fn()
   };
 
+  const mockToolbeltFacade = {
+    showWindow: jest.fn()
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyIdComponent],
       imports: [SysQueSharedUiModule, FormsModule, DxButtonModule],
       providers: [
-        { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade }],
+        { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },
+        {provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade}],
     }).compileComponents();
   });
 
@@ -41,6 +46,17 @@ describe('ApplyIdComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('should call showWindow method of toolbeltFacade on initialization', () => {
+    createComponent();
+    expect(mockToolbeltFacade.showWindow).toHaveBeenCalled();
+  });
+  
+  it('should add an event listener for storage events on initialization', () => {
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+    createComponent();
+    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
   });
 
   it('should disable the apply button if the id is empty', () => {
@@ -89,7 +105,7 @@ describe('ApplyIdComponent', () => {
 
   it('should show alert when showAlert is called', () => {
     createComponent()
-    const message = '<b>Hint</b>&nbsp Please enter a valid ID';
+    const message = 'Please enter a valid ID';
     const alertType = 'Info';
     component.showAlert(message, alertType);
     expect(component.warningMessage).toEqual(message);
@@ -126,7 +142,7 @@ describe('ApplyIdComponent', () => {
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select something.');
+    expect(component.warningMessage).toEqual('Selection invalid, please select something.');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoSelection', () => {
@@ -135,7 +151,7 @@ describe('ApplyIdComponent', () => {
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select something.');
+    expect(component.warningMessage).toEqual('Selection invalid, please select something.');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.NoConduitSelection', () => {
@@ -144,7 +160,7 @@ describe('ApplyIdComponent', () => {
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select conduit selection.');
+    expect(component.warningMessage).toEqual('Selection invalid, please select conduit selection.');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection', () => {
@@ -154,7 +170,7 @@ describe('ApplyIdComponent', () => {
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select equipment or device selection.');
+    expect(component.warningMessage).toEqual('Selection invalid, please select equipment or device selection.');
   });
 
   it('should apply id vewy if it was called ', () => {
@@ -172,7 +188,7 @@ describe('ApplyIdComponent', () => {
       newValue: JSON.stringify(ApplyConduitIdReturnCodes.Success)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Success</b>&nbsp Conduit ID successfully applied.');
+    expect(component.warningMessage).toEqual('Conduit ID successfully applied.');
   });
 
   it('should handle storage event correctly for ApplyEquipmentDeviceIdReturnCodes', () => {
@@ -182,6 +198,6 @@ describe('ApplyIdComponent', () => {
       newValue: JSON.stringify(ApplyEquipmentDeviceIdReturnCodes.Success)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Success</b>&nbsp Equipment/Device ID successfully applied.');
+    expect(component.warningMessage).toEqual('Equipment/Device ID successfully applied.');
   });
 });

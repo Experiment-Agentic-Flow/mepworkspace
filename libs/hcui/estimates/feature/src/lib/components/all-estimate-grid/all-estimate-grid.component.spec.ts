@@ -2,18 +2,19 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { of } from 'rxjs';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { By } from '@angular/platform-browser';
 
 describe('HcuiAllEstimateGridComponent', () => {
+
   beforeEach(() => {
     const gridConfigFactoryStub = {
       options: <any>{
@@ -52,14 +53,23 @@ describe('HcuiAllEstimateGridComponent', () => {
     ] as Estimate[]);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         HcuiAllEstimateGridComponent,
         MockComponent(EstimateGridComponent),
         MockComponent(MepToolbarComponent),
+        MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AllEstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StateService, useFactory: () => stateService },
@@ -73,7 +83,7 @@ describe('HcuiAllEstimateGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('ngOnInit should set allEstimates from HcuiEstimatesFacade if are loaded', () => {
+  it('ngOnInit should set allEstimates from HcuiEstimatesFacade and isDataLoaded on true if are loaded', () => {
     const stateService = TestBed.inject(StateService);
     stateService.userId$ = of('test-user-id');
 
@@ -90,9 +100,10 @@ describe('HcuiAllEstimateGridComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component.allEstimates.length).toEqual(estimatesInfo.length);
+    expect(component.isDataLoaded).toBeTruthy()
   });
 
-  it('allEstimates is empty when estimates are not loaded', () => {
+  it('allEstimates is empty and isDataLoaded is false when estimates are not loaded', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.allEstimatesInfo$ = of([]);
     estimatesFacade.loaded$ = of(false);
@@ -101,6 +112,7 @@ describe('HcuiAllEstimateGridComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component.allEstimates.length).toEqual(0);
+    expect(component.isDataLoaded).toBeFalsy();
   });
 
   it('should provide a storage key for saving grid state that is unique to the user and all estimates grid', () => {
@@ -111,5 +123,38 @@ describe('HcuiAllEstimateGridComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component.gridOptions.stateStoring.storageKey).toEqual('all-estimates-user-state-user-id-1');
+  });
+
+  it('should show the mep-estimate-grid when isDataLoaded is true', () => {
+    const fixture = TestBed.createComponent(HcuiAllEstimateGridComponent);
+    const component = fixture.componentInstance;
+    component.isDataLoaded = true;
+    fixture.detectChanges();
+
+    const element = fixture.debugElement.nativeElement.querySelector('#mepEstimateGrid');
+    expect(element).toBeTruthy();
+  });
+
+  it('should not show the mep-estimate-grid when isDataLoaded is false', () => {
+    const fixture = TestBed.createComponent(HcuiAllEstimateGridComponent);
+    const component = fixture.componentInstance;
+    component.isDataLoaded = false;
+    fixture.detectChanges();
+
+    const element = fixture.debugElement.nativeElement.querySelector('#mepEstimateGrid');
+    expect(element).toBeNull()
+  });
+
+  it('should show the spinner when isDataLoaded  is false', () => {
+    const fixture = TestBed.createComponent(HcuiAllEstimateGridComponent);
+    const component = fixture.componentInstance;
+    component.isDataLoaded = false;
+    fixture.detectChanges();
+
+    const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(spinner.mepSpinner).toEqual(true);
+    expect(spinner.mepSpinnerSize).toEqual('large');
+    expect(spinner.mepSpinnerPosition).toEqual('centre');
+
   });
 });

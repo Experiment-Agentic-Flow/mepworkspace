@@ -40,9 +40,6 @@ export const environment = {
   get azureSignalRConnectionInfoURI() {
     return '';
   },
-  get annotationsURI() {
-    return 'https://services.trimbleplatform.com/annotations';
-  },
   get trimbleConversionURI() {
     return 'https://services.trimbleplatform.com/conversion';
   },
@@ -58,13 +55,12 @@ export const environment = {
     };
   },
   get estimateDataURI() {
-    return 'https://services.trimbleplatform.com/estimatedata/estimate';
+    return 'https://services.trimbleplatform.com/estimatedata';
   },
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
-  symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   patternURI: 'https://services.trimbleplatform.com/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',

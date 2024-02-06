@@ -18,6 +18,9 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   selectedSymbolPointIds$;
   enableAddersElevationFeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
+  enableCustomSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_CustomSymbolPoints)
+  );
   isEUContent$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   userSettings$: Observable<any>;

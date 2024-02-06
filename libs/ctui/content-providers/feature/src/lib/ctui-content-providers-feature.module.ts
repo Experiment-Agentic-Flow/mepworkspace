@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DxTemplateModule } from 'devextreme-angular';
@@ -9,8 +9,8 @@ import { ModelSourcesTemplateComponent } from './templates/model-sources-templat
 @NgModule({
   imports: [
     CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoDirective,
+    TranslocoLocaleModule,
     SharedContentProviderTopazDiscoveryDataAccessModule,
     DxTemplateModule,
   ],

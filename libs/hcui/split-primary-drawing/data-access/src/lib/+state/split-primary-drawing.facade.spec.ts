@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -46,6 +47,29 @@ describe('PrimaryDrawingFacade', () => {
     expect(emits[0]).toEqual(true);
   });
 
+  it('should select activeTakeoff$', () => {
+    const activeTakeoff = {
+      estimateLineItemId: '1',
+      measureType: ItemMeasureType.Count,
+      itemDescription: 'description',
+    };
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === primaryDrawingQuery.getActiveTakeoff) {
+        return of(activeTakeoff);
+      }
+      return EMPTY;
+    });
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+
+    const emits = [];
+    facade.activeTakeoff$.subscribe((activeTakeoff) => {
+      emits.push(activeTakeoff);
+    });
+
+    expect(emits[0]).toEqual(activeTakeoff);
+  });
+
   it('should subscribe to SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted and linkLineItemAnnotationCompleted$ should return the action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];
@@ -77,15 +101,12 @@ describe('PrimaryDrawingFacade', () => {
     const emits = [];
     const selectedLineItemId = '1';
     const itemDescription = 'item';
-    const takeoffTool: CanvasCommand = {
-      tool: {
-        name: 'test',
-      },
-    } as CanvasCommand;
+    const lineItemType = AnnotationGroupType.manualCountTakeoff;
+
     const mockPayload = {
       selectedLineItemId,
       itemDescription,
-      takeoffTool,
+      lineItemType,
     };
     facade.selectedLineItemToBeLinked$.subscribe((selectedLineItemToBeLinked) =>
       emits.push(selectedLineItemToBeLinked)
@@ -96,6 +117,25 @@ describe('PrimaryDrawingFacade', () => {
     expect(emits[0]).toEqual({
       payload: mockPayload,
       type: '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
+    });
+  });
+
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId and broadcastedSelectAnnotationByEstimateLineItemId$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+
+    facade.broadcastedSelectAnnotationByEstimateLineItemId$.subscribe((selectedLineItem) =>
+      emits.push(selectedLineItem)
+    );
+
+    const mockPayload = {
+      selectedLineItemId: '1',
+    };
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId(mockPayload));
+
+    expect(emits[0]).toEqual({
+      type: '[Split Primary Drawing Broadcast] Select Annotation By Estimate Line Item Id',
+      payload: mockPayload,
     });
   });
 
@@ -136,36 +176,12 @@ describe('PrimaryDrawingFacade', () => {
       estimateLineItemId: 'estimateLineItemId1',
       length: 0,
       itemDescription: 'itemDescription',
-      annotationSourceName: "Recepticle"
+      annotationSourceName: 'Recepticle',
     };
 
     facade.linkLineItemAnnotation(linkItem);
 
     expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem }));
-  });
-
-  it('should listen for broadcastStartDrawingTakeoff action', () => {
-    facade = TestBed.inject(SplitPrimaryDrawingFacade);
-    const emits = [];
-    const takeoffTool: CanvasCommand = {
-      tool: {
-        name: 'test',
-      },
-    } as CanvasCommand;
-    const estimateLineItemId = '1';
-    const mockPayload = {
-      takeoffTool,
-      estimateLineItemId,
-    };
-
-    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastSetTakeoffTool(mockPayload));
-
-    facade.isTakeoffStarted$.subscribe((isTakeoffStarted) => emits.push(isTakeoffStarted));
-
-    expect(emits[0]).toEqual({
-      payload: mockPayload,
-      type: '[Split Primary Drawing Broadcast] Set Takeoff Tool',
-    });
   });
 
   it('should dispatch updateScale action', () => {
@@ -174,7 +190,9 @@ describe('PrimaryDrawingFacade', () => {
 
     facade.updateScale('drawingId', 1.4);
 
-    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 }));
+    expect(spy).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
+    );
   });
 
   it('should dispatch startDeleteTakeoff action', () => {
@@ -183,6 +201,129 @@ describe('PrimaryDrawingFacade', () => {
 
     facade.startDeleteTakeoff('estimateLineItemId', 'annotationGroupId', 'estimateId');
 
-    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.startDeleteTakeoff({ estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annotationGroupId', estimateId:'estimateId' }));
+    expect(spy).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.startDeleteTakeoff({
+        estimateLineItemId: 'estimateLineItemId',
+        annotationGroupId: 'annotationGroupId',
+        estimateId: 'estimateId',
+      })
+    );
+  });
+
+  it('should subscribe to SplitPrimaryDrawingActions.deleteTakeoffCompleted and deleteTakeoffCompleted$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+
+    facade.deleteTakeoffCompleted$.subscribe((completed) => emits.push(completed));
+
+    actions$.next(SplitPrimaryDrawingActions.deleteTakeoffCompleted());
+
+    expect(emits[0]).toEqual({
+      type: '[Split Primary Drawing] Delete Takeoff Completed',
+    });
+  });
+
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoff and cancelTakeoff$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+
+    facade.cancelTakeoffFromSplitTakeoff$.subscribe((completed) => emits.push(completed));
+
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCancelTakeoffFromSplitTakeoff());
+
+    expect(emits[0]).toEqual({
+      type: '[Split Primary Drawing Broadcast] Cancel Takeoff From Split Takeoff',
+    });
+  });
+
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastDeleteTakeoffFailed and deleteTakeoffFailed$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+
+    facade.deleteTakeoffFailed$.subscribe((failure) => emits.push(failure));
+
+    const mockPayload = {
+      annotationGroupId: '1',
+    };
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastDeleteTakeoffFailed(mockPayload));
+
+    expect(emits[0]).toEqual({
+      payload: mockPayload,
+      type: '[Split Primary Drawing Broadcast] Delete Takeoff Failed',
+    });
+  });
+
+  it('should dispatch updateLineItemByChangingAnnotationGroup action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.updateLineItemByChangingAnnotationGroup(['1'], {
+      annotationGroup: null,
+      countedCount: 10,
+      countedLength: 0,
+    });
+
+    expect(spy).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup({
+        itemIds: ['1'],
+        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+      })
+    );
+  });
+
+  describe('takeoffQuantityCleared$', () => {
+    it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastCountCleared and takeoffQuantityCleared$ should return the action', () => {
+      facade = TestBed.inject(SplitPrimaryDrawingFacade);
+      const emits = [];
+
+      facade.takeoffQuantityCleared$.subscribe((completed) => emits.push(completed));
+
+      actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCountCleared());
+
+      expect(emits[0]).toEqual({
+        type: '[Split Primary Drawing Broadcast Takeoff Measure] Count Cleared',
+      });
+    });
+
+    it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastLengthCleared and takeoffQuantityCleared$ should return the action', () => {
+      facade = TestBed.inject(SplitPrimaryDrawingFacade);
+      const emits = [];
+
+      facade.takeoffQuantityCleared$.subscribe((completed) => emits.push(completed));
+
+      actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastLengthCleared());
+
+      expect(emits[0]).toEqual({
+        type: '[Split Primary Drawing Broadcast Takeoff Measure] Length Cleared',
+      });
+    });
+  });
+
+  it('setCurrentAnnotationGroup should dispatch SplitPrimaryDrawingActions.setCurrentAnnotationGroup action', () => {
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.setCurrentAnnotationGroup(annotation);
+
+    expect(spy).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.setCurrentAnnotationGroup({
+        currentAnnotation: annotation,
+      })
+    );
+  });
+
+  it('should dispatch cancelTakeoff action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const spy = spyOn(store, 'dispatch');
+
+    facade.cancelTakeoff();
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.cancelTakeoff());
   });
 });

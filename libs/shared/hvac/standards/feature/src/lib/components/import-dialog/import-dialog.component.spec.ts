@@ -3,7 +3,7 @@ import { ImportDialogComponent } from './import-dialog.component';
 import { DxDropDownBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ImportDialogComponent', () => {
   let component: ImportDialogComponent;
@@ -12,17 +12,17 @@ describe('ImportDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent],
+      imports: [DxDropDownBoxModule, DxTreeViewModule, ImportDialogComponent, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
     
-    TestBed.overrideComponent(ImportDialogComponent, {
-      set: {
-        imports: [TranslocoTestingModule],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }], 
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
-    });
-
     fixture = TestBed.createComponent(ImportDialogComponent);
     component = fixture.componentInstance;
     component.isDialogVisible$ = of(true);
@@ -59,17 +59,15 @@ describe('ImportDialogComponent', () => {
       expect(component.treeView.instance).toBe(null)
     });
 
-    [
-      null, []
-    ].forEach((treeBoxValue) => {
-      it('tree view instance unselect All is called ', () => {
+    test.each([
+      <any>null, <any>[]
+    ]) ('tree view instance unselect All is called ', (treeBoxValue) => {
         component.treeView = { instance: { unselectAll() { } } };
         jest.spyOn(component.treeView.instance, "unselectAll");
         component.treeBoxValue = treeBoxValue;
 
         component.onDropDownBoxValueChanged(null);
         expect(component.treeView.instance.unselectAll).toHaveBeenCalled();
-      });
     });
 
     it('tree view instance select Item is called ', () => {

@@ -75,5 +75,16 @@
     "ExpectedRequiredQuantity": "0",
     "ExpectedOrderedQuantity": "0",
     "ExpectedOutstandingQuantity": "0"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "0",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "8 items selected",
+    "ExpectedManufacturer": "Erico",
+    "ExpectedCatalogNumber": "KX",
+    "ExpectedDescription": "Conduit Clip to Rod Hanger",
+    "ExpectedRequiredQuantity": "111",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "111"
   }
 ]

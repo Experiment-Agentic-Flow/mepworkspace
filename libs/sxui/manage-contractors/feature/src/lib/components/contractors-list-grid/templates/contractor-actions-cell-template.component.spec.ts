@@ -36,7 +36,16 @@ describe('ContractorActionsWrapperComponent', () => {
       closeEditPopUp: () => {},
     });
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule, DxTooltipModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxDataGridModule, DxTemplateModule, DxTooltipModule
+      ],
       declarations: [ContractorActionsCellTemplateComponent, WrapperComponent],
       providers: [
         {

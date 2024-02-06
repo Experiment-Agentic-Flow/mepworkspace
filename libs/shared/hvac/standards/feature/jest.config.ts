@@ -1,23 +1,17 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
- */
 import baseConfig from '../../../../../jest.config';
+
+const libName = "shared-hvac-standards-feature";
+const workspacePath = "../../../../../"; // Same as baseConfig
+const jestJunitPath = "../../";
+
+const { pathsToModuleNameMapper } = require('ts-jest');
+const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
 
 export default {
   ...baseConfig,
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-
-  globals: {
-    'ts-jest': {
-      ...baseConfig.globals['ts-jest'],
-      tsconfig: ['<rootDir>/tsconfig.spec.json']
-    },
-  },
-  moduleNameMapper: {
-    "^@/(.*)$": "<rootDir>/src/$1",
-    "^@hcworkspace/(.*)$": '<rootDir>../../../../../libs/$1/src/index.ts',
-  },
-  coverageDirectory: '<rootDir>../../../../../testreports/shared-hvac-standards-feature/coverage',
+  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
+  coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {
       branches: 100,
@@ -32,14 +26,14 @@ export default {
     [
       'jest-html-reporter',
       {
-        outputPath: '<rootDir>../../../../../testreports/shared-hvac-standards-feature/shared-hvac-standards-feature.html',
+        outputPath: `<rootDir>${workspacePath}testreports/${libName}/${libName}.html`,
       }
     ],
     [
       'jest-junit',
       {
-        outputDirectory: '<rootDir>../../testreports/shared-hvac-standards-feature',
-        outputName: 'shared-hvac-standards-feature.xml',
+        outputDirectory: `<rootDir>${jestJunitPath}testreports/${libName}`,
+        outputName: `${libName}.xml`,
       }
     ]
   ]

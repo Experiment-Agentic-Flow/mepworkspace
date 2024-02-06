@@ -3,7 +3,8 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableEuroClassification, InstallationMethod, ReducedNeutral } from './cable.models';
+import { CableConfig, CableEuroClassification, CableLength, InstallationMethod, ReducedNeutral } from './cable.models';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class CableFacade {
@@ -48,6 +49,16 @@ export class CableFacade {
   neutralSizeSetting$ = this.store.pipe(select(CableSelectors.neutralSizeSetting));
 
   installMethod$ = this.store.pipe(select(CableSelectors.instMethod));
+  cableConfig$ = this.store.pipe(select(CableSelectors.cableConfig));
+
+  thermalSettings$ = this.store.pipe(select(CableSelectors.thermalSettings));
+  phase$ = this.store.pipe(select(CableSelectors.phase));
+
+  length$ = this.store.pipe(select(CableSelectors.length));
+  size$ = this.store.pipe(select(CableSelectors.size));
+
+  complianceRules$ = this.store.pipe(select(CableSelectors.complianceRules));
+  inGroudProperties$ = this.store.pipe(select(CableSelectors.inGroundProperties));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -79,5 +90,66 @@ export class CableFacade {
     this.store.dispatch(CableActions.setInstallationMethod({installationMethod}));
   }
  
+  configUpdated(config: CableConfig): void {
+    this.store.dispatch(CableActions.setConfiguration({configuration: config}));
+  }
+
+  tempUpdated(temperature: number) : void {
+    console.log("Setting temperature to:", temperature);
+    this.store.dispatch(CableActions.setTemperature({ temperature }));
+  }
+
+  overrideCaUpdated(overrideCa: number): void {
+    console.log("Setting override to:", overrideCa);
+    this.store.dispatch(CableActions.setOverrideCa({ overrideCa }));
+  }
+
+  updateApplyEnable(isApplyEnabled: boolean): void {
+    this.store.dispatch(CableActions.setApplyEnabled({isApplyEnabled}))
+  }
+
+  updateShouldOverrideCa(shouldOverrideCa: boolean): void {
+    this.store.dispatch(CableActions.setShouldOverrideCa({ shouldOverrideCa }));
+  }
+
+  updatePhase(phase: Phase) : void {
+    this.store.dispatch(CableActions.setPhase({phase}));
+  }
+
+  updateCableLength(cableLength: CableLength): void {
+    this.store.dispatch(CableActions.setCableLength({cableLength}));
+  }
+
+  updateSizeIsAuto(isSizeAuto: boolean) : void {
+    this.store.dispatch(CableActions.setSizeIsAuto({ sizeIsAuto: isSizeAuto}));
+  }
+
+  updateSizeId(sizeId : number): void {
+    this.store.dispatch(CableActions.setSizeId({ sizeId }));
+  }
+
+  updateComplies201204(doesComply: boolean) : void {
+    this.store.dispatch(CableActions.setCompliesTo5226201Or5226204({ compliesTo5226201Or5226204: doesComply}));
+  }
+
+  updateComplies202203(doesComply: boolean) : void {
+    this.store.dispatch(CableActions.setCompliesTo5226202Or5226203({ compliesTo5226202Or5226203: doesComply}));
+  }
+
+  updateComplies204(doesComply: boolean) : void {
+    this.store.dispatch(CableActions.setCompliesTo5226204({ compliesTo5226204: doesComply}));
+  }
+
+  depthOfLayUpdated(dol: number) : void { this.store.dispatch(CableActions.setDepthOfLay({ depthOfLay: dol })); }
+
+  overrideCdUpdated(overrideCd: number): void { this.store.dispatch(CableActions.setOverrideCd({ overrideCd })); }
+
+  updateShouldOverrideCd(shouldOverrideCd: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCd({ shouldOverrideCd })); }
+  
+  soilThermalResUpdated(str: number) : void { this.store.dispatch(CableActions.setSoilThermalResistivity({ soilThermalResistivity: str })); }
+
+  overrideCsUpdated(overrideCs: number): void { this.store.dispatch(CableActions.setOverrideCs({ overrideCs })); }
+
+  updateShouldOverrideCs(shouldOverrideCs: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCs({ shouldOverrideCs })); }
 
 }

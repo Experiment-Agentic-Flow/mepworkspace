@@ -1,24 +1,24 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { Directive, Input } from '@angular/core';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
-import { Directive, Input } from '@angular/core';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -74,6 +74,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
       featureLineItemAttachments$: of(),
+      isAnnotationGroupDeleted$: EMPTY,
       get currencySymbol$() {
         return of('US');
       },
@@ -109,12 +110,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
+      updateScaleInformation$: of({ success: false }),
+      isAnnotationGroupUpdated$: of(false),
+      deleteLineItem() {},
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
     const assemblyTakeoffService = MockService(AssemblyTakeoffService);
-
-    const toastServiceStub = MockService(ToastService);
 
     const gridConfigFactoryStub = {
       getGridOptions() {
@@ -138,22 +140,29 @@ describe('TakeoffAuditTrailGridComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         TakeoffAuditTrailGridComponent,
         MockComponent(MEPGridComponent),
         MockDirective(MEPTemplateDirective),
         MepSpinnerDirectiveStub,
         MockDirective(SpinnerDirective),
-        MockComponent(UnableToEditAssemblyPopup)
+        MockComponent(UnableToEditAssemblyPopup),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
       ],
@@ -389,6 +398,70 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.refreshGrid).toHaveBeenCalledTimes(1);
     });
+
+    [
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false  },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true  },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false  },
+      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true  },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true  },
+      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true  },
+    ].forEach((testCase) => {
+      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const stateService = TestBed.inject(StateService);
+        stateService.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
+        stateService.isAnnotationGroupUpdated$ = of(testCase.isAnnotationGroupUpdated);
+        stateService.isAnnotationGroupDeleted$ = of(testCase.isAnnotationGroupDeleted);
+
+        const component = fixture.componentInstance;
+        component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+        fixture.detectChanges();
+
+        expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it(`should NOT refresh grid when scale was not updated successfully`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      stateService.updateScaleInformation$ = of({ success: false });
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+    });
+
+    it(`should NOT refresh grid when annotation group was not updated`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      stateService.isAnnotationGroupUpdated$ = of(false);
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+    });
+
+    it('should not refresh grid when annotations were not deleted successfully', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      stateService.isAnnotationGroupDeleted$ = of(false);
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      component.ngOnInit();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+    });
   });
 
   describe('set grid configuration', () => {
@@ -499,7 +572,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('deleteSelectedRow()', () => {
-    it('should emit a removeRow event if the selected item is an automatic fitting and has an annotation', () => {
+    it('should call deleteLineItem from stateService if the selected item is an automatic fitting and has an annotation', () => {
+      const stateService = TestBed.inject(StateService);
+      const deleteLineItemSpy = spyOn(stateService, 'deleteLineItem');
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -523,7 +598,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
 
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
-      const removeRowSpy = spyOn(component.removeRow, 'emit');
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
@@ -531,7 +605,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
-      expect(removeRowSpy).toHaveBeenCalledWith(selectedRowData);
+      expect(deleteLineItemSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -614,7 +688,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: false }] });
 
       expect(disableEditButton).toEqual(true);
-      expect(tooltip).toEqual('en.estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
+      expect(tooltip).toEqual('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
     });
 
     it('should enable the edit button if the selected row is an assembly', async () => {
@@ -632,19 +706,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: true }] });
 
       expect(disableEditButton).toEqual(false);
-      expect(tooltip).toEqual('en.estimateTakeoffFeature.editAssemblyButtonTooltip');
+      expect(tooltip).toEqual('estimateTakeoffFeature.editAssemblyButtonTooltip');
     });
 
     it('should emit the selected rows when the editButton is clicked and the assembly is editable', () => {
       const assemblyTakeoffServiceSpy = TestBed.inject(AssemblyTakeoffService);
-      spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(of(
-        <any>[
+      spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(
+        of(<any>[
           {
-            assemblyProperties:{
-              itemFrequency: 5
-            }
-          }
-        ]));
+            assemblyProperties: {
+              itemFrequency: 5,
+            },
+          },
+        ])
+      );
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
@@ -676,18 +751,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.editSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
     });
 
-    [
-      { assemblyProperites: {} },
-      { assemblyProperites: null },
-      {},
-      null,
-    ].forEach((testCase) => {
+    [{ assemblyProperites: {} }, { assemblyProperites: null }, {}, null].forEach((testCase) => {
       it('should show the unable to edit popup and not emit the selected rows when the editButton is clicked and the assembly is not editable', () => {
         const assemblyTakeoffServiceSpy = TestBed.inject(AssemblyTakeoffService);
-        spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(of(
-          <any>[testCase]));
+        spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(of(<any>[testCase]));
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const component = fixture.componentInstance;      
+        const component = fixture.componentInstance;
         const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
         component.dataSource = new DataSource({
           store: {
@@ -716,7 +785,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
         item.itemClicked(undefined);
-      
+
         expect(component.editSelectedRowClicked.emit).not.toHaveBeenCalled();
         expect(emits[emits.length - 1]).toEqual(true);
       });
@@ -731,7 +800,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const emits = [];
       component.showCannotEditAssemblyMessage$.subscribe((action) => emits.push(action));
-      
+
       component.onUnableToEditPopupClosed();
 
       expect(emits[emits.length - 1]).toEqual(false);
@@ -1106,6 +1175,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
       fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '1', quantity: 10 }]),
+        },
+      };
+      fixture.detectChanges();
 
       component.duplicateSelectedRowClicked.emit = jasmine.createSpy('emit');
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
@@ -1479,7 +1554,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual('' + testcase.tooltip);
       });
     });
 
@@ -1817,7 +1892,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });
 
@@ -2011,7 +2086,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-        const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner'); 
+        const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner');
 
         fixture.detectChanges();
 
@@ -2119,7 +2194,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });
 
@@ -2208,51 +2283,172 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(item.imageSrc).toEqual('assets/estimation/images/link.svg');
     });
 
-    it('should call linkAnnotation when the icon is clicked', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    describe('linkAnnotation', () => {
+      it(`should call linkAnnotation with Count Takeoff Annotation when the icon is clicked and
+          estimate line item has measure type count`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      component.linkAnnotationClicked.emit = jasmine.createSpy('emit');
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+        component.linkAnnotationClicked.emit = jasmine.createSpy('emit');
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
 
-      const selectedRow = { id: '1', annotationGroupId: null, estimateId: 'estId1' };
-      mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [selectedRow],
+        const selectedRow = {
+          id: '1',
+          annotationGroupId: null,
+          estimateId: 'estId1',
+          measureType: ItemMeasureType.Count,
+        } as EstimateLineItem;
+
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [selectedRow],
+        });
+
+        item.itemClicked(undefined);
+        fixture.detectChanges();
+
+        const expectedLinkSnackBarDetails = {
+          isOpen: true,
+          lineItem: selectedRow,
+          isAnnotationDetailsPanelVisible: false,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
+        };
+
+        expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
       });
-      item.itemClicked(undefined);
-      fixture.detectChanges();
 
-      const expectedLinkSnackBarDetails = <any>{
-        isOpen: true,
-        lineItem: selectedRow,
-        isAnnotationDetailsPanelVisible: false,
-      };
+      it(`should call linkAnnotation with Count Takeoff Annotation when the icon is clicked and
+          estimate line item is assembly with type Count`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
-    });
+        component.linkAnnotationClicked.emit = jasmine.createSpy('emit');
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
 
-    it('link button should be disabled if link succeeded', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
+        const selectedRow = {
+          id: '1',
+          annotationGroupId: null,
+          estimateId: 'estId1',
+          isAssembly: true,
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
 
-      const linkSuccessResult = {
-        success: true,
-        estimateLineItemId: '',
-        annotationGroupId: 'annotationGroupId',
-        itemDescription: '',
-      };
-      spyOnProperty(stateService, 'linkSuccessResult$').and.returnValue(of(linkSuccessResult));
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [selectedRow],
+        });
 
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+        item.itemClicked(undefined);
+        fixture.detectChanges();
 
-      let disableLinkButton: boolean;
-      const linkButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'link');
-      linkButton.disableItem$.subscribe((disabled) => (disableLinkButton = disabled));
+        const expectedLinkSnackBarDetails = {
+          isOpen: true,
+          lineItem: selectedRow,
+          isAnnotationDetailsPanelVisible: false,
+          lineItemType: AnnotationGroupType.manualCountTakeoff,
+        };
 
-      expect(disableLinkButton).toEqual(true);
+        expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
+      });
+
+      it(`should call linkAnnotation with Length Takeoff Annotation when the icon is clicked and
+          estimate line item has measure type length`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.linkAnnotationClicked.emit = jasmine.createSpy('emit');
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+
+        const selectedRow = {
+          id: '1',
+          annotationGroupId: null,
+          estimateId: 'estId1',
+          measureType: ItemMeasureType.Length,
+        } as EstimateLineItem;
+
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [selectedRow],
+        });
+
+        item.itemClicked(undefined);
+        fixture.detectChanges();
+
+        const expectedLinkSnackBarDetails = {
+          isOpen: true,
+          lineItem: selectedRow,
+          isAnnotationDetailsPanelVisible: false,
+          lineItemType: AnnotationGroupType.lengthTakeoff,
+        };
+
+        expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
+      });
+
+      [AssemblyType.Length, AssemblyType.LengthAndCount].forEach((assemblyType) => {
+        it(`should call linkAnnotation with Length Takeoff Annotation when the icon is clicked and
+             estimate line item is assembly with type ${assemblyType}`, () => {
+          const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          component.linkAnnotationClicked.emit = jasmine.createSpy('emit');
+          const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+            .componentInstance as MEPGridComponent;
+          const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+
+          const selectedRow = {
+            id: '1',
+            annotationGroupId: null,
+            estimateId: 'estId1',
+            isAssembly: true,
+            assemblyType,
+          } as EstimateLineItem;
+
+          mepGrid.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [selectedRow],
+          });
+
+          item.itemClicked(undefined);
+          fixture.detectChanges();
+
+          const expectedLinkSnackBarDetails = {
+            isOpen: true,
+            lineItem: selectedRow,
+            isAnnotationDetailsPanelVisible: false,
+            lineItemType: AnnotationGroupType.lengthTakeoff,
+          };
+
+          expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
+        });
+      });
+
+      it('link button should be disabled if link succeeded', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const stateService = TestBed.inject(StateService);
+
+        const linkSuccessResult = {
+          success: true,
+          estimateLineItemId: '',
+          annotationGroupId: 'annotationGroupId',
+          itemDescription: '',
+        };
+        spyOnProperty(stateService, 'linkSuccessResult$').and.returnValue(of(linkSuccessResult));
+
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let disableLinkButton: boolean;
+        const linkButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'link');
+        linkButton.disableItem$.subscribe((disabled) => (disableLinkButton = disabled));
+
+        expect(disableLinkButton).toEqual(true);
+      });
     });
   });
 
@@ -2438,18 +2634,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const selectedRow = { id: lineItemId, quantity: 10 };
+
+    const selectedRow = {
+      id: lineItemId,
+      annotationGroupId: null,
+      estimateId: 'estId1',
+      measureType: ItemMeasureType.Count,
+      quantity: 10,
+    } as EstimateLineItem;
+
     component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
     const linkAnnotationClickedSpy = spyOn(component.linkAnnotationClicked, 'emit');
     fixture.detectChanges();
 
-    const expectedLinkSnackBarDetails = <any>{
+    const expectedLinkSnackBarDetails = {
       isOpen: false,
       lineItem: {
         ...selectedRow,
         annotationGroupId: selectedAnnotationGroup.id,
       },
       isAnnotationDetailsPanelVisible: true,
+      lineItemType: AnnotationGroupType.manualCountTakeoff,
     };
     expect(linkAnnotationClickedSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
   });

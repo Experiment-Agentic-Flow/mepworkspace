@@ -7,6 +7,7 @@ using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Helpers.Content
 {
@@ -251,14 +252,21 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void TakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
+    public void TakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
     {
-      CommonStepsForTakeoffContent(content, quantity, takeoffAssembly);
+      CommonStepsForTakeoffContent(content, quantity, takeoffAssembly, regionIndustry);
       CommonStepsAfterTakeoffAssembly();
+    }
+
+    public void MakeCustomAssemblyDescriptionUnique()
+    {
+      _contentSearchPage.WaitForNotUniqueDescriptionToBeDisplayed();
+      _contentSearchPage.AppendCustomToDescription();
     }
 
     public void TakeoffCustomAssembly(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
+      MakeCustomAssemblyDescriptionUnique();
       CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
       CommonStepsAfterTakeoffAssembly();
     }
@@ -274,9 +282,9 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CancelTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
+    public void CancelTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
     {
-      CommonStepsForTakeoffContent(content, quantity, takeoffAssembly);
+      CommonStepsForTakeoffContent(content, quantity, takeoffAssembly, regionIndustry);
       _contentSearchPage.ClickCancelButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
@@ -331,17 +339,18 @@ namespace hcui_e2e.Helpers.Content
       }
     }
 
-    public void CommonStepsForTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
+    public void CommonStepsForTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      if (_contentSearchPage.IsSelectSizeDropDownDisplayed())
+      if (regionIndustry == RegionIndustry.USMech.ToString() && _contentSearchPage.IsSelectSizeDropDownDisplayed())
       {
         _contentSearchPage.ClickSelectSizeDropdown();
         _contentSearchPage.SelectSize(content.Size);
       }
+
       if (takeoffAssembly == false)
       {
         _contentSearchPage.EnterDataInQuantityTextbox("0");
@@ -429,7 +438,6 @@ namespace hcui_e2e.Helpers.Content
 
     public void CommonStepsToEnterDataInTakeoffPanel(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
 
       if (takeoffAssembly == false)

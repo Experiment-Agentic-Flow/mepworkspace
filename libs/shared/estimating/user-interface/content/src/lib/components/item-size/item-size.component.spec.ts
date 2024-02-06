@@ -3,7 +3,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { ItemSizeComponent } from './item-size.component';
 
@@ -15,9 +15,17 @@ class NgOptionStubComponent {
 describe('ItemSizeComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        FormsModule, ReactiveFormsModule
+      ],
       declarations: [ItemSizeComponent, MockComponent(NgSelectComponent), NgOptionStubComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
@@ -80,7 +88,7 @@ describe('ItemSizeComponent', () => {
       const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemSize']`))
         .nativeElement as HTMLLabelElement;
 
-      expect(fieldHeading.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemSize.size');
+      expect(fieldHeading.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemSize.size');
     });
   });
 
@@ -166,7 +174,7 @@ describe('ItemSizeComponent', () => {
         .query(By.css(`[data-test-select='itemSize']`))
         .injector.get(NgSelectComponent);
 
-      expect(selectPlaceholder.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
+      expect(selectPlaceholder.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
     });
 
     it('should fire the onChange event when the selected size is set', () => {
@@ -224,13 +232,13 @@ describe('ItemSizeComponent', () => {
         .nativeElement as HTMLTextAreaElement;
 
       expect(sizeOnePlaceholder.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
+        'sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
       );
       expect(sizeTwoPlaceholder.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
+        'sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
       );
       expect(sizeThreePlaceholder.placeholder).toEqual(
-        'en.sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
+        'sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
       );
     });
 

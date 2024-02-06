@@ -9,7 +9,7 @@ import {
   ContentSearchProviderConfig
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AssemblyTakeoffPanelComponent } from 'libs/hcui/takeoff/assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { LibraryTakeoffPanelComponent } from 'libs/hcui/takeoff/library/feature/src/lib/components/library-takeoff-panel/library-takeoff-panel.component';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -31,7 +31,15 @@ describe('FavoriteTakeoffSearchComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         FavoriteTakeoffSearchComponent,
         MockComponent(TakeoffSearchComponent),
@@ -43,7 +51,6 @@ describe('FavoriteTakeoffSearchComponent', () => {
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: TakeoffFavoritesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
@@ -150,7 +157,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
         fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Luckins } });
 
         // Assert
-        expect(toastService.error).toHaveBeenCalledWith('en.favoriteTakeoffFeature.addItem.luckinsError');
+        expect(toastService.error).toHaveBeenCalledWith('favoriteTakeoffFeature.addItem.luckinsError');
       });
 
       it('should hide the takeoff panel after takeoff is finished', () => {

@@ -1,4 +1,4 @@
-import { DistributorStatus, ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { distributorManagementQuery } from './distributor-management.selectors';
 
 describe('DistributorManagement Selectors', () => {
@@ -22,22 +22,31 @@ describe('DistributorManagement Selectors', () => {
     totalPages: 1
   } as Paginated<ErpVendorResponse>;
 
-  const mockDistributors = {
+  const mockRelationships = {
     items: [
       {
-        distributorId: '1',
-        name: 'Distributor one',
-        status: DistributorStatus.Available,
+        id: '1',
+        distributor: {
+          id: 'distributor-id-1',
+          name: 'Distributor one',
+        },
+        status: RelationshipStatus.Available,
       },
       {
         distributorId: '2',
-        distributorName: 'Distributor two',
-        status: DistributorStatus.Rejected,
+        distributor: {
+          id: 'distributor-id-2',
+          name: 'Distributor two',
+        },
+        status: RelationshipStatus.Rejected,
       },
       {
         distributorId: '3',
-        distributorName: 'Distributor three',
-        status: DistributorStatus.Approved,
+        distributor: {
+          id: 'distributor-id-3',
+          name: 'Distributor three',
+        },
+        status: RelationshipStatus.Approved,
       },
     ],
     pageNumber: 1,
@@ -45,41 +54,29 @@ describe('DistributorManagement Selectors', () => {
     itemCount: 3,
     totalPages: 1,
     totalItems: 3
-  } as Paginated<MyDistributor>;
+  } as Paginated<RelationshipResponse>;
 
   beforeEach(() => {
     storeState = {
       distributorManagement: {
-        myDistributors: [],
-        distributors: <any>{},
+        relationships: undefined,
+        distributor: undefined,
         isDeleteDistributorSuccess: false,
         isDeleteDistributorFailed: false,
       },
     };
   });
 
-  it('getMyDistributors() should return the distributors', () => {
-    const result = distributorManagementQuery.getMyDistributors({
+  it('getRelationships() should return the relationships', () => {
+    const result = distributorManagementQuery.getRelationships({
       ...storeState,
       distributorManagement: {
         ...storeState.distributorManagement,
-        myDistributors: mockDistributors,
+        relationships: mockRelationships,
       },
     });
 
-    expect(result).toEqual(mockDistributors);
-  });
-
-  it('getApprovedDistributors() should return the approved distributors', () => {
-    const result = distributorManagementQuery.getApprovedDistributors({
-      ...storeState,
-      distributorManagement: {
-        ...storeState.distributorManagement,
-        myDistributors: mockDistributors,
-      },
-    });
-
-    expect(result).toEqual([mockDistributors.items[2]]);
+    expect(result).toEqual(mockRelationships);
   });
 
   it('getErpVendors() should return the erpVendors', () => {

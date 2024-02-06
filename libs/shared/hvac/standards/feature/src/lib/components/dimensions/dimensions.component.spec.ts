@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { DimensionsComponent } from './dimensions.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -11,14 +11,6 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { UnitConversionService } from '../../services/unit-conversion.service';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DimensionsGridConfig } from './configuration/dimensions-grid-config';
-
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => { }),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
 
 @Directive({
   selector: '[mepSpinner]',
@@ -536,18 +528,17 @@ describe('DimensionsComponent', () => {
   });
 
   describe('onDimensionColumnDuplicateValidation', () => {
-    [
+    test.each([
       { event: { value: '1', data: { id: '1', shape: Shape.Round } }, expectedReturn: true },
       { event: { value: '1', data: { id: '2', shape: Shape.Rectangular } }, expectedReturn: true },
       { event: { value: '2', data: { id: '2', shape: Shape.Round } }, expectedReturn: true },
       { event: { value: 1, data: { id: '2', shape: Shape.Round } }, expectedReturn: false },
-    ].forEach((scenario) => {
-      it('return value should be as expected', () => {
-        component.dimensions = [{ id: '1', gaugeLabel: 1, shape: Shape.Round, longSideDimension: 1 }];
-        const returnValue = component.onDimensionColumnDuplicateValidation(scenario.event);
+    ])
+    ('return value should be as expected', (scenario) => {
+      component.dimensions = [{ id: '1', gaugeLabel: 1, shape: Shape.Round, longSideDimension: 1 }];
+      const returnValue = component.onDimensionColumnDuplicateValidation(scenario.event);
 
-        expect(returnValue).toBe(scenario.expectedReturn);
-      });
+      expect(returnValue).toBe(scenario.expectedReturn);
     });
   });
 

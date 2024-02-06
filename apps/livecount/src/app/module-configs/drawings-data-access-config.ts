@@ -8,6 +8,5 @@ export const drawingsConfig: DrawingsDataAccessConfig = {
   drawingsConvertServerlessURI: 'NOT_IMPLEMENTED_drawingsConvertServerlessURI',
   trimbleConversionURI: environment.trimbleConversionURI,
   trimbleNotificationsURI: environment.trimbleNotificationsURI,
-  annotationsURI: environment.annotationsURI,
   connectURI: environment.connectURI,
 };

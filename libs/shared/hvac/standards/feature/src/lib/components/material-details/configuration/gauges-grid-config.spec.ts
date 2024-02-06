@@ -1,18 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { GaugesGridConfig } from './gauges-grid-config';
 import { of } from 'rxjs';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
-
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
 
 describe('GaugesGridConfig', () => {
 
@@ -22,7 +14,14 @@ describe('GaugesGridConfig', () => {
       getLocale() { return 'en-US' },
     };
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         GaugesGridConfig,
         GaugesGridColumnDefinition, //Remove also transloco if this is mocked
@@ -30,7 +29,6 @@ describe('GaugesGridConfig', () => {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: StateService, useValue: {
             userSettings$: of({

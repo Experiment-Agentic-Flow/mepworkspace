@@ -15,13 +15,6 @@
     "systems": "Systems",
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
-    "contentLanguage": "Content Language",
-    "contentLanguageRequired": "Content language is required",
-    "contentLanguagePlaceholder": "Select content language",
-    "contentLanguageTypes": {
-      "DECH": "German (Switzerland)",
-      "FRCH": "French (Switzerland)"
-    },
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labor units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labor units due to expired MCAA token. Click",
@@ -40,8 +33,13 @@
       "MetricScale": "Metric (centimeters, meters)",
       "UsScale": "Imperial (feet, inches)"
     },
-    "mcaaLaborTranslationKey": "MCAA Labor",
-    "trimbleLaborTranslationKey": "Trimble Labor",
+    "laborUnitNames": {
+      "mcaaLabor": "MCAA Labor",
+      "trimbleLabor": "Trimble Labor",
+      "necaNormal": "NECA Normal",      
+      "necaDifficult": "NECA Difficult",
+      "necaVeryDifficult": "NECA Very Difficult"
+    },
     "createEstimateButton": "Create estimate",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save estimate",

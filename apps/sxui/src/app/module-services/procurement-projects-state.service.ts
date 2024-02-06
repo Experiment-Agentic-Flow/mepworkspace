@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -24,7 +24,7 @@ export class ProcurementProjectsStateService extends StateService {
   license$: Observable<TrimbleLicense>;
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
-  myDistributors$: Observable<Paginated<MyDistributor>>;
+  relationships$: Observable<Paginated<RelationshipResponse>>;
   isProjectAddressVisible$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
@@ -50,7 +50,7 @@ export class ProcurementProjectsStateService extends StateService {
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
-    this.myDistributors$ = this.distributorManagementFacade.myDistributors$;
+    this.relationships$ = this.distributorManagementFacade.relationships$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
     this.isCreateOrdersSuccess$ = this.ordersFacade.isCreateOrdersSuccess$;
@@ -64,13 +64,17 @@ export class ProcurementProjectsStateService extends StateService {
     this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
   }
 
-  loadOrderSummariesByProjectId(projectId: string, pageNumber: number, pageSize: number) {
+  loadOrderSummaries(projectId: string, pageNumber: number, pageSize: number) {
     this.ordersFacade.refreshOrderSummaries();
-    this.ordersFacade.loadOrderSummariesByProjectId(projectId, pageNumber, pageSize);
+    this.ordersFacade.loadOrderSummaries(projectId, pageNumber, pageSize);
   }
 
-  loadMyDistributors() {
-    this.distributorManagementFacade.loadMyDistributors();
+  loadRelationships(pageNumber: number, pageSize: number, status: string) {
+    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize, status);
+  }
+
+  deleteRelationship(relationshipId: string) {
+    this.distributorManagementFacade.deleteRelationship(relationshipId);
   }
 
   publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItems: PricingItem[]) {

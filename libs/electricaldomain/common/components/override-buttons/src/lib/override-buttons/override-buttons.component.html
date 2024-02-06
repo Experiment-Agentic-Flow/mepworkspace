@@ -1,0 +1,8 @@
+<div class="override-button-container">
+    <button class="override-button-icon" matTooltip="{{lockBtnToolTip}}" id="lockBtn" (click)="onUpdateOverride(false)" >
+        <mat-icon class="modus-icons override-button-lock" [ngStyle]="!shouldOverride && {'background-color' : '#DCEDF9'}"></mat-icon>
+    </button>
+    <button class="override-button-icon" matTooltip="{{unlockBtnToolTip}}" id="unlockBtn" (click)="onUpdateOverride(true)" >
+        <mat-icon class="modus-icons override-button-unlock" [ngStyle]="shouldOverride && {'background-color' : '#DCEDF9'}"></mat-icon>
+    </button>
+</div>

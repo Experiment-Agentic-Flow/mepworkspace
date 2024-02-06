@@ -1,13 +1,12 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 
 export interface MyDistributorsState {
-  distributors: MyDistributor[];
-  myDistributors: Paginated<MyDistributor>;
+  relationships: Paginated<RelationshipResponse>;
   erpVendors: Paginated<ErpVendorResponse>;
   selectedRelationshipId: string;
 }
@@ -17,20 +16,19 @@ export interface DistributorManagementPartialState {
 }
 
 export const initialState: MyDistributorsState = {
-  distributors: [],
-  myDistributors: undefined,
+  relationships: undefined,
   erpVendors: undefined,
   selectedRelationshipId: undefined
 };
 
 const reducer = createReducer(
   initialState,
-  on(DistributorManagementActions.loadMyDistributors, (state, action) => ({
+  on(DistributorManagementActions.loadRelationships, (state, action) => ({
     ...initialState,
   })),
-  on(DistributorManagementActions.loadMyDistributorsSuccess, (state, action) => ({
+  on(DistributorManagementActions.loadRelationshipsSuccess, (state, action) => ({
     ...state,
-    myDistributors: action.payload,
+    relationships: action.relationships,
   })),
   on(DistributorManagementActions.loadErpVendors, (state) => ({ ...state, erpVendors: undefined })),
   on(DistributorManagementActions.loadErpVendorsSuccess, (state, action) => ({
@@ -39,7 +37,7 @@ const reducer = createReducer(
   })),
   on(DistributorManagementActions.deleteRelationshipSuccess, (state, action) => ({
     ...state,
-    distributors: state.myDistributors.items.filter((distributor) => distributor.relationshipId !== action.relationshipId),
+    relationships: { ...state.relationships, items: state.relationships.items.filter((relationship) => relationship.id !== action.relationshipId) },
   })),
   on(DistributorManagementActions.updateRelationshipSuccess, (state) => ({
     ...state,

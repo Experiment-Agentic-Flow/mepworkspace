@@ -55,9 +55,29 @@ import { ElectricalSettingsComponent } from './components/tools/electrical-setti
 import { MatTabsModule } from '@angular/material/tabs';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CircuitParameterContainerComponent } from './components/circuit-parameter-container/circuit-parameter-container.component';
-import { CircuitFilterComponent } from './components/circuit-parameter-container/circuit-filter/circuit-filter.component';
+import { PanelCircuitFilterComponent } from './components/circuit-parameter-container/panel-circuit-filter/panel-circuit-filter.component';
 import { SysqueSelectColorComponent } from './components/sysque-select-color/sysque-select-color.component';
-import {RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
+import { RangeNumberBoxComponent } from './components/circuit-parameter-container/range-number-box/range-number-box.component';
+import { ManageModeComponent } from './components/manage-mode/manage-mode.component';
+import { AddFittingModeComponent } from './components/add-fitting-mode/add-fitting-mode.component';
+import { AnnotationSettingsComponent } from './components/workspace/annotation-settings/annotation-settings.component';
+import { AnnotationSettingsTabComponent } from './components/workspace/annotation-settings/annotation-settings-tab/annotation-settings-tab.component';
+import { CableTrayComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
+import { ConduitSettingsComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/conduit-settings.component';
+import { DxProgressBarModule } from "devextreme-angular";
+import { AddFittingPanelFrameComponent } from './components/add-fitting-panel-frame/add-fitting-panel-frame.component';
+import { ManageModePanelFrameComponent } from './components/manage-mode-panel-frame/manage-mode-panel-frame.component';
+import { ConduitFilterComponent } from './components/circuit-parameter-container/conduit-filter/conduit-filter.component';
+import { ContainmentFilterComponent } from './components/circuit-parameter-container/containment-filter/containment-filter.component';
+
+import { CableTrayElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/elevation-tag/cable-tray-elevation-tag.component';
+import { CableTrayItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/item-number-tag/cable-tray-item-number-tag.component';
+import { CableTraySpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/spool-tag/cable-tray-spool-tag.component';
+import { CableTraySizeTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/cable-tray/tag-options/size-tag/cable-tray-size-tag.component';
+import { ConduitSettingsElevationTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/elevation-tag/conduit-settings-elevation-tag.component';
+import { ConduitSettingsItemNumberTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/item-number-tag/conduit-settings-item-number-tag.component';
+import { ConduitSettingsSizeTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/size-tag/conduit-settings-size-tag.component';
+import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/spool-tag/conduit-settings-spool-tag.component';
 
 @NgModule({
   imports: [
@@ -84,7 +104,7 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     DxSwitchModule,
     DxTooltipModule,
     DxTextBoxModule,
-    DxTooltipModule
+    DxProgressBarModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -120,8 +140,26 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     ResultContainerComponent,
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
-    CircuitFilterComponent,
-    RangeNumberBoxComponent
+    PanelCircuitFilterComponent,
+    RangeNumberBoxComponent,
+    AddFittingModeComponent,
+    ManageModeComponent,
+    AnnotationSettingsComponent,
+    AnnotationSettingsTabComponent,
+    CableTrayComponent,
+    ConduitSettingsComponent,
+    AddFittingPanelFrameComponent,
+    ManageModePanelFrameComponent,
+    ConduitFilterComponent,
+    ContainmentFilterComponent,
+    CableTrayElevationTagComponent,
+    CableTrayItemNumberTagComponent,
+    CableTraySizeTagComponent,
+    CableTraySpoolTagComponent,
+    ConduitSettingsElevationTagComponent,
+    ConduitSettingsItemNumberTagComponent,
+    ConduitSettingsSizeTagComponent,
+    ConduitSettingsSpoolTagComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -154,8 +192,24 @@ import {RangeNumberBoxComponent } from './components/circuit-parameter-container
     ElectricalSettingsComponent,
     CircuitParameterContainerComponent,
     SysqueSelectColorComponent,
-    CircuitFilterComponent,
-    RangeNumberBoxComponent
+    PanelCircuitFilterComponent,
+    RangeNumberBoxComponent,
+    AnnotationSettingsComponent,
+    AnnotationSettingsTabComponent,
+    CableTrayComponent,
+    ConduitSettingsComponent,
+    AddFittingPanelFrameComponent,
+    ManageModePanelFrameComponent,
+    ConduitFilterComponent,
+    ContainmentFilterComponent,
+    CableTrayElevationTagComponent,
+    CableTrayItemNumberTagComponent,
+    CableTraySizeTagComponent,
+    CableTraySpoolTagComponent,
+    ConduitSettingsElevationTagComponent,
+    ConduitSettingsItemNumberTagComponent,
+    ConduitSettingsSizeTagComponent,
+    ConduitSettingsSpoolTagComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
