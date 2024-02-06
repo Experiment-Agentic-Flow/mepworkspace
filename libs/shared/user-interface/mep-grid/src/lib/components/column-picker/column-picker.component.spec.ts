@@ -89,7 +89,7 @@ describe('MEPColumnPickerComponent', () => {
     });
   });
 
-  describe('changeItemSelection', () => {
+  describe('select item', () => {
     it('should select item and its children when item is selected', () => {
       component.onItemCheckChanged(mockTestData[0], { target: {} });
 
@@ -103,7 +103,9 @@ describe('MEPColumnPickerComponent', () => {
       expect(mockTestData[0].isSelected).toBeTrue();
       expect(mockTestData[0].isIndeterminate).toBeFalse();
     });
+  });
 
+  describe('deselect item', () => {
     it('should prevent deselecting the last selected parent item ', () => {
       mockTestData[0].isSelected = true;
       const event = { target: { checked: false } };
@@ -114,7 +116,7 @@ describe('MEPColumnPickerComponent', () => {
       expect(event.target.checked).toBeTrue();
     });
 
-    it('should set item as not indeterminate when it has no children and all parent items are unselected ', () => {
+    it('should set item as not indeterminate when it has no children checked and all the other root level items are unselected', () => {
       mockTestData[0].isSelected = true;
       mockTestData[0].children = [];
       component.onItemCheckChanged(mockTestData[0], { target: {} });
