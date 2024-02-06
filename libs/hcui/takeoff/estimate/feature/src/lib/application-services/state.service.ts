@@ -59,7 +59,7 @@ export abstract class StateService {
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract isFittingGenerationEnabled$: Observable<boolean>;
-  
+
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
@@ -88,8 +88,6 @@ export abstract class StateService {
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
-  abstract updateTakeoffCount(quantity: number);
-  abstract updateTakeoffLength(quantity: number);
   abstract addConnector(
     currentAnnotationId: string,
     currentAnnotationDescription: string,

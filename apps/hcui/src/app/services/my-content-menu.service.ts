@@ -35,12 +35,13 @@ export class MyContentMenuService {
             applicationSettings.region,
             applicationSettings.selectedIndustries
           );
-        return this.configureMyContentItems(accessCraftTableEnabled, accessFavoriteNewUX, accessNewItemLibrary);
+        const removeCompanyWBSMenuItem = !featureData.TruEst_DEV_NewCompanyWBSPage;
+        return this.configureMyContentItems(accessCraftTableEnabled, accessFavoriteNewUX, accessNewItemLibrary, removeCompanyWBSMenuItem);
       })
     );
   }
 
-  private configureMyContentItems(accessCraftTableEnabled: boolean, accessFavoriteNewUX: boolean, accessNewItemLibrary: boolean): Menu {
+  private configureMyContentItems(accessCraftTableEnabled: boolean, accessFavoriteNewUX: boolean, accessNewItemLibrary: boolean, removeCompanyWBSMenuItem: boolean): Menu {
     const myContentMenu = this.menuDefinition.myContent();
 
     if (!accessCraftTableEnabled) {
@@ -53,6 +54,10 @@ export class MyContentMenuService {
 
     if (accessNewItemLibrary) {
       this.replaceMenuItemById(myContentMenu, this.menuDefinition.itemLibrary().id, this.menuDefinition.newItemLibrary());
+    }
+
+    if (removeCompanyWBSMenuItem) {
+      this.removeMenuItemById(myContentMenu, this.menuDefinition.companyWBS().id);
     }
 
     return myContentMenu;
