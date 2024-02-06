@@ -12,8 +12,6 @@ import { selectSystemInfo } from "../tool-belt.selector";
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { SystemOptionsReturnCodes } from "../../sysque-system-options/sysque-system-options.component";
 import { SystemInfo } from "../../../../../../../sysque/toolbelt/data-access/src/lib/domain/system-info";
-import { SystemState } from "../../models/system-state";
-import { GlobalConstants } from "../../constants/global-constants";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 
 @Injectable({
@@ -49,9 +47,6 @@ export class SystemOptionsFacade implements ISystemOptionsFacade {
     }
 
     getSystemState(): SysqueElectricalState {
-        // const scope = JSON.parse(localStorage.getItem('scope'));
-        // const state = JSON.parse(localStorage.getItem(scope)) as SysqueElectricalState;
-
         const scope = this.localStorageService.getStorage('scope');
         const state = this.localStorageService.getStorage(scope) as SysqueElectricalState;
         return state;
