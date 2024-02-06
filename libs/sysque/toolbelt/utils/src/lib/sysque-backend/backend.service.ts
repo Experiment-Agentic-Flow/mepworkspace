@@ -85,6 +85,11 @@ export class BackendService {
     return of(convertFileOrFolderItemToTreeView(result as FileOrFolder));
   }
 
+  downloadFitting(itemId: string): boolean {
+    const result = this.messageHandler.sendRequest('DownloadFitting', [itemId]);
+    return result as boolean;
+  }
+
   //#region Apply ID
 
   changeDialogDimensions(width: number, height: number) {

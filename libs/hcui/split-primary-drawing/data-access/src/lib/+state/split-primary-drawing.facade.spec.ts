@@ -253,14 +253,18 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-  it('should dispatch deleteLineItemsByAnnotations action', () => {
+  it('should dispatch updateLineItemByChangingAnnotationGroup action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const spy = spyOn(store, 'dispatch');
 
-    facade.deleteLineItemsByAnnotations(['1'], { annotationGroup: null, countedCount: 10, countedLength: 0 });
+    facade.updateLineItemByChangingAnnotationGroup(['1'], {
+      annotationGroup: null,
+      countedCount: 10,
+      countedLength: 0,
+    });
 
     expect(spy).toHaveBeenCalledWith(
-      SplitPrimaryDrawingActions.deleteLineItemsByAnnotations({
+      SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup({
         itemIds: ['1'],
         annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
       })
@@ -277,7 +281,7 @@ describe('PrimaryDrawingFacade', () => {
       actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCountCleared());
 
       expect(emits[0]).toEqual({
-        type: '[Broadcast Takeoff Measure] Count Cleared',
+        type: '[Split Primary Drawing Broadcast Takeoff Measure] Count Cleared',
       });
     });
 
@@ -290,7 +294,7 @@ describe('PrimaryDrawingFacade', () => {
       actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastLengthCleared());
 
       expect(emits[0]).toEqual({
-        type: '[Broadcast Takeoff Measure] Length Cleared',
+        type: '[Split Primary Drawing Broadcast Takeoff Measure] Length Cleared',
       });
     });
   });
@@ -319,9 +323,7 @@ describe('PrimaryDrawingFacade', () => {
     const spy = spyOn(store, 'dispatch');
 
     facade.cancelTakeoff();
-    
-    expect(spy).toHaveBeenCalledWith(
-      SplitPrimaryDrawingActions.cancelTakeoff()
-    );
+
+    expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.cancelTakeoff());
   });
 });

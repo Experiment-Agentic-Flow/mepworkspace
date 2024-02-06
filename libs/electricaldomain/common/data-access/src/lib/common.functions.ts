@@ -1,5 +1,5 @@
-import { Phase, NumberOptions, SystemEarthing } from './common.models';
 import { Observable, throwError } from "rxjs";
+import { NumberOptions, Phase, SelectionOption, SystemEarthing } from './common.models';
 
 /**
  * Determines if the phase is of type three phase.
@@ -150,4 +150,30 @@ export const throwErrorObservableWithAlertMessage = (errorMessage: string): Obse
   console.log(errorMessage);
   alert(errorMessage);
   return throwError(() => new Error(errorMessage));
+}
+
+/**
+ * Gets the selection option display value.
+ * @param selectionOptions The input selection options.
+ * @param value The input value.
+ * @returns Returns the display value from the input selection options that corresponds to the input value,
+ * if the input value is not present in the input selection options then it returns undefined.
+ */
+export const getSelectionOptionDisplayValue = <T>(selectionOptions: Array<SelectionOption<T>>, value: T): string | null | undefined => {
+  var displayValue = selectionOptions.find(p => p.value == value)?.displayValue;
+  //console.log("getSelectionOptionDisplayValue-> displayValue: " + displayValue);
+  return displayValue;
+}
+
+/**
+ * Gets the selection option value.
+ * @param selectionOptions The input selection options.
+ * @param displayValue The input display value.
+ * @returns Returns the value from the input selection options that corresponds to the input display value,
+ * if the input display value is not present in the input selection options then it returns undefined.
+ */
+export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOption<T>>, displayValue: string | null): T  | null | undefined => {
+  var value = selectionOptions.find(p => p.displayValue == displayValue)?.value;
+  //console.log("getSelectionOptionValue-> value: " + value);
+  return value;
 }

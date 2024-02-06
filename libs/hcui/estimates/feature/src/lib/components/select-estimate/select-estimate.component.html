@@ -1,14 +1,15 @@
 <div *transloco="let t">
-    <ng-select 
-    #estimateSelector 
-    id="copyEstimate" 
-    class="estimate-select" 
+    <ng-select
+    #estimateSelector
+    id="copyEstimate"
+    class="estimate-select"
     [items]="allEstimates"
-    [(ngModel)]="selectedEstimateForCopy" 
-    bindLabel="name" 
+    [(ngModel)]="selectedEstimateForCopy"
+    bindLabel="name"
     [multiple]="false"
-    [clearable]="false" 
-    [searchable]="true" 
+    [clearable]="false"
+    [searchable]="true"
+    [virtualScroll]="true"
     (change)="onEstimateSelectionChanged($event)"
     >
         <ng-template ng-footer-tmp>

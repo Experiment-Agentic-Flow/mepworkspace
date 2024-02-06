@@ -1,20 +1,39 @@
-import { ISystemPanelFrameFacade } from "@hcworkspace/sysque/toolbelt/data-access";
+import { ISystemPanelFrameFacade } from "../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface";
 
 import { Store } from "@ngrx/store";
 import { Injectable } from "@angular/core";
-import { selectCategories, selectFittings } from "../tool-belt.selector";
+import { selectCategories, selectFittings, selectSystemInfo } from "../tool-belt.selector";
 import { Observable } from "rxjs";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
 import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from "../toolbelt.actions";
 import { LocalStorageService } from "../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service";
+import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
+import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
+import { SysqueElectricalState } from "../../models/sysque-electrical-state";
+import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
 
 @Injectable({providedIn:'root'})
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{
-
-    constructor(private store:Store, private localStorageService:LocalStorageService){
+    tooltipInfo = new TooltipItemInfo();
+    
+    constructor(private store:Store, private localStorageService:LocalStorageService, private stateManager:SystemStateManager ){
 
     }
+
+    getStateChangeNotifications(): Observable<string> {
+       return this.stateManager.stateChangeTrigger;
+    }
+
+    getAddFittingState(): SysqueElectricalState {
+        return this.stateManager.getAddFittingModeState();
+    }
+
+    getDockedState(): SysqueElectricalState {
+        return this.stateManager.getDockedModeState();
+    }
+
     notifyGetFittingsListAction(system: string, value: any) {
         this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
     }
@@ -38,6 +57,12 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{
     selectFitting():Observable<Item[]>{
        return this.store.select(selectFittings);
     }
- 
 
+    selectSystems():Observable<SystemInfo[]>{
+        return this.store.select(selectSystemInfo);
+    }
+ 
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
+        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+    }
 }
