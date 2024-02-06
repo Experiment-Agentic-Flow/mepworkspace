@@ -24,8 +24,8 @@ describe('AllEstimateGridConfig', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should provide the right columns with their correct options for All Estimates grid', () => {
-    const dataFields = ['name','projectName','status','estimatorName','createdDate','dueDate', ];
+  it('should provide the right columns to All Estimates grid', () => {
+    const dataFields = ['name','projectId','status','estimatorName','createdDate','dueDate', ];
     const config = TestBed.inject(AllEstimateGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

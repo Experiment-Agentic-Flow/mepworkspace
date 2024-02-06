@@ -22,7 +22,7 @@ export class EstimateDataService {
   }
 
   getEstimates(): Observable<Estimate[]> {
-    return this.httpClient.get<Estimate[]>(this.env.estimateDataURI + '/list', this.requestOptions);
+    return this.httpClient.get<Estimate[]>(this.env.estimateDataURI + '/estimate/list', this.requestOptions);
   }
 
   getEstimatesByProjectId(projectId: string): Observable<Estimate[]> {
@@ -34,7 +34,7 @@ export class EstimateDataService {
   }
 
   getEstimate(id: string): Observable<Estimate> {
-    return this.httpClient.get<Estimate>(this.env.estimateDataURI + `/${id}`, this.requestOptions);
+    return this.httpClient.get<Estimate>(this.env.estimateDataURI + `/estimate/${id}`, this.requestOptions);
   }
 
   /**
@@ -47,7 +47,7 @@ export class EstimateDataService {
     this.env.licenseFeatures?.forEach((feature) => {
       params = params.set(`licenseTypeByCoreFeatures[${feature.coreFeature}]`, LicenseType[feature.licenseType]);
     });
-    return this.httpClient.get<EstimateWithCustomerId>(this.env.estimateDataURI + `/getForUsersCustomers/${id}`, {
+    return this.httpClient.get<EstimateWithCustomerId>(this.env.estimateDataURI + `/estimate/getForUsersCustomers/${id}`, {
       params,
       ...this.requestOptions,
     });
@@ -58,15 +58,15 @@ export class EstimateDataService {
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/' + estimateId, this.requestOptions);
+    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/estimate/' + estimateId, this.requestOptions);
   }
 
   deleteAllEstimatesForProject(projectId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/project/' + projectId);
+    return this.httpClient.delete<boolean>(this.env.estimateDataURI + '/estimate/project/' + projectId);
   }
 
   updateEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.httpClient.put<Estimate>(this.env.estimateDataURI, estimate, this.requestOptions);
+    return this.httpClient.put<Estimate>(this.env.estimateDataURI + '/estimate', estimate, this.requestOptions);
   }
 
   duplicateEstimate(
@@ -88,70 +88,8 @@ export class EstimateDataService {
     return this.httpClient.post<any>(`${this.copyjobURI}/copyjob/duplicate`, request);
   }
 
-  loadCustomerEstimates(allUserProjects: string[]): Observable<EstimateInfo[]> {
-   const estimates = [
-      {
-        id: 'a',
-        name: 'estimate 1',
-        projectName: 'project 1',
-        projectId: '231231',
-        estimatorName: 'test 1',
-        dueDate: '01/03/2021',
-        createdDate:  '02/03/2021',
-        status:'Draft',
-      },
-      {
-        id: 'ab',
-        name: 'estimate 2',
-        projectName: 'project 2',
-        projectId: '231231',
-        estimatorName: 'test 2',
-        dueDate: new Date(),
-        createdDate:  new Date(),
-        status:'Draft',
-      },
-      {
-        id: 'abc',
-        name: 'estimate 3',
-        projectName: 'project 3',
-        projectId: '231231',
-        estimatorName: 'test 3',
-        dueDate: new Date(),
-        createdDate:  '01/03/2021',
-        status:'Draft',
-      },
-      {
-        id: '1',
-        name: 'estimate mock',
-        projectName: 'project 3',
-        projectId: '231231',
-        estimatorName: 'test 3',
-        dueDate: new Date(),
-        createdDate:  '01/03/2021',
-        status:'Draft',
-      },
-      {
-        id: '2',
-        name: 'new name',
-        projectName: 'project 3',
-        projectId: '231231',
-        estimatorName: 'test 3',
-        dueDate: '01/03/2026',
-        createdDate:  '03/03/2021',
-        status:'Draft',
-      },
-      {
-        id: '3',
-        name: 'something',
-        projectName: 'project 3',
-        projectId: '231231',
-        estimatorName: 'test 3',
-        dueDate: new Date(),
-        createdDate: '04/03/2021',
-        status:'Draft',
-      },
-    ];
+  loadCustomerEstimates(): Observable<EstimateInfo[]> {
 
-    return of(estimates as EstimateInfo[]);
+    return this.httpClient.get<EstimateInfo[]>(`${this.env.estimateDataURI}/estimateinfo/allEstimates`, this.requestOptions);
   }
 }

@@ -10,7 +10,7 @@ describe('ConnectLicenseIdGuard', () => {
 
   beforeEach(() => {
     projectsFacade = {
-      setCustomersDirectConnectLicenseId: jasmine.createSpy('SharedProjectsDesktopUiProjectsFacade.setCustomersDirectConnectLicenseId'),
+      setCustomersDirectConnectLicenseId: jest.fn().mockReturnValue('setCustomersDirectConnectLicenseId'),
     };
 
     TestBed.configureTestingModule({

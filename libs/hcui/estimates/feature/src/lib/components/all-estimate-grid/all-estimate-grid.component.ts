@@ -18,6 +18,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   hideCreateEstimateButton = false;
   hideEditEstimateButton = false;
   private readonly destroy: DestroyRef = inject(DestroyRef);
+  isDataLoaded: boolean = false;
 
   constructor(
     private gridConfig: AllEstimateGridConfig,
@@ -43,6 +44,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       )
       .subscribe(([allEstimates, loaded]) => {
         this.allEstimates = allEstimates;
+        this.isDataLoaded = true;
       });
   }
 }
