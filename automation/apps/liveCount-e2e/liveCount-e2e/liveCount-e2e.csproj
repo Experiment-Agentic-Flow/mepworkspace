@@ -99,6 +99,9 @@
     <Compile Update="TestData\Circle\CircleAreaPerimeter.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\CommonAnnotationData\CommonAnnotationData.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\DefaultDrawingScales\DefaultDrawingScales.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -368,6 +371,9 @@
     </None>
     <None Update="TestData\Circle\CircleAreaPerimeter.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\CommonAnnotationData\CommonAnnotationData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\DefaultDrawingScales\DefaultDrawingScales.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

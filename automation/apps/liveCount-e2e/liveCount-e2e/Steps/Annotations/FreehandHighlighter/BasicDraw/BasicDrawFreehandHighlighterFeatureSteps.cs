@@ -67,8 +67,7 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
     {
       Assert.Equal(annotationPropertiesFreehandHighlighter.defaultStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(annotationPropertiesFreehandHighlighter.defaultLayer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      // commented out assert below until defect is fixed HON-24314 is fixed
-      //Assert.Equal(annotationPropertiesFreehandHighlighter.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(annotationPropertiesFreehandHighlighter.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       Assert.Equal(annotationPropertiesFreehandHighlighter.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
     }
 
