@@ -61,7 +61,6 @@ export const environment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
-  symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   patternURI: 'https://services.trimbleplatform.com/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',
