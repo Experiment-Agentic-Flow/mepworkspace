@@ -421,9 +421,7 @@ describe('HcuiEstimatesEffects', () => {
       ] as EstimateInfo[];
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(of(estimates));
       actions$ = hot('a', {
-        a: HcuiEstimateActions.loadCustomerEstimates({
-          allUserProjects: ['1234'],
-        }),
+        a: HcuiEstimateActions.loadCustomerEstimates(),
       });
       subject.loadCustomerEstimates$.subscribe();
       expect(subject.loadCustomerEstimates$).toBeObservable(
@@ -439,9 +437,7 @@ describe('HcuiEstimatesEffects', () => {
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(throwError(errorMessage));
 
       actions$ = hot('a', {
-        a: HcuiEstimateActions.loadCustomerEstimates({
-          allUserProjects: ['1234'],
-        }),
+        a: HcuiEstimateActions.loadCustomerEstimates(),
       });
 
       expect(subject.loadCustomerEstimates$).toBeObservable(

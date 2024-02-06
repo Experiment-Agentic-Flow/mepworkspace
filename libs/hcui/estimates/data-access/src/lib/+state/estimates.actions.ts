@@ -60,7 +60,6 @@ export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob
 
 export const loadCustomerEstimates = createAction(
   '[Estimates] Load Customer Estimates',
-  props<{ allUserProjects: string[] }>()
 );
 
 export const loadCustomerEstimatesSuccess = createAction(
