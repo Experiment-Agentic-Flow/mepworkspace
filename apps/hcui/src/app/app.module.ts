@@ -238,8 +238,10 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
-import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './+state/split-primary-drawing-orchestration/split-primary-drawing-broadcast.orchestration.effects';
-import { SplitWindowTakeoffPublishOrchestrationEffects } from './+state/split-window-takeoff-orchestration/split-window-takeoff-publish.orchestration.effects';
+import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-delete.orchestrator.effects';
+import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
+import { SplitWindowLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-link-unlink.orchestrator.effects';
+import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff.orchestrator.effects';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
@@ -352,6 +354,11 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import {
+  StateService as ItemLibraryFeatureStateServiceInterface,
+  SharedEstimatingItemLibraryFeatureModule,
+} from '@hcworkspace/shared/estimating/item-library/feature';
+import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -545,6 +552,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   ],
   imports: [
     AppEndpointModule,
@@ -590,8 +598,10 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       TakeoffWorkflowsOrchestrationEffects,
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
-      SplitPrimaryDrawingBroadcastOrchestrationEffects,
-      SplitWindowTakeoffPublishOrchestrationEffects,
+      SplitWindowDeleteOrchestratorEffects,
+      SplitWindowLinkUnlinkOrchestratorEffects,
+      SplitWindowTakeOffOrchestratorEffects,
+      SplitWindowUpdateOrchestratorEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
@@ -660,6 +670,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiEstimatesDataAccessModule,
     HcuiSplitPrimaryDrawingFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
+    SharedEstimatingItemLibraryFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

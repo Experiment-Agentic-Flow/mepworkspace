@@ -59,17 +59,15 @@ describe('ImportDialogComponent', () => {
       expect(component.treeView.instance).toBe(null)
     });
 
-    [
-      null, []
-    ].forEach((treeBoxValue) => {
-      it('tree view instance unselect All is called ', () => {
+    test.each([
+      <any>null, <any>[]
+    ]) ('tree view instance unselect All is called ', (treeBoxValue) => {
         component.treeView = { instance: { unselectAll() { } } };
         jest.spyOn(component.treeView.instance, "unselectAll");
         component.treeBoxValue = treeBoxValue;
 
         component.onDropDownBoxValueChanged(null);
         expect(component.treeView.instance.unselectAll).toHaveBeenCalled();
-      });
     });
 
     it('tree view instance select Item is called ', () => {
