@@ -14,7 +14,6 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { By } from '@angular/platform-browser';
 
 describe('HcuiAllEstimateGridComponent', () => {
-
   beforeEach(() => {
     const gridConfigFactoryStub = {
       options: <any>{
@@ -62,9 +61,9 @@ describe('HcuiAllEstimateGridComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [
         HcuiAllEstimateGridComponent,
@@ -103,7 +102,7 @@ describe('HcuiAllEstimateGridComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component.allEstimates.length).toEqual(estimatesInfo.length);
-    expect(component.isDataLoaded).toBeTruthy()
+    expect(component.isDataLoaded).toBeTruthy();
   });
 
   it('allEstimates is empty and isDataLoaded is false when estimates are not loaded', () => {
@@ -130,9 +129,12 @@ describe('HcuiAllEstimateGridComponent', () => {
 
   it('should allow sorting on multiple columns', () => {
     const fixture = TestBed.createComponent(HcuiAllEstimateGridComponent);
+    const component = fixture.componentInstance;
+    component.isDataLoaded = true;
     fixture.detectChanges();
 
-    const mepGrid = fixture.debugElement.query(By.directive(EstimateGridComponent)).componentInstance as EstimateGridComponent;
+    const mepGrid = fixture.debugElement.query(By.directive(EstimateGridComponent))
+      .componentInstance as EstimateGridComponent;
     expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
   });
 
@@ -153,7 +155,7 @@ describe('HcuiAllEstimateGridComponent', () => {
     fixture.detectChanges();
 
     const element = fixture.debugElement.nativeElement.querySelector('#mepEstimateGrid');
-    expect(element).toBeNull()
+    expect(element).toBeNull();
   });
 
   it('should show the spinner when isDataLoaded  is false', () => {
@@ -166,6 +168,5 @@ describe('HcuiAllEstimateGridComponent', () => {
     expect(spinner.mepSpinner).toEqual(true);
     expect(spinner.mepSpinnerSize).toEqual('large');
     expect(spinner.mepSpinnerPosition).toEqual('centre');
-
   });
 });
