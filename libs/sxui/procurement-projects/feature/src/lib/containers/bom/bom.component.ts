@@ -50,12 +50,9 @@ export class BomComponent implements OnInit, OnDestroy {
   }
 
   onCreateOrdersFailure(phaseType: string) {
-    phaseType === PhaseTypeEnum.Order ? 
     this.toastService.error(
-      this.translocoService.translateObject('procurementProjects.projectDetails.bomGrid.createOrdersFailure'))
-    :
-    this.toastService.error(
-      this.translocoService.translateObject('procurementProjects.projectDetails.bomGrid.createQuotesFailure'))
+      this.translocoService.translateObject(
+        `procurementProjects.projectDetails.bomGrid.${phaseType === PhaseTypeEnum.Order ? 'createOrdersFailure' : 'createQuotesFailure'}`));
   }
 
   ngOnDestroy(): void {
