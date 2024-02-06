@@ -215,6 +215,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AddImageToDrawing: false,
   TruEst_LC_CustomSymbolPoints: false,
   TruEst_ItemLibraryNew: false,
-  TruEst_DEV_NewCompanyWBSPage: false
+  TruEst_DEV_NewCompanyWBSPage: false,
   CT_TrimbleCreatorReplacement: false,
 };
