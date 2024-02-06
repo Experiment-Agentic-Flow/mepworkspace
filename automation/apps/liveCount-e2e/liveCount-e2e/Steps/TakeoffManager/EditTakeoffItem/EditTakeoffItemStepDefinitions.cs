@@ -7,6 +7,7 @@ using MEP.automation.quantityTakeoff.Models;
 using MEP.automation.quantityTakeoff.Pages;
 using OpenQA.Selenium;
 using System;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -28,6 +29,12 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _takeoffItemDataProvided = takeoffItemDataProvided;
       _spinners = spinners;
+    }
+
+    [Given(@"expanded the Window group in the takeoff manager table")]
+    public void GivenExpandedTheWindowGroupInTheTakeoffManagerTable()
+    {
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
     }
 
     [Then(@"the Count quantity cell cannot be manually edited")]
@@ -62,6 +69,12 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     public void WhenPressesTheTabKey()
     {
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+    }
+
+    [When(@"the estimator clicks the Count quantity cell that is linked to an annotation on the drawing")]
+    public void WhenTheEstimatorClicksTheCountQuantityCellThatIsLinkedToAnAnnotationOnTheDrawing()
+    {
+      _takeoffManagerTablePage.ClickGridCellByIndex(Quantity.count.ToString(), 0);
     }
 
     [When(@"the estimator enters a value into the Width quantity cell of the recently added takeoff item")]

@@ -1,12 +1,9 @@
+using System;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.IO;
 
 namespace MEP.automation.project.Helper
 {
@@ -39,14 +36,14 @@ namespace MEP.automation.project.Helper
     public void CancelDeleteProject(string projectName)
     {
       _projectsPage.ClickOnProjectName(projectName);
-      _projectsPage.ClickDeleteIcon();
+      _projectsPage.ClickDeleteButton();
       _deleteProjectPopUpPage.ClickCancelButtonInPrompt();
     }
 
     public void CancelEditProject(string projectName, string newProjectName)
     {
       _projectsPage.ClickOnProjectName(projectName);
-      _projectsPage.ClickEditIcon();
+      _projectsPage.ClickEditButton();
       WaitAndEditName(newProjectName);
       _projectsPage.ClickCancelButton();
     }
@@ -93,7 +90,7 @@ namespace MEP.automation.project.Helper
         _projectsPage.WaitUntilCreateButtonVisible();
         _projectsPage.WaitUntilProjectNameVisible();
         _projectsPage.ClickProjectNameInGrid();
-        _projectsPage.ClickDeleteIcon();
+        _projectsPage.ClickDeleteButton();
         _deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
         _spinner.WaitForBigBlueSpinnerToBeInvisible();
         _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -103,7 +100,7 @@ namespace MEP.automation.project.Helper
     public void DeleteProject(string projectName)
     {
       _projectsPage.ClickOnProjectName(projectName);
-      _projectsPage.ClickDeleteIcon();
+      _projectsPage.ClickDeleteButton();
       _deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
       _waitHelper.WaitUntilElementStalenessOf(_projectsPage.ReturnElement(projectName));
     }
@@ -113,7 +110,7 @@ namespace MEP.automation.project.Helper
       _projectsPage.WaitUntilProjectNameVisible();
       _waitHelper.PowerNap("medium");
       _projectsPage.ClickOnProjectName(projectName);
-      _projectsPage.ClickEditIcon();
+      _projectsPage.ClickEditButton();
       _projectsPage.WaitUntilSaveButtonVisible();
       _projectsPage.WaitUntilTextToBePresentInElementValue(projectName);
 
@@ -148,8 +145,7 @@ namespace MEP.automation.project.Helper
 
     public void EnterAddress(ProjectFields projectFields, bool edit = false)
     {
-      if (edit) _projectsPage.ClickProjectAddressTabForEdit();
-      else _projectsPage.ClickProjectAddressTab();
+      _projectsPage.ClickProjectAddressTab();
       _projectsPage.EnterCountry(projectFields.Country, edit);
       _projectsPage.EnterAddress1(projectFields.Address1, edit);
       _projectsPage.EnterAddress2(projectFields.Address2, edit);

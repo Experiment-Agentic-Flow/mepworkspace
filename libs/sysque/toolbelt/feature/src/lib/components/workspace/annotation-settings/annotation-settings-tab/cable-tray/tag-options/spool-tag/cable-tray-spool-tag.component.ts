@@ -1,0 +1,55 @@
+import { Component } from '@angular/core';
+import { SysqueCheckBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-check-box-vm';
+import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
+import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
+
+@Component({
+  selector: 'cable-tray-sysque-spool-tag',
+  templateUrl: './cable-tray-spool-tag.component.html',
+  styleUrls: ['./cable-tray-spool-tag.component.scss'],
+})
+export class CableTraySpoolTagComponent {
+
+  //Placement initialization
+  placementLabel: string = 'Placement';
+  placementPlaceholder: string = 'Default';
+  placementSelectedValue: string = "";
+  placementItems: string[] = [
+    'Above',
+    'Center',
+    'Below'
+  ];
+
+  //Offset initialization
+  offsetLabel: string = 'Offset';
+  showOffsetSpinButtons: boolean = true;
+  offsetItems: SysqueNumberBoxVM[] = [
+    { label: 'X-Offset', value: 10, isMetric: true },
+    { label: 'Y-Offset', value: 11, isMetric: false },
+  ];
+
+  //Occurrence initialization
+  occurrenceLabel: string = 'Occurrence';
+  occurrenceItems: SysqueRadioButtonVM[] = [
+    { label: 'Per Spool', isChecked: false }
+  ];
+
+  //Properties initialization
+  propertiesLabel: string = 'Properties';
+  propertiesItems: SysqueCheckBoxVM[] = [
+    { label: 'Show Leader', isChecked: false },
+    { label: 'Horizontal Text', isChecked: true },
+    { label: 'Show Border', isChecked: true }
+  ];
+
+  //Ignore straights under initialization
+  ignoreStraightsLabel: string = 'Ignore straights under';
+  ignoreStraightsSpinButtons: boolean = true;
+  ignoreStraightsItems: SysqueNumberBoxVM[] = [
+    { label: '', value: 10, isMetric: false }
+  ];
+
+  //Location initialization
+  locationLabel: string = 'Spool Tag Location';
+  locationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
+}
