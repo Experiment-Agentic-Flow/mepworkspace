@@ -1,5 +1,4 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.Arrow.BasicDraw;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -40,13 +39,6 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     private CommonAnnotationData user = common[0];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    //private static List<Imperial> imperial = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Imperial.json"));
-    //private static List<Metric> metric = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Metric.json"));
-    //private Imperial annotationPropertiesImperialCustomLayerStyle = imperial[1];
-    //private Imperial annotationPropertiesImperialDefaultLayerStyle = imperial[0];
-    //private Metric annotationPropertiesMetricCustomLayerStyle = metric[1];
-    //private Metric annotationPropertiesMetricDefaultLayerStyle = metric[0];
 
     #endregion Data
 
