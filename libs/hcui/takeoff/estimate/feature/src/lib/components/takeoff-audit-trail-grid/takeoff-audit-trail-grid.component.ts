@@ -516,7 +516,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   duplicateSelectedRow() {
-    this.duplicateSelectedRowClicked.emit(this.selectedRows.value[0]);
+    const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
+    this.duplicateSelectedRowClicked.emit(selectedAssembly);
   }
 
   replaceSelectedRow() {

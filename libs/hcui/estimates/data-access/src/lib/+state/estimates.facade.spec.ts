@@ -342,9 +342,9 @@ describe('HcuiEstimatesFacade', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
     const subject = TestBed.inject(HcuiEstimatesFacade);
-    subject.loadCustomerEstimates(["1","2"]);
+    subject.loadCustomerEstimates();
     expect(dispatchSpy).toHaveBeenCalledWith(
-      HcuiEstimateActions.loadCustomerEstimates({allUserProjects:["1","2"]})
+      HcuiEstimateActions.loadCustomerEstimates()
     );
   });
 });

@@ -1,9 +1,13 @@
-<ng-container>
-  <mep-estimate-grid
-    [dataSource]="allEstimates"
-    [gridOptions]="gridOptions"
-    [hideCreateEstimateButton]="hideCreateEstimateButton"
-    [hideEditEstimateButton]="hideEditEstimateButton"
-  >
-  </mep-estimate-grid>
-</ng-container>
+<div  id="allEstimatesGrid" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
+  <ng-container>
+    <mep-estimate-grid *ngIf="isDataLoaded"
+      id="mepEstimateGrid"
+      #mepEstimateGrid
+      [dataSource]="allEstimates"
+      [gridOptions]="gridOptions"
+      [hideCreateEstimateButton]="hideCreateEstimateButton"
+      [hideEditEstimateButton]="hideEditEstimateButton"
+    >
+    </mep-estimate-grid>
+  </ng-container>
+</div>
