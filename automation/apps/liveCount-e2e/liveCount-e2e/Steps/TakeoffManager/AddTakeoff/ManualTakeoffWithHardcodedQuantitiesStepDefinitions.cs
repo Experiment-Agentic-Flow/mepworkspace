@@ -85,7 +85,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       {
         TakeoffItemDto takeoffItemDataReturnedFromTakeoffManagerTable = new TakeoffItemDto();
         takeoffItemDataReturnedFromTakeoffManagerTable.Description = _takeoffManagerTablePage.ReturnTakeoffItemDescriptionByIndex(0);
-        takeoffItemDataReturnedFromTakeoffManagerTable.ItemType = Enum.Parse<ItemType>(_takeoffManagerTablePage.ReturnItemTypeSelectedByIndex(0));
+        takeoffItemDataReturnedFromTakeoffManagerTable.ItemType = Enum.Parse<ItemType>(_takeoffManagerTablePage.ReturnGroupHeaderDescription(0));
         takeoffItemDataReturnedFromTakeoffManagerTable.Quantities = new Dictionary<Quantity, decimal>();
 
         List<Quantity> quantitiesForTheGivenItemType = itemTypeAndQuantitiesConfig.ItemTypeToQuantities[_windowBasedTakeoffItemDataJson.ItemType];
