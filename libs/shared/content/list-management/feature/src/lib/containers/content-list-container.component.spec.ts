@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListContainerComponent } from './content-list-container.component';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { AngularSplitModule } from 'angular-split';
 import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
 import { ContentListItemsGridComponent } from '../components/content-list-items-grid/content-list-items-grid.component';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AddListItemComponent } from '../components/add-list-item/add-list-item.component';
-import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { By } from '@angular/platform-browser';
 import { ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
 
@@ -17,14 +17,12 @@ describe('ContentListContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     const scopeService = MockService(ScopeService);
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [MockModule(AngularSplitModule)],
       declarations: [
         ContentListContainerComponent,
         MockComponent(AddListItemComponent),
-        MockComponent(SplitComponent),
         MockComponent(ContentListTreeComponent),
         MockComponent(ContentListItemsGridComponent),
-        MockDirective(SplitAreaDirective),
       ],
       providers: [{ provide: ScopeService, useFactory: () => scopeService }],
     }).compileComponents();
@@ -33,7 +31,7 @@ describe('ContentListContainerComponent', () => {
   function setupFixture() {
     fixture = TestBed.createComponent(ContentListContainerComponent);
     component = fixture.componentInstance;
-    component.options = { scope: '', categories: [], addListItemOptions: { searchConfigs: [] }, columnOptions: [] };
+    component.options = createContentListOptions({});
   }
 
   it('should create', () => {
@@ -66,6 +64,74 @@ describe('ContentListContainerComponent', () => {
 
       // Assert
       expect(scopeService.setScope).toHaveBeenCalledWith('consumer-scope');
+    });
+  });
+
+  describe('Content list tree', () => {
+    it('should configure categories to load appropriate content list tree', () => {
+      setupFixture();
+      component.options.categories = ['category1', 'category2'];
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const contentListTreeComponent = fixture.debugElement
+        .query(By.directive(ContentListTreeComponent))
+        .injector.get(ContentListTreeComponent);
+      expect(contentListTreeComponent.categories).toEqual(['category1', 'category2']);
+    });
+  });
+
+  describe('Content list items grid', () => {
+    it('should configure column options to show appropriate columns', () => {
+      setupFixture();
+      component.options.columnOptions = [{ caption: 'caption', dataField: 'dataField' }];
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const contentListItemsGridComponent = fixture.debugElement
+        .query(By.directive(ContentListItemsGridComponent))
+        .injector.get(ContentListItemsGridComponent);
+      expect(contentListItemsGridComponent.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
+    });
+
+    [true, false].forEach((isAddItemToListEnabled) => {
+      it('should configure column options to show appropriate columns', () => {
+        setupFixture();
+        component.options.isAddItemToListEnabled = isAddItemToListEnabled;
+
+        // Act
+        fixture.detectChanges();
+
+        // Assert
+        const contentListItemsGridComponent = fixture.debugElement
+          .query(By.directive(ContentListItemsGridComponent))
+          .injector.get(ContentListItemsGridComponent);
+        expect(contentListItemsGridComponent.isAddItemToListEnabled).toEqual(isAddItemToListEnabled);
+      });
+    });
+
+    it('should open add item to list dialog when button is clicked', () => {
+      setupFixture();
+
+      // Act
+      fixture.detectChanges();
+      let contentListItemsGridComponent = fixture.debugElement
+        .query(By.directive(ContentListItemsGridComponent))
+        .injector.get(ContentListItemsGridComponent);
+      contentListItemsGridComponent.addItemClicked.emit();
+      fixture.detectChanges();
+
+      // Assert
+      const addListItemComponent = fixture.debugElement.query(By.directive(AddListItemComponent)).injector.get(AddListItemComponent);
+      contentListItemsGridComponent = fixture.debugElement
+        .query(By.directive(ContentListItemsGridComponent))
+        .injector.get(ContentListItemsGridComponent);
+      expect(addListItemComponent.isOpen).toBeTruthy();
+      expect(contentListItemsGridComponent.isAddListItemOpen).toBeTruthy();
     });
   });
 
