@@ -156,13 +156,16 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     { dispatch: false }
   );
 
- loadCustomerEstimates$ = createEffect(() =>
+  loadCustomerEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.loadCustomerEstimates),
-      switchMap(() => {
+      switchMap((action) => {
         return this.estimateDataService.loadCustomerEstimates().pipe(
           map((estimatesList) => {
-            return HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimatesList });
+
+            const allEstimates = this.updateProjectNameForEstimates(estimatesList, action.userProjects);
+
+            return HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: allEstimates });
           }),
           catchError((error) => {
             console.error('Load Customer Estimates Error', error);
@@ -173,6 +176,30 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       })
     )
   );
+
+  updateProjectNameForEstimates(estimates, projects) {
+    let allEstimatesInfo: EstimateInfo[] = [];
+    estimates.forEach(estimate => {
+
+      let containedProject = projects.find(project =>
+        project.id === estimate.projectId
+      );
+
+      let newEstimate = {
+        ...estimate,
+      };
+      if (containedProject) {
+        newEstimate.projectName = containedProject.name;
+      }
+      else if (estimate.projectId) {
+        newEstimate.projectName = this.translocoService.translate('mepEstimates.projectWithoutAccess');
+      }
+
+      allEstimatesInfo.push(newEstimate);
+    });
+
+    return allEstimatesInfo;
+  }
   constructor(
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,

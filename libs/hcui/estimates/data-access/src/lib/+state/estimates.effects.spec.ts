@@ -27,7 +27,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
+      translate() { },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -49,22 +49,22 @@ describe('HcuiEstimatesEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
       providers: [
         HcuiEstimatesEffects,
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
+        { provide: ToastService, useFactory: () => MockService(ToastService, { success() { }, error() { } }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         {
           provide: HcuiEstimatesFacade,
           useFactory: () =>
             MockService(HcuiEstimatesFacade, <any>{
-              setFinalPricingCheckInProgress: () => {},
-              raiseApiError: () => {},
+              setFinalPricingCheckInProgress: () => { },
+              raiseApiError: () => { },
               get allEstimates$() {
                 return EMPTY;
               },
@@ -430,7 +430,31 @@ describe('HcuiEstimatesEffects', () => {
           id: 'a',
           name: 'estimate 1',
           projectName: 'project 1',
-          projectId: '231231',
+          projectId: 'test1',
+          estimatorName: 'test 1',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+      ] as EstimateInfo[];
+
+      const allUserProjects = [
+        {
+          id: 'test1',
+          name: 'Test 1',
+        },
+        {
+          id: 'test2',
+          name: 'Test 2',
+        },
+      ];
+
+      const estimatesExpected = [
+        {
+          id: 'a',
+          name: 'estimate 1',
+          projectName: 'Test 1',
+          projectId: 'test1',
           estimatorName: 'test 1',
           dueDate: new Date(),
           createdDate: new Date(),
@@ -439,11 +463,11 @@ describe('HcuiEstimatesEffects', () => {
       ] as EstimateInfo[];
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(of(estimates));
       actions$ = hot('a', {
-        a: HcuiEstimateActions.loadCustomerEstimates(),
+        a: HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects }),
       });
       subject.loadCustomerEstimates$.subscribe();
       expect(subject.loadCustomerEstimates$).toBeObservable(
-        hot('a', { a: HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimates }) })
+        hot('a', { a: HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimatesExpected }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -454,8 +478,19 @@ describe('HcuiEstimatesEffects', () => {
       const errorMessage = { message: 'Server error' } as any;
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(throwError(errorMessage));
 
+      const allUserProjects = [
+        {
+          id: 'test1',
+          name: 'Test 1',
+        },
+        {
+          id: 'test2',
+          name: 'Test 2',
+        },
+      ];
+
       actions$ = hot('a', {
-        a: HcuiEstimateActions.loadCustomerEstimates(),
+        a: HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects }),
       });
 
       expect(subject.loadCustomerEstimates$).toBeObservable(
@@ -464,4 +499,92 @@ describe('HcuiEstimatesEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
+  describe('updateProjectName', () => {
+    it('should set Project without access into projectName when projectId is not in the second list', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const spyTransloco= spyOn(translocoService, 'translate').withArgs('mepEstimates.projectWithoutAccess').and.returnValue('Project without access');
+
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const allUserProjects = [
+        {
+          id: 'test4',
+          name: 'Test 4',
+        },
+        {
+          id: 'test5',
+          name: 'Test 5',
+        },
+      ];
+
+      const estimates = [
+        {
+          id: 'a',
+          name: 'estimate 1',
+          projectName: '',
+          projectId: 'test1',
+          estimatorName: 'test 1',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+      ] as EstimateInfo[];
+      const estimatesExpected = [
+        {
+          id: 'a',
+          name: 'estimate 1',
+          projectName: 'Project without access',
+          projectId: 'test1',
+          estimatorName: 'test 1',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+      ] as EstimateInfo[];
+      const result = subject.updateProjectNameForEstimates(estimates, allUserProjects);
+      expect(result).toEqual(estimatesExpected);
+      expect(spyTransloco).toHaveBeenCalled();
+    })
+
+    it('should copy name into projectName when projectId is in the second list', () => {
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const allUserProjects = [
+        {
+          id: 'test1',
+          name: 'Test1',
+        },
+        {
+          id: 'test2',
+          name: 'Test2',
+        },
+      ];
+
+      const estimates = [
+        {
+          id: 'a',
+          name: 'estimate 1',
+          projectName: 'project 1',
+          projectId: 'test1',
+          estimatorName: 'test 1',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+      ] as EstimateInfo[];
+      const estimatesExpected = [
+        {
+          id: 'a',
+          name: 'estimate 1',
+          projectName: 'Test1',
+          projectId: 'test1',
+          estimatorName: 'test 1',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+      ] as EstimateInfo[];
+      const result = subject.updateProjectNameForEstimates(estimates, allUserProjects);
+      expect(result).toEqual(estimatesExpected);
+    })
+  });
+
 });
