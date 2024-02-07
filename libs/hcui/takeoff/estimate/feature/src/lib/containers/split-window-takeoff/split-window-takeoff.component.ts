@@ -5,6 +5,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Observable, combineLatest, filter, map, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -30,7 +31,8 @@ export class SplitWindowTakeoffComponent implements OnInit {
   constructor(
     private stateService: StateService,
     private router: Router,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private coreTakeofFacade: CoreTakeoffFacade
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -153,13 +155,13 @@ export class SplitWindowTakeoffComponent implements OnInit {
 
   private updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
-      this.stateService.updateTakeoffCount(qty?.countedCount || null);
+      this.coreTakeofFacade.updateTakeoffCount(qty?.countedCount || null);
     });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
-      this.stateService.updateTakeoffLength(qty?.countedLength || null);
+      this.coreTakeofFacade.updateTakeoffLength(qty?.countedLength || null);
     });
   }
 

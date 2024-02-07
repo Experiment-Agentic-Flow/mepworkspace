@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -18,6 +18,7 @@ export class DrawingCanvasSnackbarService {
   multiPageRunSelectConfig: SnackbarConfig = null;
   multiPageRunInProgressConfig: SnackbarConfig = null;
   multiPageRunNoScaleConfig: SnackbarConfig = null;
+  manageSymbolPointsConfig: SnackbarConfig = null;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -42,7 +43,9 @@ export class DrawingCanvasSnackbarService {
         content: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.toastContent'),
         type: 'snack-info',
         okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.linkButton'),
-        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.cancelButton'),
+        cancelBtnText: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.annotationLinkToast.cancelButton'
+        ),
       };
     } else {
       this.annotationLinkConfig = null;
@@ -176,5 +179,19 @@ export class DrawingCanvasSnackbarService {
     this.toggleMultiPageRunSelect(false);
     this.toggleMultiPageRunInProgress(false);
     this.toggleMultiPageRunNoScale(false);
+    this.toggleManageSymbolPoints(false);
+  }
+
+  toggleManageSymbolPoints(isShown: boolean) {
+    if (isShown) {
+      this.manageSymbolPointsConfig = {
+        id: SnackbarNames.ManageSymbolPoints,
+        content: this.translocoService.translate('symbolPoints.toast.drawCustomSymbolPointToastContent'),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate('symbolPoints.toast.cancelButton'),
+      };
+    } else {
+      this.manageSymbolPointsConfig = null;
+    }
   }
 }
