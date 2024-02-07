@@ -7,56 +7,64 @@
         "CompanyName": "CAElec",
         "UserName": "CAElectrical@trimbleautomation.com",
         "Password": "oGG6DbLjVQXyAfSpwCvUDJfwEXWu3vjx",
-        "UserAccountType": "automation"
+        "UserAccountType": "automation",
+        "IsDefault": false
       },
       {
         "RegionIndustryId": "CAMech",
         "CompanyName": "CAMech",
         "UserName": "CAMechanical@trimbleautomation.com",
         "Password": "dnXK7IvoSZQc5CTveVihW01bFbkey31O",
-        "UserAccountType": "automation"
+        "UserAccountType": "automation",
+        "IsDefault": false
       },
       {
         "RegionIndustryId": "CHElec",
         "CompanyName": "CHElec",
         "UserName": "CHElectrical@trimbleautomation.com",
         "Password": "3zSYhy8cMA6vg1BeHgga1MOxI3hvtO2T",
-        "UserAccountType": "automation"
+        "UserAccountType": "automation",
+        "IsDefault": false
       },
       {
         "RegionIndustryId": "CHMech",
         "CompanyName": "CHMech",
         "UserName": "CHMechanical@trimbleautomation.com",
         "Password": "3UEocuGibF791VIDHwYtQMMBQsNnZk24",
-        "UserAccountType": "automation"
+        "UserAccountType": "automation",
+        "IsDefault": false
       },
       {
         "RegionIndustryId": "UKElec",
         "CompanyName": "UKElec",
         "UserName": "UKElectrical@trimbleautomation.com",
         "Password": "3yqN5QevLZdX5X3F26AmGple8m7WjcMo",
-        "UserAccountType": "automation"
+        "UserAccountType": "automation",
+        "IsDefault": false
       },
       {
         "RegionIndustryId": "UKMech",
         "CompanyName": "UKMech",
         "UserName": "UKMechanical@trimbleautomation.com",
         "Password": "CGp4pmDGkykELlmuSSIyu8UvnrdYKrpT",
-        "UserAccountType": "automation"
+        "UserAccountType": "automation",
+        "IsDefault": false
       },
       {
         "RegionIndustryId": "USElec",
         "CompanyName": "USElec",
         "UserName": "USElectrical@trimbleautomation.com",
         "Password": "a9p35Wu8ybwZEVxgvTnQV8xfafZNRXPE",
-        "UserAccountType": "automation"
+        "UserAccountType": "automation",
+        "IsDefault": false
       },
       {
         "RegionIndustryId": "USMech",
         "CompanyName": "USMech",
         "UserName": "USMechanical@trimbleautomation.com",
         "Password": "A955ddFvKduhwrayOQMO4zEMwmsxiBww",
-        "UserAccountType": "automation"
+        "UserAccountType": "automation",
+        "IsDefault": true
       }
     ]
   }
