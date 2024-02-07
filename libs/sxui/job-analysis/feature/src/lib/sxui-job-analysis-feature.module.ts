@@ -37,6 +37,7 @@ import { SxuiUtilsCommonModule } from 'libs/sxui/utils-common/src';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AltItemsCustomCellTemplateComponent } from './search-config/templates/alt-items-custom-cell-template.component';
 import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
+import { PriceRequestDetailsListResolverService } from "./services/price-request-details-list-resolver.service";
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -46,6 +47,7 @@ export const JobAnalysisFeatureRoute: Route[] = [
   {
     path: 'priceRequestDetails',
     component: PriceRequestDetailsListGridComponent,
+    resolve: { data: PriceRequestDetailsListResolverService },
   },
   {
     path: 'priceRequestDetails/alternateItemManagement',

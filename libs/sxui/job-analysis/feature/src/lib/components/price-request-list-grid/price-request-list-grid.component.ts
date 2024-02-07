@@ -7,6 +7,7 @@ import { CellClickEvent } from 'devextreme/ui/data_grid';
 import mockData from './../../assets/json/mockdata.json';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
 
 @Component({
   selector: 'mep-price-request-list-grid',
@@ -25,7 +26,8 @@ export class PriceRequestListGridComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private jobAnalysisFacade: JobAnalysisFacade,
   ) {
     this.priceRequestListDataSource = new DataSource({
       store: new ArrayStore({
@@ -46,6 +48,7 @@ export class PriceRequestListGridComponent implements OnInit {
   };
 
   onRowDoubleClick = (e: CellClickEvent) => {
+    this.jobAnalysisFacade.setSelectedPriceRequestId(e.data.id);
     const breadCrumbs = [
       {
         id:"jobAnalysisLink",

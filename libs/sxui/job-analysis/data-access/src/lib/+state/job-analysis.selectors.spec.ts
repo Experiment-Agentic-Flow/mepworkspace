@@ -154,5 +154,16 @@ describe('JobAnalysis Selectors', () => {
       const result = JobAnalysisSelectors.getJobsByPriceRequestIdErrorMessage(state);
       expect(result).toEqual(errorMessage);
     });
+    it('should return selected priceRequestId', () => {
+      const priceRequestId = 'priceRequestId';
+      state = {
+        jobAnalysis: {
+          ...initialJobAnalysisState,
+          selectedPriceRequestId: priceRequestId
+        }
+      };
+      const result = JobAnalysisSelectors.getSelectedPriceRequestId(state);
+      expect(result).toEqual(priceRequestId);
+    });
   });
 });

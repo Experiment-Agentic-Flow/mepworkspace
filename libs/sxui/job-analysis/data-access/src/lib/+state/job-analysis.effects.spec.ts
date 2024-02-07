@@ -7,6 +7,7 @@ import * as JobAnalysisActions from "./job-analysis.actions";
 import { JobAnalysisEffects } from './job-analysis.effects';
 import { JobsService } from "../services/jobs.service";
 import { MockService } from "ng-mocks";
+import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
 
 describe('JobAnalysisEffects', () => {
     let actions$: ReplaySubject<any>;
@@ -16,6 +17,13 @@ describe('JobAnalysisEffects', () => {
         getJobsByPriceRequestId: () => EMPTY
     });
 
+    const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
+        isCrossReferencePopUpVisible$: of(false),
+        jobs$: of(null),
+        getJobsByPriceRequestIdErrorMessage$: EMPTY,
+        getSelectedPriceRequestId$: of('priceRequestId')
+    });
+
     beforeEach(() => {
         actions$ = new ReplaySubject(1);
         TestBed.configureTestingModule({
@@ -23,6 +31,7 @@ describe('JobAnalysisEffects', () => {
             providers: [
                 JobAnalysisEffects,
                 { provide: JobsService, useFactory: () => jobsServiceStub },
+                { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
                 provideMockActions(() => actions$)
             ],
         });
