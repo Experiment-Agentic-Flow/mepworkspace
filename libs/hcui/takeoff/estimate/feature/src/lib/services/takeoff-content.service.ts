@@ -81,6 +81,7 @@ export class TakeoffContentService {
       origin: Origin.Manual,
       priceQuantity: contentItem.priceQuantity || 1,
       laborQuantity: contentItem.laborQuantity || 1,
+      laborValues: contentItem.laborValues,
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
       sizes:
