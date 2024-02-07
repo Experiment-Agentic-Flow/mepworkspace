@@ -55,6 +55,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byLabour = By.CssSelector("div[data-test-field=\"labor\"]");
     private By _byPriceUnit = By.CssSelector("div[data-test-field=\"priceQuantity\"]");
     private By _bylaborUnit = By.CssSelector("div[data-test-field=\"laborQuantity\"]");
+    private By _unqmess = By.ClassName("theme-input-error-message");
 
     #endregion By locators
 
@@ -132,6 +133,20 @@ namespace hcui_e2e.Pages.ContentSearch
     public bool IsLengthQuantityTextBoxDisabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.THREE_SECONDS);
 
     public bool IsLengthQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.THREE_SECONDS);
+
+    public bool IsUniqueDescriptionMessageVisible() => ActionsHelper.IsElementVisible(_unqmess, Times.THREE_SECONDS);
+
+    public void ReplaceDataInCountTextbox(string data)
+    {
+      ActionsHelper.Clear(_byCountTxtBox);
+      ActionsHelper.SendKeys(_byCountTxtBox, data, 0, Times.THREE_SECONDS);
+    }
+
+    public void ReplaceDataInLengthTextbox(string data)
+    {
+      ActionsHelper.Clear(_byLengthTxtBox);
+      ActionsHelper.SendKeys(_byLengthTxtBox, data, 0, Times.THREE_SECONDS);
+    }
 
     public string ReturnTextForAssemblyDescription() => ActionsHelper.ReturnAttributeValue(_byDescription, "title");
 
