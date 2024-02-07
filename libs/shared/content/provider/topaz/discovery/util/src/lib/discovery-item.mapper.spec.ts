@@ -1,4 +1,4 @@
-import { Contributor, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { Contributor, DiscoveryItemResponse, NECAData } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
 
 describe('Discovery Item Mapper', () => {
@@ -164,8 +164,49 @@ describe('Discovery Item Mapper', () => {
   // by all consumers. Additionally the approach isn't very extensible e.g when more contributors are added.
   // Raised ticket HON-19504 to review this and decide on what approach to take going forward.
   describe('Price and Labor Quantity', () => {
+    describe('NECA Labor', () => {
+      it('should save the NECA labor values to a laborValues object if Neca labor exists', () => {
+        const discoveryItemResponse = {
+          attributes: {},
+          contributors: [
+            {
+              provider: Contributor.NECA,
+              data: {
+                normalRate: 2.0,
+                difficultRate: 3.0,
+                veryDifficultRate: 4.0,
+                uomQuantity: 100,
+                uom: 'C', 
+              },
+            } as NECAData,
+          ],
+          product: {},
+          references: {},
+        } as DiscoveryItemResponse;
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+          jasmine.objectContaining({ 
+            laborValues: { NECANormal: 2.0, NECADifficult: 3.0, NECAVeryDifficult: 4.0 },
+        })
+        );
+      });
+
+      it('should not save the NECA labor values to a laborValues object if Neca labor doesnt exists', () => {
+        const discoveryItemResponse = {
+          attributes: {},
+          contributors: [        
+          ],
+          product: {},
+          references: {},
+        } as DiscoveryItemResponse;
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+          jasmine.objectContaining({ 
+            laborValues: {},             
+          })
+        );
+      });
+    });
     describe('luckins', () => {
-      it('should map the price and labor values when they exist', () => {
+      it('should map the price and labor values and save the labor hours in a laborValues object when they exist', () => {
         const discoveryItemResponse = {
           attributes: {},
           contributors: [
@@ -184,7 +225,13 @@ describe('Discovery Item Mapper', () => {
           references: {},
         } as DiscoveryItemResponse;
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ laborHours: 0.15, laborQuantity: 100, unitPrice: 20, priceQuantity: 100 })
+          jasmine.objectContaining({ 
+            laborHours: 0.15,
+            laborValues: { TrimbleLabor: 0.15 }, 
+            laborQuantity: 100, 
+            unitPrice: 20, 
+            priceQuantity: 100 
+          })
         );
       });
 
@@ -220,12 +267,12 @@ describe('Discovery Item Mapper', () => {
           references: {},
         } as DiscoveryItemResponse;
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
-          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 1, unitPrice: undefined, priceQuantity: 1 })
+          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 1, unitPrice: undefined, priceQuantity: 1, laborValues: {} })
         );
       });
     });
 
-    it('should set price and labor if no price unit than set price unit same as labor unit', () => {
+    it('should set price and labor if no price unit than set price unit same as labor unit and save the labor hours in a laborValues object', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -268,6 +315,7 @@ describe('Discovery Item Mapper', () => {
           itemDescription: 'name-1',
           itemType: 'type-1',
           laborHours: 100,
+          laborValues: { TrimbleLabor: 100 },
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -278,7 +326,7 @@ describe('Discovery Item Mapper', () => {
       );
     });
 
-    it('should set price and labor if no labor unit than set labor unit same as price unit ', () => {
+    it('should set price and labor if no labor unit than set labor unit same as price unit and save the labor hours in a laborValues object', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -323,6 +371,7 @@ describe('Discovery Item Mapper', () => {
           itemDescription: 'name-1',
           itemType: 'type-1',
           laborHours: 1000,
+          laborValues: { TrimbleLabor: 1000 },
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -425,6 +474,7 @@ describe('Discovery Item Mapper', () => {
           itemDescription: 'name-1',
           itemType: 'type-1',
           laborHours: undefined,
+          laborValues: {},
           laborQuantity: 100,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -435,7 +485,7 @@ describe('Discovery Item Mapper', () => {
       );
     });
 
-    it('should accubid traser data is undefined', () => {
+    it('should set to accubid data if traser data is undefined and save the labor hours in a laborValues object', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -470,6 +520,7 @@ describe('Discovery Item Mapper', () => {
           itemDescription: 'name-1',
           itemType: 'type-1',
           laborHours: 100,
+          laborValues: { TrimbleLabor: 100 },
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',

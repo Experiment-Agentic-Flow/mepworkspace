@@ -35,6 +35,7 @@ describe('CustomItemsTakeoffSearchFacade', () => {
     unitPrice: 1,
     wbsMetadata: undefined,
     annotationGroupId: 'id',
+    laborValues: {},
   };
 
   beforeEach(() => {
