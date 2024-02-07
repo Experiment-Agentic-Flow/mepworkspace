@@ -90,9 +90,7 @@ describe('ListManagementSearchAdapter', () => {
         } as ContentListItem,
       ];
       const contentListManagementService = TestBed.inject(ContentListManagementService);
-      spyOn(contentListManagementService, 'loadListItems')
-        .withArgs(listId, sourceFilters)
-        .and.returnValue(of(expected));
+      jest.spyOn(contentListManagementService, 'loadListItems').mockReturnValue(of(expected));
 
       let result: SearchResults;
       const searchParams = {
@@ -108,13 +106,14 @@ describe('ListManagementSearchAdapter', () => {
     it('should provide the top level category', () => {
       listCategories = ['listA', 'listB'];
       const contentListManagementService = TestBed.inject(ContentListManagementService);
-      spyOn(contentListManagementService, 'loadLists')
-        .withArgs(listCategories)
-        .and.returnValue(
+      jest
+        .spyOn(contentListManagementService, 'loadLists')
+        .mockReturnValue(
           of([
             { id: 'list-id-1', description: 'list-description-1', hasChildren: true, parentId: null, isSeeded: false },
           ])
         );
+
       const subject = TestBed.inject(ListManagementSearchAdapter);
 
       let result: SearchFilterCategory[];
@@ -132,19 +131,17 @@ describe('ListManagementSearchAdapter', () => {
     it('should load sub list categories when root level categories selected', () => {
       listCategories = ['listA', 'listB'];
       const contentListManagementService = TestBed.inject(ContentListManagementService);
-      spyOn(contentListManagementService, 'loadLists')
-        .withArgs(listCategories, 'list-id-1')
-        .and.returnValue(
-          of([
-            {
-              id: 'list-id-2',
-              description: 'list-description-2',
-              hasChildren: false,
-              parentId: 'list-id-1',
-              isSeeded: false,
-            },
-          ])
-        );
+      jest.spyOn(contentListManagementService, 'loadLists').mockReturnValue(
+        of([
+          {
+            id: 'list-id-2',
+            description: 'list-description-2',
+            hasChildren: false,
+            parentId: 'list-id-1',
+            isSeeded: false,
+          },
+        ])
+      );
       const subject = TestBed.inject(ListManagementSearchAdapter);
 
       let result: SearchFilterCategory[];

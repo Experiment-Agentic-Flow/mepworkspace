@@ -3,11 +3,14 @@ import { of, throwError } from 'rxjs';
 import { LoadQueryBuilder } from './load-query-builder';
 
 describe('LoadQueryBuilder', () => {
-  let httpClient: HttpClient;
+  let httpClient: jest.Mocked<HttpClient>;
   let loadQueryBuilder: LoadQueryBuilder;
 
   beforeEach(() => {
-    httpClient = jasmine.createSpyObj('HttpClient', ['get']);
+    httpClient = {
+      get: jest.fn(),
+    } as any;
+
     loadQueryBuilder = new LoadQueryBuilder('baseURI', 'loadEndpoint', 'resourceId', httpClient);
   });
 
@@ -25,7 +28,7 @@ describe('LoadQueryBuilder', () => {
     });
 
     it('should return an empty array if the response is invalid', async () => {
-      (httpClient.get as jasmine.Spy).and.returnValue(of({}));
+      httpClient.get.mockReturnValue(of({}));
 
       const result = await loadQueryBuilder.execute();
 
@@ -33,7 +36,7 @@ describe('LoadQueryBuilder', () => {
     });
 
     it('should return the response if the response is valid', async () => {
-      (httpClient.get as jasmine.Spy).and.returnValue(of({ data: [{ id: '1' }], totalCount: 1 }));
+      httpClient.get.mockReturnValue(of({ data: [{ id: '1' }], totalCount: 1 }));
 
       const result = await loadQueryBuilder.execute();
 
@@ -41,7 +44,7 @@ describe('LoadQueryBuilder', () => {
     });
 
     it('should return an empty array if the response is invalid', async () => {
-      (httpClient.get as jasmine.Spy).and.returnValue(throwError({}));
+      httpClient.get.mockImplementation(() => throwError(() => new Error('test')));
 
       const result = await loadQueryBuilder.execute();
 
