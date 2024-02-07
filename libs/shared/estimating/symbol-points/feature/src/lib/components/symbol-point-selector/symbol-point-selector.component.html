@@ -1,0 +1,51 @@
+<ng-container *transloco="let t; read: 'symbolPoints'">
+  <ng-select
+    id="pointStylesSelectBox"
+    [clearable]="false"
+    [searchable]="false"
+    [items]="allPointStyles"
+    [ngModel]="selectedPointStyle"
+    bindLabel="label"
+    (change)="onSelectedPointStyleChanged($event)"
+    placeholder="{{ t('selectPointStyle') }}"
+  >
+    <ng-template ng-label-tmp let-data="item">
+      <div class="point-style-container">
+        <mep-point-style-viewer
+          *ngIf="data"
+          [circleStyle]="data.circleStyle"
+          [symbolPointId]="data.symbolPointId"
+          [fill]="'#000'"
+          [strokeColor]="'#000'"
+          [strokeWidth]="3"
+          [radius]="7"
+          [height]="19"
+          [width]="19"
+        >
+        </mep-point-style-viewer>
+        <div class="point-style-field-label">{{ data && data.label }}</div>
+      </div>
+    </ng-template>
+    <ng-template ng-option-tmp let-data="item" let-index="index">
+      <div class="point-style-container">
+        <mep-point-style-viewer
+          [circleStyle]="data.circleStyle"
+          [symbolPointId]="data.symbolPointId"
+          [fill]="'#000'"
+          [strokeColor]="'#000'"
+          [strokeWidth]="3"
+          [radius]="7"
+          [height]="19"
+          [width]="19"
+        >
+        </mep-point-style-viewer>
+        <div class="point-style-item-label">{{ data.label }}</div>
+      </div>
+    </ng-template>
+    <ng-template ng-footer-tmp>
+      <div id="manage-symbol-points" (click)="onManageSymbolPoint()">
+        {{ t('manageCustomSymbolPoint') }}
+      </div>
+    </ng-template>
+  </ng-select>
+</ng-container>

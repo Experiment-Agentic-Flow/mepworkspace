@@ -30,7 +30,9 @@ import {
     updateIsClearance,
     updateIsHangerNeeded,
     updateOnlyFitting,
+    InitializeSystemInfo
 } from "../toolbelt.actions";
+
 import { LocalStorageService } from "../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
@@ -103,11 +105,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     selectClearance(): Observable<BooleanObject> {
         return this.store.select(selectIsClearance);
     }
-
-    getStateChangeNotifications(): Observable<string> {
-        return this.stateManager.stateChangeTrigger;
-    }
-
     getAddFittingState(): SysqueElectricalState {
         return this.stateManager.getAddFittingModeState();
     }
@@ -140,11 +137,21 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         return this.store.select(selectFittings);
     }
 
-    selectSystems(): Observable<SystemInfo[]> {
-        return this.store.select(selectSystemInfo);
+    selectSystems():Observable<SystemInfo[]>{
+        const systemList$ =  this.store.select(selectSystemInfo);
+        systemList$.subscribe((data) => {
+            const state = this.stateManager.getDockedModeState();
+            state.systemList = data;
+            this.stateManager.setDockedState(state);
+        });
+        return systemList$;
     }
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
         return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+    }
+
+    updateSystemList(){
+        this.store.dispatch(InitializeSystemInfo());
     }
 }
