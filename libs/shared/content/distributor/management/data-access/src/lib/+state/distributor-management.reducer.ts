@@ -52,9 +52,9 @@ const reducer = createReducer(
     ...state,
     contacts: {
       ...state.contacts,
-      items: state.contacts.items.filter((contact) => contact.id !== action.contactId),
-      itemCount: state.contacts.itemCount - 1,
-      totalItems: state.contacts.totalItems - 1
+      items: state.contacts?.items.filter((contact) => contact.id !== action.contactId),
+      itemCount: state.contacts?.itemCount - 1,
+      totalItems: state.contacts?.totalItems - 1
     },
   })),
   on(DistributorManagementActions.updateRelationshipSuccess, (state) => ({

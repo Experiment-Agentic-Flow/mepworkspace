@@ -9,6 +9,7 @@
     id="editRelationshipDialog"
     [showCloseButton]="true"
     (onHidden)="closePopUp()"
+    (onShowing)="onShowing()"
     [wrapperAttr]="{ class: 'edit-relationship-dialog' }"
   >
     <div
@@ -30,6 +31,7 @@
                         <mep-contact-select
                           id="email"
                           class="contact-select"
+                          [isRequired]="false"
                           [allowMultipleSelection]="true"
                           [contacts$]="contacts$"
                           [selectedContacts]="contacts$ | async"
