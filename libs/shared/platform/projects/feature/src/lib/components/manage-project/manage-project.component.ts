@@ -89,7 +89,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   ngOnInit() {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
       this.selectedProject = <any>project;
-      this.addressUuid = project.address?.text;
+      this.addressUuid = project?.address?.text;
 
       if (!this.isNewProject) {
         this.setEditValues();
@@ -106,19 +106,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
       this.currentUserId = userId;
     });
-    
-    this.tabs = [
-      {
-        active: true,
-        id: 'projectDetailsTab',
-        label: this.translocoService.translate('projects.tab.projectDetails')
-      },
-      {
-        active: false,
-        id: 'projectAddressTab',
-        label: this.translocoService.translate('projects.tab.projectAddress')
-      }
-    ];
   }
 
   onCreateEvent() {
@@ -133,7 +120,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       this.onCreateWithoutAddress();
     }
   }
-  
+
   onTabChange(event: any) {
     this.tabs.forEach(x => x.active = false);
     this.tabs.find(x => x.id === event.detail).active = true;
@@ -240,6 +227,19 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onShowing() {
+    this.tabs = [
+      {
+        active: true,
+        id: 'projectDetailsTab',
+        label: this.translocoService.translate('projects.tab.projectDetails')
+      },
+      {
+        active: false,
+        id: 'projectAddressTab',
+        label: this.translocoService.translate('projects.tab.projectAddress')
+      }
+    ];
+
     this.open.emit();
   }
 

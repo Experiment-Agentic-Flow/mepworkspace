@@ -1175,6 +1175,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
       fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '1', quantity: 10 }]),
+        },
+      };
+      fixture.detectChanges();
 
       component.duplicateSelectedRowClicked.emit = jasmine.createSpy('emit');
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });

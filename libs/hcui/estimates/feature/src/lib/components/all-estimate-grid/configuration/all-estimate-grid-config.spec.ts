@@ -25,7 +25,7 @@ describe('AllEstimateGridConfig', () => {
   });
 
   it('should provide the right columns to All Estimates grid', () => {
-    const dataFields = ['name','projectName','status','estimatorName','createdDate','dueDate', ];
+    const dataFields = ['name','projectId','status','estimatorName','createdDate','dueDate', ];
     const config = TestBed.inject(AllEstimateGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -33,7 +33,16 @@ describe('AllEstimateGridConfig', () => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
       expect(config.options.columns[index].allowResizing).toBeTruthy();
       expect(config.options.columns[index].allowReordering).toBeTruthy();
+      expect(config.options.columns[index].allowSorting).toBeTruthy();
     });
+  });
+
+  it('should sort the createdDate column of All Estimates grid in descending order ', () => {
+    const config = TestBed.inject(AllEstimateGridConfig);
+
+    const createdDateColumn = config.options.columns.find((col) => col.dataField === 'createdDate');
+
+    expect(createdDateColumn.sortOrder).toEqual('desc');
   });
 
   it('should provide the default toolbar options for Estimate grid', () => {
@@ -42,4 +51,5 @@ describe('AllEstimateGridConfig', () => {
     expect(config.options.toolbarOptions.items.length).toEqual(0);
     expect(config.options.toolbarOptions.visible).toBeFalsy();
   });
+
 });
