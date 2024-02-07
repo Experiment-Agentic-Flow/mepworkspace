@@ -200,8 +200,6 @@ describe('AddFittingPanelFrameFacade', () => {
 
     expect(stateManager.saveChanges).toHaveBeenCalledWith(actionName);
   });
-});
-
 
   it('should get tooltip item info', () => {
     const item: Item = {

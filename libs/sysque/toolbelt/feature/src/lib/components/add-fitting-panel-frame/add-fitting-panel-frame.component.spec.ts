@@ -109,8 +109,7 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should update tooltipItems for each item in fittings list', () => {
     const testValue = 'test';
-    const testFittingsList = [{ tooltipItems: [] }, { tooltipItems: [] }];
-    const testFittingsList = [{tooltipItems:['item1', 'item2']}, {tooltipItems:['item1', 'item2']}];
+    const testFittingsList = [{ tooltipItems: ['item1', 'item2'] }, { tooltipItems: ['item1', 'item2'] }];
     const testTooltipItems = ['item1', 'item2'];
     mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
     component.onCategoryChanged({ value: testValue });
