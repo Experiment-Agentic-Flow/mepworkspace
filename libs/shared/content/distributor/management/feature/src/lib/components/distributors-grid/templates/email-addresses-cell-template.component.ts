@@ -16,14 +16,20 @@ import { Component } from '@angular/core';
         [showClearButton]="false">
       </mep-chip>
 
-      <mep-chip
-        *ngIf="cell.data.contacts.length > 1"
-        id="countOfEmails"
-        [color]="'#252a2e'"
-        [backgroundColor]="'#cbcdd6'"
-        text="+ {{ cell.data.contacts.length - 1 }}"
-        [showClearButton]="false">
-      </mep-chip>
+      <div #target>
+        <mep-chip
+          *ngIf="cell.data.contacts.length > 1"
+          id="countOfEmails"
+          [color]="'#252a2e'"
+          [backgroundColor]="'#cbcdd6'"
+          text="+ {{ cell.data.contacts.length - 1 }}"
+          [showClearButton]="false">
+        </mep-chip>
+
+        <dx-tooltip *ngIf="cell.data" [target]="target" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <p class="margins-0" *ngFor="let email of dispalyEmails(cell.data.contacts.slice(1))">{{email}}</p>
+        </dx-tooltip>
+      </div>
     </div>
   </div>
   `,
@@ -39,12 +45,14 @@ import { Component } from '@angular/core';
       padding: 2px 0px;
     }
 
-    .multiline {
-      max-width: 200px;
-      white-space: normal;
-      word-wrap: break-word;
+    .margins-0 {
+      margin: 0px;
     }
   `
   ]
 })
-export class EmailAddressesCellTemplateComponent {}
+export class EmailAddressesCellTemplateComponent {
+  dispalyEmails(contacts) {
+    return contacts.map((contcat) => contcat.email);
+  }
+}

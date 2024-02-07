@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxDataGridModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxDataGridModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { Route, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -73,6 +73,7 @@ export const distributorsFeatureRoutes: Route[] = [
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     TranslocoModule,
     DxDataGridModule,
+    DxTooltipModule,
     RouterModule,
     SharedLegacyUiModule,
     SharedContentDistributorSharedLegacyUiModule,
