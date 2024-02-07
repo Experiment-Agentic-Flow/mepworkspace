@@ -56,7 +56,7 @@
       "deleteBomPermanently": "Are you sure you want to delete <b>{{bomName}}</b>? This cannot be undone.",
       "deleteBom&LinkedMessage": "This will delete the <b>{{bomName}}</b> BOM. This BOM currently has linked <b>Quotes</b> or <b>Orders</b> in draft status, which will also be deleted. <br> \n Are you sure you want to proceed? This cannot be undone.",
       "deleteBom&Linked": "Delete BOM & Linked",
-      "cannotDeleteBom": "This <b>{{bomName}}</b> BOM has submitted <b>Orders</b> linked to it. <br> \n In order to delete this BOM, you first need to manually delete the submitted <b>Quoates</b> and <b>Orders</b>.",
+      "cannotDeleteBom": "This <b>{{bomName}}</b> BOM has submitted <b>Orders</b> linked to it. <br> \n In order to delete this BOM, you first need to manually delete the submitted <b>Quotes</b> and <b>Orders</b>.",
       "deleteBomSelectRow": "To delete a BOM, select a row first",
       "deleteBOMSuccessMessage": "BOM was successfully deleted",
       "deleteBOMFailed": "Error deleting BOM",
