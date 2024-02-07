@@ -1,10 +1,12 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, ViewChild } from '@angular/core';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Subject, combineLatest } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
 import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
 
 export const workspaceAPI = {
   connect: connect,
@@ -20,23 +22,31 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
   @ViewChild('explorerIframe') explorerIframe: ElementRef;
 
   private readonly unsubscribe = new Subject<void>();
-  projectIsSet$ = this.stateService.connectProject$.pipe(
-    map((connectProject) => Boolean(connectProject?.id && connectProject.id !== NO_PROJECT))
+  readonly retryRunner = new RetryRunner('connect to TC Projects', 20, [1000, 1000, 2000, 3000, 5000]);
+
+  estimateRequiresProject$ = this.estimatesFacade.selectedEstimate$.pipe(
+    map((selectedEstimate) => {
+      return Boolean(selectedEstimate && (!selectedEstimate.projectId || selectedEstimate.projectId === NO_PROJECT));
+    })
   );
 
   constructor(
     private stateService: StateService,
+    private estimatesFacade: EstimatesFacade,
     @Inject(AttachmentsConfig) private attachmentsConfig: AttachmentsConfig
   ) {}
 
   ngAfterViewInit(): void {
-    this.projectIsSet$.pipe(takeUntil(this.unsubscribe)).subscribe((isSet) => {
-      if (!isSet) {
+    this.estimateRequiresProject$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateRequiresProject) => {
+      if (estimateRequiresProject) {
         return;
       }
 
       combineLatest([this.stateService.accessToken$, this.stateService.connectProject$])
-        .pipe(take(1))
+        .pipe(
+          filter(([token, connectProject]) => connectProject !== undefined),
+          take(1)
+        )
         .subscribe(([token, connectProject]) => {
           const connectEnvironment = this.attachmentsConfig.trimbleConnectEnvironment as ConnectEnvironment;
           this.initializeConnectIframe(connectEnvironment, token, connectProject);
@@ -65,7 +75,7 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
       folderId,
     };
 
-    workspaceAPI
+    return workspaceAPI
       .connect(
         currentIframe,
         (_event: any, args: any): void => {
@@ -76,6 +86,12 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
       .then(async (API) => {
         await API.embed.setTokens({ ...tokenConfig });
         await API.embed.initFileExplorer({ ...explorerConfig });
+        this.retryRunner.reset();
+      })
+      .catch(() => {
+        this.retryRunner.retry(() => {
+          this.initializeConnectIframe(connectEnvironment, token, connectProject);
+        });
       });
   }
 
