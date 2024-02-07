@@ -199,12 +199,21 @@ describe('JobAnalysisFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
-      subject.getJobsByPriceRequestId('priceRequestId', 0);
+      subject.getJobsByPriceRequestId(0);
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-          JobAnalysisActions.loadJobsByPriceRequestId({
-            priceRequestId: 'priceRequestId',
-            skip: 0
-          })
+          JobAnalysisActions.loadJobsByPriceRequestId({ skip: 0 })
+      );
+    });
+  });
+
+  describe('setSelectedPriceRequestId', () => {
+    it('should set selected priceRequestId', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(JobAnalysisFacade);
+      subject.setSelectedPriceRequestId('priceRequestId');
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+          JobAnalysisActions.setSelectedPriceRequestId({ priceRequestId: 'priceRequestId' })
       );
     });
   });

@@ -274,74 +274,18 @@ describe('PriceRequestDetailsListGridComponent', () => {
           jobAnalysisFacade.jobs$ = of(jobsResponseMockData);
       })
 
-      it('should set priceRequestDetailsDataSource', fakeAsync(() => {
-          spyOn(component, 'getJobsByPriceRequestId').and.returnValue(Promise.resolve(jobsResponseMockData.data));
-
-          component.ngOnInit();
-          tick();
+      it('should loadJobs', () => {
+          component.loadJobs();
 
           expect(component.priceRequestDetailsDataSource).not.toBeNull();
-      }));
-
-      it('should call loadJobs on getJobsByPriceRequestId call only ones', fakeAsync(() => {
-          spyOn(component, 'loadJobs').and.returnValue(Promise.resolve({data: jobsResponseMockData.data, totalCount: 2}));
-
-          component.getJobsByPriceRequestId();
-          tick(100);
-
-          expect(component.loadJobs).toHaveBeenCalledTimes(1);
-      }));
-
-      it('should call getJobsByPriceRequestId and loadJobs call multiple times based on totalCount value', fakeAsync(() => {
-          const mockData = {
-              data: [],
-              groupCount: 0,
-              summary: null,
-              totalCount: 356,
-          };
-          for (let i = 0; i < 100; i++) {
-              mockData.data.push({
-                  ...jobsResponseMockData.data[0],
-                  id: 'id-' + 1
-              });
-          }
-          expect(mockData.data.length).toBe(100);
-
-          spyOn(component, 'loadJobs').and.returnValue(Promise.resolve({data: mockData.data, totalCount: mockData.totalCount}));
-
-          component.getJobsByPriceRequestId();
-          tick(100);
-
-          expect(component.loadJobs).toHaveBeenCalledTimes(4);
-      }));
-
-      it('should call getJobsByPriceRequestId when jobs response data is an empty array', fakeAsync(() => {
-          const jobAnalysisFacade = TestBed.inject(JobAnalysisFacade);
-          jobAnalysisFacade.jobs$ = of(null);
-          const getJobsByPriceRequestIdSpy = spyOn(jobAnalysisFacade, 'getJobsByPriceRequestId')
-
-          spyOn(component, 'getJobsByPriceRequestId').and.returnValue(Promise.resolve([]));
-
-          component.loadJobs();
-          tick();
-
-          expect(getJobsByPriceRequestIdSpy).toHaveBeenCalled()
-      }));
+      });
 
       it('should map jobs response data', () => {
           const result = component.mapJobsResponseData(jobsResponseMockData.data);
           expect(result).toEqual(expected);
       });
 
-      it('should loadJobs', fakeAsync(() => {
-          const getJobsByPriceRequestIdSpy = spyOn(jobAnalysisFacade, 'getJobsByPriceRequestId')
-
-          component.loadJobs();
-
-          expect(getJobsByPriceRequestIdSpy).toHaveBeenCalledWith('0cc2ddef-cdf4-4343-bc6e-e98bf3cf6fe3', 0);
-      }));
-
-      it('should loadJobs', fakeAsync(() => {
+      it('should display error message', () => {
           const translocoService = TestBed.inject(TranslocoService);
           const toastService = TestBed.inject(MepToastService);
           spyOn(translocoService, 'translateObject')
@@ -352,10 +296,9 @@ describe('PriceRequestDetailsListGridComponent', () => {
           jobAnalysisFacade.getJobsByPriceRequestIdErrorMessage$ = of('Error');
 
           component.loadJobs();
-          tick(100);
 
           expect(component.isBusy).toBeFalse();
           expect(toastService.error).toHaveBeenCalledWith('jobAnalysis.jobAnalysisListGrid.loadJobsError');
-      }));
+      });
   });
 });

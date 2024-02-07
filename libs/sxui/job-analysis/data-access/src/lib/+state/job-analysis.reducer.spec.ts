@@ -181,5 +181,17 @@ describe('JobAnalysis Reducer', () => {
 
       expect(result.errorMessage).toEqual(errorMessage);
     });
+
+    it('should set selected priceRequestId', () => {
+      const priceRequestId = 'priceRequestId';
+      const action = JobAnalysisActions.setSelectedPriceRequestId({ priceRequestId });
+
+      const result = jobAnalysisReducer(
+          { selectedPriceRequestId: priceRequestId } as JobAnalysisState,
+          action
+      );
+
+      expect(result.selectedPriceRequestId).toEqual(priceRequestId);
+    });
   });
 });
