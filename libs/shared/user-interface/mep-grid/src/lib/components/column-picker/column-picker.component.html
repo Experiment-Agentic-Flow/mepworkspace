@@ -4,6 +4,7 @@
       <input
         type="checkbox"
         [checked]="item.isSelected"
+        [indeterminate]="item.isIndeterminate"
         data-test="itemCheck"
         (change)="onItemCheckChanged(item, $event)"
       />

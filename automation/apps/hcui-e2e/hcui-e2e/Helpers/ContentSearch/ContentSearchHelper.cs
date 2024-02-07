@@ -258,8 +258,15 @@ namespace hcui_e2e.Helpers.Content
       CommonStepsAfterTakeoffAssembly();
     }
 
+    public void MakeCustomAssemblyDescriptionUnique()
+    {
+      _contentSearchPage.WaitForNotUniqueDescriptionToBeDisplayed();
+      _contentSearchPage.AppendCustomToDescription();
+    }
+
     public void TakeoffCustomAssembly(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
+      MakeCustomAssemblyDescriptionUnique();
       CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
       CommonStepsAfterTakeoffAssembly();
     }

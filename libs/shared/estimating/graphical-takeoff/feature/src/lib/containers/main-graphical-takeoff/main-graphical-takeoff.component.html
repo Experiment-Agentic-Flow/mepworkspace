@@ -467,3 +467,9 @@
     {{ t('toast.autoTakeoffReviewOnDrawingPart2') }}
   </mep-feature-snackbar>
 </ng-container>
+
+<mep-snackbar
+  *ngIf="snackbarService.manageSymbolPointsConfig"
+  (snackbarCancel)="onManageSymbolPointsCancelled()"
+  [config]="snackbarService.manageSymbolPointsConfig"
+></mep-snackbar>
