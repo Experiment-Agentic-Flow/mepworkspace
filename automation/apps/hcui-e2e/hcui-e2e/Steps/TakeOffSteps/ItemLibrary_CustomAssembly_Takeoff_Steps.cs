@@ -1,8 +1,7 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.CustomAssembly;
-using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
+using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.TestData;
 using MEP.automation.project.Helper;
@@ -21,9 +20,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private CommonHelper _commonHelper;
-    private CustomAssemblyHelper _customAssemblyHelper;
     private EstimateLineItemData _customCountOnlyAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[14];
     private EstimateLineItemData _customCountOnlyAssembly02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[3];
+    private EstimateAssembliesHelper _estimateAssembliesHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private EstimateLineItemData _lengthOnlyAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[11];
     private ProjectHelper _projectHelper;
@@ -42,26 +41,23 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateLineItemData lncAssembly_3 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
     private EstimateLineItemData naElecAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private string quantity = "10";
-    private TakeoffEstimateAssembliesHelper _takeoffEstimateAssembliesHelper;
 
     public ItemLibrary_CustomAssembly_Takeoff_Steps(
       AssertHelper assertHelper,
       CommonHelper commonHelper,
-      CustomAssemblyHelper customAssemblyHelper,
       ItemLibraryHelper itemLibraryHelper,
       ProjectHelper projectHelper,
       ScenarioContext scenarioContext, AuditTrailPage auditTrailPage,
-      TakeoffEstimateAssembliesHelper takeoffEstimateAssembliesHelper
+      EstimateAssembliesHelper estimateAssembliesHelper
       )
     {
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
-      _customAssemblyHelper = customAssemblyHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
-      _takeoffEstimateAssembliesHelper = takeoffEstimateAssembliesHelper;
+      _estimateAssembliesHelper = estimateAssembliesHelper;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
@@ -139,43 +135,43 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator choose to add and commit a count based item into the Assembly")]
     public void WhenTheEstimatorChooseToAddAndCommitACountBasedItemIntoTheAssembly()
     {
-      _customAssemblyHelper.AddItemLibraryToCustomAssembly(itemlibraryData[2].Source);
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
+      _estimateAssembliesHelper.AddItemLibraryToEstimateAssemblies(itemlibraryData[2].Source);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(naElecAssembliesContent, quantity, true);
     }
 
     [When(@"the estimator choose to add and commit a count based item into the Custom LnC assembly")]
     public void WhenTheEstimatorChooseToAddAndCommitACountBasedItemIntoTheCustomLnCAssembly()
     {
-      _customAssemblyHelper.AddItemLibraryToCustomAssembly(itemlibraryData[3].Source);
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(lncAssembly_2, quantity, true);
+      _estimateAssembliesHelper.AddItemLibraryToEstimateAssemblies(itemlibraryData[3].Source);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(lncAssembly_2, quantity, true);
     }
 
     [When(@"the estimator choose to add and commit a length based item into the Assembly")]
     public void WhenTheEstimatorChooseToAddAndCommitALengthBasedItemIntoTheAssembly()
     {
-      _customAssemblyHelper.AddItemLibraryToCustomAssembly(itemlibraryData[3].Source);
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(countAssembly, quantity, true);
+      _estimateAssembliesHelper.AddItemLibraryToEstimateAssemblies(itemlibraryData[3].Source);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(countAssembly, quantity, true);
     }
 
     [When(@"the estimator choose to add and commit a length based item into the Custom assembly")]
     public void WhenTheEstimatorChooseToAddAndCommitALengthBasedItemIntoTheCustomAssembly()
     {
-      _customAssemblyHelper.AddItemLibraryToCustomAssembly(itemlibraryData[2].Source);
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(lncAssembly_3, quantity, true);
+      _estimateAssembliesHelper.AddItemLibraryToEstimateAssemblies(itemlibraryData[2].Source);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(lncAssembly_3, quantity, true);
     }
 
     [When(@"the estimator choose to add and commit a length based item into the custom length only Assembly")]
     public void WhenTheEstimatorChooseToAddAndCommitALengthBasedItemIntoTheCustomLengthOnlyAssembly()
     {
-      _customAssemblyHelper.AddItemLibraryToCustomAssembly(itemlibraryData[2].Source);
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(lengthAssembly, quantity, true);
+      _estimateAssembliesHelper.AddItemLibraryToEstimateAssemblies(itemlibraryData[2].Source);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(lengthAssembly, quantity, true);
     }
 
     [When(@"the estimator choose to add and commit a length based item into the Custom LnC assembly")]
     public void WhenTheEstimatorChooseToAddAndCommitALengthBasedItemIntoTheCustomLnCAssembly()
     {
-      _customAssemblyHelper.AddItemLibraryToCustomAssembly(itemlibraryData[3].Source);
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(lncAssembly, quantity, true);
+      _estimateAssembliesHelper.AddItemLibraryToEstimateAssemblies(itemlibraryData[3].Source);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(lncAssembly, quantity, true);
     }
   }
 }

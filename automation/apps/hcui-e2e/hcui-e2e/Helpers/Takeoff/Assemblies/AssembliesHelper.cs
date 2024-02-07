@@ -5,14 +5,14 @@ using MEP.automation.core.Pages;
 
 namespace hcui_e2e.Helpers.Takeoff.Assemblies
 {
-  public class TakeoffAssembliesHelper
+  public class AssembliesHelper
   {
     private AddAssemblyPage _addAssemblyPage;
     private ContentSearchPage _contentSearchPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    public TakeoffAssembliesHelper(
+    public AssembliesHelper(
        AddAssemblyPage addAssemblyPage, ContentSearchPage contentSearchPage, Spinners spinner,
       WaitHelper waitHelper
       )

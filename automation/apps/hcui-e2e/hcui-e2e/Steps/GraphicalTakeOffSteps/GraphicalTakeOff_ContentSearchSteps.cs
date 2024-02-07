@@ -54,7 +54,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
-    private TakeoffAssembliesHelper _takeoffAssembliesHelper;
+    private AssembliesHelper _assembliesHelper;
     private WaitHelper _waitHelper;
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
@@ -67,7 +67,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       GraphicalTakeOffHelper graphicalTakeOffHelper,
       ProjectHelper projectHelper, ScenarioContext scenarioContext,
       Spinners spinners, CanvasAnnotationHelper canvasAnnotationHelper,
-      TakeoffAssembliesHelper takeoffAssembliesHelper, AssertHelper assertHelper, ContentSearchPage contentSearchPage,
+      AssembliesHelper assembliesHelper, AssertHelper assertHelper, ContentSearchPage contentSearchPage,
       WaitHelper waitHelper
       )
     {
@@ -84,7 +84,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
-      _takeoffAssembliesHelper = takeoffAssembliesHelper;
+      _assembliesHelper = assembliesHelper;
       _waitHelper = waitHelper;
     }
 
@@ -173,8 +173,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorCancelsTakeOffForACountBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
-      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectMeasureTypeAndCancelInCanvas();
       _contentsearchPage.ClickAuditTrailLink();
     }
@@ -193,8 +193,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorCancelsTakeoffForALengthAndCountBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
-      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectMeasureTypeAndCancelInCanvas();
       _contentsearchPage.ClickAuditTrailLink();
     }
@@ -203,8 +203,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorCancelsTakeoffForALengthBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
-      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectMeasureTypeAndCancelInCanvas();
       _contentsearchPage.ClickAuditTrailLink();
     }
@@ -223,8 +223,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorSelectsTheCountForACountBasedAssemblyUndoOnceAndThenTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
-      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectCountAndUndoThenCommitInCanvas();
     }
 
@@ -241,8 +241,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorSelectsTheLengthAndCountForALnCBasedAssemblyUndoOnceAndThenTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
-      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectLengthOrLnCAndUndoThenCommitInCanvas();
     }
 
@@ -250,8 +250,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorSelectsTheLengthForALengthBasedAssemblyUndoOnceAndThenTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
-      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectLengthOrLnCAndUndoThenCommitInCanvas();
     }
 
@@ -268,8 +268,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorTakeOffACountBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
-      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectMeasureTypeAndCommitInCanvas();
     }
 
@@ -286,8 +286,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorTakeoffALengthAndCountBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
-      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectMeasureTypeAndCommitInCanvas();
     }
 
@@ -295,8 +295,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorTakeoffALengthBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _takeoffAssembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
-      _takeoffAssembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       SelectMeasureTypeAndCommitInCanvas();
     }
 

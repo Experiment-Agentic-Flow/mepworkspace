@@ -16,18 +16,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
   {
     private AssertHelper _assertHelper;
     private CommonHelper _commonHelper;
-    private TakeoffAssembliesHelper _takeoffAssembliesHelper;
+    private AssembliesHelper _assembliesHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private EstimateLineItemData AssemblyLibraryContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[31];
 
-    public AssemblyLibrary_Takeoff_Steps(TakeoffAssembliesHelper takeoffAssembliesHelper, CommonHelper commonHelper, AssertHelper assertHelper, ScenarioContext scenarioContext)
+    public AssemblyLibrary_Takeoff_Steps(AssembliesHelper assembliesHelper, CommonHelper commonHelper, AssertHelper assertHelper, ScenarioContext scenarioContext)
     {
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _takeoffAssembliesHelper = takeoffAssembliesHelper;
+      _assembliesHelper = assembliesHelper;
     }
 
     [Given(@"the estimator navigates to Assembly Library and creates a new assembly library")]
@@ -39,7 +39,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator searches and takeoff an assembly library")]
     public void WhenTheEstimatorSearchesAndTakeoffAnAssemblyLibrary()
     {
-      _takeoffAssembliesHelper.SearchForAssembly(AssemblyLibraryContent.Source, AssemblyLibraryContent.SearchString);
+      _assembliesHelper.SearchForAssembly(AssemblyLibraryContent.Source, AssemblyLibraryContent.SearchString);
       _commonHelper.Takeoff(AssemblyLibraryContent, AssemblyLibraryContent.Quantity, true);
     }
 

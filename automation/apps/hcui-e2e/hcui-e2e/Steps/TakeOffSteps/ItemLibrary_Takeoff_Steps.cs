@@ -1,7 +1,5 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.ItemLibrary;
-using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
@@ -20,37 +18,30 @@ namespace hcui_e2e.Steps.TakeOffSteps
   {
     private AssertHelper _assertHelper;
     private CommonHelper _commonHelper;
-    private TakeoffAssembliesHelper _takeoffAssembliesHelper;
-    private ItemHelper _itemHelper;
     private ItemLibraryHelper _itemLibraryHelper;
-    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
-    private Spinners _spinner;
     private string _scenarioRegionIndustry;
-    private TakeoffItemLibraryHelper _takeoffItemLibraryHelper;
+    private Spinners _spinner;
+    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private string quantity = "10";
 
     public ItemLibrary_Takeoff_Steps(
-       ItemHelper ItemHelper,
       AssertHelper assertHelper,
       CommonHelper commonHelper, Spinners spinners,
-      TakeoffAssembliesHelper takeoffAssembliesHelper,
-      ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper,
-     TakeoffItemLibraryHelper takeoffItemLibraryHelper,
-     ScenarioContext scenarioContext
+      ProjectHelper projectHelper,
+     ItemLibraryHelper itemLibraryHelper, ScenarioContext scenarioContext
       )
 
     {
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
-      _itemHelper = ItemHelper;
+      _itemLibraryHelper = itemLibraryHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
-      _takeoffItemLibraryHelper = takeoffItemLibraryHelper;
     }
 
     [Given(@"the estimator takeoff a count based Item Library item in Fullscreen Takeoff")]
@@ -83,8 +74,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       for (int i = 0; i < 2; i++)
       {
-        _takeoffItemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
-        _itemHelper.TakeoffItem(itemlibraryData[2], quantity);
+        _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
+        _itemLibraryHelper.TakeoffItem(itemlibraryData[2], quantity);
         _commonHelper.CommonStepsAfterTakeoff();
       }
     }
@@ -95,8 +86,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       for (int i = 0; i < 2; i++)
       {
-        _takeoffItemLibraryHelper.SearchForItemLibrary(itemlibraryData[7].Source);
-        _itemHelper.TakeoffItem(itemlibraryData[7], quantity);
+        _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[7].Source);
+        _itemLibraryHelper.TakeoffItem(itemlibraryData[7], quantity);
         _commonHelper.CommonStepsAfterTakeoff();
       }
     }
@@ -107,8 +98,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       for (int i = 0; i < 2; i++)
       {
-        _takeoffItemLibraryHelper.SearchForItemLibrary(itemlibraryData[3].Source);
-        _itemHelper.TakeoffItem(itemlibraryData[3], quantity);
+        _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[3].Source);
+        _itemLibraryHelper.TakeoffItem(itemlibraryData[3], quantity);
         _commonHelper.CommonStepsAfterTakeoff();
       }
     }
@@ -135,8 +126,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawing()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffItemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
-      _itemHelper.TakeoffItem(itemlibraryData[2], quantity);
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
+      _itemLibraryHelper.TakeoffItem(itemlibraryData[2], quantity);
       _commonHelper.CommonStepsAfterTakeoff();
     }
 
@@ -144,8 +135,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorTakeOffAnItemWithoutDrawing()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _takeoffItemLibraryHelper.SearchForItemLibrary(itemlibraryData[3].Source);
-      _itemHelper.TakeoffItem(itemlibraryData[3], quantity);
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[3].Source);
+      _itemLibraryHelper.TakeoffItem(itemlibraryData[3], quantity);
       _commonHelper.CommonStepsAfterTakeoff();
     }
   }

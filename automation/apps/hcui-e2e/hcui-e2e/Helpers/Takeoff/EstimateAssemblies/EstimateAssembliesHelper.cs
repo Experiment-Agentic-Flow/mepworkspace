@@ -1,19 +1,25 @@
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 
-namespace hcui_e2e.Helpers.CustomAssembly
+namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
 {
-  public class CustomAssemblyHelper
+  public class EstimateAssembliesHelper
   {
+    private CommonHelper _commonHelper;
+    private ContentSearchPage _contentSearchPage;
     private AddAssemblyPage _addAssemblyPage;
-
     private Spinners _spinner;
-
     private WaitHelper _waitHelper;
 
-    public CustomAssemblyHelper(AddAssemblyPage addAssemblyPage, Spinners spinner, WaitHelper waitHelper)
+    public EstimateAssembliesHelper(
+      CommonHelper commonHelper, ContentSearchPage contentSearchPage, AddAssemblyPage addAssemblyPage, Spinners spinner, WaitHelper waitHelper)
     {
+      _contentSearchPage = contentSearchPage;
+      _commonHelper = commonHelper;
       _addAssemblyPage = addAssemblyPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -32,7 +38,7 @@ namespace hcui_e2e.Helpers.CustomAssembly
       _addAssemblyPage.ClickClosePanel();
     }
 
-    public void AddItemLibraryToCustomAssembly(string contentSource)
+    public void AddItemLibraryToEstimateAssemblies(string contentSource)
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
@@ -49,7 +55,7 @@ namespace hcui_e2e.Helpers.CustomAssembly
       _addAssemblyPage.ClickClosePanel();
     }
 
-    public void AddTradeServiceItemToCustomAssembly(string contentSource, string catalogNumber)
+    public void AddTradeServiceItemToEstimateAssemblies(string contentSource, string catalogNumber)
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
@@ -67,7 +73,7 @@ namespace hcui_e2e.Helpers.CustomAssembly
       _addAssemblyPage.ClickClosePanel();
     }
 
-    public void AddFavoriteToCustomAssembly()
+    public void AddFavoriteToEstimateAssemblies()
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
@@ -79,6 +85,19 @@ namespace hcui_e2e.Helpers.CustomAssembly
       _addAssemblyPage.ClickAddItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickClosePanel();
+    }
+
+    public void MakeEstimateAssembliesDescriptionUnique()
+    {
+      _contentSearchPage.WaitForNotUniqueDescriptionToBeDisplayed();
+      _contentSearchPage.AppendCustomToDescription();
+    }
+
+    public void TakeoffEstimateAssemblies(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
+    {
+      MakeEstimateAssembliesDescriptionUnique();
+      _commonHelper.CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
+      _commonHelper.CommonStepsAfterTakeoff();
     }
   }
 }

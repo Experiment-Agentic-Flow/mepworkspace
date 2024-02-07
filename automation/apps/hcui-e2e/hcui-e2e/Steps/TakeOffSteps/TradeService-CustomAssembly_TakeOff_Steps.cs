@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.AssertHelper;
-using hcui_e2e.Helpers.CustomAssembly;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
 using hcui_e2e.Pages.AuditTrail;
@@ -19,12 +18,11 @@ namespace hcui_e2e.Steps.TakeOffSteps
   {
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
-    private CustomAssemblyHelper _customAssemblyHelper;
-    private TakeoffAssembliesHelper _takeoffAssembliesHelper;
+    private AssembliesHelper _assembliesHelper;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
-    private TakeoffEstimateAssembliesHelper _takeoffEstimateAssembliesHelper;
+    private EstimateAssembliesHelper _estimateAssembliesHelper;
 
     private EstimateLineItemData count_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[5];
     private EstimateLineItemData countAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[3];
@@ -47,17 +45,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private string quantity = "  10  ";
 
     public TradeService_CustomAssembly_TakeOff_Steps(AssertHelper assertHelper,
-      TakeoffAssembliesHelper takeoffAssembliesHelper,
-      AuditTrailPage auditTrailPage, TakeoffEstimateAssembliesHelper takeoffEstimateAssembliesHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+      AssembliesHelper assembliesHelper,
+      AuditTrailPage auditTrailPage, EstimateAssembliesHelper estimateAssembliesHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
-      _customAssemblyHelper = customAssemblyHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _takeoffEstimateAssembliesHelper = takeoffEstimateAssembliesHelper;
-      _takeoffAssembliesHelper = takeoffAssembliesHelper;
+      _estimateAssembliesHelper = estimateAssembliesHelper;
+      _assembliesHelper = assembliesHelper;
     }
 
     [Then(@"the Custom count only Assembly by adding a Count based Trade Service item is displayed in the audit trail")]
@@ -175,73 +172,73 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the  estimator choose to Take off a Custom count only Assembly")]
     public void WhenTheEstimatorChooseToTakeOffACustomCountOnlyAssembly()
     {
-      _takeoffAssembliesHelper.CommonStepsToSearchForAssemblies(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
+      _assembliesHelper.CommonStepsToSearchForAssemblies(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
 
-      _takeoffAssembliesHelper.CommonStepsBeforeTakeoffAssembly();
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
 
-      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecContent.Source, naElecContent.CatalogNumber);
+      _estimateAssembliesHelper.AddTradeServiceItemToEstimateAssemblies(naElecContent.Source, naElecContent.CatalogNumber);
 
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(naElecAssembliesContent, quantity, true);
     }
 
     [When(@"the  estimator choose to Take off a Custom Length only assembly")]
     public void WhenTheEstimatorChooseToTakeOffACustomLengthOnlyAssembly()
     {
-      _takeoffAssembliesHelper.CommonStepsToSearchForAssemblies(length_Assembly.Source, length_Assembly.SearchString);
+      _assembliesHelper.CommonStepsToSearchForAssemblies(length_Assembly.Source, length_Assembly.SearchString);
 
-      _takeoffAssembliesHelper.CommonStepsBeforeTakeoffAssembly();
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
 
-      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
+      _estimateAssembliesHelper.AddTradeServiceItemToEstimateAssemblies(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
 
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(length_Assembly, quantity, true);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(length_Assembly, quantity, true);
     }
 
     [When(@"the  estimator choose to Take off a Custom LnC assembly")]
     public void WhenTheEstimatorChooseToTakeOffACustomLnCAssembly()
     {
-      _takeoffAssembliesHelper.CommonStepsToSearchForAssemblies(count_Assembly.Source, count_Assembly.SearchString);
+      _assembliesHelper.CommonStepsToSearchForAssemblies(count_Assembly.Source, count_Assembly.SearchString);
 
-      _takeoffAssembliesHelper.CommonStepsBeforeTakeoffAssembly();
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
 
-      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
+      _estimateAssembliesHelper.AddTradeServiceItemToEstimateAssemblies(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
 
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(count_Assembly, quantity, true);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(count_Assembly, quantity, true);
     }
 
     [When(@"the  estimator choose to Take off a Custom LnC assembly by adding a Count based Trade Service")]
     public void WhenTheEstimatorChooseToTakeOffACustomLnCAssemblyByAddingACountBasedTradeService()
     {
-      _takeoffAssembliesHelper.CommonStepsToSearchForAssemblies(length_Assembly_02.Source, length_Assembly_02.SearchString);
+      _assembliesHelper.CommonStepsToSearchForAssemblies(length_Assembly_02.Source, length_Assembly_02.SearchString);
 
-      _takeoffAssembliesHelper.CommonStepsBeforeTakeoffAssembly();
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
 
-      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecContent.Source, naElecContent.CatalogNumber);
+      _estimateAssembliesHelper.AddTradeServiceItemToEstimateAssemblies(naElecContent.Source, naElecContent.CatalogNumber);
 
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(length_Assembly_02, quantity, true);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(length_Assembly_02, quantity, true);
     }
 
     [When(@"the  estimator choose to Take off a Custom LnC assembly by adding a length based Trade Service")]
     public void WhenTheEstimatorChooseToTakeOffACustomLnCAssemblyByAddingALengthBasedTradeService()
     {
-      _takeoffAssembliesHelper.CommonStepsToSearchForAssemblies(lncAssembly.Source, lncAssembly.SearchString);
+      _assembliesHelper.CommonStepsToSearchForAssemblies(lncAssembly.Source, lncAssembly.SearchString);
 
-      _takeoffAssembliesHelper.CommonStepsBeforeTakeoffAssembly();
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
 
-      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
+      _estimateAssembliesHelper.AddTradeServiceItemToEstimateAssemblies(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
 
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(lncAssembly, quantity, true);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(lncAssembly, quantity, true);
     }
 
     [When(@"the  estimator choose to Take off a Custom LnC assembly from a LnC assembly")]
     public void WhenTheEstimatorChooseToTakeOffACustomLnCAssemblyFromALnCAssembly()
     {
-      _takeoffAssembliesHelper.CommonStepsToSearchForAssemblies(lncAssembly.Source, lncAssembly.SearchString);
+      _assembliesHelper.CommonStepsToSearchForAssemblies(lncAssembly.Source, lncAssembly.SearchString);
 
-      _takeoffAssembliesHelper.CommonStepsBeforeTakeoffAssembly();
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
 
-      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecContent.Source, naElecContent.CatalogNumber);
+      _estimateAssembliesHelper.AddTradeServiceItemToEstimateAssemblies(naElecContent.Source, naElecContent.CatalogNumber);
 
-      _takeoffEstimateAssembliesHelper.TakeoffCustomAssembly(lncAssembly, quantity, true);
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(lncAssembly, quantity, true);
     }
   }
 }

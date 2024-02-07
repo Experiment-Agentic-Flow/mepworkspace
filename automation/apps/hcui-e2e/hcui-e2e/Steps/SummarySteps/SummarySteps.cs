@@ -44,12 +44,12 @@ namespace hcui_e2e.Steps.SummarySteps
     private List<EstimateLineItemData> tradeserviceItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private string quantity = "  10  ";
-    private TakeoffTradeServiceHelper _takeoffTradeServiceHelper;
+    private TradeServiceHelper _tradeServiceHelper;
 
     public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CanvasSetupHelper canvasSetupHelper, CommonHelper commonHelper,
       NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryHelper summaryHelper,
       SummaryPage summaryPage, WaitHelper waitHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      TakeoffTradeServiceHelper takeoffTradeServiceHelper, Spinners spinner)
+      TradeServiceHelper tradeServiceHelper, Spinners spinner)
     {
       _navigationMenuPage = navigationMenuPage;
       _summaryHelper = summaryHelper;
@@ -63,7 +63,7 @@ namespace hcui_e2e.Steps.SummarySteps
       _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _spinner = spinner;
-      _takeoffTradeServiceHelper = takeoffTradeServiceHelper;
+      _tradeServiceHelper = tradeServiceHelper;
     }
 
     [Given(@"the estimator apply the notification of empty labor item")]
@@ -249,7 +249,7 @@ namespace hcui_e2e.Steps.SummarySteps
     public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffAMultipleTradeServiceItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
-      _takeoffTradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
       _navigationMenuPage.ClickSummaryLink();
     }
