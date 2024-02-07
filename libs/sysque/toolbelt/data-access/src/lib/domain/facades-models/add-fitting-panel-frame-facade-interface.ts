@@ -3,6 +3,7 @@ import { Observable } from "rxjs";
 import { Item } from "../item";
 import { TabDescription } from "../tab-description";
 import { SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
+import { TooltipItem } from "../tooltip-item";
 
 export interface IAddFittingPanelFrameFacade{
     getDockedState(): SysqueElectricalState;
@@ -28,6 +29,8 @@ export interface IAddFittingPanelFrameFacade{
     resetManageState(): void;
     
     resetDockedState(): void;
+
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[];
 
 }
 

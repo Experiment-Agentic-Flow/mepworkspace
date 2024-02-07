@@ -13,12 +13,14 @@ import { SystemStateManager } from "../../../../../utils/src/lib/system-state-ma
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
+import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
+import { DownloadFamiliesReturnCodes } from "../../models/download-families-return-codes";
 
 @Injectable({providedIn:'root'})
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{
     tooltipInfo = new TooltipItemInfo();
     
-    constructor(private store:Store, private localStorageService:LocalStorageService, private stateManager:SystemStateManager ){
+    constructor(private store:Store, private localStorageService:LocalStorageService, private stateManager:SystemStateManager, private backendService: BackendService){
 
     }
 
@@ -64,5 +66,13 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{
  
     getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
         return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+    }
+
+    downloadUnreferencedFamilies(systemName: string): boolean{
+        return this.backendService.downloadUnreferencedFamilies(systemName);
+    }
+
+    checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes{
+        return this.backendService.checkIfUnreferencedFamilies(systemName);
     }
 }

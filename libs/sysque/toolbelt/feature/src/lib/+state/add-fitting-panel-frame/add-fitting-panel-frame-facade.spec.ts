@@ -1,16 +1,15 @@
-
-
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { getFittingsListAction, getCategoryListAction, sendPopupRoutingAction } from '../toolbelt.actions';
+import { sendPopupRoutingAction } from '../toolbelt.actions';
 import { of } from 'rxjs';
 import { selectCategories, selectFittings } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { AddFittingPanelFrameFacade } from './add-fitting-panel-frame-facade';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 describe('AddFittingPanelFrameFacade', () => {
   let store: MockStore;
@@ -91,5 +90,52 @@ describe('AddFittingPanelFrameFacade', () => {
       expect(result).toEqual(fittings);
       done();
     });
+  });
+
+  it('should get tooltip item info', () => {
+    const item: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: 'Position',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: 'Fitting type',
+      connectors: 'Connectors',
+      shape: 'Shape',
+      lengthTooltip: 'Length',
+      manufacturer: 'Manufacturer',
+      sizeRange: 'Size range',
+      serviceType: 'Service type',
+      serviceColor: 'Service color',
+      bendRadius: 'Bend radius',
+      leadLength: 'Lead length',
+      angle: 'Angle',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+
+    const result: TooltipItem[] = facade.getTooltipItemInfo(item);
+
+    expect(result.length).toBeGreaterThan(0);
   });
 });
