@@ -1,3 +1,4 @@
+import { CheckBoxConfig } from "libs/sysque/shared/ui/src/lib/models/check-box-config";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
@@ -8,4 +9,13 @@ export class SysqueElectricalState{
     fittingList: Item[] = [];
     selectedCategory: string = '';
     selectedSystem: string = '';
+
+    checkBoxConfigs: CheckBoxConfig[]=[]  
+    isHangerNeeded=false;
+    isCableTrayClearanceNeeded = false;
+    showCategoryList=false;
+    showAddFittingBtn=false;
+    isCableTrayClearance=false;
+
+
 }

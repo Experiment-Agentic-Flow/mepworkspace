@@ -4,7 +4,6 @@ using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
-using System.Xml.Serialization;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -32,7 +31,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCustomRotationStartSlider = By.CssSelector("[aria-label='From']");
     private By _byDeleteAutoCountButton = By.CssSelector(".searchItemDelete");
     private By _byDeselectedResultCheckbox = By.CssSelector("[class=\"ticons ticons-check_box_outline_blank\"]");
-    private By _byDrawAndCloseButton = By.Id("autoCountSearchDrawAndCloseResultsButton");
+    private By _byDrawAndCloseButton = By.XPath("//div[@id='autoCountSearchResult']//button[@id='autoCountSearchDrawAndCloseResultsButton']");
     private By _byIntervalSlider = By.Id("createSearchCustomRotationInterval");
     private By _byItemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
     private By _byLaunchRepeatSearchButton = By.Id("repeatSearchButton");
@@ -40,9 +39,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
+    private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
     private By _bySecondarySearchFirstResultCount = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
     private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
+    private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
 
     #endregion By Locators
 
@@ -98,6 +99,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickRepeatSearchCheckbox(int index) => ActionsHelper.Click(_byRepeatSearchCheckBox, index: index);
 
     public void ClickReviewOnDrawingButton() => ActionsHelper.Click(_byReviewOnDrawingButton);
+    public void ClickReviewInGridButton() => ActionsHelper.Click(_byReviewInGridButton);
 
     public void ClickRotationOption(string rotationOption) => ActionsHelper.ClickOnEqualText(_byItemToSelectInRotationOptionDropdown, rotationOption);
 
@@ -206,6 +208,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
         }
       }
     }
+    public string ReturnTextSearchResultNameReviewPanel() => ActionsHelper.ReturnText(_bySearchResultNameReviewPane);
 
     #endregion Methods
   }

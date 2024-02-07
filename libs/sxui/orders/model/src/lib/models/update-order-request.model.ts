@@ -8,6 +8,7 @@ export class UpdateOrderRequest {
   requiredByDate: Date;
   shipping: CivicAddress;
   billing: CivicAddress;
+  deliveryMethod: string;
   internalNotes: string;
   erpSync: ErpSync;
   supplierId: string;

@@ -1,11 +1,11 @@
+using System.Collections.Generic;
+using System.IO;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
-using System.Collections.Generic;
-using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -69,14 +69,6 @@ namespace sxui_e2e.Steps.ProjectSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"the user creates a project")]
-    public void WhenTheUserCreatesAProject()
-    {
-      SetUpProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
-      _projectDetailPage.ClickEditIcon();
-      _projectsPage.WaitUntilInviteEmailIsVisible();
-    }
-
     [When(@"the user creates a new project")]
     public void WhenTheUserCreatesANewProject()
     {
@@ -84,6 +76,14 @@ namespace sxui_e2e.Steps.ProjectSteps
       _projectDetailPage.WaitUntilProjectDetailsPanelIsVisible();
       _projectsPage.ClickProjectsLink();
       _projectsPage.WaitUntilCreateButtonVisible();
+    }
+
+    [When(@"the user creates a project")]
+    public void WhenTheUserCreatesAProject()
+    {
+      SetUpProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
+      _projectDetailPage.ClickEditIcon();
+      _projectsPage.WaitUntilInviteEmailIsVisible();
     }
 
     [When(@"the user deletes all projects")]
@@ -102,7 +102,7 @@ namespace sxui_e2e.Steps.ProjectSteps
       _projectHelper.EditProject(_scenarioContext.ScenarioInfo.Title + " Project", _scenarioContext.ScenarioInfo.Title + " Project Edited", _projectFieldsEdited);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _projectsPage.ClickOnProjectName(_scenarioContext.ScenarioInfo.Title + " Project Edited");
-      _projectsPage.ClickEditIcon();
+      _projectsPage.ClickEditButton();
       _projectsPage.WaitUntilInviteEmailIsVisible();
     }
 
@@ -119,7 +119,7 @@ namespace sxui_e2e.Steps.ProjectSteps
       Assert.Equal(projectFields.AccountId, _projectsPage.ReturnAccountId(attributeValue));
       Assert.Equal(projectFields.InviteEmail, _projectsPage.ReturnInviteEmail());
       Assert.Equal(projectFields.ERPJobCode, _projectsPage.ReturnERPJobCode(attributeValue));
-      _projectsPage.ClickProjectAddressTabForEdit();
+      _projectsPage.ClickProjectAddressTab();
       Assert.Equal(projectFields.Address1, _projectsPage.ReturnAddress1(attributeValue));
       Assert.Equal(projectFields.Address2, _projectsPage.ReturnAddress2(attributeValue));
       Assert.Equal(projectFields.Country, _projectsPage.ReturnCountry(attributeValue));

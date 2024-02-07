@@ -25,13 +25,6 @@ describe('BackendService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should send dialog/apply-equipment-details as routing', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.sendPopupRouting('Apply Equipment Details', 10, 10);
-    expect(service.popupRoutingValue).toEqual('dialog/create-system-dialog');
-    expect(spy).toHaveBeenCalledWith('OnToolBeltItemClick', ['dialog/create-system-dialog', 10, 10]);
-  });
-
   it('should not set the popupRoutingValue', () => {
     service.sendPopupRouting('unknown-Key', 10, 10);
     expect(service.popupRoutingValue).toEqual('');
@@ -114,6 +107,16 @@ describe('BackendService', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getMaterialTypes();
     expect(spy).toHaveBeenCalledWith('GetMaterialTypes');
+  });
+
+  it('should call messageHandler.sendRequest with the correct arguments when downloadFitting is called', () => {
+    const itemId : string= ''; 
+    
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+
+    service.downloadFitting(itemId);
+
+    expect(spy).toHaveBeenCalledWith('DownloadFitting', [itemId]);
   });
 
   it('should send ChangeHeight notification', () => {

@@ -1,7 +1,7 @@
 import { SimpleChange, getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
+import { MatTabsModule } from '@angular/material/tabs';
 import { By } from '@angular/platform-browser';
 import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -71,7 +71,7 @@ describe('ManageProjectComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           }
-        }), 
+        }),
         MockModule(MatTabsModule)
       ],
       declarations: [
@@ -196,6 +196,12 @@ describe('ManageProjectComponent', () => {
       createComponent();
       expect(component.currentUserId).toEqual('userId');
     });
+
+    it('should populate tabs array', () => {
+      createComponent();
+      component.onShowing();
+      expect(component.tabs.length).toEqual(2);
+    });
   });
 
   describe('onShown()', () => {
@@ -211,6 +217,7 @@ describe('ManageProjectComponent', () => {
 
     it('should focus on projectNameInput nativeElement', () => {
       createComponent(() => {
+        component.onShowing();
         component.isPopUpVisible = true;
       });
       const compiled = fixture.debugElement.nativeElement;
@@ -648,6 +655,7 @@ describe('ManageProjectComponent', () => {
     it('should be called on enter key', () => {
       createComponent(() => {
         spyOn(component, 'onCreateEvent');
+        component.onShowing();
         component.isPopUpVisible = component.isNewProject = true;
       });
 
@@ -864,6 +872,17 @@ describe('ManageProjectComponent', () => {
         expect(projectsFacade.createAddress).toHaveBeenCalledWith(expected);
         expect(closePopUpSpy).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('onTabChange()', () => {
+    it('should change tab', () => {
+      createComponent();
+
+      component.onShowing();
+      component.onTabChange({detail:"projectAddressTab"});
+
+      expect(component.tabs[1].active).toEqual(true);
     });
   });
 

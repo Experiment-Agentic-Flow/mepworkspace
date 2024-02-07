@@ -6,23 +6,20 @@ import { selectCategories, selectFittings, selectSystemInfo } from "../tool-belt
 import { Observable } from "rxjs";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
-import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from "../toolbelt.actions";
+import { InitializeSystemInfo, getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from "../toolbelt.actions";
 import { LocalStorageService } from "../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
+import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
 
 @Injectable({providedIn:'root'})
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{
-
+    tooltipInfo = new TooltipItemInfo();
+    
     constructor(private store:Store, private localStorageService:LocalStorageService, private stateManager:SystemStateManager ){
-
     }
-
-    getStateChangeNotifications(): Observable<string> {
-       return this.stateManager.stateChangeTrigger;
-    }
-
     getAddFittingState(): SysqueElectricalState {
         return this.stateManager.getAddFittingModeState();
     }
@@ -56,8 +53,20 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{
     }
 
     selectSystems():Observable<SystemInfo[]>{
-        return this.store.select(selectSystemInfo);
+        const systemList$ =  this.store.select(selectSystemInfo);
+        systemList$.subscribe((data) => {
+            const state = this.stateManager.getDockedModeState();
+            state.systemList = data;
+            this.stateManager.setDockedState(state);
+        });
+        return systemList$;
     }
  
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
+        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+    }
 
+    updateSystemList(){
+        this.store.dispatch(InitializeSystemInfo());
+    }
 }
