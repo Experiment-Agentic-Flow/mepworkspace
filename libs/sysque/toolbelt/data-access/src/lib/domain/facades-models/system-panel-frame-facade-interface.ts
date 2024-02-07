@@ -13,8 +13,6 @@ export interface ISystemPanelFrameFacade{
 
     getDockedState():SysqueElectricalState;
 
-    getStateChangeNotifications():Observable<string>;
-
     notifyGetFittingsListAction(system: string, value: any): unknown;
 
     notifyGetCategoryListAction(systemName: string):void;
@@ -30,6 +28,8 @@ export interface ISystemPanelFrameFacade{
     selectSystems():Observable<SystemInfo[]>;
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];
+
+    updateSystemList():void;
 
     downloadUnreferencedFamilies(systemName: string): boolean;
 

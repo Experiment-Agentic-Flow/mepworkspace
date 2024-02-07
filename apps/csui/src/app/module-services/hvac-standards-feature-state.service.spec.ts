@@ -5,14 +5,6 @@ import { of } from 'rxjs';
 
 import { HvacStandardsFeatureStateService } from './hvac-standards-feature-state.service';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => { }),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
 describe('HvacStandardsFeatureStateService', () => {
   const mockCustomer = {accountName: 'DummyCustomerAccountName'};
 
