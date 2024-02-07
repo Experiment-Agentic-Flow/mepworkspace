@@ -2,6 +2,46 @@ import { Contributor, DiscoveryItemResponse } from '@hcworkspace/shared/content/
 import { discoveryItemMapper } from './discovery-item.mapper';
 
 describe('Discovery Item Mapper', () => {
+  const getMockComponent = (contributors: Contributor[]) => {
+    const mockComponent = {
+      componentId: 'component-id-1',
+      componentName: 'size-1',
+      references: {
+        catalogNumber: 'catalog-number-1',
+      },
+      product: {
+        type: 'product-type-1',
+        description: 'product-description-1',
+        name: 'product-name-1',
+        manufacturerName: 'product-manufacturer-1',
+      },
+      attributes: {
+        measureType: 'Count',
+      },
+      contributors: [],
+    };
+
+    contributors.forEach((contributor) => {
+      switch (contributor) {
+        case Contributor.MCAA:
+          mockComponent.contributors.push(getMockMcaaContributorInfo());
+          break;
+      }
+    });
+
+    return mockComponent;
+  };
+
+  const getMockMcaaContributorInfo = () => {
+    return {
+      provider: Contributor.MCAA,
+      labor: {
+        rates: [{ type: 'com', value: 0.58 }],
+        uomQuantity: 1,
+      }
+    };
+  };
+
   it(`should handle 'NULL' size from discovery item response`, () => {
     const discoveryItemResponse = <DiscoveryItemResponse>{
       componentId: 'component-id-1',
@@ -194,9 +234,7 @@ describe('Discovery Item Mapper', () => {
           contributors: [
             {
               provider: Contributor.Luckins,
-              data: {
-
-              },
+              data: {},
               pricing: {
                 uomQuantity: 100,
                 list: 20,
@@ -211,7 +249,6 @@ describe('Discovery Item Mapper', () => {
         );
       });
 
-
       it('should NOT map missing price and labor values', () => {
         const discoveryItemResponse = {
           attributes: {},
@@ -225,7 +262,7 @@ describe('Discovery Item Mapper', () => {
       });
     });
 
-    it('should set price and labor if no price unit than set price unit same as labor unit', () => {
+    it('should default the price unit to be the same as the labor unit when the price unit is missing and no price exists', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -246,7 +283,7 @@ describe('Discovery Item Mapper', () => {
             provider: 'traser',
             data: {},
             pricing: {
-              list: 1000,
+              list: null,
               uomQuantity: null,
             },
           },
@@ -273,12 +310,11 @@ describe('Discovery Item Mapper', () => {
           measureType: 'measure-type-1',
           size: 'component-name-1',
           priceQuantity: 10,
-          unitPrice: 1000,
         })
       );
     });
 
-    it('should set price and labor if no labor unit than set labor unit same as price unit ', () => {
+    it('should default the labor unit to be the same as the price unit when the labor unit is missing and no labor exists', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -308,7 +344,7 @@ describe('Discovery Item Mapper', () => {
           {
             provider: 'accubid',
             data: {
-              accubidLabor: 1000,
+              accubidLabor: null,
               uomQuantity: null,
               uom: 'C',
             },
@@ -322,7 +358,6 @@ describe('Discovery Item Mapper', () => {
           id: 'component-id-1',
           itemDescription: 'name-1',
           itemType: 'type-1',
-          laborHours: 1000,
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -333,7 +368,7 @@ describe('Discovery Item Mapper', () => {
       );
     });
 
-    it('should set price and labor as 1 if no labor unit and no labor unit', () => {
+    it('should default the price and labor to 1 when neither a price / labor unit exist', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -354,7 +389,7 @@ describe('Discovery Item Mapper', () => {
             provider: 'traser',
             data: {},
             pricing: {
-              list: 100,
+              list: null,
               uomQuantity: null,
               uom: 'C',
               currencyCode: 'USD',
@@ -363,7 +398,7 @@ describe('Discovery Item Mapper', () => {
           {
             provider: 'accubid',
             data: {
-              accubidLabor: 1000,
+              accubidLabor: null,
               uomQuantity: null,
               uom: 'C',
             },
@@ -377,13 +412,11 @@ describe('Discovery Item Mapper', () => {
           id: 'component-id-1',
           itemDescription: 'name-1',
           itemType: 'type-1',
-          laborHours: 1000,
           laborQuantity: 1,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
           priceQuantity: 1,
-          unitPrice: 100,
         })
       );
     });
@@ -476,6 +509,18 @@ describe('Discovery Item Mapper', () => {
           size: 'component-name-1',
           priceQuantity: 10,
           unitPrice: undefined,
+        })
+      );
+    });
+
+    it('should map the mcaa labor', () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>getMockComponent([Contributor.MCAA]);
+      const expected = getMockMcaaContributorInfo();
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+        jasmine.objectContaining({
+          laborHours: expected.labor.rates.find(r => r.type === 'com').value,
+          laborQuantity: expected.labor.uomQuantity,
         })
       );
     });
