@@ -20,7 +20,9 @@ describe('ManageModePanelFrameComponent', () => {
       notifyGetCategoryListAction: jest.fn().mockReturnValue(of([])),
       notifyGetFittingsListAction: jest.fn().mockReturnValue([]),
       sendPopupRoutingAction: jest.fn(),
-      updateLocalStorage: jest.fn()
+      updateLocalStorage: jest.fn(),
+      updateSystemList: jest.fn().mockReturnValue(of([])),
+      selectSystems: jest.fn().mockReturnValue(of([])),
     };
 
     TestBed.configureTestingModule({
@@ -269,4 +271,43 @@ describe('ManageModePanelFrameComponent', () => {
       { header: 'Lead Length', value: fittingItem.leadLength, valueAsArray: [] },
     ]
 });
+
+it('should set default category and fitting list', (done) => {
+  const mockCategories = [{ tabName: "test",tabType: "test", isCustomContent: "true"}]; 
+  const mockFittings = [];
+  component.categoryList$ = of(mockCategories);
+  facade.notifyGetFittingsListAction = jest.fn().mockReturnValue(mockFittings);
+
+  component.setDefaultCategoryAndFittingList();
+
+  setTimeout(() => {
+    expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
+    expect(component.state.selectedCategory).toEqual(mockCategories[0].tabName);
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
+    expect(component.state.fittingList).toEqual(mockFittings);
+    done();
+  });
+});
+
+
+
+it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
+  const systemActions = [
+    GlobalConstants.SYSTEM_CREATION_SUCCESS,
+    GlobalConstants.SYSTEM_DELETED_SUCCESS,
+    GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+  ];
+
+  systemActions.forEach((action) => {
+    const mockEvent = new StorageEvent('storage', { key: action });
+    facade.updateSystemList = jest.fn();
+    facade.selectSystems = jest.fn();
+
+    component.storageEventListener(mockEvent);
+
+    expect(facade.updateSystemList).toHaveBeenCalled();
+    expect(facade.selectSystems).toHaveBeenCalled();
+  });
+});
+
 });
