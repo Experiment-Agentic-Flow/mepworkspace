@@ -200,25 +200,4 @@ describe('AddFittingPanelFrameComponent', () => {
       expect(mockFacade.selectSystems).toHaveBeenCalled();
     });
   });
-  
-  // it('should reset categoryList$, fittingsList$, and fittingsList when storage event key is in systemActions and not SYSTEM_CREATION_SUCCESS', () => {
-  //   const systemActions = [
-  //     GlobalConstants.SYSTEM_DELETED_SUCCESS,
-  //     GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-  //   ];
-  
-  //   systemActions.forEach((action) => {
-  //     const mockEvent = new StorageEvent('storage', { key: action });
-  //     component.categoryList$ = of([{ test: 'test' }]);
-  //     component.fittingsList$ = of([{ test: 'test' }]);
-  //     component.fittingsList = [{ test: 'test' }];
-  
-  //     component.storageEventListener(mockEvent);
-  
-  //     expect(component.categoryList$).toEqual(of([]));
-  //     expect(component.fittingsList$).toEqual(of([]));
-  //     expect(component.fittingsList).toEqual([]);
-  //   });
-  // });
-
 });
