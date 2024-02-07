@@ -11,6 +11,8 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemState } from '../../../models/system-state';
 import { Router } from '@angular/router';
 import { BackendService } from '../../../../../../utils/src/lib/sysque-backend/backend.service';
+import { BaseReceiveController } from '../../../receive-controllers/base-receive-controller';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-convert-options',
@@ -36,7 +38,7 @@ export class ConvertOptionsComponent implements OnInit {
   btnContent: string = '';
   systemName: string = '';
   convertSystemInfo: ConvertSystemInfo;
-  systemState: SystemState = new SystemState();
+  dockedState = new SysqueElectricalState();
   alertVisible: boolean = false;
   componentAlertTitle: string = '';
   msgcontent: string = '';
@@ -50,6 +52,7 @@ export class ConvertOptionsComponent implements OnInit {
   constructor(
     public messageHandler: DotNetRequestMessageService,
     public localStorageService: LocalStorageService,
+
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private router: Router,
     private service: BackendService
@@ -58,11 +61,12 @@ export class ConvertOptionsComponent implements OnInit {
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
   }
   ngOnInit(): void {
-    this.service.onShowWindow();
+
     this.getButtonContent();
-    this.systemState = this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
-    this.systemName = this.systemState?.selectedSystem ?? '';
-    this.initializeData();
+    this.dockedState = this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.systemName = this.dockedState?.selectedSystem ?? '';
+    this.ValidateSelection();
+    this.showAlert();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
@@ -71,6 +75,7 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
+    debugger;
     if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
       if (JSON.parse(event.newValue) === '') {
         return;
@@ -78,9 +83,17 @@ export class ConvertOptionsComponent implements OnInit {
         this.showAlertForConvertSystem(event);
       }
       this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
-      this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
-      this.localStorageService.updateStorage('msgContent', this.msgcontent);
+      BaseReceiveController.updateLocalStorage('msgTitle', this.componentAlertTitle);
+      BaseReceiveController.updateLocalStorage('msgContent', this.msgcontent);
      }
+
+    //  if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
+    //   if (JSON.parse(event.newValue) === '') {
+    //     return;
+    //   } else {
+        
+    //   }
+    // }
   }
 
   showAlertForConvertSystem(event: StorageEvent) {
@@ -121,11 +134,10 @@ export class ConvertOptionsComponent implements OnInit {
 
   closeWindow() {
     this.visible = false;
-    this.messageHandler.sendRequest('CloseBtnClick');
+    const response = this.messageHandler.sendRequest('CloseBtnClick');
     this.ngOnDestroy();
     this.close.emit();
   }
-
   savedata(event) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.convertSystemInfo.SystemName = this.systemName;
@@ -134,11 +146,10 @@ export class ConvertOptionsComponent implements OnInit {
     this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
     this.closeWindow();
   }
-
   showAlert() {
     this.warningMessage =
-      '<span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
-    this.alertType = AlertType.WarningNextLine;
+      '<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
+    this.alertType = AlertType.Warning;
     this.showOrNotShow = true;
     this.showClose = false;
   }
@@ -151,7 +162,14 @@ export class ConvertOptionsComponent implements OnInit {
       this.btnContent = 'Place';
       this.componentTitle = 'Place Couplings';
     }
-    this.localStorageService.updateStorage('convertOptionTitle', this.componentTitle);
+    BaseReceiveController.updateLocalStorage("convertOptionTitle", JSON.stringify(this.componentTitle));
+  }
+
+  showSysQuseAlert() {
+    this.warningMessage = 'Please Select at least One System.';
+  this.alertType = AlertType.Warning;
+  this.showOrNotShow = true;
+  this.showClose = false;
   }
 
   onRetainValueChanged(event: any) {
@@ -163,12 +181,31 @@ export class ConvertOptionsComponent implements OnInit {
     const response = this.messageHandler.sendRequest('UpdateIsIgnoreValue', [this.isIgnore]);
   }
 
+  ValidateSelection() {
+    BaseReceiveController.updateLocalStorage('ConvertSystemResponse', '');
+    BaseReceiveController.updateLocalStorage('PlaceCouplingResponse', '');
+    BaseReceiveController.updateLocalStorage('msgTitle', '');
+    BaseReceiveController.updateLocalStorage('msgContent', '');
+    const response = this.messageHandler.sendRequest('ValidateSelection', [this.dockedState]);
+    if(response!=null)
+    {
+    if (response==ConvertOptionReturnCodes.NoSelection.toString()) {
+      debugger; 
+      this.componentAlertTitle = this.localStorageService.getStorage("convertOptionTitle");
+      BaseReceiveController.updateLocalStorage('msgTitle', this.componentAlertTitle);
+      BaseReceiveController.updateLocalStorage('msgContent', 'Please Select at least one System.');
+    }
+    else
+    {
+      this.service.onShowWindow();
+      this.initializeData();
+    }
+  }
+}
+
   initializeData() {
-    this.localStorageService.updateStorage('ConvertSystemResponse', '');
-    this.localStorageService.updateStorage('PlaceCouplingResponse', '');
-    this.localStorageService.updateStorage('msgTitle', '');
-    this.localStorageService.updateStorage('msgContent', '');
-    const response = this.messageHandler.sendRequest('InitializeData', [this.systemState]);
+   
+    const response = this.messageHandler.sendRequest('InitializeData');
     if (response != null) {
       this.convertSystemInfo.SystemName = response.systemName;
       this.convertSystemInfo.IsIgnoreChecked = response.isIgnoreChecked;
