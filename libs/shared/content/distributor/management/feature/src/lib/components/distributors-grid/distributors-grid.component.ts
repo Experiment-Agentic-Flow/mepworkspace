@@ -6,7 +6,7 @@ import { map, take, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { RelationshipStatus, ErpVendorResponse, RelationshipResponse, SummaryView } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus, ErpVendorResponse, RelationshipResponse, SummaryView, ContactResponse } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -26,6 +26,7 @@ export class DistributorsGridComponent implements OnInit {
   private unsubscribe = new Subject<void>();
   showBusy = false;
   erpVendors: ErpVendorResponse[] = [];
+  allContacts = [];
   displayEditDialog: boolean = false;
   isErpVendorVisible: boolean = false;
 
@@ -88,28 +89,24 @@ export class DistributorsGridComponent implements OnInit {
       },
     ];
 
-    combineLatest([this.stateService.isVendorCodeVisible$, this.stateService.isSendToERPEnabled$])
+    combineLatest([this.stateService.showAdditionalColumns$, this.stateService.isSendToERPEnabled$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([isVisible, isSendEnabled]) => {
         this.isErpVendorVisible = isVisible && isSendEnabled;
-        if(isVisible && isSendEnabled) {
-          this.loadAllErpVendors().then((erpVendors) => {
-            this.erpVendors = erpVendors;
-          });
-        } else {
-          options.columns = options.columns.filter(column =>
-            column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField &&
-            column.dataField !== this.gridConfig.columnDefinitions.actions.dataField);
+
+        switch(true) {
+          case isVisible && !isSendEnabled:
+            options.columns = options.columns.filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
+            break;
+
+          case !isVisible && !isSendEnabled:
+            options.columns = options.columns.filter(column =>
+              column.dataField !== this.gridConfig.columnDefinitions.emailAddresses.dataField &&
+              column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField &&
+              column.dataField !== this.gridConfig.columnDefinitions.actions.dataField);
         }
     });
     options.scrolling.showScrollbar = 'onHover';
-
-    options.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/sad-faces.svg',
-      title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
-      message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
-    };
-
     options.remoteOperations = true;
     options.scrolling.rowRenderingMode = 'virtual';
     options.scrolling.mode = 'virtual';
@@ -118,7 +115,80 @@ export class DistributorsGridComponent implements OnInit {
     return options;
   }
 
-  async loadAllErpVendors(): Promise<ErpVendorResponse[]> {
+  private setupDatasource() {
+    this.gridOptions.dataSource = new CustomStore({
+      load: this.loadData
+    });
+  }
+
+  loadData = (loadOptions): Promise<{ data: RelationshipResponse[], totalCount: number }> => {
+    const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
+    const pageSize = loadOptions['take'];
+
+    this.showBusy = true;
+
+    combineLatest([this.stateService.showAdditionalColumns$, this.stateService.isSendToERPEnabled$])
+      .pipe(take(1))
+      .subscribe(([isVisible, isSendEnabled]) => {
+        this.isErpVendorVisible = isVisible && isSendEnabled;
+
+        switch(true) {
+          case isVisible && !isSendEnabled:
+            this.loadAllContacts().then((contacts) => {
+              this.allContacts = this.groupContactsByRelationshipId(contacts);
+            });
+            break;
+
+          case isVisible && isSendEnabled:
+            this.loadAllContacts().then((contacts) => {
+              this.allContacts = this.groupContactsByRelationshipId(contacts);
+              this.loadAllErpVendors();
+            });
+            break;
+        }
+    });
+
+    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
+    this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
+      this.showBusy = false;
+      this.gridOptions.noDataInfoGraphic = {
+        imageSrc: 'assets/estimation/images/sad-faces.svg',
+        title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
+        message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
+      };
+      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
+      return;
+    });
+
+    return new Promise((resolve, reject) => {
+      let relationships: RelationshipResponse[] = [];
+
+      this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe))
+        .subscribe((response) => {
+          if(response && response.items && response.totalPages) {
+            response.items.forEach((item) => {
+              let contactsOfRelationship = this.allContacts?.find((x) => x.relationshipId === item.id);
+              const newItem = {
+                ...item,
+                contacts: contactsOfRelationship?.contacts ?? []
+              }
+              relationships.push(newItem);
+            });
+
+            console.log(relationships)
+            this.showBusy = false;
+            resolve({data: relationships, totalCount: response.totalItems})
+          }
+        }
+      ),
+      (error) => {
+        this.showBusy = false;
+        reject({data: [], totalCount: 0});
+      }
+    });
+  };
+
+  async loadAllErpVendors() {
     let erpVendors: ErpVendorResponse[] = [];
 
     const response = await this.loadErpVendorsByPage();
@@ -129,7 +199,7 @@ export class DistributorsGridComponent implements OnInit {
       erpVendors = erpVendors.concat(nextPageResponse.erpVendors);
     }
 
-    return erpVendors;
+    this.erpVendors = erpVendors;
   }
 
   async loadErpVendorsByPage(pageNumber = 1, pageSize = 100): Promise<{ erpVendors: ErpVendorResponse[]; totalPages: number }> {
@@ -143,39 +213,61 @@ export class DistributorsGridComponent implements OnInit {
     });
   }
 
-  private setupDatasource() {
-    this.gridOptions.dataSource = new CustomStore({
-      load: this.loadRelationships
-    });
+  async loadAllContacts() {
+    let contacts: ContactResponse[] = [];
+
+    const response = await this.loadContactsByPage();
+    contacts = [...response.contacts];
+
+    for(let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.loadContactsByPage(index);
+      contacts = contacts.concat(nextPageResponse.contacts);
+    }
+
+    return contacts;
   }
 
-  loadRelationships = (loadOptions): Promise<{ data: RelationshipResponse[], totalCount: number }> => {
-    const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
-    const pageSize = loadOptions['take'];
-    this.showBusy = true;
-
-    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
-    this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
-      this.showBusy = false;
-      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
-      return;
-    });
-
+  async loadContactsByPage(pageNumber = 1): Promise<{ contacts: ContactResponse[], totalPages: number }> {
     return new Promise((resolve, reject) => {
-      this.distributorManagementFacade.relationships$.pipe(takeUntil(this.unsubscribe))
-        .subscribe((response) => {
-          if(response && response.items && response.totalPages) {
-            this.showBusy = false;
-            resolve({data: response.items, totalCount: response.totalItems})
-          }
-        }
-      ),
-      (error) => {
+      this.distributorManagementFacade.loadContacts(pageNumber, 100);
+
+      this.distributorManagementFacade.isLoadContactsFailure$.pipe(take(1)).subscribe((_) => {
         this.showBusy = false;
+        this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadContactsFailure'));
+        reject({data: [], totalCount: 0});
+      });
+
+      this.distributorManagementFacade.contacts$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+        if(response && response.items) {
+          resolve({ contacts: response.items, totalPages: response.totalPages });
+        }
+      }),
+      (error) => {
         reject({data: [], totalCount: 0});
       }
     });
-  };
+  }
+
+  private groupContactsByRelationshipId(contacts) {
+    const groupedContacts = [];
+
+    contacts.forEach((contact) => {
+      const { id, relationshipId, email } = contact;
+
+      const existingGroup = groupedContacts.find(group => group.relationshipId === relationshipId);
+
+      if (existingGroup) {
+        existingGroup.contacts.push({ id, email });
+      } else {
+        groupedContacts.push({
+          relationshipId,
+          contacts: [{ id, email }]
+        });
+      }
+    });
+
+    return groupedContacts;
+  }
 
   private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;

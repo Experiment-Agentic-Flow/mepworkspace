@@ -102,7 +102,7 @@ interface IEnvironmentFeatures {
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
   showCurrencySymbol: boolean;
-  showVendorCode: boolean;
+  showAdditionalColumns: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

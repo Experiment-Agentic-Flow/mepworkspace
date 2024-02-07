@@ -2,6 +2,8 @@ import { Inject, Injectable } from "@angular/core";
 import { RelationshipManagerConfig } from "../config/relationship-manager.config";
 import { HttpClient } from "@angular/common/http";
 import {
+  ContactResponse,
+  CreateContactRequest,
   CreateRelationshipRequest,
   Paginated,
   RelationshipResponse,
@@ -58,5 +60,26 @@ export class RelationshipManagerService{
         )
       )
     );
+  }
+
+  getContacts(pageNumber: number, pageSize: number, distributorId: string): Observable<Paginated<ContactResponse>> {
+    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
+
+    if(distributorId) {
+      paramsObj.DistributorId = distributorId;
+    }
+
+    const searchParams = new URLSearchParams(paramsObj);
+    const url = `${this.relationshipManagerURI}/v1/contractorContacts?${searchParams.toString()}`;
+
+    return this.httpClient.get<Paginated<ContactResponse>>(url);
+  }
+
+  createContact(createContactRequest: CreateContactRequest): Observable<string> {
+    return this.httpClient.post<string>(`${this.relationshipManagerURI}/v1/contractorContacts`, createContactRequest);
+  }
+
+  deleteContact(contactId: string) {
+    return this.httpClient.delete(`${this.relationshipManagerURI}/v1/contractorContacts/${contactId}`, { observe: 'response' });
   }
 }

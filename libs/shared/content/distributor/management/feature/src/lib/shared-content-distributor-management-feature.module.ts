@@ -25,6 +25,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { DistributorActionsCellTemplateComponent } from './components/distributors-grid/templates/distributor-actions-cell-template.component';
 import { EditRelationshipComponent } from './components/edit-relationship-dialog/edit-relationship-dialog.component';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { EmailAddressesCellTemplateComponent } from './components/distributors-grid/templates/email-addresses-cell-template.component';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -89,6 +90,7 @@ export const distributorsFeatureRoutes: Route[] = [
     RelationshipStatusCellTemplateComponent,
     DistributorActionsCellTemplateComponent,
     DistributorDistanceCellTemplateComponent,
+    EmailAddressesCellTemplateComponent,
     AddDistributorComponent,
     RequestConnectionDialogComponent,
     RequestDistributorComponent,

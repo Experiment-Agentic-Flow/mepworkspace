@@ -106,5 +106,5 @@ interface IEnvironmentFeatures {
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
   showCurrencySymbol: boolean;
-  showVendorCode: boolean;
+  showAdditionalColumns: boolean;
 }

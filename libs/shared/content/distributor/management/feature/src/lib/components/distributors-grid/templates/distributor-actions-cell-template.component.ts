@@ -14,7 +14,7 @@ import { DistributorManagementFacade } from "@hcworkspace/shared/content/distrib
         id="editButton"
         type="button"
         class="theme-input-icon ticons ticons-edit action-icon"
-        (click)="onClick(cell.data.id)"
+        (click)="onClick(cell.data)"
       ></button>
     </div>
   `,
@@ -42,8 +42,8 @@ export class DistributorActionsCellTemplateComponent {
     private distributorFacade: DistributorManagementFacade
     ) {}
 
-  onClick(id: string) {
-    this.distributorFacade.selectedRelationshipId(id);
+  onClick(selectedRelationship: any) {
+    this.distributorFacade.selectedRelationshipId(selectedRelationship);
     this.distributorGrid.displayEditDialog = true;
   }
 }

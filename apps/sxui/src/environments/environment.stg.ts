@@ -50,7 +50,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: true,
     showDistributorStock: true,
     showCurrencySymbol: true,
-    showVendorCode: true,
+    showAdditionalColumns: true,
   },
   relationshipManagerURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
