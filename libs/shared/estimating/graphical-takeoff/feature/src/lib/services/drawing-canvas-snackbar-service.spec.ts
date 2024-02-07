@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DrawingCanvasSnackbarService } from './drawing-canvas-snackbar-service';
 
@@ -12,13 +12,11 @@ describe('DrawingCanvasSnackbarService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        DrawingCanvasSnackbarService,
-      ],
+      providers: [DrawingCanvasSnackbarService],
     });
   });
 
@@ -446,6 +444,41 @@ describe('DrawingCanvasSnackbarService', () => {
       expect(multiPageRunInProgressSpy).toHaveBeenCalledOnceWith(false);
       expect(multiPageRunNoScaleSpy).toHaveBeenCalledOnceWith(false);
       expect(annotationLinkTakeoffSpy).toHaveBeenCalledOnceWith(false);
+    });
+  });
+
+  describe('toggleManageSymbolPoints', () => {
+    it(`should set the manage symbol points config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.ManageSymbolPoints,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel',
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleManageSymbolPoints(true);
+
+      expect(service.manageSymbolPointsConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('symbolPoints.toast.drawCustomSymbolPointToastContent');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('symbolPoints.toast.cancelButton');
+    });
+
+    it(`should set the manage symbol points config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      service.toggleManageSymbolPoints(false);
+
+      expect(service.manageSymbolPointsConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
     });
   });
 });

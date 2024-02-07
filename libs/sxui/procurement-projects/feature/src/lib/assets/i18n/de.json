@@ -145,6 +145,7 @@
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Bei der Erstellung der Bestellung(en) ist ein Fehler aufgetreten; bitte versuchen Sie es erneut.",
+      "createQuotesFailure": "An error occurred creating the quote(s), please try again",
       "orderDialog": {
         "continue": "Fortfahren",
         "cancel": "Abbrechen",
