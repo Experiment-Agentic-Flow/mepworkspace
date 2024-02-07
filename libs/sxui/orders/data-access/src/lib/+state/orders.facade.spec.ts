@@ -11,7 +11,6 @@ import { initialState } from './orders.reducer';
 
 import {
   CreateOrdersRequest,
-  OrderEmailRequestModel,
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
@@ -425,11 +424,11 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
+      const contractorName = 'testContractorName';
 
-      subject.sendOrder(emailRequest);
+      subject.sendOrder(contractorName);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ emailRequest }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ contractorName }));
     });
   });
 
