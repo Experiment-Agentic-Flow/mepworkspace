@@ -143,4 +143,6 @@ export const TRIMBLE_CONNECT_ECOM_API_URI_FACTORY = new InjectionToken<Environme
         throw new Error(`Unsupported environment type: ${env}`);
     }
   },
+
+  // connect simple API
 });

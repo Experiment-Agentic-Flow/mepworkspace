@@ -1,0 +1,31 @@
+{
+  "name": "shared-platform-project-files-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/platform/project-files/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:data-access"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-project-files-data-access"],
+      "options": {
+        "jestConfig": "libs/shared/platform/project-files/data-access/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/shared/platform/project-files/data-access/**/*.ts"]
+      }
+    }
+  }
+}
