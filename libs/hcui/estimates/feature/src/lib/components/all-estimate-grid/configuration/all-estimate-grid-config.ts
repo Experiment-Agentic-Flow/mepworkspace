@@ -25,7 +25,8 @@ export class AllEstimateGridConfig {
     this.allowReorderingAndResizing(columnName);
     columnName.allowSorting = true;
 
-    const columnProjectName = this.columnDefinitions.projectId;
+    const columnProjectName = this.columnDefinitions.projectName;
+
     this.allowReorderingAndResizing(columnProjectName);
     columnProjectName.allowSorting = true;
 
