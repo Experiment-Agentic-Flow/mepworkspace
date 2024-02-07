@@ -87,26 +87,26 @@ describe('SummaryComponent', () => {
   });
 
   describe('onGridEmptyStatusCheck', () => {
-    it('should set disableUpdatePrices$ to true if event is true', () => {
+    it('should set isGridEmpty$ to true if event is true', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      component.disableUpdatePrices$.next(false);
+      component.isGridEmpty$.next(false);
       fixture.detectChanges();
 
       component.onGridEmptyStatusCheck(true);
 
-      expect(component.disableUpdatePrices$.value).toEqual(true);
+      expect(component.isGridEmpty$.value).toEqual(true);
     });
 
-    it('should set disableUpdatePrices$ to false if event is false', () => {
+    it('should set isGridEmpty$ to false if event is false', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      component.disableUpdatePrices$.next(true);
+      component.isGridEmpty$.next(true);
       fixture.detectChanges();
 
       component.onGridEmptyStatusCheck(false);
 
-      expect(component.disableUpdatePrices$.value).toEqual(false);
+      expect(component.isGridEmpty$.value).toEqual(false);
     });
   });
 
@@ -199,7 +199,7 @@ describe('SummaryComponent', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         fixture.detectChanges();
         const component = fixture.componentInstance;
-        component.disableUpdatePrices$.next(input.disabled);
+        component.isGridEmpty$.next(input.disabled);
 
         expect(component.toolbarItems.length).toBe(3);
         component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
@@ -475,30 +475,6 @@ describe('SummaryComponent', () => {
     });
   });
 
-  describe('onSelectionChanged', () => {
-    it('should set disableSendBom$ to false if event is true', () => {
-      const fixture = TestBed.createComponent(SummaryComponent);
-      const component = fixture.componentInstance;
-      component.disableSendBom$.next(true);
-      fixture.detectChanges();
-
-      component.onGridSelectionChanged(true);
-
-      expect(component.disableSendBom$.value).toEqual(false);
-    });
-
-    it('should set disableSendBom$ to true if event is false', () => {
-      const fixture = TestBed.createComponent(SummaryComponent);
-      const component = fixture.componentInstance;
-      component.disableSendBom$.next(false);
-      fixture.detectChanges();
-
-      component.onGridSelectionChanged(false);
-
-      expect(component.disableSendBom$.value).toEqual(true);
-    });
-  });
-
   describe('Quote Changes Deactivate Guard', () => {
     describe('canDeactivate', () => {
       it('should return true if cannotDeactivate flag is false', () => {
@@ -636,7 +612,7 @@ describe('SummaryComponent', () => {
     });
   });
 
-  /* 
+  /*
     Async/promise function not letting allow move next line synchronously eventhough tried fakeAsync/waitForAsync
      These test cases are commented out for now
      Will be uncommented once we find a way to test async/promise function
@@ -660,7 +636,7 @@ describe('SummaryComponent', () => {
   //     } as ValueChangedEvent;
 
   //     fileUploader.onValueChanged.emit(valueChangedEvent);
-      
+
   //     expect(toastService.success).toHaveBeenCalledWith('Manufacturer prices uploaded successfully');
   //   }));
 

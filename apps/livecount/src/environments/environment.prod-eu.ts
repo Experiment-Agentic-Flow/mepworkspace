@@ -20,7 +20,7 @@ export const environment: IEnvironment = {
   patternURI: 'https://euservices.trimbleplatform.com/autocount',
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
-  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
+  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata',
   estimateDataURIV2: 'https://euservices.trimbleplatform.com/estimatedata/v2/estimate',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   drawingCompareSettings: {
@@ -36,7 +36,6 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   licenseFeatures: [

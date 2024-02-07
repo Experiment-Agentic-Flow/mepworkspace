@@ -36,6 +36,8 @@ export class GlobalConstants {
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
+    public static SYSTEM_DELETED_SUCCESS: string = "systemDeletedSuccess";
+    public static SYSTEM_RENAMED_SUCCESS: string = "systemRenamedSuccess";
 
 
     // System State Manager Keys

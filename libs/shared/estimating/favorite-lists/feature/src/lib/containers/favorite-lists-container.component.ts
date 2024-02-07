@@ -5,7 +5,7 @@ import { StateService } from '../application-services/state.service';
 import { combineLatest } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, switchMap } from 'rxjs/operators';
-import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
 
 @Component({
@@ -36,14 +36,14 @@ export class FavoriteListsContainerComponent {
       switchMap((applicationSettings) => {
         return this.stateService.getSearchConfigs(this.availableIndustries).pipe(
           map((searchConfigs) => {
-            const options: ContentListOptions = {
+            const options = createContentListOptions({
               scope: this.scope,
               categories: [this.scope, applicationSettings.region],
               addListItemOptions: {
                 searchConfigs: searchConfigs,
               },
               columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
-            };
+            });
             return options;
           })
         );
