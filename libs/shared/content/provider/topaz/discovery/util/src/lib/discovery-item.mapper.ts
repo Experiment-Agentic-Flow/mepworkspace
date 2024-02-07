@@ -103,7 +103,7 @@ const determinePriceLaborDetail = (
     // The below appears to be attempting to default the price and labor quantities (to match) if one or the other is missing. 
     // Added a guard to check if price or laborHour values exists or else we risk providing the wrong values
     // The responsbilities should be reviewed by HON-19504
-    if (!unitPrice && !priceQuantity && laborQuantity) {
+    if (laborQuantity && !unitPrice && !priceQuantity) {
       priceQuantity = laborQuantity;
     } 
     else if (priceQuantity && !laborQuantity && !laborHours) {
