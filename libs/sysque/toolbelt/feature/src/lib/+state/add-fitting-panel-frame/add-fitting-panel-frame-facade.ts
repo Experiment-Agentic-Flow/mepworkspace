@@ -11,9 +11,12 @@ import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//tooltip-item-info";
+import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 
 @Injectable({providedIn:'root'})
 export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
+    tooltipInfo = new TooltipItemInfo();
 
     constructor(private store:Store, private localStorageService:LocalStorageService,private backendService:BackendService, private stateManager: SystemStateManager){
 
@@ -70,5 +73,9 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
 
     resetDockedState(){
         this.stateManager.getDockedModeState();
+    }
+
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
+        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
     }
 }

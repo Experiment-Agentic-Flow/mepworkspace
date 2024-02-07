@@ -9,6 +9,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
 import { convertFileForlderItemsToTreeViewItems, convertFileOrFolderItemToTreeView, convertTreeViewItemToFileOrFolder } from '../file-folder.utils';
 import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-tree-view-vm';
+import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -87,6 +88,26 @@ export class BackendService {
 
   downloadFitting(itemId: string): boolean {
     const result = this.messageHandler.sendRequest('DownloadFitting', [itemId]);
+    return result as boolean;
+  }
+
+  downloadMissingFamilies(): boolean {
+    const result = this.messageHandler.sendRequest('DownloadMissingFamilies');
+    return result as boolean;
+  }
+
+  checkIfMissingFamilies(): DownloadFamiliesReturnCodes {
+    const result = this.messageHandler.sendRequest('CheckIfMissingFamilies');
+    return result as DownloadFamiliesReturnCodes;
+  }
+
+  checkIfUnreferencedFamilies(system: string): DownloadFamiliesReturnCodes {
+    const result = this.messageHandler.sendRequest('CheckIfUnreferencedFamilies', [system]);
+    return result as DownloadFamiliesReturnCodes;
+  }
+
+  downloadUnreferencedFamilies(system: string): boolean {
+    const result = this.messageHandler.sendRequest('DownloadUnreferencedFamilies', [system]);
     return result as boolean;
   }
 

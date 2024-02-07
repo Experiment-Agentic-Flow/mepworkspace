@@ -1,4 +1,4 @@
-import {  Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy, Inject } from '@angular/core';
+import {  Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy, Inject, NgZone, ChangeDetectorRef } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
@@ -7,8 +7,8 @@ import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/sy
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { APP_SHELL_FACADE_TOKEN, IAppShellFacade } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
-
-
+import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -36,9 +36,20 @@ export class AppShellComponent implements OnInit, OnDestroy {
   msgPopupTitle: string = '';
   msgPopupContent: string = '';
   selectSysquePopup$: any;
+  isLoading = false;
+  areMissing = false;
+  isError = false;
+  dialogTitle = '';
+  dialogBody = '';
+  buttonOkOrYes = '';
+  isButtonNoDisabled = true;
+  alertType: string;
+  alertMessage: string;
+  showClose = false;
+  downloadProgress = 10;
 
   constructor(
-    @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
+    @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade, private zone: NgZone, private cd: ChangeDetectorRef
   ) {}
   ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
@@ -58,7 +69,73 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.msgPopupContent = '';
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
+
+  ngAfterViewInit() {
+    this.checkIfMissingFamilies();
+    this.cd.detectChanges();
+  }
   
+  checkIfMissingFamilies(){
+    const result: DownloadFamiliesReturnCodes = this.facade.checkIfMissingFamilies();
+    switch(result){
+      case DownloadFamiliesReturnCodes.Download:
+        this.areMissing = true;
+        this.isError = false;
+        this.buttonOkOrYes = "YES";
+        this.isButtonNoDisabled = false;
+        this.dialogTitle = "Download missing families";
+        this.dialogBody = "SysQue has found there are families missing. Would you like to download these now?";
+        break;
+      case DownloadFamiliesReturnCodes.NotDownload:
+        this.areMissing = false;
+        this.isError = false;
+        break;
+      case DownloadFamiliesReturnCodes.Error:
+        this.areMissing = false;
+        this.isError = true;
+        this.dialogTitle = "Unable to download missing families";
+        this.dialogBody = "Unable to download missing families... Please contact administrator";
+        this.buttonOkOrYes = "OK";
+        this.isButtonNoDisabled = true;
+        break;
+    }
+  }
+
+  onYesClick(){
+    this.areMissing = false;
+    if(this.buttonOkOrYes === 'YES'){
+      this.isLoading = true;
+      this.showClose = false;
+      this.alertType = AlertType.Info;
+      this.alertMessage = "<strong>Downloading</strong>  missing families";
+      this.downloadProgress = 10;
+      const intervalId = setInterval(() => {
+        this.zone.run(() => {
+          this.cd.detectChanges();
+          this.downloadProgress = (this.downloadProgress || 0) + 20;
+          if (this.downloadProgress >= 100) {
+            clearInterval(intervalId); 
+            this.isError = !this.facade.downloadMissingFamilies();
+            if (this.isError) {
+              this.dialogTitle = "Unable to download missing families";
+              this.dialogBody = "Unable to download missing families... Please contact administrator";
+              this.buttonOkOrYes = "OK";
+              this.isButtonNoDisabled = true;
+            }
+            this.isLoading = false;
+          }
+        });
+      }, 1500);
+    }else{
+      this.isError = false;
+    }
+
+  }
+
+  onNoClick(){
+    this.areMissing = false;
+    this.isLoading = false;
+  }
 
   resolvePopupVisibility(config: SysquePopupConfig) {
     if (config) {
