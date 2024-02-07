@@ -91,14 +91,27 @@ const determinePriceLaborDetail = (
       laborUnit = accubidData.uom.trim();
     }
 
-    if (!priceQuantity && laborQuantity) {
+    const mcaaLabor = response.contributors?.find(
+      (contributor) => contributor.provider === Contributor.MCAA
+    )?.labor;
+
+    if (mcaaLabor) {
+      laborHours = mcaaLabor.rates.find(r => r.type === 'com').value;
+      laborQuantity = mcaaLabor.uomQuantity;
+    }
+
+    // The below appears to be attempting to default the price and labor quantities (to match) if one or the other is missing. 
+    // Added a guard to check if price or laborHour values exists or else we risk providing the wrong values
+    // The responsbilities should be reviewed by HON-19504
+    if (!unitPrice && !priceQuantity && laborQuantity) {
       priceQuantity = laborQuantity;
-    } else if (!priceQuantity && !laborQuantity) {
+    } 
+    else if (priceQuantity && !laborQuantity && !laborHours) {
+      laborQuantity = priceQuantity;
+    }
+    else if (!priceQuantity && !laborQuantity && !unitPrice && !laborHours) {
       priceQuantity = 1;
       laborQuantity = 1;
-    }
-    if (priceQuantity && !laborQuantity) {
-      laborQuantity = priceQuantity;
     }
   }
   return {
