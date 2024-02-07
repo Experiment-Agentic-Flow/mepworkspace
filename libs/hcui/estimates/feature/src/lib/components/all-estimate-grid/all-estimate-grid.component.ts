@@ -1,13 +1,13 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { filter, take, withLatestFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { StateService } from '../../application-services/state.service';
-import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { ActivatedRoute } from '@angular/router';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { filter, take, withLatestFrom } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -54,7 +54,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.isDataLoaded = true;
       });
 
-      this.user = this.route.snapshot.data['user'];
+    this.user = this.route.snapshot.data['user'];
   }
 
   onCreateEstimate() {
