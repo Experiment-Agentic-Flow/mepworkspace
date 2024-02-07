@@ -1,15 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { LoadQueryBuilder } from './load-query-builder';
+import { MockService } from 'ng-mocks';
 
 describe('LoadQueryBuilder', () => {
-  let httpClient: jest.Mocked<HttpClient>;
+  let httpClient: HttpClient;
   let loadQueryBuilder: LoadQueryBuilder;
 
   beforeEach(() => {
-    httpClient = {
-      get: jest.fn(),
-    } as any;
+    httpClient = MockService(HttpClient);
 
     loadQueryBuilder = new LoadQueryBuilder('baseURI', 'loadEndpoint', 'resourceId', httpClient);
   });
@@ -28,7 +27,7 @@ describe('LoadQueryBuilder', () => {
     });
 
     it('should return an empty array if the response is invalid', async () => {
-      httpClient.get.mockReturnValue(of({}));
+      jest.spyOn(httpClient, 'get').mockReturnValue(of({}));
 
       const result = await loadQueryBuilder.execute();
 
@@ -36,7 +35,7 @@ describe('LoadQueryBuilder', () => {
     });
 
     it('should return the response if the response is valid', async () => {
-      httpClient.get.mockReturnValue(of({ data: [{ id: '1' }], totalCount: 1 }));
+      jest.spyOn(httpClient, 'get').mockReturnValue(of({ data: [{ id: '1' }], totalCount: 1 }));
 
       const result = await loadQueryBuilder.execute();
 
@@ -44,7 +43,7 @@ describe('LoadQueryBuilder', () => {
     });
 
     it('should return an empty array if the response is invalid', async () => {
-      httpClient.get.mockImplementation(() => throwError(() => new Error('test')));
+      jest.spyOn(httpClient, 'get').mockImplementation(() => throwError(() => new Error('test')));
 
       const result = await loadQueryBuilder.execute();
 

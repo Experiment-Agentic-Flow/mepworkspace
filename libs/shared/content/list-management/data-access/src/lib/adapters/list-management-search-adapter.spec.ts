@@ -98,6 +98,7 @@ describe('ListManagementSearchAdapter', () => {
       } as SearchParams;
       subject.runSearchQuery(searchParams).subscribe((response) => (result = response));
 
+      expect(contentListManagementService.loadListItems).toHaveBeenCalledWith(listId, sourceFilters);
       expect(result).toEqual({ data: expected });
     });
   });
@@ -120,6 +121,7 @@ describe('ListManagementSearchAdapter', () => {
       subject.loadFilterCategories().subscribe((categories) => (result = categories));
 
       const category = result[0];
+      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories);
       expect(category.id).toBeDefined();
       expect(category.filterKey).toEqual('list-id-1');
       expect(category.filterHeading).toEqual('list-description-1');
@@ -148,6 +150,7 @@ describe('ListManagementSearchAdapter', () => {
       subject.loadFilterSubCategories('list-id-1', 'list-id-1').subscribe((categories) => (result = categories));
 
       const category = result[0];
+      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories, 'list-id-1');
       expect(category.id).toBeDefined();
       expect(category.filterKey).toEqual('list-id-2');
       expect(category.filterHeading).toEqual('list-description-2');
