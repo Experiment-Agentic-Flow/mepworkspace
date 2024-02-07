@@ -179,20 +179,18 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   );
 
   updateProjectNameForEstimates(estimates, projects) {
-    let allEstimatesInfo: EstimateInfo[] = [];
+    const allEstimatesInfo: EstimateInfo[] = [];
+
+    let projectMap = new Map(projects.map(project => [project.id, project.name]));
+
     estimates.forEach(estimate => {
-
-      let containedProject = projects.find(project =>
-        project.id === estimate.projectId
-      );
-
       let newEstimate = {
         ...estimate,
       };
-      if (containedProject) {
-        newEstimate.projectName = containedProject.name;
-      }
-      else if (estimate.projectId) {
+
+      if (projectMap.has(estimate.projectId)) {
+        newEstimate.projectName = projectMap.get(estimate.projectId);
+      } else if (estimate.projectId) {
         newEstimate.projectName = this.translocoService.translate('mepEstimates.projectWithoutAccess');
       }
 
@@ -201,6 +199,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
     return allEstimatesInfo;
   }
+
   constructor(
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,
