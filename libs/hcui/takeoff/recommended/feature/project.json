@@ -5,5 +5,29 @@
   "prefix": "hcworkspace",
   "tags": ["scope:hcui", "type:feature"],
   "projectType": "library",
-  "targets": {}
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/recommended/feature/**/*.ts",
+          "libs/hcui/takeoff/recommended/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-recommended-feature"],
+      "options": {
+        "jestConfig": "libs/hcui/takeoff/recommended/feature/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  }
 }

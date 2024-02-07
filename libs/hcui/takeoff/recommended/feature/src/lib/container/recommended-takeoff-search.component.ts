@@ -9,6 +9,5 @@ import { Component, Input, OnInit } from '@angular/core';
 export class RecommendedTakeoffSearchComponent  {
   @Input() isAutoFittingsEnabled = false;
 
-  constructor(
-  ) {}
+  constructor() {}
 }
