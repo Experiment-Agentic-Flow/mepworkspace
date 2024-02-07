@@ -128,36 +128,24 @@ export class DistributorsGridComponent implements OnInit {
     this.showBusy = true;
 
     combineLatest([this.stateService.showAdditionalColumns$, this.stateService.isSendToERPEnabled$])
-      .pipe(take(1))
-      .subscribe(([isVisible, isSendEnabled]) => {
-        this.isErpVendorVisible = isVisible && isSendEnabled;
-
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(async ([isVisible, isSendEnabled]) => {
         switch(true) {
           case isVisible && !isSendEnabled:
-            this.loadAllContacts().then((contacts) => {
-              this.allContacts = this.groupContactsByRelationshipId(contacts);
-            });
+            await this.loadAllContacts();
+            this.loadRelationships(pageNumber, pageSize);
             break;
 
           case isVisible && isSendEnabled:
-            this.loadAllContacts().then((contacts) => {
-              this.allContacts = this.groupContactsByRelationshipId(contacts);
-              this.loadAllErpVendors();
-            });
+            await this.loadAllContacts();
+            await this.loadAllErpVendors();
+            this.loadRelationships(pageNumber, pageSize);
+            break;
+
+          default:
+            this.loadRelationships(pageNumber, pageSize);
             break;
         }
-    });
-
-    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
-    this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
-      this.showBusy = false;
-      this.gridOptions.noDataInfoGraphic = {
-        imageSrc: 'assets/estimation/images/sad-faces.svg',
-        title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
-        message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
-      };
-      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
-      return;
     });
 
     return new Promise((resolve, reject) => {
@@ -175,7 +163,6 @@ export class DistributorsGridComponent implements OnInit {
               relationships.push(newItem);
             });
 
-            console.log(relationships)
             this.showBusy = false;
             resolve({data: relationships, totalCount: response.totalItems})
           }
@@ -187,6 +174,20 @@ export class DistributorsGridComponent implements OnInit {
       }
     });
   };
+
+  loadRelationships(pageNumber: number, pageSize: number) {
+    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
+    this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
+      this.showBusy = false;
+      this.gridOptions.noDataInfoGraphic = {
+        imageSrc: 'assets/estimation/images/sad-faces.svg',
+        title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
+        message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
+      };
+      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
+      return;
+    });
+  }
 
   async loadAllErpVendors() {
     let erpVendors: ErpVendorResponse[] = [];
@@ -224,7 +225,7 @@ export class DistributorsGridComponent implements OnInit {
       contacts = contacts.concat(nextPageResponse.contacts);
     }
 
-    return contacts;
+    this.allContacts = this.groupContactsByRelationshipId(contacts);
   }
 
   async loadContactsByPage(pageNumber = 1): Promise<{ contacts: ContactResponse[], totalPages: number }> {
