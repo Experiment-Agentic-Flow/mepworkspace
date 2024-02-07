@@ -13,8 +13,6 @@ export interface ISystemPanelFrameFacade{
 
     getDockedState():SysqueElectricalState;
 
-    getStateChangeNotifications():Observable<string>;
-
     notifyGetFittingsListAction(system: string, value: any): unknown;
 
     notifyGetCategoryListAction(systemName: string):void;
@@ -62,6 +60,8 @@ export interface ISystemPanelFrameFacade{
     getWireFillList(projectName:string):void;
     
     selectWireFillList():Observable<string[]>;
+
+    updateSystemList():void;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>('SYSTEM_PANEL_FRAME_FACADE_TOKEN');

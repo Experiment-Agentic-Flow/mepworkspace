@@ -315,6 +315,8 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   handleContextMenuItem(item: string) {
+    this.facade.updateLocalStorage('scope', GlobalConstants.DOCKED_SYSTEM_STATE);
+
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case 'Create System':
@@ -359,8 +361,22 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   storageEventListener(event: StorageEvent) {
+    const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
     if (event && event.key === GlobalConstants.DOCKED_SYSTEM_STATE) {
       this.dockedState = event.newValue && JSON.parse(event.newValue);
+    }
+
+    if (event &&  systemActions.includes(event.key)) {
+      this.facade.updateSystemList();
+      this.stateSystemInfo$ = this.facade.selectSystems();
+    }
+
+    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+      this.categoryList$ = of([]); 
+      this.fittingsList$ = of([]);
+      this.stateCategoryList$ = of([]);
+      this.fittingsList = []; 
+      
     }
   }
 }

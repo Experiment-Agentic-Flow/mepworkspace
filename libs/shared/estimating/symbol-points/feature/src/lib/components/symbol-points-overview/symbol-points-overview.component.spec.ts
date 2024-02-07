@@ -1,12 +1,12 @@
-import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Region } from '@hcworkspace/shared/application-settings/model';
+import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint, SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.services';
 import { SymbolPointsOverviewComponent } from './symbol-points-overview.component';
@@ -16,18 +16,6 @@ describe('SymbolPointsOverviewComponent', () => {
   let fixture: ComponentFixture<SymbolPointsOverviewComponent>;
   let symbolPointsFacade: SymbolPointsFacade;
   let stateService: StateService;
-
-  @Component({ selector: 'mep-point-style-viewer', template: '' })
-  class PointStyleViewerStubComponent {
-    @Input() circleStyle: string = '';
-    @Input() symbolPointId: string = '';
-    @Input() fill: string = '';
-    @Input() strokeColor: string = '';
-    @Input() strokeWidth: number = 0;
-    @Input() radius: number = 0;
-    @Input() height = 44;
-    @Input() width = 44;
-  }
 
   beforeEach(async () => {
     symbolPointsFacade = MockService(SymbolPointsFacade, {
@@ -52,8 +40,7 @@ describe('SymbolPointsOverviewComponent', () => {
         }),
         DevextremeTestDoublesModule,
       ],
-      // MockComponent(PointStyleViewerStubComponent), doesn't work
-      declarations: [SymbolPointsOverviewComponent, PointStyleViewerStubComponent],
+      declarations: [SymbolPointsOverviewComponent, MockComponent(PointStyleViewerComponent)],
       providers: [
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: StateService, useValue: stateService },
