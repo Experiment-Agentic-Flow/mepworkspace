@@ -949,6 +949,21 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isSplitDisabled).toBeFalsy();
     });
 
+    it('should show recommended takeoff on bottom panel when recommended items tab option clicked', () => {
+      takeoffToolbarComponent.recommendedTakeoffClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Recommended);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
+    });
+
     it('should show custom items on bottom panel when custom item tab option clicked', () => {
       takeoffToolbarComponent.addCustomItemClicked.emit();
       fixture.detectChanges();

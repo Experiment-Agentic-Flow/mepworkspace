@@ -7,7 +7,5 @@ import { Component, Input, OnInit } from '@angular/core';
   styleUrls: ['./recommended-takeoff-search.component.scss'],
 })
 export class RecommendedTakeoffSearchComponent  {
-  @Input() isAutoFittingsEnabled = false;
-
   constructor() {}
 }
