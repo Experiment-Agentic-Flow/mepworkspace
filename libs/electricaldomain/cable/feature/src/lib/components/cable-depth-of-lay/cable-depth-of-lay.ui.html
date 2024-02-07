@@ -1,0 +1,48 @@
+<div 
+    *ngIf="{settings: inGroudProperties$ | async, opts: inGroudPropertiesOptions$ | async, calcValue: calculatedCd$ | async } as inGroudProperties">
+    <div *ngIf="inGroudProperties.settings !== undefined && inGroudProperties.opts !== undefined && inGroudProperties.opts.depthOfLay.available">
+        <div class="correction-factor-container">
+            <div class="correction-factor-sub-container">
+                <div class="modus-text-input correction-factor-label-inputtext-container">
+                    <div class="label-container">
+                        <label class="label-text-normal" style="line-height: 32px;">Depth of Lay (m)</label>
+                    </div>
+                    <div class="input-container medium"
+                        [ngClass]="{'error' : checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay) === false }">
+                        <input inputmode="numeric" maxlength="10" type="number" name="dol" id="dol"
+                            [(ngModel)]="inGroudProperties.settings.depthOfLay"
+                            (change)="onUpdateDepthOfLay(inGroudProperties.settings.depthOfLay)"
+                            (keyup)="checkApplyBtnStatus()" />
+                    </div>
+                    <label *ngIf="!checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay)"
+                        class="sub-text error">Depth of Lay should be between
+                        {{inGroudProperties.opts.depthOfLay.minValue}} m and {{inGroudProperties.opts.depthOfLay.maxValue}} m</label>
+                </div>
+
+                <div class="modus-text-input correction-factor-label-inputtext-container">
+                    <div class="label-container">
+                        <label class="label-text-normal" style="width: 184px; line-height: 32px;">Cd</label>
+                        <div class="correction-factor-override-button-container">
+                            <mep-electricaldomain-override-button [shouldOverride]="inGroudProperties.settings.shouldOverrideCd"
+                                (updateOverride)="onUpdateShouldOverrideCd($event)">
+                            </mep-electricaldomain-override-button>
+                        </div>
+                    </div>
+                    <div class="modus-text-input"
+                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCd === false}">
+                        <div class="input-container medium correction-factor-input-text"
+                            [ngClass]="{'error' : checkIfCdValid(cd.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd) === false }">
+                            <input inputmode="numeric" maxlength="10" type="number" name="cd" id="cd" #cd
+                                [(ngModel)]="inGroudProperties.settings.shouldOverrideCd === true ? inGroudProperties.settings.overrideCd : inGroudProperties.calcValue"
+                                (change)="onUpdateOverrideCd(cd.value)" (keyup)="checkApplyBtnStatus()" />
+                        </div>
+                        <label *ngIf="!checkIfCdValid(cd.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"
+                            class="sub-text error">Overriden Cd should be between
+                            {{inGroudProperties.opts.overrideCd.minValue}} and {{inGroudProperties.opts.overrideCd.maxValue}}</label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -89,7 +89,7 @@ describe('GaugesGridColumnDefinition', () => {
         });
       });
 
-      [
+      test.each([
         {
           isMetric: true,
           validationRules: validRulesMetricWeight,
@@ -98,8 +98,7 @@ describe('GaugesGridColumnDefinition', () => {
           isMetric: false,
           validationRules: validRulesImperialWeight,
         },
-      ].forEach((testData) => {
-        it(`should configure the weight validation rules according to the isMetric value`, () => {
+      ]) (`should configure the weight validation rules according to the isMetric value`, (testData) => {
           TestBed.overrideProvider(UnitConversionService, {
             useValue: {
               isMetric: testData.isMetric
@@ -112,7 +111,6 @@ describe('GaugesGridColumnDefinition', () => {
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
           expect(definitions.weight.validationRules).toEqual(testData.validationRules);
-        });
       });
 
       it('should call keyDownValidator when onKeyDown is triggered', () => {
@@ -209,7 +207,7 @@ describe('GaugesGridColumnDefinition', () => {
         });
       });
 
-      [
+      test.each([
         {
           isMetric: true,
           validationRules: validRulesMetricFlatSheetPrice,
@@ -218,21 +216,19 @@ describe('GaugesGridColumnDefinition', () => {
           isMetric: false,
           validationRules: validRulesImperialFlatSheetPrice,
         },
-      ].forEach((testData) => {
-        it(`should configure the flat sheet price validation rules according to the isMetric value`, () => {
-          TestBed.overrideProvider(UnitConversionService, {
-            useValue: {
-              isMetric: testData.isMetric
-            }
-          });
-
-          const transloco = TestBed.inject(TranslocoService);
-          jest.spyOn(transloco, "translate").mockReturnValue(testData.validationRules[0].message);
-
-          const definitions = TestBed.inject(GaugesGridColumnDefinition);
-
-          expect(definitions.flatSheetPrice.validationRules).toEqual(testData.validationRules);
+      ]) (`should configure the flat sheet price validation rules according to the isMetric value`, (testData) => {
+        TestBed.overrideProvider(UnitConversionService, {
+          useValue: {
+            isMetric: testData.isMetric
+          }
         });
+
+        const transloco = TestBed.inject(TranslocoService);
+        jest.spyOn(transloco, "translate").mockReturnValue(testData.validationRules[0].message);
+
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
+
+        expect(definitions.flatSheetPrice.validationRules).toEqual(testData.validationRules);
       });
 
       it('should call keyDownValidator when onKeyDown is triggered', () => {

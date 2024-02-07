@@ -93,6 +93,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           .duplicateEstimate(action.estimateIdToCopyFrom, action.estimate, action.isNewProject, action.projectInfo)
           .pipe(
             switchMap(() => {
+              localStorage.setItem('lastDuplicateEstimateId-' + action.userId, action.estimateIdToCopyFrom);
               return EMPTY;
             }),
             catchError((error) => {
@@ -160,14 +161,14 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   loadCustomerEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.loadCustomerEstimates),
-      switchMap((action) => {
-        return this.estimateDataService.loadCustomerEstimates(action.allUserProjects).pipe(
+      switchMap(() => {
+        return this.estimateDataService.loadCustomerEstimates().pipe(
           map((estimatesList) => {
             return HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimatesList });
           }),
           catchError((error) => {
-            console.error('Estimates Load Error', error);
-            this.apiErrorRaise(error, 'loadEstimates');
+            console.error('Load Customer Estimates Error', error);
+            this.apiErrorRaise(error, 'loadCustomerEstimates');
             return of(HcuiEstimateActions.loadCustomerEstimatesFailed({ errorMessage: error }));
           })
         );
