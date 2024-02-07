@@ -5,6 +5,7 @@ import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable, of } from 'rxjs';
 import { EstimatesConfig } from '../config/estimates.config';
 import { Guid } from 'guid-typescript';
+import { COPYJOB_ORCHESTRATOR_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +14,10 @@ export class EstimateDataService {
   private requestOptions = { headers: {} };
   readonly defaultApplicationId = 'mep';
 
-  constructor(@Inject(EstimatesConfig) private env: EstimatesConfig, private httpClient: HttpClient) {
+  constructor(
+    @Inject(EstimatesConfig) private env: EstimatesConfig,
+    @Inject(COPYJOB_ORCHESTRATOR_URI_BASE) private copyjobURI,
+    private httpClient: HttpClient) {
     this.requestOptions = { headers: { 'X-Application': env.applicationId ?? this.defaultApplicationId } };
   }
 
@@ -81,7 +85,7 @@ export class EstimateDataService {
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
     };
 
-    return this.httpClient.post<any>(`${this.env.copyJobOrchestratorURI}/copyjob/duplicate`, request);
+    return this.httpClient.post<any>(`${this.copyjobURI}/copyjob/duplicate`, request);
   }
 
   loadCustomerEstimates(): Observable<EstimateInfo[]> {

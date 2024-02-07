@@ -13,8 +13,8 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -27,7 +27,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -37,11 +37,9 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const copyJobOrchestratorConfigStub = {
-      copyJobSagaHubConfig: {
-        url: 'test_url',
-        hubName: 'duplicateEstimateTest',
-      },
-    } as CopyJobOrchestratorConfig;
+        hubName: 'DuplicateHub',
+        url: 'http://copyJobOrchestrator.service'
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule,
@@ -49,28 +47,28 @@ describe('HcuiEstimatesEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-            defaultLang: 'en',
+             defaultLang: 'en',
           }
         }),
       ],
       providers: [
         HcuiEstimatesEffects,
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService, { success() { }, error() { } }) },
+        { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         {
           provide: HcuiEstimatesFacade,
           useFactory: () =>
             MockService(HcuiEstimatesFacade, <any>{
-              setFinalPricingCheckInProgress: () => { },
-              raiseApiError: () => { },
+              setFinalPricingCheckInProgress: () => {},
+              raiseApiError: () => {},
               get allEstimates$() {
                 return EMPTY;
               },
             }),
         },
-        { provide: CopyJobOrchestratorConfig, useFactory: () => copyJobOrchestratorConfigStub },
+        { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
       ],
@@ -195,10 +193,14 @@ describe('HcuiEstimatesEffects', () => {
       {
         isNewProject: false,
         projectInfo: { projectId: '11' },
+        userId: '123',
       },
-      { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' } },
+      { isNewProject: true,
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+        userId: '123'
+      },
     ].forEach((data) => {
-      it('should call estimate data service and return EMPTY if the duplicate is successfully', () => {
+      it('should call estimate data service and return EMPTY and set lastDuplicateEstimateId on local storage if the duplicate is successfully', () => {
         const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
         const subject = TestBed.inject(HcuiEstimatesEffects);
         const estimateId = '112';
@@ -213,11 +215,14 @@ describe('HcuiEstimatesEffects', () => {
             estimate: estimate,
             isNewProject: data.isNewProject,
             projectInfo: data.projectInfo,
+            userId: data.userId,
           }),
         });
 
         expect(subject.duplicateEstimate$).toBeObservable(cold(''));
+        expect(localStorage.getItem('lastDuplicateEstimateId-' + data.userId)).toEqual(estimateId);
         expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, data.isNewProject, data.projectInfo);
+        localStorage.removeItem('lastDuplicateEstimateId-' + data.userId);
       });
     });
 
@@ -272,12 +277,6 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   it('should start hub and handle "DuplicateEstimateCompleted" event', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      hubName: 'DuplicateHub',
-      url: 'http://copyJobOrchestrator.service',
-    };
-
     const estimate: Estimate = <any>{
       id: 'estimate-1',
     };
@@ -320,12 +319,6 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   it('should start hub and handle "DuplicateEstimateFailed" event', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      hubName: 'DuplicateHub',
-      url: 'http://copyJobOrchestrator.service',
-    };
-
     const errorMessage: string = 'duplicate estimate failed';
     const duplicateResult = { success: true, errorMessage: errorMessage };
     const hub = {
@@ -365,12 +358,6 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   it('should filter the hub', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      hubName: 'DuplicateHub',
-      url: 'http://copyJobOrchestrator.service',
-    };
-
     spyOn(ngrxSignalr, 'switchMapHubToAction').and.callThrough();
     spyOn(ngrxSignalr, 'startSignalRHub').and.callThrough();
 
@@ -388,11 +375,6 @@ describe('HcuiEstimatesEffects', () => {
     actions$ = hot('a|', {
       a: signalrDisconnected({ hubName: 'DuplicateHub', url: 'http://copyJobOrchestrator.service' }),
     });
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      hubName: 'DuplicateHub',
-      url: 'http://copyJobOrchestrator.service',
-    };
 
     const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
 
@@ -437,7 +419,6 @@ describe('HcuiEstimatesEffects', () => {
           status: 'Draft',
         },
       ] as EstimateInfo[];
-
       const allUserProjects = [
         {
           id: 'test1',
@@ -448,7 +429,6 @@ describe('HcuiEstimatesEffects', () => {
           name: 'Test 2',
         },
       ];
-
       const estimatesExpected = [
         {
           id: 'a',
@@ -477,7 +457,6 @@ describe('HcuiEstimatesEffects', () => {
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const errorMessage = { message: 'Server error' } as any;
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(throwError(errorMessage));
-
       const allUserProjects = [
         {
           id: 'test1',
@@ -488,7 +467,6 @@ describe('HcuiEstimatesEffects', () => {
           name: 'Test 2',
         },
       ];
-
       actions$ = hot('a', {
         a: HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects }),
       });
@@ -499,6 +477,7 @@ describe('HcuiEstimatesEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
+
   describe('updateProjectName', () => {
     it('should set Project without access into projectName when projectId is not in the second list', () => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -586,5 +565,4 @@ describe('HcuiEstimatesEffects', () => {
       expect(result).toEqual(estimatesExpected);
     })
   });
-
 });

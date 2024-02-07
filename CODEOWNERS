@@ -12,7 +12,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Galaxy                 vasistan_shakkaravarthi@trimble.com dinesh_chandramohan@trimble.com
 @@@Analytics              rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
 @@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com vasistan_shakkaravarthi@trimble.com
-@@@Atom                   sergiu_solomon@trimble.com christopher_s_johnson@trimble.com rich_olson@trimble.com george_folea@trimble.com mariamagdalena_marin@trimble.com
+@@@Atom                   sergiu_solomon@trimble.com rich_olson@trimble.com george_folea@trimble.com mariamagdalena_marin@trimble.com
 @@@Clams                  gabriel_dianu@trimble.com florin_minecuta@trimble.com ana_pantelemon@trimble.com mike_riley@trimble.com paul_walton@trimble.com kim_leach@trimble.com
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
@@ -113,6 +113,7 @@ libs/shared/estimating/custom-assemblies/	        @@Atom
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum
 libs/shared/estimating/graphical-takeoff/	        @@PinkPanther @@Phoenix
+libs/shared/estimating/symbol-points/               @@PinkPanther
 
 libs/shared/feature-flags/                          @@Beethoven
 libs/shared/hvac/hvac-settings/                     @@Atom

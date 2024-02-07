@@ -51,6 +51,7 @@
             target="#modus-button-{{ i }}"
             (onShowing)="onContextMenuShowing($event)"
             (onShown)="updateMenuItems(item)"
+            (onItemClick)="onContextMenuItemClick($event, item, i)"
           >
             <div *dxTemplate="let e of 'item'">
               <div class="item-container" style="display: flex; align-items: center">
@@ -62,6 +63,33 @@
               </div>
             </div>
           </dx-context-menu>
+
+          <div *ngIf="isLoading" class="loading-overlay">
+            <sysque-alert class="info-bar"
+              [alertType]="alertType" 
+              [message]="alertMessage" 
+              [showAlertName]="false"
+              [isDissmisible]="showClose">
+            </sysque-alert>
+            <dx-progress-bar 
+              [min]="0"
+              [max]="100"
+              [value]="downloadProgress"
+              [showStatus]="false">
+            </dx-progress-bar>
+          </div>
+
+          <div *ngIf="isError" class="loading-overlay">
+            <dx-dialog id="errorDownload">
+              <div class="dialog-content">
+                <p class="dialog-title">Unable to download latest fitting</p>
+                <p class="dialog-body">Unable to download latest fitting... Please contact administrator</p>
+              </div>
+              <div class="button-grid">
+                <button class="button-ok" (click)="onOkClick()">OK</button>
+              </div>
+            </dx-dialog>
+          </div>
         </div>
       </div>
     </div>

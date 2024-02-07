@@ -9,7 +9,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import {
@@ -19,8 +19,8 @@ import {
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -92,6 +92,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           .duplicateEstimate(action.estimateIdToCopyFrom, action.estimate, action.isNewProject, action.projectInfo)
           .pipe(
             switchMap(() => {
+              localStorage.setItem('lastDuplicateEstimateId-' + action.userId, action.estimateIdToCopyFrom);
               return EMPTY;
             }),
             catchError((error) => {
@@ -109,7 +110,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   listenToDuplicateEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
-      filter((action) => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
+      filter((action) => action.hubName == this.copyJobSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDuplicateEstimateSuccess$ = hub
           .on<{ success: boolean; estimate?: Estimate; errorMessage?: string; isNewProject: boolean }>(
@@ -138,7 +139,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrDisconnected),
-      filter((action) => action.hubName == this.copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName),
+      filter((action) => action.hubName == this.copyJobSagaHub.hubName),
       map(() => {
         return HcuiEstimateActions.copyjobOrchestratorDisconnected();
       })
@@ -208,7 +209,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected actions$: Actions,
     protected aptrinsicService: AptrinsicService,
     protected actionsHub$: Actions<HubAction>,
-    @Inject(CopyJobOrchestratorConfig) private copyJobOrchestratorConfig: CopyJobOrchestratorConfig
+    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub
   ) {
     super(estimateDataService, estimatesFacade, toastService, translocoService, actions$, aptrinsicService);
   }

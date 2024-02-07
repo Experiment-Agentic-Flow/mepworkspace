@@ -17,8 +17,6 @@ export interface IEnvironment {
   authenticationURI: string;
   authorizationURI: string;
   featureFlagURI: string;
-  copyJobOrchestratorURI: string;
-
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
   readonly estimateDataURI: string;
@@ -27,7 +25,6 @@ export interface IEnvironment {
   readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
   readonly patternURI: string;
-  readonly symbolPointsURI: string;
   readonly applicationSettingsURI: string;
   readonly scalesURI: string;
   readonly regionLocales: LocalesRecord;
@@ -101,8 +98,6 @@ export class IEnvironmentTest implements IEnvironment {
   authenticationURI = null;
   authorizationURI = null;
   featureFlagURI = null;
-  copyJobOrchestratorURI = null;
-
   licenseURIv3 = null;
   licenseURIv4 = null;
   estimateDataURI = null;
@@ -116,7 +111,6 @@ export class IEnvironmentTest implements IEnvironment {
   features = null;
   applicationSettingsURI = null;
   scalesURI = null;
-  symbolPointsURI = null;
   organizerURI = null;
   connectEcomURI = null;
   logRocketKey = null;
