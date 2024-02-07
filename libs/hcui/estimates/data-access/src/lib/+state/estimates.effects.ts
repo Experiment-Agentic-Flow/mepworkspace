@@ -178,7 +178,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  updateProjectNameForEstimates(estimates, projects) {
+  private updateProjectNameForEstimates(estimates, projects) {
     const allEstimatesInfo: EstimateInfo[] = [];
 
     let projectMap = new Map(projects.map(project => [project.id, project.name]));
