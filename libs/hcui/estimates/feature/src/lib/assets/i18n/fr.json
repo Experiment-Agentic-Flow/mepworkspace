@@ -104,5 +104,6 @@
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",
   "createNewProject": "Créer un nouveau projet",
-  "allEstimates": "Toutes les offres"
+  "allEstimates": "Toutes les offres",
+  "projectWithoutAccess":"Projet sans accès"
 }

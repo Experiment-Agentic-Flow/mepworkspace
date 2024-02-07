@@ -104,5 +104,6 @@
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",
   "createNewProject": "Create New Project",
-  "allEstimates": "All Estimates"
+  "allEstimates": "All Estimates",
+  "projectWithoutAccess":"Project without access"
 }
