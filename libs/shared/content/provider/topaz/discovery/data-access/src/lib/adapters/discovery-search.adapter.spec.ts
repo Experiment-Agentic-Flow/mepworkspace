@@ -136,6 +136,7 @@ describe('DiscoverySearchAdapter', () => {
           priceQuantity: 0,
           unitPrice: 1000,
           modelSources: [],
+          laborValues: {}
         });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
@@ -163,6 +164,7 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 0,
             unitPrice: 1000,
             modelSources: [],
+            laborValues: {}
           },
         ]);
       });
@@ -265,6 +267,7 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
+            laborValues: {}
           })
           .withArgs(searchReponse.items[1])
           .and.returnValue({
@@ -280,6 +283,7 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
+            laborValues: {}
           });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
@@ -309,6 +313,7 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
+            laborValues: {}
           },
           {
             catalogNumber: 'catalog-number-2',
@@ -323,6 +328,7 @@ describe('DiscoverySearchAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
+            laborValues: {}
           },
         ]);
       });
