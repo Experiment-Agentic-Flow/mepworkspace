@@ -204,7 +204,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         <any>state,
-        HcuiEstimateActions.loadCustomerEstimates({ allUserProjects: []  }));
+        HcuiEstimateActions.loadCustomerEstimates());
       ;
       expect(result.loaded).toEqual(testCase.currentState);
     });

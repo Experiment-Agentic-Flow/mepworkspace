@@ -2,54 +2,10 @@
   <div class="properties-container" *ngIf="canApplyPointSize$ | async">
     <div class="form-group">
       <label class="theme-input-label theme-input-required-asterisk">{{ t('pointStyle') }}</label>
-      <dx-select-box
-        id="pointStylesSelectBox"
-        [dataSource]="allPointStyles"
-        [value]="selectedPointStyle"
-        (onValueChanged)="onPointStyleChanged($event)"
-        [dropDownOptions]="{ maxHeight: 200 }"
-        fieldTemplate="field"
-      >
-        <div *dxTemplate="let data of 'field'" class="point-style-field-container">
-          <div class="point-style-container">
-            <mep-point-style-viewer
-              *ngIf="data"
-              [circleStyle]="data.pointStyle"
-              [symbolPointId]="data.symbolPointId"
-              [fill]="'#000'"
-              [strokeColor]="'#000'"
-              [strokeWidth]="3"
-              [radius]="7"
-              [height]="19"
-              [width]="19"
-            >
-            </mep-point-style-viewer>
-            <dx-text-box
-              class="point-style-field-label"
-              placeholder="{{ t('selectPointStyle') }}"
-              [value]="data && data.label"
-              [readOnly]="true"
-              [disabled]="true"
-            ></dx-text-box>
-          </div>
-        </div>
-        <div *dxTemplate="let data of 'item'">
-          <div class="point-style-container">
-            <mep-point-style-viewer
-              [circleStyle]="data.pointStyle"
-              [symbolPointId]="data.symbolPointId"
-              [fill]="'#000'"
-              [strokeColor]="'#000'"
-              [strokeWidth]="3"
-              [radius]="7"
-              [height]="19"
-              [width]="19"
-            >
-            </mep-point-style-viewer>
-            <div class="point-style-item-label">{{ data.label }}</div>
-          </div>
-        </div>
-      </dx-select-box>
+      <mep-symbol-point-selector
+        [selectedAnnotation]="selectedAnnotation"
+        (onPointStyleChanged)="onPointStyleChanged($event)"
+      ></mep-symbol-point-selector>
     </div>
 
     <div class="form-group">
@@ -93,7 +49,6 @@
       </dx-select-box>
     </div>
   </div>
-
   <div class="properties-container" *ngIf="canApplyLinePattern$ | async">
     <div class="form-group">
       <label class="theme-input-label">{{ t('linePattern') }}</label>
