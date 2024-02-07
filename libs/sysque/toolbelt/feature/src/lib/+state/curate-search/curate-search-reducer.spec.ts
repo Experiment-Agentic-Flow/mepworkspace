@@ -97,5 +97,46 @@ describe('addCurateSearchResult', () => {
         expect(result).toEqual([r2]);
       });
 
+      it('should return only the response when resetIndex is true', () => {
+        const r1 = new ResultInformation();
+        const r2 = new ResultInformation();
+        const state: CurateSearchState = {
+          curateSearchResult: [r1]
+        };
+        const response: ResultInformation[] = [r2];
+        const resetIndex = true;
+    
+        const result = addCurateSearchResult(state, response, resetIndex);
+    
+        expect(result).toEqual([r2]);
+      });
+
+      it('should add the old result to the response when resetIndex is false', () => {
+        const r1 = new ResultInformation();
+        const r2 = new ResultInformation();
+        const r3 = new ResultInformation();
+        const state: CurateSearchState = {
+          curateSearchResult: [r1, r2]
+        };
+        const response: ResultInformation[] = [r3];
+        const resetIndex = false;
+    
+        const result = addCurateSearchResult(state, response, resetIndex);
+    
+        expect(result).toEqual([r1, r2, r3]);
+      });
+    
+      it('should return the response when curateSearchResult is undefined', () => {
+        const r1 = new ResultInformation();
+        const state: CurateSearchState = {
+          curateSearchResult: undefined
+        };
+        const response: ResultInformation[] = [r1];
+        const resetIndex = false;
+    
+        const result = addCurateSearchResult(state, response, resetIndex);
+    
+        expect(result).toEqual([r1]);
+      });
 
  });
