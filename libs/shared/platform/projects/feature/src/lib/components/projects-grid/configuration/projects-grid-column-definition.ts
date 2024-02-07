@@ -55,8 +55,8 @@ export class ProjectsGridColumnDefinition {
     visible: false,
   });
 
-  modificationDate = createColumnOptions({
-    dataField: 'modificationDate',
+  modifiedOn = createColumnOptions({
+    dataField: 'modifiedOn',
     dataType: 'date',
     format: this.translocoService.translate('projects.dateDisplayFormat'),
     caption: this.translocoService.translate('projects.modificationDate'),

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
-import { HotObservable } from 'jest-marbles/typings/src/rxjs/hot-observable';
+import { ObservableWithSubscriptions } from 'jest-marbles/typings';
 import { Observable, of } from 'rxjs';
 
 import {
@@ -64,7 +64,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toSatisfyOnFlush(() => {
-        expect(subject.sameCustomerSelection$).toBeObservable(actions$ as HotObservable);
+        expect(subject.sameCustomerSelection$).toBeObservable(actions$ as ObservableWithSubscriptions);
         expect(routerSpy).toHaveBeenCalledWith(['/home']);
       });
     });
@@ -145,7 +145,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
 
     expect(subject.selectRegion$).toSatisfyOnFlush(() => {
-      expect(subject.selectRegion$).toBeObservable(actions$ as HotObservable);
+      expect(subject.selectRegion$).toBeObservable(actions$ as ObservableWithSubscriptions);
       expect(routerSpy).toHaveBeenCalledWith(['region']);
     });
   });

@@ -60,7 +60,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
-    private int[] xyCoords = { 85, 85, 200, 200 };
+    private int[] xyCoords = { 200, 200, 400, 400 };
 
     public GraphicalTakeOff_ContentSearchSteps(
       AssertHelper assertHelper, ContentSearchPage contentSearchPage,

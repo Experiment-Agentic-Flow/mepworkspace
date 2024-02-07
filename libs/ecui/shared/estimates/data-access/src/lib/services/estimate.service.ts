@@ -12,7 +12,7 @@ export class EstimateService {
   private readonly apiUri: string;
 
   constructor(protected client: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
-    this.apiUri = env.estimateDataURI;
+    this.apiUri = env.estimateDataURI + '/estimate';
   }
 
   get(): Observable<MEPEstimateDto[]> {

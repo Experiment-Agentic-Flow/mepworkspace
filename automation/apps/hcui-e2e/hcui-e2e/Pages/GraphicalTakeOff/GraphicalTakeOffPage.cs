@@ -13,12 +13,18 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     #region By locators
 
     private By _byCommitContextMenu = By.Id("commitRunMenuItem");
+    private By _byCombineWindowsButton = By.Id("btnCombinePrimaryDwg");
+    private By _bySeparateWindowsButton = By.Id("btnSplitPrimaryDwg");
 
     #endregion By locators
 
     #region methods
 
     public void ClickCommitContextMenu() => ActionsHelper.Click(_byCommitContextMenu);
+
+    public void ClickCombineWindowsButton() => ActionsHelper.Click(_byCombineWindowsButton);
+
+    public void ClickSeparateWindowsButton() => ActionsHelper.Click(_bySeparateWindowsButton);
 
     #endregion methods
   }
