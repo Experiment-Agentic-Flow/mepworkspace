@@ -87,6 +87,16 @@ describe('AppShellComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call ngAfterViewInit', () => {
+    const spy1 = jest.spyOn(component, 'ngAfterViewInit');
+    const spy2 = jest.spyOn(component, 'checkIfMissingFamilies');
+
+    component.ngAfterViewInit();
+    
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
+  });
+
   it('should dispatch Initialize Data', () => {
     const spy = jest.spyOn(component.facade, 'initializeData');
     component.ngOnInit();
