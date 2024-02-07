@@ -78,6 +78,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
       qty: data.request.quantity,
       reqManufacturer: data.request.manufacturerName,
       reqManufacturerCatalogCode: data.request.manufacturerCatalogCode,
+      description: data.response.itemDescription,
       resManufacturer: data.response.manufacturerName,
       resManufacturerCatalogCode: data.response.manufacturerCatalogCode,
       price: data.response.price,
