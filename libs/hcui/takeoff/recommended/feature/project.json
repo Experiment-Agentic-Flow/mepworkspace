@@ -1,0 +1,9 @@
+{
+  "name": "hcui-takeoff-recommended-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/takeoff/recommended/feature/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:hcui", "type:feature"],
+  "projectType": "library",
+  "targets": {}
+}

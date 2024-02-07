@@ -33,6 +33,7 @@ export abstract class StateService {
   abstract isPrimaryDrawingDetached$: Observable<boolean>;
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
+  abstract featureRecommendedTakeoff$: Observable<boolean>;
   abstract isLineItemReplaced$: Observable<boolean>;
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
 
