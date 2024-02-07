@@ -5,5 +5,11 @@
   "symbolPointsUpdated": "Symbol Punkte aktualisiert",
   "symbolPointsCouldNotBeUpdated": "Symbol Punkte konnten nicht aktualisiert werden",
   "companySymbols": "Company Symbols",
-  "defaultSymbols": "Default Symbols"
+  "defaultSymbols": "Default Symbols",
+  "selectPointStyle": "Punkt-Stil auswählen",
+  "manageCustomSymbolPoint": "Custom Symbol",
+  "toast": {
+    "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
+    "cancelButton": "Cancel"
+  }
 }
