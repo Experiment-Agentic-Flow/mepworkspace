@@ -77,16 +77,15 @@ export class ContentListManagementEffects {
     )
   );
 
-  categoriesUpdated$ = createEffect(() =>
+  loadLists$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.categoriesUpdated),
+      ofType(ContentListManagementActions.loadLists),
       withLatestFrom(
-        this.store.select(ContentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory)
+        this.store.select(ContentListSelectors.contentListManagementQuery.getExpandedListIds)
       ),
-      switchMap(([action, contentListTreeStatesByCategory]) => {
+      switchMap(([action, expandedListIds]) => {
         const loadListsCalls: Observable<any>[] = [];
         loadListsCalls.push(this.contentListManagementService.loadLists(action.categories));
-        const expandedListIds = contentListTreeStatesByCategory[action.categories.join()]?.expandedListIds;
         if (expandedListIds) {
           expandedListIds.forEach((id) =>
             loadListsCalls.push(this.contentListManagementService.loadLists(action.categories, id))
@@ -95,7 +94,7 @@ export class ContentListManagementEffects {
         return forkJoin(loadListsCalls);
       }),
       map((resultsArray) => {
-        return ContentListManagementActions.expandedListsLoadedSuccess({
+        return ContentListManagementActions.listsLoadedSuccess({
           loadedLists: [].concat(...resultsArray),
         });
       }),
@@ -107,7 +106,7 @@ export class ContentListManagementEffects {
 
   existingCategoryEffectsCancelled$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.categoriesUpdated),
+      ofType(ContentListManagementActions.loadLists),
       map(() => ContentListManagementActions.cancelExistingCategoryEffects())
     )
   );

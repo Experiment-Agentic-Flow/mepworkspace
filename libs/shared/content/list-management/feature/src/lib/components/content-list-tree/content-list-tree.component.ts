@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -24,7 +24,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./content-list-tree.component.scss'],
   providers: [ContentListTreeFacade],
 })
-export class ContentListTreeComponent implements OnChanges {
+export class ContentListTreeComponent implements OnInit {
   @Input() categories: string[];
 
   contentListTreeDataSource: DataSource;
@@ -69,8 +69,8 @@ export class ContentListTreeComponent implements OnChanges {
     this.setupToolbarItems();
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    this.contentListTreeFacade.categoriesUpdated(changes.categories.currentValue);
+  ngOnInit(): void {
+    this.contentListTreeFacade.loadLists(this.categories);
   }
 
   onSelectionChanged(e) {
@@ -141,8 +141,14 @@ export class ContentListTreeComponent implements OnChanges {
       return;
     }
 
-    if(sourceList.isSeeded || destinationList?.isSeeded) {
-      this.toastService.error(this.translocoService.translate(`${featureScopeName}.contentListsTree.${sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError' }`));
+    if (sourceList.isSeeded || destinationList?.isSeeded) {
+      this.toastService.error(
+        this.translocoService.translate(
+          `${featureScopeName}.contentListsTree.${
+            sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'
+          }`
+        )
+      );
       e.cancel = true;
       return;
     }
@@ -165,7 +171,11 @@ export class ContentListTreeComponent implements OnChanges {
         tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
           map((list) =>
             list
-              ? this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.${list.isSeeded ? 'seededListTooltipDisabled' : 'deleteListTooltip'}`)
+              ? this.translocoService.translate(
+                  `${featureScopeName}.contentListsTree.toolbar.${
+                    list.isSeeded ? 'seededListTooltipDisabled' : 'deleteListTooltip'
+                  }`
+                )
               : this.translocoService.translate(
                   `${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`
                 )
@@ -182,7 +192,11 @@ export class ContentListTreeComponent implements OnChanges {
         tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
           map((list) =>
             list
-              ? this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.${list.isSeeded ? 'seededListTooltipDisabled' : 'editListTooltip'}`)
+              ? this.translocoService.translate(
+                  `${featureScopeName}.contentListsTree.toolbar.${
+                    list.isSeeded ? 'seededListTooltipDisabled' : 'editListTooltip'
+                  }`
+                )
               : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.editListTooltipDisabled`)
           )
         ),
@@ -197,7 +211,11 @@ export class ContentListTreeComponent implements OnChanges {
         disableItem$: this.contentListTreeFacade.selectedList$.pipe(map((list) => list?.isSeeded)),
         tooltipText$: this.contentListTreeFacade.selectedList$.pipe(
           map((list) =>
-            this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.${list?.isSeeded ? 'seededListTooltipDisabled' : 'addListTooltip'}`)
+            this.translocoService.translate(
+              `${featureScopeName}.contentListsTree.toolbar.${
+                list?.isSeeded ? 'seededListTooltipDisabled' : 'addListTooltip'
+              }`
+            )
           )
         ),
         itemClicked: (action: MEPToolbarItem) => {

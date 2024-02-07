@@ -50,33 +50,32 @@ export class FavoriteListsFeatureStateService extends StateService {
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
   }
 
-  getSearchConfigs(industry: string): Observable<ContentSearchProviderConfig[]> {
+  getSearchConfigs(industries: string[]): Observable<ContentSearchProviderConfig[]> {
     return this.licenseFacade.isUkLicenseFlag$.pipe(
       switchMap((isUKLicense) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
-          if (industry === DiscriminatorIndustry.Electrical) {
+          if (industries.includes(DiscriminatorIndustry.Electrical)) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
           }
-          if (industry === DiscriminatorIndustry.Mechanical) {
+          if (industries.includes(DiscriminatorIndustry.Mechanical)) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
           }
         } else {
-          if (industry === DiscriminatorIndustry.Electrical) {
+          if (industries.includes(DiscriminatorIndustry.Electrical)) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
           } else {
-            if (industry === DiscriminatorIndustry.Mechanical) {
+            if (industries.includes(DiscriminatorIndustry.Mechanical)) {
               configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
             }
           }
         }
 
-        configs.push(
-          this.itemLibrarySearchConfigFactory.getSearchConfig(
-            isUKLicense,
-            industry as DiscriminatorIndustry
-          )
-        );
+        industries.forEach((industry) => {
+          configs.push(
+            this.itemLibrarySearchConfigFactory.getSearchConfig(isUKLicense, industry as DiscriminatorIndustry)
+          );
+        });
 
         return forkJoin(configs);
       })

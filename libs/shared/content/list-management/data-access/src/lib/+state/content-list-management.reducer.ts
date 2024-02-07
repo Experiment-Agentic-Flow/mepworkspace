@@ -1,6 +1,6 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentList, ContentListTreeState } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import cloneDeep from 'lodash/cloneDeep';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
@@ -12,7 +12,6 @@ export interface ContentListManagementState {
   listsLoaded?: boolean;
   categories: string[];
   isSpinnerVisible: boolean;
-  contentListTreeStatesByCategory: { [key: string]: ContentListTreeState };
 }
 
 export interface ContentListManagementPartialState {
@@ -26,30 +25,29 @@ export const initialState: ContentListManagementState = {
   listsLoaded: false,
   categories: [],
   isSpinnerVisible: false,
-  contentListTreeStatesByCategory: {},
 };
 
 const contentListManagementReducer = createReducer(
   initialState,
-  on(ContentListManagementActions.categoriesUpdated, (state, action) => {
-    const contentListTreeState = {
-      selectedListId: state.selectedList?.id,
-      expandedListIds: state.expandedListIds,
-    };
-    let contentListTreeStatesByCategory = { ...state.contentListTreeStatesByCategory };
-    contentListTreeStatesByCategory[state.categories.join()] = contentListTreeState;
-
-    return {
-      ...state,
-      categories: [...action.categories],
-      lists: [],
-      listsLoaded: false,
-      selectedList: undefined,
-      expandedListIds: [],
-      isSpinnerVisible: true,
-      contentListTreeStatesByCategory: contentListTreeStatesByCategory,
-    };
-  }),
+  on(ContentListManagementActions.loadLists, (state, action) => ({
+    ...state,
+    categories: [...action.categories],
+    lists: [],
+    listsLoaded: false,
+    selectedList: undefined,
+    expandedListIds: [],
+    isSpinnerVisible: true,
+  })),
+  on(ContentListManagementActions.listsLoadedSuccess, (state, action) => ({
+    ...state,
+    lists: [...state.lists, ...action.loadedLists],
+    listsLoaded: true,
+    isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.listsLoadedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(ContentListManagementActions.listSelected, (state, action) => ({
     ...state,
     selectedList: action.selectedList,
@@ -72,35 +70,6 @@ const contentListManagementReducer = createReducer(
     ...state,
     isSpinnerVisible: true,
     expandedListIds: [...state.expandedListIds, action.listId],
-  })),
-  on(ContentListManagementActions.expandedListsLoadedSuccess, (state, action) => {
-    const lists = [...state.lists, ...action.loadedLists];
-    const contentListTreeState = state.contentListTreeStatesByCategory[state.categories.join()];
-    const selectedList = contentListTreeState
-      ? lists.find((list) => list.id === contentListTreeState.selectedListId)
-      : state.selectedList;
-    const expandedListIds = contentListTreeState ? contentListTreeState.expandedListIds : state.expandedListIds;
-
-    return {
-      ...state,
-      lists: lists,
-      listsLoaded: true,
-      isSpinnerVisible: false,
-      selectedList: selectedList,
-      expandedListIds: expandedListIds,
-    };
-  }),
-  on(ContentListManagementActions.listsLoadedSuccess, (state, action) => {
-    return {
-      ...state,
-      lists: [...state.lists, ...action.loadedLists],
-      listsLoaded: true,
-      isSpinnerVisible: false,
-    };
-  }),
-  on(ContentListManagementActions.listsLoadedFailure, (state) => ({
-    ...state,
-    isSpinnerVisible: false,
   })),
   on(ContentListManagementActions.listAdded, (state) => ({
     ...state,

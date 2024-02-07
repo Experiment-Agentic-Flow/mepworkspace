@@ -29,8 +29,8 @@ export const itemDeletedSuccess = createAction('[Content List Management] Item D
 
 export const itemDeletedFailure = createAction('[Content List Management] Item Deleted Failure');
 
-export const categoriesUpdated = createAction(
-  '[Content List Management] Categories Updated',
+export const loadLists = createAction(
+  '[Content List Management] Load Lists By Categories',
   props<{ categories: string[] }>()
 );
 
@@ -44,11 +44,6 @@ export const listSelected = createAction(
 export const listCollapsed = createAction('[Content List Management] List Collapsed', props<{ listId: string }>());
 
 export const listExpanded = createAction('[Content List Management] List Expanded', props<{ listId: string }>());
-
-export const expandedListsLoadedSuccess = createAction(
-  '[Content List Management] Expanded Lists Loaded Success',
-  props<{ loadedLists: ContentList[] }>()
-);
 
 export const listsLoadedSuccess = createAction(
   '[Content List Management] Lists Loaded Success',
