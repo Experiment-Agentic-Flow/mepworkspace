@@ -5,13 +5,13 @@ using MEP.automation.core.Pages;
 
 namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
 {
-  public class TakeoffTradeServiceHelper
+  public class TradeServiceHelper
   {
     private ContentSearchPage _contentSearchPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    public TakeoffTradeServiceHelper(
+    public TradeServiceHelper(
        ContentSearchPage contentSearchPage, Spinners spinner,
       WaitHelper waitHelper
       )

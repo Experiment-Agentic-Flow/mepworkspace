@@ -1,6 +1,6 @@
-namespace hcui_e2e.Helper.CustomItemHelper
+namespace hcui_e2e.Model
 {
-  class CustomItem
+  internal class CustomItem
   {
     public string itemDescription { get; set; }
     public string catalogueNumber { get; set; }
