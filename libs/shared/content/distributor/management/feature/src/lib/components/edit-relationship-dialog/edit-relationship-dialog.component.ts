@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
-import { FormBuilder, FormGroup } from "@angular/forms";
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from "@angular/core";
+import { AbstractControl, FormBuilder, FormGroup } from "@angular/forms";
 import { DistributorManagementFacade } from "@hcworkspace/shared/content/distributor/management/data-access";
 import { ErpVendorResponse, UpdateRelationshipRequest } from "@hcworkspace/shared/content/distributor/management/model";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
@@ -13,7 +13,7 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
   templateUrl: './edit-relationship-dialog.component.html',
   styleUrls: ['./edit-relationship-dialog.component.scss']
 })
-export class EditRelationshipComponent implements OnInit, OnChanges, OnDestroy {
+export class EditRelationshipComponent implements OnInit, OnDestroy {
   @Input() erpVendors: ErpVendorResponse[];
   @Input() isErpVendorVisible: boolean;
   @Input() displayEditDialog: boolean;
@@ -23,6 +23,7 @@ export class EditRelationshipComponent implements OnInit, OnChanges, OnDestroy {
   contacts$: Observable<Partial<Contact>[]> = of([]);
   deletedContacts = [];
   newContacts = [];
+  oldErpVendor = '';
 
   private unsubscribe$ = new Subject<void>();
   editRelationshipForm: FormGroup;
@@ -47,12 +48,12 @@ export class EditRelationshipComponent implements OnInit, OnChanges, OnDestroy {
     this.createEditRelationshipForm();
   }
 
-  ngOnChanges(): void {
-    if(this.displayEditDialog) {
-      this.distributorFacade.selectedRelationship$.pipe(take(1)).subscribe((selectedRelationship) => {
-        this.populateForm(selectedRelationship);
+  createEditRelationshipForm(): void {
+    this.editRelationshipForm = this.formBuilder.group(
+      {
+        erpVendorCode: [],
+        email: []
       });
-    }
   }
 
   onSelectedContactsChange(contacts) {
@@ -64,11 +65,8 @@ export class EditRelationshipComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  createEditRelationshipForm(): void {
-    this.editRelationshipForm = this.formBuilder.group({ erpVendorCode: [], email: [] });
-  }
-
   populateForm(selectedRelationship:any): void {
+    this.oldErpVendor = selectedRelationship.erpVendorCode;
     this.contacts$ = selectedRelationship.contacts ? of(selectedRelationship.contacts
       .map((contact) => ({ id: contact.id, email: contact.email }))) : of([]);
 
@@ -80,34 +78,47 @@ export class EditRelationshipComponent implements OnInit, OnChanges, OnDestroy {
     );
   }
 
+  onShowing() {
+    this.distributorFacade.selectedRelationship$.pipe(take(1)).subscribe((selectedRelationship) => {
+      this.populateForm(selectedRelationship);
+    });
+  }
+
   onUpdateEvent(): void {
-    this.showSpinner = true;
     this.distributorFacade.selectedRelationship$.pipe(take(1)).subscribe((selectedRelationship) => {
       let operation: UpdateRelationshipRequest;
 
-      if(this.erpVendorCodeControl.value) {
-        operation = {
-          op: 'add',
-          path: '/details/erpVendorCode',
-          value: this.erpVendorCodeControl.value
+      if(this.oldErpVendor !== this.erpVendorCodeControl.value) {
+        this.showSpinner = true;
+
+        if(this.erpVendorCodeControl.value) {
+          operation = {
+            op: 'add',
+            path: '/details/erpVendorCode',
+            value: this.erpVendorCodeControl.value
+          }
+        } else {
+          operation = {
+            op: 'remove',
+            path: '/details/erpVendorCode',
+            value: null
+          }
         }
-      } else {
-        operation = {
-          op: 'remove',
-          path: '/details/erpVendorCode',
-          value: null
-        }
+
+        this.distributorFacade.updateRelationship(selectedRelationship.id, [operation]);
       }
 
-      this.distributorFacade.updateRelationship(selectedRelationship.id, [operation]);
+      if(this.deletedContacts.length > 0) {
+        this.showSpinner = true;
 
-      if(this.deletedContacts) {
         this.deletedContacts.forEach((deletedContact) => {
           this.distributorFacade.deleteContact(deletedContact.id);
         });
       }
 
-      if(this.newContacts) {
+      if(this.newContacts.length > 0) {
+        this.showSpinner = true;
+
         this.newContacts.forEach((newContact) => {
           this.distributorFacade.createContact({ relationshipId: selectedRelationship.id, email: newContact })
         });
