@@ -1318,7 +1318,8 @@
     "contacts": "Contacts",
     "attachments": "Gestionnaire de documents",
     "projects": "Projets",
-    "allEstimates": "Toutes les offres"
+    "allEstimates": "Toutes les offres",
+    "companyWBS": "Structure des subdivisions"
   },
   "linkedView": {
     "nextStepToast": {

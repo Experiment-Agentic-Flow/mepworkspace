@@ -42,9 +42,8 @@ describe('DimensionsGridConfig', () => {
   });
 
   describe('getGridOptions', () => {
-
-    ['Round', 'Rectangular'].forEach((shapeI) => {
-      it('should provide the right columns to the grid', () => {
+    test.each(['Round', 'Rectangular'])
+      ('should provide the right columns to the grid', (shapeI) => {
         const dataFields = ['longSideDimension', 'gauges'];
         const config = TestBed.inject(DimensionsGridConfig);
         const shape = shapeI;
@@ -54,6 +53,5 @@ describe('DimensionsGridConfig', () => {
           expect(config.getGridOptions(shape, undefined).columns[index].dataField).toEqual(dataField);
         });
       });
-    });
   });
 });

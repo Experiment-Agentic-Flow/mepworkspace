@@ -16,8 +16,9 @@ export class LocalStorageService {
   }
 
   getStorage(key: string ):any {
-    const value = localStorage.getItem(key);
-    return value? JSON.parse(value) : null;
+    const value = localStorage.getItem(key); 
+    return value && JSON.parse(value)
+    
   }
 
 
