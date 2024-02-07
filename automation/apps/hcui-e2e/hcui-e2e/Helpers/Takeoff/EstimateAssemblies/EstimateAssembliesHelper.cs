@@ -1,4 +1,4 @@
-using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
 using hcui_e2e.TestData;
@@ -9,20 +9,21 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
 {
   public class EstimateAssembliesHelper
   {
-    private CommonHelper _commonHelper;
     private ContentSearchPage _contentSearchPage;
     private AddAssemblyPage _addAssemblyPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private WBSHelper _wbsHelper;
 
     public EstimateAssembliesHelper(
-      CommonHelper commonHelper, ContentSearchPage contentSearchPage, AddAssemblyPage addAssemblyPage, Spinners spinner, WaitHelper waitHelper)
+    ContentSearchPage contentSearchPage, AddAssemblyPage addAssemblyPage, Spinners spinner,
+      WBSHelper wbsHelper, WaitHelper waitHelper)
     {
       _contentSearchPage = contentSearchPage;
-      _commonHelper = commonHelper;
       _addAssemblyPage = addAssemblyPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
+      _wbsHelper = wbsHelper;
     }
 
     public void AddAssemblyItem()
@@ -96,8 +97,57 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
     public void TakeoffEstimateAssemblies(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
       MakeEstimateAssembliesDescriptionUnique();
-      _commonHelper.CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
-      _commonHelper.CommonStepsAfterTakeoff();
+      CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
+      CommonStepsAfterTakeoff();
+    }
+
+    private void CommonStepsAfterTakeoff()
+    {
+      _contentSearchPage.ClickCommitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickAuditTrailLink();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    private void CommonStepsToEnterDataInTakeoffPanel(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      if (takeoffAssembly == false)
+      {
+        _contentSearchPage.EnterDataInQuantityTextbox("0");
+        _contentSearchPage.EnterDataInQuantityTextbox(quantity);
+        _contentSearchPage.WaitForPriceFieldToBeVisible();
+      }
+      else
+      {
+        _contentSearchPage.WaitForPriceFieldToBeVisible();
+
+        switch (content.MeasureType)
+        {
+          case "Count Based":
+            _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.IsLengthQuantityTextBoxDisabled();
+            break;
+
+          case "Length Based":
+            _contentSearchPage.EnterDataInLengthTextbox(quantity);
+            _contentSearchPage.IsCountQuantityTextBoxDisabled();
+            break;
+
+          default:
+            _contentSearchPage.IsCountQuantityTextBoxEnabled();
+            _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.IsLengthQuantityTextBoxEnabled();
+            _contentSearchPage.EnterDataInLengthTextbox(quantity);
+            break;
+        }
+      }
+      if (content.WorkBreakdown != "")
+      {
+        _wbsHelper.SetWBSTag(content.WorkBreakdown);
+      }
     }
   }
 }
