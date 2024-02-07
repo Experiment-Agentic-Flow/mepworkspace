@@ -116,7 +116,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs('Electrical').subscribe((result) => (actualConfigs = result));
+      subject.getSearchConfigs(['Electrical']).subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(2);
       expect(actualConfigs).toEqual(expectedConfigs);
@@ -136,7 +136,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs('Mechanical').subscribe((result) => (actualConfigs = result));
+      subject.getSearchConfigs(['Mechanical']).subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(2);
       expect(actualConfigs).toEqual(expectedConfigs);
@@ -154,7 +154,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs('Electrical').subscribe((result) => (actualConfigs = result));
+      subject.getSearchConfigs(['Electrical']).subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(2);
       expect(actualConfigs).toEqual(expectedConfigs);
@@ -172,7 +172,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const subject = TestBed.inject(FavoriteListsFeatureStateService);
     let actualConfigs: ContentSearchProviderConfig[];
-    subject.getSearchConfigs('Mechanical').subscribe((result) => (actualConfigs = result));
+    subject.getSearchConfigs(['Mechanical']).subscribe((result) => (actualConfigs = result));
 
     expect(actualConfigs.length).toEqual(2);
     expect(actualConfigs).toEqual(expectedConfigs);

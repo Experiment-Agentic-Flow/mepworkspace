@@ -9,5 +9,5 @@ export abstract class StateService {
   abstract hvacFeatureEnabled$: Observable<boolean>;
   abstract isUkLicense$: Observable<boolean>;
 
-  abstract getSearchConfigs(industry: string) : Observable<ContentSearchProviderConfig[]>;
+  abstract getSearchConfigs(industries: string[]) : Observable<ContentSearchProviderConfig[]>;
 }

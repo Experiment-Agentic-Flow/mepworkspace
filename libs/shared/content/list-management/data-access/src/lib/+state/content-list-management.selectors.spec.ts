@@ -74,13 +74,4 @@ describe('ContentListManagement Selectors', () => {
 
     expect(result).toBeTruthy();
   });
-
-  it("getContentListTreeStatesByCategory should return the 'contentListTreeStatesByCategory", () => {
-    const contentListTreeStatesByCategory = { Electrical: { selectedListId: '1234', expandedListIds: ['4567', '5678'] } };
-    storeState.contentListManagement.contentListTreeStatesByCategory = contentListTreeStatesByCategory;
-
-    const result = contentListManagementQuery.getContentListTreeStatesByCategory(storeState);
-
-    expect(result).toEqual(contentListTreeStatesByCategory);
-  });
 });

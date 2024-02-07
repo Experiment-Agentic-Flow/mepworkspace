@@ -14,22 +14,20 @@ describe('ContentListManagement Reducer', () => {
       listsLoaded: false,
       categories: [],
       isSpinnerVisible: false,
-      contentListTreeStatesByCategory: {},
     };
   });
 
-  describe('categoriesUpdated', () => {
-    it('should set categories with received value from action and contentListTreeStatesByCategory', () => {
+  describe('loadLists', () => {
+    it('should set categories with received value from action', () => {
       initialState.categories = ['Favorites', 'Electrical'];
       const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(state, ContentListManagementActions.categoriesUpdated({ categories: ['Mechanical'] }));
+      const newState = reducer(state, ContentListManagementActions.loadLists({ categories: ['Mechanical'] }));
       expect(newState).toEqual({
         ...state,
         categories: ['Mechanical'],
         listsLoaded: false,
         isSpinnerVisible: true,
-        contentListTreeStatesByCategory: { 'Favorites,Electrical': { selectedListId: undefined, expandedListIds: [] } },
       });
     });
   });
@@ -100,71 +98,6 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
-  describe('expandedListsLoadedSuccess', () => {
-    it('should set lists with received value from action', () => {
-      const listsResponse = [
-        {
-          id: '1234',
-          description: 'test1',
-        },
-        {
-          id: '2345',
-          description: 'test2',
-        },
-      ] as ContentList[];
-      const state = Object.freeze({ ...initialState });
-
-      const newState = reducer(
-        state,
-        ContentListManagementActions.expandedListsLoadedSuccess({
-          loadedLists: listsResponse,
-        })
-      );
-      expect(newState).toEqual({
-        ...state,
-        lists: listsResponse,
-        listsLoaded: true,
-        isSpinnerVisible: false,
-      });
-    });
-
-    it('should add lists to existing lists', () => {
-      const listsResponse = [
-        {
-          id: '1234',
-          description: 'test1',
-        },
-        {
-          id: '2345',
-          description: 'test2',
-        },
-      ] as ContentList[];
-      const state = Object.freeze({
-        ...initialState,
-        listsLoaded: true,
-        lists: [{ id: '3456', description: 'test3' }] as ContentList[],
-        categories: ['Favorites', 'Electrical'],
-        contentListTreeStatesByCategory: {
-          'Favorites,Electrical': { selectedListId: '3456', expandedListIds: ['3456'] },
-        },
-      });
-
-      const newState = reducer(
-        state,
-        ContentListManagementActions.expandedListsLoadedSuccess({
-          loadedLists: listsResponse,
-        })
-      );
-      expect(newState).toEqual({
-        ...state,
-        lists: [...state.lists, ...listsResponse],
-        isSpinnerVisible: false,
-        selectedList: { id: '3456', description: 'test3' } as ContentList,
-        expandedListIds: ['3456'],
-      });
-    });
-  });
-
   describe('listsLoadedSuccess', () => {
     it('should set lists with received value from action', () => {
       const listsResponse = [
@@ -208,6 +141,9 @@ describe('ContentListManagement Reducer', () => {
         ...initialState,
         listsLoaded: true,
         lists: [{ id: '3456', description: 'test3' }] as ContentList[],
+        categories: ['Favorites', 'Electrical'],
+        selectedList: { id: '3456', description: 'test3' } as ContentList,
+        expandedListIds: ['3456'],
       });
 
       const newState = reducer(
@@ -220,6 +156,8 @@ describe('ContentListManagement Reducer', () => {
         ...state,
         lists: [...state.lists, ...listsResponse],
         isSpinnerVisible: false,
+        selectedList: { id: '3456', description: 'test3' } as ContentList,
+        expandedListIds: ['3456'],
       });
     });
   });

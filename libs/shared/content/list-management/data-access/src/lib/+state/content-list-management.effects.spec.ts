@@ -46,12 +46,12 @@ describe('ContentListManagementEffects', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('categoriesUpdated$', () => {
-    it('should dispatch an action to expandedListsLoadedSuccess after success retrieving content lists', () => {
+  describe('loadLists$', () => {
+    it('should dispatch an action to listsLoadedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getExpandedListIds, []);
       const listsResponse = [
         {
           id: '1234',
@@ -66,14 +66,14 @@ describe('ContentListManagementEffects', () => {
       const contentListManagementServiceResponse = cold('(a|)', { a: listsResponse });
       const serviceSpy = spyOn(serviceStub, 'loadLists').and.returnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
-        a: contentListManagementActions.categoriesUpdated({
+        a: contentListManagementActions.loadLists({
           categories: ['Favorites', 'Electrical'],
         }),
       }) as any;
 
-      expect(subject.categoriesUpdated$).toBeObservable(
+      expect(subject.loadLists$).toBeObservable(
         hot('-a', {
-          a: contentListManagementActions.expandedListsLoadedSuccess({
+          a: contentListManagementActions.listsLoadedSuccess({
             loadedLists: listsResponse,
           }),
         })
@@ -82,13 +82,11 @@ describe('ContentListManagementEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch an action to expandedListsLoadedSuccess after success retrieving also expanded content lists', () => {
+    it('should dispatch an action to listsLoadedSuccess after success retrieving also expanded content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {
-        'Favorites,Electrical': { selectedListId: '1234', expandedListIds: ['2345'] },
-      } as any);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getExpandedListIds, ['2345']);
       const listsResponse = [
         {
           id: '1234',
@@ -115,14 +113,14 @@ describe('ContentListManagementEffects', () => {
         .withArgs(['Favorites', 'Electrical'], '2345')
         .and.returnValue(contentListManagementServiceResponseExpanded);
       actions$ = hot('-a', {
-        a: contentListManagementActions.categoriesUpdated({
+        a: contentListManagementActions.loadLists({
           categories: ['Favorites', 'Electrical'],
         }),
       }) as any;
 
-      expect(subject.categoriesUpdated$).toBeObservable(
+      expect(subject.loadLists$).toBeObservable(
         hot('-a', {
-          a: contentListManagementActions.expandedListsLoadedSuccess({
+          a: contentListManagementActions.listsLoadedSuccess({
             loadedLists: listsResponse.concat(expandedListsResponse),
           }),
         })
@@ -135,7 +133,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getExpandedListIds, []);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -145,12 +143,12 @@ describe('ContentListManagementEffects', () => {
       const listsResponse = cold('#', {}, errorResponse);
       spyOn(serviceStub, 'loadLists').and.returnValue(listsResponse);
       actions$ = hot('(-a|)', {
-        a: contentListManagementActions.categoriesUpdated({
+        a: contentListManagementActions.loadLists({
           categories: ['Favorites', 'Electrical'],
         }),
       }) as any;
 
-      expect(subject.categoriesUpdated$).toBeObservable(
+      expect(subject.loadLists$).toBeObservable(
         hot('(-a|)', { a: contentListManagementActions.listsLoadedFailure() })
       );
     });
@@ -234,7 +232,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listExpanded({ listId: '1234' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -305,7 +303,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listAdded({ categories: ['Mechanical'], list: {} as ContentList }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -363,7 +361,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listDeleted({ listId: '1234' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -448,7 +446,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listMoved({ sourceListId: '1234', destinationListId: '2345' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -515,7 +513,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listRenamed({ listId: '1234', newDescription: 'test' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
