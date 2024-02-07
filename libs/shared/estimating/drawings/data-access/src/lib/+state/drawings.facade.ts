@@ -153,6 +153,14 @@ export class DrawingsFacade {
     return result;
   }
 
+  async uploadImageToConnect(file: File) {
+    const uploadId = await this.drawingsService.uploadFileToConnect(file, null);
+    const result = {
+      connectFileIdPromise: this.drawingsService.getConnectFileId(uploadId).then((x) => x.fileId),
+    };
+    return result;
+  }
+
   loadAll(estimateId: string) {
     this.store
       .select(drawingsQuery.getAllDrawings)

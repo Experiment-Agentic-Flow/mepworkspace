@@ -62,6 +62,10 @@
   </div>
 </dx-popup>
 
+<div id="addImageToCanvasContainer" hidden>
+  <input hidden type="file" #addImageFileUploader accept=".jpg,.jpeg,.png" (change)="onImageUploaded($event?.target?.files[0])" />
+</div>
+
 <div
   id="calibrationContainer"
   *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'"

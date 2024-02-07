@@ -1,6 +1,7 @@
 import {
   Component,
   ContentChild,
+  ElementRef,
   EventEmitter,
   Input,
   OnDestroy,
@@ -98,6 +99,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
+  @ViewChild('addImageFileUploader', { static: false }) addImageFileUploader: ElementRef;
   @ViewChild(AutocountReviewOnDrawingBottomPanelComponent)
   autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingBottomPanelComponent;
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
@@ -890,6 +892,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.addImage) {
+      this.addImageFileUploader.nativeElement.click();
+    }
+
     if (command.command === COMMAND.downloadActiveDrawing) {
       this.downloadActiveDrawing();
       return;
@@ -1621,6 +1627,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private openLayerSelector() {
     this.mainToolbar.openLayerSelector();
   }
+
+  onImageUploaded = async (file: File) => {
+    if (file) {
+      const fileExtension = file.name.split('.').pop().toLowerCase();
+
+      if (!['jpg', 'jpeg', 'png'].includes(fileExtension)) {
+        console.log('Invalid file type. Only .jpg, .jpeg, and .png files are allowed.');
+        return;
+      }
+
+      await this.drawingsFacade.uploadImageToConnect(file);
+    }
+  };
 
   private downloadActiveDrawing() {
     const annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
