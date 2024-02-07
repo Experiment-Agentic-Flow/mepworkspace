@@ -53,16 +53,16 @@
       {
         "RegionIndustryId": "USElec",
         "CompanyName": "USElec",
-        "UserName": "ShwethaUSElectrical@trimbleautomation.com",
-        "Password": "mh6Pdoqd8ZRw47u7DikoNIyMm8ug1gaR",
+        "UserName": "USElectrical@trimbleautomation.com",
+        "Password": "a9p35Wu8ybwZEVxgvTnQV8xfafZNRXPE",
         "UserAccountType": "automation",
         "IsDefault": false
       },
       {
         "RegionIndustryId": "USMech",
         "CompanyName": "USMech",
-        "UserName": "AjitUSMechanical@trimbleautomation.com",
-        "Password": "96R36d3QbwNbBeZrifv97pJpqYsHKX6F",
+        "UserName": "USMechanical@trimbleautomation.com",
+        "Password": "A955ddFvKduhwrayOQMO4zEMwmsxiBww",
         "UserAccountType": "automation",
         "IsDefault": true
       }
