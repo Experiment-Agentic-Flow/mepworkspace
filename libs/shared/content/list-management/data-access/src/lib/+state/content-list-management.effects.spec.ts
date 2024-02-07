@@ -128,6 +128,8 @@ describe('ContentListManagementEffects', () => {
       );
 
       expect(serviceStub.loadLists).toHaveBeenCalledTimes(2);
+      expect(serviceStub.loadLists).nthCalledWith(1, ['Favorites', 'Electrical']);
+      expect(serviceStub.loadLists).nthCalledWith(2, ['Favorites', 'Electrical'], '2345');
     });
 
     it('should dispatch an action to listsLoadedFailure when there has been error retrieving content lists', () => {
@@ -556,7 +558,7 @@ describe('ContentListManagementEffects', () => {
           }),
         })
       );
-      expect(serviceStub.loadLists).toHaveBeenCalled();
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical']);
     });
 
     it('should dispatch an action to listsReloadedSuccess after successfully moving a list', () => {
@@ -591,7 +593,7 @@ describe('ContentListManagementEffects', () => {
           }),
         })
       );
-      expect(serviceStub.loadLists).toHaveBeenCalled();
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical']);
     });
 
     it('should dispatch an action to listsReloadedFailure when there has been error retrieving content lists', () => {
@@ -649,6 +651,7 @@ describe('ContentListManagementEffects', () => {
           }),
         })
       );
+      expect(resolver.resolveItem).toHaveBeenCalledWith('provider', 'item-id');
     });
 
     it('should dispatch a failure action when an error occurred while resolving the item', () => {
@@ -754,6 +757,7 @@ describe('ContentListManagementEffects', () => {
       expect(subject.addItemToList$).toBeObservable(
         hot('-a', { a: contentListManagementActions.itemAddedToListSuccess({ item: addedItem }) })
       );
+      expect(listManagementService.addItemToList).toHaveBeenCalledWith('list-id', resolvedItem);
     });
 
     it('should dispatch a failure action when the resolved item failed to be added to the list', () => {
