@@ -20,21 +20,26 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   private readonly destroy: DestroyRef = inject(DestroyRef);
   isDataLoaded: boolean = false;
 
-  constructor(private gridConfig: AllEstimateGridConfig, private estimatesFacade: HcuiEstimatesFacade,  private stateService: StateService,) {
+  constructor(
+    private gridConfig: AllEstimateGridConfig,
+    private estimatesFacade: HcuiEstimatesFacade,
+    private stateService: StateService
+  ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.sorting.mode = 'multiple';
+
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `all-estimates-user-state-${userId}`;
     });
   }
 
   ngOnInit(): void {
-
     this.estimatesFacade.allEstimatesInfo$
       .pipe(
         withLatestFrom(this.estimatesFacade.loaded$),
-       filter(([, loaded]) => loaded === true),
+        filter(([, loaded]) => loaded === true),
         takeUntilDestroyed(this.destroy)
       )
       .subscribe(([allEstimates, loaded]) => {
