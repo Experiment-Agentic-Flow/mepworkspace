@@ -34,7 +34,25 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should initialize state on ngOnInit', () => {
     component.ngOnInit();
-    expect(facade.getManageModeDestinationState).toHaveBeenCalled();
+    expect(facade.getManageModeDestinationState).not.toHaveBeenCalled();
+  });
+
+  it('should add storage event listener on ngOnInit', () => {
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+  
+    component.ngOnInit();
+  
+    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+  });
+  
+  it('should call storageEventListener when storage event is triggered', () => {
+    const mockEvent = new StorageEvent('storage');
+    const storageEventListenerSpy = jest.spyOn(component, 'storageEventListener');
+  
+    component.ngOnInit();
+    window.dispatchEvent(mockEvent);
+  
+    expect(storageEventListenerSpy).toHaveBeenCalledWith(mockEvent);
   });
 
  

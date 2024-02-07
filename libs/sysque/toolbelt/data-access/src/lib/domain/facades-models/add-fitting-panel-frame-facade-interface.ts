@@ -3,6 +3,7 @@ import { Observable } from "rxjs";
 import { Item } from "../item";
 import { TabDescription } from "../tab-description";
 import { SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
+import { SystemInfo } from "../system-info";
 
 export interface IAddFittingPanelFrameFacade{
     getDockedState(): SysqueElectricalState;
@@ -28,6 +29,10 @@ export interface IAddFittingPanelFrameFacade{
     resetManageState(): void;
     
     resetDockedState(): void;
+
+    updateSystemList(): void;
+
+    selectSystems():Observable<SystemInfo[]>;
 
 }
 
