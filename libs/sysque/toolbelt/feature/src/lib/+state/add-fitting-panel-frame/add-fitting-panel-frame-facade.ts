@@ -1,16 +1,16 @@
-import { IAddFittingPanelFrameFacade, ISystemPanelFrameFacade } from "@hcworkspace/sysque/toolbelt/data-access";
-
+import { IAddFittingPanelFrameFacade } from "@hcworkspace/sysque/toolbelt/data-access";
 import { Store } from "@ngrx/store";
 import { Injectable } from "@angular/core";
-import { selectCategories, selectFittings } from "../tool-belt.selector";
+import { selectCategories, selectFittings, selectSystemInfo } from "../tool-belt.selector";
 import { Observable, of } from "rxjs";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
-import { sendPopupRoutingAction } from "../toolbelt.actions";
+import { InitializeSystemInfo, sendPopupRoutingAction } from "../toolbelt.actions";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
+import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//tooltip-item-info";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 
@@ -73,6 +73,21 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
 
     resetDockedState(){
         this.stateManager.getDockedModeState();
+    }
+
+    updateSystemList(){
+        const addFittingState = this.getAddFittingState()
+        this.store.dispatch(InitializeSystemInfo());
+        this.store.select(selectSystemInfo).subscribe((data) => {
+            addFittingState.systemList = data
+        });
+
+        this.stateManager.setAddFittingState(addFittingState)
+    }
+
+    selectSystems():Observable<SystemInfo[]>{
+        const state = this.stateManager.getAddFittingModeState();
+        return of(state.systemList)
     }
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[]{

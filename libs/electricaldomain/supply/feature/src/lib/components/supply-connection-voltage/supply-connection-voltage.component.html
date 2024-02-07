@@ -3,7 +3,7 @@
   <div class="frequency-section">
     <label class="common-content-area-section-header-text">Supply Frequency (Hz)</label>
     <mat-chip-listbox class="chips-section" *ngIf="frequencyOptions !== null">
-      <mat-chip id="frequency" class="frequency-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true" [editable]="false"
+      <mat-chip id="frequency" class="common-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true" [editable]="false"
         [highlighted]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)">
         {{freqOpt.displayValue}}
       </mat-chip>

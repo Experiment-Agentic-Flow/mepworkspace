@@ -19,39 +19,54 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   isPanelSystem = true;
   system: string = '';
-  menuItems: any[] = [
-    { label: 'Create System', disabled: false },
-    { label: 'Rename System', disabled: this.system === '' },
-    { label: 'Remove System', disabled: this.system === '' },
-  ];
+  menuItems: any[];
   isContextMenuVisible: boolean = this.system != '';
-  systemState: SystemState = new SystemState();
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingsList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
   @Input() showRootPath: boolean;
-  
+
   tooltipItems: TooltipItem[] = [];
   defaultCategory: string;
-  addFittingState = new SysqueElectricalState(); 
+  addFittingState = new SysqueElectricalState();
   systemInfo$: Observable<SystemInfo[]>;
+  fittingsList: Item[]=[];
 
-  
-  constructor( private cdRef: ChangeDetectorRef   ,
+
+  constructor(
             @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) private facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
   }
   ngAfterViewInit(): void {
-    this.addFittingState = this.facade.getAddFittingState();
-    console.log('add state', this.addFittingState);
+   this.addFittingState = this.facade.getAddFittingState();
+    this.system = this.addFittingState.selectedSystem;
+    this.menuItems = [
+      { label: 'Create System', disabled: false },
+      { label: 'Rename System', disabled: this.system === '' },
+      { label: 'Remove System', disabled: this.system === '' },
+    ];
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
-    this.cdRef.detectChanges(); 
+    this.fittingsList = this.addFittingState.fittingList;
+
   }
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
+    this.system = this.addFittingState.selectedSystem;
+    this.menuItems = [
+      { label: 'Create System', disabled: false },
+      { label: 'Rename System', disabled: this.system === '' },
+      { label: 'Remove System', disabled: this.system === '' },
+    ];
+    this.systemInfo$ = of(this.addFittingState.systemList);
+    this.fittingsList$ = of(this.addFittingState.fittingList)
+    this.categoryList$ = of(this.addFittingState.categoryList)
+    this.fittingsList = this.addFittingState.fittingList;
   }
+
+
+
  
   onValueChanged(e: any) {
     if(e.value === undefined) return;
@@ -76,9 +91,29 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     });
   }
 
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
+    this.tooltipItems = [
+      { header: 'FittingType', value: fittingItem.fittingType , valueAsArray:[]},
+      { header: 'Angle', value: fittingItem.angle , valueAsArray:[]},
+      { header: 'Connectors', value: fittingItem.connectors , valueAsArray:[]},
+      { header: 'Position', value: fittingItem.displayPosition, valueAsArray:[] },
+      { header: 'Manufacturer', value: fittingItem.manufacturer , valueAsArray:[]},
+      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray:[] },
+      { header: 'Shape', value: fittingItem.shape , valueAsArray:[]},
+      { header: 'Length', value: fittingItem.lengthTooltip , valueAsArray:[]},
+      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray:[]},
+      { header: 'Service Color', value: fittingItem.serviceColor , valueAsArray:[]},
+      { header: 'Lead Length', value: fittingItem.leadLength , valueAsArray:[]},
+      { header: 'Bend Radius', value: fittingItem.bendRadius , valueAsArray:[]}
+    ];
+
+    return this.tooltipItems = this.tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
+  }
+
   onCategoryChanged(e: any) {
     if(e.value === undefined) return;
-    this.fittingsList$ = of([]);    
+    this.addFittingState.selectedCategory = e.value;
+    this.fittingsList$ = of([]);
     this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value))
     this.addFittingState.selectedCategory = e.value;
     this.addFittingState.fittingList = [];
@@ -88,10 +123,11 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
         this.addFittingState.fittingList.push(item);
       });
   });
-
+this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
   }
 
   handleContextMenuItem(item: string) {
+    this.facade.updateLocalStorage('scope', GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case 'Create System':
@@ -133,14 +169,26 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   }
 
   storageEventListener(event: StorageEvent) {
-   console.log('storage event', event);
-
+   const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
 
    if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
     const data = JSON.parse(event.newValue);
     this.addFittingState = data;
   }
-   
+
+  if (event &&  systemActions.includes(event.key)) {
+    this.facade.updateSystemList();
+    this.systemInfo$ = this.facade.selectSystems();
+
   }
- 
+
+  if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+    this.categoryList$ = of([]); 
+    this.fittingsList$ = of([]);
+    this.fittingsList = []; 
+    
+  }
+
+  }
+
 }
