@@ -6,41 +6,41 @@ import {
   SymbolPointIds,
   SymbolPoints,
 } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { SYMBOL_POINTS_BASE_URI } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { Observable } from 'rxjs';
-import { SymbolPointsConfig } from '../config/symbolPointsConfig';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SymbolPointsService {
-  constructor(private http: HttpClient, @Inject(SymbolPointsConfig) private env: SymbolPointsConfig) {}
+  constructor(@Inject(SYMBOL_POINTS_BASE_URI) private symbolPointsBaseUri, private http: HttpClient) {}
   getAllIds(): Observable<DefaultSymbolPointIds> {
-    return this.http.get<DefaultSymbolPointIds>(this.env.symbolPointsURI + '/all/ids');
+    return this.http.get<DefaultSymbolPointIds>(this.symbolPointsBaseUri + '/all/ids');
   }
 
   getByIds(IDs: string[]): Observable<SymbolPoints> {
-    return this.http.post<SymbolPoints>(this.env.symbolPointsURI + '/list', { symbolPointIds: IDs });
+    return this.http.post<SymbolPoints>(this.symbolPointsBaseUri + '/list', { symbolPointIds: IDs });
   }
 
   getSelectedSymbolPointsIds(): Observable<SymbolPointIds> {
-    return this.http.get<SymbolPointIds>(this.env.symbolPointsURI + '/UserSetting');
+    return this.http.get<SymbolPointIds>(this.symbolPointsBaseUri + '/UserSetting');
   }
 
   saveSelectedSymbolPoints(selectedIDs: string[]): Observable<SymbolPointIds> {
-    return this.http.post<SymbolPointIds>(this.env.symbolPointsURI + '/UserSetting', {
+    return this.http.post<SymbolPointIds>(this.symbolPointsBaseUri + '/UserSetting', {
       chosenSymbolPointIds: selectedIDs,
     });
   }
 
   getCompanySelectedSymbolPointsIds(): Observable<CompanySymbolPointsIds> {
-    return this.http.get<CompanySymbolPointsIds>(this.env.symbolPointsURI + '/CompanySetting');
+    return this.http.get<CompanySymbolPointsIds>(this.symbolPointsBaseUri + '/CompanySetting');
   }
 
   saveCompanySelectedSymbolPointIds(
     selectedIds: string[],
     areDefaultSymbolPointIds: boolean
   ): Observable<CompanySymbolPointsIds> {
-    return this.http.post<CompanySymbolPointsIds>(this.env.symbolPointsURI + '/CompanySetting', {
+    return this.http.post<CompanySymbolPointsIds>(this.symbolPointsBaseUri + '/CompanySetting', {
       chosenSymbolPointIds: selectedIds,
       areDefaultSymbolPointIds,
     });

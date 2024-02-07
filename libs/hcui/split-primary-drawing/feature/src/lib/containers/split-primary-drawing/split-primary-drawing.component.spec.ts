@@ -189,7 +189,10 @@ describe('SplitPrimaryDrawingComponent', () => {
     });
 
     it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with manualCountTakeoffAnnotation when lineItemType is manualCountTakeoff', () => {
-      const expectedTakeoffTool = toolsProvider.manualCountTakeoffAnnotation;
+      const expectedTakeoffTool = {
+        ...toolsProvider.manualCountTakeoffAnnotation,
+        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'description' },
+      };
 
       initComponent();
 
@@ -222,7 +225,10 @@ describe('SplitPrimaryDrawingComponent', () => {
     });
 
     it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with lengthTakeoffAnnotation when lineItemType is lengthTakeoff', () => {
-      const expectedTakeoffTool = toolsProvider.lengthTakeoffAnnotation;
+      const expectedTakeoffTool = {
+        ...toolsProvider.lengthTakeoffAnnotation,
+        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'description' },
+      };
 
       initComponent();
 
