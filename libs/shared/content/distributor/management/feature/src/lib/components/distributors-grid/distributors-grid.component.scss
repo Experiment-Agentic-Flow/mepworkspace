@@ -31,4 +31,14 @@
   .chip-text {
     font-weight: 700;
   }
+
+  #mainEmailAddress {
+    padding-right: 5px;
+  }
+
+  #mainEmailAddress, #countOfEmails {
+    .colored-chip {
+      border-radius: 12px;
+    }
+  }
 }

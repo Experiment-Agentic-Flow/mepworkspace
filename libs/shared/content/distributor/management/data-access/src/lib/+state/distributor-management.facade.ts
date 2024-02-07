@@ -5,13 +5,14 @@ import { DistributorManagementPartialState } from './distributor-management.redu
 import { distributorManagementQuery } from './distributor-management.selectors';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { Actions, ofType } from '@ngrx/effects';
-import { CreateRelationshipRequest, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import { CreateContactRequest, CreateRelationshipRequest, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable()
 export class DistributorManagementFacade {
   relationships$ = this.store.select(distributorManagementQuery.getRelationships);
   erpVendors$ = this.store.select(distributorManagementQuery.getErpVendors);
-  selectedRelationshipId$ = this.store.select(distributorManagementQuery.getSelectedRelationshipId);
+  contacts$ = this.store.select(distributorManagementQuery.getContacts);
+  selectedRelationship$ = this.store.select(distributorManagementQuery.getSelectedRelationship);
 
   isLoadedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.loadRelationshipsFailure));
   isCreatedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.createRelationshipSuccess));
@@ -20,6 +21,12 @@ export class DistributorManagementFacade {
   isUpdatedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.updateRelationshipFailure));
   isDeletedRelationshipSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteRelationshipSuccess));
   isDeletedRelationshipFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteRelationshipFailure));
+
+  isLoadContactsFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.loadContactsFailure));
+  isCreatedContactSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.createContactSuccess));
+  isCreatedContactFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.createContactFailure));
+  isDeletedContactSuccess$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteContactSuccess));
+  isDeletedContactFailure$ = this.actions$.pipe(ofType(DistributorManagementActions.deleteContactFailure));
 
   constructor(private store: Store<DistributorManagementPartialState>, protected actions$: Actions) {}
 
@@ -39,11 +46,23 @@ export class DistributorManagementFacade {
     this.store.dispatch(DistributorManagementActions.createRelationship({ createRelationshipRequest }));
   }
 
-  selectedRelationshipId(selectedRelationshipId: string) {
-    this.store.dispatch(DistributorManagementActions.selectedRelationshipId({ selectedRelationshipId }));
+  selectedRelationshipId(selectedRelationship: any) {
+    this.store.dispatch(DistributorManagementActions.selectedRelationship({ selectedRelationship }));
   }
 
   deleteRelationship(relationshipId: string) {
     this.store.dispatch(DistributorManagementActions.deleteRelationship({ relationshipId: relationshipId }));
+  }
+
+  loadContacts(pageNumber = 1, pageSize= 100, distributorId = '',) {
+    this.store.dispatch(DistributorManagementActions.loadContacts({ pageNumber, pageSize, distributorId }));
+  }
+
+  createContact(createContactRequest: CreateContactRequest) {
+    this.store.dispatch(DistributorManagementActions.createContact({ createContactRequest }));
+  }
+
+  deleteContact(contactId: string) {
+    this.store.dispatch(DistributorManagementActions.deleteContact({ contactId: contactId }));
   }
 }

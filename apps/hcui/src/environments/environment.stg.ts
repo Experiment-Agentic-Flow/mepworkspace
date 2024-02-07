@@ -39,7 +39,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: false,
     showDistributorStock: false,
     showCurrencySymbol: false,
-    showVendorCode: false,
+    showAdditionalColumns: false,
   },
   logRocketKey: 'nrtgow/estimationmepstg',
   termsCommonTag: 'MEP-COMMON',

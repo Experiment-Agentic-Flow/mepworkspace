@@ -22,37 +22,7 @@
           <div class="row">
             <div class="edit-container">
               <div class="col">
-                <div *ngIf="isErpVendorVisible" [formGroup]="editRelationshipForm">
-                  <div class="form-group custom-theme-form-group">
-                  <label class="theme-input-label">
-                    {{ t('supplierName') }}
-                  </label>
-                    <input
-                      #supplierName
-                      id="supplierName"
-                      class="theme-input custom-theme-input"
-                      name="supplierName"
-                      formControlName="supplierName"
-                      [placeholder]="t('supplierName')"
-                      maxlength="255"
-                    />
-                  </div>
-
-                  <div class="form-group custom-theme-form-group">
-                    <label class="theme-input-label">
-                      {{ t('address') }}
-                    </label>
-                      <input
-                        #address
-                        id="address"
-                        class="theme-input custom-theme-input"
-                        name="address"
-                        formControlName="address"
-                        [placeholder]="t('address')"
-                        maxlength="255"
-                      />
-                  </div>
-
+                <div [formGroup]="editRelationshipForm">
                   <div class="form-group custom-theme-form-group">
                       <label class="theme-input-label">
                         {{ t('email') }}
@@ -62,6 +32,7 @@
                           class="contact-select"
                           [allowMultipleSelection]="true"
                           [contacts$]="contacts$"
+                          [selectedContacts]="contacts$ | async"
                           [placeholder]="t('email')"
                           (selectedContactsChange)="onSelectedContactsChange($event)"
                           [hideDropdown]="true"
@@ -74,7 +45,7 @@
                         </div>
                   </div>
 
-                  <div class="custom-theme-form-group">
+                  <div *ngIf="isErpVendorVisible" class="custom-theme-form-group">
                   <label class="theme-input-label">{{ t('erpVendorCodeLabel') }}</label>
                   <dx-select-box
                     displayExpr="erpVendorCode"

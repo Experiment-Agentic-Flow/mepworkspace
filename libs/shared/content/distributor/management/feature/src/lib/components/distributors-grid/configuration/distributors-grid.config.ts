@@ -24,6 +24,7 @@ export class DistributorsGridConfig {
     return [
       this.columnDefinitions.name,
       this.columnDefinitions.distributorAddress,
+      this.columnDefinitions.emailAddresses,
       this.columnDefinitions.vendorCode,
       this.columnDefinitions.statusUtc,
       this.columnDefinitions.status,
