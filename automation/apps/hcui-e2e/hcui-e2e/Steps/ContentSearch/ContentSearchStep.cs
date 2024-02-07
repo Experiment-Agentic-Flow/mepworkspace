@@ -555,6 +555,27 @@ namespace hcui_e2e.Steps.ContentSearch
       WhenTheEstimatorTakesOffTheLengthBasedTradeServiceContent();
     }
 
+    [Given(@"the estimator choose to take off a count based assembly")]
+    public void GivenTheEstimatorChooseToTakeOffACountBasedAssembly()
+    {
+      _contentSearchHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _contentSearchHelper.TakeoffContent(_countBasedAssembly, quantity, true);
+    }
+
+    [Given(@"the estimator choose to take off a length based assembly")]
+    public void GivenTheEstimatorChooseToTakeOffALengthBasedAssembly()
+    {
+      _contentSearchHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      _contentSearchHelper.TakeoffContent(_lengthBasedAssembly, quantity, true);
+    }
+
+    [Given(@"the estimator choose to take off a length and count based assembly")]
+    public void GivenTheEstimatorChooseToTakeOffALengthAndCountBasedAssembly()
+    {
+      _contentSearchHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      _contentSearchHelper.TakeoffContent(_lengthAndCountBasedAssembly, quantity, true);
+    }
+
     [When(@"the estimator takes off the count based assembly content")]
     public void WhenTheEstimatorTakesOffTheCountBasedAssemblyContent()
     {
