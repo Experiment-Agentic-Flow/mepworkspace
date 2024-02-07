@@ -208,7 +208,7 @@ describe('ContentListManagementEffects', () => {
       });
 
       const listsResponse = cold('#', {}, errorResponse);
-      spyOn(serviceStub, 'loadLists').and.returnValue(listsResponse);
+      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listsResponse);
       actions$ = hot('-a', {
         a: contentListManagementActions.listExpanded({
           listId: '1',
