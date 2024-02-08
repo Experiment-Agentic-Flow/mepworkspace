@@ -13,7 +13,7 @@ export class RangeNumberBoxComponent {
     icon: 'chevrondown',
     stylingMode: 'text',
     onClick: () => {
-      --this.rangeValue;
+      --this.rangeValue < 1?this.rangeValue:--this.rangeValue      
     },
   };
 

@@ -1,69 +1,91 @@
 <div class="circuit-container">
-    <div class="c-c-1">
-        <div class="c-c-2">
-            <sysque-select-box [data]="circuits" [disabled]="'false'" [showClearButton]="'false'" placeholder="Circuit#"
-                [width]="150" (valueChanged)="onCircuitValueChanged($event)"></sysque-select-box>
+    <div class="circuit-filter-container">
+        <div class="c-c-1">
+            <div class="c-c-2">
+                <sysque-select-box [data]="circuits" [disabled]="'false'" [showClearButton]="'false'"
+                    placeholder="Circuit#" [width]="150"
+                    (valueChanged)="onCircuitValueChanged($event)"></sysque-select-box>
+            </div>
+            <div class="group-btn">
+                <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
+                    <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+                </modus-button>
+            </div>
+            <sysque-context-menu #contextMenu target="#modus-button"
+                (contextMenuItemSelected)="handleContextMenuItem($event)" [menuItems]="menuItems"
+                style="margin-left: 69px; margin-top: 57px; z-index: 9999;"></sysque-context-menu>
         </div>
-        <div class="group-btn">
-            <modus-button button-style="borderless">
-                <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-            </modus-button>
-        </div>
-    </div>
-    <div class="p-conatienr">
-        <div class="p-c-1">
-            <div class="p-c-2">
-                <div class="p-c-3">
-                    <sysque-select-box [data]="materials" [disabled]="'false'" [showClearButton]="'false'"
-                        placeholder="Material" [width]="150"
-                        (valueChanged)="onMaterialValueChanged($event)"></sysque-select-box>
-                </div>
-                <div class="p-c-3">
-                    <sysque-select-box [data]="insulations" [disabled]="'false'" [showClearButton]="'false'"
-                        placeholder="Insulation" [width]="150"
-                        (valueChanged)="onInsulationValueChanged($event)"></sysque-select-box>
-                </div>
-            </div>
-            <div class="p-c-2">
-                <div class="p-c-3">
-                    <sysque-select-box [data]="wireSizes" [disabled]="'false'" [showClearButton]="'false'"
-                        placeholder="Wire Size" [width]="150"
-                        (valueChanged)="onWireSizeValueChanged($event)"></sysque-select-box>
-                </div>
-                <div class="p-c-3">
-                    <sysque-select-box [data]="wireTypes" [disabled]="'false'" [showClearButton]="'false'"
-                        placeholder="Wire Type" [width]="150"
-                        (valueChanged)="onWireTypeValueChanged($event)"></sysque-select-box>
-                </div>
-            </div>
-            <div class="p-c-2-1">
-                <div class="color-t-1">
-                    <div class="color-t-4">Wire Color</div>
-                    <sysque-select-color></sysque-select-color>
-                </div>
-                <div class="color-t-1-1">
-                    <div class="color-t-4">Quantity</div>
-                    <sysque-range-number-box></sysque-range-number-box>
-                </div>
-            </div>
-            <div class="p-c-2-1">
-                <div class="p-c-3">
-                    <div class="color-t-2">
-                        <div class="color-t-4">From:</div>
-                        <input type="text" class="color-t-5" placeholder="Text" />
+        <div class="p-conatienr">
+            <div class="p-c-1">
+                <div class="p-c-2-2">
+                    <div class="p-c-3">
+                        <sysque-select-box [data]="materials" [disabled]="'false'" [showClearButton]="'false'"
+                            placeholder="Material" [width]="150"
+                            (valueChanged)="onMaterialValueChanged($event)"></sysque-select-box>
+                    </div>
+                    <div class="p-c-3">
+                        <sysque-select-box [data]="insulations" [disabled]="'false'" [showClearButton]="'false'"
+                            placeholder="Insulation" [width]="150"
+                            (valueChanged)="onInsulationValueChanged($event)"></sysque-select-box>
                     </div>
                 </div>
-                <div class="p-c-3">
-                    <div class="color-t-3">
-                        <div class="color-t-4">To:</div>
-                        <input type="text" class="color-t-5" placeholder="Text" />
+                <div class="p-c-2">
+                    <div class="p-c-3">
+                        <sysque-select-box [data]="wireSizes" [disabled]="'false'" [showClearButton]="'false'"
+                            placeholder="Wire Size" [width]="150"
+                            (valueChanged)="onWireSizeValueChanged($event)"></sysque-select-box>
+                    </div>
+                    <div class="p-c-3">
+                        <sysque-select-box [data]="wireTypes" [disabled]="'false'" [showClearButton]="'false'"
+                            placeholder="Wire Type" [width]="150"
+                            (valueChanged)="onWireTypeValueChanged($event)"></sysque-select-box>
+                    </div>
+                </div>
+                <div class="p-c-2-1">
+                    <div class="color-t-1">
+                        <div class="color-t-4">Wire Color</div>
+                        <sysque-select-color></sysque-select-color>
+                    </div>
+                    <div class="color-t-1">
+                        <div class="color-t-4">Quantity</div>
+                        <sysque-range-number-box></sysque-range-number-box>
+                    </div>
+                </div>
+                <div class="p-c-2-1">
+                    <div class="p-c-3">
+                        <div class="color-t-2">
+                            <div class="color-t-4">From:</div>
+                            <input type="text" class="color-t-5" placeholder="Text" />
+                        </div>
+                    </div>
+                    <div class="p-c-3">
+                        <div class="color-t-3">
+                            <div class="color-t-4">To:</div>
+                            <input type="text" class="color-t-5" placeholder="Text" />
+                        </div>
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="btn-c">
+            <Button class="add-c"> Add Circuit</Button>
         </div>
     </div>
 
-    <div class="btn-c">
-        <Button class="add-c"> Add Circuits</Button>
+    <div class="circuit-grid-container">
+        <div class="circuit-grid-body">
+            <dx-data-grid  id="gridContainer"
+            [dataSource]="customers"
+            keyExpr="ID"
+            [columns]="['CompanyName', 'City', 'State', 'Phone', 'Fax']"
+            [showBorders]="true" width="930px" height="530px"
+            ></dx-data-grid>
+        </div>
+        <div class="circuit-grid-footer">
+            <div class="btn-g">
+                <Button class="add-g"> Remove Spec</Button>
+            </div>
+        </div>
     </div>
 </div>
