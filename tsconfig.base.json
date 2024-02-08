@@ -409,9 +409,6 @@
       "@hcworkspace/shared/estimating/estimates/feature": ["libs/shared/estimating/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/tokens": ["libs/shared/estimating/estimates/tokens.ts"],
-      "@hcworkspace/shared/estimating/favorite-lists/data-access": [
-        "libs/shared/estimating/favorite-lists/data-access/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/favorite-lists/feature": [
         "libs/shared/estimating/favorite-lists/feature/src/index.ts"
       ],
