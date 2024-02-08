@@ -31,13 +31,13 @@ describe('SystemPanelFrameComponent', () => {
   facade.selectClearance = jest.fn().mockReturnValue(of(false));
   facade.getWireFillList = jest.fn().mockReturnValue(of([]));
   facade.selectWireFillList = jest.fn().mockReturnValue(of([]));
-  facade.getcircuitList = jest.fn().mockReturnValue(of([]));
+  facade.getCircuitList = jest.fn().mockReturnValue(of([]));
   facade.selectCircuitList = jest.fn().mockReturnValue(of([]));
   facade.getDockableVars = jest.fn().mockReturnValue(of({}));
   facade.selectDockableVars = jest.fn().mockReturnValue(of({}));
   facade.checkPanelType = jest.fn().mockReturnValue(of(''));
   facade.selectPanelType = jest.fn().mockReturnValue(of(''));
-  facade.getPorjectList = jest.fn().mockReturnValue(of([]));
+  facade.getProjectList = jest.fn().mockReturnValue(of([]));
   facade.selectProjectList = jest.fn().mockReturnValue(of([]));
   facade.notifyGetDockablePanelListAction = jest.fn();
   facade.selectDockablePanelList = jest.fn().mockReturnValue(of([]));
@@ -134,23 +134,7 @@ describe('SystemPanelFrameComponent', () => {
     expect(facade.updateLocalStorage).toHaveBeenCalledWith('panelList', component.panelsList);
   });
 
-  // it('should initialize system type for non-panel system', () => {
-  //   const selectedSystem = 'non-panel';
-  //   const projectList = ['project1', 'project2'];
-  //   component.system='non-panel';
-  //   jest.spyOn(facade, 'getPorjectList');
-  //   jest.spyOn(facade, 'selectProjectList').mockReturnValue(of(projectList));
-  //   jest.spyOn(facade, 'updateLocalStorage');
-
-  //   component.initializeSystemType(component.system);
-
-  //   expect(facade.getPorjectList).toHaveBeenCalledWith(component.system);
-  //   expect(facade.selectProjectList).toHaveBeenCalled();
-  //   expect(component.projectList).toEqual(projectList);
-  //   expect(facade.updateLocalStorage).toHaveBeenCalledWith('projectList', component.projectList);
-  // });
-
-  it('should update the docked state and wire spec list on project value change', () => {
+   it('should update the docked state and wire spec list on project value change', () => {
     const event = 'test project';
     const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
@@ -240,23 +224,23 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should update the docked state and local storage on panel value change', () => {
-    const event = ['test panel', 'test project'];
+    const event :PanelDetails = { PanelName: 'test panel', ProjectName: 'test project'};
     const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
-    const getcircuitListSpy = jest.spyOn(facade, 'getcircuitList');
+    const getcircuitListSpy = jest.spyOn(facade, 'getCircuitList');
     const selectCircuitListSpy = jest.spyOn(facade, 'selectCircuitList').mockReturnValue(of(['circuit1', 'circuit2']));
 
     component.onPanelValueChanged(event);
 
     expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
-    expect(getcircuitListSpy).toHaveBeenCalledWith('test project', 'test panel');
+    expect(getcircuitListSpy).toHaveBeenCalledWith("test panel","test project");
     expect(selectCircuitListSpy).toHaveBeenCalled();
     expect(component.circuitList).toEqual(['circuit1', 'circuit2']);
     expect(component.checkBoxConfigs).toEqual([
       { label: 'circuit1', checked: false },
       { label: 'circuit2', checked: false },
     ]);
-    expect(component.dockedState.projectAndPanelName).toEqual(event);
+    expect(component.dockedState.projectAndPanelName).toEqual(["test project", "test panel"]);
     expect(component.dockedState.checkBoxConfigs).toEqual([]);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
   });
@@ -297,19 +281,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.menuItems[1].disabled).toBe(true);
     expect(component.menuItems[2].disabled).toBe(true);
   });
-
-  // it('should reset state on beforeunloadHandler call', () => {
-  //   const consoleSpy = jest.spyOn(console, 'log');
-  //   const facadeSpy = jest.spyOn(facade, 'updateLocalStorage');
-  //   const event = new Event('beforeunload');
-
-  //   component.beforeunloadHandler(event);
-
-  //   expect(consoleSpy).toHaveBeenCalledWith('By refreshing this page you may lost all data.');
-  //   expect(component.showAddFittingBtn).toBe(false);
-  //   expect(facadeSpy).toHaveBeenCalled();
-  // });
-
   describe('SystemPanelFrameComponent', () => {
     let component: SystemPanelFrameComponent;
     let facade: ISystemPanelFrameFacade;
@@ -482,15 +453,13 @@ describe('SystemPanelFrameComponent', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.DOCKED_SYSTEM_STATE,
       newValue: JSON.stringify({
-        /* dockedState object */
       }),
     });
 
     component.storageEventListener(event);
 
     expect(component.dockedState).toEqual({
-      /* dockedState object */
-    });
+   });
   });
 
   it('should call updateSystemList and selectSystems when the event key is in systemActions', () => {
@@ -506,19 +475,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(updateSystemListSpy).toHaveBeenCalled();
     expect(selectSystemsSpy).toHaveBeenCalled();
   });
-
-  // it('should reset categoryList$, fittingsList$, stateCategoryList$, and fittingsList when the event key is in systemActions and not GlobalConstants.SYSTEM_CREATION_SUCCESS', () => {
-  //   const event = new StorageEvent('storage', {
-  //     key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-  //   });
-
-  //   component.storageEventListener(event);
-
-  //   expect(component.categoryList$).toEqual(of([]));
-  //   expect(component.fittingsList$).toEqual(of([]));
-  //   expect(component.stateCategoryList$).toEqual(of([]));
-  //   expect(component.fittingsList).toEqual([]);
-  // });
 
   it('should set default category and fitting list', () => {
     const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'test' }];

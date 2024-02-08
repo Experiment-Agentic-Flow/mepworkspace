@@ -1,46 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Actions, act, createEffect, ofType } from '@ngrx/effects';
 import { concatMap, map, switchMap } from 'rxjs/operators';
-import {
-  InitializeHangerSpecifications,
-  InitializeHangerSpecificationsSuccess,
-  InitializeSystemInfo,
-  InitializeSystemInfoSuccess,
-  InitializeToolbeltAccordionGroups,
-  InitializeToolbeltAccordionGroupsSuccess,
-  UpdateSystemInfo,
-  UpdateSystemInfoSuccess,
-  getCategoryListAction,
-  getCategoryListActionSuccess,
-  getFittingsListAction,
-  getFittingsListActionSuccess,
-  sendClosePopupAction,
-  sendClosePopupActionSuccess,
-  sendPopupRoutingAction,
-  sendPopupRoutingActionSuccess,
-  InitializeRootPath,
-  InitializeRootPathSuccess,
-  initializeProjectListSuccess,
-  initializeProjectList,
-  initializeWireFillList,
-  initializeWireFillListSuccess,
-  getProcessFittingStatus,
-  getProcessFittingStatusSuccess,
-  getSystemType,
-  getSystemTypeSuccess,
-  InitializePanelList,
-  InitializePanelListSuccess,
-  getDockableCircuitListSuccess,
-  getDockableCircuitList,
-  InitializeDockableVariablesSuccess,
-  InitializeDockableVariables,
-  updateIsClearance,
-  updateIsClearanceSuccess,
-  updateOnlyFitting,
-  updateOnlyFittingSuccess,
-  updateIsHangerNeeded,
-  updateIsHangerNeededSuccess,
-} from './toolbelt.actions';
+import {  InitializeHangerSpecifications,  InitializeHangerSpecificationsSuccess,  InitializeSystemInfo,  InitializeSystemInfoSuccess,  InitializeToolbeltAccordionGroups,
+  InitializeToolbeltAccordionGroupsSuccess,  UpdateSystemInfo,  UpdateSystemInfoSuccess,  getCategoryListAction,  getCategoryListActionSuccess,
+  getFittingsListAction,  getFittingsListActionSuccess,  sendClosePopupAction,  sendClosePopupActionSuccess,  sendPopupRoutingAction,  sendPopupRoutingActionSuccess,
+  InitializeRootPath,  InitializeRootPathSuccess,  initializeProjectListSuccess,  initializeProjectList,  initializeWireFillList,  initializeWireFillListSuccess,
+  getProcessFittingStatus,  getProcessFittingStatusSuccess,  getSystemType,  getSystemTypeSuccess,  InitializePanelList,  InitializePanelListSuccess,
+  getDockableCircuitListSuccess,  getDockableCircuitList,  InitializeDockableVariablesSuccess,  InitializeDockableVariables,  updateIsClearance,
+  updateIsClearanceSuccess,  updateOnlyFitting,  updateOnlyFittingSuccess,  updateIsHangerNeeded,  updateIsHangerNeededSuccess,} from './toolbelt.actions';
 
 import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
 import { of } from 'rxjs';

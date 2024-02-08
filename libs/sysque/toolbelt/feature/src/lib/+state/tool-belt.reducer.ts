@@ -1,27 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
-import {
-  InitializeHangerSpecificationsSuccess,
-  InitializeRootPathSuccess,
-  InitializeSystemInfoSuccess,
-  InitializeToolbeltAccordionGroupsSuccess,
-  ShowSysquePopupAction,
-  UpdateSystemInfoSuccess,
-  UpdateRootPathSuccess,
-  getCategoryListActionSuccess,
-  getFittingsListActionSuccess,
-  setAddFittingModeAction,
-  setManageModeAction,
-  initializeProjectListSuccess,
-  initializeWireFillListSuccess,
-  getProcessFittingStatusSuccess,
-  getSystemTypeSuccess,
-  InitializePanelListSuccess,
-  getDockableCircuitListSuccess,
-  InitializeDockableVariablesSuccess,
-  updateIsClearanceSuccess,
-  updateOnlyFittingSuccess,
-  updateIsHangerNeededSuccess,
-} from './toolbelt.actions';
+import {  InitializeHangerSpecificationsSuccess,  InitializeRootPathSuccess,  InitializeSystemInfoSuccess,  InitializeToolbeltAccordionGroupsSuccess,
+  ShowSysquePopupAction,  UpdateSystemInfoSuccess,  UpdateRootPathSuccess,  getCategoryListActionSuccess,  getFittingsListActionSuccess,
+  setAddFittingModeAction,  setManageModeAction,  initializeProjectListSuccess,  initializeWireFillListSuccess,  getProcessFittingStatusSuccess,
+  getSystemTypeSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  InitializeDockableVariablesSuccess,  updateIsClearanceSuccess,
+  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess,} from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
@@ -29,8 +11,6 @@ import { SysqueElectricalState, SysquePopupConfig, ToolGroup } from '@hcworkspac
 import { CurateSearchVm } from '../models/curate-search-vm';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
-import { PanelList } from '../models/paneldata-info';
-
 import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
 export const toolBeltFeatureKey = 'ToolBelt';

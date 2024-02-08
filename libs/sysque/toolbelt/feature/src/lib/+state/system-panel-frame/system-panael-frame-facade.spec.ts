@@ -1,32 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
-import {
-  getFittingsListAction,
-  getCategoryListAction,
-  sendPopupRoutingAction,
-  initializeWireFillList,
-  initializeProjectList,
-  InitializePanelList,
-  getSystemType,
-  getDockableCircuitList,
-  InitializeDockableVariables,
-  updateIsHangerNeeded,
-  updateIsClearance,
-} from '../toolbelt.actions';
+import {  getFittingsListAction,  getCategoryListAction,  sendPopupRoutingAction,  initializeWireFillList,  initializeProjectList,
+  InitializePanelList,  getSystemType,  getDockableCircuitList,  InitializeDockableVariables,  updateIsHangerNeeded,  updateIsClearance,} from '../toolbelt.actions';
 import { of } from 'rxjs';
-import {
-  selectCategories,
-  selectDockableCircuitList,
-  selectDockablePanelList,
-  selectDockableProjectList,
-  selectDockableWireSpecList,
-  selectFittings,
-  selectSystemType,
-  selectDockableVariables,
-  selectHangerNeeded,
-  selectIsClearance,
-} from '../tool-belt.selector';
+import {  selectCategories,  selectDockableCircuitList,  selectDockablePanelList,  selectDockableProjectList,  selectDockableWireSpecList,
+  selectFittings,  selectSystemType,  selectDockableVariables,  selectHangerNeeded,  selectIsClearance,} from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -232,7 +211,7 @@ describe('SystemPanelFrameFacade', () => {
     const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getPorjectList(systemName);
+    facade.getProjectList(systemName);
 
     expect(dispatchSpy).toHaveBeenCalledWith(initializeProjectList({ systemName }));
   });
@@ -281,7 +260,7 @@ describe('SystemPanelFrameFacade', () => {
     const panelName = 'testPanel';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getcircuitList(projectName, panelName);
+    facade.getCircuitList(projectName, panelName);
 
     expect(dispatchSpy).toHaveBeenCalledWith(getDockableCircuitList({ projectName, panelName }));
   });

@@ -74,7 +74,6 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    debugger;
     if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
       if (JSON.parse(event.newValue) === '') {
         return;
@@ -188,7 +187,6 @@ export class ConvertOptionsComponent implements OnInit {
     const response = this.messageHandler.sendRequest('ValidateSelection', [this.dockedState]);
     if (response != null) {
       if (response == ConvertOptionReturnCodes.NoSelection.toString()) {
-        debugger;
         this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
         this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
         this.localStorageService.updateStorage('msgContent', 'Please Select at least one System.');

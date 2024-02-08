@@ -2,29 +2,11 @@
  * Copyright © 2023 Trimble Inc. All rights reserved.
  */
 
-import {
-  InitializeHangerSpecificationsSuccess,
-  InitializeSystemInfoSuccess,
-  InitializeToolbeltAccordionGroupsSuccess,
-  ShowSysquePopupAction,
-  setAddFittingModeAction,
-  setManageModeAction,
-  getCategoryListActionSuccess,
-  UpdateSystemInfoSuccess,
-  getFittingsListActionSuccess,
-  UpdateRootPathSuccess,
-  InitializeRootPathSuccess,
-  updateOnlyFittingSuccess,
-  initializeProjectListSuccess,
-  initializeWireFillListSuccess,
-  getProcessFittingStatusSuccess,
-  getSystemTypeSuccess,
-  InitializePanelListSuccess,
-  getDockableCircuitListSuccess,
-  InitializeDockableVariablesSuccess,
-  updateIsHangerNeededSuccess,
-  updateIsClearanceSuccess,
-} from './toolbelt.actions';
+import { InitializeHangerSpecificationsSuccess, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction,
+  setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess,UpdateSystemInfoSuccess, getFittingsListActionSuccess,
+  UpdateRootPathSuccess,InitializeRootPathSuccess, updateOnlyFittingSuccess,initializeProjectListSuccess,initializeWireFillListSuccess,
+  getProcessFittingStatusSuccess, getSystemTypeSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, InitializeDockableVariablesSuccess,
+  updateIsHangerNeededSuccess, updateIsClearanceSuccess,} from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
 import { CurateSearchVm } from '../models/curate-search-vm';

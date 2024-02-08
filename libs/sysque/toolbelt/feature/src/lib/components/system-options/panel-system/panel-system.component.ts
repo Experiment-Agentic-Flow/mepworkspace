@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CheckBoxConfig } from 'libs/sysque/shared/ui/src/lib/models/check-box-config';
 import { PanelDetails } from '../../../models/panel-detail';
-import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 
 @Component({
   selector: 'sysque-panel-system',
@@ -14,11 +13,11 @@ export class PanelSystemComponent {
   @Input() panelsList: PanelDetails[];
   @Output() panelValueChanged: EventEmitter<any> = new EventEmitter<string[]>();
   @Output() checkedCircuit: EventEmitter<any> = new EventEmitter<string[]>();
-  items: any[] = [];
+  items: PanelDetails= new PanelDetails();
 
   onPanelValueChanged(e: any) {
-    this.items[0] = e.value.panelName;
-    this.items[1] = e.value.projectName;
+    this.items.PanelName = e.value.panelName;
+    this.items.ProjectName = e.value.projectName;
     this.addFittingMode = false;
     this.panelValueChanged.emit(this.items);
   }

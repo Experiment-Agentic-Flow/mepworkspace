@@ -224,7 +224,7 @@ export class SystemPanelFrameComponent implements OnInit {
       });
       this.facade.updateLocalStorage('panelList', this.panelsList);
     } else {
-      this.facade.getPorjectList(selectedSystem);
+      this.facade.getProjectList(selectedSystem);
       this.ProjectList$ = this.facade.selectProjectList();
       this.projectSubscription = this.ProjectList$.subscribe((response) => {
         this.projectList = response;
@@ -277,11 +277,12 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   onPanelValueChanged(event: any) {
+    debugger;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.checkBoxConfigs = [];
     this.checkedCircuit = [];
     this.circuitList$ = of([]);
-    this.facade.getcircuitList(event[1], event[0]);
+    this.facade.getCircuitList(event.PanelName, event.ProjectName);
     this.circuitList$ = this.facade.selectCircuitList();
     this.circuitList$.subscribe((data) => {
       this.circuitList = data;
@@ -291,7 +292,7 @@ export class SystemPanelFrameComponent implements OnInit {
       this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));
     });
 
-    this.dockedState.projectAndPanelName = event;
+    this.dockedState.projectAndPanelName =[event.ProjectName,event.PanelName];
     this.dockedState.checkBoxConfigs = [];
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
