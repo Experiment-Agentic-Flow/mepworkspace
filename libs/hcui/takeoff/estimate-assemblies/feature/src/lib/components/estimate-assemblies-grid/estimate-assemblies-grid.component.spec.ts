@@ -148,7 +148,7 @@ describe('EstimateAssembliesGridComponent', () => {
       expect(component.refreshGrid).not.toHaveBeenCalled();
     });
 
-    it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
+    it('should call refreshGrid when deleteErrorInformation$ is defined', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
       spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));

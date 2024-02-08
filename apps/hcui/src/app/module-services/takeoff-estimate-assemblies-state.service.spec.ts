@@ -87,13 +87,14 @@ describe('TakeoffEstimateAssembliesStateService', () => {
   });
 
   it('should set deleteErrorInformation$ with the value from TakeoffOrchestratorFacade', () => {
+    const expectedValue = { errorMessage: 'error on delete' };
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOnProperty(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+    spyOnProperty(takeoffOrchestratorFacade, 'deleteErrorInformation$').and.returnValue(of(expectedValue));
     const subject: TakeoffEstimateAssembliesStateService = TestBed.inject(TakeoffEstimateAssembliesStateService);
 
     const emit = [];
-    subject.isDeleteTakeoffSuccessfully$.subscribe((result) => emit.push(result));
+    subject.deleteErrorInformation$.subscribe((result) => emit.push(result));
 
-    expect(emit[0]).toEqual(true);
+    expect(emit[0]).toEqual(expectedValue);
   });
 });
