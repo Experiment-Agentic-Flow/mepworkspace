@@ -1,6 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimatesState, ESTIMATES_FEATURE_KEY } from './estimates.reducer';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 // Lookup the 'Estimates' feature state managed by NgRx
 const getEstimatesState = createFeatureSelector<EstimatesState>(ESTIMATES_FEATURE_KEY);
@@ -27,6 +28,10 @@ const getSelectedEstimateLoaded = createSelector(
 const getSelectedEstimate = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
   const result = estimates.find((it) => it['id'] === id);
   return result ? Object.assign({}, result) : undefined;
+});
+
+const getSelectedEstimateProjectId = createSelector(getSelectedEstimate, (estimate) => {
+  return estimate?.projectId && estimate.projectId !== NO_PROJECT ? estimate.projectId : undefined;
 });
 
 const getSelectedEstimatePhysicalDrawings = createSelector(getSelectedEstimate, (estimate) => {
@@ -117,6 +122,7 @@ export const estimatesQuery = {
   getSelectedEstimateLoaded,
   getSelectedId,
   getSelectedEstimate,
+  getSelectedEstimateProjectId,
   getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem,
   getIsSelectedEstimateImperial,

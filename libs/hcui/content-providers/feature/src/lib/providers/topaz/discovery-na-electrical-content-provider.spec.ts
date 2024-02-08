@@ -13,6 +13,8 @@ import { EMPTY, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
+import { StateService } from '../../application-services/state.service';
+import { count } from 'console';
 
 describe('Discovery NA Electrical Content Provider', () => {
   beforeEach(() => {
@@ -21,7 +23,11 @@ describe('Discovery NA Electrical Content Provider', () => {
         return EMPTY;
       },
     });
-    const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY});
+    const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
+
+    const stateServiceStub = MockService(StateService, {
+      featureNECALabor$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -29,7 +35,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -37,6 +43,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         DiscoveryNAElectricalContentProvider,
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -78,7 +85,7 @@ describe('Discovery NA Electrical Content Provider', () => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
         spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
-        
+
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
@@ -116,7 +123,80 @@ describe('Discovery NA Electrical Content Provider', () => {
           laborQuantity: 100,
           size: 'size-1',
           unitPrice: 1000,
-          itemProps: { componentProp: 'value' }
+          itemProps: { componentProp: 'value' },
+          laborValues: {},
+        });
+      });
+    });
+  });
+
+  describe('NECA data feature flag', () => {
+    [
+      {
+        flag: true,
+        laborValues: {
+          NECANormal: 5.0,
+          NECADifficult: 6.0,
+          NECAVeryDifficult: 7.0
+        },
+        expectedLaborValues: {
+          NECANormal: 5.0,
+          NECADifficult: 6.0,
+          NECAVeryDifficult: 7.0
+        }
+      },
+      {
+        flag: false,
+        laborValues: null,
+        expectedLaborValues: {}
+      },
+    ].forEach((test) => {
+      it(`should return the neca labor values when flag is set to ${test.flag}`, () => {
+        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        spyOn(componentPropsMapper, 'mapDiscoveryItemToComponent').and.returnValue({ componentProp: 'value' } as any);
+        const stateService = TestBed.inject(StateService);
+        stateService.featureNECALabor$ = of(test.flag);
+
+        const searchService = TestBed.inject(DiscoverySearchService);
+        spyOn(searchService, 'getItemDetails')
+          .withArgs('id-1')
+          .and.returnValue(of(<DiscoveryItemResponse>{}));
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .withArgs(<DiscoveryItemResponse>{})
+          .and.returnValue(<any>{
+            catalogNumber: 'catalog-number-1',
+            id: 'id-1',
+            itemDescription: 'item-description-1',
+            itemType: 'item-type-1',
+            laborHours: 10,
+            laborQuantity: 100,
+            manufacturerName: 'manufacturer-name-1',
+            measureType: 'Length',
+            priceQuantity: 100,
+            size: 'size-1',
+            unitPrice: 1000,
+            laborValues: test.laborValues,
+          });
+        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+        let item: ContentItem;
+        subject.getContentDetails('id-1').subscribe((content) => (item = content));
+
+        expect(item).toEqual({
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'item-description-1',
+          itemId: 'id-1',
+          itemType: 'item-type-1',
+          laborHours: 10,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: ItemMeasureType.Length,
+          priceQuantity: 100,
+          laborQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+          itemProps: { componentProp: 'value' },
+          laborValues: test.expectedLaborValues,
         });
       });
     });
