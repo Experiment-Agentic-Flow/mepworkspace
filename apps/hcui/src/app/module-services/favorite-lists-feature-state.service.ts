@@ -4,7 +4,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, combineLatest, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
@@ -64,10 +64,9 @@ export class FavoriteListsFeatureStateService extends StateService {
         } else {
           if (industries.includes(DiscriminatorIndustry.Electrical)) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
-          } else {
-            if (industries.includes(DiscriminatorIndustry.Mechanical)) {
-              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
-            }
+          }
+          if (industries.includes(DiscriminatorIndustry.Mechanical)) {
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
           }
         }
 
