@@ -38,7 +38,6 @@ export class StorageService {
   }
 
     // RedirectUrl
-
     public getRedirectUrl(): string {
       return this.read(this.keyRedirectUrl, StorageType.local);
     }
