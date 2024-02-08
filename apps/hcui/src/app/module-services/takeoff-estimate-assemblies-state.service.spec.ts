@@ -9,6 +9,7 @@ import { TakeoffEstimateAssembliesStateService } from './takeoff-estimate-assemb
 describe('TakeoffEstimateAssembliesStateService', () => {
   let hcuiEstimatesFacade: HcuiEstimatesFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
+  let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
 
   beforeEach(() => {
     hcuiEstimatesFacade = MockService(HcuiEstimatesFacade);
@@ -19,14 +20,10 @@ describe('TakeoffEstimateAssembliesStateService', () => {
     spyOnAllFunctions(mepAuthenticateFacade);
     mepAuthenticateFacade.userId$ = EMPTY;
 
-    const takeoffOrchestratorFacadeStub = <any>{
-      get isDeleteTakeoffSuccessfully$() {
-        return EMPTY;
-      },
-      get deleteErrorInformation$() {
-        return EMPTY;
-      }
-    };
+    takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade);
+    spyOnAllFunctions(takeoffOrchestratorFacade);
+    takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$ = EMPTY;
+    takeoffOrchestratorFacade.deleteErrorInformation$ = EMPTY;
 
     TestBed.configureTestingModule({
       providers: [
@@ -41,7 +38,7 @@ describe('TakeoffEstimateAssembliesStateService', () => {
         },
         {
           provide: TakeoffOrchestratorFacade,
-          useFactory: () => takeoffOrchestratorFacadeStub
+          useValue: takeoffOrchestratorFacade,
         },
       ],
     });
@@ -76,8 +73,7 @@ describe('TakeoffEstimateAssembliesStateService', () => {
   });
 
   it('should set isDeleteTakeoffSuccessfully$ with the value from TakeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOnProperty(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+    takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$ = of(true);
     const subject: TakeoffEstimateAssembliesStateService = TestBed.inject(TakeoffEstimateAssembliesStateService);
 
     const emit = [];
@@ -88,8 +84,7 @@ describe('TakeoffEstimateAssembliesStateService', () => {
 
   it('should set deleteErrorInformation$ with the value from TakeoffOrchestratorFacade', () => {
     const expectedValue = { errorMessage: 'error on delete' };
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOnProperty(takeoffOrchestratorFacade, 'deleteErrorInformation$').and.returnValue(of(expectedValue));
+    takeoffOrchestratorFacade.deleteErrorInformation$ = of(expectedValue);
     const subject: TakeoffEstimateAssembliesStateService = TestBed.inject(TakeoffEstimateAssembliesStateService);
 
     const emit = [];

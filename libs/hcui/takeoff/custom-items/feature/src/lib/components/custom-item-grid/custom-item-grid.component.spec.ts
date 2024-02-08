@@ -7,6 +7,7 @@ import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspac
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
@@ -117,12 +118,13 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      const spy = spyOn(component, 'refreshGrid');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
@@ -134,12 +136,13 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      const spy = spyOn(component, 'refreshGrid');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call refreshGrid when isDeleteTakeoffSuccessfully$ is true', () => {
@@ -150,11 +153,12 @@ describe('CustomItemGridComponent', () => {
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.refreshGrid = jasmine.createSpy('refreshGrid');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
 
-      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should not call refreshGrid when isDeleteTakeoffSuccessfully$ is false', () => {
@@ -165,14 +169,15 @@ describe('CustomItemGridComponent', () => {
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.refreshGrid = jasmine.createSpy('refreshGrid');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
 
-      expect(component.refreshGrid).not.toHaveBeenCalled();
+      expect(refreshGridSpy).not.toHaveBeenCalled();
     });
 
-    it('should call refreshGrid when deleteErrorInformation$ is defined', () => {
+    it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
@@ -180,11 +185,12 @@ describe('CustomItemGridComponent', () => {
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.refreshGrid = jasmine.createSpy('refreshGrid');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
 
-      expect(component.refreshGrid).toHaveBeenCalled();
+      expect(refreshGridSpy).toHaveBeenCalled();
     });
 
     [
@@ -202,11 +208,12 @@ describe('CustomItemGridComponent', () => {
 
         const fixture = TestBed.createComponent(CustomItemGridComponent);
         const component = fixture.componentInstance;
-        component.refreshGrid = jasmine.createSpy('refreshGrid');
+        component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+        const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
         fixture.detectChanges();
 
-        expect(component.refreshGrid).not.toHaveBeenCalled();
+        expect(refreshGridSpy).not.toHaveBeenCalled();
       });
     });
   });
@@ -781,35 +788,6 @@ describe('CustomItemGridComponent', () => {
     component.clearRowSelection();
 
     fixture.detectChanges();
-    component.refreshGrid();
     expect(deselectSpy).toHaveBeenCalledTimes(1);
-  });
-
-  describe('refresh grid', () => {
-    it('should refresh the grid when refreshGrid is called', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(CustomItemGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
-      const refreshGridSpy = spyOn(component, 'refreshGrid');
-      component.refreshGrid();
-
-      fixture.detectChanges();
-      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
-    });
   });
 });

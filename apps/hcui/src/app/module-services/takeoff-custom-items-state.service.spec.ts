@@ -15,6 +15,7 @@ describe('TakeoffCustomItemsStateService', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let contentViewTypeService: ContentViewTypeService;
   let licenseFacade: LicenseFacade;
+  let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
 
   beforeEach(() => {
     hcuiEstimatesFacade = MockService(HcuiEstimatesFacade);
@@ -34,14 +35,10 @@ describe('TakeoffCustomItemsStateService', () => {
     spyOnAllFunctions(licenseFacade);
     licenseFacade.featureDevEditAssemblyAfterTO$ = EMPTY;
 
-    const takeoffOrchestratorFacadeStub = <any>{
-      get isDeleteTakeoffSuccessfully$() {
-        return EMPTY;
-      },
-      get deleteErrorInformation$() {
-        return EMPTY;
-      }
-    };
+    takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade);
+    spyOnAllFunctions(takeoffOrchestratorFacade);
+    takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$ = EMPTY;
+    takeoffOrchestratorFacade.deleteErrorInformation$ = EMPTY;
 
     TestBed.configureTestingModule({
       providers: [
@@ -64,7 +61,7 @@ describe('TakeoffCustomItemsStateService', () => {
         },
         {
           provide: TakeoffOrchestratorFacade,
-          useFactory: () => takeoffOrchestratorFacadeStub
+          useValue: takeoffOrchestratorFacade,
         },
       ],
     });
@@ -130,8 +127,7 @@ describe('TakeoffCustomItemsStateService', () => {
   });
 
   it('should set isDeleteTakeoffSuccessfully with value from TakeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOnProperty(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+    takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$ = of(true);
     const subject = TestBed.inject(TakeoffCustomItemsStateService);
 
     const result = [];
@@ -142,8 +138,7 @@ describe('TakeoffCustomItemsStateService', () => {
 
   it('should set deleteErrorInformation with value from TakeoffOrchestratorFacade', () => {
     const expectedValue = { errorMessage: 'error on delete' };
-    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOnProperty(takeoffOrchestratorFacade, 'deleteErrorInformation$').and.returnValue(of(expectedValue));
+    takeoffOrchestratorFacade.deleteErrorInformation$ = of(expectedValue);
     const subject = TestBed.inject(TakeoffCustomItemsStateService);
 
     const result = [];

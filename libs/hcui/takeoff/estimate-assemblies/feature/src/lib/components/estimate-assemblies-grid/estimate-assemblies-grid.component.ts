@@ -138,7 +138,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     this.mepGrid.dxGrid?.instance.deselectAll();
   }
 
-  refreshGrid() {
+  private refreshGrid() {
     this.mepGrid.dxGrid?.instance.refresh();
   }
 }
