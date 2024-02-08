@@ -1,20 +1,21 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { EstimateActions, EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
+import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { EMPTY, of, throwError } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -37,18 +38,19 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const copyJobOrchestratorConfigStub = {
-        hubName: 'DuplicateHub',
-        url: 'http://copyJobOrchestrator.service'
+      hubName: 'DuplicateHub',
+      url: 'http://copyJobOrchestrator.service',
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule,
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -57,6 +59,7 @@ describe('HcuiEstimatesEffects', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
+        { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade) },
         {
           provide: HcuiEstimatesFacade,
           useFactory: () =>
@@ -402,9 +405,8 @@ describe('HcuiEstimatesEffects', () => {
     expect(hcuiEstimatesEffect.duplicateEstimateFailed$).toBeObservable(actions$);
     expect(errorSpy).toHaveBeenCalledWith(message);
   });
-
   describe('loadCustomerEstimates$', () => {
-    it('should call estimate data service and return allEstimates if loadCustomerEstimates is successfully', () => {
+    it('should call loadCustomerEstimatesSuccess and set projectName from userProjects list if projectId exist here', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimates = [
@@ -412,7 +414,29 @@ describe('HcuiEstimatesEffects', () => {
           id: 'a',
           name: 'estimate 1',
           projectName: 'project 1',
-          projectId: '231231',
+          projectId: 'test1',
+          estimatorName: 'test 1',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+      ] as EstimateInfo[];
+      const allUserProjects = [
+        {
+          id: 'test1',
+          name: 'Test 1',
+        },
+        {
+          id: 'test2',
+          name: 'Test 2',
+        },
+      ];
+      const estimatesExpected = [
+        {
+          id: 'a',
+          name: 'estimate 1',
+          projectName: 'Test 1',
+          projectId: 'test1',
           estimatorName: 'test 1',
           dueDate: new Date(),
           createdDate: new Date(),
@@ -421,12 +445,65 @@ describe('HcuiEstimatesEffects', () => {
       ] as EstimateInfo[];
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(of(estimates));
       actions$ = hot('a', {
-        a: HcuiEstimateActions.loadCustomerEstimates(),
+        a: HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects }),
       });
       subject.loadCustomerEstimates$.subscribe();
       expect(subject.loadCustomerEstimates$).toBeObservable(
-        hot('a', { a: HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimates }) })
+        hot('a', { a: HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimatesExpected }) })
       );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+
+    it('should call loadCustomerEstimatesSuccess and set projectName to Project without access when projectId is not in userProjects list ', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const spyTransloco= spyOn(translocoService, 'translate').withArgs('mepEstimates.projectWithoutAccess').and.returnValue('Project without access');
+
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const estimates = [
+        {
+          id: 'a',
+          name: 'estimate 1',
+          projectName: 'project 1',
+          projectId: 'test1',
+          estimatorName: 'test 1',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+      ] as EstimateInfo[];
+      const allUserProjects = [
+        {
+          id: 'test11',
+          name: 'Test 1',
+        },
+        {
+          id: 'test22',
+          name: 'Test 2',
+        },
+      ];
+      const estimatesExpected = [
+        {
+          id: 'a',
+          name: 'estimate 1',
+          projectName: 'Project without access',
+          projectId: 'test1',
+          estimatorName: 'test 1',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+        },
+      ] as EstimateInfo[];
+      const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(of(estimates));
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects }),
+      });
+      subject.loadCustomerEstimates$.subscribe();
+      expect(subject.loadCustomerEstimates$).toBeObservable(
+        hot('a', { a: HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: estimatesExpected }) })
+      );
+      expect(spyTransloco).toHaveBeenCalled();
       expect(serviceSpy).toHaveBeenCalled();
     });
 
@@ -435,9 +512,18 @@ describe('HcuiEstimatesEffects', () => {
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const errorMessage = { message: 'Server error' } as any;
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(throwError(errorMessage));
-
+      const allUserProjects = [
+        {
+          id: 'test1',
+          name: 'Test 1',
+        },
+        {
+          id: 'test2',
+          name: 'Test 2',
+        },
+      ];
       actions$ = hot('a', {
-        a: HcuiEstimateActions.loadCustomerEstimates(),
+        a: HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects }),
       });
 
       expect(subject.loadCustomerEstimates$).toBeObservable(
@@ -446,4 +532,5 @@ describe('HcuiEstimatesEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
+
 });
