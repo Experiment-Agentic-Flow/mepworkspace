@@ -197,6 +197,14 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith('UpdateNodeOnExpansionChanged', [fileFolderItem]);
   });
 
+  it('should send DownloadCustomContentFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+
+    service.downloadMissingFamilies();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should send DownloadMissingFamilies notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(true);
 

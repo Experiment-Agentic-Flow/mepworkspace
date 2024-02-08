@@ -91,6 +91,11 @@ export class BackendService {
     return result as boolean;
   }
 
+  downloadCustomContentFamilies() {
+    this.messageHandler.sendRequest('DownloadCustomContentFamilies');
+    return of('OK');
+  }
+
   downloadMissingFamilies(): boolean {
     const result = this.messageHandler.sendRequest('DownloadMissingFamilies');
     return result as boolean;
