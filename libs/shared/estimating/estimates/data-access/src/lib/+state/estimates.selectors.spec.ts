@@ -11,6 +11,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesState } from './estimates.reducer';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -52,10 +53,7 @@ describe('Estimates Selectors', () => {
       projectId: undefined,
     });
 
-    const createEstimatesInfo = (
-      id: string,
-      name: string,
-    ): EstimateInfo => ({
+    const createEstimatesInfo = (id: string, name: string): EstimateInfo => ({
       id,
       name: name || `name-${id}`,
     });
@@ -95,16 +93,7 @@ describe('Estimates Selectors', () => {
             new Date()
           ),
         ],
-        allEstimatesInfo: [
-          createEstimatesInfo(
-          'PRODUCT-AAA',
-          'name',
-        ),
-        createEstimatesInfo(
-          'PRODUCT-BBB',
-          'name',
-        ),
-      ],
+        allEstimatesInfo: [createEstimatesInfo('PRODUCT-AAA', 'name'), createEstimatesInfo('PRODUCT-BBB', 'name')],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true,
@@ -163,6 +152,29 @@ describe('Estimates Selectors', () => {
       const selId = getEstimatesId(result);
 
       expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    describe('getSelectedEstimateProjectId', () => {
+      it(' should return the selected estimate project id', () => {
+        storeState.estimates.loadedEstimates[1].projectId = 'project-id';
+        const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
+
+        expect(result).toBe('project-id');
+      });
+
+      it('should not return the selected estimate project id if the value is noproject', () => {
+        storeState.estimates.loadedEstimates[1].projectId = NO_PROJECT;
+        const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
+
+        expect(result).toBe(undefined);
+      });
+
+      it('should not return the selected estimate project id if there\'s no estimate provided', () => {
+        storeState.estimates.loadedEstimates = [];
+        const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
+
+        expect(result).toBe(undefined);
+      });
     });
 
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {

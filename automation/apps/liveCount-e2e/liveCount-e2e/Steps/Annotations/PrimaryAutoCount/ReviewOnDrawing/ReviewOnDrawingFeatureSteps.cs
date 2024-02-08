@@ -21,6 +21,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private AutoCountProperties annotationDrawCount = autoCount[7];
     private AutoCountProperties searchResultCount = autoCount[6];
+    private AutoCountProperties searchResultNameReviewPanel = autoCount[16];
     private ValuesSliderAutoCount sliderConfidence = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"))[0];
     private ToasterSnackBarMessaging snackBarMessaging = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"))[0];
     private CanvasCoordinates xy1080CanvasCoordinates = coordinates[29];
@@ -73,8 +74,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
 
     #endregion Constructor
 
-    [Then(@"the estimator validaes the selected search results drawn on the canvas")]
-    public void ThenTheEstimatorValidaesTheSelectedSearchResultsDrawnOnTheCanvas()
+    [Then(@"the estimator validates the selected search results drawn on the canvas")]
+    public void ThenTheEstimatorValidatesTheSelectedSearchResultsDrawnOnTheCanvas()
     {
       int[] xyCoords = {
        xy534CanvasCoordinates.xCoord, xy650CanvasCoordinates.yCoord
@@ -90,10 +91,10 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
       Assert.Equal(annotationDrawCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
 
-    [Then(@"the estimator validates snack bar messaging")]
-    public void ThenTheEstimatorValidatesSnackBarMessaging()
+    [Then(@"the estimator validates auto count search result name from review panel")]
+    public void ThenTheEstimatorValidatesAutoCountSearchResultNameFromReviewPanel()
     {
-      Assert.Equal(snackBarMessaging.reviewOnDrawingSnackbar, _canvasSnackbarPage.ReturnTextSnackBarTextContent());
+      Assert.Equal(searchResultNameReviewPanel.autoCountSearchResultNameReviewPanel, _graphicalTakeoffAutoCountPage.ReturnTextSearchResultNameReviewPanel());
     }
 
     [Then(@"the estimator validates the count of deselected search results")]
@@ -120,7 +121,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
-      _canvasSnackbarPage.ClickSnackbarCancelButton();
+      _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
       _waitHelper.PowerNap("large");
     }
 

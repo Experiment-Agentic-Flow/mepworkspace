@@ -71,7 +71,7 @@ describe('ManageProjectComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           }
-        }), 
+        }),
         MockModule(MatTabsModule)
       ],
       declarations: [
@@ -199,7 +199,7 @@ describe('ManageProjectComponent', () => {
 
     it('should populate tabs array', () => {
       createComponent();
-
+      component.onShowing();
       expect(component.tabs.length).toEqual(2);
     });
   });
@@ -217,6 +217,7 @@ describe('ManageProjectComponent', () => {
 
     it('should focus on projectNameInput nativeElement', () => {
       createComponent(() => {
+        component.onShowing();
         component.isPopUpVisible = true;
       });
       const compiled = fixture.debugElement.nativeElement;
@@ -654,6 +655,7 @@ describe('ManageProjectComponent', () => {
     it('should be called on enter key', () => {
       createComponent(() => {
         spyOn(component, 'onCreateEvent');
+        component.onShowing();
         component.isPopUpVisible = component.isNewProject = true;
       });
 
@@ -877,6 +879,7 @@ describe('ManageProjectComponent', () => {
     it('should change tab', () => {
       createComponent();
 
+      component.onShowing();
       component.onTabChange({detail:"projectAddressTab"});
 
       expect(component.tabs[1].active).toEqual(true);

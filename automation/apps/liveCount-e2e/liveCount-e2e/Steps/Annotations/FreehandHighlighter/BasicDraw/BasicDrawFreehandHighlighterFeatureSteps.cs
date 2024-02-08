@@ -1,5 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.FreehandHighlighter;
+using liveCount_e2e.TestData.CommonAnnotationData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -17,7 +17,11 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
     #region Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private Common annotationPropertiesFreehandHighlighter = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/FreehandHighlighter/Common.json"))[0];
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+    private CommonAnnotationData customStyleLayer = common[16];
+    private CommonAnnotationData defaultStyleLayer = common[15];
+    private CommonAnnotationData type = common[6];
+    private CommonAnnotationData user = common[0];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
@@ -56,20 +60,20 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
     [Then(@"the estimator validates the freehand highlighter annotation drawn on custom layer and style via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheFreehandHighlighterAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanel()
     {
-      Assert.Equal(annotationPropertiesFreehandHighlighter.customStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(annotationPropertiesFreehandHighlighter.customLayer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(annotationPropertiesFreehandHighlighter.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(annotationPropertiesFreehandHighlighter.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(customStyleLayer.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
     }
 
     [Then(@"the estimator validates the freehand highlighter annotation drawn on default layer and style via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheFreehandHighlighterAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanel()
     {
-      Assert.Equal(annotationPropertiesFreehandHighlighter.defaultStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(annotationPropertiesFreehandHighlighter.defaultLayer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       // commented out assert below until defect is fixed HON-24314 is fixed
-      //Assert.Equal(annotationPropertiesFreehandHighlighter.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(annotationPropertiesFreehandHighlighter.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      //Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
     }
 
     [When(@"the estimator draws a freehand highlighter annotation on custom layer with custom style")]
