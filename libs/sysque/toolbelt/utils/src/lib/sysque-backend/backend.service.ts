@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { dialogMap } from '../../../../feature/src/lib/constants/global-constants';
+import { GlobalConstants, dialogMap } from '../../../../feature/src/lib/constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
@@ -91,33 +91,33 @@ export class BackendService {
     return result as boolean;
   }
 
+  checkIfMissingCustomFamilies(): boolean {
+    const result = this.messageHandler.sendRequest(GlobalConstants.CheckCustomContentFamilies);
+    return result as boolean;
+  }
+
   downloadCustomContentFamilies() {
-    this.messageHandler.sendRequest('DownloadCustomContentFamilies');
+    this.messageHandler.sendRequest(GlobalConstants.DownloadCustomContentFamilies);
     return of('OK');
   }
 
-  checkIfMissingCustomFamilies(): boolean {
-    const result = this.messageHandler.sendRequest('CheckIfMissingCustomFamilies');
-    return result as boolean;
-  }
-
-  downloadMissingFamilies(): boolean {
-    const result = this.messageHandler.sendRequest('DownloadMissingFamilies');
-    return result as boolean;
-  }
-
   checkIfMissingFamilies(): DownloadFamiliesReturnCodes {
-    const result = this.messageHandler.sendRequest('CheckIfMissingFamilies');
+    const result = this.messageHandler.sendRequest(GlobalConstants.CheckMissingFamilies);
     return result as DownloadFamiliesReturnCodes;
   }
 
+  downloadMissingFamilies(): boolean {
+    const result = this.messageHandler.sendRequest(GlobalConstants.DownloadMissingFamilies);
+    return result as boolean;
+  }
+
   checkIfUnreferencedFamilies(system: string): DownloadFamiliesReturnCodes {
-    const result = this.messageHandler.sendRequest('CheckIfUnreferencedFamilies', [system]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.CheckUnreferencedFamilies, [system]);
     return result as DownloadFamiliesReturnCodes;
   }
 
   downloadUnreferencedFamilies(system: string): boolean {
-    const result = this.messageHandler.sendRequest('DownloadUnreferencedFamilies', [system]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.DownloadUnreferencedFamilies, [system]);
     return result as boolean;
   }
 
