@@ -26,7 +26,7 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  * @param ignoreDecimalPlaces Flag to determine whether or not to check the decimal places
  * @returns true if the value of type number is valid based on the numberOptions.
  */
-export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = false): boolean => {
+export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
   if (numberOptions.minValueInclusive && value < numberOptions.minValue) {
     return false;
   }
