@@ -3,7 +3,7 @@ using MEP.automation.core.Pages;
 using System;
 using Xunit;
 
-namespace hcui_e2e.Helpers.WBS
+namespace hcui_e2e.Helpers.Takeoff.WBS
 {
   public class WBSHelper
   {
@@ -86,22 +86,6 @@ namespace hcui_e2e.Helpers.WBS
       return isDisplayed;
     }
 
-    public bool IsTagToBeSetIsAlreadyAdded(string tagName)
-    {
-      bool isDisplayed;
-      try
-      {
-        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
-        _wbsComboAndSliderPage.ClickWbsDropDownList();
-        isDisplayed = _wbsComboAndSliderPage.IsWbsTagDisplayed(tagName);
-      }
-      catch (Exception)
-      {
-        return false;
-      }
-      return isDisplayed;
-    }
-
     public bool IsWBSTagDisplayedInCombo(string tagName)
     {
       bool isDisplayed = false;
@@ -159,20 +143,28 @@ namespace hcui_e2e.Helpers.WBS
     {
       if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
       {
-        if (IsTagToBeSetIsAlreadyAdded(wbsTagName))
-        {
-          _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTagName);
-        }
-        else
-        {
-          _wbsComboAndSliderPage.ClickManageWbsButton();
-          AddEnterAndSelectWbsTag(wbsTagName);
-        }
+        TrySelectWbsTagFromCombo(wbsTagName);
       }
       else
       {
         _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
         AddEnterAndSelectWbsTag(wbsTagName);
+      }
+    }
+
+    public bool TrySelectWbsTagFromCombo(string tagName)
+    {
+      try
+      {
+        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+        _wbsComboAndSliderPage.ClickWbsDropDownList();
+        _wbsComboAndSliderPage.ClickTagNameFromComboBox(tagName);
+        return true;
+      }
+      catch (Exception)
+      {
+        SetWbsTagFromManageButton(tagName);
+        return false;
       }
     }
 
@@ -185,6 +177,12 @@ namespace hcui_e2e.Helpers.WBS
       _wbsComboAndSliderPage.CloseManageWbsPanel();
       _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
       SelectWbsTag(wbsTagName);
+    }
+
+    private void SetWbsTagFromManageButton(string wbsTagName)
+    {
+      _wbsComboAndSliderPage.ClickManageWbsButton();
+      AddEnterAndSelectWbsTag(wbsTagName);
     }
   }
 }
