@@ -1,8 +1,16 @@
-// This file is required by karma.conf.js and loads recursively all the .spec and framework files
+import 'jest-preset-angular/setup-jest';
 
-import 'zone.js/dist/zone-testing';
-import { getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
+jest.mock('@trimble-creator/assembly', () => {
+  return {
+    __esModule: true,
+  };
+});
 
-// First, initialize the Angular testing environment.
-getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: (options) => {
+      return options;
+    },
+  };
+});

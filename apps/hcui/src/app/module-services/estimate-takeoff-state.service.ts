@@ -9,7 +9,6 @@ import {
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -111,8 +110,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
-    private coreTakeofFacade: CoreTakeoffFacade
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -258,10 +256,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
-  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
-    this.takeoffOrchestratorFacade.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, lineItemType);
-  }
-
   initializeGraphicalTakeoffStateForSaga() {
     this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
@@ -280,14 +274,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
     this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItemId, estimateLineItemDescription);
-  }
-
-  updateTakeoffCount(quantity: number) {
-    this.coreTakeofFacade.updateTakeoffCount(quantity);
-  }
-
-  updateTakeoffLength(quantity: number) {
-    this.coreTakeofFacade.updateTakeoffLength(quantity);
   }
 
   ngOnDestroy() {

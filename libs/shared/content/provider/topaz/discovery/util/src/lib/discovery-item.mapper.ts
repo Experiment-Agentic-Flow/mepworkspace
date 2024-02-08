@@ -5,7 +5,7 @@ import {
   DiscoveryItem,
   DiscoveryItemResponse,
   LuckinsData,
-  TraserData,
+  NECAData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
@@ -21,6 +21,7 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   const priceLaborDetail = determinePriceLaborDetail(response);
   discoveryItem.laborHours = priceLaborDetail.laborHours;
   discoveryItem.laborQuantity = priceLaborDetail.laborQuantity;
+  discoveryItem.laborValues = priceLaborDetail.laborValues;
   discoveryItem.priceQuantity = priceLaborDetail.priceQuantity;
   discoveryItem.unitPrice = priceLaborDetail.unitPrice;
 
@@ -45,6 +46,7 @@ const determinePriceLaborDetail = (
   priceQuantity: number;
   laborQuantity: number;
   laborUnit: string;
+  laborValues: {};
   priceUnit: string;
   currency: string;
 } => {
@@ -53,8 +55,11 @@ const determinePriceLaborDetail = (
   let priceQuantity: number;
   let laborQuantity: number;
   let laborUnit: string;
+  let laborValues: {};
   let priceUnit: string;
   let currency: string;
+
+  laborValues = {};
 
   if (response.contributors) {
     const traserPricing = response.contributors?.find(
@@ -70,6 +75,7 @@ const determinePriceLaborDetail = (
 
     if (luckinsData && luckinsPricing) {
       laborHours = isNaN(+luckinsData.labor) ? undefined : +luckinsData.labor;
+      laborValues["TrimbleLabor"] = laborHours;
       laborQuantity = luckinsPricing.uomQuantity;
       priceQuantity = luckinsPricing.uomQuantity;
       unitPrice = luckinsPricing.list;
@@ -87,8 +93,18 @@ const determinePriceLaborDetail = (
 
     if (accubidData) {
       laborHours = accubidData.accubidLabor as number;
+      laborValues["TrimbleLabor"] = laborHours;
       laborQuantity = accubidData.uomQuantity as number;
       laborUnit = accubidData.uom.trim();
+    }
+
+    const necaData = response?.contributors?.find((contributor) => contributor.provider === Contributor.NECA)
+    ?.data as NECAData;
+
+    if (necaData) {
+      laborValues['NECANormal'] = necaData.normalRate;
+      laborValues['NECADifficult'] = necaData.difficultRate;
+      laborValues['NECAVeryDifficult'] = necaData.veryDifficultRate;
     }
 
     if (!priceQuantity && laborQuantity) {
@@ -107,6 +123,7 @@ const determinePriceLaborDetail = (
     priceQuantity,
     laborQuantity,
     laborUnit,
+    laborValues,
     priceUnit,
     currency,
   };

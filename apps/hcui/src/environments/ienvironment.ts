@@ -67,7 +67,6 @@ export interface IEnvironment {
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
-  readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
   readonly termsCommonTag: string;
   readonly toolsURI: string;
@@ -166,7 +165,6 @@ export class IEnvironmentTest implements IEnvironment {
   myTrimbleURI = null;
   organizerURI = null;
   scalesURI = null;
-  symbolPointsURI = null;
   summaryV2_URI = null;
   termsCommonTag = null;
   toolsURI = null;
