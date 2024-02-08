@@ -88,23 +88,22 @@ export class LoadVoltageDropLimitComponent implements OnInit {
     //console.log("event: " + event);
     var limitPercentage = (event.target as HTMLInputElement).valueAsNumber;
     //console.log("event Limit Percentage value: " + limitPercentage);
-    var uiLimitPercentage = this.uiLimitPercentage(limitPercentage, limitPercentageOpts.decimalPlaces);
 
     // We manually set the Limit Percentage HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiLimitPercentage" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = uiLimitPercentage;
+    (event.target as HTMLInputElement).valueAsNumber = this.uiLimitPercentage(limitPercentage, limitPercentageOpts.decimalPlaces);
 
-    var isValidLimitPercentage = this.isValidLimitPercentage(uiLimitPercentage, limitPercentageOpts);
+    var isValidLimitPercentage = this.isValidLimitPercentage(limitPercentage, limitPercentageOpts);
 
     if (isValidLimitPercentage) {
-      this.loadFacade.updateLimitPercentage(uiLimitPercentage);
+      this.loadFacade.updateLimitPercentage(limitPercentage);
     }
   }
 
   isValidLimitPercentage(limitPercentage: number, limitPercentageOpts: NumberOptions): boolean {
     //console.log("Entered the \"isValidLimitPercentage\" function, limitPercentage is: " + limitPercentage);
-    return isNumberValid(limitPercentage, limitPercentageOpts, true);
+    return isNumberValid(limitPercentage, limitPercentageOpts);
   }
 
   //
