@@ -1,18 +1,18 @@
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { CustomItemGridComponent } from './custom-item-grid.component';
-import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
-import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
-import { TestBed } from '@angular/core/testing';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemDataSourceBuilderService, CustomItemGridFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
+import { CustomItemGridComponent } from './custom-item-grid.component';
 
 describe('CustomItemGridComponent', () => {
   let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
@@ -41,12 +41,18 @@ describe('CustomItemGridComponent', () => {
     const stateService = {
       contentViewType$: EMPTY,
       userId$: EMPTY,
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      },
+      get deleteErrorInformation$() {
+        return EMPTY;
+      },
     };
 
     const coreTakeoffFacade = {
       takeoffSuccess$: EMPTY,
     };
-    
+
     customItemGridFacade = MockService(CustomItemGridFacade);
     spyOnAllFunctions(customItemGridFacade);
     customItemGridFacade.refreshCustomItems$ = new Subject<void>();
@@ -57,7 +63,7 @@ describe('CustomItemGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -70,7 +76,7 @@ describe('CustomItemGridComponent', () => {
         { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
       ],
     }).compileComponents();
-    
+
     TestBed.overrideProvider(CustomItemGridFacade, { useFactory: () => customItemGridFacade });
   });
 
@@ -134,6 +140,74 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
 
       expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call refreshGrid when isDeleteTakeoffSuccessfully$ is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
+
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call refreshGrid when isDeleteTakeoffSuccessfully$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(false));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
+
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+    });
+
+    it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
+
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalled();
+    });
+
+    [
+      { deleteErrorInformation: { errorMessage: null } },
+      { deleteErrorInformation: { errorMessage: undefined } },
+      { deleteErrorInformation: undefined },
+      { deleteErrorInformation: null },
+      { deleteErrorInformation: { errorMessage: undefined } },
+    ].forEach((item) => {
+      it(`should not call refreshGrid when deleteErrorInformation$ is undefined`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.contentViewType$ = of(ContentViewType.UK);
+        spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+        spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
+
+        const fixture = TestBed.createComponent(CustomItemGridComponent);
+        const component = fixture.componentInstance;
+        component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+        fixture.detectChanges();
+
+        expect(component.refreshGrid).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -309,7 +383,7 @@ describe('CustomItemGridComponent', () => {
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
     component.deselectRow = of(true);
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
@@ -323,7 +397,7 @@ describe('CustomItemGridComponent', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
@@ -702,7 +776,7 @@ describe('CustomItemGridComponent', () => {
     });
     fixture.detectChanges();
 
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {}, refresh() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { }, refresh() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     component.clearRowSelection();
 
@@ -730,7 +804,7 @@ describe('CustomItemGridComponent', () => {
       });
       fixture.detectChanges();
 
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       const refreshGridSpy = spyOn(component, 'refreshGrid');
       component.refreshGrid();
 

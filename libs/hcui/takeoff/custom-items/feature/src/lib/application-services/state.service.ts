@@ -1,5 +1,5 @@
-import { Observable } from 'rxjs';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract userId$: Observable<string>;
