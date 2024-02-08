@@ -80,6 +80,21 @@ export class LuckinsData {
   uomQuantity: number;
 }
 
+export class NECAData {
+  ratePik?: number;
+  divisionClass?: string;
+  sectionClass?: string;
+  subSectionClass?: string;
+  classHeader?: string;
+  rateDescription?: string;
+  normalRate?: number;
+  difficultRate?: number;
+  veryDifficultRate?: number;
+  uom?: string;
+  uomQuantity?: number;
+  notes?: string;
+}
+
 export class TopazMultipleItemResponse {
   requestCount: number;
   missingCount: number;
