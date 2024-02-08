@@ -13,6 +13,16 @@ import {
   UpdateSystemInfoSuccess, getFittingsListActionSuccess,
    UpdateRootPathSuccess,
   InitializeRootPathSuccess,
+  updateOnlyFittingSuccess,
+  initializeProjectListSuccess,
+  initializeWireFillListSuccess,
+  getProcessFittingStatusSuccess,
+  getSystemTypeSuccess,
+  InitializePanelListSuccess,
+  getDockableCircuitListSuccess,
+  InitializeDockableVariablesSuccess,
+  updateIsHangerNeededSuccess,
+  updateIsClearanceSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -23,6 +33,7 @@ import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reduce
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { ResultInformation } from '../models/result-information';
+import { BooleanObject } from '../models/boolean-object';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -216,6 +227,78 @@ describe('ToolBelt Reducer', () => {
 
     const state = toolbeltReducer(initialState, action);
     expect(state.rootPath).toEqual('');
+  });
+
+
+
+  it('should handle initializeProjectListSuccess', () => {
+    const projectList = [];
+    const action = initializeProjectListSuccess({ projectList });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.projectList).toEqual(projectList);
+  });
+
+  it('should handle initializeWireFillListSuccess', () => {
+    const wireFillList = [];
+    const action = initializeWireFillListSuccess({ wireFillList });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.wireFillList).toEqual(wireFillList);
+  });
+
+  it('should handle getProcessFittingStatusSuccess', () => {
+    const status :  BooleanObject = { value: false };
+    const action = getProcessFittingStatusSuccess({ status });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.processStatus).toEqual(status);
+  });
+
+  it('should handle getSystemTypeSuccess', () => {
+    const isPanelType :  BooleanObject = { value: false };
+    const action = getSystemTypeSuccess({ isPanelType });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.isCableTaryType).toEqual(isPanelType);
+  });
+
+  it('should handle InitializePanelListSuccess', () => {
+    const dockPanelList = [];
+    const action = InitializePanelListSuccess({ dockPanelList });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.dockablePanelList).toEqual(dockPanelList);
+  });
+
+  it('should handle getDockableCircuitListSuccess', () => {
+    const circuitList = [];
+    const action = getDockableCircuitListSuccess({ circuitList });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.circuitList).toEqual(circuitList);
+  });
+
+  it('should handle InitializeDockableVariablesSuccess', () => {
+    const itemList = [];
+    const action = InitializeDockableVariablesSuccess({ itemList });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.dockVariables).toEqual(itemList);
+  });
+
+  it('should handle updateIsHangerNeededSuccess', () => {
+    const isHangerUpdated :  BooleanObject = { value: false };
+    const action = updateIsHangerNeededSuccess({ isHangerUpdated });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.isHangerUpdated).toEqual(isHangerUpdated);
+  });
+
+  it('should handle updateIsClearanceSuccess', () => {
+    const isClearanceUpdated : BooleanObject = { value: false };
+    const action = updateIsClearanceSuccess({ isClearanceUpdated });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.isClearanceUpdated).toEqual(isClearanceUpdated);
+  });
+
+  it('should handle updateOnlyFittingSuccess', () => {
+    const isOnlyFittingUpdated = { value: true };
+    const action = updateOnlyFittingSuccess({ isOnlyFittingUpdated });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.updated).toEqual(isOnlyFittingUpdated);
   });
 
 });

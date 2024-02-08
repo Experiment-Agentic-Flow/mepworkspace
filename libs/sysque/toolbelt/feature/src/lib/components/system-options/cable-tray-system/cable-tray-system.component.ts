@@ -8,7 +8,7 @@ import { Observable, Subscription } from 'rxjs';
   templateUrl: './cable-tray-system.component.html',
   styleUrls: ['./cable-tray-system.component.scss'],
 })
-export class CableTraySystemComponent implements OnInit{
+export class CableTraySystemComponent{
   tests=["test1","test2","test3"]
   @Output() updateIsClearance = new EventEmitter<boolean>();
   @Input() isClearance: any;
@@ -25,9 +25,7 @@ export class CableTraySystemComponent implements OnInit{
   @Input() wireSpecList: Observable<string[]>;
   numberBoxItems: SysqueNumberBoxVM
 
-  ngOnInit(): void {
-   }
-  onCableTraytValueChanged(event: any) {
+   onCableTraytValueChanged(event: any) {
     console.log(event);
     this.updateIsClearance.emit(event.detail);
   }

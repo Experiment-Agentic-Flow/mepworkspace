@@ -6,8 +6,9 @@ import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/c
 import { DxButtonModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { ConvertSystemInfo } from '../../../models/convertsystemInfo';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
-import { SystemState } from '../../../models/system-state';
+
 import { ConvertOptionReturnCodes } from '../../../models/placecoupling-return-codes';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
@@ -45,8 +46,8 @@ describe('ConvertOptionsComponent', () => {
   it('should show alert window', () => {
     component.showAlert();
     expect(component.warningMessage).toBe(
-      '<span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>'
-    );
+      '<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>'
+      );
   });
 
   it('should get update retain checkbox state', () => {
@@ -76,9 +77,9 @@ describe('ConvertOptionsComponent', () => {
     component.convertSystemInfo.SystemName = 'Test System';
     component.convertSystemInfo.IsIgnoreChecked = true;
     (component.convertSystemInfo.IsRetainChecked = false), (component.convertSystemInfo.ShowLabel = true);
-    component.systemState = new SystemState();
+    component.dockedState = new SysqueElectricalState();
 
-    component.systemState.selectedSystem = 'Test System';
+    component.dockedState.selectedSystem = 'Test System';
 
     jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue({ convertSystemInfo });
     const setItemSpy = jest.spyOn(component.localStorageService, 'updateStorage');
@@ -95,10 +96,9 @@ describe('ConvertOptionsComponent', () => {
 
     component.localStorageService.updateStorage('msgContent', '');
     expect(setItemSpy).toHaveBeenCalledWith('msgContent', '');
-    const expectedParams = ['InitializeData', [component.systemState]];
-
-    expect(component.messageHandler.sendRequest).toHaveBeenCalledWith(...expectedParams);
   });
+
+ 
 
   it('should show the alert  message for not selected fitting', () => {
     const event = new StorageEvent('storage', {

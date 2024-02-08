@@ -12,10 +12,21 @@ import {
   selectSystemInfo,
   selectToolBeltItems,
   selectFittings,
+  selectDockableProjectList,
+  selectDockableWireSpecList,
+  selectProcessFittStatus,
+  selectDockablePanelList,
+  selectSystemType,
+  selectDockableCircuitList,
+  selectDockableVariables,
+  selectHangerNeeded,
+  selectIsClearance,
+  selectOnlyFitting,
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
+import { BooleanObject } from '../models/boolean-object';
 
 describe('toolbelt Selectors', () => {
   let store: MockStore<toolbeltReducer.ToolBeltState>;
@@ -44,6 +55,18 @@ describe('toolbelt Selectors', () => {
               {name:"test",children:[{name:"test1",children:[]}]}
             ],
             updatedTreeViewItem: new FittingTreeView(),
+            projectList: [],
+            wireFillList:[],
+            varList:[],
+            processStatus: {value: false } as BooleanObject,
+            isCableTaryType: {value: false } as BooleanObject,
+            dockablePanelList: [],
+            circuitList:[],
+            dockVariables:[false,false],
+            isHangerUpdated : {value: false } as BooleanObject,
+            isClearanceUpdated : {value: false } as BooleanObject,
+            updatedIsOnlyFitting : {value: false } as BooleanObject,
+            updated: {value: false } as BooleanObject
           },
         }),
       ],
@@ -114,6 +137,54 @@ describe('toolbelt Selectors', () => {
     const result = selectFittings.projector(state);
     expect(result).toEqual(undefined);
   });
+  it('should select the dockableProjectList', () => {
+    const result = selectDockableProjectList.projector(state);
+    expect(result).toEqual(state.projectList);
+  });
 
+  it('should select the dockableWireSpecList', () => {
+    const result = selectDockableWireSpecList.projector(state);
+    expect(result).toEqual(state.wireFillList);
+  });
+
+  it('should select the processFittStatus', () => {
+    const result = selectProcessFittStatus.projector(state);
+    expect(result).toEqual(state.processStatus);
+  });
+
+  it('should select the dockablePanelList', () => {
+    const result = selectDockablePanelList.projector(state);
+    expect(result).toEqual(state.dockablePanelList);
+  });
+
+  it('should select the systemType', () => {
+    const result = selectSystemType.projector(state);
+    expect(result).toEqual(state.isCableTaryType);
+  });
+
+  it('should select the dockableCircuitList', () => {
+    const result = selectDockableCircuitList.projector(state);
+    expect(result).toEqual(state.circuitList);
+  });
+
+  it('should select the dockableVariables', () => {
+    const result = selectDockableVariables.projector(state);
+    expect(result).toEqual(state.dockVariables);
+  });
+
+  it('should select the hangerNeeded', () => {
+    const result = selectHangerNeeded.projector(state);
+    expect(result).toEqual(state.isHangerUpdated);
+  });
+
+  it('should select the isClearance', () => {
+    const result = selectIsClearance.projector(state);
+    expect(result).toEqual(state.isClearanceUpdated);
+  });
+
+  it('should select the onlyFitting', () => {
+    const result = selectOnlyFitting.projector(state);
+    expect(result).toEqual(state.updated);
+  });
 
 });

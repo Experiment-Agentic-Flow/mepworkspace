@@ -83,8 +83,8 @@ export class ConvertOptionsComponent implements OnInit {
         this.showAlertForConvertSystem(event);
       }
       this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
-      BaseReceiveController.updateLocalStorage('msgTitle', this.componentAlertTitle);
-      BaseReceiveController.updateLocalStorage('msgContent', this.msgcontent);
+      this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
+      this.localStorageService.updateStorage('msgContent', this.msgcontent);
      }
 
     //  if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
@@ -162,7 +162,7 @@ export class ConvertOptionsComponent implements OnInit {
       this.btnContent = 'Place';
       this.componentTitle = 'Place Couplings';
     }
-    BaseReceiveController.updateLocalStorage("convertOptionTitle", JSON.stringify(this.componentTitle));
+    this.localStorageService.updateStorage("convertOptionTitle", JSON.stringify(this.componentTitle));
   }
 
   showSysQuseAlert() {
@@ -182,18 +182,18 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   ValidateSelection() {
-    BaseReceiveController.updateLocalStorage('ConvertSystemResponse', '');
-    BaseReceiveController.updateLocalStorage('PlaceCouplingResponse', '');
-    BaseReceiveController.updateLocalStorage('msgTitle', '');
-    BaseReceiveController.updateLocalStorage('msgContent', '');
+    this.localStorageService.updateStorage('ConvertSystemResponse', '');
+    this.localStorageService.updateStorage('PlaceCouplingResponse', '');
+    this.localStorageService.updateStorage('msgTitle', '');
+    this.localStorageService.updateStorage('msgContent', '');
     const response = this.messageHandler.sendRequest('ValidateSelection', [this.dockedState]);
     if(response!=null)
     {
     if (response==ConvertOptionReturnCodes.NoSelection.toString()) {
       debugger; 
       this.componentAlertTitle = this.localStorageService.getStorage("convertOptionTitle");
-      BaseReceiveController.updateLocalStorage('msgTitle', this.componentAlertTitle);
-      BaseReceiveController.updateLocalStorage('msgContent', 'Please Select at least one System.');
+      this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
+      this.localStorageService.updateStorage('msgContent', 'Please Select at least one System.');
     }
     else
     {
