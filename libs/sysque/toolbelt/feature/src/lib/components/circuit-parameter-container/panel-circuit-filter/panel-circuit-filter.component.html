@@ -1,87 +1,97 @@
 <div class="panel-circuit-container">
-  <div class="c-c-1">
-    <div class="c-c-2">
-      <sysque-select-box
-        [data]="panels"
-        [disabled]="'false'"
-        [showClearButton]="'false'"
-        placeholder="Panel"
-        [width]="150"
-        (valueChanged)="onPanelValueChanged($event)"
-        ></sysque-select-box>
-    </div>
-    <div class="group-btn">
-      <modus-button button-style="borderless">
-        <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-      </modus-button>
-    </div>
-  </div>
-  <div class="p-conatienr">
-    <div class="p-c-1">
-      <div class="p-c-2">
-        <div class="p-c-3">
-          <sysque-select-box
-            [data]="voltages"
-            [disabled]="'false'"
-            [showClearButton]="'false'"
-            placeholder="Voltage"
-            [width]="150"
-            (valueChanged)="onVoltageValueChanged($event)"
-            ></sysque-select-box>
-        </div>
-        <div class="p-c-3">
-          <sysque-select-box
-            [data]="phases"
-            [disabled]="'false'"
-            [showClearButton]="'false'"
-            placeholder="Phase"
-            [width]="150"
-            (valueChanged)="onPhaseValueChanged($event)"
-            ></sysque-select-box>
-        </div>
+  <div class="panel-circuit-filter-container">
+    <div class="c-c-1">
+      <div class="c-c-2">
+        <sysque-select-box [data]="panels" [disabled]="'false'" [showClearButton]="'false'" placeholder="Panel"
+          [width]="150" (valueChanged)="onPanelValueChanged($event)"></sysque-select-box>
       </div>
-      <div class="range-container">
-        <div class="range-t">Circuit Range</div>
-        <div class="range-t-1">
-          <div class="range-t-2">
-            <div class="range-t-3">Start</div>
-            <sysque-range-number-box></sysque-range-number-box>
+      <div class="group-btn">
+        <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
+          <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+        </modus-button>
+      </div>
+      <sysque-context-menu #contextMenu target="#modus-button" (contextMenuItemSelected)="handleContextMenuItem($event)"
+        [menuItems]="menuItems" style="margin-left: 69px; margin-top: 57px; z-index: 9999;"></sysque-context-menu>
+    </div>
+    <div class="p-conatienr">
+      <div class="p-c-1">
+        <div class="p-c-2">
+          <div class="p-c-3">
+            <sysque-select-box [data]="voltages" [disabled]="'false'" [showClearButton]="'false'" placeholder="Voltage"
+              [width]="150" (valueChanged)="onVoltageValueChanged($event)"></sysque-select-box>
           </div>
-          <div class="range-t-2">
-            <div class="range-t-3">End</div>
-            <sysque-range-number-box></sysque-range-number-box>
+          <div class="p-c-3">
+            <sysque-select-box [data]="phases" [disabled]="'false'" [showClearButton]="'false'" placeholder="Phase"
+              [width]="150" (valueChanged)="onPhaseValueChanged($event)"></sysque-select-box>
+          </div>
+        </div>
+        <div class="range-container">
+          <div class="range-t">Circuit Range</div>
+          <div class="range-t-1">
+            <div class="range-t-2">
+              <div class="range-t-3">Start</div>
+              <sysque-range-number-box></sysque-range-number-box>
+            </div>
+            <div class="range-t-2">
+              <div class="range-t-3">End</div>
+              <sysque-range-number-box></sysque-range-number-box>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="color-t-1">
-      <div class="color-t-2">
-        <div class="color-t-3">
-          <div class="color-t-4">Phase A</div>
-          <sysque-select-color></sysque-select-color>
+      <div class="color-t-1">
+        <div class="color-t-2">
+          <div class="color-t-3">
+            <div class="color-t-4">Phase A</div>
+            <sysque-select-color></sysque-select-color>
+          </div>
+          <div class="range-t-2">
+            <div class="range-t-3">Phase B</div>
+            <sysque-select-color></sysque-select-color>
+          </div>
+          <div class="range-t-2">
+            <div class="range-t-3">Phase C</div>
+            <sysque-select-color></sysque-select-color>
+          </div>
         </div>
-        <div class="range-t-2">
-          <div class="range-t-3">Phase B</div>
-          <sysque-select-color></sysque-select-color>
-        </div>
-        <div class="range-t-2">
-          <div class="range-t-3">Phase C</div>
-          <sysque-select-color></sysque-select-color>
+        <div class="color-t-2">
+          <div class="range-t-2">
+            <div class="range-t-3">Neutral</div>
+            <sysque-select-color></sysque-select-color>
+          </div>
+          <div class="range-t-2">
+            <div class="range-t-3">Ground</div>
+            <sysque-select-color></sysque-select-color>
+          </div>
         </div>
       </div>
-      <div class="color-t-2">
-        <div class="range-t-2">
-          <div class="range-t-3">Neutral</div>
-          <sysque-select-color></sysque-select-color>
+    </div>
+    <div class="btn-c">
+      <Button class="add-c"> Add Circuits</Button>
+    </div>
+
+    <div class="panel-circuit-grid-container">
+      <div class="panel-circuit-grid-header">
+        <div class="panle-space-buttons">
+          <div class="btn-s">
+            <Button class="add-c">Create Schedule</Button>
+            <Button class="add-c1">ImportData</Button>
+          </div>
         </div>
-        <div class="range-t-2">
-          <div class="range-t-3">Ground</div>
-          <sysque-select-color></sysque-select-color>
+      </div>
+      <div class="panel-circuit-grid-body">
+        <dx-data-grid id="gridContainer" [dataSource]="customers" keyExpr="ID"
+          [columns]="['CompanyName', 'City', 'State', 'Phone', 'Fax']" [showBorders]="true" width="1050px"
+          height="470px"></dx-data-grid>
+      </div>
+      <div class="panel-circuit-grid-footer">
+        <div class="panle-space-buttons">
+          <div class="btn-s">
+            <Button class="add-c">Export Data</Button>
+            <Button class="add-c1">Save Changes</Button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="btn-c">
-    <Button class="add-c"> Add Circuits</Button>
   </div>
 </div>

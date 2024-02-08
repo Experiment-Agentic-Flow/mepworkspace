@@ -1,9 +1,11 @@
 <dx-number-box
 [elementAttr]="{ id: 'range-bx', class: 'range-bx'}"
-[(value)]="rangeValue"
-[showSpinButtons]="false"
+[min]="1"
+[max]="84"
+[value]="1"
+[showSpinButtons]="true" width="120"
 >
-<dxi-button
+<!-- <dxi-button
 name="down"
 width="120"
 location="after"
@@ -15,5 +17,5 @@ name="up"
 width="120"
 location="after"
 [options]="rangeUpClick"
-></dxi-button>
+></dxi-button> -->
 </dx-number-box>

@@ -16,7 +16,8 @@ import {
   DxTreeViewModule,
   DxTooltipModule,
   DxContextMenuModule,
-  DxTextBoxModule
+  DxTextBoxModule,
+  DxDataGridModule
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -105,7 +106,8 @@ import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotat
     DxSwitchModule,
     DxTooltipModule,
     DxTextBoxModule,
-    DxProgressBarModule
+    DxProgressBarModule,
+    DxDataGridModule
   ],
   declarations: [
     ShiftSegmentComponent,
