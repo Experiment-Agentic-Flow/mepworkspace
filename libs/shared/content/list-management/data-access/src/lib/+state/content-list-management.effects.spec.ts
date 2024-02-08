@@ -47,11 +47,11 @@ describe('ContentListManagementEffects', () => {
   });
 
   describe('loadLists$', () => {
-    it('should dispatch an action to listsLoadedSuccess after success retrieving content lists', () => {
+    it('should dispatch an action to expandedListsLoadedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getExpandedListIds, []);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
       const listsResponse = [
         {
           id: '1234',
@@ -73,7 +73,7 @@ describe('ContentListManagementEffects', () => {
 
       expect(subject.loadLists$).toBeObservable(
         hot('-a', {
-          a: contentListManagementActions.listsLoadedSuccess({
+          a: contentListManagementActions.expandedListsLoadedSuccess({
             loadedLists: listsResponse,
           }),
         })
@@ -82,11 +82,13 @@ describe('ContentListManagementEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch an action to listsLoadedSuccess after success retrieving also expanded content lists', () => {
+    it('should dispatch an action to expandedListsLoadedSuccess after success retrieving also expanded content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getExpandedListIds, ['2345']);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {
+        'Favorites,Electrical': { selectedListId: '1234', expandedListIds: ['2345'] },
+      } as any);
       const listsResponse = [
         {
           id: '1234',
@@ -119,7 +121,7 @@ describe('ContentListManagementEffects', () => {
 
       expect(subject.loadLists$).toBeObservable(
         hot('-a', {
-          a: contentListManagementActions.listsLoadedSuccess({
+          a: contentListManagementActions.expandedListsLoadedSuccess({
             loadedLists: listsResponse.concat(expandedListsResponse),
           }),
         })
@@ -134,7 +136,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getExpandedListIds, []);
+      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,

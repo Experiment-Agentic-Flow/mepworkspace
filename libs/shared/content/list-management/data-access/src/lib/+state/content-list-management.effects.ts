@@ -81,11 +81,12 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.loadLists),
       withLatestFrom(
-        this.store.select(ContentListSelectors.contentListManagementQuery.getExpandedListIds)
+        this.store.select(ContentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory)
       ),
-      switchMap(([action, expandedListIds]) => {
+      switchMap(([action, contentListTreeStatesByCategory]) => {
         const loadListsCalls: Observable<any>[] = [];
         loadListsCalls.push(this.contentListManagementService.loadLists(action.categories));
+        const expandedListIds = contentListTreeStatesByCategory[action.categories.join()]?.expandedListIds;
         if (expandedListIds) {
           expandedListIds.forEach((id) =>
             loadListsCalls.push(this.contentListManagementService.loadLists(action.categories, id))
@@ -94,7 +95,7 @@ export class ContentListManagementEffects {
         return forkJoin(loadListsCalls);
       }),
       map((resultsArray) => {
-        return ContentListManagementActions.listsLoadedSuccess({
+        return ContentListManagementActions.expandedListsLoadedSuccess({
           loadedLists: [].concat(...resultsArray),
         });
       }),

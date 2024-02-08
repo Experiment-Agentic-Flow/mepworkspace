@@ -377,6 +377,27 @@ describe('ContentListTreeComponent', () => {
     });
   });
 
+  describe('ngOnChanges', () => {
+    it('should update categories and set expanded row keys to empty', () => {
+      const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+
+      initComponent();
+
+      const expectedCategories = ['Mechanical'];
+      component.ngOnChanges({
+        categories: {
+          currentValue: expectedCategories,
+          isFirstChange: () => true,
+          firstChange: true,
+          previousValue: null,
+        },
+      });
+
+      expect(contentListTreeFacade.loadLists).toHaveBeenCalledWith(expectedCategories);
+      expect(component.expandedRowKeys).toEqual([]);
+    });
+  });
+
   describe('spinner', () => {
     [true, false].forEach((testData) => {
       it(`should ${testData ? 'show' : 'not show'} the spinner when isSpinnerVisible is ${testData}`, () => {
