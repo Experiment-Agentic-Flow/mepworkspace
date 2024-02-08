@@ -50,7 +50,7 @@ const determinePriceLaborDetail = (
   let laborValues: {}; 
   let currency: string;
 
-  laborValues = {}; // HON-123456 - Replace with Map<string, number>
+  laborValues = {}; // HON-25335 - Replace with Map<string, number>
 
   if (response.contributors) {
     // Luckins
