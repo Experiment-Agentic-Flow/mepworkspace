@@ -2,11 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -32,8 +31,7 @@ describe('SplitWindowTakeoffComponent', () => {
       'isPrimaryDrawingDetached$',
       'isPrimaryDrawingDetachable$',
       'disconnectTakeoffHub',
-      'createTakeoffHubConnection',
-      'showLinkLineItemSnackbar',
+      'createTakeoffHubConnection',      
     ]);
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
 
@@ -287,37 +285,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-  describe('onLinkChange', () => {
-    it('should not open snack bar', () => {
-      const input = {
-        isOpen: false,
-        lineItem: { id: 'test_id', itemDescription: 'test_description' } as EstimateLineItem,
-        isAnnotationDetailsPanelVisible: false,
-        lineItemType: AnnotationGroupType.lengthTakeoff,
-      };
-
-      component.onLinkChange(input);
-
-      expect(stateService.showLinkLineItemSnackbar).not.toHaveBeenCalled();
-    });
-
-    it('should open snack bar', () => {
-      const input = {
-        isOpen: true,
-        lineItem: <EstimateLineItem>{ id: 'test_id', itemDescription: 'test_description' },
-        isAnnotationDetailsPanelVisible: false,
-        lineItemType: AnnotationGroupType.lengthTakeoff,
-      };
-
-      component.onLinkChange(input);
-
-      expect(stateService.showLinkLineItemSnackbar).toHaveBeenCalledOnceWith(
-        'test_id',
-        'test_description',
-        AnnotationGroupType.lengthTakeoff
-      );
-    });
-  });
 
   describe('onSelectItemIdFromAuditTrail', () => {
     it('should call selectAnnotationByEstimateLineItemId method in order to select annotation corresponding to selected audit trail item', () => {
