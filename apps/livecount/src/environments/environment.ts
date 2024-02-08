@@ -31,8 +31,8 @@ export const environment: IEnvironment = {
   },
 
   get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
-    // return 'http://localhost:50013/estimatedata/estimate';
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata';
+    // return 'http://localhost:50013/estimatedata';
   },
 
   get estimateDataURIV2() {
@@ -76,10 +76,6 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  get symbolPointsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/symbolpoint';
-    //return 'http://localhost:7966/symbolpoint';
-  },
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },

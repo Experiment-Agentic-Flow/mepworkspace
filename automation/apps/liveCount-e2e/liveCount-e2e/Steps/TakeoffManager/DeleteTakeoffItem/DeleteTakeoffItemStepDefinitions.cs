@@ -53,6 +53,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
     [When(@"the estimator selects an item in the Takeoff Manager Table")]
     public void WhenTheEstimatorSelectsAnItemInTheTakeoffManagerTable()
     {
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       _takeoffManagerTablePage.SelectFirstItemInTheTakeoffManagerTable();
     }
   }

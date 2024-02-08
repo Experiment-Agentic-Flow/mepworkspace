@@ -985,24 +985,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(updateScaleInformation);
   });
 
-  describe('showLinkLineItemSnackbar$', () => {
-    it('should call showLinkLineItemSnackbar from takeoffOrchestratorFacade', () => {
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      spyOn(takeoffOrchestratorFacade, 'showLinkLineItemSnackbar');
-      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-      service.showLinkLineItemSnackbar(
-        'selectedLineItemId',
-        'selectedLineItemDescription',
-        AnnotationGroupType.manualCountTakeoff
-      );
-      expect(takeoffOrchestratorFacade.showLinkLineItemSnackbar).toHaveBeenCalledWith(
-        'selectedLineItemId',
-        'selectedLineItemDescription',
-        AnnotationGroupType.manualCountTakeoff
-      );
-    });
-  });
-
   describe('isPrimaryDrawingDetached$', () => {
     [true, false].forEach((testcase) => {
       it('should set isPrimaryDrawingDetached$ from SplitPrimaryDrawingFacade', () => {
@@ -1059,25 +1041,5 @@ describe('EstimateTakeoffStateService', () => {
     service.currentAnnotationLinkedQty$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(quantities);
-  });
-
-  it('updateTakeoffCount should call updateTakeoffCount from coreTakeofFacade', () => {
-    const mockQuantity: number = 0;
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.updateTakeoffCount(mockQuantity);
-
-    expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
-  });
-
-  it('updateTakeoffLength should call updateTakeoffLength from coreTakeofFacade', () => {
-    const mockQuantity: number = 0;
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    const updateTakeoffCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.updateTakeoffLength(mockQuantity);
-
-    expect(updateTakeoffCountSpy).toHaveBeenCalledWith(mockQuantity);
   });
 });

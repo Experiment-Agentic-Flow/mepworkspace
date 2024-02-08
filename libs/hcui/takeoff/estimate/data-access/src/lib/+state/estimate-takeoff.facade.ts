@@ -7,6 +7,7 @@ import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 import { Actions, ofType } from '@ngrx/effects';
 import { Observable } from 'rxjs';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,9 +24,15 @@ export class EstimateTakeoffFacade {
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
   editAssemblySuccess$: Observable<void>;
+  linkAnnotation$: Observable<{
+    selectedLineItemId: string;
+    itemDescription: string;
+    lineItemType: AnnotationGroupType;
+  }>;
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
+    this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));
   }
 
   clearSelectedLineItem() {
@@ -95,4 +102,15 @@ export class EstimateTakeoffFacade {
       })
     );
   }
+
+  linkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
+    this.store.dispatch(
+      EstimateTakeoffActions.linkAnnotation({
+        selectedLineItemId,
+        itemDescription,
+        lineItemType,
+      })
+    );
+  }
+  
 }

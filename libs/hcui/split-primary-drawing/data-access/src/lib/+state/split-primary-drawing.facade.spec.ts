@@ -96,7 +96,7 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation and selectedLineItemToBeLinked$ should return the action', () => {
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastLinkAnnotation and selectedLineItemToBeLinked$ should return the action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];
     const selectedLineItemId = '1';
@@ -112,11 +112,11 @@ describe('PrimaryDrawingFacade', () => {
       emits.push(selectedLineItemToBeLinked)
     );
 
-    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation(mockPayload));
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastLinkAnnotation(mockPayload));
 
     expect(emits[0]).toEqual({
       payload: mockPayload,
-      type: '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
+      type: '[Split Primary Drawing Broadcast] Link Annotation',
     });
   });
 
@@ -281,7 +281,7 @@ describe('PrimaryDrawingFacade', () => {
       actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastCountCleared());
 
       expect(emits[0]).toEqual({
-        type: '[Broadcast Takeoff Measure] Count Cleared',
+        type: '[Split Primary Drawing Broadcast Takeoff Measure] Count Cleared',
       });
     });
 
@@ -294,7 +294,7 @@ describe('PrimaryDrawingFacade', () => {
       actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastLengthCleared());
 
       expect(emits[0]).toEqual({
-        type: '[Broadcast Takeoff Measure] Length Cleared',
+        type: '[Split Primary Drawing Broadcast Takeoff Measure] Length Cleared',
       });
     });
   });
