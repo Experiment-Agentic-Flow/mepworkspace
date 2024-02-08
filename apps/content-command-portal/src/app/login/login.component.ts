@@ -12,7 +12,7 @@ import { StateService } from '../../../src/app/services/state.service';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
-export class LoginComponent implements OnInit, OnDestroy {
+export class LoginComponent implements OnInit {
   public subscriptions: Subscription[] = [];
 
   constructor(
@@ -27,7 +27,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // if the user is already authenticated, redirect to the previous url
     if (this.stateService.isAuthenticated) {
-      this.router.navigate([this.stateService.previousUrl]);
+      this.router.navigate(['/']);
+      console.log('User is already authenticated, navigating to /');
     }
     this.route.queryParams.subscribe(params => {
       // if there is no auth code, redirect to the home page
@@ -35,7 +36,11 @@ export class LoginComponent implements OnInit, OnDestroy {
       if (!authCode) {
         this.router.navigateByUrl('/');
       }
+      this.initSubscriptions(authCode);
     })
   }
 
+  public async initSubscriptions(authCode: string): Promise<void> {
+    this.subscriptions.push()
+  }
 }
