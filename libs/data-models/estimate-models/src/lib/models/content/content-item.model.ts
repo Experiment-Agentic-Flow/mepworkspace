@@ -20,7 +20,7 @@ export interface ContentItem<T = any> {
   unitPrice: number;
   quantity?: number;
   totalQuantity?: number;
-  laborValues?: {}; // HON-25335 - Replace with Map<string, number>
+  laborValues?: {};
 
   // Added nested properties with the aim to deprecate the flat structure above
   itemId: string;
