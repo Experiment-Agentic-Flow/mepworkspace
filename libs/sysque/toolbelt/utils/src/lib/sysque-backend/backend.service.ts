@@ -96,6 +96,11 @@ export class BackendService {
     return of('OK');
   }
 
+  checkIfMissingCustomFamilies(): boolean {
+    const result = this.messageHandler.sendRequest('CheckIfMissingCustomFamilies');
+    return result as boolean;
+  }
+
   downloadMissingFamilies(): boolean {
     const result = this.messageHandler.sendRequest('DownloadMissingFamilies');
     return result as boolean;

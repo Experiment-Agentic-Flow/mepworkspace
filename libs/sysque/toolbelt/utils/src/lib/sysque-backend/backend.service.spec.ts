@@ -9,7 +9,6 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '@hcworkspace/sysque/toolbelt/feature';
 import { convertFileOrFolderItemToTreeView } from '../file-folder.utils';
 import { DownloadFamiliesReturnCodes } from '../../../../feature/src/lib/models/download-families-return-codes';
-import exp from 'constants';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -195,6 +194,14 @@ describe('BackendService', () => {
     } as FileOrFolder;
     service.updateTreeViewNodeOnExpansionChanged(convertFileOrFolderItemToTreeView(fileFolderItem));
     expect(spy).toHaveBeenCalledWith('UpdateNodeOnExpansionChanged', [fileFolderItem]);
+  });
+
+  it('should send checkIfMissingCustomFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+
+    service.checkIfMissingCustomFamilies();
+
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should send DownloadCustomContentFamilies notification', () => {
