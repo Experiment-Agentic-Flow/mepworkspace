@@ -172,7 +172,7 @@ describe('CustomItemGridComponent', () => {
       expect(component.refreshGrid).not.toHaveBeenCalled();
     });
 
-    it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
+    it('should call refreshGrid when deleteErrorInformation$ is defined', () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
