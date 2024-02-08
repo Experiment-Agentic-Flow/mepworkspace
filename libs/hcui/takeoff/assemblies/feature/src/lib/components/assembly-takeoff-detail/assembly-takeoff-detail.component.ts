@@ -88,9 +88,14 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       });
 
     this.coreTakeoffFacade.activeTakeoff$
-    .pipe(take(1))
+    .pipe(
+      filter(takeoff => takeoff.catalog === Catalog.EstimateAssembly),
+      takeUntil(this.isDestroyed$)
+    )
     .subscribe((takeoff) => {
-      this.originalItemId = takeoff?.id;
+      if(!this.originalItemId) {
+        this.originalItemId = takeoff?.itemId;
+      }
     });
 
     this.updateTakeoffOnFormEdit();
@@ -128,7 +133,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     if (control.dirty || this.catalog === ContentCatalog.Custom || this.catalog === Catalog.EstimateAssembly) {
       return this.assemblyTakeoffService
-        .assemblyItemExists(this.estimateId, description, this.originalItemId)
+        .assemblyItemExists(this.estimateId, description, null, this.originalItemId)
         .pipe(map((result: boolean) => (result ? { notUniqueDescription: true } : null)));
     }
 
