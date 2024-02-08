@@ -21,6 +21,7 @@ namespace hcui_e2e.Pages.WBS
     private By _byNewWbsRowInputBox = By.CssSelector("#manageExtendedWbsSlider .dx-texteditor-input");
     private By _bySelectWbsComboBox = By.CssSelector(".dx-dropdowneditor-icon");
     private By _byWbsName = By.Id("manageExtendedWbsDisplaytemplate");
+    private By _byChipText = By.Id("chipText");
 
     public void ClickAddWBSIcon() => ActionsHelper.Click(_byAddWbsIcon);
 
@@ -68,6 +69,8 @@ namespace hcui_e2e.Pages.WBS
 
     public void EnterWBSTagName(string wbsTagName) => ActionsHelper.SendKeys(_byNewWbsRowInputBox, wbsTagName + Keys.Enter);
 
+    public bool IsChipTextNotDisplayed() => ActionsHelper.IsElementDisplayed(_byChipText, Times.FIVE_SECONDS);
+
     public bool IsDeleteWbsIconDisplayed() => ActionsHelper.IsElementDisplayed(_byDeleteWbsIcon);
 
     public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.TEN_SECONDS);
@@ -77,6 +80,8 @@ namespace hcui_e2e.Pages.WBS
     public bool IsWbsTagDisplayed(string tagName) => ActionsHelper.IsElementDisplayed(By.CssSelector("div[title='" + tagName + "']"));
 
     public int ReturnCountOfWbsName() => ActionsHelper.ReturnCount(_byWbsName);
+
+    public void ClickTagNameFromComboBox(string wbsTagName) => ActionsHelper.ClickOnEqualText(By.CssSelector("div[title=\"" + wbsTagName + "\"]"), wbsTagName);
 
     public string ReturnTagNameFromComboBox(string wbsTagName) => ActionsHelper.ReturnText(By.CssSelector("div[title=\"" + wbsTagName + "\"]"));
 
