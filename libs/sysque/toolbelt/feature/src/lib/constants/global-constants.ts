@@ -39,6 +39,9 @@ export class GlobalConstants {
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
     public static SYSTEM_DELETED_SUCCESS: string = "systemDeletedSuccess";
     public static SYSTEM_RENAMED_SUCCESS: string = "systemRenamedSuccess";
+    public static PLACECOUPLING_RESPONSE: string = "PlaceCouplingResponse";
+    public static CONVERTSYSTEM_RESPONSE: string = "ConvertSystemResponse";
+    public static CONVERT_OPTION_TITLE: string = "convertOptionTitle";
 
 
     // System State Manager Keys
@@ -54,6 +57,13 @@ export class GlobalConstants {
     public static DownloadMissingFamilies: string = "DownloadMissingFamilies";
     public static CheckUnreferencedFamilies: string = "CheckIfUnreferencedFamilies";
     public static DownloadUnreferencedFamilies: string = "DownloadUnreferencedFamilies";
+    public static CloseBtnClick: string = "CloseBtnClick";
+    public static ApplyBtnClick: string = 'ApplyBtnClick'
+    public static UpdateRetainValue: string = 'UpdateRetainValue'
+    public static UpdateIsIgnoreValue: string = 'UpdateIsIgnoreValue'
+    public static ValidateSelection: string = 'ValidateSelection'
+    public static InitializeData: string = 'InitializeData'
+    public static ChangeDialogDimensions: string = 'ChangeDialogDimensions'
 
 }
 

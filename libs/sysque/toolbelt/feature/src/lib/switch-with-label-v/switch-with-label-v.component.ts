@@ -12,7 +12,7 @@ import { SysqueElectricalState } from '../models/sysque-electrical-state';
 export class SwitchWithLabelVComponent {
   @Input() label: string;
   @Input() value: boolean;
-  @Output() onProcessToggleChange: EventEmitter<any> = new EventEmitter<any>();
+  @Output() onProcessToggleChange= new EventEmitter();
   items: string[] = [];
   constructor(public localStorageService: LocalStorageService) {}
   switchClick(e: any) {
