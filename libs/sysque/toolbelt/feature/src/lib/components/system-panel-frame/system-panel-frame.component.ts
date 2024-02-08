@@ -95,12 +95,6 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 
-  ngOnDestroy(): void {
-    this.wireSpecSubscription.unsubscribe();
-    this.projectSubscription.unsubscribe();
-  }
-
-
   onValueChanged(e: any) {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     if (e.value === undefined) {
