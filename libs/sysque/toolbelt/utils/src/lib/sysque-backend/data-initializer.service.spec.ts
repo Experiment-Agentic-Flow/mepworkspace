@@ -83,7 +83,7 @@ describe('DataInitializerService', () => {
     const panelName = 'selectedPanel';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getCircuitList(projectName, panelName);
-    expect(spy).toHaveBeenCalledWith('GetCircuitList',[projectName,panelName]);
+    expect(spy).toHaveBeenCalledWith('GetCircuitList', [projectName, panelName]);
     done();
   });
 
@@ -91,7 +91,7 @@ describe('DataInitializerService', () => {
     const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.InitializeProjectList(systemName);
-    expect(spy).toHaveBeenCalledWith('GetProjectList',[systemName]);
+    expect(spy).toHaveBeenCalledWith('GetProjectList', [systemName]);
     done();
   });
 
@@ -99,7 +99,7 @@ describe('DataInitializerService', () => {
     const projectName = 'selectedProject';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.InitializeWireList(projectName);
-    expect(spy).toHaveBeenCalledWith('GetWireSpecList',[projectName]);
+    expect(spy).toHaveBeenCalledWith('GetWireSpecList', [projectName]);
     done();
   });
 
@@ -114,7 +114,7 @@ describe('DataInitializerService', () => {
     const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getSystemType(systemName);
-    expect(spy).toHaveBeenCalledWith('GetSystemsType',[systemName]);
+    expect(spy).toHaveBeenCalledWith('GetSystemsType', [systemName]);
     done();
   });
 
@@ -130,7 +130,7 @@ describe('DataInitializerService', () => {
     const isChecked = true;
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.updateHangerNeeded(systemName, isChecked);
-    expect(spy).toHaveBeenCalledWith('UpdateIsHangerNeeded',[systemName,isChecked]);
+    expect(spy).toHaveBeenCalledWith('UpdateIsHangerNeeded', [systemName, isChecked]);
     done();
   });
 
@@ -139,7 +139,7 @@ describe('DataInitializerService', () => {
     const isChecked = true;
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.updateClearance(systemName, isChecked);
-    expect(spy).toHaveBeenCalledWith('UpdateIsClearance',[systemName,isChecked]);
+    expect(spy).toHaveBeenCalledWith('UpdateIsClearance', [systemName, isChecked]);
     done();
   });
 
@@ -148,7 +148,7 @@ describe('DataInitializerService', () => {
     const isChecked = true;
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.updateOnlyFitting(systemName, isChecked);
-    expect(spy).toHaveBeenCalledWith('UpdateIsOnlyFitting',[systemName,isChecked]);
+    expect(spy).toHaveBeenCalledWith('UpdateIsOnlyFitting', [systemName, isChecked]);
     done();
   });
 });

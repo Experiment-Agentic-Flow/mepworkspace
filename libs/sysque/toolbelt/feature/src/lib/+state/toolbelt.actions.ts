@@ -3,7 +3,7 @@ import { ToolbeltActionsNames } from './toolbelt-actions-names';
 import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
-import {  SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
@@ -22,9 +22,7 @@ export const InitializeSystemInfoSuccess = createAction(
   props<{ systemInfo: SystemInfo[] }>()
 );
 
-export const UpdateSystemInfo = createAction(
-  ToolbeltActionsNames.UpdateSystemInfo(),
-);
+export const UpdateSystemInfo = createAction(ToolbeltActionsNames.UpdateSystemInfo());
 
 export const UpdateSystemInfoSuccess = createAction(
   ToolbeltActionsNames.UpdateSystemInfoSuccess(),
@@ -48,14 +46,11 @@ export const setAddFittingModeAction = createAction(
   props<{ mode: boolean }>()
 );
 
-export const setManageModeAction = createAction(
-  ToolbeltActionsNames.setManageModeAction(),
-  props<{ mode: boolean }>()
-);
+export const setManageModeAction = createAction(ToolbeltActionsNames.setManageModeAction(), props<{ mode: boolean }>());
 
 export const sendPopupRoutingAction = createAction(
   ToolbeltActionsNames.sendPopupRoutingAction(),
-  props<{ route: string, width: number, height: number }>()
+  props<{ route: string; width: number; height: number }>()
 );
 
 export const sendPopupRoutingActionSuccess = createAction(
@@ -63,9 +58,7 @@ export const sendPopupRoutingActionSuccess = createAction(
   props<{ response: string }>()
 );
 
-export const sendClosePopupAction = createAction(
-  ToolbeltActionsNames.sendClosePopupAction()
-);
+export const sendClosePopupAction = createAction(ToolbeltActionsNames.sendClosePopupAction());
 
 export const sendClosePopupActionSuccess = createAction(
   ToolbeltActionsNames.sendClosePopupActionSuccess(),
@@ -84,11 +77,9 @@ export const getCategoryListActionSuccess = createAction(
 
 export const getFittingsListAction = createAction(
   ToolbeltActionsNames.getFittingsListAction(),
-  props<{ systemName: string, category: string }>()
+  props<{ systemName: string; category: string }>()
 );
-export const UpdateRootPath = createAction(
-  ToolbeltActionsNames.UpdateRootPath(),
-);
+export const UpdateRootPath = createAction(ToolbeltActionsNames.UpdateRootPath());
 
 export const UpdateRootPathSuccess = createAction(
   ToolbeltActionsNames.UpdateRootPathSuccess(),
@@ -137,30 +128,21 @@ export const InitializeDockableVariablesSuccess = createAction(
   props<{ itemList: boolean[] }>()
 );
 
-export const getProcessFittingStatus = createAction(
-  ToolbeltActionsNames.getProcessFittingStatus()
-  
-);
+export const getProcessFittingStatus = createAction(ToolbeltActionsNames.getProcessFittingStatus());
 
 export const getProcessFittingStatusSuccess = createAction(
   ToolbeltActionsNames.getProcessFittingStatusSuccess(),
   props<{ status: BooleanObject }>()
 );
 
-export const getSystemType = createAction(
-  ToolbeltActionsNames.getSystemType(),
-  props<{ systemName: string }>()
-);
+export const getSystemType = createAction(ToolbeltActionsNames.getSystemType(), props<{ systemName: string }>());
 
 export const getSystemTypeSuccess = createAction(
   ToolbeltActionsNames.getSystemTypeSuccess(),
   props<{ isPanelType: BooleanObject }>()
 );
 
-export const InitializePanelList = createAction(
-  ToolbeltActionsNames.InitializePanelList()
-  
-);
+export const InitializePanelList = createAction(ToolbeltActionsNames.InitializePanelList());
 
 export const InitializePanelListSuccess = createAction(
   ToolbeltActionsNames.InitializePanelListSuccess(),
@@ -169,8 +151,7 @@ export const InitializePanelListSuccess = createAction(
 
 export const getDockableCircuitList = createAction(
   ToolbeltActionsNames.getDockableCircuitList(),
-  props<{ projectName: string ,panelName :string}>()
-  
+  props<{ projectName: string; panelName: string }>()
 );
 
 export const getDockableCircuitListSuccess = createAction(
@@ -180,34 +161,30 @@ export const getDockableCircuitListSuccess = createAction(
 
 export const updateIsHangerNeeded = createAction(
   ToolbeltActionsNames.updateIsHanger(),
-  props<{ systemName: string, isChecked : boolean}>()
-  
+  props<{ systemName: string; isChecked: boolean }>()
 );
 
 export const updateIsHangerNeededSuccess = createAction(
   ToolbeltActionsNames.updateIsHangerSuccess(),
-  props<{ isHangerUpdated  :BooleanObject }>()
+  props<{ isHangerUpdated: BooleanObject }>()
 );
 
 export const updateIsClearance = createAction(
   ToolbeltActionsNames.updateIsClearance(),
-  props<{ systemName: string, isChecked : boolean}>()
-  
+  props<{ systemName: string; isChecked: boolean }>()
 );
 
 export const updateIsClearanceSuccess = createAction(
   ToolbeltActionsNames.updateIsClearanceSuccess(),
-  props<{ isClearanceUpdated : BooleanObject }>()
+  props<{ isClearanceUpdated: BooleanObject }>()
 );
 
 export const updateOnlyFitting = createAction(
   ToolbeltActionsNames.updateOnlyFitting(),
-  props<{ systemName: string, isChecked : boolean}>()
-  
+  props<{ systemName: string; isChecked: boolean }>()
 );
 
 export const updateOnlyFittingSuccess = createAction(
   ToolbeltActionsNames.updateOnlyFittingSuccess(),
-  props<{ isOnlyFittingUpdated :BooleanObject }>()
+  props<{ isOnlyFittingUpdated: BooleanObject }>()
 );
-

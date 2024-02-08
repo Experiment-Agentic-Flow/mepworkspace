@@ -1,15 +1,34 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
-import { getFittingsListAction, getCategoryListAction, sendPopupRoutingAction,
-   initializeWireFillList, initializeProjectList, InitializePanelList ,getSystemType,
-    getDockableCircuitList, InitializeDockableVariables, updateIsHangerNeeded,
-    updateIsClearance} from '../toolbelt.actions';
+import {
+  getFittingsListAction,
+  getCategoryListAction,
+  sendPopupRoutingAction,
+  initializeWireFillList,
+  initializeProjectList,
+  InitializePanelList,
+  getSystemType,
+  getDockableCircuitList,
+  InitializeDockableVariables,
+  updateIsHangerNeeded,
+  updateIsClearance,
+} from '../toolbelt.actions';
 import { of } from 'rxjs';
-import { selectCategories, selectDockableCircuitList, selectDockablePanelList, selectDockableProjectList,
-   selectDockableWireSpecList, selectFittings ,selectSystemType,selectDockableVariables, selectHangerNeeded, selectIsClearance} from '../tool-belt.selector';
+import {
+  selectCategories,
+  selectDockableCircuitList,
+  selectDockablePanelList,
+  selectDockableProjectList,
+  selectDockableWireSpecList,
+  selectFittings,
+  selectSystemType,
+  selectDockableVariables,
+  selectHangerNeeded,
+  selectIsClearance,
+} from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
-import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { PanelDetails } from '../../models/panel-detail';
@@ -21,14 +40,12 @@ describe('SystemPanelFrameFacade', () => {
   let stateManager: SystemStateManager;
 
   beforeEach(() => {
-    
     TestBed.configureTestingModule({
       providers: [
         SystemPanelFrameFacade,
         provideMockStore(),
         { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } },
         { provide: SystemStateManager, useValue: { updateState: jest.fn() } },
-       
       ],
     });
 
@@ -69,7 +86,11 @@ describe('SystemPanelFrameFacade', () => {
   });
 
   it('should select categories when selectCategories is called', (done) => {
-    const categories = [{ /* your TabDescription here */ }];
+    const categories = [
+      {
+        /* your TabDescription here */
+      },
+    ];
     store.select = jest.fn().mockReturnValue(of(categories));
 
     facade.selectCategories().subscribe((result) => {
@@ -100,7 +121,11 @@ describe('SystemPanelFrameFacade', () => {
   });
 
   it('should select fittings when selectFitting is called', (done) => {
-    const fittings = [{ /* your Item here */ }];
+    const fittings = [
+      {
+        /* your Item here */
+      },
+    ];
     store.select = jest.fn().mockReturnValue(of(fittings));
 
     facade.selectFitting().subscribe((result) => {
@@ -149,25 +174,27 @@ describe('SystemPanelFrameFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
     };
 
     const result = facade.getTooltipItemInfo(item);
-    
-    expect(result).toEqual(expect.arrayContaining([
-      expect.objectContaining({ header: 'FittingType', value: item.fittingType, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Angle', value: item.angle, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Connectors', value: item.connectors, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Position', value: item.displayPosition, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Sizes', value: item.sizeRange, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Shape', value: item.shape, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Length', value: item.lengthTooltip, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Service Type', value: item.serviceType, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Service Color', value: item.serviceColor, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Lead Length', value: item.leadLength, valueAsArray: [] }),
-      expect.objectContaining({ header: 'Bend Radius', value: item.bendRadius, valueAsArray: [] }),
-    ]));
+
+    expect(result).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ header: 'FittingType', value: item.fittingType, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Angle', value: item.angle, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Connectors', value: item.connectors, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Position', value: item.displayPosition, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Sizes', value: item.sizeRange, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Shape', value: item.shape, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Length', value: item.lengthTooltip, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Service Type', value: item.serviceType, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Service Color', value: item.serviceColor, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Lead Length', value: item.leadLength, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Bend Radius', value: item.bendRadius, valueAsArray: [] }),
+      ])
+    );
   });
 
   it('should dispatch initializeWireFillList action', () => {
@@ -193,7 +220,7 @@ describe('SystemPanelFrameFacade', () => {
   it('should select project list when selectProjectList is called', (done) => {
     const projectList = ['project1', 'project2'];
     store.select = jest.fn().mockReturnValue(of(projectList));
-  
+
     facade.selectProjectList().subscribe((result) => {
       expect(store.select).toHaveBeenCalledWith(selectDockableProjectList);
       expect(result).toEqual(projectList);
@@ -211,7 +238,7 @@ describe('SystemPanelFrameFacade', () => {
   });
 
   it('should select dockable panel list when selectDockablePanelList is called', (done) => {
-    const panelList: PanelDetails[] = [{PanelName: 'Panel1', ProjectName: 'Project1'}];
+    const panelList: PanelDetails[] = [{ PanelName: 'Panel1', ProjectName: 'Project1' }];
     store.select = jest.fn().mockReturnValue(of(panelList));
 
     facade.selectDockablePanelList().subscribe((result) => {
@@ -223,9 +250,9 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should dispatch InitializePanelList action when notifyGetDockablePanelListAction is called', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
-  
+
     facade.notifyGetDockablePanelListAction();
-  
+
     expect(dispatchSpy).toHaveBeenCalledWith(InitializePanelList());
   });
 
@@ -248,14 +275,14 @@ describe('SystemPanelFrameFacade', () => {
       done();
     });
   });
-  
+
   it('should dispatch getDockableCircuitList action when getcircuitList is called', () => {
     const projectName = 'testProject';
     const panelName = 'testPanel';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
-  
+
     facade.getcircuitList(projectName, panelName);
-  
+
     expect(dispatchSpy).toHaveBeenCalledWith(getDockableCircuitList({ projectName, panelName }));
   });
 
@@ -273,16 +300,16 @@ describe('SystemPanelFrameFacade', () => {
   it('should dispatch InitializeDockableVariables action when getDockableVars is called', () => {
     const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
-  
+
     facade.getDockableVars(systemName);
-  
+
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeDockableVariables({ systemName }));
   });
 
   it('should select dockable variables when selectDockableVars is called', (done) => {
     const dockableVars = [true, false];
     store.select = jest.fn().mockReturnValue(of(dockableVars));
-  
+
     facade.selectDockableVars().subscribe((result) => {
       expect(store.select).toHaveBeenCalledWith(selectDockableVariables);
       expect(result).toEqual(dockableVars);
@@ -294,9 +321,9 @@ describe('SystemPanelFrameFacade', () => {
     const systemName = 'testSystem';
     const isChecked = true;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
-  
+
     facade.updateHangerNeeded(systemName, isChecked);
-  
+
     expect(dispatchSpy).toHaveBeenCalledWith(updateIsHangerNeeded({ systemName, isChecked }));
   });
 
@@ -315,12 +342,11 @@ describe('SystemPanelFrameFacade', () => {
     const systemName = 'testSystem';
     const isChecked = true;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
-  
+
     facade.updateClearance(systemName, isChecked);
-  
+
     expect(dispatchSpy).toHaveBeenCalledWith(updateIsClearance({ systemName, isChecked }));
   });
-  
 
   it('should select clearance when selectClearance is called', (done) => {
     const clearance = true;
@@ -332,5 +358,4 @@ describe('SystemPanelFrameFacade', () => {
       done();
     });
   });
-
 });

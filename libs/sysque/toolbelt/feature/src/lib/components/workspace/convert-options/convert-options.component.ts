@@ -61,7 +61,6 @@ export class ConvertOptionsComponent implements OnInit {
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
   }
   ngOnInit(): void {
-
     this.getButtonContent();
     this.dockedState = this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.systemName = this.dockedState?.selectedSystem ?? '';
@@ -85,13 +84,13 @@ export class ConvertOptionsComponent implements OnInit {
       this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
       this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
       this.localStorageService.updateStorage('msgContent', this.msgcontent);
-     }
+    }
 
     //  if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
     //   if (JSON.parse(event.newValue) === '') {
     //     return;
     //   } else {
-        
+
     //   }
     // }
   }
@@ -162,14 +161,14 @@ export class ConvertOptionsComponent implements OnInit {
       this.btnContent = 'Place';
       this.componentTitle = 'Place Couplings';
     }
-    this.localStorageService.updateStorage("convertOptionTitle", JSON.stringify(this.componentTitle));
+    this.localStorageService.updateStorage('convertOptionTitle', JSON.stringify(this.componentTitle));
   }
 
   showSysQuseAlert() {
     this.warningMessage = 'Please Select at least One System.';
-  this.alertType = AlertType.Warning;
-  this.showOrNotShow = true;
-  this.showClose = false;
+    this.alertType = AlertType.Warning;
+    this.showOrNotShow = true;
+    this.showClose = false;
   }
 
   onRetainValueChanged(event: any) {
@@ -187,24 +186,20 @@ export class ConvertOptionsComponent implements OnInit {
     this.localStorageService.updateStorage('msgTitle', '');
     this.localStorageService.updateStorage('msgContent', '');
     const response = this.messageHandler.sendRequest('ValidateSelection', [this.dockedState]);
-    if(response!=null)
-    {
-    if (response==ConvertOptionReturnCodes.NoSelection.toString()) {
-      debugger; 
-      this.componentAlertTitle = this.localStorageService.getStorage("convertOptionTitle");
-      this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
-      this.localStorageService.updateStorage('msgContent', 'Please Select at least one System.');
-    }
-    else
-    {
-      this.service.onShowWindow();
-      this.initializeData();
+    if (response != null) {
+      if (response == ConvertOptionReturnCodes.NoSelection.toString()) {
+        debugger;
+        this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
+        this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
+        this.localStorageService.updateStorage('msgContent', 'Please Select at least one System.');
+      } else {
+        this.service.onShowWindow();
+        this.initializeData();
+      }
     }
   }
-}
 
   initializeData() {
-   
     const response = this.messageHandler.sendRequest('InitializeData');
     if (response != null) {
       this.convertSystemInfo.SystemName = response.systemName;
@@ -214,7 +209,7 @@ export class ConvertOptionsComponent implements OnInit {
     }
     if (!this.convertSystemInfo.ShowLabel) {
       this.itemList = this.itemList.filter((x) => x != 'Conduit ID, Conduit Number, and Conduit Filter');
-      this.messageHandler.sendRequest('ChangeDialogDimensions', [this.height+10]);
+      this.messageHandler.sendRequest('ChangeDialogDimensions', [this.height + 10]);
       this.height = this.height - 45;
     }
   }

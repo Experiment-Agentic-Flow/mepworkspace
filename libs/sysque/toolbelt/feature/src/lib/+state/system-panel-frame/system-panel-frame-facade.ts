@@ -1,9 +1,11 @@
-import { ISystemPanelFrameFacade } from "../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface";
+import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 
-import { Store } from "@ngrx/store";
-import { Injectable } from "@angular/core";
+import { Store } from '@ngrx/store';
+import { Injectable } from '@angular/core';
 import {
-    selectCategories, selectFittings, selectSystemInfo,
+    selectCategories,
+    selectFittings,
+    selectSystemInfo,
     selectDockableCircuitList,
     selectDockablePanelList,
     selectDockableProjectList,
@@ -13,10 +15,10 @@ import {
     selectOnlyFitting,
     selectSystemType,
     selectDockableWireSpecList,
-} from "../tool-belt.selector";
-import { Observable } from "rxjs";
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
-import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
+} from '../tool-belt.selector';
+import { Observable } from 'rxjs';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import {
     InitializeDockableVariables,
     InitializePanelList,
@@ -30,25 +32,27 @@ import {
     updateIsClearance,
     updateIsHangerNeeded,
     updateOnlyFitting,
-    InitializeSystemInfo
-} from "../toolbelt.actions";
+    InitializeSystemInfo,
+} from '../toolbelt.actions';
 
-import { LocalStorageService } from "../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service";
-import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
-import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
-import { SysqueElectricalState } from "../../models/sysque-electrical-state";
-import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
-import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
-import { PanelDetails } from "../../models/panel-detail";
-import { BooleanObject } from "../../models/boolean-object";
+import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info';
+import { PanelDetails } from '../../models/panel-detail';
+import { BooleanObject } from '../../models/boolean-object';
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     tooltipInfo = new TooltipItemInfo();
 
-    constructor(private store: Store, private localStorageService: LocalStorageService, private stateManager: SystemStateManager) {
-
-    }
+    constructor(
+        private store: Store,
+        private localStorageService: LocalStorageService,
+        private stateManager: SystemStateManager
+    ) { }
     getWireFillList(projectName: string): void {
         this.store.dispatch(initializeWireFillList({ projectName: projectName }));
     }
@@ -93,14 +97,14 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         return this.store.select(selectDockableVariables);
     }
 
-    updateHangerNeeded(systemName: string,isChecked:boolean): void {
-        this.store.dispatch(updateIsHangerNeeded({ systemName: systemName,isChecked:isChecked }));
+    updateHangerNeeded(systemName: string, isChecked: boolean): void {
+        this.store.dispatch(updateIsHangerNeeded({ systemName: systemName, isChecked: isChecked }));
     }
     selectHangerNeeded(): Observable<BooleanObject> {
         return this.store.select(selectHangerNeeded);
     }
-    updateClearance(systemName: string,isChecked:boolean): void {
-        this.store.dispatch(updateIsClearance({ systemName: systemName ,isChecked:isChecked}));
+    updateClearance(systemName: string, isChecked: boolean): void {
+        this.store.dispatch(updateIsClearance({ systemName: systemName, isChecked: isChecked }));
     }
     selectClearance(): Observable<BooleanObject> {
         return this.store.select(selectIsClearance);
@@ -137,8 +141,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         return this.store.select(selectFittings);
     }
 
-    selectSystems():Observable<SystemInfo[]>{
-        const systemList$ =  this.store.select(selectSystemInfo);
+    selectSystems(): Observable<SystemInfo[]> {
+        const systemList$ = this.store.select(selectSystemInfo);
         systemList$.subscribe((data) => {
             const state = this.stateManager.getDockedModeState();
             state.systemList = data;
@@ -151,7 +155,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         return this.tooltipInfo.getTooltipItemInfo(fittingItem);
     }
 
-    updateSystemList(){
+    updateSystemList() {
         this.store.dispatch(InitializeSystemInfo());
     }
 }

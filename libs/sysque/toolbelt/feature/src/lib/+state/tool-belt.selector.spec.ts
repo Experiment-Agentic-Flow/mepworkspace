@@ -51,22 +51,20 @@ describe('toolbelt Selectors', () => {
             hideGetMoreCurateSearchResult: false,
             folderPath: '',
             statusCode: ConfigurationLocationReturnCodes.Success,
-            treeViewItems:[
-              {name:"test",children:[{name:"test1",children:[]}]}
-            ],
+            treeViewItems: [{ name: 'test', children: [{ name: 'test1', children: [] }] }],
             updatedTreeViewItem: new FittingTreeView(),
             projectList: [],
-            wireFillList:[],
-            varList:[],
-            processStatus: {value: false } as BooleanObject,
-            isCableTaryType: {value: false } as BooleanObject,
+            wireFillList: [],
+            varList: [],
+            processStatus: { value: false } as BooleanObject,
+            isCableTaryType: { value: false } as BooleanObject,
             dockablePanelList: [],
-            circuitList:[],
-            dockVariables:[false,false],
-            isHangerUpdated : {value: false } as BooleanObject,
-            isClearanceUpdated : {value: false } as BooleanObject,
-            updatedIsOnlyFitting : {value: false } as BooleanObject,
-            updated: {value: false } as BooleanObject
+            circuitList: [],
+            dockVariables: [false, false],
+            isHangerUpdated: { value: false } as BooleanObject,
+            isClearanceUpdated: { value: false } as BooleanObject,
+            updatedIsOnlyFitting: { value: false } as BooleanObject,
+            updated: { value: false } as BooleanObject,
           },
         }),
       ],
@@ -101,7 +99,6 @@ describe('toolbelt Selectors', () => {
     expect(result).toEqual(undefined);
   });
 
-
   it('should select the addFittingMode state', () => {
     const result = selectAddFittingMode.projector(state);
     expect(result).toEqual(false);
@@ -116,7 +113,6 @@ describe('toolbelt Selectors', () => {
     const result = selectHideGetMoreCurateSearchResult.projector(state);
     expect(result).toEqual(false);
   });
-
 
   it('should select the categories', () => {
     const result = selectCategories.projector(state);
@@ -186,5 +182,4 @@ describe('toolbelt Selectors', () => {
     const result = selectOnlyFitting.projector(state);
     expect(result).toEqual(state.updated);
   });
-
 });

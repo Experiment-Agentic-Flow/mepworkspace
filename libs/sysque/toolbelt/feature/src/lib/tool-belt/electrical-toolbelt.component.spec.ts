@@ -35,13 +35,11 @@ describe('ElectricalToolbeltComponent', () => {
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendRequest = jest.fn();
   facade.getProcessStatus = jest.fn();
-  facade.selectProcessFitting =jest.fn().mockReturnValue(of({value: false}) );
+  facade.selectProcessFitting = jest.fn().mockReturnValue(of({ value: false }));
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
   facade.updateLocalStorage = jest.fn();
   facade.updateOnlyFitting = jest.fn();
-  facade.selectOnlyUpdatedFitting = jest.fn().mockReturnValue(of({value: true}));
-
-   
+  facade.selectOnlyUpdatedFitting = jest.fn().mockReturnValue(of({ value: true }));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -118,19 +116,18 @@ describe('ElectricalToolbeltComponent', () => {
   it('should update only fitting process when process toggle changes', () => {
     // Arrange
     const event = [null, true];
-    component.dockedState.selectedCategory='';
-    component.dockedState.onlyFittingProcess=false;
+    component.dockedState.selectedCategory = '';
+    component.dockedState.onlyFittingProcess = false;
     const selectedCategory = 'Conduit';
     const response = { value: true };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'getLocalStorage');
     const updateOnlyFittingSpy = jest.spyOn(facade, 'updateOnlyFitting');
     const selectOnlyUpdatedFittingSpy = jest.spyOn(facade, 'selectOnlyUpdatedFitting');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
-   
-  
+
     // Act
     component.onProcessToggleChange(event);
-  
+
     // Assert
     expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
     expect(updateOnlyFittingSpy).toHaveBeenCalledWith(selectedCategory, true);

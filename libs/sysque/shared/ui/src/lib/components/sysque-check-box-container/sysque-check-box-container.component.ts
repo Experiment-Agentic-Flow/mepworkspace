@@ -6,13 +6,12 @@ import { CheckBoxConfig } from '../../models/check-box-config';
   templateUrl: './check-box-container.component.html',
   styleUrls: ['./check-box-container.component.scss'],
 })
-export class SysqueCheckBoxContainerComponent{
-
+export class SysqueCheckBoxContainerComponent {
   @Input() data: CheckBoxConfig[];
 
- @Output() circuitListUpdated: EventEmitter<any> = new EventEmitter<string[]>();
+  @Output() circuitListUpdated: EventEmitter<any> = new EventEmitter<string[]>();
   onCheckBoxClicked(config: CheckBoxConfig) {
     config.checked = !config.checked;
     this.circuitListUpdated.emit(config);
-    }
+  }
 }
