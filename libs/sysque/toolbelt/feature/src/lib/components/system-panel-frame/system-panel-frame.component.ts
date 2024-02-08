@@ -1,4 +1,4 @@
-import { Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, Inject, Input, NgZone, OnInit, ViewChild } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, Subscription, of } from 'rxjs';
@@ -13,6 +13,10 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
+import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
+
 import { PanelDetails } from '../../models/panel-detail';
 import { BooleanObject } from '../../models/boolean-object';
 import { NumberBoxType } from 'devextreme/ui/number_box';
@@ -62,14 +66,30 @@ export class SystemPanelFrameComponent implements OnInit {
   stateSystemInfo$: Observable<SystemInfo[]>;
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
+  isLoading = false;
+  areMissing = false;
+  isError = false;
+  dialogTitle = '';
+  dialogBody = '';
+  buttonOkOrYes = '';
+  isButtonNoDisabled = true;
+  alertType: string;
+  alertMessage: string;
+  showClose = false;
+  downloadProgress = 10;
+
+  constructor(
+    @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade, private zone: NgZone, private cd: ChangeDetectorRef
+  ) {}
+
+  
   ProjectList$: Observable<string[]>;
   projectSubscription: Subscription;
   WireSpecList$: Observable<string[]>;
   wireSpecSubscription: Subscription;
   projectList: string[] = [];
   wireSpecList: string[] = [];
-  constructor(@Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) private facade: ISystemPanelFrameFacade) { }
-
+ 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.system = '';
@@ -95,7 +115,21 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 
+  @ViewChild(RootPathSelectorComponent) roothPath: RootPathSelectorComponent;
+  ngAfterViewInit() {
+    if(this.roothPath){
+      this.roothPath.rootPathChanged.subscribe(value => {
+        if(value === true){
+          this.checkIfMissingFamilies();
+          this.cd.detectChanges();
+        }
+      });
+    }
+  }
+ 
   onValueChanged(e: any) {
+    this.system = e.value;
+    this.checkIfMissingFamilies();
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     if (e.value === undefined) {
       return;
@@ -156,6 +190,77 @@ export class SystemPanelFrameComponent implements OnInit {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.dockedState.wirefillSpec = event;
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+  }
+
+  checkIfMissingFamilies(){
+    const result: DownloadFamiliesReturnCodes = this.facade.checkIfUnreferencedFamilies(this.system);
+    switch(result){
+      case DownloadFamiliesReturnCodes.Download:
+        this.areMissing = true;
+        this.isError = false;
+        this.buttonOkOrYes = "YES";
+        this.isButtonNoDisabled = false;
+        this.dialogTitle = "Download unreferenced families";
+        this.dialogBody = "The system has found that there are unreferenced families in your systems, would you like the system to download these for you now?";
+        break;
+      case DownloadFamiliesReturnCodes.NotDownload:
+        this.areMissing = false;
+        this.isError = false;
+        break;
+      case DownloadFamiliesReturnCodes.NoRootPath:
+        this.areMissing = false;
+        this.isError = true;
+        this.dialogTitle = "No Root Path selected";
+        this.dialogBody = "Please select Root Path for the families.";
+        this.buttonOkOrYes = "OK";
+        this.isButtonNoDisabled = true;
+        break;
+      case DownloadFamiliesReturnCodes.Error:
+        this.areMissing = false;
+        this.isError = true;
+        this.dialogTitle = "Unable to download unreferenced families";
+        this.dialogBody = "Unable to download unreferenced families... Please contact administrator";
+        this.buttonOkOrYes = "OK";
+        this.isButtonNoDisabled = true;
+        break;
+    }
+  }
+
+  onYesClick(){
+    this.areMissing = false;
+    if(this.buttonOkOrYes === 'YES'){
+      this.isLoading = true;
+      this.showClose = false;
+      this.alertType = AlertType.Info;
+      this.alertMessage = "<strong>Downloading</strong>  unreferenced families for " + this.system;
+      this.downloadProgress = 10;
+      const intervalId = setInterval(() => {
+        this.zone.run(() => {
+          this.downloadProgress = (this.downloadProgress || 0) + 20;
+          if (this.downloadProgress >= 100) {
+            clearInterval(intervalId);
+            this.isError = !this.facade.downloadUnreferencedFamilies(this.system);
+            if (this.isError) {
+              this.dialogTitle = "Unable to download missing families";
+              this.dialogBody = "Unable to download missing families... Please contact administrator";
+              this.buttonOkOrYes = "OK";
+              this.isButtonNoDisabled = true;
+            }else{
+              this.onCategoryChanged({value: this.defaultCategory});
+            }
+            this.isLoading = false;
+          }
+        });
+      }, 1500);
+    }else{
+      this.isError = false;
+    }
+  }
+
+  onNoClick(){
+    this.areMissing = false;
+    this.isLoading = false;
+    this.onCategoryChanged({value: this.defaultCategory});
   }
 
   onTextInputChanged(event: any) {
@@ -274,6 +379,7 @@ export class SystemPanelFrameComponent implements OnInit {
     }
     this.dockedState.checkBoxConfigs = this.checkedCircuit;
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.cd.detectChanges();
   }
 
   onPanelValueChanged(event: any) {
@@ -302,6 +408,7 @@ export class SystemPanelFrameComponent implements OnInit {
     if (e.value === undefined) {
       return;
     }
+    this.defaultCategory = e.value;
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.facade.notifyGetFittingsListAction(this.dockedState.selectedSystem, e.value);

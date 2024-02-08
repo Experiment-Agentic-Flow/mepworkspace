@@ -6,6 +6,8 @@ import { SystemInfo } from '../system-info';
 import { BooleanObject, SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 import { TooltipItem } from '../tooltip-item';
 import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
+import { DownloadFamiliesReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes";
+
 
 export interface ISystemPanelFrameFacade {
   getAddFittingState(): SysqueElectricalState;
@@ -63,6 +65,11 @@ export interface ISystemPanelFrameFacade {
   selectWireFillList(): Observable<string[]>;
 
   updateSystemList(): void;
+    updateSystemList():void;
+
+    downloadUnreferencedFamilies(systemName: string): boolean;
+
+    checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(

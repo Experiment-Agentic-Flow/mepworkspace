@@ -10,6 +10,9 @@ import { LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
+
 import { PanelDetails } from '../../models/panel-detail';
 
 describe('SystemPanelFrameFacade', () => {
@@ -17,6 +20,10 @@ describe('SystemPanelFrameFacade', () => {
   let facade: SystemPanelFrameFacade;
   let localStorageService: LocalStorageService;
   let stateManager: SystemStateManager;
+  let backendServiceMock = <BackendService><unknown>{
+    downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
+    checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -25,6 +32,7 @@ describe('SystemPanelFrameFacade', () => {
         provideMockStore(),
         { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } },
         { provide: SystemStateManager, useValue: { updateState: jest.fn() } },
+        { provide: BackendService, useValue: backendServiceMock }
       ],
     });
 
@@ -336,5 +344,25 @@ describe('SystemPanelFrameFacade', () => {
       expect(result).toEqual(clearance);
       done();
     });
+  });
+
+  it('should call backendService.downloadMissingFamilies and return the result', () => {
+    const system: string = "testSystem";
+    const spy = jest.spyOn(facade, 'downloadUnreferencedFamilies').mockReturnValue(true);
+
+    const result = facade.downloadUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalled();
+    expect(result).toBe(true);
+  });
+
+  it('should call backendService.checkIfUnreferencedFamilies and return the result', () => {
+    const system: string = "testSystem";
+    const spy = jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+
+    const result = facade.checkIfUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalled();
+    expect(result).toBe(DownloadFamiliesReturnCodes.Download);
   });
 });

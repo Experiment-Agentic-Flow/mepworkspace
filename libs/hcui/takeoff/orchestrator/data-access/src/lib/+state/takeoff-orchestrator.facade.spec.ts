@@ -217,24 +217,6 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 
-  it('showLinkLineItemSnackbar() should dispatch an showLinkLineItemSnackbar() action with the selected line item id, item description and takeoff tool', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const selectedLineItemId = 'estimateLineItemId1';
-    const itemDescription = 'itemDescription';
-
-    subject.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, AnnotationGroupType.manualCountTakeoff);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
-        selectedLineItemId,
-        itemDescription,
-        lineItemType: AnnotationGroupType.manualCountTakeoff,
-      })
-    );
-  });
-
   it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');

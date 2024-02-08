@@ -130,6 +130,7 @@ describe('DiscoverySearchRectangularAdapter', () => {
           priceQuantity: 0,
           unitPrice: 1000,
           modelSources: [],
+          laborValues: {}
         });
 
         const subject = TestBed.inject(DiscoverySearchRectangularAdapter);
@@ -157,6 +158,7 @@ describe('DiscoverySearchRectangularAdapter', () => {
             priceQuantity: 0,
             unitPrice: 1000,
             modelSources: [],
+            laborValues: {}
           },
         ]);
       });
@@ -213,6 +215,7 @@ describe('DiscoverySearchRectangularAdapter', () => {
           priceQuantity: 100,
           unitPrice: 1000,
           modelSources: [],
+          laborValues: {}
         });
 
         const subject = TestBed.inject(DiscoverySearchRectangularAdapter);
@@ -240,6 +243,7 @@ describe('DiscoverySearchRectangularAdapter', () => {
             priceQuantity: 100,
             unitPrice: 1000,
             modelSources: [],
+            laborValues: {}
           },
         ]);
       });

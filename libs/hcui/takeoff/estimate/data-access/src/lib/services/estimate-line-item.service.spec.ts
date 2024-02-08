@@ -429,6 +429,7 @@ describe('EstimateLineItemService', () => {
       quantity: 0,
       wbsMetadata: {},
       isAssembly: false,
+      laborValues: {},
     };
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -467,6 +468,7 @@ describe('EstimateLineItemService', () => {
         quantity: 0,
         wbsMetadata: {},
         isAssembly: false,
+        laborValues: {},
       };
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -511,6 +513,7 @@ describe('EstimateLineItemService', () => {
       quantity: 0,
       wbsMetadata: {},
       isAssembly: true,
+      laborValues: {},
     };
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -598,6 +601,7 @@ describe('EstimateLineItemService', () => {
       quantity: 0,
       wbsMetadata: {},
       isAssembly: false,
+      laborValues: {},
     };
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

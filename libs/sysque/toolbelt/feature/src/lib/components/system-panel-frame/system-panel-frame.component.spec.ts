@@ -7,15 +7,20 @@ import { SystemPanelFrameComponent } from './system-panel-frame.component';
 import { Observable, Subject, of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, NgZone } from '@angular/core';
+import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
+import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { PanelDetails } from '../../models/panel-detail';
 
 describe('SystemPanelFrameComponent', () => {
   let component: SystemPanelFrameComponent;
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
   let facade: ISystemPanelFrameFacade;
+  let ngZone: NgZone;
+  let cd: ChangeDetectorRef;
   facade = {} as ISystemPanelFrameFacade;
   facade.notifyGetFittingsListAction = jest.fn();
   facade.notifyGetCategoryListAction = jest.fn();
@@ -42,12 +47,21 @@ describe('SystemPanelFrameComponent', () => {
   facade.notifyGetDockablePanelListAction = jest.fn();
   facade.selectDockablePanelList = jest.fn().mockReturnValue(of([]));
   facade.updateSystemList = jest.fn();
+  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download);
+  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.NotDownload);
+  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Error);
+  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.NoRootPath);
+  facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(true);
+  facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SystemPanelFrameComponent],
       imports: [RouterTestingModule],
-      providers: [{ provide: SYSTEM_PANEL_FRAME_FACADE_TOKEN, useValue: facade }],
+      providers: [
+        { provide: SYSTEM_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
+        { provide: RootPathSelectorComponent, useValue: {} }
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     fixture = TestBed.createComponent(SystemPanelFrameComponent);
@@ -57,6 +71,14 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should subscribe to rootPathChanged and call checkIfMissingFamilies when it emits true', () => {
+    const checkIfMissingFamiliesSpy = jest.spyOn(component, 'checkIfMissingFamilies');
+
+    component.ngAfterViewInit();
+
+    expect(checkIfMissingFamiliesSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should handle value changes', () => {
@@ -281,6 +303,126 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.menuItems[1].disabled).toBe(true);
     expect(component.menuItems[2].disabled).toBe(true);
   });
+
+   it('should set defaultCategory and notify fitting list action if categories exist', () => {
+    const mockCategories: TabDescription[] = [{ tabName: 'Category1', tabType: 'default', isCustomContent: 'false' }];
+    component.categoryList$ = of(mockCategories);
+
+    jest.spyOn(component.facade, 'notifyGetFittingsListAction');
+    jest.spyOn(component.facade, 'updateLocalStorage');
+
+    component.setDefaultCategoryAndFittingList();
+
+    fixture.detectChanges();
+
+    expect(component.defaultCategory).toBe('Category1');
+    expect(component.facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, 'Category1');
+    expect(component.dockedState.selectedCategory).toBe('Category1');
+    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+  });
+
+  it('should not set defaultCategory or notify fitting list action if categories are empty', () => {
+    const mockCategories: TabDescription[] = [];
+    component.categoryList$ = of(mockCategories);
+
+    jest.spyOn(component.facade, 'notifyGetFittingsListAction');
+    jest.spyOn(component.facade, 'updateLocalStorage');
+
+    component.setDefaultCategoryAndFittingList();
+
+    fixture.detectChanges();
+
+    expect(component.defaultCategory).toBeUndefined();
+  });
+
+  it('should call checkIfMissingFamilies return no root path', () => {
+    const spy = jest.spyOn(component.facade, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.NoRootPath);
+  
+    component.checkIfMissingFamilies();
+
+    fixture.detectChanges();
+  
+    expect(spy).toHaveBeenCalled();
+    expect(component.dialogBody).toBe("Please select Root Path for the families.");
+    expect(component.dialogTitle).toBe("No Root Path selected");
+  });
+
+  it('should call checkIfMissingFamilies return error', () => {
+    const spy = jest.spyOn(component.facade, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Error);
+  
+    component.checkIfMissingFamilies();
+
+    fixture.detectChanges();
+  
+    expect(spy).toHaveBeenCalled();
+    expect(component.dialogBody).toBe("Unable to download unreferenced families... Please contact administrator");
+    expect(component.dialogTitle).toBe("Unable to download unreferenced families");
+  });
+
+  it('should call checkIfMissingFamilies return are not missing families', () => {
+    const spy = jest.spyOn(component.facade, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.NotDownload);
+  
+    component.checkIfMissingFamilies();
+
+    fixture.detectChanges();
+  
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set areMissing to true and isError to false on checkIfMissingFamilies when families are missing', () => {
+    const spy = jest.spyOn(component.facade, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+  
+    component.checkIfMissingFamilies();
+
+    fixture.detectChanges();
+  
+    expect(spy).toHaveBeenCalled();
+    expect(component.areMissing).toBe(true);
+    expect(component.isError).toBe(false);
+  });
+
+  it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
+    const spy = jest.spyOn(component.facade, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+    jest.spyOn(component.facade, 'downloadUnreferencedFamilies').mockReturnValue(true);
+  
+    component.checkIfMissingFamilies();
+    component.onYesClick();
+
+    tick(1501);
+    discardPeriodicTasks();
+  
+    expect(spy).toHaveBeenCalled();
+    expect(component.isLoading).toBe(true);
+    expect(component.showClose).toBe(false);
+    expect(component.alertMessage).toBe('<strong>Downloading</strong>  unreferenced families for ');
+  }));
+
+  it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
+    const spy = jest.spyOn(component.facade, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+    jest.spyOn(component.facade, 'downloadUnreferencedFamilies').mockReturnValue(false);
+  
+    component.checkIfMissingFamilies();
+    component.onYesClick();
+
+    tick(1501);
+    discardPeriodicTasks();
+  
+    expect(spy).toHaveBeenCalled();
+    expect(component.isError).toBe(false);
+    expect(component.alertMessage).toBe('<strong>Downloading</strong>  unreferenced families for ');
+  }));
+  
+  it('should set isLoading to false on onNoClick', () => {
+    const spy = jest.spyOn(component, 'onCategoryChanged').mockReturnValue();
+
+    component.onNoClick();
+  
+    expect(component.isLoading).toBe(false);
+    expect(component.areMissing).toBe(false);
+    
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
   describe('SystemPanelFrameComponent', () => {
     let component: SystemPanelFrameComponent;
     let facade: ISystemPanelFrameFacade;
@@ -340,7 +482,7 @@ describe('SystemPanelFrameComponent', () => {
         sendPopupRoutingAction: jest.fn(),
       } as unknown as ISystemPanelFrameFacade;
 
-      component = new SystemPanelFrameComponent(facade);
+      component = new SystemPanelFrameComponent(facade, ngZone, cd);
       fittingsList$ = component.fittingsList$;
     });
 
