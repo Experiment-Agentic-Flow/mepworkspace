@@ -1075,6 +1075,30 @@ describe('ManageProjectComponent', () => {
     });
   });
 
+  describe('isAddressTabActive()', () => {
+    [true, false]
+    .forEach((value) => {
+      it(`should return ${value} when address tab is active`, () => {
+        createComponent();
+    
+        component.tabs = [
+          {
+            id: 'projectTab',
+            active: !value
+          },
+          {
+            id: 'projectAddressTab',
+            active: value
+          }
+        ]
+
+        let result = component.isAddressTabActive();
+
+        expect(result).toEqual(value);
+      })
+    })
+  })
+
   describe('ngOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
       createComponent();

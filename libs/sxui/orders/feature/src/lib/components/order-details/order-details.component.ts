@@ -250,6 +250,10 @@ export class OrderDetailsComponent implements OnInit {
     });
   }
 
+  isDeliveryTabActive(): boolean {
+    return this.tabs.find(x => x.active).id === 'deliveryDetailsTab';
+  }
+
   ngAfterContentChecked() {
     this.cdref.detectChanges();
   }

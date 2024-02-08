@@ -32,8 +32,7 @@
           <div class="row">
             <div>
               <modus-tabs [tabs]="tabs" full-width="true" (tabChange)="onTabChange($event)" *ngIf="isProjectAddressVisible"></modus-tabs>
-              <div *ngFor="let tab of tabs">
-                <div *ngIf="tab.active && tab.id == 'projectDetailsTab'">
+                <div [ngClass]="{'hidden-data' : isAddressTabActive()}">
                 <div class="project-details-container">
                   <div class="col">
                     <div class="custom-input-wrapper">
@@ -140,7 +139,7 @@
                   </div>
                 </div>
 
-                <div *ngIf="tab.active && tab.id === 'projectAddressTab'">
+                <div [ngClass]="{'hidden-data': !isAddressTabActive()}">
                 <div class="civic-address-container">
                   <mep-civic-address
                     #projectAddress
@@ -150,7 +149,6 @@
                   </mep-civic-address>
                 </div>
                 </div>
-              </div>
             </div>
 
             <div *ngIf="isProjectAddressVisible" class="separator"></div>
