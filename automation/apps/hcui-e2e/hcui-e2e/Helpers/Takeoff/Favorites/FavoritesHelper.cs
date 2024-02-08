@@ -1,3 +1,4 @@
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.Takeoff;
 using hcui_e2e.TestData;
@@ -5,20 +6,23 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using Xunit;
 
-namespace hcui_e2e.Helpers.FavoritesLists
+namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
 {
-  public class FavoritesListsHelper
+  public class FavoritesHelper
   {
     private AddItemsPage _addItemsPage;
+    private ContentSearchPage _contentSearchPage;
     private FavoritesListsPage _favoritesListsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    public FavoritesListsHelper(
-      AddItemsPage addItemsPage, FavoritesListsPage favoritesListsPage, Spinners spinner, WaitHelper waitHelper
+    public FavoritesHelper(
+       ContentSearchPage contentSearchPage, Spinners spinner,
+      WaitHelper waitHelper, AddItemsPage addItemsPage, FavoritesListsPage favoritesListsPage
       )
     {
       _addItemsPage = addItemsPage;
+      _contentSearchPage = contentSearchPage;
       _favoritesListsPage = favoritesListsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -104,7 +108,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         _favoritesListsPage.ClickNameDisplayed(i);
         try
         {
-          Assert.Equal(_favoritesListsPage.NameDisplayedValue(), favoritesListName);
+          Assert.Equal(favoritesListName, _favoritesListsPage.NameDisplayedValue());
           _favoritesListsPage.ClickDeleteFavouriteListButton();
           _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
           _favoritesListsPage.ClickCancelButtonInTheDeleteItem();
@@ -139,8 +143,8 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
       try
       {
-        Assert.Equal(_favoritesListsPage.NameDisplayedValue(), favoritesListName);
-        Assert.Equal(_favoritesListsPage.IndustryDisplayed(), industry);
+        Assert.Equal(favoritesListName, _favoritesListsPage.NameDisplayedValue());
+        Assert.Equal(industry, _favoritesListsPage.IndustryDisplayed());
         return true;
       }
       catch (System.Exception)
@@ -172,7 +176,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
       try
       {
-        Assert.Equal(_favoritesListsPage.NameDisplayedValue(), favoritesListNameEdited);
+        Assert.Equal(favoritesListNameEdited, _favoritesListsPage.NameDisplayedValue());
         listEdited = true;
       }
       catch (System.Exception)
@@ -193,7 +197,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         _favoritesListsPage.ClickNameDisplayed(i);
         try
         {
-          Assert.Equal(_favoritesListsPage.NameDisplayedAt(i), favoritesListName);
+          Assert.Equal(favoritesListName, _favoritesListsPage.NameDisplayedAt(i));
           return false;
         }
         catch (System.Exception)
@@ -215,7 +219,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         _favoritesListsPage.ClickNameDisplayed(i);
         try
         {
-          Assert.Equal(_favoritesListsPage.NameDisplayedAt(i), favoritesListName);
+          Assert.Equal(favoritesListName, _favoritesListsPage.NameDisplayedAt(i));
           return true;
         }
         catch (System.Exception)
@@ -329,7 +333,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
         try
         {
-          Assert.Equal(_favoritesListsPage.NameDisplayedValue(), favoritesListName);
+          Assert.Equal(favoritesListName, _favoritesListsPage.NameDisplayedValue());
           _favoritesListsPage.ClickEditButton();
           break;
         }
@@ -373,6 +377,24 @@ namespace hcui_e2e.Helpers.FavoritesLists
         default:
           return 7;
       }
+    }
+
+    public void SearchForFavorites()
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _contentSearchPage.ClickFavoritesLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/favorite/favorite-takeoff");
+      _contentSearchPage.ClickFavoritesFirstItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void SearchForFavoritesInGraphical()
+    {
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _contentSearchPage.ClickFavoritesLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _contentSearchPage.ClickFavoritesFirstItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void SelectAFavoritesList(string favoritesListName)

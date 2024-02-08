@@ -15,10 +15,18 @@ describe('AllEstimatesResolverService', () => {
     const estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
 
+    stateService = MockService(StateService);
+    stateService.userId$ = of('test');
+    stateService.allUserProjects$ = of([]);
+    stateService.isProjectsLoaded$ = of(true);
+    stateService.loadCustomerProjects = () => { };
+    spyOnAllFunctions(stateService);
+
     TestBed.configureTestingModule({
       providers: [
         AllEstimatesResolverService,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: StateService, useFactory: () => stateService },
         provideMockActions(() => actions$),
       ],
     });
@@ -30,7 +38,8 @@ describe('AllEstimatesResolverService', () => {
   });
 
   it('should emit an error if there is an error when load customer estimates', () => {
-    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    stateService.isProjectsLoaded$ = of(false);
+    stateService.allUserProjects$ = of([]);
 
     const checkEstimatesError = EstimateActions.loadCustomerEstimatesFailed({ errorMessage: 'error' });
     actions$ = hot('a', { a: checkEstimatesError });
@@ -38,7 +47,6 @@ describe('AllEstimatesResolverService', () => {
     const expected$ = hot('#', null, checkEstimatesError);
 
     expect(service.resolve()).toBeObservable(expected$);
-    expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalled();
 
   });
 
@@ -52,9 +60,23 @@ describe('AllEstimatesResolverService', () => {
   });
 
   it('should call loadCustomerEstimates on the estimate facade', () => {
+    const userProjects = [
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ];
+
+    stateService.isProjectsLoaded$ = of(true);
+    stateService.allUserProjects$ = of(userProjects);
     const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     service.resolve();
 
-    expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalled();
+    expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalledWith(userProjects);
   });
+
 });
