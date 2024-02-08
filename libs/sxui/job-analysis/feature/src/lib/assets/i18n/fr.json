@@ -76,6 +76,7 @@
         "cancelImport": "Import Cancelled",
         "importSuccess": "File Import Successful.",
         "for": "For",
-        "addItem":"Add Item"
+        "addItem":"Add Item",
+        "loadJobsError": "Failed to load jobs"
     }
 }

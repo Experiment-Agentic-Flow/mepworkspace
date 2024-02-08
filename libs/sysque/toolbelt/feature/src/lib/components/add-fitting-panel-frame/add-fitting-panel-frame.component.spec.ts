@@ -25,6 +25,8 @@ describe('AddFittingPanelFrameComponent', () => {
     saveChanges: jest.fn(),
     resetManageState: jest.fn(),
     resetFittingModeState: jest.fn(),
+    updateSystemList: jest.fn(),
+    selectSystems: jest.fn()
   };
   let mockSelectSystemFacade = {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
@@ -94,7 +96,7 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should update state and get fittings list if value is defined', () => {
     const testValue = 'test';
-    const testFittingsList = [{ tooltipItems: [] }];
+    const testFittingsList = [];
     mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
     component.onCategoryChanged({ value: testValue });
     expect(mockFacade.notifyGetFittingsListAction).toHaveBeenCalledWith(
@@ -107,9 +109,8 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should update tooltipItems for each item in fittings list', () => {
     const testValue = 'test';
-    const testFittingsList = [{ tooltipItems: [] }, { tooltipItems: [] }];
+    const testFittingsList = [{ tooltipItems: ['item1', 'item2'] }, { tooltipItems: ['item1', 'item2'] }];
     const testTooltipItems = ['item1', 'item2'];
-    component.getTooltipItemInfo = jest.fn().mockReturnValue(testTooltipItems);
     mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
     component.onCategoryChanged({ value: testValue });
     testFittingsList.forEach((item) => {
@@ -167,5 +168,35 @@ describe('AddFittingPanelFrameComponent', () => {
     });
     component.storageEventListener(testEvent);
     expect(component.addFittingState).toEqual(state);
+  });
+
+  it('should update addFittingState when storage event key is ADD_FITTING_SYSTEM_STATE', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.ADD_FITTING_SYSTEM_STATE,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
+  
+    component.storageEventListener(mockEvent);
+  
+    expect(component.addFittingState).toEqual({ test: 'test' });
+  });
+  
+  it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
+    const systemActions = [
+      GlobalConstants.SYSTEM_CREATION_SUCCESS,
+      GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+    ];
+  
+    systemActions.forEach((action) => {
+      const mockEvent = new StorageEvent('storage', { key: action });
+      mockFacade.updateSystemList = jest.fn();
+      mockFacade.selectSystems = jest.fn().mockReturnValue(of([]));
+  
+      component.storageEventListener(mockEvent);
+  
+      expect(mockFacade.updateSystemList).toHaveBeenCalled();
+      expect(mockFacade.selectSystems).toHaveBeenCalled();
+    });
   });
 });

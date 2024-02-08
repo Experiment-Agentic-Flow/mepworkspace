@@ -19,16 +19,21 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info';
 import { PanelDetails } from '../../models/panel-detail';
 import { BooleanObject } from '../../models/boolean-object';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
+
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     tooltipInfo = new TooltipItemInfo();
 
     constructor(
-        private store: Store,
-        private localStorageService: LocalStorageService,
-        private stateManager: SystemStateManager
-    ) { }
+      private store: Store,
+      private localStorageService: LocalStorageService,
+      private stateManager: SystemStateManager,
+      private backendService: BackendService
+    ) {}
+
     getWireFillList(projectName: string): void {
         this.store.dispatch(initializeWireFillList({ projectName: projectName }));
     }
@@ -88,13 +93,14 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         return this.stateManager.getAddFittingModeState();
     }
 
-    getDockedState(): SysqueElectricalState {
-        return this.stateManager.getDockedModeState();
-    }
 
-    notifyGetFittingsListAction(system: string, value: any) {
-        this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
-    }
+  getDockedState(): SysqueElectricalState {
+    return this.stateManager.getDockedModeState();
+  }
+
+  notifyGetFittingsListAction(system: string, value: any) {
+    this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
+  }
 
     notifyGetCategoryListAction(systemName: string) {
         this.store.dispatch(getCategoryListAction({ systemName: systemName }));
@@ -104,9 +110,9 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         return this.store.select(selectCategories);
     }
 
-    updateLocalStorage(key: string, value: any) {
-        this.localStorageService.updateStorage(key, value);
-    }
+  updateLocalStorage(key: string, value: any) {
+    this.localStorageService.updateStorage(key, value);
+  }
 
     sendPopupRoutingAction(route: string, width: number, height: number) {
         this.store.dispatch(sendPopupRoutingAction({ route, width: width, height: height }));
@@ -130,7 +136,15 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         return this.tooltipInfo.getTooltipItemInfo(fittingItem);
     }
 
-    updateSystemList() {
-        this.store.dispatch(InitializeSystemInfo());
-    }
+  downloadUnreferencedFamilies(systemName: string): boolean {
+    return this.backendService.downloadUnreferencedFamilies(systemName);
+  }
+
+  checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes {
+    return this.backendService.checkIfUnreferencedFamilies(systemName);
+  }
+
+  updateSystemList() {
+    this.store.dispatch(InitializeSystemInfo());
+  }
 }
