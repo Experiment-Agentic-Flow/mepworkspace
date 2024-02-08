@@ -25,9 +25,10 @@ describe('PanelSystemComponent', () => {
 
   it('should emit panel value changes', () => {
     // Arrange
+    component.items = { PanelName: '', ProjectName: '' };
     const panelName = 'Test Panel';
     const projectName = 'Test Project';
-    const expectedItems = [panelName, projectName];
+    const expectedItems = { PanelName: panelName, ProjectName: projectName };
     const event = { value: { panelName, projectName } };
     const emitSpy = jest.spyOn(component.panelValueChanged, 'emit');
     // Act
@@ -38,6 +39,8 @@ describe('PanelSystemComponent', () => {
     expect(component.addFittingMode).toBeFalsy();
     expect(emitSpy).toHaveBeenCalledWith(expectedItems);
   });
+
+  
   it('should emit checked circuit', () => {
     // Arrange
     const mockEvent = { detail: true };

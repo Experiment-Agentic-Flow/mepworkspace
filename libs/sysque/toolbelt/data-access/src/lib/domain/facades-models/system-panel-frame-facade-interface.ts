@@ -36,7 +36,7 @@ export interface ISystemPanelFrameFacade {
 
   selectPanelType(): Observable<BooleanObject>;
 
-  getcircuitList(projectName: string, panelName: string): void;
+  getCircuitList(projectName: string, panelName: string): void;
 
   selectCircuitList(): Observable<string[]>;
 
@@ -49,12 +49,12 @@ export interface ISystemPanelFrameFacade {
   updateHangerNeeded(systemName: string, isChecked: boolean): void;
 
   selectHangerNeeded(): Observable<BooleanObject>;
-  
+
   updateClearance(systemName: string, isChecked: boolean): void;
 
   selectClearance(): Observable<BooleanObject>;
 
-  getPorjectList(systemName: string): void;
+  getProjectList(systemName: string): void;
 
   selectProjectList(): Observable<string[]>;
 

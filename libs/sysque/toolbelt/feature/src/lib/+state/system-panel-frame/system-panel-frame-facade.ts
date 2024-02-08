@@ -2,38 +2,14 @@ import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/doma
 
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
-import {
-    selectCategories,
-    selectFittings,
-    selectSystemInfo,
-    selectDockableCircuitList,
-    selectDockablePanelList,
-    selectDockableProjectList,
-    selectDockableVariables,
-    selectHangerNeeded,
-    selectIsClearance,
-    selectOnlyFitting,
-    selectSystemType,
-    selectDockableWireSpecList,
-} from '../tool-belt.selector';
+import {selectCategories, selectFittings,selectSystemInfo, selectDockableCircuitList,selectDockablePanelList,
+     selectDockableProjectList, selectDockableVariables, selectHangerNeeded, selectIsClearance, selectSystemType, selectDockableWireSpecList,} from '../tool-belt.selector';
 import { Observable } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import {
-    InitializeDockableVariables,
-    InitializePanelList,
-    getCategoryListAction,
-    getDockableCircuitList,
-    getFittingsListAction,
-    getSystemType,
-    initializeProjectList,
-    initializeWireFillList,
-    sendPopupRoutingAction,
-    updateIsClearance,
-    updateIsHangerNeeded,
-    updateOnlyFitting,
-    InitializeSystemInfo,
-} from '../toolbelt.actions';
+import { InitializeDockableVariables, InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction,
+    getSystemType,initializeProjectList,initializeWireFillList,sendPopupRoutingAction,updateIsClearance, updateIsHangerNeeded,
+    updateOnlyFitting,InitializeSystemInfo,} from '../toolbelt.actions';
 
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -65,9 +41,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     getLocalStorage(key: string) {
         return this.localStorageService.getStorage(key);
     }
-    getPorjectList(systemName: string) {
-        debugger;
-        this.store.dispatch(initializeProjectList({ systemName: systemName }));
+    getProjectList(systemName: string) {
+       this.store.dispatch(initializeProjectList({ systemName: systemName }));
     }
 
     selectDockablePanelList(): Observable<PanelDetails[]> {
@@ -83,7 +58,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         return this.store.select(selectSystemType);
     }
 
-    getcircuitList(projectName: string, panelName: string): void {
+    getCircuitList(projectName: string, panelName: string): void {
         this.store.dispatch(getDockableCircuitList({ projectName: projectName, panelName: panelName }));
     }
     selectCircuitList(): Observable<string[]> {

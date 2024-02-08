@@ -12,52 +12,17 @@ import { DataInitializerService } from '../../../../utils/src/lib/sysque-backend
 import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend.service';
 import { CurateSearchService } from '../../../../utils/src/lib/sysque-backend/curate-search.service';
 import { initialState } from './tool-belt.reducer';
-import {
-  getCategoryListAction,
-  getCategoryListActionSuccess,
-  InitializeSystemInfo,
-  InitializeSystemInfoSuccess,
-  InitializeHangerSpecifications,
-  InitializeHangerSpecificationsSuccess,
-  InitializeToolbeltAccordionGroups,
-  InitializeToolbeltAccordionGroupsSuccess,
-  sendClosePopupAction,
-  sendClosePopupActionSuccess,
-  sendPopupRoutingAction,
-  sendPopupRoutingActionSuccess,
-  getFittingsListAction,
-  getFittingsListActionSuccess,
-  UpdateSystemInfo,
-  InitializeRootPath,
-  initializeProjectList,
-  initializeProjectListSuccess,
-  initializeWireFillList,
-  initializeWireFillListSuccess,
-  getProcessFittingStatus,
-  getProcessFittingStatusSuccess,
-  getSystemType,
-  getSystemTypeSuccess,
-  InitializePanelList,
-  InitializePanelListSuccess,
-  getDockableCircuitList,
-  getDockableCircuitListSuccess,
-  InitializeDockableVariablesSuccess,
-  InitializeDockableVariables,
-  updateIsHangerNeeded,
-  updateIsHangerNeededSuccess,
-  updateIsClearanceSuccess,
-  updateIsClearance,
-  updateOnlyFittingSuccess,
-  updateOnlyFitting,
-} from './toolbelt.actions';
+import {  getCategoryListAction,  getCategoryListActionSuccess,  InitializeSystemInfo,  InitializeSystemInfoSuccess,  InitializeHangerSpecifications,
+  InitializeHangerSpecificationsSuccess,  InitializeToolbeltAccordionGroups,  InitializeToolbeltAccordionGroupsSuccess,  sendClosePopupAction,
+  sendClosePopupActionSuccess,  sendPopupRoutingAction,  sendPopupRoutingActionSuccess,  getFittingsListAction,  getFittingsListActionSuccess,
+  UpdateSystemInfo,  InitializeRootPath,  initializeProjectList,  initializeProjectListSuccess,  initializeWireFillList,  initializeWireFillListSuccess,
+  getProcessFittingStatus,  getProcessFittingStatusSuccess,  getSystemType,  getSystemTypeSuccess,  InitializePanelList,  InitializePanelListSuccess,
+  getDockableCircuitList,  getDockableCircuitListSuccess,  InitializeDockableVariablesSuccess,  InitializeDockableVariables,  updateIsHangerNeeded,
+  updateIsHangerNeededSuccess,  updateIsClearanceSuccess,  updateIsClearance,  updateOnlyFittingSuccess,  updateOnlyFitting,} from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
-import { FileOrFolder } from 'libs/sysque/toolbelt/feature/src/lib/models/fileOrFolder';
-import { ResultInformation } from '../models/result-information';
-import { data } from 'jquery';
-import { da } from 'date-fns/locale';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
