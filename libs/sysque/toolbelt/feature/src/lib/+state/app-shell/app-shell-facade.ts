@@ -22,6 +22,8 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { ToolGroup } from '../../models/tool-item-group';
 import { selectAddFittingMode, selectSysquePopup, selectSystemInfo, selectToolBeltItems } from '../tool-belt.selector';
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';
+import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
+import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -30,7 +32,8 @@ export class AppShellFacade implements IAppShellFacade {
   constructor(
     public store: Store,
     public localStorageService: LocalStorageService,
-    public readonly receiveMessageHandler: ReceiveMessageHandler
+    public readonly receiveMessageHandler: ReceiveMessageHandler,
+    public backendService: BackendService
   ) {
     this.receiveMessageHandler.registerController(new ApplyIdReceiveController());
   }
@@ -90,5 +93,21 @@ export class AppShellFacade implements IAppShellFacade {
   }
   InitializeRootPath() {
     this.store.dispatch(InitializeRootPath());
+  }
+
+  checkIfMissingCustomFamilies(): boolean {
+    return this.backendService.checkIfMissingCustomFamilies();
+  }
+
+  downloadCustomContentFamilies(): void{
+    this.backendService.downloadCustomContentFamilies();
+  }
+
+  downloadMissingFamilies(): boolean{
+    return this.backendService.downloadMissingFamilies();
+  }
+
+  checkIfMissingFamilies(): DownloadFamiliesReturnCodes{
+    return this.backendService.checkIfMissingFamilies();
   }
 }
