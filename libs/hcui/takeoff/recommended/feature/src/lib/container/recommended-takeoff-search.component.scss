@@ -1,13 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
-#favoriteTakeoffContainer {
+#recommendedTakeoffContainer {
   height: 100%;
   width: 100%;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 
-  #favoritesTakeoffSearch {
+  #recommendedTakeoffSearch {
     flex: 1;
     overflow: hidden;
   }
