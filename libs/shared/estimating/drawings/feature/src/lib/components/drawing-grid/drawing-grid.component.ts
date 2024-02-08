@@ -49,7 +49,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   userId: string = undefined;
   selectedEstimateId: string;
   selectedEstimateName: string;
-  setProjectMode: 'create' | 'select' = undefined;
 
   private readonly uploadButtonId = 'new-drawing-list-upload-button';
   uploadButtonElement: HTMLElement;
@@ -610,19 +609,5 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
-  }
-
-  createNewProject() {
-    this.toggleAddDrawingModal();
-    this.setProjectMode = 'create';
-  }
-
-  selectExistingProject() {
-    this.toggleAddDrawingModal();
-    this.setProjectMode = 'select';
-  }
-
-  onCloseSetProject() {
-    this.setProjectMode = undefined;
   }
 }

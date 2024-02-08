@@ -222,7 +222,7 @@ export class ProjectsComponent implements OnInit {
       this.projectsFacade.selectProject(this.selectedProject.id);
 
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
-        this.addressUuid = project.address?.text;
+        this.addressUuid = project?.address?.text;
       });
 
       if (this.isProjectAddressVisible) {
