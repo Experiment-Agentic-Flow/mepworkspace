@@ -24,30 +24,31 @@ describe('AddFittingPanelFrameComponent', () => {
     sendPopupRoutingAction: jest.fn(),
     saveChanges: jest.fn(),
     resetManageState: jest.fn(),
-    resetFittingModeState: jest.fn()
+    resetFittingModeState: jest.fn(),
+    updateSystemList: jest.fn(),
+    selectSystems: jest.fn()
   };
   let mockSelectSystemFacade = {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
-    getSystemState: jest.fn().mockReturnValue({ selectedSystem: 'test' })
-  }
-  let mockCategoryScopeFacade = {}
+    getSystemState: jest.fn().mockReturnValue({ selectedSystem: 'test' }),
+  };
+  let mockCategoryScopeFacade = {};
   let cdr = {
-    detectChanges: jest.fn()
+    detectChanges: jest.fn(),
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddFittingPanelFrameComponent, SelectSystemComponent, CategoryScopeComponent],
+      declarations: [AddFittingPanelFrameComponent, SelectSystemComponent, CategoryScopeComponent],
       providers: [
         { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useValue: mockFacade },
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: mockSelectSystemFacade },
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
-        
-        { provide: ChangeDetectorRef, useValue: cdr }
+
+        { provide: ChangeDetectorRef, useValue: cdr },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    })
-    .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -63,7 +64,10 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should update local storage on value change', () => {
     component.onValueChanged({ value: 'test' });
-    expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ADD_FITTING_SYSTEM_STATE, component.addFittingState);
+    expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.ADD_FITTING_SYSTEM_STATE,
+      component.addFittingState
+    );
   });
 
   it('should update local storage on beforeunload', () => {
@@ -89,20 +93,23 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.addFittingState.selectedCategory).toBe('');
     expect(component.addFittingState.fittingList).toEqual([]);
   });
-  
+
   it('should update state and get fittings list if value is defined', () => {
     const testValue = 'test';
     const testFittingsList = [{ tooltipItems: [] }];
     mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
     component.onCategoryChanged({ value: testValue });
-    expect(mockFacade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.addFittingState.selectedSystem, testValue);
+    expect(mockFacade.notifyGetFittingsListAction).toHaveBeenCalledWith(
+      component.addFittingState.selectedSystem,
+      testValue
+    );
     expect(component.addFittingState.selectedCategory).toEqual(testValue);
     expect(component.addFittingState.fittingList).toEqual(testFittingsList);
   });
-  
+
   it('should update tooltipItems for each item in fittings list', () => {
     const testValue = 'test';
-    const testFittingsList = [{tooltipItems:[]}, {tooltipItems:[]}];
+    const testFittingsList = [{ tooltipItems: [] }, { tooltipItems: [] }];
     const testTooltipItems = ['item1', 'item2'];
     component.getTooltipItemInfo = jest.fn().mockReturnValue(testTooltipItems);
     mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
@@ -112,44 +119,85 @@ describe('AddFittingPanelFrameComponent', () => {
     });
   });
 
-
   it('should handle "Create System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
     component.handleContextMenuItem('Create System');
-    expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+    expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
   });
-  
+
   it('should handle "Rename System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
     component.handleContextMenuItem('Rename System');
-    expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+    expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
   });
-  
+
   it('should handle "Remove System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
     component.handleContextMenuItem('Remove System');
-    expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG, sysquePopupConfig.width, sysquePopupConfig.height);
+    expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
+      GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
   });
 
   it('should not update addFittingState if event key does not match', () => {
     const testEvent = new StorageEvent('storage', {
       key: 'testKey',
-      newValue: JSON.stringify({ key: 'testKey', value: 'testValue' })
+      newValue: JSON.stringify({ key: 'testKey', value: 'testValue' }),
     });
     component.storageEventListener(testEvent);
     expect(component.addFittingState).not.toEqual({ key: 'testKey', value: 'testValue' });
   });
-  
+
   it('should update addFittingState if event key matches', () => {
+    const state = new SysqueElectricalState();
     const testEvent = new StorageEvent('storage', {
       key: GlobalConstants.ADD_FITTING_SYSTEM_STATE,
-      newValue: JSON.stringify({ key: 'testKey', value: 'testValue' })
+      newValue: JSON.stringify(state),
     });
     component.storageEventListener(testEvent);
-    expect(component.addFittingState).toEqual({ key: 'testKey', value: 'testValue' });
+    expect(component.addFittingState).toEqual(state);
+  });
+
+  it('should update addFittingState when storage event key is ADD_FITTING_SYSTEM_STATE', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.ADD_FITTING_SYSTEM_STATE,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
+  
+    component.storageEventListener(mockEvent);
+  
+    expect(component.addFittingState).toEqual({ test: 'test' });
   });
   
+  it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
+    const systemActions = [
+      GlobalConstants.SYSTEM_CREATION_SUCCESS,
+      GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+    ];
+  
+    systemActions.forEach((action) => {
+      const mockEvent = new StorageEvent('storage', { key: action });
+      mockFacade.updateSystemList = jest.fn();
+      mockFacade.selectSystems = jest.fn().mockReturnValue(of([]));
+  
+      component.storageEventListener(mockEvent);
+  
+      expect(mockFacade.updateSystemList).toHaveBeenCalled();
+      expect(mockFacade.selectSystems).toHaveBeenCalled();
+    });
+  });
 });

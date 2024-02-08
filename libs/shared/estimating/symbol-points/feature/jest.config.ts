@@ -1,12 +1,12 @@
 /* eslint-disable */
 import baseConfig from '../../../../../jest.config';
 
-const { pathsToModuleNameMapper } = require('ts-jest');
-const { compilerOptions } = require('./../../../../../tsconfig.base.json');
-
 const libName = 'shared-estimating-symbol-points-feature';
 const workspacePath = '../../../../../'; // Same as baseConfig
 const jestJunitPath = '../../';
+
+const { pathsToModuleNameMapper } = require('ts-jest');
+const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
 
 export default {
   ...baseConfig,

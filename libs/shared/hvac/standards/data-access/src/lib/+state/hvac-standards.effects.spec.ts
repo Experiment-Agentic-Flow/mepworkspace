@@ -112,7 +112,7 @@ describe('HvacStandardsEffects', () => {
       shopId: 'Dummy Shop Id'
     };
 
-    [
+    test.each([
       {
         request: { name: 'New dummy standard', shopId: 'Dummy Shop Id', projectId: 'Dummy Project Id' },
         standard: {
@@ -131,8 +131,8 @@ describe('HvacStandardsEffects', () => {
           pressureClasses: []
         }
       }
-    ].forEach((testCase) =>
-      it('should return createStandardSuccess with the create standard on success', () => {
+    ])
+     ('should return createStandardSuccess with the create standard on success', (testCase) => {
         actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: testCase.request }) });
 
         const shopDcsService = TestBed.inject(ShopDcsService);
@@ -148,7 +148,8 @@ describe('HvacStandardsEffects', () => {
           );
           expect(shopDcsService.createStandard).toHaveBeenCalled();
         });
-      }));
+      }
+    );
 
     it('should return createStandardFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
@@ -812,7 +813,7 @@ describe('HvacStandardsEffects', () => {
       const standardsImported: UiStandard[] = [{ id: "Dumy Standard 1", name: "Dumy Standard 1", projectId: projectId, pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }], }, { id: "Dumy Standard 2", name: "Dumy Standard 2", projectId: projectId, pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }] }];
       const standardImported: UiStandard = { id: "dummy standard id", name: "dummy standard id", projectId: projectId, pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }], };
 
-      [
+      test.each([
         {
           shopId: shopId,
           projectId: projectId,
@@ -847,7 +848,8 @@ describe('HvacStandardsEffects', () => {
           successCalled: 0,
         }
 
-      ].forEach((testCase) => it('should return loadStandards', () => {
+      ])
+      ('should return loadStandards', (testCase) => {
         actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId: testCase.shopId, projectId: testCase.projectId, shopStandardsToImport: shopStandardsRequests }) });
 
         const shopDcsService = TestBed.inject(ShopDcsService);
@@ -876,7 +878,7 @@ describe('HvacStandardsEffects', () => {
           expect(toastWarningSpy).toHaveBeenCalledTimes(testCase.warnningCalled);
         });
 
-      }));
+      });
 
       it('should return importStandardsFailure with error toast', () => {
         actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId: shopId, projectId: projectId, shopStandardsToImport: shopStandardsRequests }) });

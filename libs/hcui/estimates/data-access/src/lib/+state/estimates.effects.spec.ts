@@ -1,20 +1,21 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { EstimateActions, EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
+import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { EMPTY, of, throwError } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -37,18 +38,19 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const copyJobOrchestratorConfigStub = {
-        hubName: 'DuplicateHub',
-        url: 'http://copyJobOrchestrator.service'
+      hubName: 'DuplicateHub',
+      url: 'http://copyJobOrchestrator.service',
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule,
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -57,6 +59,7 @@ describe('HcuiEstimatesEffects', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
+        { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade) },
         {
           provide: HcuiEstimatesFacade,
           useFactory: () =>
@@ -193,10 +196,14 @@ describe('HcuiEstimatesEffects', () => {
       {
         isNewProject: false,
         projectInfo: { projectId: '11' },
+        userId: '123',
       },
-      { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' } },
+      { isNewProject: true,
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+        userId: '123'
+      },
     ].forEach((data) => {
-      it('should call estimate data service and return EMPTY if the duplicate is successfully', () => {
+      it('should call estimate data service and return EMPTY and set lastDuplicateEstimateId on local storage if the duplicate is successfully', () => {
         const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
         const subject = TestBed.inject(HcuiEstimatesEffects);
         const estimateId = '112';
@@ -211,11 +218,14 @@ describe('HcuiEstimatesEffects', () => {
             estimate: estimate,
             isNewProject: data.isNewProject,
             projectInfo: data.projectInfo,
+            userId: data.userId,
           }),
         });
 
         expect(subject.duplicateEstimate$).toBeObservable(cold(''));
+        expect(localStorage.getItem('lastDuplicateEstimateId-' + data.userId)).toEqual(estimateId);
         expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, data.isNewProject, data.projectInfo);
+        localStorage.removeItem('lastDuplicateEstimateId-' + data.userId);
       });
     });
 

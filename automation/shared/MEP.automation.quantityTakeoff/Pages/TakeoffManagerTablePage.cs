@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using OpenQA.Selenium.Internal;
 
 namespace MEP.automation.quantityTakeoff.Pages
 {
@@ -23,10 +24,12 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
     private By _byExpandCollapseIcon = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[class*=dx-datagrid-group]");
+    private By _byGroupHeaderDescription = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[data-test-group-header=\"itemType\"]");
     private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
     private By _byItemDescriptionCell = By.CssSelector("td[class='item-description-class'] div[data-test-field='itemDescription']");
     private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class dx-datagrid-validator dx-validator dx-visibility-change-handler'] div[data-test-field='itemDescription']");
-    private By _byItemGrabber = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr[class='dx-row dx-data-row dx-column-lines'] td[tabindex='0']");
+    private By _byItemGrabber = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr[class='dx-row dx-data-row dx-column-lines'] td[class=\"row-selector read-only-cell\"]");
+    private By _byItemTypeGroupingChip = By.CssSelector("div[class=\"item-type-class dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action\"]");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
     private By _byItemTypeTextInputCell = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-editor-cell dx-hidden-cell'] div dx-select-box div div div input");
     private By _byScrollableColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
@@ -109,6 +112,13 @@ namespace MEP.automation.quantityTakeoff.Pages
         return true;
       }
     }
+
+    public void RemoveItemTypeGrouping()
+    {
+      ActionsHelper.DragAndDrop(_byItemTypeGroupingChip, _byFixedColumnHeaderNames);
+    }
+
+    public string ReturnGroupHeaderDescription(int index) => ActionsHelper.ReturnText(_byGroupHeaderDescription, index);
 
     public string ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode() => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCellWhenTakeoffItemRowIsInEditMode, "title");
 
