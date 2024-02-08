@@ -103,22 +103,39 @@ describe('EstimatesEffects', () => {
       expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
     });
 
-    it('should getProject with project id from estimate ', () => {
-      estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
-      effects = TestBed.inject(EstimatesEffects);
-      const result = effects.ngrxOnInitEffects();
+    describe('setSelectedEstimateProject', () => {
+      it('should get project if selected estimate project exists', () => {
+        estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
+        effects = TestBed.inject(EstimatesEffects);
+        const result = effects.ngrxOnInitEffects();
 
-      expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
-      expect(projectsFacade.getProject).toHaveBeenCalledWith('selected-project-id');
-    });
+        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
+        expect(projectsFacade.getProject).toHaveBeenCalledWith('selected-project-id');
+      });
 
-    it('should select NO_PROJECT if no estimate project id ', () => {
-      estimatesFacade.selectedEstimateProjectId$ = of(undefined);
-      effects = TestBed.inject(EstimatesEffects);
-      const result = effects.ngrxOnInitEffects();
+      it('should select NO_PROJECT if selected estimate project id is NO_PROJECT', () => {
+        estimatesFacade.selectedEstimateProjectId$ = of(NO_PROJECT);
+        effects = TestBed.inject(EstimatesEffects);
+        const result = effects.ngrxOnInitEffects();
 
-      expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
-      expect(projectsFacade.selectProject).toHaveBeenCalledWith(NO_PROJECT);
+        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
+        expect(projectsFacade.selectProject).toHaveBeenCalledWith(NO_PROJECT);
+      });
+
+      it('should do nothing if selected estimate project id not defined (no estimate is selected)', () => {
+        // If no estimate is selected we also don't want to reset the selected project, because we can't assume that
+        // the user is outside the selected project's context. For example, in HCUI, if navigating from an estimate to
+        // the Estimates page, the selected estimate is cleared, but the project should still be selected. (see
+        // scenario of HON-25323)
+
+        estimatesFacade.selectedEstimateProjectId$ = of(undefined);
+        effects = TestBed.inject(EstimatesEffects);
+        const result = effects.ngrxOnInitEffects();
+
+        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
+        expect(projectsFacade.getProject).not.toHaveBeenCalled();
+        expect(projectsFacade.selectProject).not.toHaveBeenCalled();
+      });
     });
   });
 
