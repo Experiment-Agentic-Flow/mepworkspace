@@ -15,3 +15,4 @@ export * from './lib/providers/topaz/hvac-round-content-provider';
 export * from './lib/application-services/state.service';
 export * from './lib/providers/workbench-assemblies/workbench-assemblies-electrical-content-provider';
 export * from './lib/providers/workbench-assemblies/workbench-assemblies-mechanical-content-provider';
+export * from './lib/providers/my-content/recommended-items-content-provider';
