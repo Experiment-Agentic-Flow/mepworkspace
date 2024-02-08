@@ -44,18 +44,6 @@
   font-family: 'Open Sans';
 }
 
-:host ::ng-deep {
-  .colored-chip  {
-    height: 20px !important;
-    border-radius: 2px !important;
-    border-width: 0px !important;
-  }
-
-  .chip-text {
-    font-weight: 700 !important;
-  }
-}
-
 :host ::ng-deep #orderGridContainer mep-grid .dx-column-indicators {
   padding: 10px 15px 0px 0px !important;
   .dx-sort {
@@ -85,6 +73,16 @@
 }
 
 :host ::ng-deep #orderGrid {
+  .colored-chip {
+    height: 20px;
+    border-radius: 2px;
+    border-width: 0px;
+  }
+
+  .chip-text {
+    font-weight: 700;
+  }
+
   .dx-template-wrapper {
     font-size: $font-size-14;
   }

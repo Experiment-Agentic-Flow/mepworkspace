@@ -12,6 +12,7 @@ export interface AssemblyItem {
     itemType: string;
     laborHours: number;
     laborQuantity: number;
+    laborValues: {};
     manufacturer?: string;
     material?: string;
     measureType: ItemMeasureType;
