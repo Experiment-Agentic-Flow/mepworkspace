@@ -1,0 +1,10 @@
+{
+    "linkEstimate": {
+      "messageLeft": "In order to add files to the ",
+      "messageMiddle": "Document Manager ",
+      "messageRight": "you need to associate this job with a Trimble Connect project.",
+      "createProject": "Create New Project",
+      "selectProject": "Select Existing Project"
+    }
+  }
+  

@@ -70,6 +70,11 @@ describe('Estimate Line Item Mapper', () => {
         labor: 3,
         laborQuantity: 5.4,
         laborTotal: 22.5,
+        laborValues: {
+          NECANormal: 5.0,
+          NECADifficult: 6.0,
+          NECAVeryDifficult: 7.0,
+        },
       },
       measureType: 'length',
     };
@@ -97,6 +102,11 @@ describe('Estimate Line Item Mapper', () => {
         discountMultiplier: 1,
         drawingId: 'draw_123',
         estimateId: 'EST_1234',
+        laborValues: {
+          NECANormal: 5.0,
+          NECADifficult: 6.0,
+          NECAVeryDifficult: 7.0,
+        },
       })
     );
   });

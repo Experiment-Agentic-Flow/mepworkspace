@@ -90,9 +90,7 @@ describe('ListManagementSearchAdapter', () => {
         } as ContentListItem,
       ];
       const contentListManagementService = TestBed.inject(ContentListManagementService);
-      spyOn(contentListManagementService, 'loadListItems')
-        .withArgs(listId, sourceFilters)
-        .and.returnValue(of(expected));
+      jest.spyOn(contentListManagementService, 'loadListItems').mockReturnValue(of(expected));
 
       let result: SearchResults;
       const searchParams = {
@@ -100,6 +98,7 @@ describe('ListManagementSearchAdapter', () => {
       } as SearchParams;
       subject.runSearchQuery(searchParams).subscribe((response) => (result = response));
 
+      expect(contentListManagementService.loadListItems).toHaveBeenCalledWith(listId, sourceFilters);
       expect(result).toEqual({ data: expected });
     });
   });
@@ -108,19 +107,21 @@ describe('ListManagementSearchAdapter', () => {
     it('should provide the top level category', () => {
       listCategories = ['listA', 'listB'];
       const contentListManagementService = TestBed.inject(ContentListManagementService);
-      spyOn(contentListManagementService, 'loadLists')
-        .withArgs(listCategories)
-        .and.returnValue(
+      jest
+        .spyOn(contentListManagementService, 'loadLists')
+        .mockReturnValue(
           of([
             { id: 'list-id-1', description: 'list-description-1', hasChildren: true, parentId: null, isSeeded: false },
           ])
         );
+
       const subject = TestBed.inject(ListManagementSearchAdapter);
 
       let result: SearchFilterCategory[];
       subject.loadFilterCategories().subscribe((categories) => (result = categories));
 
       const category = result[0];
+      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories);
       expect(category.id).toBeDefined();
       expect(category.filterKey).toEqual('list-id-1');
       expect(category.filterHeading).toEqual('list-description-1');
@@ -132,25 +133,24 @@ describe('ListManagementSearchAdapter', () => {
     it('should load sub list categories when root level categories selected', () => {
       listCategories = ['listA', 'listB'];
       const contentListManagementService = TestBed.inject(ContentListManagementService);
-      spyOn(contentListManagementService, 'loadLists')
-        .withArgs(listCategories, 'list-id-1')
-        .and.returnValue(
-          of([
-            {
-              id: 'list-id-2',
-              description: 'list-description-2',
-              hasChildren: false,
-              parentId: 'list-id-1',
-              isSeeded: false,
-            },
-          ])
-        );
+      jest.spyOn(contentListManagementService, 'loadLists').mockReturnValue(
+        of([
+          {
+            id: 'list-id-2',
+            description: 'list-description-2',
+            hasChildren: false,
+            parentId: 'list-id-1',
+            isSeeded: false,
+          },
+        ])
+      );
       const subject = TestBed.inject(ListManagementSearchAdapter);
 
       let result: SearchFilterCategory[];
       subject.loadFilterSubCategories('list-id-1', 'list-id-1').subscribe((categories) => (result = categories));
 
       const category = result[0];
+      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories, 'list-id-1');
       expect(category.id).toBeDefined();
       expect(category.filterKey).toEqual('list-id-2');
       expect(category.filterHeading).toEqual('list-description-2');
