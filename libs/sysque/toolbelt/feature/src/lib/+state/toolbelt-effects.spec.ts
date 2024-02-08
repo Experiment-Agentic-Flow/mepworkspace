@@ -379,7 +379,7 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should initialize project list', () => {
+  it('should initialize wirefillspec list', () => {
     actions$ = of(initializeWireFillList);
     const spy = jest.spyOn(dataInitializerService, 'InitializeWireList');
     effects.WireFillListAction$.subscribe((res) => {
@@ -388,7 +388,7 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should initialize project list', () => {
+  it('should initialize initial process status', () => {
     actions$ = of(getProcessFittingStatus);
     const spy = jest.spyOn(dataInitializerService, 'getProcessStatus');
     effects.ProcessFittingStatusAction$.subscribe((res) => {
@@ -397,7 +397,7 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should initialize project list', () => {
+  it('should get system type', () => {
     actions$ = of(getSystemType);
     const spy = jest.spyOn(dataInitializerService, 'getSystemType');
     effects.GetSystemTypeAction$.subscribe((res) => {
@@ -406,7 +406,7 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should initialize project list', () => {
+  it('should initialize panel  list', () => {
     actions$ = of(InitializePanelList);
     const spy = jest.spyOn(dataInitializerService, 'getDockPanelList');
     effects.GetPanelListAction$.subscribe((res) => {
@@ -415,7 +415,7 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should initialize project list', () => {
+  it('should initialize circuit list', () => {
     actions$ = of(getDockableCircuitList);
     const spy = jest.spyOn(dataInitializerService, 'getCircuitList');
     effects.GetCircuitListAction$.subscribe((res) => {
@@ -433,7 +433,7 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should initialize project list', () => {
+  it('should get hangerneedeed status', () => {
     actions$ = of(updateIsHangerNeeded);
     const spy = jest.spyOn(dataInitializerService, 'updateHangerNeeded');
     effects.UpdateHangerNeededAction$.subscribe((res) => {
@@ -442,7 +442,7 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should initialize project list', () => {
+  it('should get clearance status', () => {
     actions$ = of(updateIsClearance);
     const spy = jest.spyOn(dataInitializerService, 'updateClearance');
     effects.UpdateClearanceAction$.subscribe((res) => {
@@ -451,7 +451,7 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should initialize project list', () => {
+  it('should get only fitting update status', () => {
     actions$ = of(updateOnlyFitting);
     const spy = jest.spyOn(dataInitializerService, 'updateOnlyFitting');
     effects.UpdateOnlyFittingAction$.subscribe((res) => {
