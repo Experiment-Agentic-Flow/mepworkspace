@@ -23,6 +23,7 @@ describe('AppShellFacade', () => {
     let backendServiceMock = <BackendService><unknown>{
       downloadMissingFamilies: jest.fn().mockReturnValue(true),
       checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+      downloadCustomContentFamilies: jest.fn()
     }
   
     let appShellFacade = {
@@ -196,6 +197,14 @@ it('should get storage value on getStorage call', () => {
 
     expect(spy).toHaveBeenCalled();
     expect(result).toBe(true);
+  });
+
+  it('should call backendService.downloadCustomContentFamilies and return the result', () => {
+    const spy = jest.spyOn(facade, 'downloadCustomContentFamilies');
+
+    facade.downloadCustomContentFamilies();
+
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should call backendService.checkIfMissingFamilies and return the result', () => {

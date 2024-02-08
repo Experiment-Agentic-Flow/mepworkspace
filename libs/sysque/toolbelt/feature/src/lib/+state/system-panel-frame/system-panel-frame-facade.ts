@@ -31,9 +31,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private backendService: BackendService
   ) {}
 
-  getStateChangeNotifications(): Observable<string> {
-    return this.stateManager.stateChangeTrigger;
-  }
   getAddFittingState(): SysqueElectricalState {
     return this.stateManager.getAddFittingModeState();
   }

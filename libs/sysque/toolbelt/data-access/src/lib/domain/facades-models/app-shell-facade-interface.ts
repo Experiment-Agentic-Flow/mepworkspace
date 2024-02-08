@@ -15,6 +15,7 @@ export interface IAppShellFacade{
   onDoneAction(): unknown;
   updateStorage(key: string, value: string): unknown;
   initializeData(): void;
+  downloadCustomContentFamilies(): void;
   downloadMissingFamilies(): boolean;
   checkIfMissingFamilies(): DownloadFamiliesReturnCodes;
 }
