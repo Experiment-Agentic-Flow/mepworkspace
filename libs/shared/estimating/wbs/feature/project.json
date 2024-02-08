@@ -8,7 +8,7 @@
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-wbs-feature"],
       "options": {
         "jestConfig": "libs/shared/estimating/wbs/feature/jest.config.ts",
         "passWithNoTests": true
