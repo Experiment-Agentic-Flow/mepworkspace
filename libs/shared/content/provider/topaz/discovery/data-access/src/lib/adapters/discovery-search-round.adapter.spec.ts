@@ -134,6 +134,7 @@ describe('DiscoverySearchRoundAdapter', () => {
           priceQuantity: 0,
           unitPrice: 1000,
           modelSources: [],
+          laborValues: {}
         });
 
         const subject = TestBed.inject(DiscoverySearchRoundAdapter);
@@ -161,6 +162,7 @@ describe('DiscoverySearchRoundAdapter', () => {
             priceQuantity: 0,
             unitPrice: 1000,
             modelSources: [],
+            laborValues: {}
           },
         ]);
       });

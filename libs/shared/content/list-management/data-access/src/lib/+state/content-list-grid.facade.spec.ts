@@ -25,7 +25,7 @@ describe('ContentListGridFacade', () => {
 
   it('itemDeleted should dispatch itemDeleted action', () => {
     const storeMock = TestBed.inject(MockStore);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListGridFacade);
     const listId = '1';
     const itemId = '2';
