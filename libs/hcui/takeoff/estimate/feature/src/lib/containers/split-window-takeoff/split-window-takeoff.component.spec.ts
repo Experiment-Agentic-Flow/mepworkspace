@@ -15,13 +15,14 @@ import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('SplitWindowTakeoffComponent', () => {
+  const GRAPHICAL_TAKEOFF = 'graphical-takeoff'
   let component: SplitWindowTakeoffComponent;
   let fixture: ComponentFixture<SplitWindowTakeoffComponent>;
   let stateService: jasmine.SpyObj<StateService>;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     stateService = jasmine.createSpyObj<StateService>('StateService', [
       'selectedEstimate$',
       'hvacIndustryEnabled$',
@@ -31,14 +32,27 @@ describe('SplitWindowTakeoffComponent', () => {
       'isPrimaryDrawingDetached$',
       'isPrimaryDrawingDetachable$',
       'disconnectTakeoffHub',
-      'createTakeoffHubConnection',      
+      'createTakeoffHubConnection',
+      'combinePrimaryDrawing',
     ]);
+    stateService.selectedEstimate$ = EMPTY;
+    stateService.hvacIndustryEnabled$ = EMPTY;
+    stateService.isAssembliesTakeoffEnabled$ = EMPTY;
+    stateService.featureSaveEditedAssembly$ = EMPTY;
+    stateService.userId$ = EMPTY;
+    stateService.isPrimaryDrawingDetached$ = EMPTY;
+    stateService.isPrimaryDrawingDetachable$ = EMPTY;
+    stateService.selectedEstimateId$ = EMPTY;
+    stateService.disconnectTakeoffHub.and.callFake(() => {});
+    stateService.currentAnnotationLinkedQty$ = EMPTY;
+    stateService.combinePrimaryDrawing.and.callFake(() => {});
+
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [
         SplitWindowTakeoffComponent,
         MockComponent(TakeoffBottomPanelComponent),
@@ -53,18 +67,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
     component = fixture.componentInstance;
-
-    stateService.selectedEstimate$ = EMPTY;
-    stateService.hvacIndustryEnabled$ = EMPTY;
-    stateService.isAssembliesTakeoffEnabled$ = EMPTY;
-    stateService.featureSaveEditedAssembly$ = EMPTY;
-    stateService.userId$ = EMPTY;
-    stateService.isPrimaryDrawingDetached$ = EMPTY;
-    stateService.isPrimaryDrawingDetachable$ = EMPTY;
-    stateService.selectedEstimateId$ = EMPTY;
-    stateService.disconnectTakeoffHub.and.callFake(() => {});
-    stateService.currentAnnotationLinkedQty$ = EMPTY;
-
     fixture.detectChanges();
   });
 
@@ -148,7 +150,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(spy).toHaveBeenCalledWith(['graphical-takeoff']);
+      expect(spy).toHaveBeenCalledWith([GRAPHICAL_TAKEOFF]);
     });
 
     it('should not navigate to graphical takeoff when the primary window is already detached', () => {
@@ -285,7 +287,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-
   describe('onSelectItemIdFromAuditTrail', () => {
     it('should call selectAnnotationByEstimateLineItemId method in order to select annotation corresponding to selected audit trail item', () => {
       const selectedLineItemId = 'test_id';
@@ -298,10 +299,25 @@ describe('SplitWindowTakeoffComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should disconnect takeoff hub on destroy', () => {
+    it('should disconnect takeoff hub', () => {
       component.ngOnDestroy();
 
       expect(stateService.disconnectTakeoffHub).toHaveBeenCalled();
+    });
+
+    it('should call combine primary drawing', () => {
+      component.ngOnDestroy();
+
+      expect(stateService.combinePrimaryDrawing).toHaveBeenCalled();
+    });
+
+    it('should not call navigate to graphical takeoff', () => {      
+      const router = TestBed.inject(Router);
+      const spy = spyOn(router, 'navigate');
+
+      component.ngOnDestroy();
+            
+      expect(spy).not.toHaveBeenCalledWith([GRAPHICAL_TAKEOFF]);
     });
   });
 });
