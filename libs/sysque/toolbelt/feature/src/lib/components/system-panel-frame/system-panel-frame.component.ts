@@ -95,6 +95,12 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 
+  ngOnDestroy(): void {
+    this.wireSpecSubscription.unsubscribe();
+    this.projectSubscription.unsubscribe();
+  }
+
+
   onValueChanged(e: any) {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     if (e.value === undefined) {
@@ -190,7 +196,6 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   private initializeSystem(selectedSystem: any) {
-    debugger;
     this.showAddFittingBtn = true;
     this.system = selectedSystem;
     this.dockedState.selectedSystem = selectedSystem;
@@ -276,6 +281,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.dockedState.checkBoxConfigs = this.checkedCircuit;
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
+
   onPanelValueChanged(event: any) {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.checkBoxConfigs = [];

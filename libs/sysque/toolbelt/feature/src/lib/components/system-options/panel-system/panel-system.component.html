@@ -1,12 +1,12 @@
 <div class="p-system">
   <div class="p-container">
     <div class="panel-name">
-      <dx-select-box [dataSource]="panelsList" displayExpr="panelName" placeholder="A Panel Name"
+      <dx-select-box style="width: 250px;" [dataSource]="panelsList" displayExpr="panelName" placeholder="A Panel Name"
         (onValueChanged)="onPanelValueChanged($event)" itemTemplate="item">
         <div *dxTemplate="let data of 'item'">
           <span>
-            <img style="width: 10px; height: 10px" src="assets/img/list-bulleted.png" />
-            <span style="padding-left: 10px">{{ data.panelName }} : {{ data.projectName }} </span>
+            <img  src="assets/img/list-bulleted.png" />
+            <span style="padding-left: 10px">{{ data.projectName }} : {{ data.panelName }} </span>
           </span>
         </div>
         <div *dxTemplate="let data of 'dropDownButton'">

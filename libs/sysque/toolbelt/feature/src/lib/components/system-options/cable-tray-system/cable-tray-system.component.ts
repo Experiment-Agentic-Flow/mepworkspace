@@ -16,7 +16,6 @@ export class CableTraySystemComponent {
   projectSubscription: Subscription;
   WireSpecList$: Observable<string[]>;
   wireSpecSubscription: Subscription;
-
   @Input() needToShow: boolean = false;
   @Output() onProjectChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() onWireFillChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -26,7 +25,6 @@ export class CableTraySystemComponent {
   numberBoxItems: SysqueNumberBoxVM;
 
   onCableTraytValueChanged(event: any) {
-    console.log(event);
     this.updateIsClearance.emit(event.detail);
   }
   onFocusOutEvent(event: any, textLabel: string) {
