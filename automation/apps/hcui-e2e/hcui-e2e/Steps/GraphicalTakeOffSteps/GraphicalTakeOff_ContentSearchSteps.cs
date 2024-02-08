@@ -9,6 +9,7 @@ using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.Canvas;
+using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
@@ -53,12 +54,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private EstimateLineItemData _lengthBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
-    private Spinners _spinner;
     private string _scenarioRegionIndustry;
+    private Spinners _spinner;
     private WaitHelper _waitHelper;
 
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+    private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
     private int[] xyCoords = { 200, 200, 400, 400 };
 
