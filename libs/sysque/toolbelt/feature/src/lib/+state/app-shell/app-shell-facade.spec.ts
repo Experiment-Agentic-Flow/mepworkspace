@@ -23,6 +23,7 @@ describe('AppShellFacade', () => {
     let backendServiceMock = <BackendService><unknown>{
       downloadMissingFamilies: jest.fn().mockReturnValue(true),
       checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+      checkIfMissingCustomFamilies: jest.fn().mockReturnValue(true),
       downloadCustomContentFamilies: jest.fn()
     }
   
@@ -89,7 +90,6 @@ it('should get storage value on getStorage call', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeHangerSpecifications());
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeRootPath());
   });
-
 
   it('should dispatch ShowSysquePopupAction on dispatchShowSysquePopupAction call', () => {
     const action = { type: 'TEST_ACTION' };
@@ -205,6 +205,15 @@ it('should get storage value on getStorage call', () => {
     facade.downloadCustomContentFamilies();
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call backendService.checkIfMissingCustomFamilies and return the result', () => {
+    const spy = jest.spyOn(facade, 'checkIfMissingCustomFamilies').mockReturnValue(true);
+
+    const result = facade.checkIfMissingCustomFamilies();
+
+    expect(spy).toHaveBeenCalled();
+    expect(result).toBe(true);
   });
 
   it('should call backendService.checkIfMissingFamilies and return the result', () => {

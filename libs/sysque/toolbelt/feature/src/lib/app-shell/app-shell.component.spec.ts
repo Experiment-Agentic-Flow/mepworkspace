@@ -47,6 +47,8 @@ describe('AppShellComponent', () => {
   appShellFacade.checkIfMissingFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download);
   appShellFacade.downloadMissingFamilies = jest.fn().mockReturnValue(true);
   appShellFacade.downloadCustomContentFamilies = jest.fn();
+  appShellFacade.checkIfMissingCustomFamilies = jest.fn().mockReturnValue(true);
+  appShellFacade.checkIfMissingCustomFamilies = jest.fn().mockReturnValue(false);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -174,12 +176,22 @@ describe('AppShellComponent', () => {
   it('should call downloadCustomContentFamilies', fakeAsync(() => {
     const spy = jest.spyOn(component, 'downloadCustomContentFamilies');
     jest.spyOn(component.facade, 'downloadCustomContentFamilies');
+     jest.spyOn(component.facade, 'checkIfMissingCustomFamilies').mockReturnValue(true);
   
     component.downloadCustomContentFamilies();
 
     tick(1501);
     discardPeriodicTasks();
     fixture.detectChanges();
+  
+    expect(spy).toHaveBeenCalled();
+  }));
+
+  it('should call checkIfMissingCustomFamilies', fakeAsync(() => {
+    const spy = jest.spyOn(component.facade, 'checkIfMissingCustomFamilies').mockReturnValue(false);
+    jest.spyOn(component, 'downloadCustomContentFamilies');
+  
+    component.downloadCustomContentFamilies();
   
     expect(spy).toHaveBeenCalled();
   }));

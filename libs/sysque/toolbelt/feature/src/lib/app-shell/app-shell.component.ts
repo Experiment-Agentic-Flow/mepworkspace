@@ -92,6 +92,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   downloadCustomContentFamilies() {
+    if(!this.facade.checkIfMissingCustomFamilies()){
+      return;
+    }
     this.isLoading = true;
     this.alertType = AlertType.Info;
     this.alertMessage = '<strong>Downloading</strong>  custom content families';
