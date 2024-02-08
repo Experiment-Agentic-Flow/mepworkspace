@@ -29,6 +29,26 @@ import {
   getFittingsListActionSuccess,
   UpdateSystemInfo,
   InitializeRootPath,
+  initializeProjectList,
+  initializeProjectListSuccess,
+  initializeWireFillList,
+  initializeWireFillListSuccess,
+  getProcessFittingStatus,
+  getProcessFittingStatusSuccess,
+  getSystemType,
+  getSystemTypeSuccess,
+  InitializePanelList,
+  InitializePanelListSuccess,
+  getDockableCircuitList,
+  getDockableCircuitListSuccess,
+  InitializeDockableVariablesSuccess,
+  InitializeDockableVariables,
+  updateIsHangerNeeded,
+  updateIsHangerNeededSuccess,
+  updateIsClearanceSuccess,
+  updateIsClearance,
+  updateOnlyFittingSuccess,
+  updateOnlyFitting,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
@@ -36,6 +56,8 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { FileOrFolder } from "libs/sysque/toolbelt/feature/src/lib/models/fileOrFolder";
 import { ResultInformation } from '../models/result-information';
+import { data } from 'jquery';
+import { da } from 'date-fns/locale';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -180,6 +202,17 @@ describe('ToolbeltEffects', () => {
   curateSearchService.getFittingDataByQuery = jest.fn(async () => []);
 
   dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
+  dataInitializerService.InitializeProjectList = jest.fn(() => of([]));
+  dataInitializerService.InitializeWireList = jest.fn(() => of([]));
+  dataInitializerService.getDockVariables = jest.fn(() => of([]));
+  dataInitializerService.getDockPanelList = jest.fn(() => of([]));
+  dataInitializerService.getProcessStatus = jest.fn(() => of({ value: false }));
+  dataInitializerService.getSystemType = jest.fn(() => of({ value: false }));
+  dataInitializerService.getCircuitList = jest.fn(() => of([]));
+  dataInitializerService.updateHangerNeeded = jest.fn(() => of({ value: false }));
+  dataInitializerService.updateClearance = jest.fn(() => of({ value: false }));
+  dataInitializerService.InitializeWireList = jest.fn(() => of([]));
+  dataInitializerService.updateOnlyFitting = jest.fn(() => of({ value: false }));
 
   backendService.getTreeViewRootDirectory = jest.fn(() => of([{
     id: '1',
@@ -322,7 +355,7 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should send routing', () => {
+  it('should send rootpath', () => {
     actions$ = of(InitializeRootPath);
     const spy = jest.spyOn(dataInitializerService, 'InitializeRootPath');
     effects.RootPath$.subscribe((res) => {
@@ -331,5 +364,95 @@ describe('ToolbeltEffects', () => {
     });
   });
 
+  it('should initialize project list', () => {
+    actions$ = of(initializeProjectList);
+    const spy = jest.spyOn(dataInitializerService, 'InitializeProjectList');
+    effects.ProjectListAction$.subscribe((res) => {
+      expect(res).toEqual(initializeProjectListSuccess({ projectList: res.projectList }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should initialize project list', () => {
+    actions$ = of(initializeWireFillList);
+    const spy = jest.spyOn(dataInitializerService, 'InitializeWireList');
+    effects.WireFillListAction$.subscribe((res) => {
+      expect(res).toEqual(initializeWireFillListSuccess({ wireFillList: res.wireFillList }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should initialize project list', () => {
+    actions$ = of(getProcessFittingStatus);
+    const spy = jest.spyOn(dataInitializerService, 'getProcessStatus');
+    effects.ProcessFittingStatusAction$.subscribe((res) => {
+      expect(res).toEqual(getProcessFittingStatusSuccess({ status: res.status }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+  
+  it('should initialize project list', () => {
+    actions$ = of(getSystemType);
+    const spy = jest.spyOn(dataInitializerService, 'getSystemType');
+    effects.GetSystemTypeAction$.subscribe((res) => {
+      expect(res).toEqual(getSystemTypeSuccess({ isPanelType: res.isPanelType }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should initialize project list', () => {
+    actions$ = of(InitializePanelList);
+    const spy = jest.spyOn(dataInitializerService, 'getDockPanelList');
+    effects.GetPanelListAction$.subscribe((res) => {
+      expect(res).toEqual(InitializePanelListSuccess({ dockPanelList: res.dockPanelList}));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should initialize project list', () => {
+    actions$ = of(getDockableCircuitList);
+    const spy = jest.spyOn(dataInitializerService, 'getCircuitList');
+    effects.GetCircuitListAction$.subscribe((res) => {
+      expect(res).toEqual(getDockableCircuitListSuccess({ circuitList: res.circuitList}));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should initialize project list', () => {
+    actions$ = of(InitializeDockableVariables);
+    const spy = jest.spyOn(dataInitializerService, 'getDockVariables');
+    effects.GetDockableVariablesAction$.subscribe((res) => {
+      expect(res).toEqual(InitializeDockableVariablesSuccess({ itemList: res.itemList}));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should initialize project list', () => {
+    actions$ = of(updateIsHangerNeeded);
+    const spy = jest.spyOn(dataInitializerService, 'updateHangerNeeded');
+    effects.UpdateHangerNeededAction$.subscribe((res) => {
+      expect(res).toEqual(updateIsHangerNeededSuccess({ isHangerUpdated: res.isHangerUpdated}));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should initialize project list', () => {
+    actions$ = of(updateIsClearance);
+    const spy = jest.spyOn(dataInitializerService, 'updateClearance');
+    effects.UpdateClearanceAction$.subscribe((res) => {
+      expect(res).toEqual(updateIsClearanceSuccess({ isClearanceUpdated: res.isClearanceUpdated}));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should initialize project list', () => {
+    actions$ = of(updateOnlyFitting);
+    const spy = jest.spyOn(dataInitializerService, 'updateOnlyFitting');
+    effects.UpdateOnlyFittingAction$.subscribe((res) => {
+      expect(res).toEqual(updateOnlyFittingSuccess({ isOnlyFittingUpdated: res.isOnlyFittingUpdated}));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+  
 });
 

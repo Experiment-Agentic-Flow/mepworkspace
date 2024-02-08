@@ -36,9 +36,9 @@ export class ToolbeltFacade implements IToolbeltFacade {
   getProcessStatus() {
     this.store.dispatch(getProcessFittingStatus());
   }
+
   selectProcessFitting(): Observable<BooleanObject> {
-    debugger;
-    return this.store.select(selectProcessFittStatus);
+    return this.store.select(selectProcessFittStatus) as Observable<BooleanObject>;
   }
 
   updateOnlyFitting(systemName: string,isChecked: boolean): void {

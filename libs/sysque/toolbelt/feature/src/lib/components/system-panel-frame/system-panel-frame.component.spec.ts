@@ -4,7 +4,7 @@ import {
   SYSTEM_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
-import { Observable, of } from 'rxjs';
+import { Observable, Subject, of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -41,6 +41,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.selectProjectList = jest.fn().mockReturnValue(of([]));
   facade.notifyGetDockablePanelListAction = jest.fn();
   facade.selectDockablePanelList = jest.fn().mockReturnValue(of([]));
+  facade.updateSystemList = jest.fn();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -475,4 +476,63 @@ it('should update the docked state and local storage on panel value change', () 
   
       expect(component.dockedState).toEqual({ system: 'test' });
     });
+
+    it('should update the dockedState when the event key is GlobalConstants.DOCKED_SYSTEM_STATE', () => {
+      const event = new StorageEvent('storage', {
+        key: GlobalConstants.DOCKED_SYSTEM_STATE,
+        newValue: JSON.stringify({ /* dockedState object */ }),
+      });
+
+      component.storageEventListener(event);
+
+      expect(component.dockedState).toEqual({ /* dockedState object */ });
+    });
+
+    it('should call updateSystemList and selectSystems when the event key is in systemActions', () => {
+      const event = new StorageEvent('storage', {
+        key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
+      });
+
+      const updateSystemListSpy = jest.spyOn(facade, 'updateSystemList');
+      const selectSystemsSpy = jest.spyOn(facade, 'selectSystems').mockReturnValue(of([]));
+
+      component.storageEventListener(event);
+
+      expect(updateSystemListSpy).toHaveBeenCalled();
+      expect(selectSystemsSpy).toHaveBeenCalled();
+    });
+
+    // it('should reset categoryList$, fittingsList$, stateCategoryList$, and fittingsList when the event key is in systemActions and not GlobalConstants.SYSTEM_CREATION_SUCCESS', () => {
+    //   const event = new StorageEvent('storage', {
+    //     key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
+    //   });
+
+    //   component.storageEventListener(event);
+
+    //   expect(component.categoryList$).toEqual(of([]));
+    //   expect(component.fittingsList$).toEqual(of([]));
+    //   expect(component.stateCategoryList$).toEqual(of([]));
+    //   expect(component.fittingsList).toEqual([]);
+    // });
+
+    it('should set default category and fitting list', () => {
+      const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'test' }];
+      const fittingsList$: Observable<Item[]> = new Subject<Item[]>();
+      component.categoryList$ = of(mockCategories);
+      component.fittingsList$ = fittingsList$;
+      component.system = 'system';
+      component.defaultCategory = 'category';
+      component.fittingsList = [];
+      jest.spyOn(facade, 'notifyGetFittingsListAction');
+      jest.spyOn(facade, 'getLocalStorage').mockReturnValue(component.dockedState);
+    
+      component.setDefaultCategoryAndFittingList();
+    
+      expect(component.defaultCategory).toBe('test');
+      expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, component.defaultCategory);
+      expect(component.dockedState.selectedCategory).toBe('test');
+      expect(component.showClearance).toBe(true);
+      expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    });
+  
 });
