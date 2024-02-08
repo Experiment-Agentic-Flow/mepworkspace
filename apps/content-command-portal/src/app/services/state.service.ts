@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StateService {
+  public isAuthenticated$: Observable<boolean>;
+
+  private subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
 
   constructor()
   {
@@ -12,6 +16,9 @@ export class StateService {
 
   public get isAuthenticated(): boolean {
     return this.subjectIsAuthenticated.getValue();
+  }
 
+  public setIsAuthenticated(isAuthenticated: boolean) {
+    this.subjectIsAuthenticated.next(isAuthenticated);
   }
 }
