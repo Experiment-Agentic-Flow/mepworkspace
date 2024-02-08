@@ -146,3 +146,24 @@ export const TRIMBLE_CONNECT_ECOM_API_URI_FACTORY = new InjectionToken<Environme
 
   // connect simple API
 });
+
+/**
+  URI factory for the Trimble Connect Files and Folders API
+**/
+export const TRIMBLE_CONNECT_API_URI = new InjectionToken<string>('TRIMBLE_CONNECT_API_URI', {
+  providedIn: 'root',
+  factory: () => {
+    const env = inject(ENVIRONMENT_TYPE);
+    const region = inject(ENVIRONMENT_REGION);
+
+    switch (env) {
+      case 'dev':
+      case 'stg':
+        return 'https://app.stage.connect.trimble.com/tc/api/2.0';
+      case 'prod':
+        return region === 'EU' ? 'https://app21.connect.trimble.com/tc/api/2.0' : 'https://app.connect.trimble.com/tc/api/2.0';
+      default:
+        throw new Error(`Unsupported environment type: ${env}`);
+    }
+  },
+});
