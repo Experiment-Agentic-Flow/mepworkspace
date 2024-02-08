@@ -429,10 +429,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
     const annotationDetails = {
-          annotationGroup: annotationGroup,
-          countedCount: countedCount,
-          countedLength: countedLength,
-        };
+      annotationGroup: annotationGroup,
+      countedCount: countedCount,
+      countedLength: countedLength,
+    };
     this.graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
   }
 

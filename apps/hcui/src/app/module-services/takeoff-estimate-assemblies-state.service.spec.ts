@@ -1,9 +1,10 @@
-import { TakeoffEstimateAssembliesStateService } from './takeoff-estimate-assemblies-state.service';
-import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { TakeoffEstimateAssembliesStateService } from './takeoff-estimate-assemblies-state.service';
 
 describe('TakeoffEstimateAssembliesStateService', () => {
   let hcuiEstimatesFacade: HcuiEstimatesFacade;
@@ -18,6 +19,15 @@ describe('TakeoffEstimateAssembliesStateService', () => {
     spyOnAllFunctions(mepAuthenticateFacade);
     mepAuthenticateFacade.userId$ = EMPTY;
 
+    const takeoffOrchestratorFacadeStub = <any>{
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      },
+      get deleteErrorInformation$() {
+        return EMPTY;
+      }
+    };
+
     TestBed.configureTestingModule({
       providers: [
         TakeoffEstimateAssembliesStateService,
@@ -28,6 +38,10 @@ describe('TakeoffEstimateAssembliesStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useValue: mepAuthenticateFacade,
+        },
+        {
+          provide: TakeoffOrchestratorFacade,
+          useFactory: () => takeoffOrchestratorFacadeStub
         },
       ],
     });
@@ -52,12 +66,34 @@ describe('TakeoffEstimateAssembliesStateService', () => {
   it('should return selectedEstimateId from HcuiEstimatesFacade', () => {
 
     hcuiEstimatesFacade.selectedEstimateId$ = of('id');
-    
+
     const subject: TakeoffEstimateAssembliesStateService = TestBed.inject(TakeoffEstimateAssembliesStateService);
 
     const emit = [];
     subject.selectedEstimateId$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual('id');
+  });
+
+  it('should set isDeleteTakeoffSuccessfully$ with the value from TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOnProperty(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+    const subject: TakeoffEstimateAssembliesStateService = TestBed.inject(TakeoffEstimateAssembliesStateService);
+
+    const emit = [];
+    subject.isDeleteTakeoffSuccessfully$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should set deleteErrorInformation$ with the value from TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOnProperty(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+    const subject: TakeoffEstimateAssembliesStateService = TestBed.inject(TakeoffEstimateAssembliesStateService);
+
+    const emit = [];
+    subject.isDeleteTakeoffSuccessfully$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
   });
 });

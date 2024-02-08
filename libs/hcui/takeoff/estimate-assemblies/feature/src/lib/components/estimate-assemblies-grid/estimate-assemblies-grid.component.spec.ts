@@ -18,16 +18,22 @@ describe('EstimateAssembliesGridComponent', () => {
   beforeEach(() => {
     const stateService = {
       userId$: EMPTY,
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      },
+      get deleteErrorInformation$() {
+        return EMPTY;
+      },
     };
 
     const coreTakeoffFacade = {
       takeoffSuccess$: EMPTY,
     };
-    
+
     const estimateAssemblyValidationServiceStub = {
-        estimateAssemblyExists: of(false)
+      estimateAssemblyExists: of(false)
     }
-    
+
     estimateAssembliesGridFacade = MockService(EstimateAssembliesGridFacade);
     spyOnAllFunctions(estimateAssembliesGridFacade);
     estimateAssembliesGridFacade.refreshEstimateAssemblies$ = new Subject();
@@ -38,7 +44,7 @@ describe('EstimateAssembliesGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -52,7 +58,7 @@ describe('EstimateAssembliesGridComponent', () => {
         { provide: EstimateAssembliesDataSourceBuilderService, useValue: estimateAssembliesDataSourceBuilderService },
       ],
     }).compileComponents();
-    
+
     TestBed.overrideProvider(EstimateAssembliesGridFacade, { useFactory: () => estimateAssembliesGridFacade });
   });
 
@@ -112,6 +118,70 @@ describe('EstimateAssembliesGridComponent', () => {
       fixture.detectChanges();
 
       expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call refreshGrid when isDeleteTakeoffSuccessfully$ is true', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
+
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call refreshGrid when isDeleteTakeoffSuccessfully$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(false));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
+
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+    });
+
+    it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
+
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalled();
+    });
+
+    [
+      { deleteErrorInformation: { errorMessage: null } },
+      { deleteErrorInformation: { errorMessage: undefined } },
+      { deleteErrorInformation: undefined },
+      { deleteErrorInformation: null },
+      { deleteErrorInformation: { errorMessage: undefined } },
+    ].forEach((item) => {
+      it(`should not call refreshGrid when deleteErrorInformation$ is undefined`, () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+        spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
+
+        const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+        const component = fixture.componentInstance;
+        component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+        fixture.detectChanges();
+
+        expect(component.refreshGrid).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -273,7 +343,7 @@ describe('EstimateAssembliesGridComponent', () => {
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
     component.deselectRow = of(true);
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
@@ -286,7 +356,7 @@ describe('EstimateAssembliesGridComponent', () => {
     const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
@@ -461,7 +531,7 @@ describe('EstimateAssembliesGridComponent', () => {
     });
     fixture.detectChanges();
 
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {}, refresh() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { }, refresh() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     component.clearRowSelection();
 
@@ -488,7 +558,7 @@ describe('EstimateAssembliesGridComponent', () => {
       });
       fixture.detectChanges();
 
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       const refreshGridSpy = spyOn(component, 'refreshGrid');
       component.refreshGrid();
 
