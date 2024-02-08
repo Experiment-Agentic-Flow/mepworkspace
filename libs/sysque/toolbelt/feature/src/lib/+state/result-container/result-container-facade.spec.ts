@@ -61,7 +61,7 @@ describe('ResultContainerFacade', () => {
 
   it('should dispatch searchForCurateSearchAction and showAddFittingResultPanelAction when getNext is called', () => {
     const lastCurateSearchQuery = new CurateSearchVm();
-    const count = 5; // or any other number you want to test with
+    const count = 5; 
   
     const searchForCurateSearchActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
     const showAddFittingResultPanelActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
@@ -86,7 +86,7 @@ describe('ResultContainerFacade', () => {
   });
   
   it('should select selectCurateSearchResult when selectCurateSearchResult is called', (done) => {
-    const curateSearchResult = [{ /* your ResultInformation here */ }];
+    const curateSearchResult = [{  }];
     store.select = jest.fn().mockReturnValue(of(curateSearchResult));
   
     facade.selectCurateSearchResult().subscribe((result) => {
@@ -110,7 +110,7 @@ describe('ResultContainerFacade', () => {
   
   it('should dispatch searchForCurateSearchAction and showAddFittingResultPanelAction when getNext is called', () => {
     const lastCurateSearchQuery = new CurateSearchVm();
-    const count = 5; // or any other number you want to test with
+    const count = 5; 
   
     const searchForCurateSearchActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
     const showAddFittingResultPanelActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
@@ -134,7 +134,7 @@ describe('ResultContainerFacade', () => {
   });
   
   it('should select selectCurateSearchResult when selectCurateSearchResult is called', (done) => {
-    const curateSearchResult = [{ /* your ResultInformation here */ }];
+    const curateSearchResult = [{  }];
     store.select = jest.fn().mockReturnValue(of(curateSearchResult));
   
     facade.selectCurateSearchResult().subscribe((result) => {
@@ -145,10 +145,7 @@ describe('ResultContainerFacade', () => {
   });
   
   it('should get localStorageUpdate$ when getLocalStorageUpdate is called', (done) => {
-    const localStorageUpdate = 'test';
-  //  facade.localStorageService.localStorageUpdate$ = of(localStorageUpdate);
-  
-    facade.getLocalStorageUpdate().subscribe((result) => {
+    const localStorageUpdate = 'test';facade.getLocalStorageUpdate().subscribe((result) => {
       expect(result).toEqual(localStorageUpdate);
       done();
     });
@@ -156,14 +153,29 @@ describe('ResultContainerFacade', () => {
   
   it('should get a localStorage item when getLocalStorageItem is called', () => {
     const key = 'testKey';
-    const value = 'testValue';
-   // facade.localStorageService.getStorage = jest.fn().mockReturnValue(value);
-  
-    const result = facade.getLocalStorageItem(key);
-  
-    //expect(facade.localStorageService.getStorage).toHaveBeenCalledWith(key);
+    const value = 'testValue';const result = facade.getLocalStorageItem(key);
     expect(result).toEqual(value);
   });
+
+
+  
+  it('should subscribe to addFittingTabFacade.notifySelectorChange and set result$ to selectCurateSearchResult when data is "curatesearch"', () => {
+    
+    addFittingTabFacade = {
+      notifySelectorChange: {
+        next: jest.fn().mockReturnValue('curatesearch'),
+  
+        subscribe: jest.fn().mockReturnValue('curateSearch'),
+      },
+    };
+    
+    const mockData = 'curateSearch';
+    const mockResult = [{}];
+    facade.selectCurateSearchResult = jest.fn().mockReturnValue(of(mockResult));
+    addFittingTabFacade.notifySelectorChange.next(mockData);
+    expect(facade.notifySelectorChange$.getValue()).toEqual(mockData);
+  });
+  
 
 
 });
