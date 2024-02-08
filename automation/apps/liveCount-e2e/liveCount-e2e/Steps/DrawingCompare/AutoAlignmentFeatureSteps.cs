@@ -1,5 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.DrawingCompare.Common;
+using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingCompare.Helper;
 using MEP.automation.drawingCompare.Pages;
@@ -32,7 +32,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
 
     #region Data
 
-    private DrawingCompareCommon drawingCompareCommon = JsonConvert.DeserializeObject<List<DrawingCompareCommon>>(File.ReadAllText(@"TestData/DrawingCompare/Common/Common.json"))[0];
+    private DrawingData drawingCompareCommon = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
 
     #endregion Data
