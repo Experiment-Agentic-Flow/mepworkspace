@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -24,7 +24,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./content-list-tree.component.scss'],
   providers: [ContentListTreeFacade],
 })
-export class ContentListTreeComponent implements OnInit {
+export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
 
   contentListTreeDataSource: DataSource;
@@ -71,6 +71,10 @@ export class ContentListTreeComponent implements OnInit {
 
   ngOnInit(): void {
     this.contentListTreeFacade.loadLists(this.categories);
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    this.contentListTreeFacade.loadLists(changes.categories.currentValue);
   }
 
   onSelectionChanged(e) {

@@ -45,6 +45,11 @@ export const listCollapsed = createAction('[Content List Management] List Collap
 
 export const listExpanded = createAction('[Content List Management] List Expanded', props<{ listId: string }>());
 
+export const expandedListsLoadedSuccess = createAction(
+  '[Content List Management] Expanded Lists Loaded Success',
+  props<{ loadedLists: ContentList[] }>()
+);
+
 export const listsLoadedSuccess = createAction(
   '[Content List Management] Lists Loaded Success',
   props<{ loadedLists: ContentList[] }>()
