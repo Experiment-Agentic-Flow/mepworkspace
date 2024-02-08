@@ -19,18 +19,10 @@ export class IdentityService {
     public storageService: StorageService,
   ) { }
 
+// function to navigate to TID login and set the redirect url to the final route
 public navigateToTIDLogin(finalRoute: string) {
   this.storageService.setRedirectUrl(finalRoute);
-  const url = new URL(window.location.href);
-  const isAutomation = url.searchParams.get('automation');
-  if(isAutomation && isAutomation === 'true') {
-    // eslint-disable-next-line max-len
-    this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}&identity_provider=trimble_automation`);
-  }
-  else {
-    // eslint-disable-next-line max-len
-    this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}`);
-  }
+  this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}`);
 }
 
 public navigate(url: string) {
