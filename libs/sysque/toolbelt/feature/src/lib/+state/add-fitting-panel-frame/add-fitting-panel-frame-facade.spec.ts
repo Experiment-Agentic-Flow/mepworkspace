@@ -1,32 +1,32 @@
-
-
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { getFittingsListAction, getCategoryListAction, sendPopupRoutingAction } from '../toolbelt.actions';
+import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
 import { of } from 'rxjs';
-import { selectCategories, selectFittings } from '../tool-belt.selector';
+import { selectCategories, selectFittings, selectSystemInfo } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { AddFittingPanelFrameFacade } from './add-fitting-panel-frame-facade';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
-import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 describe('AddFittingPanelFrameFacade', () => {
   let store: MockStore;
   let facade: AddFittingPanelFrameFacade;
   let localStorageService: LocalStorageService;
-  let stateManager:SystemStateManager ;;
+  let stateManager: SystemStateManager;
   let backendService: BackendService;
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         AddFittingPanelFrameFacade,
         provideMockStore(),
-        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() }} ,
-        {provide: SystemStateManager, useValue: {saveChanges : jest.fn()}},
-        {provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() }}}
+        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } },
+        { provide: SystemStateManager, useValue: { saveChanges: jest.fn() } },
+        { provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() } } },
       ],
     });
 
@@ -37,22 +37,24 @@ describe('AddFittingPanelFrameFacade', () => {
     backendService = TestBed.inject(BackendService);
   });
 
-
   it('should send request to get category list when notifyGetCategoryListAction is called', (done) => {
     const systemName = 'testSystem';
     const categories: TabDescription[] = [];
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(categories);
-  
+
     facade.notifyGetCategoryListAction(systemName).subscribe((result) => {
       expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetCategories', [systemName]);
       expect(result).toEqual(categories);
       done();
     });
   });
-  
 
   it('should select categories when selectCategories is called', (done) => {
-    const categories = [{ /* your TabDescription here */ }];
+    const categories = [
+      {
+        /* your TabDescription here */
+      },
+    ];
     store.select = jest.fn().mockReturnValue(of(categories));
 
     facade.selectCategories().subscribe((result) => {
@@ -83,7 +85,9 @@ describe('AddFittingPanelFrameFacade', () => {
   });
 
   it('should select fittings when selectFitting is called', (done) => {
-    const fittings = [{ /* your Item here */ }];
+    const fittings = [
+      {},
+    ];
     store.select = jest.fn().mockReturnValue(of(fittings));
 
     facade.selectFitting().subscribe((result) => {
@@ -91,5 +95,109 @@ describe('AddFittingPanelFrameFacade', () => {
       expect(result).toEqual(fittings);
       done();
     });
+  });
+
+  it('should get docked state', () => {
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    stateManager.getDockedModeState = jest.fn().mockReturnValue(mockState);
+
+    const result = facade.getDockedState();
+
+    expect(stateManager.getDockedModeState).toHaveBeenCalled();
+    expect(result).toEqual(mockState);
+  });
+
+  it('should get add fitting state', () => {
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    stateManager.getAddFittingModeState = jest.fn().mockReturnValue(mockState);
+
+    const result = facade.getAddFittingState();
+
+    expect(stateManager.getAddFittingModeState).toHaveBeenCalled();
+    expect(result).toEqual(mockState);
+  });
+
+  it('should notify get fittings list action', () => {
+    const systemName = 'testSystem';
+    const categoryName = 'testCategory';
+    const mockItems: Item[] = [];
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(mockItems);
+
+    const result = facade.notifyGetFittingsListAction(systemName, categoryName);
+
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [
+      systemName,
+      categoryName,
+    ]);
+    expect(result).toEqual(mockItems);
+  });
+
+  it('should notify get category list action', (done) => {
+    const systemName = 'testSystem';
+    const mockCategories: TabDescription[] = [];
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(mockCategories);
+
+    facade.notifyGetCategoryListAction(systemName).subscribe((result) => {
+      expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetCategories', [systemName]);
+      expect(result).toEqual(mockCategories);
+      done();
+    });
+  });
+
+  it('should select systems', (done) => {
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    const mockSystemInfo: SystemInfo[] = [];
+    mockState.systemList = mockSystemInfo;
+    stateManager.getAddFittingModeState = jest.fn().mockReturnValue(mockState);
+
+    facade.selectSystems().subscribe((result) => {
+      expect(stateManager.getAddFittingModeState).toHaveBeenCalled();
+      expect(result).toEqual(mockSystemInfo);
+      done();
+    });
+  });
+
+  it('should update system list', (done) => {
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    const mockSystemInfo: SystemInfo[] = [];
+    stateManager.getAddFittingModeState = jest.fn().mockReturnValue(mockState);
+    stateManager.setAddFittingState = jest.fn();
+    store.dispatch = jest.fn();
+    store.select = jest.fn().mockReturnValue(of(mockSystemInfo));
+
+    facade.updateSystemList();
+
+    setTimeout(() => {
+      expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemInfo());
+      expect(store.select).toHaveBeenCalledWith(selectSystemInfo);
+      expect(stateManager.setAddFittingState).toHaveBeenCalledWith(mockState);
+      done();
+    });
+  });
+
+  it('should update system list', (done) => {
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    const mockSystemInfo: SystemInfo[] = [];
+    stateManager.getAddFittingModeState = jest.fn().mockReturnValue(mockState);
+    stateManager.setAddFittingState = jest.fn();
+    store.dispatch = jest.fn();
+    store.select = jest.fn().mockReturnValue(of(mockSystemInfo));
+
+    facade.updateSystemList();
+
+    setTimeout(() => {
+      expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemInfo());
+      expect(store.select).toHaveBeenCalledWith(selectSystemInfo);
+      expect(stateManager.setAddFittingState).toHaveBeenCalledWith(mockState);
+      done();
+    });
+  });
+
+  it('should save changes when saveChanges is called', () => {
+    const actionName = 'testAction';
+
+    facade.saveChanges(actionName);
+
+    expect(stateManager.saveChanges).toHaveBeenCalledWith(actionName);
   });
 });

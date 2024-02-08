@@ -758,7 +758,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               children: null,              
               annotationProperties: {
                 annotationSourceName: 'recepticle'
-              }
+              },
+              laborValues: undefined,
             },
             <any>{
               isAutomaticFitting: fittingSolution1.isAutomaticFitting,
