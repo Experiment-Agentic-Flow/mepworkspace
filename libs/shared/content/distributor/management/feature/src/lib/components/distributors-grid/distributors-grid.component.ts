@@ -233,9 +233,8 @@ export class DistributorsGridComponent implements OnInit {
       this.distributorManagementFacade.loadContacts(pageNumber, 100);
 
       this.distributorManagementFacade.isLoadContactsFailure$.pipe(take(1)).subscribe((_) => {
-        this.showBusy = false;
         this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadContactsFailure'));
-        reject({data: [], totalCount: 0});
+        resolve({ contacts: [], totalPages: 0 });
       });
 
       this.distributorManagementFacade.contacts$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {

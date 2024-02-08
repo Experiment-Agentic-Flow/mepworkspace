@@ -27,7 +27,7 @@ import { Component } from '@angular/core';
         </mep-chip>
 
         <dx-tooltip *ngIf="cell.data" [target]="target" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-          <p class="margins-0" *ngFor="let email of dispalyEmails(cell.data.contacts.slice(1))">{{email}}</p>
+          <p class="no-margins" *ngFor="let email of dispalyEmails(cell.data.contacts.slice(1))">{{email}}</p>
         </dx-tooltip>
       </div>
     </div>
@@ -38,6 +38,7 @@ import { Component } from '@angular/core';
       display: flex;
       height: 100%;
       flex-direction: row;
+      padding: 0;
     }
 
     .dx-template-wrapper {
@@ -45,7 +46,7 @@ import { Component } from '@angular/core';
       padding: 2px 0px;
     }
 
-    .margins-0 {
+    .no-margins {
       margin: 0px;
     }
   `
