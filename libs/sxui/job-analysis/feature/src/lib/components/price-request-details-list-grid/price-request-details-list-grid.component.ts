@@ -8,6 +8,7 @@ import { Observable, Subject, takeUntil } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { DxTreeListComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 @Component({
   selector: 'mep-price-request-details-list-grid',
@@ -21,14 +22,16 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
   isCrossReferencePopUpVisible$: Observable<boolean>;
   @ViewChild('priceRequestDetailTreeListGrid', { static: false }) dataGrid: DxTreeListComponent;
   parentRowsCount: string;
+  isBusy = true;
   private readonly unsubscribe = new Subject<void>();
-
+  readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';
 
   constructor(
     private router: Router,
     private jobAnalysisFacade: JobAnalysisFacade,
     private cdref: ChangeDetectorRef,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
   ) {
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
     if(!this.breadcrumbList) {
@@ -40,44 +43,31 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
 
   ngOnInit(): void {
     this.isCrossReferencePopUpVisible$ = this.jobAnalysisFacade.isCrossReferencePopUpVisible$;
-    this.getJobsByPriceRequestId().then((jobsResponse) => {
-      this.priceRequestDetailsDataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: this.mapJobsResponseData(jobsResponse),
-        }),
-        requireTotalCount: true,
-      });
-    });
+    this.loadJobs();
   }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
 
-  async getJobsByPriceRequestId(): Promise<JobsResponseDataItemModel[]> {
-    let jobs: JobsResponseDataItemModel[] = [];
-    const response = await this.loadJobs();
-    jobs = [...response.data];
-
-    for (let index = 1; jobs.length < response.totalCount; index++) {
-      const nextPageResponse = await this.loadJobs(index);
-      jobs = jobs.concat(nextPageResponse.data);
-    }
-
-    return jobs;
-  }
-
-  async loadJobs(
-      skip = 0,
-  ): Promise<{ data: JobsResponseDataItemModel[]; totalCount: number }> {
-    return new Promise((resolve) => {
-      this.jobAnalysisFacade.getJobsByPriceRequestId('0cc2ddef-cdf4-4343-bc6e-e98bf3cf6fe3', skip * 100);
-      this.jobAnalysisFacade.jobs$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
-        if (response && response.data) {
-          resolve({ data: response.data, totalCount: response.totalCount });
-        }
-      });
+  loadJobs(): void {
+    this.jobAnalysisFacade.getJobsByPriceRequestIdErrorMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((errorMessage: string) => {
+      if (errorMessage) {
+        this.isBusy = false;
+        this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.loadJobsError`));
+      }
+    });
+    this.jobAnalysisFacade.jobs$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+      if (response && response.data) {
+        this.priceRequestDetailsDataSource = new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: this.mapJobsResponseData(response.data),
+          }),
+          requireTotalCount: true,
+        });
+        this.isBusy = false;
+      }
     });
   }
 
@@ -88,6 +78,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
       qty: data.request.quantity,
       reqManufacturer: data.request.manufacturerName,
       reqManufacturerCatalogCode: data.request.manufacturerCatalogCode,
+      description: data.response.itemDescription,
       resManufacturer: data.response.manufacturerName,
       resManufacturerCatalogCode: data.response.manufacturerCatalogCode,
       price: data.response.price,
@@ -95,7 +86,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
       matchStatus: data.matchStatus,
       responseStatus: data.responseStatus,
       altItems: data.altItems,
-      alt: data.altItems.length,
+      alt: data.altItems?.length,
     }));
   }
 
