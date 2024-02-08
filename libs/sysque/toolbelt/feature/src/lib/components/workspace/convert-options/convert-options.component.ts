@@ -74,24 +74,16 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
+    if (event.key === GlobalConstants.PLACECOUPLING_RESPONSE || event.key === GlobalConstants.CONVERTSYSTEM_RESPONSE) {
       if (JSON.parse(event.newValue) === '') {
         return;
       } else {
         this.showAlertForConvertSystem(event);
       }
-      this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
-      this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
-      this.localStorageService.updateStorage('msgContent', this.msgcontent);
+      this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.msgcontent);
     }
-
-    //  if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
-    //   if (JSON.parse(event.newValue) === '') {
-    //     return;
-    //   } else {
-
-    //   }
-    // }
   }
 
   showAlertForConvertSystem(event: StorageEvent) {
@@ -132,7 +124,7 @@ export class ConvertOptionsComponent implements OnInit {
 
   closeWindow() {
     this.visible = false;
-    const response = this.messageHandler.sendRequest('CloseBtnClick');
+    const response = this.messageHandler.sendRequest(GlobalConstants.CloseBtnClick);
     this.ngOnDestroy();
     this.close.emit();
   }
@@ -141,7 +133,7 @@ export class ConvertOptionsComponent implements OnInit {
     this.convertSystemInfo.SystemName = this.systemName;
     this.convertSystemInfo.IsIgnoreChecked = this.isIgnore;
     this.convertSystemInfo.IsRetainChecked = this.isRetain;
-    this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
+    this.messageHandler.sendRequest(GlobalConstants.ApplyBtnClick, [this.convertSystemInfo]);
     this.closeWindow();
   }
   showAlert() {
@@ -160,7 +152,7 @@ export class ConvertOptionsComponent implements OnInit {
       this.btnContent = 'Place';
       this.componentTitle = 'Place Couplings';
     }
-    this.localStorageService.updateStorage('convertOptionTitle', JSON.stringify(this.componentTitle));
+    this.localStorageService.updateStorage(GlobalConstants.CONVERT_OPTION_TITLE, JSON.stringify(this.componentTitle));
   }
 
   showSysQuseAlert() {
@@ -172,24 +164,24 @@ export class ConvertOptionsComponent implements OnInit {
 
   onRetainValueChanged(event: any) {
     this.isRetain = event.detail;
-    const response = this.messageHandler.sendRequest('UpdateRetainValue', [this.isRetain]);
+    const response = this.messageHandler.sendRequest(GlobalConstants.UpdateRetainValue, [this.isRetain]);
   }
   onIgonreValueChanged(event: any) {
     this.isIgnore = event.detail;
-    const response = this.messageHandler.sendRequest('UpdateIsIgnoreValue', [this.isIgnore]);
+    const response = this.messageHandler.sendRequest(GlobalConstants.UpdateRetainValue, [this.isIgnore]);
   }
 
   ValidateSelection() {
-    this.localStorageService.updateStorage('ConvertSystemResponse', '');
-    this.localStorageService.updateStorage('PlaceCouplingResponse', '');
-    this.localStorageService.updateStorage('msgTitle', '');
-    this.localStorageService.updateStorage('msgContent', '');
-    const response = this.messageHandler.sendRequest('ValidateSelection', [this.dockedState]);
+    this.localStorageService.updateStorage(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
+    this.localStorageService.updateStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
+    this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, '');
+    this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, '');
+    const response = this.messageHandler.sendRequest(GlobalConstants.ValidateSelection, [this.dockedState]);
     if (response != null) {
       if (response == ConvertOptionReturnCodes.NoSelection.toString()) {
-        this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
-        this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
-        this.localStorageService.updateStorage('msgContent', 'Please Select at least one System.');
+        this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
+        this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+        this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Please Select at least one System.');
       } else {
         this.service.onShowWindow();
         this.initializeData();
@@ -198,7 +190,7 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   initializeData() {
-    const response = this.messageHandler.sendRequest('InitializeData');
+    const response = this.messageHandler.sendRequest(GlobalConstants.InitializeData);
     if (response != null) {
       this.convertSystemInfo.SystemName = response.systemName;
       this.convertSystemInfo.IsIgnoreChecked = response.isIgnoreChecked;
@@ -207,7 +199,7 @@ export class ConvertOptionsComponent implements OnInit {
     }
     if (!this.convertSystemInfo.ShowLabel) {
       this.itemList = this.itemList.filter((x) => x != 'Conduit ID, Conduit Number, and Conduit Filter');
-      this.messageHandler.sendRequest('ChangeDialogDimensions', [this.height + 10]);
+      this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [this.height + 10]);
       this.height = this.height - 45;
     }
   }
