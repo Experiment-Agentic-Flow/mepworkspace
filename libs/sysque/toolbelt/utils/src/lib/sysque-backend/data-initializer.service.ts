@@ -56,16 +56,15 @@ export class DataInitializerService {
     return of(result);
   }
   getDockVariables(systemName: any) {
-    const result = this.messageHandler.sendRequest('GetDockableVariable',[systemName]);
+    const result = this.messageHandler.sendRequest('GetDockableVariable', [systemName]);
     return of(result as boolean[]);
   }
 
-  getCircuitList(projectName:string,panelName:string) {
-    const result = this.messageHandler.sendRequest('GetCircuitList',[projectName,panelName]);
+  getCircuitList(projectName: string, panelName: string) {
+    const result = this.messageHandler.sendRequest('GetCircuitList', [projectName, panelName]);
     return of(result as string[]);
   }
   InitializeProjectList(systemName: string): Observable<string[]> {
-    
     const result = this.messageHandler.sendRequest('GetProjectList', [systemName]);
     return of(result as string[]);
   }
@@ -77,12 +76,12 @@ export class DataInitializerService {
 
   getProcessStatus() {
     const result = this.messageHandler.sendRequest('GetProcessStatus');
-    return of({value: result})
+    return of({ value: result });
   }
 
-  getSystemType(systemName:string) {
+  getSystemType(systemName: string) {
     const result = this.messageHandler.sendRequest('GetSystemsType', [systemName]);
-    return of({value: result})
+    return of({ value: result });
   }
 
   getDockPanelList() {
@@ -90,16 +89,16 @@ export class DataInitializerService {
     return of(result as PanelDetails[]);
   }
 
-  updateHangerNeeded(systemName: string,isChecked: boolean) {
-    const result = this.messageHandler.sendRequest('UpdateIsHangerNeeded', [systemName,isChecked]);
-    return of({value: result})
+  updateHangerNeeded(systemName: string, isChecked: boolean) {
+    const result = this.messageHandler.sendRequest('UpdateIsHangerNeeded', [systemName, isChecked]);
+    return of({ value: result });
   }
-  updateClearance(systemName: string,isChecked: boolean) {
-    const result = this.messageHandler.sendRequest('UpdateIsClearance', [systemName,isChecked]);
-    return of({value: result})
+  updateClearance(systemName: string, isChecked: boolean) {
+    const result = this.messageHandler.sendRequest('UpdateIsClearance', [systemName, isChecked]);
+    return of({ value: result });
   }
-  updateOnlyFitting(systemName: string,isChecked: boolean) {
-    const result = this.messageHandler.sendRequest('UpdateIsOnlyFitting', [systemName,isChecked]);
-    return of({value: result})
+  updateOnlyFitting(systemName: string, isChecked: boolean) {
+    const result = this.messageHandler.sendRequest('UpdateIsOnlyFitting', [systemName, isChecked]);
+    return of({ value: result });
   }
 }

@@ -18,7 +18,6 @@ import {
   InitializePanelListSuccess,
   getDockableCircuitListSuccess,
   InitializeDockableVariablesSuccess,
-
   updateIsClearanceSuccess,
   updateOnlyFittingSuccess,
   updateIsHangerNeededSuccess,
@@ -28,7 +27,6 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
 import { SysqueElectricalState, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { CurateSearchVm } from '../models/curate-search-vm';
-;
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { PanelList } from '../models/paneldata-info';
@@ -54,17 +52,17 @@ export interface ToolBeltState {
   treeViewItems: any;
   updatedTreeViewItem: FittingTreeView;
   projectList: string[];
-  wireFillList:string[];
-  varList:boolean[];
-  processStatus:BooleanObject;
+  wireFillList: string[];
+  varList: boolean[];
+  processStatus: BooleanObject;
   isCableTaryType: BooleanObject;
   dockablePanelList: PanelDetails[];
-  circuitList:string[];
-  dockVariables:boolean[];
-  isHangerUpdated : BooleanObject;
-  isClearanceUpdated : BooleanObject;
-  updatedIsOnlyFitting : BooleanObject;
-  updated:BooleanObject;
+  circuitList: string[];
+  dockVariables: boolean[];
+  isHangerUpdated: BooleanObject;
+  isClearanceUpdated: BooleanObject;
+  updatedIsOnlyFitting: BooleanObject;
+  updated: BooleanObject;
 }
 
 export const initialState: ToolBeltState = {
@@ -78,23 +76,22 @@ export const initialState: ToolBeltState = {
   manageMode: false,
   curateSearchLastIndex: 0,
   hideGetMoreCurateSearchResult: true,
-  rootPath: "",
-  updateRootPath: "",
+  rootPath: '',
+  updateRootPath: '',
   treeViewItems: [],
   updatedTreeViewItem: new FittingTreeView(),
   projectList: [],
-  wireFillList:[],
-  varList:[],
-  processStatus: {value: false } as BooleanObject,
-  isCableTaryType: {value: false } as BooleanObject,
+  wireFillList: [],
+  varList: [],
+  processStatus: { value: false } as BooleanObject,
+  isCableTaryType: { value: false } as BooleanObject,
   dockablePanelList: [],
-  circuitList:[],
-  dockVariables:[false,false],
-  isHangerUpdated : {value: false } as BooleanObject,
-  isClearanceUpdated : {value: false } as BooleanObject,
-  updatedIsOnlyFitting : {value: false } as BooleanObject,
-  updated: {value: false } as BooleanObject
-  
+  circuitList: [],
+  dockVariables: [false, false],
+  isHangerUpdated: { value: false } as BooleanObject,
+  isClearanceUpdated: { value: false } as BooleanObject,
+  updatedIsOnlyFitting: { value: false } as BooleanObject,
+  updated: { value: false } as BooleanObject,
 };
 
 export const toolbeltReducer = createReducer(
@@ -107,18 +104,18 @@ export const toolbeltReducer = createReducer(
 
   on(InitializeSystemInfoSuccess, (state, action) => {
     localStorage.setItem('systemInfo', JSON.stringify(action.systemInfo));
-    return ({
-    ...state,
-    systemInfo: action.systemInfo,
-  });
-}),
+    return {
+      ...state,
+      systemInfo: action.systemInfo,
+    };
+  }),
 
   on(UpdateSystemInfoSuccess, (state, action) => {
     localStorage.setItem('systemInfo', JSON.stringify(action.systemInfo));
-    return ({
+    return {
       ...state,
       systemInfo: action.systemInfo,
-    });
+    };
   }),
 
   on(InitializeHangerSpecificationsSuccess, (state, action) => ({
@@ -158,10 +155,10 @@ export const toolbeltReducer = createReducer(
 
   on(UpdateRootPathSuccess, (state, action) => {
     localStorage.setItem('rootPath', JSON.stringify(action.updatedRootPath));
-    return ({
+    return {
       ...state,
       updateRootPath: action.updatedRootPath,
-    });
+    };
   }),
   on(initializeProjectListSuccess, (state, action) => ({
     ...state,
@@ -195,19 +192,19 @@ export const toolbeltReducer = createReducer(
 
   on(InitializeDockableVariablesSuccess, (state, action) => ({
     ...state,
-    dockVariables:action.itemList,
+    dockVariables: action.itemList,
   })),
 
   on(updateIsHangerNeededSuccess, (state, action) => ({
     ...state,
-    isHangerUpdated:action.isHangerUpdated,
+    isHangerUpdated: action.isHangerUpdated,
   })),
   on(updateIsClearanceSuccess, (state, action) => ({
     ...state,
-    isClearanceUpdated:action.isClearanceUpdated,
+    isClearanceUpdated: action.isClearanceUpdated,
   })),
   on(updateOnlyFittingSuccess, (state, action) => ({
     ...state,
-    updated:action.isOnlyFittingUpdated,
-  })),
+    updated: action.isOnlyFittingUpdated,
+  }))
 );

@@ -10,8 +10,9 @@ import {
   setAddFittingModeAction,
   setManageModeAction,
   getCategoryListActionSuccess,
-  UpdateSystemInfoSuccess, getFittingsListActionSuccess,
-   UpdateRootPathSuccess,
+  UpdateSystemInfoSuccess,
+  getFittingsListActionSuccess,
+  UpdateRootPathSuccess,
   InitializeRootPathSuccess,
   updateOnlyFittingSuccess,
   initializeProjectListSuccess,
@@ -125,8 +126,6 @@ describe('ToolBelt Reducer', () => {
     expect(result.sysquePopupConfig).toEqual(null);
   });
 
-  
-
   it('should set addFittingMode to true when setAddFittingModeAction is dispatched', () => {
     const action = setAddFittingModeAction({ mode: true });
     const state = toolbeltReducer(initialState, action);
@@ -193,27 +192,26 @@ describe('ToolBelt Reducer', () => {
         distFromFittings: '',
         distFromCouplings: '',
         distFromBeam: '',
-        diameter: '', 
+        diameter: '',
         depth: '',
         width: '',
         errorRodLength: '',
         errorHangerColor: '',
-        rodDiameter: '', 
+        rodDiameter: '',
         noOverride: false,
         itemType: '',
         isEditViewSettings: false,
         isHanger: '',
         isSysQueConnectOn: false,
         offSetType: '',
-        bendType: ''
-      }
+        bendType: '',
+      },
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
     const result = toolbeltReducer(state, action);
 
     expect(result.fittingsList).toEqual(fittingsList);
   });
-
 
   it('should get root path', () => {
     const action = UpdateRootPathSuccess({ updatedRootPath: '' });
@@ -228,8 +226,6 @@ describe('ToolBelt Reducer', () => {
     const state = toolbeltReducer(initialState, action);
     expect(state.rootPath).toEqual('');
   });
-
-
 
   it('should handle initializeProjectListSuccess', () => {
     const projectList = [];
@@ -246,14 +242,14 @@ describe('ToolBelt Reducer', () => {
   });
 
   it('should handle getProcessFittingStatusSuccess', () => {
-    const status :  BooleanObject = { value: false };
+    const status: BooleanObject = { value: false };
     const action = getProcessFittingStatusSuccess({ status });
     const result = toolbeltReducer(initialState, action);
     expect(result.processStatus).toEqual(status);
   });
 
   it('should handle getSystemTypeSuccess', () => {
-    const isPanelType :  BooleanObject = { value: false };
+    const isPanelType: BooleanObject = { value: false };
     const action = getSystemTypeSuccess({ isPanelType });
     const result = toolbeltReducer(initialState, action);
     expect(result.isCableTaryType).toEqual(isPanelType);
@@ -281,14 +277,14 @@ describe('ToolBelt Reducer', () => {
   });
 
   it('should handle updateIsHangerNeededSuccess', () => {
-    const isHangerUpdated :  BooleanObject = { value: false };
+    const isHangerUpdated: BooleanObject = { value: false };
     const action = updateIsHangerNeededSuccess({ isHangerUpdated });
     const result = toolbeltReducer(initialState, action);
     expect(result.isHangerUpdated).toEqual(isHangerUpdated);
   });
 
   it('should handle updateIsClearanceSuccess', () => {
-    const isClearanceUpdated : BooleanObject = { value: false };
+    const isClearanceUpdated: BooleanObject = { value: false };
     const action = updateIsClearanceSuccess({ isClearanceUpdated });
     const result = toolbeltReducer(initialState, action);
     expect(result.isClearanceUpdated).toEqual(isClearanceUpdated);
@@ -300,5 +296,4 @@ describe('ToolBelt Reducer', () => {
     const result = toolbeltReducer(initialState, action);
     expect(result.updated).toEqual(isOnlyFittingUpdated);
   });
-
 });

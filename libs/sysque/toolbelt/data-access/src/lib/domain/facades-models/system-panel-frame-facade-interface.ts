@@ -1,67 +1,70 @@
-import { InjectionToken } from "@angular/core";
-import { Observable } from "rxjs";
-import { Item } from "../item";
-import { TabDescription } from "../tab-description";
-import { SystemInfo } from "../system-info";
-import { BooleanObject, SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
-import { TooltipItem } from "../tooltip-item";
-import { PanelDetails } from "libs/sysque/toolbelt/feature/src/lib/models/panel-detail";
+import { InjectionToken } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Item } from '../item';
+import { TabDescription } from '../tab-description';
+import { SystemInfo } from '../system-info';
+import { BooleanObject, SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
+import { TooltipItem } from '../tooltip-item';
+import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
 
-export interface ISystemPanelFrameFacade{
-    
-    getAddFittingState():SysqueElectricalState;
+export interface ISystemPanelFrameFacade {
+  getAddFittingState(): SysqueElectricalState;
 
-    getDockedState():SysqueElectricalState;
+  getDockedState(): SysqueElectricalState;
 
-    notifyGetFittingsListAction(system: string, value: any): unknown;
+  notifyGetFittingsListAction(system: string, value: any): unknown;
 
-    notifyGetCategoryListAction(systemName: string):void;
+  notifyGetCategoryListAction(systemName: string): void;
 
-    selectCategories(): Observable<TabDescription[]>;
+  selectCategories(): Observable<TabDescription[]>;
 
-    updateLocalStorage(key: string, value: any):any;
+  updateLocalStorage(key: string, value: any): any;
 
-    sendPopupRoutingAction(route:string, width:number, height:number):any;
+  sendPopupRoutingAction(route: string, width: number, height: number): any;
 
-    selectFitting():Observable<Item[]>;
+  selectFitting(): Observable<Item[]>;
 
-    selectSystems():Observable<SystemInfo[]>;
+  selectSystems(): Observable<SystemInfo[]>;
 
-    getTooltipItemInfo(fittingItem: Item): TooltipItem[];
-   
-    selectDockablePanelList():Observable<PanelDetails[]>;
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[];
 
-    notifyGetDockablePanelListAction():void;
+  selectDockablePanelList(): Observable<PanelDetails[]>;
 
-    checkPanelType(systemName:string):void;
+  notifyGetDockablePanelListAction(): void;
 
-    selectPanelType(): Observable<BooleanObject>;
+  checkPanelType(systemName: string): void;
 
-    getcircuitList(projectName:string,panelName:string):void;
+  selectPanelType(): Observable<BooleanObject>;
 
-    selectCircuitList():Observable<string[]>;
+  getcircuitList(projectName: string, panelName: string): void;
 
-    getLocalStorage(key: string):any;
+  selectCircuitList(): Observable<string[]>;
 
-    getDockableVars(systemName:string):void;
-    selectDockableVars():Observable<boolean[]>;
-    
-    updateHangerNeeded(systemName:string,isChecked:boolean):void;
+  getLocalStorage(key: string): any;
 
-    selectHangerNeeded(): Observable<BooleanObject>;
-    updateClearance(systemName:string,isChecked:boolean):void;
+  getDockableVars(systemName: string): void;
 
-    selectClearance(): Observable<BooleanObject>;
+  selectDockableVars(): Observable<boolean[]>;
 
-    getPorjectList(systemName:string):void;
-    
-    selectProjectList():Observable<string[]>;
+  updateHangerNeeded(systemName: string, isChecked: boolean): void;
 
-    getWireFillList(projectName:string):void;
-    
-    selectWireFillList():Observable<string[]>;
+  selectHangerNeeded(): Observable<BooleanObject>;
+  
+  updateClearance(systemName: string, isChecked: boolean): void;
 
-    updateSystemList():void;
+  selectClearance(): Observable<BooleanObject>;
+
+  getPorjectList(systemName: string): void;
+
+  selectProjectList(): Observable<string[]>;
+
+  getWireFillList(projectName: string): void;
+
+  selectWireFillList(): Observable<string[]>;
+
+  updateSystemList(): void;
 }
 
-export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>('SYSTEM_PANEL_FRAME_FACADE_TOKEN');
+export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(
+  'SYSTEM_PANEL_FRAME_FACADE_TOKEN'
+);

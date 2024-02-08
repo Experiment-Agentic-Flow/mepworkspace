@@ -13,14 +13,18 @@ import { BooleanObject } from '../../models/boolean-object';
 
 @Injectable({ providedIn: 'root' })
 export class ToolbeltFacade implements IToolbeltFacade {
-  constructor(public store: Store, public backendService:BackendService, private localStorageService: LocalStorageService) {}
+  constructor(
+    public store: Store,
+    public backendService: BackendService,
+    private localStorageService: LocalStorageService
+  ) {}
   updateLocalStorage(key: string, value: any) {
-     this.localStorageService.updateStorage(key, value);
+    this.localStorageService.updateStorage(key, value);
   }
   getLocalStorage(key: string) {
     return this.localStorageService.getStorage(key);
   }
-  
+
   sendPopupRoutingAction(itemName: any, width: number, height: number) {
     this.store.dispatch(sendPopupRoutingAction({ route: itemName, width: width, height: height }));
   }
@@ -30,9 +34,9 @@ export class ToolbeltFacade implements IToolbeltFacade {
   }
 
   showWindow() {
-      this.backendService.onShowWindow();
+    this.backendService.onShowWindow();
   }
- 
+
   getProcessStatus() {
     this.store.dispatch(getProcessFittingStatus());
   }
@@ -41,10 +45,9 @@ export class ToolbeltFacade implements IToolbeltFacade {
     return this.store.select(selectProcessFittStatus) as Observable<BooleanObject>;
   }
 
-  updateOnlyFitting(systemName: string,isChecked: boolean): void {
-    if(systemName && systemName!="" && isChecked!=undefined)
-    {
-    this.store.dispatch(updateOnlyFitting({ systemName: systemName, isChecked: isChecked}));
+  updateOnlyFitting(systemName: string, isChecked: boolean): void {
+    if (systemName && systemName != '' && isChecked != undefined) {
+      this.store.dispatch(updateOnlyFitting({ systemName: systemName, isChecked: isChecked }));
     }
   }
   selectOnlyUpdatedFitting(): Observable<BooleanObject> {

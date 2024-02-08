@@ -21,7 +21,7 @@ describe('ConvertOptionsComponent', () => {
       declarations: [ConvertOptionsComponent, SysqueAlertComponent],
       imports: [DxPopupModule, DxButtonModule, DxTemplateModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [ LocalStorageService],
+      providers: [LocalStorageService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConvertOptionsComponent);
@@ -47,7 +47,7 @@ describe('ConvertOptionsComponent', () => {
     component.showAlert();
     expect(component.warningMessage).toBe(
       '<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>'
-      );
+    );
   });
 
   it('should get update retain checkbox state', () => {
@@ -97,8 +97,6 @@ describe('ConvertOptionsComponent', () => {
     component.localStorageService.updateStorage('msgContent', '');
     expect(setItemSpy).toHaveBeenCalledWith('msgContent', '');
   });
-
- 
 
   it('should show the alert  message for not selected fitting', () => {
     const event = new StorageEvent('storage', {

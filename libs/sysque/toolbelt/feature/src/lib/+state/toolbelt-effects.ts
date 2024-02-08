@@ -142,7 +142,7 @@ export class ToolbeltEffects {
       )
     );
   });
-  
+
   FittingsListAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(getFittingsListAction),
@@ -176,7 +176,7 @@ export class ToolbeltEffects {
   });
 
   ProcessFittingStatusAction$ = createEffect(() => {
-      return this.actions$.pipe(
+    return this.actions$.pipe(
       ofType(getProcessFittingStatus),
       concatMap((action) =>
         this.dataInitializerService
@@ -187,12 +187,12 @@ export class ToolbeltEffects {
   });
 
   GetSystemTypeAction$ = createEffect(() => {
-   return this.actions$.pipe(
+    return this.actions$.pipe(
       ofType(getSystemType),
       concatMap((action) =>
         this.dataInitializerService
           .getSystemType(action.systemName)
-          .pipe(map((data: BooleanObject) => data &&  getSystemTypeSuccess({ isPanelType : data })))
+          .pipe(map((data: BooleanObject) => data && getSystemTypeSuccess({ isPanelType: data })))
       )
     );
   });
@@ -203,7 +203,7 @@ export class ToolbeltEffects {
       concatMap((action) =>
         this.dataInitializerService
           .getDockPanelList()
-          .pipe(map((data) => data && InitializePanelListSuccess({ dockPanelList : data })))
+          .pipe(map((data) => data && InitializePanelListSuccess({ dockPanelList: data })))
       )
     );
   });
@@ -213,8 +213,8 @@ export class ToolbeltEffects {
       ofType(getDockableCircuitList),
       concatMap((action) =>
         this.dataInitializerService
-          .getCircuitList(action.projectName,action.panelName)
-          .pipe(map((data) => data && getDockableCircuitListSuccess({ circuitList : data })))
+          .getCircuitList(action.projectName, action.panelName)
+          .pipe(map((data) => data && getDockableCircuitListSuccess({ circuitList: data })))
       )
     );
   });
@@ -225,7 +225,7 @@ export class ToolbeltEffects {
       concatMap((action) =>
         this.dataInitializerService
           .getDockVariables(action.systemName)
-          .pipe(map((data) => data && InitializeDockableVariablesSuccess({ itemList : data })))
+          .pipe(map((data) => data && InitializeDockableVariablesSuccess({ itemList: data })))
       )
     );
   });
@@ -235,8 +235,8 @@ export class ToolbeltEffects {
       ofType(updateIsHangerNeeded),
       concatMap((action) =>
         this.dataInitializerService
-          .updateHangerNeeded(action.systemName,action.isChecked)
-          .pipe(map( (data: BooleanObject) => data && updateIsHangerNeededSuccess({ isHangerUpdated: data })))
+          .updateHangerNeeded(action.systemName, action.isChecked)
+          .pipe(map((data: BooleanObject) => data && updateIsHangerNeededSuccess({ isHangerUpdated: data })))
       )
     );
   });
@@ -246,8 +246,8 @@ export class ToolbeltEffects {
       ofType(updateIsClearance),
       concatMap((action) =>
         this.dataInitializerService
-          .updateClearance(action.systemName,action.isChecked)
-          .pipe(map((data: BooleanObject) => data && updateIsClearanceSuccess({ isClearanceUpdated : data })))
+          .updateClearance(action.systemName, action.isChecked)
+          .pipe(map((data: BooleanObject) => data && updateIsClearanceSuccess({ isClearanceUpdated: data })))
       )
     );
   });
@@ -255,14 +255,10 @@ export class ToolbeltEffects {
   UpdateOnlyFittingAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(updateOnlyFitting),
-      switchMap((action) =>    
-    
+      switchMap((action) =>
         this.dataInitializerService
           .updateOnlyFitting(action.systemName, action.isChecked)
-          .pipe(map((data : BooleanObject) => data && updateOnlyFittingSuccess({ isOnlyFittingUpdated : data })))
-      
-      
-    
+          .pipe(map((data: BooleanObject) => data && updateOnlyFittingSuccess({ isOnlyFittingUpdated: data })))
       )
     );
   });

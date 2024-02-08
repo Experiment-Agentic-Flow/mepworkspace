@@ -58,9 +58,7 @@ export class SystemPanelFrameComponent implements OnInit {
   checkBoxConfigs: CheckBoxConfig[] = [];
   checkedCircuit: CheckBoxConfig[] = [];
   numberInput: SysqueNumberBoxVM[] = [];
-
   systemInfo$: Observable<SystemInfo[]>;
-
   stateSystemInfo$: Observable<SystemInfo[]>;
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
@@ -70,11 +68,11 @@ export class SystemPanelFrameComponent implements OnInit {
   wireSpecSubscription: Subscription;
   projectList: string[] = [];
   wireSpecList: string[] = [];
-  constructor(@Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) private facade: ISystemPanelFrameFacade) {}
+  constructor(@Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) private facade: ISystemPanelFrameFacade) { }
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.system = '';    
+    this.system = '';
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.dockedState.selectedSystem = '';
@@ -150,7 +148,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.circuitList$ = of([]);
     this.circuitList = [];
     this.WireSpecList$ = of([]);
-    this.wireSpecList = [];   
+    this.wireSpecList = [];
     this.dockedState.wirefillSpec = '';
   }
 
@@ -200,7 +198,6 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   private InitializeSystemTypeInfo(selectedSystem: any) {
-  
     this.facade.getDockableVars(selectedSystem);
     this.facade.checkPanelType(selectedSystem);
     this.dockVars$ = this.facade.selectDockableVars();
@@ -261,14 +258,12 @@ export class SystemPanelFrameComponent implements OnInit {
     if (this.defaultCategory !== undefined) {
       this.facade.notifyGetFittingsListAction(this.system, this.defaultCategory);
     }
-   // this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.dockedState.selectedCategory = this.defaultCategory;
     if (this.defaultCategory == 'Conduit' || this.defaultCategory == 'FieldFabConduit') {
       this.showClearance = false;
     } else {
       this.showClearance = true;
     }
-    //this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
 
   getUpdatedCircuit(event: any) {
@@ -361,22 +356,25 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   storageEventListener(event: StorageEvent) {
-    const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
+    const systemActions = [
+      GlobalConstants.SYSTEM_CREATION_SUCCESS,
+      GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+    ];
     if (event && event.key === GlobalConstants.DOCKED_SYSTEM_STATE) {
       this.dockedState = event.newValue && JSON.parse(event.newValue);
     }
 
-    if (event &&  systemActions.includes(event.key)) {
+    if (event && systemActions.includes(event.key)) {
       this.facade.updateSystemList();
       this.stateSystemInfo$ = this.facade.selectSystems();
     }
 
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
-      this.categoryList$ = of([]); 
+      this.categoryList$ = of([]);
       this.fittingsList$ = of([]);
       this.stateCategoryList$ = of([]);
-      this.fittingsList = []; 
-      
+      this.fittingsList = [];
     }
   }
 }
