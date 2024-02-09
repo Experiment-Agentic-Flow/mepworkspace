@@ -64,7 +64,23 @@ export class GlobalConstants {
     public static ValidateSelection: string = 'ValidateSelection'
     public static InitializeData: string = 'InitializeData'
     public static ChangeDialogDimensions: string = 'ChangeDialogDimensions'
-
+    public static GetSystems: string = 'GetSystems'
+    public static HangerSpecifications: string = 'hangerSpecifications'
+    public static GetCategories: string = 'GetCategories'
+    public static OnApplyClick: string = 'OnApplyClick'
+    public static OnFolderPickerClick: string = 'OnFolderPickerClick'
+    public static GetFittingsBySystemNameAndCategory: string = 'GetFittingsBySystemNameAndCategory'
+    public static GetRootPath: string = 'GetRootPath'
+    public static GetDockableVariable: string = 'GetDockableVariable'
+    public static GetCircuitList: string = 'GetCircuitList'
+    public static GetProjectList: string = 'GetProjectList'
+    public static GetWireSpecList: string = 'GetWireSpecList'
+    public static GetProcessStatus: string = 'GetProcessStatus'
+    public static GetSystemsType: string = 'GetSystemsType'
+    public static GetPanelList: string = 'GetPanelList'
+    public static UpdateIsHangerNeeded: string = 'UpdateIsHangerNeeded'
+    public static UpdateIsClearance   : string = 'UpdateIsClearance'
+    public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
 }
 
 // map between routing and the dialog name
