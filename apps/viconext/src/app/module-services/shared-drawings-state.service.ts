@@ -24,7 +24,6 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
-  shouldResolveProject = false;
   enableTrimbleConnectProjects$ = of(false);
   selectedProject$: Observable<ProjectResponse> = of(<any>{});
   filesAndFolders$ = of([]);

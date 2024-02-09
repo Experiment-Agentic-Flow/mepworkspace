@@ -1,4 +1,4 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffDataAccessModule } from './quantity-takeoff-data-access.module';
 
 describe('QuantityTakeoffDataAccessModule', () => {
@@ -10,7 +10,9 @@ describe('QuantityTakeoffDataAccessModule', () => {
 
   it('should create', () => {
     expect(QuantityTakeoffDataAccessModule).toBeDefined();
-    expect(QuantityTakeoffDataAccessModule.forRoot({quantityTakeoffURI:"http://quantityTakeoff/service"})).toBeDefined();
+    expect(
+      QuantityTakeoffDataAccessModule.forRoot({ quantityTakeoffURI: 'http://quantityTakeoff/service' })
+    ).toBeDefined();
   });
 
   afterAll(() => {

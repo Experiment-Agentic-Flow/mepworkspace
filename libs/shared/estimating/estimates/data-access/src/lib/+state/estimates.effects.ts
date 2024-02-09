@@ -1,23 +1,23 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
-import { of } from 'rxjs';
-import { catchError, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { Subject, of } from 'rxjs';
+import { catchError, map, mapTo, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { aptrinsicConstants } from '../constants/aptrinsic-constants';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
 
 @Injectable()
-export class EstimatesEffects implements OnInitEffects {
-  ngrxOnInitEffects(): Action {
-    return { type: EstimateActions.estimatesEffectsInit.type };
-  }
+export class EstimatesEffects implements OnInitEffects, OnDestroy {
+  private unsubscribe$ = new Subject<void>();
 
   loadEstimates$ = createEffect(() =>
     this.actions$.pipe(
@@ -193,11 +193,36 @@ export class EstimatesEffects implements OnInitEffects {
   constructor(
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: EstimatesFacade,
+    protected projectsFacade: ProjectsFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected actions$: Actions,
     protected aptrinsicService: AptrinsicService
   ) {}
+
+  ngrxOnInitEffects(): Action {
+    this.setSelectedEstimateProject();
+
+    return { type: EstimateActions.estimatesEffectsInit.type };
+  }
+
+  private setSelectedEstimateProject() {
+    this.estimatesFacade.selectedEstimateProjectId$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedEstimateProjectId) => {
+        if (!selectedEstimateProjectId) {
+          // nothing to select
+          return;
+        }
+
+        if (selectedEstimateProjectId === NO_PROJECT) {
+          this.projectsFacade.selectProject(NO_PROJECT);
+          return;
+        }
+
+        this.projectsFacade.getProject(selectedEstimateProjectId);
+      });
+  }
 
   errorMessage = { customText: '', error: '' };
 
@@ -215,5 +240,9 @@ export class EstimatesEffects implements OnInitEffects {
       this.errorMessage.error = JSON.stringify(error.message);
     }
     this.estimatesFacade.raiseApiError(this.errorMessage);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

@@ -36,13 +36,23 @@ export class GlobalConstants {
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
+    public static SYSTEM_DELETED_SUCCESS: string = "systemDeletedSuccess";
+    public static SYSTEM_RENAMED_SUCCESS: string = "systemRenamedSuccess";
 
 
     // System State Manager Keys
-    public static Docked2Fitting: string  = "FromDockedModeToAddFittingMode";
-    public static Fitting2Docked: string  = "FromAddFittingModeToDockedMode";
-    public static Fitting2Manage: string    = "FromFittingModeToManageMode";
-    public static Manage2Fitting: string    = "FromManageModeToAddFittingMode";
+    public static Docked2Fitting: string = "FromDockedModeToAddFittingMode";
+    public static Fitting2Docked: string = "FromAddFittingModeToDockedMode";
+    public static Fitting2Manage: string = "FromFittingModeToManageMode";
+    public static Manage2Fitting: string = "FromManageModeToAddFittingMode";
+
+    //Keys for message handler
+    public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
+    public static DownloadCustomContentFamilies: string = "DownloadCustomContentFamilies";
+    public static CheckMissingFamilies: string = "CheckIfMissingFamilies";
+    public static DownloadMissingFamilies: string = "DownloadMissingFamilies";
+    public static CheckUnreferencedFamilies: string = "CheckIfUnreferencedFamilies";
+    public static DownloadUnreferencedFamilies: string = "DownloadUnreferencedFamilies";
 
 }
 

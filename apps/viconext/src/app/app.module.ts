@@ -101,10 +101,8 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { patternConfig } from './module-configs/pattern.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
@@ -175,14 +173,14 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     }),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedSymbolPointsDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyUiModule,
-    SharedAutocountDataAccessModule.forRoot(patternConfig),
+    SharedAutocountDataAccessModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedPlatformApplicationSettingsGroupDataAccessModule.forRoot(applicationSettingsGroupConfig),
     LivecountMepGridViewsDataAccessModule,
