@@ -243,9 +243,9 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-delete.orchestrator.effects';
-import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { SplitWindowLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-link-unlink.orchestrator.effects';
 import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff.orchestrator.effects';
+import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
@@ -280,7 +280,6 @@ import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { myContentDataAccessConfig } from './module-configs/my-content-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { patternConfig } from './module-configs/pattern.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
@@ -624,7 +623,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    SharedAutocountDataAccessModule.forRoot(patternConfig),
+    SharedAutocountDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
