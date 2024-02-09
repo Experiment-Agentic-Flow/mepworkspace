@@ -32,29 +32,7 @@ export class RecommendedItemsSearchService {
             });
           }
         });
-        return results;
+        return results.sort((a, b) => a.sourceName.localeCompare(b.sourceName));
       }));
-  }
-
-  getRecommendedTakeoffItems(sourceName: string): Observable<FavoriteItemViewModel[]> {
-    return this.httpClient.get<EstimateLineItem[]>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/items-by-annotationsourcename/${sourceName}`
-    ).pipe(map((items) => {
-      const mappedItems = items.map(item => {
-        return {
-          id: item.id,
-          sourceId: item.itemId,
-          source: item.catalog,
-          sortOrder: 1,
-          description: item.itemDescription,
-          manufacturer: item.manufacturer,
-          catalogNumber: item.catalogNumber,
-          itemType: item.itemType,
-          size: item.sizeString,
-        }
-      });
-      return mappedItems;
-
-    }));
   }
 }
