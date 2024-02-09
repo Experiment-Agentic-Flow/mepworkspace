@@ -42,6 +42,9 @@ export class GlobalConstants {
     public static PLACECOUPLING_RESPONSE: string = "PlaceCouplingResponse";
     public static CONVERTSYSTEM_RESPONSE: string = "ConvertSystemResponse";
     public static CONVERT_OPTION_TITLE: string = "convertOptionTitle";
+    public static PANEL_LIST: string = "panelList";
+    public static PROJECT_LIST: string = "projectList";
+    public static SCOPE: string = "scope";
 
 
     // System State Manager Keys
@@ -82,6 +85,18 @@ export class GlobalConstants {
     public static UpdateIsClearance   : string = 'UpdateIsClearance'
     public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
     public static rootPath: string= 'rootPath'
+    public static SelectionExists: string = 'SelectionExists'
+
+    //general Keys 
+    public static ConduitId: string = 'ConduitId';
+    public static AddDataParameters: string = 'Add Data Parameters';
+    public static ConvertSystem: string = 'Convert System';
+    public static PlaceCouplings: string = 'Place Couplings';
+    public static Convert   : string = 'Convert';
+    public static Place   : string = 'Place';
+    public static Conduit : string = 'Conduit';
+    public static FieldFabConduit: string = 'FieldFabConduit';
+    
 }
 
 // map between routing and the dialog name

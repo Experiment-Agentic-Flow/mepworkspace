@@ -114,7 +114,7 @@ export class ConvertOptionsComponent implements OnInit {
         this.msgcontent = 'This CableTray Type is not Available.';
         break;
       case ConvertOptionReturnCodes.CableTraySizeMismatch.toString():
-        this.componentAlertTitle = 'Convert System';
+        this.componentAlertTitle = GlobalConstants.ConvertSystem;
         this.msgcontent = 'CableTray Size not found for the Selected System.';
         break;
       default:
@@ -145,12 +145,12 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   getButtonContent(): void {
-    if (this.componentTitle === 'Convert System') {
-      this.btnContent = 'Convert';
-      this.componentTitle = 'Convert System';
+    if (this.componentTitle === GlobalConstants.ConvertSystem) {
+      this.btnContent = GlobalConstants.Convert;
+      this.componentTitle = GlobalConstants.ConvertSystem;
     } else {
-      this.btnContent = 'Place';
-      this.componentTitle = 'Place Couplings';
+      this.btnContent = GlobalConstants.Place;
+      this.componentTitle = GlobalConstants.PlaceCouplings;
     }
     this.localStorageService.updateStorage(GlobalConstants.CONVERT_OPTION_TITLE, JSON.stringify(this.componentTitle));
   }

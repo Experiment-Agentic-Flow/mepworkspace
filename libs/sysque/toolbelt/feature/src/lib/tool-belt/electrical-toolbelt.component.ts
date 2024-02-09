@@ -54,7 +54,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   onProcessToggleChange(event: any) {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     if (this.dockedState.selectedCategory == '') {
-      this.selectedCategory = 'Conduit';
+      this.selectedCategory = GlobalConstants.Conduit;
     } else {
       this.selectedCategory = this.dockedState.selectedCategory;
     }
@@ -75,8 +75,8 @@ export class ElectricalToolbeltComponent implements OnInit {
   }
 
   showSysquePopup(event: any) {
-    if (event.itemData.itemName === 'Add Data Parameters') {
-      const selectionExist = this.facade.sendRequest('SelectionExists');
+    if (event.itemData.itemName === GlobalConstants.AddDataParameters) {
+      const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
       event.itemData.items.forEach((x: { disabled: boolean }) => (x.disabled = !selectionExist));
     }
     this.itemName = event.itemData.itemName;
