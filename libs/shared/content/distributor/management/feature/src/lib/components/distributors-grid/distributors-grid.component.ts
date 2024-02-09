@@ -91,15 +91,21 @@ export class DistributorsGridComponent implements OnInit {
 
     combineLatest([this.stateService.showAdditionalColumns$, this.stateService.isSendToERPEnabled$])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([isVisible, isSendEnabled]) => {
+      .subscribe(async ([isVisible, isSendEnabled]) => {
         this.isErpVendorVisible = isVisible && isSendEnabled;
 
         switch(true) {
           case isVisible && !isSendEnabled:
+            await this.loadAllContacts();
             options.columns = options.columns.filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
             break;
 
-          case !isVisible && !isSendEnabled:
+          case isVisible && isSendEnabled:
+            await this.loadAllContacts();
+            await this.loadAllErpVendors();
+            break;
+
+          default:
             options.columns = options.columns.filter(column =>
               column.dataField !== this.gridConfig.columnDefinitions.emailAddresses.dataField &&
               column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField &&
@@ -124,28 +130,18 @@ export class DistributorsGridComponent implements OnInit {
   loadData = (loadOptions): Promise<{ data: RelationshipResponse[], totalCount: number }> => {
     const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
-
     this.showBusy = true;
 
-    combineLatest([this.stateService.showAdditionalColumns$, this.stateService.isSendToERPEnabled$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(async ([isVisible, isSendEnabled]) => {
-        switch(true) {
-          case isVisible && !isSendEnabled:
-            await this.loadAllContacts();
-            this.loadRelationships(pageNumber, pageSize);
-            break;
-
-          case isVisible && isSendEnabled:
-            await this.loadAllContacts();
-            await this.loadAllErpVendors();
-            this.loadRelationships(pageNumber, pageSize);
-            break;
-
-          default:
-            this.loadRelationships(pageNumber, pageSize);
-            break;
-        }
+    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
+    this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
+      this.showBusy = false;
+      this.gridOptions.noDataInfoGraphic = {
+        imageSrc: 'assets/estimation/images/sad-faces.svg',
+        title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
+        message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
+      };
+      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
+      return;
     });
 
     return new Promise((resolve, reject) => {
@@ -174,20 +170,6 @@ export class DistributorsGridComponent implements OnInit {
       }
     });
   };
-
-  loadRelationships(pageNumber: number, pageSize: number) {
-    this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
-    this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
-      this.showBusy = false;
-      this.gridOptions.noDataInfoGraphic = {
-        imageSrc: 'assets/estimation/images/sad-faces.svg',
-        title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
-        message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
-      };
-      this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
-      return;
-    });
-  }
 
   async loadAllErpVendors() {
     let erpVendors: ErpVendorResponse[] = [];
@@ -240,11 +222,10 @@ export class DistributorsGridComponent implements OnInit {
       this.distributorManagementFacade.contacts$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
         if(response && response.items) {
           resolve({ contacts: response.items, totalPages: response.totalPages });
+        } else {
+          resolve({ contacts: [], totalPages: 0 });
         }
-      }),
-      (error) => {
-        reject({data: [], totalCount: 0});
-      }
+      })
     });
   }
 
@@ -292,7 +273,9 @@ export class DistributorsGridComponent implements OnInit {
   }
 
   onEditCompleted() {
-    this.mepGrid.dxGrid.instance.getDataSource().reload();
+    this.loadAllContacts().then((_) => {
+      this.mepGrid.dxGrid.instance.getDataSource().reload();
+    });
   }
 
   onCloseEditDialog() {

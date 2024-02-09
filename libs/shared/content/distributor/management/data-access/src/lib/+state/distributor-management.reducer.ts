@@ -25,8 +25,9 @@ export const initialState: MyDistributorsState = {
 
 const reducer = createReducer(
   initialState,
-  on(DistributorManagementActions.loadRelationships, (state, action) => ({
+  on(DistributorManagementActions.loadRelationships, (state) => ({
     ...state,
+    relationships: undefined
   })),
   on(DistributorManagementActions.loadRelationshipsSuccess, (state, action) => ({
     ...state,
@@ -37,8 +38,9 @@ const reducer = createReducer(
     ...state,
     erpVendors: action.erpVendors
   })),
-  on(DistributorManagementActions.loadContacts, (state, action) => ({
-    ...initialState
+  on(DistributorManagementActions.loadContacts, (state) => ({
+    ...state,
+    contacts: undefined
   })),
   on(DistributorManagementActions.loadContactsSuccess, (state, action) => ({
     ...state,
