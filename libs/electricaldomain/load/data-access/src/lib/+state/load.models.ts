@@ -89,7 +89,7 @@ export interface LoadType {
   // Only applicable in European regulations
   // Only applicable for certain load type ids
   socketUsedUnderSupervision: boolean;
-  
+
   // Identifies whether the socket is not in a dwelling and has a documented risk assessment
   // person and a documented risk assessment is provided.
   // Sometimes this property is named "SocketSupervised"
@@ -133,7 +133,7 @@ export interface LoadTypeOptions {
   //  - Houses in Multiple Occupation
   //  - Purpose built accommodation
   //  - Care Homes
-  // Only applicable for certain load type ids  
+  // Only applicable for certain load type ids
   installedInLocationWhichRequiresAfdd: BooleanOptions;
 
   // Options to specify whether the socket is identified for use with a particular item of equipment.
@@ -219,7 +219,7 @@ export interface CalculatedValues {
   // Specify whether 30mA RCD is required or may not be required.
   // True if 30mA RCD is required; False if 30mA RCD may not be required; Null if the value could not be calculated.
   is30mARcdRequired?: boolean | null;
-  
+
   // Specify whether AFDD is required or may not be required.
   // True if AFDD is required; False if AFDD may not be required; Null if the value could not be calculated.
   isAfddRequired?: boolean | null;
@@ -274,7 +274,7 @@ export interface GetIsAfddRequiredRequest extends LoadTypeBaseRequest {
   //  - Care Homes
   // Only applicable for certain load type ids
   installedInLocationWhichRequiresAfdd: boolean;
-}}
+}
 
 export interface CalculateTruePowerRequest {
   // The current value (measured in A).
