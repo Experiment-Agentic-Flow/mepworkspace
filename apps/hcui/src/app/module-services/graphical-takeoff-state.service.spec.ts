@@ -6,13 +6,16 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AnnotationGroup, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  DescriptionByTakeoffIds,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
@@ -31,7 +34,7 @@ describe('GraphicalTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
   let annotationsFacade: AnnotationsFacade;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
-
+  
   beforeEach(() => {
     const estimatesFacadeStub = {
       currency$: of('USD'),
@@ -51,8 +54,11 @@ describe('GraphicalTakeoffStateService', () => {
       updateSelectedAssemblyQuantities() {},
       selectedEstimateIndustry$: EMPTY,
       isLineItemReplaced$: of(),
+      get linkAnnotation$() {
+        return EMPTY;
+      },       
     };
-
+    
     annotationsFacade = MockService(AnnotationsFacade, {
       currentAnnotation$: of() as any,
       get annotationGroups$() {
@@ -62,7 +68,7 @@ describe('GraphicalTakeoffStateService', () => {
       isAnnotationGroupError$: of(false),
       updateDescriptionsByTakeoffIds(descriptionByTakeoffIds: DescriptionByTakeoffIds[]) {},
     });
-    
+
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
       deleteEstimateLineItems(lineItemIds, estimateLineItemId) {},
@@ -136,8 +142,8 @@ describe('GraphicalTakeoffStateService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -522,7 +528,7 @@ describe('GraphicalTakeoffStateService', () => {
       count: 3,
       length: 0,
       itemDescription: 'itemDescription',
-      annotationSourceName: 'recepticle'
+      annotationSourceName: 'recepticle',
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
@@ -625,7 +631,7 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('should call updateDescriptionsByTakeoffIds on the AnnotationsFacade', () => {
-    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);    
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     spyOn(annotationsFacade, 'updateDescriptionsByTakeoffIds');
     const selectedItemToUpdate = '1234';
     const updatedItemDescription = 'update description';
@@ -651,6 +657,24 @@ describe('GraphicalTakeoffStateService', () => {
       service.updateScale(drawingId, scaleMultiplier);
 
       expect(spy).toHaveBeenCalledWith(drawingId, scaleMultiplier);
-    })
-  })
+    });
+  });
+
+  describe('linkAnnotation', () => {
+    it('should set linkAnnotation$', () => {
+      const linkAnnotation = {
+        selectedLineItemId: '1234',
+        itemDescription: 'test',
+        lineItemType: AnnotationGroupType.lengthTakeoff,
+      };
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      spyOnProperty(estimateTakeoffFacade, 'linkAnnotation$').and.returnValue(of(linkAnnotation));
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.linkAnnotation$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(linkAnnotation);
+    });
+  });
 });

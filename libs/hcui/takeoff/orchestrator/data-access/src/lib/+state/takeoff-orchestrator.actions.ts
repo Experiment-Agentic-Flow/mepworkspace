@@ -76,10 +76,6 @@ export const deleteTakeoffFailed = createAction(
 );
 
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
-export const showLinkLineItemSnackbar = createAction(
-  '[TakeoffOrchestrator] Show Link Line Item Snackbar',
-  props<{ selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }>()
-);
 
 export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',

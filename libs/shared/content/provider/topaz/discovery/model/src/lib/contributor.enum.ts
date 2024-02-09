@@ -1,5 +1,6 @@
 export enum Contributor {
     Accubid = 'accubid',
     Luckins = 'luckins',
-    Traser = 'traser'
+    Traser = 'traser',
+    NECA = 'neca',
 }

@@ -1,7 +1,7 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.Canvas;
 using liveCount_e2e.TestData.Circle;
-using liveCount_e2e.TestData.DrawingStatus;
+using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -18,7 +18,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
   {
     #region Test Data
 
-    private DrawingStatus drawingStatus = JsonConvert.DeserializeObject<List<DrawingStatus>>(File.ReadAllText(@"TestData/DrawingStatus/DrawingStatus.json"))[0];
+    private DrawingData drawingStatus = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
     private DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
 
