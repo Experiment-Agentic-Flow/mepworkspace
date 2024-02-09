@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from "@angular/core";
-import { AbstractControl, FormBuilder, FormGroup } from "@angular/forms";
+import { FormBuilder, FormGroup } from "@angular/forms";
 import { DistributorManagementFacade } from "@hcworkspace/shared/content/distributor/management/data-access";
 import { ErpVendorResponse, UpdateRelationshipRequest } from "@hcworkspace/shared/content/distributor/management/model";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
@@ -7,6 +7,7 @@ import { TranslocoService } from "@ngneat/transloco";
 import { Observable, Subject, merge, of } from "rxjs";
 import { take, takeUntil } from "rxjs/operators";
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { ContactSelectComponent } from "@hcworkspace/shared-platform-mep-contacts-ui";
 
 @Component({
   selector: 'mep-edit-relationship-dialog',
@@ -19,11 +20,13 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   @Input() displayEditDialog: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @Output() editCompleted: EventEmitter<boolean> = new EventEmitter();
+  @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
   contacts$: Observable<Partial<Contact>[]> = of([]);
   deletedContacts = [];
   newContacts = [];
   oldErpVendor = '';
+  isDisabled = true;
 
   private unsubscribe$ = new Subject<void>();
   editRelationshipForm: FormGroup;
@@ -46,6 +49,9 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.createEditRelationshipForm();
+    this.editRelationshipForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.isDisabled = this.oldErpVendor === this.erpVendorCodeControl.value;
+    });
   }
 
   createEditRelationshipForm(): void {
@@ -63,6 +69,8 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       this.deletedContacts = contacts.filter((contact) => !contactEmails.includes(contact.email));
       this.newContacts = contactEmails.filter((email) => !this.emailControl.value.includes(email));
     });
+
+    this.isDisabled = !this.contactSelectComponent?.validateSelectedContacts();
   }
 
   populateForm(selectedRelationship:any): void {
@@ -118,8 +126,8 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
       if(this.newContacts.length > 0) {
         this.showSpinner = true;
-
-        this.newContacts.forEach((newContact) => {
+        const distinctContacts = this.newContacts.filter((contact, index) => this.newContacts.indexOf(contact) === index);
+        distinctContacts.forEach((newContact) => {
           this.distributorFacade.createContact({ relationshipId: selectedRelationship.id, email: newContact })
         });
       }
