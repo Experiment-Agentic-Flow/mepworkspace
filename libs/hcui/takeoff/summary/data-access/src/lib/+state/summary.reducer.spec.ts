@@ -19,6 +19,7 @@ import {
   ApplyingPrices,
   PricingUpdateCompleted,
   PricingUpdateFailed,
+  SummaryLoaded,
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -28,6 +29,11 @@ import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 describe('Summary Reducer', () => {
   describe('pricing update actions', () => {
     [
+      {
+        action: new SummaryLoaded('1'),
+        currentPricingUpdateStatus: { progress: 20, progressText: 'test' },
+        newPricingUpdateStatus: { progress: 0, progressText: '' },
+      },
       {
         action: new ManufacturerPricingUpdate('1', '1'),
         currentPricingUpdateStatus: { progress: 20, progressText: 'test' },

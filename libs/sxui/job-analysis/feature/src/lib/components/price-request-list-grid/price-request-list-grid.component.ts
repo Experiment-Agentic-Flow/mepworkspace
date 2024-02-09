@@ -7,6 +7,7 @@ import { CellClickEvent } from 'devextreme/ui/data_grid';
 import mockData from './../../assets/json/mockdata.json';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
 
 @Component({
   selector: 'mep-price-request-list-grid',
@@ -19,12 +20,14 @@ export class PriceRequestListGridComponent implements OnInit {
   requestedDateOption: string = "between";
   startDate: any;
   endDate: any;
+  isBusy = true;
 
   @ViewChild('priceRequestDataGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   constructor(
     private router: Router,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private jobAnalysisFacade: JobAnalysisFacade,
   ) {
     this.priceRequestListDataSource = new DataSource({
       store: new ArrayStore({
@@ -35,13 +38,17 @@ export class PriceRequestListGridComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    // todo: this is just for testing spinner, will remove setTimeout once we have real data on this page
+    setTimeout(() => this.isBusy = false);
+  }
 
   getTranslation = (count: number) => {
     return count > 1 ? 'jobs' : 'job';
   };
 
   onRowDoubleClick = (e: CellClickEvent) => {
+    this.jobAnalysisFacade.setSelectedPriceRequestId(e.data.id);
     const breadCrumbs = [
       {
         id:"jobAnalysisLink",
