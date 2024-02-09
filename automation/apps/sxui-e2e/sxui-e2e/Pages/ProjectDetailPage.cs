@@ -13,7 +13,6 @@ namespace sxui_e2e.Pages
 
     private By _byBomGridContainerNoData = By.CssSelector("#bomGrid span.dx-datagrid-nodata");
     private By _byBomName = By.CssSelector("[data-test-field='bomName']");
-    private By _byBOMTotal = By.Id("bomTotal");
     private By _byButtonCreateNewBOM = By.Id("createNewBom");
     private By _byEditIcon = By.Id("editProjectDetailsButton");
     private By _byLastModified = By.CssSelector("[data-test-field='lastModifiedDate']");
@@ -46,7 +45,6 @@ namespace sxui_e2e.Pages
     public string ReturnTextType() => ActionsHelper.ReturnText(_byType);
     public string ReturnTextTotalCost() => ActionsHelper.ReturnText(_byTotalCost);
     public string ReturnTextTotalQuantity() => ActionsHelper.ReturnText(_byTotalQuantity);
-    public void WaitUntilBOMCountIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBOMTotal);
     public void WaitUntilCreateNewBomButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonCreateNewBOM);
     public void WaitUntilProjectDetailsPanelIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byProjectDetailsPanel);
 
