@@ -70,7 +70,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       this.newContacts = contactEmails.filter((email) => !this.emailControl.value.includes(email));
     });
 
-    this.isDisabled = !this.contactSelectComponent?.validateSelectedContacts();
+    this.isDisabled = contactEmails.length > 0 ? !this.contactSelectComponent?.validateSelectedContacts() : false;
   }
 
   populateForm(selectedRelationship:any): void {
@@ -95,10 +95,9 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   onUpdateEvent(): void {
     this.distributorFacade.selectedRelationship$.pipe(take(1)).subscribe((selectedRelationship) => {
       let operation: UpdateRelationshipRequest;
+      this.showSpinner = true;
 
       if(this.oldErpVendor !== this.erpVendorCodeControl.value) {
-        this.showSpinner = true;
-
         if(this.erpVendorCodeControl.value) {
           operation = {
             op: 'add',
@@ -114,38 +113,46 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
         }
 
         this.distributorFacade.updateRelationship(selectedRelationship.id, [operation]);
+
+      this.distributorFacade.isUpdatedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
+        this.handleUpdateCompletion();
+      });
       }
 
       if(this.deletedContacts.length > 0) {
-        this.showSpinner = true;
-
         this.deletedContacts.forEach((deletedContact) => {
           this.distributorFacade.deleteContact(deletedContact.id);
+
+          this.distributorFacade.isDeletedContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+            this.handleUpdateCompletion();
+          });
+
+          this.distributorFacade.isDeletedContactFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+            this.handleError();
+          });
         });
       }
 
       if(this.newContacts.length > 0) {
-        this.showSpinner = true;
         const distinctContacts = this.newContacts.filter((contact, index) => this.newContacts.indexOf(contact) === index);
+        const totalContacts = distinctContacts.length;
+        let successCount = 0;
+
         distinctContacts.forEach((newContact) => {
-          this.distributorFacade.createContact({ relationshipId: selectedRelationship.id, email: newContact })
+          this.distributorFacade.createContact({ relationshipId: selectedRelationship.id, email: newContact });
+        });
+
+        this.distributorFacade.isCreatedContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+          successCount++;
+          if (successCount === totalContacts) {
+            this.handleUpdateCompletion();
+          }
+        });
+
+        this.distributorFacade.isCreatedContactFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+          this.handleError();
         });
       }
-    });
-
-    const success$ = merge(this.distributorFacade.isCreatedContactSuccess$, this.distributorFacade.isDeletedContactSuccess$, this.distributorFacade.isUpdatedRelationshipSuccess$);
-    const failure$ = merge(this.distributorFacade.isCreatedContactFailure$, this.distributorFacade.isDeletedContactFailure$, this.distributorFacade.isUpdatedRelationshipFailure$);
-
-    success$.pipe(take(1)).subscribe((_) => {
-      this.showSpinner = false;
-      this.closePopUp();
-      this.editCompleted.emit();
-      this.toastService.success(this.translocoService.translateObject('distributorManagement.updateRelationshipSuccess'));
-    });
-
-    failure$.pipe(take(1)).subscribe((_) => {
-      this.showSpinner = false;
-      this.toastService.error(this.translocoService.translateObject('distributorManagement.updateRelationshipFailure'));
     });
   }
 
@@ -165,5 +172,17 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.close.emit(false);
     this.unsubscribe$.next();
+  }
+
+  private handleUpdateCompletion(): void {
+    this.showSpinner = false;
+    this.closePopUp();
+    this.editCompleted.emit();
+    this.toastService.success(this.translocoService.translateObject('distributorManagement.updateRelationshipSuccess'));
+  }
+
+  private handleError(): void {
+    this.showSpinner = false;
+    this.toastService.error(this.translocoService.translateObject('distributorManagement.updateRelationshipFailure'));
   }
 }
