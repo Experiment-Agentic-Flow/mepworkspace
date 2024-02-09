@@ -45,8 +45,6 @@ const determinePriceLaborDetail = (
   let laborHours: number;
   let priceQuantity: number;
   let laborQuantity: number;
-  let laborUnit: string;
-  let priceUnit: string;
   let laborValues: {}; 
   let currency: string;
 
@@ -87,7 +85,6 @@ const determinePriceLaborDetail = (
       laborHours = accubidData.accubidLabor as number;
       laborValues['TrimbleLabor'] = laborHours;
       laborQuantity = accubidData.uomQuantity as number;
-      laborUnit = accubidData.uom.trim();
     }
 
     // MCAA Labor
@@ -126,8 +123,6 @@ const determinePriceLaborDetail = (
     laborHours,
     priceQuantity,
     laborQuantity,
-    laborUnit,
-    priceUnit,
     laborValues,
     currency,
   };
