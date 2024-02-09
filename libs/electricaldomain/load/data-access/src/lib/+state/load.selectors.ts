@@ -20,4 +20,4 @@ export const cableSizingOptions  = createSelector(getLoadState, (state: LoadStat
 export const voltageDropOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.voltageDrop);
 export const phase = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.phase);
 export const voltageDrop  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.voltageDrop);
-export const truePowerOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.truePower);
+export const truePowerOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.truePowerOptions);

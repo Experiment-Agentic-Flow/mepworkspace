@@ -13,9 +13,9 @@
                       <label class="label-text-normal">{{getStringCalculatedTruePower()}}</label>
                   </div>
                   <div class="input-container medium"
-                      [ngClass]="{'error' : !isValidTruePower }">
-                      <input id="truePower" inputmode="numeric" type="number" maxlength="10" name="diversityFactor"
-                          [(ngModel)]="designCurrent" (change)="onUpdateTruePower()"/>
+                      [ngClass]="{'error' : !isValidTruePower}">
+                      <input  id="truePower" maxlength="10" name="calculatedTruePower"
+                        [(ngModel)]="calculatedTruePower" (change)="onUpdateTruePower()" [disabled]="!hasVoltage()" />
                   </div>
                   <label *ngIf="!isValidTruePower" class="sub-text error">{{getStringCalculatedTruePowerError()}}</label>
               </div>
