@@ -29,7 +29,7 @@ describe('RecommendedItemsSearchService', () => {
   });
 
   describe('getAnnotationSourceNames()', () => {
-    it('should return a sorted a - z array of annotations with source names from state', () => {
+    it('should return a sorted array of annotations by sourcename a- z and then count from state', () => {
       const mockAnotation1 = <any>{ id: 'abc123', sourceName: 'Duplex 456', annotations: [{item: 1},{item: 2}] };
       const mockAnotation2 = <any>{ id: 'abc456', sourceName: null, annotations: [{item: 1}] };
       const mockAnotation3 = <any>{ id: 'abc789', sourceName: undefined, annotations: [{item: 1}] };
@@ -54,16 +54,27 @@ describe('RecommendedItemsSearchService', () => {
           count: 2,          
         },
         {
+          annotationGroupId: 'abc1415',
+          sourceName: 'Triplex 789',
+          count: 3,      
+        },
+        {
           annotationGroupId: 'abc1213',
           sourceName: 'Triplex 789',
           count: 4,      
         },
-        {
-          annotationGroupId: 'abc1415',
-          sourceName: 'Triplex 789',
-          count: 3,      
-        }
       ]);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe', () => {
+      const subject: any = TestBed.inject(RecommendedItemsSearchService);
+      const unsubscribeSpy = spyOn(subject.destroyed$, 'next');
+
+      subject.ngOnDestroy();
+
+      expect(unsubscribeSpy).toHaveBeenCalled();
     });
   });
 });

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-services/state.service';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject, takeUntil } from 'rxjs';
@@ -9,7 +9,7 @@ import { Observable, Subject, takeUntil } from 'rxjs';
   templateUrl: './recommended-takeoff-search.component.html',
   styleUrls: ['./recommended-takeoff-search.component.scss'],
 })
-export class RecommendedTakeoffSearchComponent implements OnInit  {
+export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   destroyed$ = new Subject<void>();
   
