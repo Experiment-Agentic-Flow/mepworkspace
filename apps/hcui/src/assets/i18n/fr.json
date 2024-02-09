@@ -1319,7 +1319,7 @@
     "attachments": "Gestionnaire de documents",
     "projects": "Projets",
     "allEstimates": "Toutes les offres",
-    "companyWBS": "Structure des subdivisions"
+    "companyWBS": "Subdivision"
   },
   "linkedView": {
     "nextStepToast": {
@@ -1332,5 +1332,11 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
+  },
+  "wbs": {
+    "grid": {
+      "name": "Nom",
+      "industry": "Secteur"
+    }
   }
 }

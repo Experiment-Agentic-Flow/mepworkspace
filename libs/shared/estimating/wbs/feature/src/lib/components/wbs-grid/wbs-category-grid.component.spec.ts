@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { WbsGridComponent } from './wbs-grid.component';
+import { WbsCategoryGridComponent } from './wbs-category-grid.component';
 
 describe('WbsGridComponent', () => {
-  let component: WbsGridComponent;
-  let fixture: ComponentFixture<WbsGridComponent>;
+  let component: WbsCategoryGridComponent;
+  let fixture: ComponentFixture<WbsCategoryGridComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WbsGridComponent],
+      imports: [WbsCategoryGridComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(WbsGridComponent);
+    fixture = TestBed.createComponent(WbsCategoryGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

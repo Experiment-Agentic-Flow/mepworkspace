@@ -1319,7 +1319,7 @@
     "attachments": "Document Manager",
     "projects": "Projects",
     "allEstimates": "All Estimates",
-    "companyWBS": "Work Breakdown Structure"
+    "companyWBS": "Work Breakdown"
   },
   "linkedView": {
     "nextStepToast": {
@@ -1332,5 +1332,11 @@
     "title": "Uh-oh. No license was found.",
     "message": "No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.",
     "logOut": "Log out"
+  },
+  "wbs": {
+    "grid": {
+      "name": "Name",
+      "industry": "Industry"
+    }
   }
 }
