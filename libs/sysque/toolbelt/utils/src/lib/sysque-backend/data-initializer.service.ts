@@ -10,6 +10,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ConfigurationLocationReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
 import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
+import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 @Injectable({
   providedIn: 'root',
 })
@@ -22,7 +23,7 @@ export class DataInitializerService {
   }
 
   InitializeSystemInfo(): Observable<SystemInfo[]> {
-    const result = this.messageHandler.sendRequest('GetSystems');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetSystems);
     return of(result as SystemInfo[]);
   }
 
@@ -32,73 +33,73 @@ export class DataInitializerService {
   }
 
   InitializeCategoryList(systemName: string): Observable<TabDescription[]> {
-    const result = this.messageHandler.sendRequest('GetCategories', [systemName]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetCategories, [systemName]);
     return of(result as TabDescription[]);
   }
 
   UpdateSystemInfo(): Observable<SystemInfo[]> {
-    const systemsInfo = this.messageHandler.sendRequest('OnApplyClick');
+    const systemsInfo = this.messageHandler.sendRequest(GlobalConstants.OnApplyClick);
     return of(systemsInfo as SystemInfo[]);
   }
 
   GetFolderPath(): Observable<[string, ConfigurationLocationReturnCodes]> {
-    const result = this.messageHandler.sendRequest('OnFolderPickerClick');
+    const result = this.messageHandler.sendRequest(GlobalConstants.OnFolderPickerClick);
     return of([result.result.item1, result.result.item2] as [string, ConfigurationLocationReturnCodes]);
   }
 
   InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {
-    const result = this.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, category]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, category]);
     return of(result as Item[]);
   }
 
   InitializeRootPath(): Observable<string> {
-    const result = this.messageHandler.sendRequest('GetRootPath');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetRootPath);
     return of(result);
   }
   getDockVariables(systemName: any) {
-    const result = this.messageHandler.sendRequest('GetDockableVariable', [systemName]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetDockableVariable, [systemName]);
     return of(result as boolean[]);
   }
 
   getCircuitList(projectName: string, panelName: string) {
-    const result = this.messageHandler.sendRequest('GetCircuitList', [projectName, panelName]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetCircuitList, [projectName, panelName]);
     return of(result as string[]);
   }
   InitializeProjectList(systemName: string): Observable<string[]> {
-    const result = this.messageHandler.sendRequest('GetProjectList', [systemName]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectList, [systemName]);
     return of(result as string[]);
   }
 
   InitializeWireList(projectName: string) {
-    const result = this.messageHandler.sendRequest('GetWireSpecList', [projectName]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetWireSpecList, [projectName]);
     return of(result as string[]);
   }
 
   getProcessStatus() {
-    const result = this.messageHandler.sendRequest('GetProcessStatus');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetProcessStatus);
     return of({ value: result });
   }
 
   getSystemType(systemName: string) {
-    const result = this.messageHandler.sendRequest('GetSystemsType', [systemName]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetSystemsType, [systemName]);
     return of({ value: result });
   }
 
   getDockPanelList() {
-    const result = this.messageHandler.sendRequest('GetPanelList');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetPanelList);
     return of(result as PanelDetails[]);
   }
 
   updateHangerNeeded(systemName: string, isChecked: boolean) {
-    const result = this.messageHandler.sendRequest('UpdateIsHangerNeeded', [systemName, isChecked]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
     return of({ value: result });
   }
   updateClearance(systemName: string, isChecked: boolean) {
-    const result = this.messageHandler.sendRequest('UpdateIsClearance', [systemName, isChecked]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsClearance, [systemName, isChecked]);
     return of({ value: result });
   }
   updateOnlyFitting(systemName: string, isChecked: boolean) {
-    const result = this.messageHandler.sendRequest('UpdateIsOnlyFitting', [systemName, isChecked]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsOnlyFitting, [systemName, isChecked]);
     return of({ value: result });
   }
 }
