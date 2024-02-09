@@ -256,10 +256,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
-  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
-    this.takeoffOrchestratorFacade.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, lineItemType);
-  }
-
   initializeGraphicalTakeoffStateForSaga() {
     this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
