@@ -13,6 +13,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
+import { GlobalConstants } from '../constants/global-constants';
 export const toolBeltFeatureKey = 'ToolBelt';
 
 export interface ToolBeltState {
@@ -83,7 +84,7 @@ export const toolbeltReducer = createReducer(
   })),
 
   on(InitializeSystemInfoSuccess, (state, action) => {
-    localStorage.setItem('systemInfo', JSON.stringify(action.systemInfo));
+    localStorage.setItem(GlobalConstants.SYSTEM_INFO, JSON.stringify(action.systemInfo));
     return {
       ...state,
       systemInfo: action.systemInfo,
@@ -91,7 +92,7 @@ export const toolbeltReducer = createReducer(
   }),
 
   on(UpdateSystemInfoSuccess, (state, action) => {
-    localStorage.setItem('systemInfo', JSON.stringify(action.systemInfo));
+    localStorage.setItem(GlobalConstants.SYSTEM_INFO, JSON.stringify(action.systemInfo));
     return {
       ...state,
       systemInfo: action.systemInfo,
@@ -134,7 +135,7 @@ export const toolbeltReducer = createReducer(
   })),
 
   on(UpdateRootPathSuccess, (state, action) => {
-    localStorage.setItem('rootPath', JSON.stringify(action.updatedRootPath));
+    localStorage.setItem(GlobalConstants.rootPath, JSON.stringify(action.updatedRootPath));
     return {
       ...state,
       updateRootPath: action.updatedRootPath,
