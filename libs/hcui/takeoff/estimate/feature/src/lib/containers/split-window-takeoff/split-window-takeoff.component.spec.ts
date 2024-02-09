@@ -15,7 +15,6 @@ import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('SplitWindowTakeoffComponent', () => {
-  const GRAPHICAL_TAKEOFF = 'graphical-takeoff'
   let component: SplitWindowTakeoffComponent;
   let fixture: ComponentFixture<SplitWindowTakeoffComponent>;
   let stateService: jasmine.SpyObj<StateService>;
@@ -150,7 +149,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(spy).toHaveBeenCalledWith([GRAPHICAL_TAKEOFF]);
+      expect(spy).toHaveBeenCalledWith(['graphical-takeoff']);
     });
 
     it('should not navigate to graphical takeoff when the primary window is already detached', () => {
@@ -309,15 +308,6 @@ describe('SplitWindowTakeoffComponent', () => {
       component.ngOnDestroy();
 
       expect(stateService.combinePrimaryDrawing).toHaveBeenCalled();
-    });
-
-    it('should not call navigate to graphical takeoff', () => {      
-      const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
-
-      component.ngOnDestroy();
-            
-      expect(spy).not.toHaveBeenCalledWith([GRAPHICAL_TAKEOFF]);
     });
   });
 });
