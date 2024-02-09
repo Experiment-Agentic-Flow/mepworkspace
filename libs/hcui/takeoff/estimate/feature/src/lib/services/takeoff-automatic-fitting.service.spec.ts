@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
-  Annotation,
   AnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
@@ -48,7 +47,7 @@ describe('AutomaticFittingService', () => {
           { id: '14', counted: true },
           { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
       current: {
         id: '2',
         description: 'description',
@@ -57,7 +56,7 @@ describe('AutomaticFittingService', () => {
           { id: '12', counted: true },
           { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
     },
   ].forEach((testCase) => {
     describe('initFittingsGeneration: removeLastConnector', () => {
@@ -74,8 +73,8 @@ describe('AutomaticFittingService', () => {
 
           automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
 
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
           expect(stateService.removeLastConnector).not.toHaveBeenCalled();
         });
@@ -87,8 +86,8 @@ describe('AutomaticFittingService', () => {
 
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.removeLastConnector).toHaveBeenCalled();
       });
@@ -99,8 +98,8 @@ describe('AutomaticFittingService', () => {
 
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.removeLastConnector).not.toHaveBeenCalled();
       });
@@ -117,7 +116,7 @@ describe('AutomaticFittingService', () => {
           { id: '12', counted: true },
           { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
       current: {
         id: '2',
         description: 'description',
@@ -128,7 +127,7 @@ describe('AutomaticFittingService', () => {
           { id: '14', counted: true },
           { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
     },
   ].forEach((testCase) => {
     describe('initFittingsGeneration: addConnector', () => {
@@ -145,8 +144,8 @@ describe('AutomaticFittingService', () => {
 
           automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
 
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
           expect(stateService.addConnector).not.toHaveBeenCalled();
         });
@@ -165,8 +164,8 @@ describe('AutomaticFittingService', () => {
           counted: true,
         } as LengthTakeoffCircleAnnotation;
         const expectedLine = { id: '14', counted: true } as LengthTakeoffLineAnnotation;
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.addConnector).toHaveBeenCalledWith(
           expectedAnnotation.id,
@@ -182,8 +181,8 @@ describe('AutomaticFittingService', () => {
 
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.addConnector).not.toHaveBeenCalled();
       });
@@ -202,7 +201,7 @@ describe('AutomaticFittingService', () => {
           { id: '14', counted: true },
           { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
       current: {
         id: '2',
         description: 'description',
@@ -211,7 +210,7 @@ describe('AutomaticFittingService', () => {
           { id: '12', counted: true },
           { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
     },
   ].forEach((testCase) => {
     describe('updateFittingsGeneration: removeLastConnector', () => {
@@ -222,8 +221,8 @@ describe('AutomaticFittingService', () => {
 
         automaticFittingService.updateFittingsGeneration(ItemMeasureType.Length);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.removeLastConnector).toHaveBeenCalled();
       });
@@ -235,8 +234,8 @@ describe('AutomaticFittingService', () => {
 
         automaticFittingService.updateFittingsGeneration(ItemMeasureType.Count);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.removeLastConnector).not.toHaveBeenCalled();
       });
@@ -252,8 +251,8 @@ describe('AutomaticFittingService', () => {
 
           automaticFittingService.updateFittingsGeneration(nextMeasureType);
 
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
           expect(stateService.removeLastConnector).not.toHaveBeenCalled();
         });
@@ -270,8 +269,8 @@ describe('AutomaticFittingService', () => {
 
           automaticFittingService.updateFittingsGeneration(nextMeasureType);
 
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
           expect(stateService.removeLastConnector).not.toHaveBeenCalled();
         });
@@ -289,7 +288,7 @@ describe('AutomaticFittingService', () => {
           { id: '12', counted: true },
           { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
       current: {
         id: '2',
         description: 'description',
@@ -300,7 +299,7 @@ describe('AutomaticFittingService', () => {
           { id: '14', counted: true },
           { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
     },
   ].forEach((testCase) => {
     describe('updateFittingsGeneration: addConnector', () => {
@@ -318,8 +317,8 @@ describe('AutomaticFittingService', () => {
           counted: true,
         } as LengthTakeoffCircleAnnotation;
         const expectedLine = { id: '14', counted: true } as LengthTakeoffLineAnnotation;
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.addConnector).toHaveBeenCalledWith(
           expectedAnnotation.id,
@@ -336,8 +335,8 @@ describe('AutomaticFittingService', () => {
 
         automaticFittingService.updateFittingsGeneration(ItemMeasureType.Count);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.addConnector).not.toHaveBeenCalled();
       });
@@ -353,8 +352,8 @@ describe('AutomaticFittingService', () => {
 
           automaticFittingService.updateFittingsGeneration(nextMeasureType);
 
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
           expect(stateService.addConnector).not.toHaveBeenCalled();
         });
@@ -371,8 +370,8 @@ describe('AutomaticFittingService', () => {
 
           automaticFittingService.updateFittingsGeneration(nextMeasureType);
 
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
           expect(stateService.addConnector).not.toHaveBeenCalled();
         });
@@ -421,7 +420,7 @@ describe('AutomaticFittingService', () => {
             { id: '14', counted: true },
             { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '2',
           description: 'description',
@@ -430,7 +429,7 @@ describe('AutomaticFittingService', () => {
             { id: '12', counted: true },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
     ].forEach((testCase) => {
       it(`should call clearSolutionsFromState and don't call removeLastConnector when automatic fittings feature is enabled, fitting generation is enabled and item is not assembly and measureType is length`, () => {
@@ -440,8 +439,8 @@ describe('AutomaticFittingService', () => {
 
         automaticFittingService.finalizeFittingGeneration();
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.clearSolutionsFromState).toHaveBeenCalled();
         expect(stateService.removeLastConnector).not.toHaveBeenCalled();
@@ -458,7 +457,7 @@ describe('AutomaticFittingService', () => {
             { id: '12', counted: true },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '2',
           description: 'description',
@@ -469,7 +468,7 @@ describe('AutomaticFittingService', () => {
             { id: '14', counted: true },
             { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
     ].forEach((testCase) => {
       it(`should call clearSolutionsFromState and don't call addConnector when automatic fittings feature is enabled, fitting generation is enabled and item is not assembly and measureType is length`, () => {
@@ -479,8 +478,8 @@ describe('AutomaticFittingService', () => {
 
         automaticFittingService.finalizeFittingGeneration();
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.clearSolutionsFromState).toHaveBeenCalled();
         expect(stateService.addConnector).not.toHaveBeenCalled();
@@ -510,7 +509,7 @@ describe('AutomaticFittingService', () => {
           { id: '14', counted: true },
           { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
       current: {
         id: '2',
         description: 'description',
@@ -519,7 +518,7 @@ describe('AutomaticFittingService', () => {
           { id: '12', counted: true },
           { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
     },
   ].forEach((testCase) => {
     describe('toggle automatic fitting: removeLastConnector', () => {
@@ -530,8 +529,8 @@ describe('AutomaticFittingService', () => {
 
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.removeLastConnector).toHaveBeenCalled();
       });
@@ -543,8 +542,8 @@ describe('AutomaticFittingService', () => {
 
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.removeLastConnector).not.toHaveBeenCalled();
       });
@@ -561,7 +560,7 @@ describe('AutomaticFittingService', () => {
           { id: '12', counted: true },
           { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
       current: {
         id: '2',
         description: 'description',
@@ -572,7 +571,7 @@ describe('AutomaticFittingService', () => {
           { id: '14', counted: true },
           { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
         ],
-      } as AnnotationGroup<Annotation>,
+      } as AnnotationGroup,
     },
   ].forEach((testCase) => {
     describe('toggle automatic fitting: addConnector', () => {
@@ -590,8 +589,8 @@ describe('AutomaticFittingService', () => {
           counted: true,
         } as LengthTakeoffCircleAnnotation;
         const expectedLine = { id: '14', counted: true } as LengthTakeoffLineAnnotation;
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.addConnector).toHaveBeenCalledWith(
           expectedAnnotation.id,
@@ -608,8 +607,8 @@ describe('AutomaticFittingService', () => {
 
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.addConnector).not.toHaveBeenCalled();
       });
@@ -623,7 +622,7 @@ describe('AutomaticFittingService', () => {
           id: '3',
           description: 'description',
           annotations: [],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '3',
           description: 'description',
@@ -632,7 +631,7 @@ describe('AutomaticFittingService', () => {
             { id: '12', counted: true },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         expectedResult: {
           annotation: { id: '3', description: 'description' },
           connector: {
@@ -652,7 +651,7 @@ describe('AutomaticFittingService', () => {
             { id: '12', counted: true },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '2',
           description: 'description',
@@ -663,7 +662,7 @@ describe('AutomaticFittingService', () => {
             { id: '14', counted: true },
             { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         expectedResult: {
           annotation: { id: '2', description: 'description' },
           connector: {
@@ -680,8 +679,8 @@ describe('AutomaticFittingService', () => {
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.addConnector).toHaveBeenCalledWith(
           testCase.expectedResult.annotation.id,
@@ -698,7 +697,7 @@ describe('AutomaticFittingService', () => {
           id: '3',
           description: 'description',
           annotations: [],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '3',
           description: 'description',
@@ -707,7 +706,7 @@ describe('AutomaticFittingService', () => {
             { id: '12' },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
       {
         previous: {
@@ -718,7 +717,7 @@ describe('AutomaticFittingService', () => {
             { id: '12' },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '2',
           description: 'description',
@@ -729,7 +728,7 @@ describe('AutomaticFittingService', () => {
             { id: '14', counted: true },
             { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }] },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
     ].forEach((testCase) => {
       it('should not call addConnector when one of the drawn elements is not counted when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
@@ -737,8 +736,8 @@ describe('AutomaticFittingService', () => {
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.addConnector).not.toHaveBeenCalled();
       });
@@ -756,12 +755,12 @@ describe('AutomaticFittingService', () => {
             { id: '12', counted: true },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '3',
           description: 'description',
           annotations: [],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
       {
         previous: {
@@ -774,7 +773,7 @@ describe('AutomaticFittingService', () => {
             { id: '14', counted: true },
             { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '2',
           description: 'description',
@@ -783,7 +782,7 @@ describe('AutomaticFittingService', () => {
             { id: '12', counted: true },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
     ].forEach((testCase) => {
       it('should call removeLastConnector on undo of a line segment when undone elements are counted and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
@@ -791,8 +790,8 @@ describe('AutomaticFittingService', () => {
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.removeLastConnector).toHaveBeenCalled();
       });
@@ -808,12 +807,12 @@ describe('AutomaticFittingService', () => {
             { id: '12', counted: true },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }] },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '3',
           description: 'description',
           annotations: [],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
       {
         previous: {
@@ -824,12 +823,12 @@ describe('AutomaticFittingService', () => {
             { id: '12' },
             { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
           ],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '2',
           description: 'description',
           annotations: [],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
     ].forEach((testCase) => {
       it('should not call removeLastConnector when one of the undone elements is not counted and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
@@ -837,8 +836,8 @@ describe('AutomaticFittingService', () => {
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.removeLastConnector).not.toHaveBeenCalled();
       });
@@ -850,24 +849,24 @@ describe('AutomaticFittingService', () => {
           id: '3',
           description: 'description',
           annotations: [{ id: '11', connectionIds: [{ lineId: '12' }] }],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '3',
           description: 'description',
           annotations: [],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
       {
         previous: {
           id: '2',
           description: 'description',
           annotations: [],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
         current: {
           id: '2',
           description: 'description',
           annotations: [],
-        } as AnnotationGroup<Annotation>,
+        } as AnnotationGroup,
       },
     ].forEach((testCase) => {
       it('should not call removeLastConnector when one of the undone elements is undefined and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
@@ -875,8 +874,8 @@ describe('AutomaticFittingService', () => {
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
-        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
         expect(stateService.removeLastConnector).not.toHaveBeenCalled();
       });
