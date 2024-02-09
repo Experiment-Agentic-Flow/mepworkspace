@@ -36,6 +36,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
     private By _byViewSelectorDropdownOptions = By.CssSelector("div[class*='ng-option ng-option-']");
+    private By _byColumnOptionsButton = By.Id("columnOptionsButton");
+    private By _byColumnOptionApplyChangesButton = By.Id("submitButton");
 
     #endregion By Elements
 
@@ -154,6 +156,11 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void WaitUntilColumnPickerPopoverIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byColumnPickerPopover);
 
     public void WaitUntilColumnPickerPopoverIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnPickerPopover);
+
+    public void ClickColumnsOptionsButton() => ActionsHelper.Click(_byColumnOptionsButton);
+
+    public void ClickColumnsOptionsApplyChangesButton() => ActionsHelper.Click(_byColumnOptionApplyChangesButton);
+
 
     #endregion Methods
   }

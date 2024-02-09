@@ -14,14 +14,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-    <EmbeddedResource Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-    <None Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-    <SpecFlowFeatureFiles Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <UpToDateCheckInput Remove="features\annotations\unlinkedlength\annotationproperties\CreateNewStyleFromCanvas.feature" />
   </ItemGroup>
   <ItemGroup>
@@ -645,9 +637,9 @@
     <Folder Include="Features\MeasurementSummary\" />
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
+    <Folder Include="Features\TakeoffManager\TakeoffManagerViews\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />
     <Folder Include="Steps\Annotations\LinkedLength\ScaleChange\" />
-    <Folder Include="Steps\TakeoffManager\TakeoffManagerViews\" />
   </ItemGroup>
 
   <ItemGroup>
