@@ -53,6 +53,7 @@ export class OrderDetailsComponent implements OnInit {
   billingPanelExpanded = true;
   isStatusDisabled: boolean;
   tabs = [];
+  isDeliveryActive: boolean = false;
 
   private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -300,6 +301,8 @@ export class OrderDetailsComponent implements OnInit {
   onTabChange(event: any) {
     this.tabs.forEach(x => x.active = false);
     this.tabs.find(x => x.id === event.detail).active = true;
+
+    this.isDeliveryActive = this.isDeliveryTabActive();
   }
 
   onCivicAddressChanged(event: any, child: CivicAddressComponent) {
