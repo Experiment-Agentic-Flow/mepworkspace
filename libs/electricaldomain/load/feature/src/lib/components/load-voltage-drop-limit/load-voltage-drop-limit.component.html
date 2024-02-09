@@ -1,0 +1,45 @@
+<div *ngIf="{settings: voltageDrop$ | async, opts: voltageDropOptions$ | async} as voltageDrop">
+    <div *ngIf="showVoltageDrop(voltageDrop.opts)">
+        <div class="common-content-area-section-header-text">{{getStringVoltageDropLimit()}}</div>
+        <div class="table">
+            <!-- 1st row -->
+            <div class="row">
+                <!-- 1st column -->
+                <div class="col" style="padding-top:8px; padding-left:25px;">
+                    <!-- Voltage Drop Limit type -->
+                    <mat-chip-list class="chips-section">
+                        <mat-chip id="applyGlobalLimit" class="common-chip" disableRipple
+                            [highlighted]="isApplyGlobalLimit(voltageDrop.settings!.useGlobalLimit)"
+                            (click)="onClickApplyGlobalLimit()">{{getStringApplyGlobalLimit()}}</mat-chip>
+                        <mat-chip id="defineSpecificLimit" class="common-chip" disableRipple
+                            [highlighted]="isDefineSpecificLimit(voltageDrop.settings!.useGlobalLimit)"
+                            (click)="onClickDefineSpecificLimit()">{{getStringDefineSpecificLimit()}}</mat-chip>
+                    </mat-chip-list>
+                </div>
+            </div>
+            <!-- 2nd row when Voltage Drop Limit type is Specific Limit -->
+            <div *ngIf="isDefineSpecificLimit(voltageDrop.settings!.useGlobalLimit)" class="row">
+                <!-- 1st column -->
+                <!-- Limit Percentage -->
+                <div *ngIf="showLimitPercentage(voltageDrop.opts!.limitPercentage)" class="col"
+                    style="padding-top:8px; padding-left:25px;">
+                    <div class="modus-text-input" style="width:160px;">
+                        <div>
+                            <label class="label-text-normal">{{getStringVoltageDropLimitPercentage()}}</label>
+                        </div>
+                        <div class="input-container medium"
+                            [ngClass]="{'error': !isValidLimitPercentage(limitPercentage.valueAsNumber, voltageDrop.opts!.limitPercentage)}">
+                            <input #limitPercentage id="limitPercentage" inputmode="numeric" type="number"
+                                maxlength="10" name="limitPercentage"
+                                [value]="uiLimitPercentage(voltageDrop.settings!.limitPercentage, voltageDrop.opts!.limitPercentage!.decimalPlaces)"
+                                (change)="onUpdateLimitPercentage($event, voltageDrop.opts!.limitPercentage)" />
+                        </div>
+                        <label
+                            *ngIf="!isValidLimitPercentage(limitPercentage.valueAsNumber, voltageDrop.opts!.limitPercentage)"
+                            class="sub-text error">{{getStringLimitPercentageError(voltageDrop.opts!.limitPercentage)}}</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

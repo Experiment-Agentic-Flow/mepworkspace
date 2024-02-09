@@ -10,14 +10,14 @@ import {
   SearchTemplate,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { throwError } from 'rxjs';
-import { PatternConfig } from '../config/pattern.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AutocountService {
-  constructor(@Inject(PatternConfig) private config: PatternConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(PATTERN_BASE_URI) private patternBaseUri: string, private httpClient: HttpClient) {}
 
   createPatternSearch(template: SearchTemplate) {
     const data = {
@@ -39,25 +39,25 @@ export class AutocountService {
       return throwError('Error invalid template height or width');
     }
 
-    return this.httpClient.post(`${this.config.patternURI}/pattern`, data);
+    return this.httpClient.post(`${this.patternBaseUri}/pattern`, data);
   }
 
   getPatternResults(url: string) {
-    return this.httpClient.post<{ data: SearchResult[] }>(`${this.config.patternURI}/pattern/list`, {
+    return this.httpClient.post<{ data: SearchResult[] }>(`${this.patternBaseUri}/pattern/list`, {
       url: btoa(url),
     });
   }
 
   deletePatternSearchResult(id: string) {
-    return this.httpClient.delete(`${this.config.patternURI}/pattern/` + id);
+    return this.httpClient.delete(`${this.patternBaseUri}/pattern/${id}`);
   }
 
   deletePatternSubSearchResult(searchId: string, subSearchId: string) {
-    return this.httpClient.delete(`${this.config.patternURI}/pattern/${searchId}/sub/${subSearchId}`);
+    return this.httpClient.delete(`${this.patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`);
   }
 
   deletePatternMatchResult(id: string, matchClassnames: string[]) {
-    return this.httpClient.post(`${this.config.patternURI}/pattern/matches/` + id, matchClassnames);
+    return this.httpClient.post(`${this.patternBaseUri}/pattern/matches/${id}`, matchClassnames);
   }
 
   getUpdatedCounts(url: string, counts: Count[]) {
@@ -72,7 +72,7 @@ export class AutocountService {
       },
     };
     return this.httpClient.post<{ data: SearchResult[]; status: 'success' | 'error'; message: string }>(
-      `${this.config.patternURI}/count/list`,
+      `${this.patternBaseUri}/count/list`,
       countRequest
     );
   }
@@ -88,7 +88,7 @@ export class AutocountService {
       options,
     };
 
-    return this.httpClient.post(`${this.config.patternURI}/pattern/repeat`, requestData);
+    return this.httpClient.post(`${this.patternBaseUri}/pattern/repeat`, requestData);
   }
 
   patchSearch(searchId: string, searchPatchOptions: SearchPatchOption[]) {
@@ -96,7 +96,7 @@ export class AutocountService {
       searchPatch: searchPatchOptions,
     };
 
-    return this.httpClient.patch(`${this.config.patternURI}/pattern/${searchId}`, patchRequest);
+    return this.httpClient.patch(`${this.patternBaseUri}/pattern/${searchId}`, patchRequest);
   }
 
   updateSubSearch(subSearchModel: UpdateSubSearchModel) {
@@ -106,7 +106,7 @@ export class AutocountService {
     };
 
     return this.httpClient.post(
-      `${this.config.patternURI}/pattern/${subSearchModel.searchId}/sub/${subSearchModel.subSearchId}`,
+      `${this.patternBaseUri}/pattern/${subSearchModel.searchId}/sub/${subSearchModel.subSearchId}`,
       requestData
     );
   }

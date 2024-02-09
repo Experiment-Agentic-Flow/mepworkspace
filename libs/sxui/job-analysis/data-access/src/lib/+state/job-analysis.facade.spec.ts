@@ -120,7 +120,7 @@ describe('JobAnalysisFacade', () => {
     });
   });
 
-  describe('jobsByPriceRequestId$', () => {
+  describe('jobs$', () => {
     const jobsResponseMockData = {
       groupCount: 0,
       summary: null,
@@ -177,17 +177,43 @@ describe('JobAnalysisFacade', () => {
     });
   });
 
+  describe('getJobsByPriceRequestIdErrorMessage$', () => {
+    it('should return jobs by price request id error message', () => {
+      const store = TestBed.inject(Store);
+      const errorMessage = 'Failed to load jobs';
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === JobAnalysisSelectors.getJobsByPriceRequestIdErrorMessage) {
+          return of(errorMessage);
+        }
+        return EMPTY;
+      });
+      const subject = TestBed.inject(JobAnalysisFacade);
+      const emits = [];
+      subject.getJobsByPriceRequestIdErrorMessage$.subscribe((data) => emits.push(data));
+      expect(emits[0]).toEqual(errorMessage);
+    });
+  });
+
   describe('getJobsByPriceRequestId', () => {
     it('should get jobs by price request id', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(JobAnalysisFacade);
-      subject.getJobsByPriceRequestId('priceRequestId', 0);
+      subject.getJobsByPriceRequestId(0);
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-          JobAnalysisActions.loadJobsByPriceRequestId({
-            priceRequestId: 'priceRequestId',
-            skip: 0
-          })
+          JobAnalysisActions.loadJobsByPriceRequestId({ skip: 0 })
+      );
+    });
+  });
+
+  describe('setSelectedPriceRequestId', () => {
+    it('should set selected priceRequestId', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(JobAnalysisFacade);
+      subject.setSelectedPriceRequestId('priceRequestId');
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+          JobAnalysisActions.setSelectedPriceRequestId({ priceRequestId: 'priceRequestId' })
       );
     });
   });

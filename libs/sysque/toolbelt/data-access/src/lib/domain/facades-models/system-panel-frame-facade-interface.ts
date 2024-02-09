@@ -5,6 +5,7 @@ import { TabDescription } from "../tab-description";
 import { SystemInfo } from "../system-info";
 import { SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
 import { TooltipItem } from "../tooltip-item";
+import { DownloadFamiliesReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes";
 
 export interface ISystemPanelFrameFacade{
     
@@ -29,6 +30,10 @@ export interface ISystemPanelFrameFacade{
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];
 
     updateSystemList():void;
+
+    downloadUnreferencedFamilies(systemName: string): boolean;
+
+    checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>('SYSTEM_PANEL_FRAME_FACADE_TOKEN');
