@@ -8,5 +8,4 @@ export const drawingsConfig: DrawingsDataAccessConfig = {
   azureSignalRConnectionInfoURI: environment.azureSignalRConnectionInfoURI,
   trimbleConversionURI: environment.trimbleConversionURI,
   trimbleNotificationsURI: environment.trimbleNotificationsURI,
-  connectURI: 'not_set',
 };

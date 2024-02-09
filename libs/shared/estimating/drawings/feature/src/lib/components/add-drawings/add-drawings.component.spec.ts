@@ -1,16 +1,17 @@
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../../application-services/state.service';
-import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { AddDrawingsComponent } from './add-drawings.component';
 
 describe('AddDrawingsComponent', () => {
@@ -18,7 +19,7 @@ describe('AddDrawingsComponent', () => {
   let fixture: ComponentFixture<AddDrawingsComponent>;
   let stateService: StateService;
   let drawingsFacade: DrawingsFacade;
-  let drawingsService: DrawingsService;
+  let projectFilesFacade: ProjectFilesFacade;
 
   const project_root_Id = 'project_root_Id';
 
@@ -26,9 +27,9 @@ describe('AddDrawingsComponent', () => {
     drawingsFacade = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacade);
 
-    drawingsService = MockService(DrawingsService, {});
-    spyOnAllFunctions(drawingsService);
-    (drawingsService.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.resolve({} as Blob));
+    projectFilesFacade = MockService(ProjectFilesFacade, {});
+    spyOnAllFunctions(projectFilesFacade);
+    (projectFilesFacade.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.resolve({} as Blob));
 
     stateService = MockService(StateService, {
       selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
@@ -71,13 +72,13 @@ describe('AddDrawingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: DrawingsService, useValue: drawingsService },
+        { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
@@ -443,10 +444,10 @@ describe('AddDrawingsComponent', () => {
 
       expect(selectedFileIds).toEqual(['file_Id_1', 'file_Id_2', 'file_Id_3']);
 
-      expect(drawingsService.downloadConnectFile).toHaveBeenCalledTimes(3);
-      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_1');
-      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_2');
-      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_3');
+      expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledTimes(3);
+      expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledWith('file_Id_1');
+      expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledWith('file_Id_2');
+      expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledWith('file_Id_3');
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
         [
@@ -460,7 +461,7 @@ describe('AddDrawingsComponent', () => {
     }));
 
     it('should not upload files to S3 if fails download of files from Trimble Connect', fakeAsync(() => {
-      (drawingsService.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.reject('error'));
+      (projectFilesFacade.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.reject('error'));
 
       const filesAndFolders: FSObject[] = [
         {
@@ -523,10 +524,10 @@ describe('AddDrawingsComponent', () => {
 
       expect(selectedFileIds).toEqual(['file_Id_1', 'file_Id_2', 'file_Id_3']);
 
-      expect(drawingsService.downloadConnectFile).toHaveBeenCalledTimes(3);
-      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_1');
-      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_2');
-      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_3');
+      expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledTimes(3);
+      expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledWith('file_Id_1');
+      expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledWith('file_Id_2');
+      expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledWith('file_Id_3');
 
       expect(drawingsFacade.uploadDrawings).not.toHaveBeenCalled();
       expect(console.log).toHaveBeenCalledOnceWith('error');
@@ -540,7 +541,7 @@ describe('AddDrawingsComponent', () => {
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
       const mockFile = new File([fileContent], fileName, { type: fileType });
-      (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
+      (projectFilesFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
         Promise.resolve({ connectFileIdPromise: 'connectFileId' })
       );
 
@@ -556,7 +557,7 @@ describe('AddDrawingsComponent', () => {
 
       flush();
 
-      expect(drawingsFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
+      expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: 'connectFileId' }],
         'selected_estimate_Id'
@@ -571,7 +572,9 @@ describe('AddDrawingsComponent', () => {
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
       const mockFile = new File([fileContent], fileName, { type: fileType });
-      (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(Promise.reject('upload to Connect failed'));
+      (projectFilesFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
+        Promise.reject('upload to Connect failed')
+      );
       spyOn(console, 'error');
 
       createComponent();

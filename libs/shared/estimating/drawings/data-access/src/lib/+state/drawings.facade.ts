@@ -13,7 +13,6 @@ import {
 import { Store } from '@ngrx/store';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ClearSelectedDrawing,
@@ -59,7 +58,6 @@ import { drawingsQuery } from './drawings.selectors';
 })
 export class DrawingsFacade {
   constructor(
-    private drawingsService: DrawingsService,
     private stateService: StateService,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService
@@ -143,22 +141,6 @@ export class DrawingsFacade {
         });
       });
     });
-  }
-
-  async uploadFileToConnect(file: File, rootId: string) {
-    const uploadId = await this.drawingsService.uploadFileToConnect(file, rootId);
-    const result = {
-      connectFileIdPromise: this.drawingsService.getConnectFileId(uploadId).then((x) => x.fileId),
-    };
-    return result;
-  }
-
-  async uploadImageToConnect(file: File) {
-    const uploadId = await this.drawingsService.uploadFileToConnect(file, null);
-    const result = {
-      connectFileIdPromise: this.drawingsService.getConnectFileId(uploadId).then((x) => x.fileId),
-    };
-    return result;
   }
 
   loadAll(estimateId: string) {
