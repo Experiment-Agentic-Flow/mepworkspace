@@ -83,6 +83,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.isPopUpVisible?.currentValue) {
       this.resetProjectForm();
+    } else {
+      this.setTabs();
     }
   }
 
@@ -106,8 +108,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
       this.currentUserId = userId;
     });
-
-    this.setTabs();
   }
 
   onCreateEvent() {
@@ -229,7 +229,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onShowing() {
-    this.setTabs();
     this.open.emit();
   }
 
