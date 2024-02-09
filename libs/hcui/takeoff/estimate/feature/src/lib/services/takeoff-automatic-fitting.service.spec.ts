@@ -36,69 +36,150 @@ describe('AutomaticFittingService', () => {
     expect(automaticFittingService).toBeTruthy();
   });
 
-  describe('initFittingsGeneration', () => {
-    [
-      { measureType: ItemMeasureType.Count, isAssemblyItemTakeoff: true },
-      { measureType: ItemMeasureType.Count, isAssemblyItemTakeoff: false },
-      { measureType: ItemMeasureType.Length, isAssemblyItemTakeoff: true },
-    ].forEach((testData) => {
-      it(`should not call updateConnectorsOnAnnotationDrawn() and updateConnectorsOnAnnotationUndo() when automatic fittings feature is enabled, fitting generation is enabled and initFittingsGeneration is called for ${
-        testData.isAssemblyItemTakeoff ? `` : `not `
-      }assembly item with measureType ${testData.measureType}.`, () => {
+  [
+    {
+      previous: {
+        id: '2',
+        description: 'description',
+        annotations: [
+          { id: '11', connectionIds: [{ lineId: '12' }] },
+          { id: '12', counted: true },
+          { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+          { id: '14', counted: true },
+          { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
+        ],
+      } as AnnotationGroup<Annotation>,
+      current: {
+        id: '2',
+        description: 'description',
+        annotations: [
+          { id: '11', connectionIds: [{ lineId: '12' }] },
+          { id: '12', counted: true },
+          { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+        ],
+      } as AnnotationGroup<Annotation>,
+    },
+  ].forEach((testCase) => {
+    describe('initFittingsGeneration: removeLastConnector', () => {
+      [
+        { measureType: ItemMeasureType.Count, isAssemblyItemTakeoff: true },
+        { measureType: ItemMeasureType.Count, isAssemblyItemTakeoff: false },
+        { measureType: ItemMeasureType.Length, isAssemblyItemTakeoff: true },
+      ].forEach((testData) => {
+        it(`should not be called when automatic fittings feature is enabled, fitting generation is enabled and initFittingsGeneration is called for ${
+          testData.isAssemblyItemTakeoff ? `` : `not `
+        }assembly item with measureType ${testData.measureType}.`, () => {
+          (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+          (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+
+          automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
+
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+          expect(stateService.removeLastConnector).not.toHaveBeenCalled();
+        });
+      });
+
+      it(`should be called when automatic fittings feature is enabled, fitting generation is enabled and initFittingsGeneration is called for not assembly item with measureType length`, () => {
         (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-        const updateConnectorsOnAnnotationDrawnSpy = spyOn(
-          automaticFittingService as any,
-          'updateConnectorsOnAnnotationDrawn'
-        );
-        const updateConnectorsOnAnnotationUndoSpy = spyOn(
-          automaticFittingService as any,
-          'updateConnectorsOnAnnotationUndo'
-        );
 
-        automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        expect(updateConnectorsOnAnnotationDrawnSpy).not.toHaveBeenCalled();
-        expect(updateConnectorsOnAnnotationUndoSpy).not.toHaveBeenCalled();
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+        expect(stateService.removeLastConnector).toHaveBeenCalled();
       });
-    });
 
-    [{ measureType: ItemMeasureType.Length, isAssemblyItemTakeoff: false }].forEach((testData) => {
-      it(`should call updateConnectorsOnAnnotationDrawn() and updateConnectorsOnAnnotationUndo() when automatic fittings feature is enabled, fitting generation is enabled and initFittingsGeneration is called for not assembly item with measureType length`, () => {
-        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+      it(`should not be called when automatic fittings feature is disabled and initFittingsGeneration is called for not assembly item with measureType length.`, () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(false);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-        const updateConnectorsOnAnnotationDrawnSpy = spyOn(
-          automaticFittingService as any,
-          'updateConnectorsOnAnnotationDrawn'
-        );
-        const updateConnectorsOnAnnotationUndoSpy = spyOn(
-          automaticFittingService as any,
-          'updateConnectorsOnAnnotationUndo'
-        );
 
-        automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-        expect(updateConnectorsOnAnnotationDrawnSpy).toHaveBeenCalled();
-        expect(updateConnectorsOnAnnotationUndoSpy).toHaveBeenCalled();
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+        expect(stateService.removeLastConnector).not.toHaveBeenCalled();
       });
     });
+  });
 
-    it(`should not call updateConnectorsOnAnnotationDrawn() and updateConnectorsOnAnnotationUndo() when automatic fittings feature is disabled and initFittingsGeneration is called for not assembly item with measureType length.`, () => {
-      (stateService.featureAutomaticFittings$ as Subject<boolean>).next(false);
-      (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-      const updateConnectorsOnAnnotationDrawnSpy = spyOn(
-        automaticFittingService as any,
-        'updateConnectorsOnAnnotationDrawn'
-      );
-      const updateConnectorsOnAnnotationUndoSpy = spyOn(
-        automaticFittingService as any,
-        'updateConnectorsOnAnnotationUndo'
-      );
+  [
+    {
+      previous: {
+        id: '2',
+        description: 'description',
+        annotations: [
+          { id: '11', connectionIds: [{ lineId: '12' }] },
+          { id: '12', counted: true },
+          { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+        ],
+      } as AnnotationGroup<Annotation>,
+      current: {
+        id: '2',
+        description: 'description',
+        annotations: [
+          { id: '11', connectionIds: [{ lineId: '12' }] },
+          { id: '12', counted: true },
+          { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+          { id: '14', counted: true },
+          { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
+        ],
+      } as AnnotationGroup<Annotation>,
+    },
+  ].forEach((testCase) => {
+    describe('initFittingsGeneration: addConnector', () => {
+      [
+        { measureType: ItemMeasureType.Count, isAssemblyItemTakeoff: true },
+        { measureType: ItemMeasureType.Count, isAssemblyItemTakeoff: false },
+        { measureType: ItemMeasureType.Length, isAssemblyItemTakeoff: true },
+      ].forEach((testData) => {
+        it(`should not be called when automatic fittings feature is enabled, fitting generation is enabled and initFittingsGeneration is called for ${
+          testData.isAssemblyItemTakeoff ? `` : `not `
+        }assembly item with measureType ${testData.measureType}.`, () => {
+          (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+          (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
-      automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+          automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
 
-      expect(updateConnectorsOnAnnotationDrawnSpy).not.toHaveBeenCalled();
-      expect(updateConnectorsOnAnnotationUndoSpy).not.toHaveBeenCalled();
+          sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+            testCase.previous,
+            testCase.current,
+            false
+          );
+        });
+      });
+
+      [{ measureType: ItemMeasureType.Length, isAssemblyItemTakeoff: false }].forEach((testData) => {
+        it(`should be called when automatic fittings feature is enabled, fitting generation is enabled and initFittingsGeneration is called for not assembly item with measureType length`, () => {
+          (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+          (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+
+          automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
+
+          sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+            testCase.previous,
+            testCase.current,
+            true
+          );
+        });
+      });
+
+      it(`should not be called when automatic fittings feature is disabled and initFittingsGeneration is called for not assembly item with measureType length.`, () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(false);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+
+        sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+          testCase.previous,
+          testCase.current,
+          false
+        );
+      });
     });
   });
 
@@ -109,6 +190,7 @@ describe('AutomaticFittingService', () => {
       automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
       automaticFittingService.clearSolutions();
+
       expect(stateService.clearSolutionsFromState).toHaveBeenCalled();
     });
 
@@ -123,125 +205,314 @@ describe('AutomaticFittingService', () => {
         automaticFittingService.initFittingsGeneration(measureType, isAssemblyItemTakeoff);
 
         automaticFittingService.clearSolutions();
+
         expect(stateService.clearSolutionsFromState).not.toHaveBeenCalled();
       });
     });
   });
 
   describe('finalizeFittingGeneration', () => {
-    it('should call clearSolutionsFromState from state and unsubscribe AF events when automatic fittings feature is enabled, fitting generation is enabled and item is not assembly and measureType is length', () => {
-      (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
-      (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-      automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
-      const unsubscribeAutomaticFittingsSpy = spyOn(
-        (automaticFittingService as any).unsubscribeAutomaticFittings$,
-        'next'
-      );
-      automaticFittingService.finalizeFittingGeneration();
+    [
+      {
+        previous: {
+          id: '2',
+          description: 'description',
+          annotations: [
+            { id: '11', connectionIds: [{ lineId: '12' }] },
+            { id: '12', counted: true },
+            { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+            { id: '14', counted: true },
+            { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
+          ],
+        } as AnnotationGroup<Annotation>,
+        current: {
+          id: '2',
+          description: 'description',
+          annotations: [
+            { id: '11', connectionIds: [{ lineId: '12' }] },
+            { id: '12', counted: true },
+            { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+          ],
+        } as AnnotationGroup<Annotation>,
+      },
+    ].forEach((testCase) => {
+      it(`should call clearSolutionsFromState and don't call removeLastConnector when automatic fittings feature is enabled, fitting generation is enabled and item is not assembly and measureType is length`, () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-      expect(stateService.clearSolutionsFromState).toHaveBeenCalled();
-      expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalled();
+        automaticFittingService.finalizeFittingGeneration();
+
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+        expect(stateService.clearSolutionsFromState).toHaveBeenCalled();
+        expect(stateService.removeLastConnector).not.toHaveBeenCalled();
+      });
     });
 
-    it('should not call clearSolutionsFromState from state nor unsubscribe AF events when automatic fittings feature is enabled and fitting generation is not enabled', () => {
+    [
+      {
+        previous: {
+          id: '2',
+          description: 'description',
+          annotations: [
+            { id: '11', connectionIds: [{ lineId: '12' }] },
+            { id: '12', counted: true },
+            { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+          ],
+        } as AnnotationGroup<Annotation>,
+        current: {
+          id: '2',
+          description: 'description',
+          annotations: [
+            { id: '11', connectionIds: [{ lineId: '12' }] },
+            { id: '12', counted: true },
+            { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+            { id: '14', counted: true },
+            { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
+          ],
+        } as AnnotationGroup<Annotation>,
+      },
+    ].forEach((testCase) => {
+      it(`should call clearSolutionsFromState and don't call addConnector when automatic fittings feature is enabled, fitting generation is enabled and item is not assembly and measureType is length`, () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+
+        automaticFittingService.finalizeFittingGeneration();
+
+        sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+          testCase.previous,
+          testCase.current,
+          false
+        );
+        expect(stateService.clearSolutionsFromState).toHaveBeenCalled();
+      });
+    });
+
+    it('should not call clearSolutionsFromState when automatic fittings feature is enabled and fitting generation is not enabled', () => {
       (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
       (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
       automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
-      const unsubscribeAutomaticFittingsSpy = spyOn(
-        (automaticFittingService as any).unsubscribeAutomaticFittings$,
-        'next'
-      );
 
       automaticFittingService.finalizeFittingGeneration();
 
       expect(stateService.clearSolutionsFromState).not.toHaveBeenCalled();
-      expect(unsubscribeAutomaticFittingsSpy).not.toHaveBeenCalled();
     });
   });
 
-  describe('updateFittingsGeneration with automatic fittings feature on', () => {
-    it('should call updateConnectorsOnAnnotationDrawn() and updateConnectorsOnAnnotationUndo() when the automatic fittings generation is enabled from the toggle, item is not assembly and the measure type is length', () => {
-      (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
-      (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
-      automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
-      const updateConnectorsOnAnnotationDrawnSpy = spyOn(
-        automaticFittingService as any,
-        'updateConnectorsOnAnnotationDrawn'
-      );
-      const updateConnectorsOnAnnotationUndoSpy = spyOn(
-        automaticFittingService as any,
-        'updateConnectorsOnAnnotationUndo'
-      );
-      (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+  [
+    {
+      previous: {
+        id: '2',
+        description: 'description',
+        annotations: [
+          { id: '11', connectionIds: [{ lineId: '12' }] },
+          { id: '12', counted: true },
+          { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+          { id: '14', counted: true },
+          { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
+        ],
+      } as AnnotationGroup<Annotation>,
+      current: {
+        id: '2',
+        description: 'description',
+        annotations: [
+          { id: '11', connectionIds: [{ lineId: '12' }] },
+          { id: '12', counted: true },
+          { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+        ],
+      } as AnnotationGroup<Annotation>,
+    },
+  ].forEach((testCase) => {
+    describe('toggle automatic fitting: removeLastConnector', () => {
+      it('should be called when the automatic fittings generation is enabled from the toggle, item is not assembly and the measure type is length', () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-      expect(updateConnectorsOnAnnotationDrawnSpy).toHaveBeenCalled();
-      expect(updateConnectorsOnAnnotationUndoSpy).toHaveBeenCalled();
-    });
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
-    it('should call updateConnectorsOnAnnotationDrawn() and updateConnectorsOnAnnotationUndo() when the automatic fittings generation is enabled, item is not assembly and measure type updates to length', () => {
-      (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
-      (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-      automaticFittingService.initFittingsGeneration(ItemMeasureType.Count, false);
-      const updateConnectorsOnAnnotationDrawnSpy = spyOn(
-        automaticFittingService as any,
-        'updateConnectorsOnAnnotationDrawn'
-      );
-      const updateConnectorsOnAnnotationUndoSpy = spyOn(
-        automaticFittingService as any,
-        'updateConnectorsOnAnnotationUndo'
-      );
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
 
-      automaticFittingService.updateFittingsGeneration(ItemMeasureType.Length);
+        expect(stateService.removeLastConnector).toHaveBeenCalled();
+      });
 
-      expect(updateConnectorsOnAnnotationDrawnSpy).toHaveBeenCalled();
-      expect(updateConnectorsOnAnnotationUndoSpy).toHaveBeenCalled();
-    });
-
-    [
-      [ItemMeasureType.Count, ItemMeasureType.Length],
-      [ItemMeasureType.Length, ItemMeasureType.Count],
-    ].forEach(([actualMeasureType, nextMeasureType]) => {
-      it(`should call unsubscribe AF event when the automatic fittings generation is enabled, item is assembly and measure type updates to ${nextMeasureType}`, () => {
+      it('should be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to length', () => {
         (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-        automaticFittingService.initFittingsGeneration(actualMeasureType, true);
-        const unsubscribeAutomaticFittingsSpy = spyOn(
-          (automaticFittingService as any).unsubscribeAutomaticFittings$,
-          'next'
-        );
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Count, false);
 
-        automaticFittingService.updateFittingsGeneration(nextMeasureType);
+        automaticFittingService.updateFittingsGeneration(ItemMeasureType.Length);
 
-        expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalled();
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+        expect(stateService.removeLastConnector).toHaveBeenCalled();
+      });
+
+      [
+        [ItemMeasureType.Count, ItemMeasureType.Length],
+        [ItemMeasureType.Length, ItemMeasureType.Count],
+      ].forEach(([actualMeasureType, nextMeasureType]) => {
+        it(`should not be called when the automatic fittings generation is enabled, item is assembly and measure type updates to ${nextMeasureType}`, () => {
+          (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+          (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+          automaticFittingService.initFittingsGeneration(actualMeasureType, true);
+
+          automaticFittingService.updateFittingsGeneration(nextMeasureType);
+
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+          expect(stateService.removeLastConnector).not.toHaveBeenCalled();
+        });
+      });
+
+      it('should not be called when the automatic fittings generation is disabled from the toggle even takeoff item is not assembly and measure type is length', () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true); //initially enabled
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+        expect(stateService.removeLastConnector).not.toHaveBeenCalled();
+      });
+
+      it('should not be called when the automatic fittings generation is disabled and measure type is updated to count', () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+
+        automaticFittingService.updateFittingsGeneration(ItemMeasureType.Count);
+
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+        expect(stateService.removeLastConnector).not.toHaveBeenCalled();
       });
     });
+  });
 
-    it('should call unsubscribe AF event when the automatic fittings generation is disabled from the toggle even takeoff item is not assembly and measure type is length', () => {
-      (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
-      (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true); //initially enabled
-      automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
-      const unsubscribeAutomaticFittingsSpy = spyOn(
-        (automaticFittingService as any).unsubscribeAutomaticFittings$,
-        'next'
-      );
+  [
+    {
+      previous: {
+        id: '2',
+        description: 'description',
+        annotations: [
+          { id: '11', connectionIds: [{ lineId: '12' }] },
+          { id: '12', counted: true },
+          { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+        ],
+      } as AnnotationGroup<Annotation>,
+      current: {
+        id: '2',
+        description: 'description',
+        annotations: [
+          { id: '11', connectionIds: [{ lineId: '12' }] },
+          { id: '12', counted: true },
+          { id: '13', connectionIds: [{ lineId: '12' }, { lineId: '14' }], counted: true },
+          { id: '14', counted: true },
+          { id: '15', connectionIds: [{ lineId: '14' }, { lineId: '16' }], counted: true },
+        ],
+      } as AnnotationGroup<Annotation>,
+    },
+  ].forEach((testCase) => {
+    describe('toggle automatic fitting: addConnector', () => {
+      it('should be called when the automatic fittings generation is enabled from the toggle, item is not assembly and the measure type is length', () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
-      (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
-      expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalled();
-    });
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
 
-    it('should unsubscribe AF events when the automatic fittings generation is disabled and measure type is updated to count', () => {
-      (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
-      (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-      automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
-      const unsubscribeAutomaticFittingsSpy = spyOn(
-        (automaticFittingService as any).unsubscribeAutomaticFittings$,
-        'next'
-      );
+        sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+          testCase.previous,
+          testCase.current,
+          true
+        );
+      });
 
-      automaticFittingService.updateFittingsGeneration(ItemMeasureType.Count);
+      it('should be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to length', () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Count, false);
 
-      expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalled();
+        automaticFittingService.updateFittingsGeneration(ItemMeasureType.Length);
+
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+        sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+          testCase.previous,
+          testCase.current,
+          true
+        );
+      });
+
+      [
+        [ItemMeasureType.Count, ItemMeasureType.Length],
+        [ItemMeasureType.Length, ItemMeasureType.Count],
+      ].forEach(([actualMeasureType, nextMeasureType]) => {
+        it(`should not be called when the automatic fittings generation is enabled, item is assembly and measure type updates to ${nextMeasureType}`, () => {
+          (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+          (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+          automaticFittingService.initFittingsGeneration(actualMeasureType, true);
+
+          automaticFittingService.updateFittingsGeneration(nextMeasureType);
+
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+          (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+          sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+            testCase.previous,
+            testCase.current,
+            false
+          );
+        });
+      });
+
+      it('should not be called when the automatic fittings generation is disabled from the toggle even takeoff item is not assembly and measure type is length', () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true); //initially enabled
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(false);
+
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+        sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+          testCase.previous,
+          testCase.current,
+          false
+        );
+      });
+
+      it('should not be called when the automatic fittings generation is disabled and measure type is updated to count', () => {
+        (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
+        (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+
+        automaticFittingService.updateFittingsGeneration(ItemMeasureType.Count);
+
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.previous);
+        (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(testCase.current);
+
+        sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+          testCase.previous,
+          testCase.current,
+          false
+        );
+      });
     });
   });
 
@@ -286,7 +557,7 @@ describe('AutomaticFittingService', () => {
         } as AnnotationGroup<Annotation>,
       },
     ].forEach((testCase) => {
-      it('should call addConnector with the last circle and line drawn when both are counted elements', () => {
+      it('should call addConnector with the last circle and line drawn when both are counted elements when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
@@ -348,7 +619,7 @@ describe('AutomaticFittingService', () => {
         } as AnnotationGroup<Annotation>,
       },
     ].forEach((testCase) => {
-      it('should not call addConnector when one of the drawn elements is not counted', () => {
+      it('should not call addConnector when one of the drawn elements is not counted when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
@@ -402,7 +673,7 @@ describe('AutomaticFittingService', () => {
         } as AnnotationGroup<Annotation>,
       },
     ].forEach((testCase) => {
-      it('should call removeLastConnector on undo of a line segment when undone elements are counted', () => {
+      it('should call removeLastConnector on undo of a line segment when undone elements are counted and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
@@ -448,7 +719,7 @@ describe('AutomaticFittingService', () => {
         } as AnnotationGroup<Annotation>,
       },
     ].forEach((testCase) => {
-      it('should not call removeLastConnector when one of the undone elements is not counted', () => {
+      it('should not call removeLastConnector when one of the undone elements is not counted and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
@@ -486,7 +757,7 @@ describe('AutomaticFittingService', () => {
         } as AnnotationGroup<Annotation>,
       },
     ].forEach((testCase) => {
-      it('should not call removeLastConnector when one of the undone elements is undefined', () => {
+      it('should not call removeLastConnector when one of the undone elements is undefined and when automatic fittings feature is enabled, fitting generation is enabled for not assembly takeoff item with measureType length', () => {
         (stateService.featureAutomaticFittings$ as Subject<boolean>).next(true);
         (stateService.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
@@ -498,4 +769,34 @@ describe('AutomaticFittingService', () => {
       });
     });
   });
+
+  function sendValuesToCurrentAnnotationAndAssertAddConnectorMethodToHaveBeenCalled(
+    previousAnnotation: AnnotationGroup<Annotation>,
+    currentAnnotation: AnnotationGroup<Annotation>,
+    addConnectorMustBeCalled: boolean
+  ) {
+    (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(previousAnnotation);
+
+    const length = currentAnnotation.annotations.length;
+    const expectedCircle = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+    const expectedLine = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+
+    (stateService.currentAnnotation$ as Subject<AnnotationGroup<Annotation>>).next(currentAnnotation);
+
+    if (addConnectorMustBeCalled) {
+      expect(stateService.addConnector).toHaveBeenCalledWith(
+        currentAnnotation.id,
+        currentAnnotation.description,
+        expectedCircle,
+        expectedLine
+      );
+    } else {
+      expect(stateService.addConnector).not.toHaveBeenCalledWith(
+        currentAnnotation.id,
+        currentAnnotation.description,
+        expectedCircle,
+        expectedLine
+      );
+    }
+  }
 });

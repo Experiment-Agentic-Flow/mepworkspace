@@ -2,19 +2,19 @@ import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
+  AnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { BehaviorSubject, Subject, combineLatest, filter, map, pairwise, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, map, pairwise, take } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class TakeoffAutomaticFittingService {
   private isAutomaticFittingsFeature = false;
   private isTakeoffItemAssembly = false;
-  private automaticFittingsEnabled = false;
+  private automaticFittingsProcessEnabled = false;
   private shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
-  private unsubscribeAutomaticFittings$ = new Subject<void>();
 
   constructor(private stateService: StateService) {
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
@@ -31,13 +31,18 @@ export class TakeoffAutomaticFittingService {
         takeUntilDestroyed()
       )
       .subscribe((enableAutomaticFittings) => {
-        this.automaticFittingsEnabled = enableAutomaticFittings;
-        if (enableAutomaticFittings) {
-          this.updateConnectorsOnAnnotationDrawn();
-          this.updateConnectorsOnAnnotationUndo();
-        } else {
-          this.unsubscribeAutomaticFittings$.next();
-        }
+        this.automaticFittingsProcessEnabled = enableAutomaticFittings;
+      });
+
+    this.stateService.currentAnnotation$
+      .pipe(
+        pairwise(),
+        filter(([_, currentAnnotation]) => this.automaticFittingsProcessEnabled && currentAnnotation != null),
+        takeUntilDestroyed()
+      )
+      .subscribe(([previousAnnotation, currentAnnotation]) => {
+        this.updateConnectorsOnAnnotationDrawn(previousAnnotation, currentAnnotation);
+        this.updateConnectorsOnAnnotationUndo(previousAnnotation, currentAnnotation);
       });
   }
 
@@ -56,56 +61,44 @@ export class TakeoffAutomaticFittingService {
   }
 
   public finalizeFittingGeneration() {
-    if (this.automaticFittingsEnabled) {
-      this.unsubscribeAutomaticFittings$.next();
+    if (this.automaticFittingsProcessEnabled) {
+      this.shouldGenerateFittings$.next(false);
       this.stateService.clearSolutionsFromState();
     }
   }
 
   public clearSolutions() {
-    if (this.automaticFittingsEnabled) {
+    if (this.automaticFittingsProcessEnabled) {
       this.stateService.clearSolutionsFromState();
     }
   }
 
-  private updateConnectorsOnAnnotationDrawn() {
-    //drawing a line segment
-    this.stateService.currentAnnotation$
-      .pipe(
-        pairwise(),
-        filter(
-          ([prev, curr]) =>
-            curr != null && curr.annotations.length > 2 && (prev?.annotations?.length || -1) < curr.annotations.length
-        ),
-        takeUntil(this.unsubscribeAutomaticFittings$)
-      )
-      .subscribe(([_, currentAnnotation]) => {
-        const length = currentAnnotation.annotations.length;
-        const connector = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
-        const line = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+  //drawing a line segment
+  private updateConnectorsOnAnnotationDrawn(previousAnnotation: AnnotationGroup, currentAnnotation: AnnotationGroup) {
+    if (
+      currentAnnotation.annotations.length > 2 &&
+      (previousAnnotation?.annotations?.length || -1) < currentAnnotation.annotations.length
+    ) {
+      const length = currentAnnotation.annotations.length;
+      const connector = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+      const line = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
 
-        if (connector.counted && line.counted) {
-          this.stateService.addConnector(currentAnnotation.id, currentAnnotation.description, connector, line);
-        }
-      });
+      if (connector.counted && line.counted) {
+        this.stateService.addConnector(currentAnnotation.id, currentAnnotation.description, connector, line);
+      }
+    }
   }
 
-  private updateConnectorsOnAnnotationUndo() {
-    //undo of a line segment
-    this.stateService.currentAnnotation$
-      .pipe(
-        pairwise(),
-        filter(([prev, curr]) => curr != null && (prev?.annotations?.length || -1) > (curr?.annotations?.length || -1)),
-        takeUntil(this.unsubscribeAutomaticFittings$)
-      )
-      .subscribe(([previousAnnotation, _]) => {
-        const length = previousAnnotation.annotations.length;
-        const connector = previousAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
-        const line = previousAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+  //undo of a line segment
+  private updateConnectorsOnAnnotationUndo(previousAnnotation: AnnotationGroup, currentAnnotation: AnnotationGroup) {
+    if ((previousAnnotation?.annotations?.length || -1) > (currentAnnotation?.annotations?.length || -1)) {
+      const length = previousAnnotation.annotations.length;
+      const connector = previousAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+      const line = previousAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
 
-        if (connector?.counted && line?.counted) {
-          this.stateService.removeLastConnector();
-        }
-      });
+      if (connector?.counted && line?.counted) {
+        this.stateService.removeLastConnector();
+      }
+    }
   }
 }
