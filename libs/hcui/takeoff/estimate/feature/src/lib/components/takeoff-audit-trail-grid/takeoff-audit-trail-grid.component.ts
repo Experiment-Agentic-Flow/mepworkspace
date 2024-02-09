@@ -501,10 +501,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
     if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      this.stateService.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
+      //set annotationGroupId to null to delete automatic fittings using saga
+      estimateLineItem.annotationGroupId = null;
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
-      return;
     }
 
     this.stateService.startDeleteTakeoff({
