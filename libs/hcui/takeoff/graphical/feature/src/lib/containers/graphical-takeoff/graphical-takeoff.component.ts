@@ -76,6 +76,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
+  showRecommendedTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
@@ -217,6 +218,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
 
+    this.showRecommendedTakeoff$ = this.stateService.featureRecommendedTakeoff$;
+   
     this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
       this.isAutomaticFittings = featureAutomaticFittings;
     });
@@ -254,15 +257,23 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
       });
 
-    combineLatest([this.stateService.linkSuccessResult$, this.stateService.linkErrorInformation$])
+    this.stateService.linkErrorInformation$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(
-          ([linkSuccessResult, linkErrorInformation]) => linkSuccessResult?.success || linkErrorInformation != null
-        )
+        filter((linkErrorInformation) => linkErrorInformation != null)
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
+      });
+
+    this.stateService.linkSuccessResult$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((linkSuccessResult) => linkSuccessResult?.success)
+      )
+      .subscribe(() => {
+        this.onToggleSpinner(false);
+        this.activeCanvasService.clearNextTakeoff();
       });
 
     this.stateService.selectedAnnotationGroup$
@@ -323,6 +334,22 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
 
     this.splitPrimaryDrawingWindow();
+
+    this.stateService.linkAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((linkAnnotation) => {
+      this.selectedLineItemId = linkAnnotation.selectedLineItemId;
+      this.itemDescription = linkAnnotation.itemDescription;
+      
+      const takeoffTool =
+        linkAnnotation.lineItemType === AnnotationGroupType.lengthTakeoff
+          ? this.toolsProvider.lengthTakeoffAnnotation
+          : this.toolsProvider.manualCountTakeoffAnnotation;
+      this.activeCanvasService.setNextTakeoff({
+        takeoffId: this.selectedLineItemId,
+        command: takeoffTool,
+        isLinkToEstimatingStep: true,
+        canDraw: false,
+      });
+    });
   }
 
   private splitPrimaryDrawingWindow() {
@@ -430,10 +457,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
     const annotationDetails = {
-          annotationGroup: annotationGroup,
-          countedCount: countedCount,
-          countedLength: countedLength,
-        };
+      annotationGroup: annotationGroup,
+      countedCount: countedCount,
+      countedLength: countedLength,
+    };
     this.graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
   }
 
@@ -471,6 +498,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onTakeoffToolbarAssembliesTakeoff() {
     this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
+  }
+
+  onTakeoffToolbarRecommendedTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Recommended);
   }
 
   onTakeoffToolbarEstimateAssembliesTakeoff() {
@@ -607,31 +638,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.stateService.updateScale(drawingId, scaleMultiplier);
-    }
-  }
-
-  onLinkChange(linkSnackBarDetails: {
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-    lineItemType: AnnotationGroupType;
-  }) {
-    this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
-    this.itemDescription = linkSnackBarDetails.lineItem.itemDescription;
-
-    if (linkSnackBarDetails.isOpen) {
-      const takeoffTool =
-        linkSnackBarDetails.lineItemType === AnnotationGroupType.lengthTakeoff
-          ? this.toolsProvider.lengthTakeoffAnnotation
-          : this.toolsProvider.manualCountTakeoffAnnotation;
-      this.activeCanvasService.setNextTakeoff({
-        takeoffId: this.selectedLineItemId,
-        command: takeoffTool,
-        isLinkToEstimatingStep: true,
-        canDraw: false,
-      });
-    } else {
-      this.activeCanvasService.clearNextTakeoff();
     }
   }
 

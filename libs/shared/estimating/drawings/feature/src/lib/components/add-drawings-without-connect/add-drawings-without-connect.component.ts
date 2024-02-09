@@ -1,7 +1,7 @@
-import { Component, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { StateService } from '../../application-services/state.service';
+import { Component, ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-add-drawings-without-connect',
@@ -32,18 +32,6 @@ export class AddDrawingsWithoutConnectComponent {
       this.selectedEstimateName = selectedEstimate.name;
       this.selectedEstimateId = selectedEstimate.id;
     });
-  }
-
-  public cancelAddDrawingsModal() {
-    this.close.emit();
-  }
-
-  public createNewProject() {
-    this.isCreateNewProjectPopupVisible.emit(true);
-  }
-
-  public selectExistingProject() {
-    this.isSelectExistingProjectPopupVisible.emit(true);
   }
 
   onFileUploaded = async (file: File) => {
