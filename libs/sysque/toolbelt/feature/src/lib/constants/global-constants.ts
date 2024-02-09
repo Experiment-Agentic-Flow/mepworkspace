@@ -81,6 +81,7 @@ export class GlobalConstants {
     public static UpdateIsHangerNeeded: string = 'UpdateIsHangerNeeded'
     public static UpdateIsClearance   : string = 'UpdateIsClearance'
     public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
+    public static rootPath: string= 'rootPath'
 }
 
 // map between routing and the dialog name
