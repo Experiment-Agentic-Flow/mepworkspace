@@ -1,6 +1,7 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.DrawingData;
 using liveCount_e2e.TestData.Canvas;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
@@ -47,8 +48,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private AnnotationProperties annotationPropertiesImperialDefaultLayerStyle = annotationProperties[0];
     private AnnotationProperties annotationPropertiesMetricCustomLayerStyle = annotationProperties[46];
     private AnnotationProperties annotationPropertiesMetricDefaultLayerStyle = annotationProperties[1];
-    private CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
+    private DrawingData drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private DrawingScale imperialScales = drawingScale[0];
     private DrawingScale metricScales = drawingScale[1];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
@@ -95,8 +96,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Given(@"the estimator uploads the drawing and set (.*) scale")]
     public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAnyDrawing(canvasDrawings.singlePageDrawing, FileExtension.Png);
-      _drawingsHelper.WaitForDrawingToBeUploaded(canvasDrawings.singlePageDrawing);
+      _drawingsHelper.UploadAnyDrawing(drawings.singlePageDrawing, FileExtension.Png);
+      _drawingsHelper.WaitForDrawingToBeUploaded(drawings.singlePageDrawing);
 
       switch (unitOfMeasure)
       {

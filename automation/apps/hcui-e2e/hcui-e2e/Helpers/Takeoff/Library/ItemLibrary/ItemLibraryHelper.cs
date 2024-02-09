@@ -1,29 +1,40 @@
+using hcui_e2e.Helpers.Takeoff.WBS;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
+using Xunit;
 
-namespace hcui_e2e.Helpers.ItemLibrary
+namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 {
   public class ItemLibraryHelper
   {
+    private ContentSearchPage _contentSearchPage;
     private FavoritesListsPage _favoritesListsPage;
-    private ItemHelper _itemHelper;
     private ItemLibraryPage _itemLibraryPage;
+    private ItemsPage _itemsPage;
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private WBSHelper _wbsHelper;
 
-    public ItemLibraryHelper(FavoritesListsPage favoritesListsPage, ItemHelper itemHelper, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
+    public ItemLibraryHelper(
+        ContentSearchPage contentSearchPage, Spinners spinner,
+        FavoritesListsPage favoritesListsPage, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, ItemsPage itemsPage,
+       WaitHelper waitHelper, WBSHelper wbsHelper
+       )
     {
+      _contentSearchPage = contentSearchPage;
       _favoritesListsPage = favoritesListsPage;
-      _itemHelper = itemHelper;
       _itemLibraryPage = itemLibraryPage;
+      _itemsPage = itemsPage;
       _projectsPage = projectsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
+      _wbsHelper = wbsHelper;
     }
 
     public void CancelAddNewFolder(string folderName)
@@ -44,6 +55,12 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickCancelButton();
     }
 
+    public void CheckItemExists(EstimateLineItemData item)
+    {
+      _itemsPage.DoubleClickItemListDisplayed();
+      CommonStepsToValidateItem(item);
+    }
+
     public void CommonStepsForMyContentSetUp()
     {
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
@@ -59,6 +76,15 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
     }
 
+    public void CommonStepsToSelectContentSourceFromLibrary(string contentSource)
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _contentSearchPage.ClickLibraryLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
+      _contentSearchPage.ClickContentSourcesDropdownArrow();
+      _contentSearchPage.SelectContentSource(contentSource);
+    }
+
     public void CreateFolder(string folderName)
     {
       CommonStepsForMyContentSetUp();
@@ -67,6 +93,12 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.EnterFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
       _itemLibraryPage.WaitForFolderToBeVisible();
+    }
+
+    public void CreateItem(EstimateLineItemData item, bool quantityIs = false)
+    {
+      _itemsPage.DoubleClickItemListDisplayed();
+      CommonStepsToCreateItemList(item, quantityIs);
     }
 
     public void CreateItemList(string itemListName)
@@ -86,9 +118,15 @@ namespace hcui_e2e.Helpers.ItemLibrary
       DeleteAllFolders();
       DeleteAllItemLists();
       CreateItemList(itemListName1);
-      _itemHelper.CreateItem(item1, firstItemquantityIs);
+      CreateItem(item1, firstItemquantityIs);
       CreateSecondItemList(itemListName2);
-      _itemHelper.CreateSecondItem(item2, secondItemquantityIs);
+      CreateSecondItem(item2, secondItemquantityIs);
+    }
+
+    public void CreateSecondItem(EstimateLineItemData item, bool quantityIs = false)
+    {
+      _itemsPage.DoubleClickSecondItemListDisplayed();
+      CommonStepsToCreateItemList(item, quantityIs);
     }
 
     public void CreateSecondItemList(string itemListName)
@@ -154,6 +192,95 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
+    }
+
+    public void SearchForItemLibrary(string contentSource)
+    {
+      CommonStepsToSelectContentSourceFromLibrary(contentSource);
+      _contentSearchPage.ClickFirstItemListName();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void TakeoffItem(EstimateLineItemData item, string quantity)
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _itemsPage.ClickFirstDataRow();
+      _itemsPage.ClickTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      switch (item.MeasureType)
+      {
+        case "Count Based":
+          _itemsPage.EnterDataInCountTextbox(quantity);
+          break;
+
+        case "Length Based":
+          _itemsPage.EnterDataInLengthTextbox(quantity);
+          break;
+
+        default:
+          _itemsPage.EnterDataInCountTextbox(quantity);
+          _itemsPage.EnterDataInLengthTextbox(quantity);
+          break;
+      }
+      if (item.WorkBreakdown != "")
+      {
+        _wbsHelper.SetWBSTag(item.WorkBreakdown);
+      }
+    }
+
+    private void CommonStepsToCreateItemList(EstimateLineItemData item, bool quantityIs = false)
+    {
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _itemsPage.ClickCreateItemButton();
+      _itemsPage.EnterItemDescription(item.ItemDescription);
+      _itemsPage.EnterCatalogueNumber(item.CatalogNumber);
+      _itemsPage.EnterPrice(item.Price);
+      _itemsPage.EnterLabor(item.Labor);
+      _itemsPage.EnterPriceUnit(item.PriceUnit);
+      _itemsPage.EnterLaborUnit(item.LaborUnit);
+      if (item.SizeOne != "")
+      {
+        _itemsPage.EnterSizeOne(item.SizeOne);
+      }
+      if (item.SizeTwo != "")
+      {
+        _itemsPage.EnterSizeTwo(item.SizeTwo);
+      }
+      if (item.SizeThree != "")
+      {
+        _itemsPage.EnterSizeThree(item.SizeThree);
+      }
+      _itemsPage.EnterMaterial(item.Material);
+      _itemsPage.EnterItemType(item.ItemType);
+      _itemsPage.EnterManufacturer(item.Manufacturer);
+
+      if (quantityIs == false)
+      {
+        _itemsPage.SelectCountQuantityIs(item.MeasureType);
+      }
+      else
+      {
+        _itemsPage.SelectLengthQuantityIs(item.MeasureType);
+      }
+      _itemsPage.ClickAddNewCustomItemButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    private void CommonStepsToValidateItem(EstimateLineItemData item)
+    {
+      Assert.Equal(item.CatalogNumber, _itemsPage.CatalogNumberDisplayed(0));
+      Assert.Equal(item.ItemDescription, _itemsPage.ItemDescriptionDisplayed(0));
+      Assert.Equal(item.Size, _itemsPage.ItemSizeDisplayed(0));
+      Assert.Equal(item.Material, _itemsPage.ItemMaterialDisplayed(0));
+      Assert.Equal(item.ItemType, _itemsPage.ItemItemTypeDisplayed(0));
+      Assert.Equal(item.Price, _itemsPage.ItemPriceDisplayed(0));
+      Assert.Equal(item.Labor, _itemsPage.ItemLaborDisplayed(0));
+      Assert.Equal(item.PriceUnit, _itemsPage.ItemPriceUnitDisplayed(0));
+      Assert.Equal(item.LaborUnit, _itemsPage.ItemLaborUnitDisplayed(0));
+      Assert.Equal(item.MeasureType, _itemsPage.ItemQuantityIsDisplayed(0));
     }
 
     #region Private Methods
