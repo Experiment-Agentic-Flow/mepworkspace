@@ -16,9 +16,28 @@ namespace MEP.automation.quantityTakeoff.Helper
       _spinner = spinner;
     }
 
+    public void DeleteTheCurrentView()
+    {
+      _takeoffManagerTablePage.ClickViewOptionsButton();
+      _takeoffManagerTablePage.SelectDeleteViewFromViewOptionsMenu();
+      _takeoffManagerTablePage.ClickDeleteViewButtonInConfirmationDialog();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void RemoveItemTypeGrouping()
     {
       _takeoffManagerTablePage.RemoveItemTypeGrouping();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void SaveTheCurrentViewAsANewView(string viewName)
+    {
+      _takeoffManagerTablePage.ClickViewOptionsButton();
+      _takeoffManagerTablePage.SelectSaveAsFromViewOptionsMenu();
+      _takeoffManagerTablePage.EnterViewNameInSaveAsPopup(viewName);
+      _takeoffManagerTablePage.ClickSaveViewButtonInSaveAsPopup();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
