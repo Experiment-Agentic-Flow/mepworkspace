@@ -22,12 +22,6 @@ export class TakeoffBottomPanelComponent {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
-  @Output() linkAnnotationChanged = new EventEmitter<{
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-  }>();
-
   auditTrailGridStoreKey = 'graphical-audit-trail-grid';
   customItemGridStoreKey = 'graphical-custom-item-grid';
 
@@ -59,14 +53,6 @@ export class TakeoffBottomPanelComponent {
 
   onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean) {
     this.duplicateItemPanelOpenChangeFromAuditTrail.emit(isOpen);
-  }
-
-  onLinkChange(linkSnackBarDetails: {
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-  }) {
-    this.linkAnnotationChanged.emit(linkSnackBarDetails);
   }
 
   get takeoffBottomPanelType() {

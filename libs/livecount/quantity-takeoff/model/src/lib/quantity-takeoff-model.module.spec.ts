@@ -1,10 +1,10 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffModelModule } from './quantity-takeoff-model.module';
 
 describe('QuantityTakeoffModelModule', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [QuantityTakeoffModelModule]
+      imports: [QuantityTakeoffModelModule],
     }).compileComponents();
   });
 

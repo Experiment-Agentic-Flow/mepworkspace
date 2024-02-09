@@ -155,21 +155,28 @@ describe('Estimates Selectors', () => {
     });
 
     describe('getSelectedEstimateProjectId', () => {
-      it(' should return the selected estimate project id', () => {
+      it('should return the selected estimate project id', () => {
         storeState.estimates.loadedEstimates[1].projectId = 'project-id';
         const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
 
         expect(result).toBe('project-id');
       });
 
-      it('should not return the selected estimate project id if the value is noproject', () => {
+      it('should return NO_PROJECT if the selected estimate project id is NO_PROJECT', () => {
         storeState.estimates.loadedEstimates[1].projectId = NO_PROJECT;
         const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
 
-        expect(result).toBe(undefined);
+        expect(result).toBe(NO_PROJECT);
       });
 
-      it('should not return the selected estimate project id if there\'s no estimate provided', () => {
+      it('should return NO_PROJECT if the selected estimate project id is undefined', () => {
+        storeState.estimates.loadedEstimates[1].projectId = undefined;
+        const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
+
+        expect(result).toBe(NO_PROJECT);
+      });
+
+      it('should return undefined if no estimate is selected', () => {
         storeState.estimates.loadedEstimates = [];
         const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
 
