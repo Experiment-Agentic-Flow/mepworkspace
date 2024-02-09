@@ -10,7 +10,7 @@ import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class RecommendedItemsContentProvider implements ContentProvider {
-  providerKey = 'recommendedTakeoff';
+  providerKey = 'recommendedItems';
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(searchAdapter: RecommendedItemsSearchAdapter, private translocoService: TranslocoService) {
@@ -21,7 +21,7 @@ export class RecommendedItemsContentProvider implements ContentProvider {
       )
       .subscribe(() => {
         this.contentSearchConfig = {
-          providerName: this.translocoService.translate(`${featureScopeName}.recommendedTakeoff.providerName`),
+          providerName: this.translocoService.translate(`${featureScopeName}.recommendedItems.providerName`),
           providerKey: this.providerKey,
           searchAdapter: searchAdapter,
           components: {
@@ -44,14 +44,8 @@ export class RecommendedItemsContentProvider implements ContentProvider {
     return null;
   }
 
-  getTranslatedFavoriteSource = (cellText: string) => {
-    if (cellText in Catalog) {
-      return this.translocoService.translate(`source.${cellText}`);
-    }
-    return cellText;
-  };
-
   //This work is part of https://jira.trimble.tools/browse/HON-25050 and has only been added to stop runtime errors.
+  //This should be a copy of tyhe favorite grid columns
   //Please remove this message when complete
   private getGridColumns(): Array<MEPColumnOptions> {
     const allColumns = [
