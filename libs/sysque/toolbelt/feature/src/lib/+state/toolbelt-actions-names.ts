@@ -24,8 +24,6 @@ export class ToolbeltActionsNames {
 
   static setManageModeAction = (): string => '[Toolbelt] Set Manage Panel';
 
-  // static showAddFittingResultPanelAction = (): string => '[Toolbelt] Set Add Fitting Panel';
-
   static sendPopupRoutingAction = (): string => '[Toolbelt] Send popup routing action';
 
   static sendPopupRoutingActionSuccess = (): string => '[Toolbelt] Send popup routing action success';
@@ -49,5 +47,45 @@ export class ToolbeltActionsNames {
   static InitializeRootPathSuccess = (): string => '[Toolbelt] InitializeRootPath Success';
 
   static getFittingsListActionSuccess = (): string => '[Toolbelt] Get fittings list action success';
+
+  static InitializeProjectList = (): string => '[Toolbelt] InitializeProjectList';
+
+  static InitializeProjectListSuccess = (): string => '[Toolbelt] InitializeProjectListSuccess Success';
+
+  static InitializeWireFill = (): string => '[Toolbelt] InitializeWireFill';
+
+  static InitializeWireFillSuccess = (): string => '[Toolbelt] InitializeWireFillSuccess Success';
+
+  static InitializeDockableVariables = (): string => '[Toolbelt] InitializeDockableVariables';
+
+  static InitializeDockableVariablesSuccess = (): string => '[Toolbelt] InitializeDockableVariablesSuccess Success';
+  
+  static getProcessFittingStatus = (): string => '[Toolbelt] getProcessFittingStatus';
+
+  static getProcessFittingStatusSuccess = (): string => '[Toolbelt] getProcessFittingStatusSuccess Success';
+
+  static InitializePanelList = (): string => '[Toolbelt] InitializePanelList';
+
+  static InitializePanelListSuccess = (): string => '[Toolbelt] InitializePanelListSuccess Success';
+  
+  static getSystemType = (): string => '[Toolbelt] getSystemType';
+
+  static getSystemTypeSuccess = (): string => '[Toolbelt] getSystemTypeSuccess Success';
+
+  static getDockableCircuitList = (): string => '[Toolbelt] getDockableCircuitList';
+
+  static getDockableCircuitListSuccess = (): string => '[Toolbelt] getDockableCircuitListSuccess Success';
+
+  static updateIsHanger = (): string => '[Toolbelt] updateIsHanger';
+
+  static updateIsHangerSuccess = (): string => '[Toolbelt] updateIsHangerSuccess Success';
+
+  static updateIsClearance = (): string => '[Toolbelt] updateIsClearance';
+
+  static updateIsClearanceSuccess = (): string => '[Toolbelt] updateIsClearanceSuccess Success';
+
+  static updateOnlyFitting = (): string => '[Toolbelt] updateOnlyFitting';
+
+  static updateOnlyFittingSuccess = (): string => '[Toolbelt] updateOnlyFittingSuccess Success';
 
   }
