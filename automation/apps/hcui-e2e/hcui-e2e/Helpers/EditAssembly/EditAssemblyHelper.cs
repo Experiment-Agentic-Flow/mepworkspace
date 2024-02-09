@@ -25,13 +25,11 @@ namespace hcui_e2e.Helpers.EditAssembly
 
     public void NavigateToAuditTrailAndSelectAnAssemblyToEdit(int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailHelper.SelectAnAssemblyToEdit(index);
     }
 
-    public void EditAssemblyCount(string quantity, int index, string measureType)
+    public void EditAssemblyQuantity(string quantity, int index, string measureType)
     {
       NavigateToAuditTrailAndSelectAnAssemblyToEdit(index);
 
@@ -58,16 +56,6 @@ namespace hcui_e2e.Helpers.EditAssembly
       }
       _contentSearchPage.ClickCommitButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    public void SelectAnItemToEdit(int index)
-    {
-      _auditTrailPage.ClickOnLineItem(index);
-      _auditTrailPage.WaitForEditAssemblyIconToBeClickableAndVisible();
-      _auditTrailPage.ClickEditAssemblyIcon();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }

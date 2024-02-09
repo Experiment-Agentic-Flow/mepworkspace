@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.EditAssembly;
-using hcui_e2e.Helpers.ItemLibrary;
+using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -16,23 +17,20 @@ namespace hcui_e2e.Steps.TakeOffSteps
   public class Assembly_Edit_After_Takeoff_Steps
   {
     private AssertHelper _assertHelper;
+    private AuditTrailPage _auditTrailPage;
     private EditAssemblyHelper _editAssemblyHelper;
-    private ItemLibraryHelper _itemLibraryHelper;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
-    private string countQuantity = "  20  ";
-    private string lengthQuantity = "  20  ";
-    private string lncQuantity = "  20  ";
 
-    private EstimateLineItemData EditedCountAssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[32];
-    private EstimateLineItemData EditedLengthAssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[33];
-    private EstimateLineItemData EditedLnCAssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[34];
+    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
 
-    public Assembly_Edit_After_Takeoff_Steps(AssertHelper assertHelper, EditAssemblyHelper editAssemblyHelper,
+    public Assembly_Edit_After_Takeoff_Steps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, EditAssemblyHelper editAssemblyHelper,
         ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _assertHelper = assertHelper;
+      _auditTrailPage = auditTrailPage;
       _editAssemblyHelper = editAssemblyHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
@@ -42,39 +40,42 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator edits the count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheCountInTheEditTakeoffAssemblySlider()
     {
-      _editAssemblyHelper.EditAssemblyCount(countQuantity, 0, "Count Based");
+      _editAssemblyHelper.EditAssemblyQuantity(contentData[32].Quantity, 0, contentData[32].MeasureType);
     }
 
     [When(@"the estimator edits the length in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheLengthInTheEditTakeoffAssemblySlider()
     {
-      _editAssemblyHelper.EditAssemblyCount(lengthQuantity, 0, "Length Based");
+      _editAssemblyHelper.EditAssemblyQuantity(contentData[33].Quantity, 0, contentData[33].MeasureType);
     }
 
     [When(@"the estimator edits the length and count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheLengthAndCountInTheEditTakeoffAssemblySlider()
     {
-      _editAssemblyHelper.EditAssemblyCount(lncQuantity, 0, "LnC");
+      _editAssemblyHelper.EditAssemblyQuantity(contentData[34].Quantity, 0, contentData[34].MeasureType);
     }
 
     [Then(@"the edited count only assembly is displayed in the audit trail")]
     public void ThenTheEditedCountOnlyAssemblyIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, EditedCountAssemblyContent, 0);
+      _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[32], 0);
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the edited length only assembly is displayed in the audit trail")]
     public void ThenTheEditedLenghtOnlyAssemblyIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, EditedLengthAssemblyContent, 0);
+      _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[33], 0);
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the edited LnC assembly is displayed in the audit trail")]
     public void ThenTheEditedLnCAssemblyIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, EditedLnCAssemblyContent, 0);
+      _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[34], 0);
       _projectHelper.DeleteAllProjects();
     }
   }
