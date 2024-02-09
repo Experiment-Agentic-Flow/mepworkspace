@@ -89,7 +89,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.activeTakeoff$
     .pipe(
-      filter(takeoff => takeoff.catalog === Catalog.EstimateAssembly),
+      filter(takeoff => takeoff?.catalog === Catalog.EstimateAssembly),
       takeUntil(this.isDestroyed$)
     )
     .subscribe((takeoff) => {

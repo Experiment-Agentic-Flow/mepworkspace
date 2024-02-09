@@ -250,10 +250,13 @@ describe('AssemblyTakeoffDetailComponent', () => {
         expect(itemExistsSpy).not.toHaveBeenCalled();
       });
 
-      it('should validate using the current estimateId and description', () => {
+      it('should validate using the current estimateId, description, and originalItemId', () => {
         const stateServiceStub = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+        const coreTakeoffFacadeStub = TestBed.inject(CoreTakeoffFacade);
         const estimateId = '123estimateId';
         stateServiceStub.selectedEstimateId$ = of(estimateId);
+        const itemId = 'originalItemId';
+        coreTakeoffFacadeStub.activeTakeoff$ = of({ itemId: itemId, catalog: Catalog.EstimateAssembly } as ActiveTakeoff);
 
         const assemblyDescription = 'description edit';
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
@@ -265,7 +268,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         // Act
         fixture.componentInstance.takeoffForm.controls.description.setValue(assemblyDescription);
 
-        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, assemblyDescription);
+        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, assemblyDescription, null, 'originalItemId');
       });
 
       describe('Error Message', () => {
