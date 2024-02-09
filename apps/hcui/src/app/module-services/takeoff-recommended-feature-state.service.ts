@@ -8,14 +8,11 @@ import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcu
 @Injectable({ providedIn: 'root' })
 export class TakeoffRecommendedFeatureStateService extends TakeoffRecommendedFeatureStateServiceInterface {
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-  isFavoritesNewUXEnabled$: Observable<boolean>;
 
   constructor(
-    private licenseFacade: LicenseFacade,
     private recommendedItems: RecommendedItemsContentProvider,
   ) {
     super();
-    this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
     this.searchProviderConfigs$ = of([this.recommendedItems.contentSearchConfig]);    
   }
 }
