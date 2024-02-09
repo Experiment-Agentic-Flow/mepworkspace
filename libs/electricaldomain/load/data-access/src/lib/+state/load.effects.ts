@@ -8,7 +8,6 @@ import * as LoadActions from './load.actions';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { LoadService } from '../services/load.services';
 import { LoadFacade } from './load.facade';
-import { GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
 import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
 
 @Injectable()
@@ -184,8 +183,8 @@ export class LoadEffects {
   calculateCurrent$ = createEffect(() => {
     return this.actions$.pipe(
     ofType(LoadActions.calculateCurrent),
-    withLatestFrom(this.loadFacade$.fetchedLoad$, this.supplyFacade$.fetchedSupply$, this.loadFacade$.truePowerOptions$),
-    switchMap(([, load, supply, truePowerOpts]) => {
+    withLatestFrom(this.loadFacade$.fetchedLoad$, this.loadFacade$.truePowerOptions$),
+    switchMap(([, load, truePowerOpts]) => {
       let calculateCurrentRequest = {} as CalculateCurrentRequest;
 
       calculateCurrentRequest =

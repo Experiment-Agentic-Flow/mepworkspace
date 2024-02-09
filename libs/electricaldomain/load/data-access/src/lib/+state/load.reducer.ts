@@ -74,7 +74,7 @@ const reducer = createReducer(
   on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
 
   /* Region Load Type*/
-  
+
   on(LoadActions.setLoadTypeId, (state, { id }) => ({
     ...state,
     loadEntity:
@@ -314,6 +314,50 @@ const reducer = createReducer(
         ...state.loadEntity?.currentState,
         diversity: {
           ...state.loadEntity?.currentState?.diversity!, isDuty: isDuty
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setMaxCableSize, (state, { maxCableSize }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        cableSizing: {
+          ...state.loadEntity?.currentState?.cableSizing!, maxCableSize: maxCableSize
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLimitPercentage, (state, { limitPercentage }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        voltageDrop: {
+          ...state.loadEntity?.currentState?.voltageDrop!, limitPercentage: limitPercentage
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setUseGlobalLimit, (state, { useGlobalLimit }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        voltageDrop: {
+          ...state.loadEntity?.currentState?.voltageDrop!, useGlobalLimit: useGlobalLimit
+        }
+      }
+    }
+  })),
+
   on(LoadActions.calculateTruePowerSuccess, (state, { truePowerValue }) => ({
     ...state,
     loadEntity: {
@@ -328,8 +372,8 @@ const reducer = createReducer(
     }
   })),
 
-  on(LoadActions.setMaxCableSize, (state, { maxCableSize }) => ({
   on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
 
   on(LoadActions.calculateCurrentSuccess, (state, { currentValue }) => ({
     ...state,
@@ -344,6 +388,20 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.calculateCurrentSuccess, (state, { currentValue }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        loading: {
+          ...state.loadEntity?.currentState?.loading!,
+          current: currentValue!,
+        }
+      }
+  })),
+
   on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ ...state, error, loaded: true }))
 );
 

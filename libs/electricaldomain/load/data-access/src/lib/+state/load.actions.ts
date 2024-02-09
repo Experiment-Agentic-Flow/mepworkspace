@@ -42,7 +42,7 @@ export const setDisconnectionTime = createAction('[Set Load Disconnection Time]'
 export const setDiversityFactor = createAction('[Set Load Diversity Factor]', props<{ diversityFactor: number }>());
 export const setIsDuty = createAction('[Set Load Is Duty]', props<{ isDuty: boolean }>());
 
-export const setMaxCableSize = createAction('[Set Load Max Cable Size]', props<{ maxCableSize: number | null }>());export const calculateTruePower = createAction('[Calculate True Power]');
+export const setMaxCableSize = createAction('[Set Load Max Cable Size]', props<{ maxCableSize: number | null }>());
 
 export const calculateTruePower = createAction('[Calculate True Power]');
 export const calculateTruePowerSuccess = createAction('[Calculate True Power Success]', props<{ truePowerValue: number }>());
