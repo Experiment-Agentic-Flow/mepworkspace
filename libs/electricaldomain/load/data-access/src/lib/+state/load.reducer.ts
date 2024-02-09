@@ -366,7 +366,7 @@ const reducer = createReducer(
       options: {
         ...state.loadEntity?.options!,
         truePower: {
-          ...state.loadEntity?.options?.truePower!,
+          ...state.loadEntity?.options?.truePowerOptions!,
           calculatedTruePower: truePowerValue,
         }
       }

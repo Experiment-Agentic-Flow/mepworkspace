@@ -44,7 +44,7 @@ export interface LoadOptions {
   disconnection?: EarthFaultDisconnectionTimeOptions;
   regulation?: Regulation;
   diversity?: DiversityOptions;
-  truePower?: TruePowerOptions;
+  truePowerOptions?: TruePowerOptions;
   cableSizing?: CableSizingOptions;
   voltageDrop?: VoltageDropOptions;
   nonEditableProperties: string[];

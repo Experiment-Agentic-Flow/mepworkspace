@@ -33,21 +33,19 @@ export class LoadTruePowerComponent implements OnInit {
   ngOnInit(): void {
     this.loadFacade.truePowerOptions$.pipe().subscribe(truePowerOpts => {
       //console.log('%cIn truePowerOptions$.pipe() in mep-load-true-power', 'background: black; color: LightGreen');
-      if (truePowerOpts !== null && truePowerOpts !== undefined) {
+      if (truePowerOpts!== null && truePowerOpts !== undefined) {
         this.truePowerOptions = truePowerOpts;
       }
     });
-
-    this.loadFacade.fetchedLoad$.pipe().subscribe(loadOpts => {
-      if(loadOpts !== null && loadOpts !== undefined){
-        this.loadOptions = loadOpts.loading;
-      }
-    })
   }
 
 
   hasVoltage(): boolean {
-    return this.truePowerOptions?.voltage != 0;
+    console.log(this.truePowerOptions?.voltage);
+    if(this.truePowerOptions !== undefined){
+      return this.truePowerOptions?.voltage != 0;
+    }
+    return false;
   }
 
   getStringTruePower(): string {
@@ -59,6 +57,7 @@ export class LoadTruePowerComponent implements OnInit {
   }
 
   get calculatedTruePower(): any {
+    console.log(this.truePowerOptions);
     return this.hasVoltage() ? decimalPlaceFormatter(this.truePowerOptions?.calculatedTruePower!,
       this.truePowerOptions?.decimalPlaces!) : "N\\A";
   }
@@ -82,16 +81,21 @@ export class LoadTruePowerComponent implements OnInit {
   }
 
   getStringCalculatedTruePowerError(): string {
-    return "True Power error";
+    return `True power must be a number
+    ${this.truePowerOptions?.minValue} and ${this.truePowerOptions?.maxValue} with ${this.truePowerOptions?.decimalPlaces}
+    decimal places`;
   }
 
   isValidTruePower(): boolean{
-    return this.calculatedTruePower > 0 && this.calculatedTruePower < 3000;
+    const min = this.truePowerOptions?.minValueInclusive ? this.calculatedTruePower >= this.truePowerOptions?.minValue! : this.calculatedTruePower > this.truePowerOptions?.minValue!;
+    const max = this.truePowerOptions?.maxValueInclusive ? this.calculatedTruePower <= this.truePowerOptions?.maxValue! :this.calculatedTruePower < this.truePowerOptions?.maxValue!;
+    return min && max;
   }
 
   onUpdateTruePower(): void {
     //this.truePowerOptions.
-    //if(isNumberValid(this.calculatedTruePower, this.truePowerOptions!)){
+    if(isNumberValid(this.calculatedTruePower, this.truePowerOptions!)){
+    }
       //console.log("Called the \"setDiversityFactor\" action");
     //  this.store!.dispatch(setDiversityFactor({ diversityFactor: this.diversity!.diversityFactor }));
     //}
