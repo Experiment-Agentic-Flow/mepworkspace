@@ -114,10 +114,10 @@ describe('GraphicalTakeoffComponent', () => {
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
       linkErrorInformation$: of(),
-      startDeleteTakeoff: () => {},
-      createTakeoffHubConnection: () => {},
-      disconnectTakeoffHub: () => {},
-      linkLineItemAnnotation() {},
+      startDeleteTakeoff: () => { },
+      createTakeoffHubConnection: () => { },
+      disconnectTakeoffHub: () => { },
+      linkLineItemAnnotation() { },
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
@@ -959,6 +959,21 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isSplitDisabled).toBeFalsy();
     });
 
+    it('should show recommended takeoff on bottom panel when recommended items tab option clicked', () => {
+      takeoffToolbarComponent.recommendedTakeoffClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Recommended);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
+    });
+
     it('should show custom items on bottom panel when custom item tab option clicked', () => {
       takeoffToolbarComponent.addCustomItemClicked.emit();
       fixture.detectChanges();
@@ -1668,19 +1683,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
   });
 
-  it('should load the custom items when isDeleteTakeoffSuccessfully$ is true', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
-
-    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
-
-    fixture.detectChanges();
-
-    expect(loadCustomItemsSpy).toHaveBeenCalledTimes(1);
-  });
-
   it('should not stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
@@ -1693,19 +1695,6 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
-  });
-
-  it('should not load the custom items when isDeleteTakeoffSuccessfully$ is false', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(false));
-
-    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
-
-    fixture.detectChanges();
-
-    expect(loadCustomItemsSpy).not.toHaveBeenCalled();
   });
 
   it('should stop the spinner when deleteErrorInformation$ is defined', () => {
@@ -1722,19 +1711,6 @@ describe('GraphicalTakeoffComponent', () => {
     const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
     expect(spinner.mepSpinner).toEqual(false);
     expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
-  });
-
-  it('should load the custom items when deleteErrorInformation$ is defined', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
-
-    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
-
-    fixture.detectChanges();
-
-    expect(loadCustomItemsSpy).toHaveBeenCalled();
   });
 
   [
@@ -1756,27 +1732,6 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  [
-    { deleteErrorInformation: { errorMessage: null } },
-    { deleteErrorInformation: { errorMessage: undefined } },
-    { deleteErrorInformation: undefined },
-    { deleteErrorInformation: null },
-    { deleteErrorInformation: { errorMessage: undefined } },
-  ].forEach((item) => {
-    it(`should not load the custom items when deleteErrorInformation$ is undefined`, () => {
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
-      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
-
-      const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
-
-      fixture.detectChanges();
-
-      expect(loadCustomItemsSpy).not.toHaveBeenCalled();
     });
   });
 

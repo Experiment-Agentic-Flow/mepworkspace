@@ -1,19 +1,21 @@
-import { TakeoffCustomItemsStateService } from './takeoff-custom-items-state.service';
-import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ContentViewTypeService } from '../services/content-view-type.service';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { MockService } from 'ng-mocks';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { ContentViewTypeService } from '../services/content-view-type.service';
+import { TakeoffCustomItemsStateService } from './takeoff-custom-items-state.service';
 
 describe('TakeoffCustomItemsStateService', () => {
   let hcuiEstimatesFacade: HcuiEstimatesFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let contentViewTypeService: ContentViewTypeService;
   let licenseFacade: LicenseFacade;
+  let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
 
   beforeEach(() => {
     hcuiEstimatesFacade = MockService(HcuiEstimatesFacade);
@@ -33,6 +35,11 @@ describe('TakeoffCustomItemsStateService', () => {
     spyOnAllFunctions(licenseFacade);
     licenseFacade.featureDevEditAssemblyAfterTO$ = EMPTY;
 
+    takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade);
+    spyOnAllFunctions(takeoffOrchestratorFacade);
+    takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$ = EMPTY;
+    takeoffOrchestratorFacade.deleteErrorInformation$ = EMPTY;
+
     TestBed.configureTestingModule({
       providers: [
         TakeoffCustomItemsStateService,
@@ -51,7 +58,11 @@ describe('TakeoffCustomItemsStateService', () => {
         {
           provide: LicenseFacade,
           useValue: licenseFacade,
-        },        
+        },
+        {
+          provide: TakeoffOrchestratorFacade,
+          useValue: takeoffOrchestratorFacade,
+        },
       ],
     });
   });
@@ -106,12 +117,33 @@ describe('TakeoffCustomItemsStateService', () => {
   it('should return selectedEstimateId from HcuiEstimatesFacade', () => {
 
     hcuiEstimatesFacade.selectedEstimateId$ = of('id');
-    
+
     const subject: TakeoffCustomItemsStateService = TestBed.inject(TakeoffCustomItemsStateService);
 
     const emit = [];
     subject.selectedEstimateId$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual('id');
+  });
+
+  it('should set isDeleteTakeoffSuccessfully with value from TakeoffOrchestratorFacade', () => {
+    takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$ = of(true);
+    const subject = TestBed.inject(TakeoffCustomItemsStateService);
+
+    const result = [];
+    subject.isDeleteTakeoffSuccessfully$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toBeTruthy();
+  });
+
+  it('should set deleteErrorInformation with value from TakeoffOrchestratorFacade', () => {
+    const expectedValue = { errorMessage: 'error on delete' };
+    takeoffOrchestratorFacade.deleteErrorInformation$ = of(expectedValue);
+    const subject = TestBed.inject(TakeoffCustomItemsStateService);
+
+    const result = [];
+    subject.deleteErrorInformation$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedValue);
   });
 });
