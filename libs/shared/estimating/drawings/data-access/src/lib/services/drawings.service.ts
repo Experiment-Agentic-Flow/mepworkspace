@@ -12,9 +12,7 @@ import {
   UploadRequest,
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { FileUploadResponse, PARENT_TYPE, STATUS } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, forkJoin } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
 @Injectable({
@@ -206,49 +204,5 @@ export class DrawingsService {
 
   deleteAllAssociatedOverlaysForDrawing(drawingId: string) {
     return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/overlay/drawing/${drawingId}`);
-  }
-
-  downloadConnectFile(fileId: string): Promise<Blob> {
-    return this.httpClient
-      .get<{ id: string; versionId: string; url: string }>(
-        `${this.drawingsConfig.connectURI}/files/fs/${fileId}/downloadurl`
-      )
-      .pipe(
-        switchMap((file) => {
-          return fetch(file.url).then((response) => response.blob());
-        })
-      )
-      .toPromise();
-  }
-
-  async uploadFileToConnect(file: File, parentId: string) {
-    const response = await this.httpClient
-      .post<FileUploadResponse>(
-        `${this.drawingsConfig.connectURI}/files/fs/upload?parentId=${parentId}&parentType=${PARENT_TYPE.folder}`,
-        {
-          name: file.name,
-        }
-      )
-      .toPromise();
-
-    if (response.status !== STATUS.uploadable || response.contents.length < 1) {
-      throw 'Failed to upload file to Connect';
-    }
-
-    const formData = new FormData();
-    formData.append('file', file);
-    await this.httpClient
-      .put<null>(response.contents[0].url, formData, {
-        headers: { skipIntercept: 'true' },
-      })
-      .toPromise();
-
-    return response.uploadId;
-  }
-
-  getConnectFileId(fileUploadId: string) {
-    return this.httpClient
-      .get<{ fileId: string }>(`${this.drawingsConfig.connectURI}/files/fs/upload?uploadId=${fileUploadId}&wait=true`)
-      .toPromise();
   }
 }

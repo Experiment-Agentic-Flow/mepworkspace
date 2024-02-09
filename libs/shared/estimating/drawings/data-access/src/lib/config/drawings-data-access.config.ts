@@ -8,5 +8,4 @@ export class DrawingsDataAccessConfig {
   azureSignalRConnectionInfoURI: string;
   trimbleConversionURI: string;
   trimbleNotificationsURI: string;
-  connectURI: string;
 }
