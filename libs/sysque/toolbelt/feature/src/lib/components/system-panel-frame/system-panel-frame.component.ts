@@ -27,8 +27,13 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
   styleUrls: ['./system-panel-frame.component.scss'],
 })
 export class SystemPanelFrameComponent implements OnInit {
+  @Input() addFittingMode: boolean;
+  @Input() categoryList$: Observable<TabDescription[]>;
+  @Input() fittingsList$: Observable<Item[]>;
+  @Input() showAddFittingBtn: boolean;
+  @Input() manageMode: boolean;
+  @Input() showRootPath: boolean;
   isPanelSystem = false;
-  tests = ['test1', 'test2', 'test3', 'test4', 'test5', 'test6', 'test7', 'test8'];
   system: string = '';
   menuItems: any[] = [
     { label: 'Create System', disabled: false },
@@ -36,13 +41,7 @@ export class SystemPanelFrameComponent implements OnInit {
     { label: 'Remove System', disabled: this.system === '' },
   ];
   isContextMenuVisible: boolean = this.system != '';
-  @Input() addFittingMode: boolean;
-  @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingsList$: Observable<Item[]>;
-  @Input() showAddFittingBtn: boolean;
   fittingsList: Item[];
-  @Input() manageMode: boolean;
-  @Input() showRootPath: boolean;
   tooltipItems: TooltipItem[] = [];
   defaultCategory: string;
   dockedState = new SysqueElectricalState();
@@ -327,13 +326,13 @@ export class SystemPanelFrameComponent implements OnInit {
       this.panelList$.subscribe((data) => {
         this.panelsList = data;
       });
-      this.facade.updateLocalStorage('panelList', this.panelsList);
+      this.facade.updateLocalStorage(GlobalConstants.PANEL_LIST, this.panelsList);
     } else {
       this.facade.getProjectList(selectedSystem);
       this.ProjectList$ = this.facade.selectProjectList();
       this.projectSubscription = this.ProjectList$.subscribe((response) => {
         this.projectList = response;
-        this.facade.updateLocalStorage('projectList', this.projectList);
+        this.facade.updateLocalStorage(GlobalConstants.PROJECT_LIST, this.projectList);
       });
     }
   }
