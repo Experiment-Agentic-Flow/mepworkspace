@@ -84,7 +84,7 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnEdit" form="editRelationshipForm" type="submit">
+      <button class="theme-button-primary" [disabled]="isDisabled" id="btnEdit" form="editRelationshipForm" type="submit">
         {{ t('save') }}
       </button>
     </dxi-toolbar-item>
