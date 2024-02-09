@@ -30,12 +30,9 @@ export class RecommendedItemsContentProvider implements ContentProvider {
                 gridOptions: createGridOptions({
                   columns: this.getGridColumns(),
                 }),
-                beginYourSearchTextTitle: this.translocoService.translate(
-                  `${featureScopeName}.favorites.beginYourSearchTextTitle`
-                ),
-                beginYourSearchTextMessage: this.translocoService.translate(
-                  `${featureScopeName}.favorites.beginYourSearchTextMessage`
-                ),
+                //Still to implement
+                beginYourSearchTextTitle: "",
+                beginYourSearchTextMessage: ""
               },
             },
           },
@@ -54,37 +51,13 @@ export class RecommendedItemsContentProvider implements ContentProvider {
     return cellText;
   };
 
+  //This work is part of https://jira.trimble.tools/browse/HON-25050 and has only been added to stop runtime errors.
+  //Please remove this message when complete
   private getGridColumns(): Array<MEPColumnOptions> {
     const allColumns = [
       createColumnOptions({
-        dataField: 'catalogNumber',
-        caption: this.translocoService.translate(`${featureScopeName}.favorites.catalogNumber`),
-      }),
-      createColumnOptions({
         dataField: 'description',
-        caption: this.translocoService.translate(`${featureScopeName}.favorites.description`),
-      }),
-      createColumnOptions({
-        dataField: 'size',
-        caption: this.translocoService.translate(`${featureScopeName}.favorites.size`),
-      }),
-      createColumnOptions({
-        dataField: 'itemType',
-        caption: this.translocoService.translate(`${featureScopeName}.favorites.itemType`),
-        allowFiltering: true,
-      }),
-      createColumnOptions({
-        dataField: 'manufacturer',
-        caption: this.translocoService.translate(`${featureScopeName}.favorites.manufacturer`),
-        allowFiltering: true,
-      }),
-      createColumnOptions({
-        dataField: 'source',
-        caption: this.translocoService.translate(`${featureScopeName}.favorites.source`),
-        allowFiltering: true,
-        calculateDisplayValue: (rowData) => {
-          return this.getTranslatedFavoriteSource(rowData.source);
-        },
+        caption: 'Description',
       }),
     ];
 

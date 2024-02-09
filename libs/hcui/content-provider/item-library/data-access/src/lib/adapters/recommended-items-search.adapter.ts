@@ -21,20 +21,6 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
   constructor(private recommendedItemsSearchService: RecommendedItemsSearchService) {}
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
-    let filterKey = null;
-
-    if (searchParams?.filters?.length > 0) {
-      filterKey = searchParams.filters[searchParams.filters.length - 1].filterKey;
-    }
-
-    if (filterKey) {
-      return this.recommendedItemsSearchService.getRecommendedTakeoffItems(filterKey).pipe(
-        mergeMap((r) => r),
-        toArray(),
-        map((results) => ({ data: results }))
-      );
-    }
-
     return of({ data: [] });
   }
 
