@@ -9,19 +9,18 @@ import { Observable, Subscription } from 'rxjs';
   styleUrls: ['./cable-tray-system.component.scss'],
 })
 export class CableTraySystemComponent {
-  tests = ['test1', 'test2', 'test3'];
   @Output() updateIsClearance = new EventEmitter<boolean>();
-  @Input() isClearance: any;
-  ProjectList$: Observable<string[]>;
-  projectSubscription: Subscription;
-  WireSpecList$: Observable<string[]>;
-  wireSpecSubscription: Subscription;
-  @Input() needToShow: boolean = false;
   @Output() onProjectChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() onWireFillChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() numberBoxItemsChnaged: EventEmitter<any> = new EventEmitter<any>();
+  @Input() isClearance: any;
+  @Input() needToShow: boolean = false;
   @Input() projectList: Observable<string[]>;
   @Input() wireSpecList: Observable<string[]>;
+  ProjectList$: Observable<string[]>;
+  projectSubscription: Subscription;
+  WireSpecList$: Observable<string[]>;
+  wireSpecSubscription: Subscription; 
   numberBoxItems: SysqueNumberBoxVM;
 
   onCableTraytValueChanged(event: any) {

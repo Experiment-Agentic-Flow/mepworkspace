@@ -363,7 +363,7 @@ export class SystemPanelFrameComponent implements OnInit {
       this.facade.notifyGetFittingsListAction(this.system, this.defaultCategory);
     }
     this.dockedState.selectedCategory = this.defaultCategory;
-    if (this.defaultCategory == 'Conduit' || this.defaultCategory == 'FieldFabConduit') {
+    if (this.defaultCategory == GlobalConstants.Conduit || this.defaultCategory == GlobalConstants.FieldFabConduit) {
       this.showClearance = false;
     } else {
       this.showClearance = true;
@@ -418,7 +418,7 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   handleContextMenuItem(item: string) {
-    this.facade.updateLocalStorage('scope', GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
 
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
