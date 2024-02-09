@@ -9,6 +9,7 @@ import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.
 import { LoadService } from '../services/load.services';
 import { LoadFacade } from './load.facade';
 import { GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
+import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
 
 @Injectable()
 export class LoadEffects {
@@ -146,6 +147,72 @@ export class LoadEffects {
       )
     )
   );
+
+  calculateTruePower$ = createEffect(() => {
+      return this.actions$.pipe(
+      ofType(LoadActions.calculateTruePower),
+      withLatestFrom(this.loadFacade$.fetchedLoad$, this.loadFacade$.truePowerOptions$),
+      switchMap(([, load, truePowerOptions]) => {
+        let calculateTruePowerRequest = {} as CalculateTruePowerRequest;
+
+        calculateTruePowerRequest =
+        {
+          current: load?.loading?.current!,
+          powerFactor: load?.loading?.powerFactor!,
+          phase: load?.phase!,
+          nominalVoltage: truePowerOptions?.voltage!
+        };
+
+        return this.loadService$.calculateTruePower(calculateTruePowerRequest).pipe(
+          map((response: number | null | undefined) => {
+            return LoadActions.calculateTruePowerSuccess({ truePowerValue: response! });
+          }),
+          catchError(
+            (error) => {
+              console.log(error.error.errors);
+              alert(error.message);
+              return of(LoadActions.calculateTruePowerFailure({ error }));
+            }
+          )
+
+        );
+
+      })
+    );
+  });
+
+  calculateCurrent$ = createEffect(() => {
+    return this.actions$.pipe(
+    ofType(LoadActions.calculateCurrent),
+    withLatestFrom(this.loadFacade$.fetchedLoad$, this.supplyFacade$.fetchedSupply$, this.loadFacade$.truePowerOptions$),
+    switchMap(([, load, supply, truePowerOpts]) => {
+      let calculateCurrentRequest = {} as CalculateCurrentRequest;
+
+      calculateCurrentRequest =
+      {
+        truePower: truePowerOpts?.calculatedTruePower!,
+        powerFactor: load?.loading?.powerFactor!,
+        phase: load?.phase!,
+        nominalVoltage: truePowerOpts?.voltage!
+      };
+
+      return this.loadService$.calculateCurrent(calculateCurrentRequest).pipe(
+        map((response: number | null | undefined) => {
+          return LoadActions.calculateCurrentSuccess({ currentValue: response! });
+        }),
+        catchError(
+          (error) => {
+            console.log(error.error.errors);
+            alert(error.message);
+            return of(LoadActions.calculateCurrentFailure({ error }));
+          }
+        )
+
+      );
+
+    })
+  );
+});
 
   callLoadActionsGetIsAfddRequired$ = createEffect(() =>
     this.actions$.pipe(

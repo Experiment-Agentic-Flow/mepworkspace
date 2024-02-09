@@ -1,0 +1,25 @@
+
+<div>
+  <div class="common-content-area-section-header-text">{{getStringTruePower()}}</div>
+  <div class="table">
+      <!-- 2nd row -->
+      <div class="row">
+          <!-- 1st column -->
+          <div class="col" style="padding-top:8px; padding-left:25px;">
+              <!-- Design current -->
+              <div class="modus-text-input" style="width:160px;"
+              >
+                  <div>
+                      <label class="label-text-normal">{{getStringCalculatedTruePower()}}</label>
+                  </div>
+                  <div class="input-container medium"
+                      [ngClass]="{'error' : !isValidTruePower }">
+                      <input id="truePower" inputmode="numeric" type="number" maxlength="10" name="diversityFactor"
+                          [(ngModel)]="designCurrent" (change)="onUpdateTruePower()"/>
+                  </div>
+                  <label *ngIf="!isValidTruePower" class="sub-text error">{{getStringCalculatedTruePowerError()}}</label>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>

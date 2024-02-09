@@ -2,8 +2,15 @@
  * Interface for the 'Load' data
  */
 
-import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, Regulation,
-  SelectionOptions} from "../../../../../common/data-access/src/lib/common.models";
+import {
+  BooleanOptions,
+  EarthFaultDisconnectionTime,
+  EarthFaultDisconnectionTimeOptions,
+  NumberOptions,
+  Phase,
+  Regulation,
+  SelectionOptions,
+} from '../../../../../common/data-access/src/lib/common.models';
 
 export interface LoadEntity {
   currentState?: ViewLoad | null;
@@ -37,6 +44,7 @@ export interface LoadOptions {
   disconnection?: EarthFaultDisconnectionTimeOptions;
   regulation?: Regulation;
   diversity?: DiversityOptions;
+  truePower?: TruePowerOptions;
   cableSizing?: CableSizingOptions;
   voltageDrop?: VoltageDropOptions;
   nonEditableProperties: string[];
@@ -189,6 +197,12 @@ export interface DiversityOptions {
   calculatedDiversityFactor: number;
 }
 
+export interface TruePowerOptions extends NumberOptions {
+  voltage: number;
+  calculatedTruePower: number;
+  phaseCount: number;
+}
+
 export interface CableSizingOptions {
   maxCableSize: SelectionOptions<number | null>;
   isConnectedToCable: boolean;
@@ -260,4 +274,32 @@ export interface GetIsAfddRequiredRequest extends LoadTypeBaseRequest {
   //  - Care Homes
   // Only applicable for certain load type ids
   installedInLocationWhichRequiresAfdd: boolean;
+}}
+
+export interface CalculateTruePowerRequest {
+  // The current value (measured in A).
+  current: number;
+
+  // The power factor value.
+  powerFactor: number;
+
+  // The nominal voltage value (measured in V).
+  nominalVoltage: number;
+
+  // The phase value.
+  phase: Phase;
+}
+
+export interface CalculateCurrentRequest {
+  // The true power value (measured in W).
+  truePower: number;
+
+  // The power factor value.
+  powerFactor: number;
+
+  // The nominal voltage value (measured in V).
+  nominalVoltage: number;
+
+  // The phase value.
+  phase: Phase;
 }
