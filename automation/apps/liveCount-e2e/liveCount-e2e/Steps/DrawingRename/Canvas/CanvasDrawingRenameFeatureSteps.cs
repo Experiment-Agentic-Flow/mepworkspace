@@ -1,6 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.DrawingRename;
+using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Helper;
@@ -17,21 +17,20 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
   [Binding]
   public class CanvasDrawingRenameFeatureSteps
   {
-
     #region Private Variables
 
-    private static List<DrawingRenameData> _drawingsRenamedAll;
-    private static DrawingRenameData _manualRenamedDrawing;
-    private static DrawingRenameData _autoRenamedDrawings;
+    private static DrawingData _autoRenamedDrawings;
+    private static List<DrawingData> _drawingsRenamedAll;
+    private static DrawingData _manualRenamedDrawing;
+    private LC_AssertHelper _assertHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private DrawingsHelper _drawingsHelper;
     private DrawingRenameHelper _drawingRenameHelper;
+    private DrawingsHelper _drawingsHelper;
+    private string[] _expectedDrawingsNames;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
-    private LC_AssertHelper _assertHelper;
-    private string[] _expectedDrawingsNames;
 
     #endregion Private Variables
 
@@ -57,7 +56,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
       _drawingRenameHelper = drawingRenameHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
-      _drawingsRenamedAll = JsonConvert.DeserializeObject<List<DrawingRenameData>>(File.ReadAllText(@"TestData/DrawingRename/DrawingRenameData.json"));
+      _drawingsRenamedAll = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"));
       _manualRenamedDrawing = _drawingsRenamedAll[0];
       _autoRenamedDrawings = _drawingsRenamedAll[1];
       _expectedDrawingsNames = new string[] { _autoRenamedDrawings.autoRenamedDrawing1, _autoRenamedDrawings.autoRenamedDrawing2, _autoRenamedDrawings.autoRenamedDrawing3, _autoRenamedDrawings.autoRenamedDrawing4 };
@@ -65,17 +64,20 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
 
     #endregion Constructor
 
-    [When(@"the estimator renames the active drawing on canvas")]
-    public void WhenTheEstimatorRenamesTheActiveDrawingOnCanvas()
+    [Then(@"the estimator validates auto renamed drawings in drawings page list")]
+    public void ThenTheEstimatorValidatesAutoRenamedDrawingsInDrawingsPageList()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _drawingRenameHelper.ManualRenameActiveDrawingCanvas(_manualRenamedDrawing.renamedDrawing);
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _assertHelper.AutoRenamedDrawingsFromDrawingsPageAssertHelper(_expectedDrawingsNames);
     }
 
-    [Then(@"the estimator validates the drawing name in dropdown")]
-    public void ThenTheEstimatorValidatesTheDrawingNameInDropdown()
+    [Then(@"the estimator validates left hand drawing panel auto renamed drawings name")]
+    public void ThenTheEstimatorValidatesLeftHandDrawingPanelAutoRenamedDrawingsName()
     {
-      Assert.Equal(_manualRenamedDrawing.renamedDrawing, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
+      _assertHelper.AutoRenamedDrawingsCanvasDrawingListAssertHelper(_expectedDrawingsNames);
     }
 
     [Then(@"the estimator validates left hand drawing panel drawing name")]
@@ -97,10 +99,17 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
       Assert.Equal(ExpectedDrawingNames, _drawingsHelper.ReturnTextActualDrawingNames());
     }
 
-    [When(@"the estimator create job and uploads a multi page drawing")]
-    public void WhenTheEstimatorCreateJobAndUploadsAMultiPageDrawing()
+    [Then(@"the estimator validates the auto renamed drawings name in dropdown")]
+    public void ThenTheEstimatorValidatesTheAutoRenamedDrawingsNameInDropdown()
     {
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _assertHelper.AutoRenamedDrawingsDropdownDrawingListAssertHelper(_expectedDrawingsNames);
+    }
+
+    [Then(@"the estimator validates the drawing name in dropdown")]
+    public void ThenTheEstimatorValidatesTheDrawingNameInDropdown()
+    {
+      Assert.Equal(_manualRenamedDrawing.renamedDrawing, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
     }
 
     [When(@"the estimator auto renames the active drawing on canvas")]
@@ -116,27 +125,17 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
       _drawingRenameHelper.AutoRenameActiveDrawingCanvas(xyCoordsDrawingName, xyCoordsSheetNumber);
     }
 
-    [Then(@"the estimator validates the auto renamed drawings name in dropdown")]
-    public void ThenTheEstimatorValidatesTheAutoRenamedDrawingsNameInDropdown()
+    [When(@"the estimator create job and uploads a multi page drawing")]
+    public void WhenTheEstimatorCreateJobAndUploadsAMultiPageDrawing()
     {
-      _canvasDrawingDropdownPage.ClickDrawingDropdown();
-      _assertHelper.AutoRenamedDrawingsDropdownDrawingListAssertHelper(_expectedDrawingsNames);
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
     }
 
-    [Then(@"the estimator validates left hand drawing panel auto renamed drawings name")]
-    public void ThenTheEstimatorValidatesLeftHandDrawingPanelAutoRenamedDrawingsName()
+    [When(@"the estimator renames the active drawing on canvas")]
+    public void WhenTheEstimatorRenamesTheActiveDrawingOnCanvas()
     {
-      _canvasDrawingDropdownPage.ClickDrawingDropdown();
-      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
-      _assertHelper.AutoRenamedDrawingsCanvasDrawingListAssertHelper(_expectedDrawingsNames);
-    }
-
-    [Then(@"the estimator validates auto renamed drawings in drawings page list")]
-    public void ThenTheEstimatorValidatesAutoRenamedDrawingsInDrawingsPageList()
-    {
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _assertHelper.AutoRenamedDrawingsFromDrawingsPageAssertHelper(_expectedDrawingsNames);
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _drawingRenameHelper.ManualRenameActiveDrawingCanvas(_manualRenamedDrawing.renamedDrawing);
     }
   }
 }
