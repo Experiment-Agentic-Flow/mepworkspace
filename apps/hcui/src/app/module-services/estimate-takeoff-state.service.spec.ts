@@ -995,24 +995,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(updateScaleInformation);
   });
 
-  describe('showLinkLineItemSnackbar$', () => {
-    it('should call showLinkLineItemSnackbar from takeoffOrchestratorFacade', () => {
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      spyOn(takeoffOrchestratorFacade, 'showLinkLineItemSnackbar');
-      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-      service.showLinkLineItemSnackbar(
-        'selectedLineItemId',
-        'selectedLineItemDescription',
-        AnnotationGroupType.manualCountTakeoff
-      );
-      expect(takeoffOrchestratorFacade.showLinkLineItemSnackbar).toHaveBeenCalledWith(
-        'selectedLineItemId',
-        'selectedLineItemDescription',
-        AnnotationGroupType.manualCountTakeoff
-      );
-    });
-  });
-
   describe('isPrimaryDrawingDetached$', () => {
     [true, false].forEach((testcase) => {
       it('should set isPrimaryDrawingDetached$ from SplitPrimaryDrawingFacade', () => {

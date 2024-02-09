@@ -6,12 +6,16 @@ import { SystemInfo } from '../system-info';
 import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 
 export interface IManageModePanelFrameFacade {
+
   selectSystemsForDestination(): Observable<SystemInfo[]>;
   selectSystemsForSource(): Observable<SystemInfo[]>;
   selectFittingForDestination(): Observable<Item[]>;
   selectFittingForSource(): Observable<Item[]>;
 
   getDockedState(): SysqueElectricalState;
+
+  selectSystems(): Observable<SystemInfo[]>;
+  updateSystemList(): void;
 
   getAddFittingState(): SysqueElectricalState;
 

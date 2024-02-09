@@ -17,9 +17,11 @@ describe('EstimateDataService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [EstimateDataService,
+      providers: [
+        EstimateDataService,
         { provide: EstimatesConfig, useFactory: () => config },
-        { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://service/copyjoborchestrator' }],
+        { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://service/copyjoborchestrator' },
+      ],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -530,7 +532,7 @@ describe('EstimateDataService', () => {
         url: url,
         method: 'GET',
       });
-      
+
       req.flush(<EstimateInfo[]>[{ id: 'id1' }]);
       expect(emissions[0]).toEqual([<EstimateInfo>{ id: 'id1' }]);
     });
