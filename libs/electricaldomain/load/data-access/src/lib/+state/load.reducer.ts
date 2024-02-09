@@ -314,49 +314,37 @@ const reducer = createReducer(
         ...state.loadEntity?.currentState,
         diversity: {
           ...state.loadEntity?.currentState?.diversity!, isDuty: isDuty
+  on(LoadActions.calculateTruePowerSuccess, (state, { truePowerValue }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      options: {
+        ...state.loadEntity?.options!,
+        truePower: {
+          ...state.loadEntity?.options?.truePower!,
+          calculatedTruePower: truePowerValue,
         }
       }
     }
   })),
 
   on(LoadActions.setMaxCableSize, (state, { maxCableSize }) => ({
-    ...state,
-    loadEntity: {
-      ...state.loadEntity,
-      currentState: {
-        ...state.loadEntity?.currentState,
-        cableSizing: {
-          ...state.loadEntity?.currentState?.cableSizing!, maxCableSize: maxCableSize
-        }
-      }
-    }
-  })),
+  on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(LoadActions.setLimitPercentage, (state, { limitPercentage }) => ({
+  on(LoadActions.calculateCurrentSuccess, (state, { currentValue }) => ({
     ...state,
     loadEntity: {
       ...state.loadEntity,
       currentState: {
         ...state.loadEntity?.currentState,
-        voltageDrop: {
-          ...state.loadEntity?.currentState?.voltageDrop!, limitPercentage: limitPercentage
+        loading: {
+          ...state.loadEntity?.currentState?.loading!,
+          current: currentValue!,
         }
       }
     }
   })),
-
-  on(LoadActions.setUseGlobalLimit, (state, { useGlobalLimit }) => ({
-    ...state,
-    loadEntity: {
-      ...state.loadEntity,
-      currentState: {
-        ...state.loadEntity?.currentState,
-        voltageDrop: {
-          ...state.loadEntity?.currentState?.voltageDrop!, useGlobalLimit: useGlobalLimit
-        }
-      }
-    }
-  })),
+  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ ...state, error, loaded: true }))
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {
