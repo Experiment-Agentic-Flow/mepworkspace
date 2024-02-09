@@ -1,18 +1,24 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { AutoRenameConfig } from '../config/auto-rename.config';
 import { AutoRenameService } from './auto-rename.service';
 
 describe('AutoRenameService', () => {
   const config: AutoRenameConfig = {
     drawingsURI: '',
-    patternURI: '',
   };
+
+  const patternBaseUri = 'http://pattern.service/patternservice';
 
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [AutoRenameService, { provide: AutoRenameConfig, useFactory: () => config }],
+      providers: [
+        AutoRenameService,
+        { provide: AutoRenameConfig, useValue: config },
+        { provide: PATTERN_BASE_URI, useValue: patternBaseUri },
+      ],
     })
   );
 
@@ -23,10 +29,6 @@ describe('AutoRenameService', () => {
 
   describe('imageTextExtraction', () => {
     it('should call the specified URI with selected drawing image and drawing name, sheet number coordinates ', () => {
-      const config = TestBed.inject(AutoRenameConfig);
-      const uri = 'https://auto-rename-config';
-      config.patternURI = uri;
-
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(AutoRenameService);
       const emits = [];
@@ -40,7 +42,7 @@ describe('AutoRenameService', () => {
           { patternHeight: 101, patternWidth: 201, patternX: 301, patternY: 401 }
         )
         .subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.patternURI}/ImageTextExtraction`);
+      const testRequest = httpTestingController.expectOne(`${patternBaseUri}/ImageTextExtraction`);
       testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('POST');
@@ -110,15 +112,11 @@ describe('AutoRenameService', () => {
 
   describe('verifyImageTextExtractionStatus', () => {
     it('should call the specified URI to verify image text extraction status with id', () => {
-      const config = TestBed.inject(AutoRenameConfig);
-      const uri = 'https://auto-rename-config';
-      config.patternURI = uri;
-
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(AutoRenameService);
       const emits = [];
       subject.verifyImageTextExtractionStatus('id-1').subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.patternURI}/ImageTextExtraction/id-1`);
+      const testRequest = httpTestingController.expectOne(`${patternBaseUri}/ImageTextExtraction/id-1`);
       testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('GET');

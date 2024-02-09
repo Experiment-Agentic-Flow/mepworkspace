@@ -31,7 +31,15 @@ const getSelectedEstimate = createSelector(getAllEstimates, getSelectedId, (esti
 });
 
 const getSelectedEstimateProjectId = createSelector(getSelectedEstimate, (estimate) => {
-  return estimate?.projectId && estimate.projectId !== NO_PROJECT ? estimate.projectId : undefined;
+  if (!estimate) {
+    return undefined;
+  }
+  
+  if (!estimate.projectId) {
+    return NO_PROJECT;
+  }
+
+  return estimate.projectId;
 });
 
 const getSelectedEstimatePhysicalDrawings = createSelector(getSelectedEstimate, (estimate) => {
