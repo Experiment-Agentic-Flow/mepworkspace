@@ -345,6 +345,7 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
       "@hcworkspace/shared/estimating/automate-takeoff/feature": [
         "libs/shared/estimating/automate-takeoff/feature/src/index.ts"
       ],
