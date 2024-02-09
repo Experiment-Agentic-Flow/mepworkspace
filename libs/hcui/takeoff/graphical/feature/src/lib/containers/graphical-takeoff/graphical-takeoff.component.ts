@@ -70,6 +70,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
+  showRecommendedTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
@@ -203,6 +204,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         return isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
       })
     );
+    this.showRecommendedTakeoff$ = this.stateService.featureRecommendedTakeoff$;
 
     this.stateService.featureSaveEditedAssembly$
       .pipe(take(1))
@@ -271,7 +273,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         )
       )
       .subscribe(() => {
-        this.customItemTakeoffFacade.loadCustomItems();
         this.onToggleSpinner(false);
       });
 
@@ -286,7 +287,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.linkAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((linkAnnotation) => {
       this.selectedLineItemId = linkAnnotation.selectedLineItemId;
       this.itemDescription = linkAnnotation.itemDescription;
-      
+
       const takeoffTool =
         linkAnnotation.lineItemType === AnnotationGroupType.lengthTakeoff
           ? this.toolsProvider.lengthTakeoffAnnotation
@@ -437,6 +438,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onTakeoffToolbarAssembliesTakeoff() {
     this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
+  }
+
+  onTakeoffToolbarRecommendedTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Recommended);
   }
 
   onTakeoffToolbarEstimateAssembliesTakeoff() {

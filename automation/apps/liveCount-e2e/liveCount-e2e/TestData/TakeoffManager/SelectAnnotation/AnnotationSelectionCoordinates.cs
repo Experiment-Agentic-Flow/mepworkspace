@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace liveCount_e2e.TestData.QuantityTakeoff
+namespace liveCount_e2e.TestData.TakeoffManager.SelectAnnotation
 {
   public class AnnotationSelectionCoordinates
   {
