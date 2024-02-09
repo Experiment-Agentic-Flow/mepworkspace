@@ -67,6 +67,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   selectedTab: number;
   PROJECT_DESCRIPTION_MAX_LENGTH = 1024;
   tabs = [];
+  isAddressActive: boolean = false;
+
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -83,6 +85,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.isPopUpVisible?.currentValue) {
       this.resetProjectForm();
+      this.isAddressActive = false;
     } else {
       this.setTabs();
     }
@@ -126,6 +129,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   onTabChange(event: any) {
     this.tabs.forEach(x => x.active = false);
     this.tabs.find(x => x.id === event.detail).active = true;
+
+    this.isAddressActive = this.isAddressTabActive();
   }
 
   private onCreateWithAddress() {
