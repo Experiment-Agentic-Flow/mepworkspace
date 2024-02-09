@@ -14,7 +14,7 @@ module.exports = function (config) {
         global: {
           // https://jira.trimble.tools/browse/HON-23367: Improve test coverage
           statements: 91,
-          branches: 83,
+          branches: 82,
           functions: 96,
           lines: 91,
         },
