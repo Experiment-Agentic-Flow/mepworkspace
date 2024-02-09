@@ -26,13 +26,25 @@ export class LoadFacade {
   earthFaultDisconnectionTimeOptions$ = this.store.pipe(select(LoadSelectors.earthFaultDisconnectionTimeOptions));
   diversityOptions$ = this.store.pipe(select(LoadSelectors.diversityOptions));
   cableSizingOptions$ = this.store.pipe(select(LoadSelectors.cableSizingOptions));
+  voltageDropOptions$ = this.store.pipe(select(LoadSelectors.voltageDropOptions));
   truePowerOptions$ = this.store.pipe(select(LoadSelectors.truePowerOptions));
 
   phase$ = this.store.pipe(select(LoadSelectors.phase));
+  voltageDrop$ = this.store.pipe(select(LoadSelectors.voltageDrop));
 
   updatePhase(phase: Phase) : void {
     console.log("Dispatching action setLoadPhase with phase:", phase);
     this.store.dispatch(LoadActions.setLoadPhase({phase}));
+  }
+
+  updateUseGlobalLimit(useGlobalLimit: boolean): void {
+    //console.log("Called the \"setUseGlobalLimit\" action");
+    this.store.dispatch(LoadActions.setUseGlobalLimit({ useGlobalLimit }));
+  }
+
+  updateLimitPercentage(limitPercentage: number): void {
+    //console.log("Called the \"setLimitPercentage\" action");
+    this.store!.dispatch(LoadActions.setLimitPercentage({ limitPercentage: limitPercentage }));
   }
 
 }

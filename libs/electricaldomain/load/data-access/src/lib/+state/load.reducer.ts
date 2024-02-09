@@ -345,6 +345,7 @@ const reducer = createReducer(
     }
   })),
 
+
   on(LoadActions.setUseGlobalLimit, (state, { useGlobalLimit }) => ({
     ...state,
     loadEntity: {
@@ -387,19 +388,6 @@ const reducer = createReducer(
         }
       }
     }
-  })),
-
-  on(LoadActions.calculateCurrentSuccess, (state, { currentValue }) => ({
-    ...state,
-    loadEntity: {
-      ...state.loadEntity,
-      currentState: {
-        ...state.loadEntity?.currentState,
-        loading: {
-          ...state.loadEntity?.currentState?.loading!,
-          current: currentValue!,
-        }
-      }
   })),
 
   on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ ...state, error, loaded: true }))

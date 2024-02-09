@@ -163,7 +163,7 @@ export class LoadEffects {
         };
 
         return this.loadService$.calculateTruePower(calculateTruePowerRequest).pipe(
-          map((response: number | null | undefined) => {
+          map((response: number | undefined) => {
             return LoadActions.calculateTruePowerSuccess({ truePowerValue: response! });
           }),
           catchError(
@@ -196,7 +196,7 @@ export class LoadEffects {
       };
 
       return this.loadService$.calculateCurrent(calculateCurrentRequest).pipe(
-        map((response: number | null | undefined) => {
+        map((response: number | undefined) => {
           return LoadActions.calculateCurrentSuccess({ currentValue: response! });
         }),
         catchError(
