@@ -82,39 +82,41 @@ export class ConvertOptionsComponent implements OnInit {
       }
       this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
       this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
-      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.msgcontent);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, this.msgcontent);
     }
   }
 
   showAlertForConvertSystem(event: StorageEvent) {
-    const response: keyof typeof ConvertOptionReturnCodes = JSON.parse(event.newValue);
+    const response:  ConvertOptionReturnCodes = JSON.parse(event.newValue);
+    console.log('response', response);
     switch (response) {
-      case ConvertOptionReturnCodes.Success.toString():
+    
+      case ConvertOptionReturnCodes.Success:
         this.componentAlertTitle = '';
         this.msgcontent = '';
         break;
-      case ConvertOptionReturnCodes.NoFittingSupport.toString():
+      case ConvertOptionReturnCodes.NoFittingSupport:
         this.msgcontent = 'Some Fittings do not support Convert System functionality.';
         break;
-      case ConvertOptionReturnCodes.NoSelection.toString():
+      case ConvertOptionReturnCodes.NoSelection:
         this.msgcontent = 'Please Select at least one FabConduit.';
         break;
-      case ConvertOptionReturnCodes.ConduitTypeRequired.toString():
+      case ConvertOptionReturnCodes.ConduitTypeRequired:
         this.componentAlertTitle = 'FabConduit Type Required.';
         this.msgcontent = 'This Fab Conduit Type is not Available.';
         break;
-      case ConvertOptionReturnCodes.NoSelectionCt.toString():
+      case ConvertOptionReturnCodes.NoSelectionCt:
         this.msgcontent = 'Please select at least one CableTray.';
         break;
-      case ConvertOptionReturnCodes.IsWireMeshAndClearance.toString():
+      case ConvertOptionReturnCodes.IsWireMeshAndClearance:
         this.msgcontent = 'Selected structure does not support.';
         break;
-      case ConvertOptionReturnCodes.CableTrayTypeRequired.toString():
+      case ConvertOptionReturnCodes.CableTrayTypeRequired:
         this.componentAlertTitle = 'CableTray Type Required.';
         this.msgcontent = 'This CableTray Type is not Available.';
         break;
-      case ConvertOptionReturnCodes.CableTraySizeMismatch.toString():
-        this.componentAlertTitle = GlobalConstants.ConvertSystem;
+      case ConvertOptionReturnCodes.CableTraySizeMismatch:
+        this.componentAlertTitle = 'Convert System';
         this.msgcontent = 'CableTray Size not found for the Selected System.';
         break;
       default:
@@ -145,14 +147,14 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   getButtonContent(): void {
-    if (this.componentTitle === GlobalConstants.ConvertSystem) {
-      this.btnContent = GlobalConstants.Convert;
-      this.componentTitle = GlobalConstants.ConvertSystem;
+    if (this.componentTitle === 'Convert System') {
+      this.btnContent = 'Convert';
+      this.componentTitle = 'Convert System';
     } else {
-      this.btnContent = GlobalConstants.Place;
-      this.componentTitle = GlobalConstants.PlaceCouplings;
+      this.btnContent = 'Place';
+      this.componentTitle = 'Place Couplings';
     }
-    this.localStorageService.updateStorage(GlobalConstants.CONVERT_OPTION_TITLE, JSON.stringify(this.componentTitle));
+    this.localStorageService.updateStorage(GlobalConstants.CONVERT_OPTION_TITLE, this.componentTitle);
   }
 
   showSysQuseAlert() {
@@ -172,17 +174,19 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   ValidateSelection() {
+    debugger;
     this.localStorageService.updateStorage(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
     this.localStorageService.updateStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
     this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, '');
     const response = this.messageHandler.sendRequest(GlobalConstants.ValidateSelection, [this.dockedState]);
     if (response != null) {
-      if (response == ConvertOptionReturnCodes.NoSelection.toString()) {
+      if (response == ConvertOptionReturnCodes.NoSelection) {
         this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
         this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
         this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Please Select at least one System.');
       } else {
+        console.log('response_onShowWindow', response);
         this.service.onShowWindow();
         this.initializeData();
       }
