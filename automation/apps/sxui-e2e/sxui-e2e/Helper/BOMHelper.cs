@@ -103,6 +103,19 @@ namespace sxui_e2e.Helper
       _bOMListPage.WaitUntilToastPopupIsInvisible();
     }
 
+    public void DeleteFirstItemFromBOM()
+    {
+      // de-selects the first checkbox(Select All), which is already selected from previous steps
+      _bOMDetailPage.ClickCheckbox(0);
+      _bOMDetailPage.ClickCheckbox(1);
+      _bOMDetailPage.ClickBOMDeleteItemButton();
+      _bOMDetailPage.ClickYesDeleteButton();
+      _bOMListPage.WaitUntilToastPopupIsVisible();
+      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _bOMDetailPage.ClickCheckbox(0);
+      _bOMDetailPage.WaitUntilCheckboxChecked();
+    }
+
     public void SelectAllItemsInBOM()
     {
       _bOMDetailPage.WaitUntilCheckBoxClickable();
