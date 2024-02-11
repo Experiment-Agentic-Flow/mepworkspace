@@ -20,11 +20,13 @@ import {
   IToolbeltFacade,
   TOOLBELT_FACADE_TOKEN,
 } from '../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import { of } from 'rxjs';
+import { GlobalConstants } from '../constants/global-constants';
 
 const initialState = {
   toolItemGroups: [],
 };
-describe('ElectricalToolbelComponent', () => {
+describe('ElectricalToolbeltComponent', () => {
   let component: ElectricalToolbeltComponent;
   let fixture: ComponentFixture<ElectricalToolbeltComponent>;
   let store: Store<ToolBeltState>;
@@ -32,6 +34,13 @@ describe('ElectricalToolbelComponent', () => {
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendRequest = jest.fn();
+  facade.getProcessStatus = jest.fn();
+  facade.selectProcessFitting = jest.fn().mockReturnValue(of({ value: false }));
+  facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
+  facade.updateLocalStorage = jest.fn();
+  facade.updateOnlyFitting = jest.fn();
+  facade.selectOnlyUpdatedFitting = jest.fn().mockReturnValue(of({ value: true }));
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
@@ -46,7 +55,7 @@ describe('ElectricalToolbelComponent', () => {
         provideMockStore({
           initialState,
         }),
-      { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
+        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
       ],
     }).compileComponents();
   });
@@ -55,7 +64,6 @@ describe('ElectricalToolbelComponent', () => {
     store = TestBed.inject(Store);
 
     fixture = TestBed.createComponent(ElectricalToolbeltComponent);
-    component = new ElectricalToolbeltComponent(facade);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -64,39 +72,22 @@ describe('ElectricalToolbelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit rotation value and direction ', () => {
-    component.emitRotationValue(5, RotationDirection.Left);
-    expect(component.rotationValue).toBe(5);
-    expect(component.rotationDirection).toBe(RotationDirection.Left);
-  });
-
-  it('should emit ShiftAction', () => {
-    const shiftAction: ShiftAction = { toLeftEnd: false, toLeft: true, toRight: false, toRightEnd: false };
-    component.emitShiftValue(shiftAction);
-
-    expect(component.shiftAction).toBe(shiftAction);
-  });
-
-  it('should set rotationValue and rotationDirection on emitRotationValue call', () => {
+  it('should emit rotation value and direction', () => {
     const value = 5;
     const direction = RotationDirection.Left;
-    const consoleSpy = jest.spyOn(console, 'log');
 
     component.emitRotationValue(value, direction);
 
     expect(component.rotationValue).toBe(value);
     expect(component.rotationDirection).toBe(direction);
-    expect(consoleSpy).toHaveBeenCalledWith(`Rotation value: ${value} --- Rotation direction: ${direction}`);
   });
 
-  it('should set shiftAction on emitShiftValue call', () => {
+  it('should emit ShiftAction', () => {
     const shiftAction: ShiftAction = { toLeftEnd: false, toLeft: true, toRight: false, toRightEnd: false };
-    const consoleSpy = jest.spyOn(console, 'log');
 
     component.emitShiftValue(shiftAction);
 
     expect(component.shiftAction).toBe(shiftAction);
-    expect(consoleSpy).toHaveBeenCalledWith(`Shift value: ${JSON.stringify(shiftAction)} `);
   });
 
   it('should handle showSysquePopup call for "Add Data Parameters"', () => {
@@ -120,5 +111,28 @@ describe('ElectricalToolbelComponent', () => {
 
     expect(component.itemName).toBe(event.itemData.itemName);
     expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(event.itemData.itemName, undefined, undefined);
+  });
+
+  it('should update only fitting process when process toggle changes', () => {
+    // Arrange
+    const event = [null, true];
+    component.dockedState.selectedCategory = '';
+    component.dockedState.onlyFittingProcess = false;
+    const selectedCategory = 'Conduit';
+    const response = { value: true };
+    const sendPopupRoutingActionSpy = jest.spyOn(facade, 'getLocalStorage');
+    const updateOnlyFittingSpy = jest.spyOn(facade, 'updateOnlyFitting');
+    const selectOnlyUpdatedFittingSpy = jest.spyOn(facade, 'selectOnlyUpdatedFitting');
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+
+    // Act
+    component.onProcessToggleChange(event);
+
+    // Assert
+    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(updateOnlyFittingSpy).toHaveBeenCalledWith(selectedCategory, true);
+    expect(selectOnlyUpdatedFittingSpy).toHaveBeenCalled();
+    expect(component.dockedState.onlyFittingProcess).toBe(response.value);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
   });
 });

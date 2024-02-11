@@ -1,0 +1,15 @@
+{
+  "applyChanges": "Apply Changes",
+  "search": "Search",
+  "noDataFound": "No data found",
+  "symbolPointsUpdated": "Symbol points updated",
+  "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated",
+  "companySymbols": "Company Symbols",
+  "defaultSymbols": "Default Symbols",
+  "selectPointStyle": "Select Point Style",
+  "manageCustomSymbolPoint": "Custom Symbol",
+  "toast": {
+    "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
+    "cancelButton": "Cancel"
+  }
+}

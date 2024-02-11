@@ -16,6 +16,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -89,8 +90,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isFavoritesNewUXEnabled$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
-  updateScaleInformation$: Observable<{  success: boolean  }>;
+  updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
+  currentAnnotationLinkedQty$: Observable<Quantities>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -231,6 +233,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
+    this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -251,10 +254,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
-  }
-
-  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
-    this.takeoffOrchestratorFacade.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, lineItemType);
   }
 
   initializeGraphicalTakeoffStateForSaga() {

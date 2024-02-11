@@ -8,6 +8,7 @@ import { BackendService } from './backend.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '@hcworkspace/sysque/toolbelt/feature';
 import { convertFileOrFolderItemToTreeView } from '../file-folder.utils';
+import { DownloadFamiliesReturnCodes } from '../../../../feature/src/lib/models/download-families-return-codes';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -23,13 +24,6 @@ describe('BackendService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
-  });
-
-  it('should send dialog/apply-equipment-details as routing', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.sendPopupRouting('Apply Equipment Details', 10, 10);
-    expect(service.popupRoutingValue).toEqual('dialog/create-system-dialog');
-    expect(spy).toHaveBeenCalledWith('OnToolBeltItemClick', ['dialog/create-system-dialog', 10, 10]);
   });
 
   it('should not set the popupRoutingValue', () => {
@@ -116,6 +110,16 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith('GetMaterialTypes');
   });
 
+  it('should call messageHandler.sendRequest with the correct arguments when downloadFitting is called', () => {
+    const itemId : string= ''; 
+    
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+
+    service.downloadFitting(itemId);
+
+    expect(spy).toHaveBeenCalledWith('DownloadFitting', [itemId]);
+  });
+
   it('should send ChangeHeight notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.changeDialogHeight(0);
@@ -191,4 +195,99 @@ describe('BackendService', () => {
     service.updateTreeViewNodeOnExpansionChanged(convertFileOrFolderItemToTreeView(fileFolderItem));
     expect(spy).toHaveBeenCalledWith('UpdateNodeOnExpansionChanged', [fileFolderItem]);
   });
+
+  it('should send DownloadMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(true);
+
+    const result = service.downloadMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('DownloadMissingFamilies');
+    expect(result).toEqual(true);
+  });
+
+  it('should send DownloadMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(false);
+
+    const result = service.downloadMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('DownloadMissingFamilies');
+    expect(result).toEqual(false);
+  });
+  
+  it('should send CheckIfMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+
+    const result = service.checkIfMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
+    expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
+  });
+  
+  it('should send CheckIfMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.NotDownload);
+
+    const result = service.checkIfMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
+    expect(result).toEqual(DownloadFamiliesReturnCodes.NotDownload);
+  });
+  
+  it('should send CheckIfMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.Error);
+
+    const result = service.checkIfMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
+    expect(result).toEqual(DownloadFamiliesReturnCodes.Error);
+  });
+  
+  it('should send CheckIfUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+
+    const result = service.checkIfUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
+    expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
+  });
+  
+  it('should send CheckIfUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.NotDownload);
+
+    const result = service.checkIfUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
+    expect(result).toEqual(DownloadFamiliesReturnCodes.NotDownload);
+  });
+  
+  it('should send CheckIfUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.Error);
+
+    const result = service.checkIfUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
+    expect(result).toEqual(DownloadFamiliesReturnCodes.Error);
+  });
+  
+  it('should send DownloadUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(true);
+
+    const result = service.downloadUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('DownloadUnreferencedFamilies', [system]);
+    expect(result).toEqual(true);
+  });  
+  
+  it('should send DownloadUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(false);
+
+    const result = service.downloadUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('DownloadUnreferencedFamilies', [system]);
+    expect(result).toEqual(false);
+  });  
 });

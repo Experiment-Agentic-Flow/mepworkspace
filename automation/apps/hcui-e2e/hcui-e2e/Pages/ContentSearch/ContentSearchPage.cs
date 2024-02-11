@@ -35,6 +35,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
+    private By _byNotUniqueDescription = By.ClassName("theme-input-error-message");
     private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
     private By _byQuantityTextbox = By.CssSelector("dx-number-box[data-test-field='quantity'] > div > div.dx-texteditor-input-container > input");
     private By _bySearchButton = By.Id("btnSearch");
@@ -58,6 +59,8 @@ namespace hcui_e2e.Pages.ContentSearch
     #endregion By locators
 
     #region methods
+
+    public void AppendCustomToDescription() => ActionsHelper.SendKeys(_byDescription, ActionsHelper.ReturnText(_byDescription) + " Custom");
 
     public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
 
@@ -103,7 +106,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickSelectSizeDropdown() => ActionsHelper.Click(_bySelectSizeDropdown);
 
-    public bool IsSelectSizeDropDownDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropdown, Times.THREE_SECONDS);
+    public bool IsSelectSizeDropDownDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropdown);
 
     public void ClickTakeoffButton()
     {
@@ -116,11 +119,11 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void EnterDataInContentSourceSearchTextbox(string data) => ActionsHelper.SendKeys(_byContentSearchInput, data);
 
-    public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data, 0, Times.THREE_SECONDS);
+    public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
 
-    public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data, 0, Times.THREE_SECONDS);
+    public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
 
-    public void EnterDataInQuantityTextbox(string data) => ActionsHelper.SendKeys(_byQuantityTextbox, data, 0, Times.THREE_SECONDS);
+    public void EnterDataInQuantityTextbox(string data) => ActionsHelper.SendKeys(_byQuantityTextbox, data);
 
     public bool IsCountQuantityTextBoxDisabled() => ActionsHelper.IsElementEnabled(_byCountTxtBox, Times.THREE_SECONDS);
 
@@ -139,6 +142,8 @@ namespace hcui_e2e.Pages.ContentSearch
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);
 
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.THREE_SECONDS);
+
+    public void WaitForNotUniqueDescriptionToBeDisplayed() => WaitHelper.WaitUntilElementIsVisible(_byNotUniqueDescription, Times.THREE_SECONDS);
 
     public void SelectSize(string size) => ActionsHelper.ClickOnEqualText(_bySelectSizeDropdownOptions, size);
 

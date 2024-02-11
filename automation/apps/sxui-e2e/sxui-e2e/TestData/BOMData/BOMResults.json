@@ -75,5 +75,27 @@
     "ExpectedRequiredQuantity": "0",
     "ExpectedOrderedQuantity": "0",
     "ExpectedOutstandingQuantity": "0"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "0",
+    "ItemLesserExpectedOutstandingQuantity": "600",
+    "ExpectedNumberOfItems": "8 items selected",
+    "ExpectedManufacturer": "Erico",
+    "ExpectedCatalogNumber": "KX",
+    "ExpectedDescription": "Conduit Clip to Rod Hanger",
+    "ExpectedRequiredQuantity": "111",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "111"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "0",
+    "ItemLesserExpectedOutstandingQuantity": "0",
+    "ExpectedNumberOfItems": "10 items selected",
+    "ExpectedManufacturer": "ERICO",
+    "ExpectedCatalogNumber": "16MB1824",
+    "ExpectedDescription": "Conduit Clip Snap Close w/ Box Support Flange Hanger Bottom Mount",
+    "ExpectedRequiredQuantity": "0",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "0"
   }
 ]

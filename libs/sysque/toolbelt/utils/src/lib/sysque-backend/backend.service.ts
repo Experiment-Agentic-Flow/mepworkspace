@@ -3,12 +3,13 @@
  */
 
 import { Injectable } from '@angular/core';
-import { dialogMap } from '../../../../feature/src/lib/constants/global-constants';
+import { GlobalConstants, dialogMap } from '../../../../feature/src/lib/constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
 import { convertFileForlderItemsToTreeViewItems, convertFileOrFolderItemToTreeView, convertTreeViewItemToFileOrFolder } from '../file-folder.utils';
 import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-tree-view-vm';
+import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -83,6 +84,31 @@ export class BackendService {
   updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Observable<FittingTreeView> {
     const result = this.messageHandler.sendRequest('UpdateNodeOnExpansionChanged', [convertTreeViewItemToFileOrFolder(treeViewItem)]);
     return of(convertFileOrFolderItemToTreeView(result as FileOrFolder));
+  }
+
+  downloadFitting(itemId: string): boolean {
+    const result = this.messageHandler.sendRequest('DownloadFitting', [itemId]);
+    return result as boolean;
+  }
+
+  checkIfMissingFamilies(): DownloadFamiliesReturnCodes {
+    const result = this.messageHandler.sendRequest(GlobalConstants.CheckMissingFamilies);
+    return result as DownloadFamiliesReturnCodes;
+  }
+
+  downloadMissingFamilies(): boolean {
+    const result = this.messageHandler.sendRequest(GlobalConstants.DownloadMissingFamilies);
+    return result as boolean;
+  }
+
+  checkIfUnreferencedFamilies(system: string): DownloadFamiliesReturnCodes {
+    const result = this.messageHandler.sendRequest(GlobalConstants.CheckUnreferencedFamilies, [system]);
+    return result as DownloadFamiliesReturnCodes;
+  }
+
+  downloadUnreferencedFamilies(system: string): boolean {
+    const result = this.messageHandler.sendRequest(GlobalConstants.DownloadUnreferencedFamilies, [system]);
+    return result as boolean;
   }
 
   //#region Apply ID

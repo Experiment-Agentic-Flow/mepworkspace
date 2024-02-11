@@ -1,0 +1,15 @@
+{
+  "columns": {
+    "description": "Item Description",
+    "material": "Material",
+    "itemType": "Item Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "labor": "Labor",
+    "quantityIs": "Quantity Is",
+    "catalogNumber": "Catalog Number",
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labor Unit"
+  }
+}

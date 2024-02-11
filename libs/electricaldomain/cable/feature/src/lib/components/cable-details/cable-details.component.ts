@@ -6,6 +6,11 @@ import { CableInstallationMethodUi } from '../cable-installation-method/cable-in
 import { CableNeutralConductorSizingUi } from '../cable-neutral-conductor-sizing/cable-neutral-conductor-sizing.ui';
 import { CableTemperatureUi } from '../cable-temperature/cable-temperature.ui';
 import { CableTypeUi } from '../cable-type/cable-type.ui';
+import { CableLengthUi } from '../cable-length/cable-length.ui';
+import { CableSizeRatingUi } from '../cable-size-and-rating/cable-size-rating.ui';
+import { CableComplianceRuleUi } from '../cable-compliance-rule/cable-compliance-rule.ui';
+import { CableDepthOfLayUi } from '../cable-depth-of-lay/cable-depth-of-lay.ui';
+import { CableSoilThermalResistivityUi } from '../cable-soil-thermal-resistivity/cable-soil-thermal-resistivity.ui';
 
 @Component({
   selector: 'mep-cable-details',
@@ -19,6 +24,11 @@ import { CableTypeUi } from '../cable-type/cable-type.ui';
     CableInstallationMethodUi,
     CableConfigurationUi,
     CableTemperatureUi,
+    CableLengthUi,
+    CableSizeRatingUi,
+    CableComplianceRuleUi,
+    CableDepthOfLayUi,
+    CableSoilThermalResistivityUi
   ],
   templateUrl: './cable-details.component.html',
   styleUrls: ['./cable-details.component.scss'],

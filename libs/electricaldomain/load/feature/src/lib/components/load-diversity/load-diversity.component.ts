@@ -47,7 +47,7 @@ export class LoadDiversityComponent implements OnInit {
     });
 
     this.loadFacade.diversityOptions$.pipe().subscribe(diversityOpts => {
-      //console.log('%cIn earthFaultDisconnectionTimeOptions$.pipe() in mep-load-diversity', 'background: black; color: LightGreen');
+      //console.log('%cIn diversityOptions$.pipe() in mep-load-diversity', 'background: black; color: LightGreen');
       if (diversityOpts !== null && diversityOpts !== undefined) {
         this.diversityOptions = diversityOpts;
       }
@@ -86,11 +86,11 @@ export class LoadDiversityComponent implements OnInit {
   }
 
   isDuty(): boolean {
-    return this.diversity!.isDuty === true;
+    return this.diversity!.isDuty;
   }
 
   isStandby(): boolean {
-    return this.diversity!.isDuty === false;
+    return !this.diversity!.isDuty;
   }
 
   //
@@ -160,12 +160,12 @@ export class LoadDiversityComponent implements OnInit {
     return `Diversity must be a number with a maximum of
     ${decimalPlaces} decimal places, such that
     ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.minValue, decimalPlaces)} ≤ Diversity ≤
-    ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.maxValue, decimalPlaces)}`
+    ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.maxValue, decimalPlaces)}`;
 
     // nl string
     // return `Diversity must be a number with a maximum of
     // ${decimalPlaces} decimal places, such that
     // ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.minValue, decimalPlaces)} ≤ Diversity ≤
-    // ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.maxValue, decimalPlaces)}`
+    // ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.maxValue, decimalPlaces)}`;
   }
 }

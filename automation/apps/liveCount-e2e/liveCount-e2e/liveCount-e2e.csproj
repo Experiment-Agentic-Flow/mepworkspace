@@ -14,6 +14,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+    <Compile Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
+    <EmbeddedResource Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+    <EmbeddedResource Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
+    <None Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+    <None Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
+    <SpecFlowFeatureFiles Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+    <SpecFlowFeatureFiles Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <UpToDateCheckInput Remove="features\annotations\unlinkedlength\annotationproperties\CreateNewStyleFromCanvas.feature" />
   </ItemGroup>
   <ItemGroup>
@@ -42,6 +55,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.documentManager\MEP.automation.documentManager.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingCompare\MEP.automation.drawingCompare.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />
@@ -69,14 +83,8 @@
     <Compile Update="Features\TakeoffManager\EditTakeoffItem\EditTakeoffItem.feature.cs">
       <DependentUpon>%(Filename)</DependentUpon>
     </Compile>
-    <Compile Update="Features\TakeoffManager\TakeoffManagerViews\HideOrShowColumn.feature.cs">
-      <DependentUpon>%(Filename)</DependentUpon>
-    </Compile>
     <Compile Update="TestData\AlertMessages\AlertMessages.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\Arrow\BasicDraw\Imperial.cs">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\AutoCount\ToasterSnackBarMessaging.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -93,23 +101,14 @@
     <Compile Update="TestData\Circle\CircleAreaPerimeter.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\CommonAnnotationData\CommonAnnotationData.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\DefaultDrawingScales\DefaultDrawingScales.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="TestData\DrawingCompare\Common\Common.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\DrawingRename\Common\DrawingRenameData.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\DrawingStatus\DrawingStatus.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\FreehandHighlighter\Common.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\LineHighlighter\Common.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    <Compile Update="TestData\DrawingData\DrawingData.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\LinkedLength\AddToRun\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -336,19 +335,10 @@
     <None Update="TestData\AnnotationProperties.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Arrow\BasicDraw\Imperial.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\Arrow\BasicDraw\Metric.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="TestData\AutoCount\AutoCountProperties.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AutoCount\ToasterSnackBarMessaging.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\CanvasDrawings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Circle\BasicDraw\Imperial.json">
@@ -363,6 +353,9 @@
     <None Update="TestData\Circle\CircleAreaPerimeter.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\CommonAnnotationData\CommonAnnotationData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\DefaultDrawingScales\DefaultDrawingScales.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -372,31 +365,16 @@
     <None Update="TestData\Dimension\DimensionData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\DrawingCompare\Common\Common.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\DrawingRename\Common\DrawingRenameData.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <None Update="TestData\Canvas\DrawingScale.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\DrawingRename\DrawingRenameData.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\DrawingStatus\DrawingStatus.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\FreehandHighlighter\Common.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    <None Update="TestData\DrawingData\DrawingData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\GeneralDrawData\GeneralStyleCommonData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\GeneralDrawData\GeneralStyleData.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\LineHighlighter\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedArea\LinkedAreaData.json">
@@ -496,6 +474,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\TakeoffManager\AddTakeoff\ManualTakeoffWithLinkedQuantities\QuantitySpecificCanvasCoordinates.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\TakeoffManager\SelectAnnotation\AnnotationSelectionCoordinates.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\TakeoffManager\TakeoffManagerGridColumns\TakeoffManagerGridColumnNames.json">
@@ -658,6 +639,7 @@
     <Folder Include="Features\Annotations\LinkedLength\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
+    <Folder Include="Features\Annotations\AutomatedTakeoff\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\CopyPaste\" />
     <Folder Include="Features\Annotations\UnlinkedArea\Delete\" />
@@ -671,6 +653,7 @@
     <Folder Include="Features\MeasurementSummary\" />
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
+    <Folder Include="Features\TakeoffManager\Views\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />
     <Folder Include="Steps\Annotations\LinkedLength\ScaleChange\" />
   </ItemGroup>
@@ -693,10 +676,6 @@
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\TakeoffManager\EditTakeoffItem\EditTakeoffItem.feature">
-      <Visible>$(UsingMicrosoftNETSdk)</Visible>
-      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
-    </SpecFlowFeatureFiles>
-    <SpecFlowFeatureFiles Update="Features\TakeoffManager\TakeoffManagerViews\HideOrShowColumn.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>

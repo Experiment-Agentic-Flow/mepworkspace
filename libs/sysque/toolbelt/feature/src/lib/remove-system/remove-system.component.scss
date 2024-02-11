@@ -17,6 +17,16 @@
     height: 100%;
 }
 
+::ng-deep #sysque-popup {
+    .component-title {
+     font-size: 20px;
+     line-height: 28px;
+     padding: 0px;
+     margin-top: 16px;
+     margin-left: 20px;
+   }
+   }
+
 .content-container {
     display: flex;
     padding: 30px 30px 40px 30px;

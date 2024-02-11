@@ -13,12 +13,12 @@ namespace sxui_e2e.Helper
   public class OrderHelper
   {
     public BOMCreation _bOMCreation;
+    public OrderFieldsData _orderFieldsData;
     private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
     private NavigationPanelPage _navigationPanelPage;
     private OrderDetailPage _orderDetailPage;
-    public OrderFieldsData _orderFieldsData;
     private OrderFieldsData _orderFieldsDataEdits;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
@@ -67,7 +67,7 @@ namespace sxui_e2e.Helper
           _myQuotesOrdersPage.WaitUntilOrderNumberIsVisible();
           _myQuotesOrdersPage.ClickOrderNumber();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
-          _orderDetailPage.ClickDeleteOrderIcon();
+          _orderDetailPage.ClickDeleteOrderButton();
           DeleteConfirmation();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -81,7 +81,7 @@ namespace sxui_e2e.Helper
       _orderDetailPage.WaitUntilItemDeleteDisabledVisible();
       _orderDetailPage.ClickItemRow();
       _orderDetailPage.WaitUntilRowSelectedVisible();
-      _orderDetailPage.ClickDeleteItemIcon();
+      _orderDetailPage.ClickDeleteItemButton();
       DeleteConfirmation();
     }
 
@@ -137,7 +137,7 @@ namespace sxui_e2e.Helper
     {
       _bOMDetailPage.WaitUntilStatusBackgroundInvisible();
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
-      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.ClickCheckbox(0);
       _bOMDetailPage.ClickOrderButton();
       _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();

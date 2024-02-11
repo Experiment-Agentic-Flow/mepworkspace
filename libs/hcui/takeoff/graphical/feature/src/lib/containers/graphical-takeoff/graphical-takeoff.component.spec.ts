@@ -91,6 +91,11 @@ describe('GraphicalTakeoffComponent', () => {
   const routerEventsSubject = new Subject<any>();
   const isCanvasDetachedSubject = new Subject<boolean>();
   const isCanvasDetachableSubject = new Subject<boolean>();
+  const linkAnnotationSubject = new Subject<{
+    selectedLineItemId: string;
+    itemDescription: string;
+    lineItemType: AnnotationGroupType;
+  }>();
 
   beforeEach(async () => {
     const navigationFacade = MockService(NavigationFacade);
@@ -122,10 +127,10 @@ describe('GraphicalTakeoffComponent', () => {
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
       linkErrorInformation$: of(),
-      startDeleteTakeoff: () => {},
-      createTakeoffHubConnection: () => {},
-      disconnectTakeoffHub: () => {},
-      linkLineItemAnnotation() {},
+      startDeleteTakeoff: () => { },
+      createTakeoffHubConnection: () => { },
+      disconnectTakeoffHub: () => { },
+      linkLineItemAnnotation() { },
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
@@ -138,6 +143,7 @@ describe('GraphicalTakeoffComponent', () => {
       isLineItemReplaced$: of(false),
       updateDescriptionsByTakeoffIds: () => {},
       updateScale: () => {},
+      linkAnnotation$: linkAnnotationSubject.asObservable(),
     });
 
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade, {
@@ -229,9 +235,9 @@ describe('GraphicalTakeoffComponent', () => {
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
     const automaticFittingsFacade = MockService(AutomaticFittingsFacade, {
-      clearSolutionsFromState() {},
-      addConnector() {},
-      removeLastConnector() {},
+      clearSolutionsFromState() { },
+      addConnector() { },
+      removeLastConnector() { },
     });
 
     const automaticFittingsToggleFacade = MockService(AutomaticFittingsToggleFacade, {
@@ -244,10 +250,10 @@ describe('GraphicalTakeoffComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [
         GraphicalTakeoffComponent,
@@ -687,24 +693,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const mockEventData = { annotationGroup: {} as AnnotationGroup, countedCount: 3, countedLength: 5 };
-    const mepDrawingsCanvasBase = fixture.debugElement
-      .query(By.directive(MainGraphicalTakeoffComponent))
-      .injector.get(MainGraphicalTakeoffComponent);
-    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
-
-    expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledWith(
-      mockEventData.annotationGroup,
-      mockEventData.countedCount,
-      mockEventData.countedLength
-    );
-  });
-
   it('should set activeDrawing', () => {
     const drawing: Drawing = <any>{
       id: 'id',
@@ -835,17 +823,17 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         // ASSERT
-        expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledTimes(2);
-        expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledWith(
-          linkedGroupToSave1,
-          1001,
-          1002
-        );
-        expect(graphicalTakeoffFacade.updateLineItemAnnotationGroup).toHaveBeenCalledWith(
-          linkedGroupToSave2,
-          2001,
-          2002
-        );
+        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledTimes(2);
+        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
+          annotationGroup: linkedGroupToSave1,
+          countedCount: 1001,
+          countedLength: 1002,
+        });
+        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
+          annotationGroup: linkedGroupToSave2,
+          countedCount: 2001,
+          countedLength: 2002,
+        });
 
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(2);
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
@@ -961,6 +949,21 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Favorites);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
+    });
+
+    it('should show recommended takeoff on bottom panel when recommended items tab option clicked', () => {
+      takeoffToolbarComponent.recommendedTakeoffClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Recommended);
       expect(splitComponent.unit).toBe('percent');
       expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
       expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
@@ -1332,32 +1335,28 @@ describe('GraphicalTakeoffComponent', () => {
     expect(results[0]).toBe(eventMock);
   });
 
-  it('updateLineItemAnnotationGroup should call deleteLineItemsByAnnotations on the graphicalTakeoffFacade when there are objects to delete', () => {
-    stateService.featureAutomaticFittings$ = of(true);
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+  it('updateLineItemAnnotationGroup should call updateLineItemByChangingAnnotationGroup on the graphicalTakeoffFacade', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
-
-    const mockEventData = {
-      annotationGroup: {} as AnnotationGroup,
-      countedCount: 3,
-      countedLength: 5,
-      idsToDelete: ['123', '789'],
-    };
-    const mepDrawingsCanvasBase = fixture.debugElement
-      .query(By.directive(MainGraphicalTakeoffComponent))
-      .injector.get(MainGraphicalTakeoffComponent);
-
-    fixture.detectChanges();
-    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
     const annotationDetails = {
       annotationGroup: {} as AnnotationGroup,
       countedCount: 3,
       countedLength: 5,
     };
+    const mockEventData = {
+      annotationGroup: annotationDetails.annotationGroup,
+      countedCount: annotationDetails.countedCount,
+      countedLength: annotationDetails.countedLength,
+      idsToDelete: ['id1'],
+    };
+    const mepDrawingsCanvasBase = fixture.debugElement
+      .query(By.directive(MainGraphicalTakeoffComponent))
+      .injector.get(MainGraphicalTakeoffComponent);
+    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
-    expect(graphicalTakeoffFacade.deleteLineItemsByAnnotations).toHaveBeenCalledWith(
+    expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith(
       mockEventData.idsToDelete,
       annotationDetails
     );
@@ -1463,158 +1462,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onLinkChange()', () => {
-    [true, false].forEach((isOpen) => {
-      it('should set a new value for selectedLineItemId', () => {
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const linkSnackBarDetailsMock = <any>{
-          isOpen: isOpen,
-          lineItem: {
-            id: '1235678',
-          },
-          isAnnotationDetailsPanelVisible: false,
-        };
-
-        component.onLinkChange(linkSnackBarDetailsMock);
-
-        expect(component.selectedLineItemId).toEqual(linkSnackBarDetailsMock.lineItem.id);
-      });
-    });
-
-    [
-      {
-        lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.Count, id: 'lineItemId1' },
-      },
-      {
-        lineItem: <EstimateLineItem>{ measureType: ItemMeasureType.Count, id: 'lineItemId1' },
-      },
-    ].forEach((testCase) => {
-      it('should setNextTakeoff on onLinkChange if the snackbar is open with the count measureType', () => {
-        const manualCountTakeoffExpected: CanvasCommand = {
-          id: 'manualCountTakeoff',
-          type: TOOL_TYPE.annotation,
-          category: TOOL_CATEGORY.annotations,
-          command: COMMAND.drawAnnotation,
-          executeImmediately: true,
-          name: 'manualCountTakeoff',
-          tool: {
-            name: AnnotationGroupType.manualCountTakeoff,
-            isAddition: false,
-            groupId: '',
-            takeoffId: null,
-          },
-          svgIcon: '',
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.count,
-        };
-
-        const isOpen = true;
-        const isAnnotationDetailsPanelVisible = false;
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.onLinkChange({
-          isOpen,
-          lineItem: testCase.lineItem,
-          isAnnotationDetailsPanelVisible,
-          lineItemType: AnnotationGroupType.manualCountTakeoff,
-        });
-
-        const expectedNextTakeoff: NextTakeoff = {
-          takeoffId: testCase.lineItem.id,
-          command: manualCountTakeoffExpected,
-          isLinkToEstimatingStep: true,
-          canDraw: false,
-        };
-
-        expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledTimes(1);
-        expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith(expectedNextTakeoff);
-      });
-    });
-
-    [
-      {
-        lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.Length },
-      },
-      {
-        lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.LengthAndCount },
-      },
-      {
-        lineItem: <EstimateLineItem>{ measureType: ItemMeasureType.Length },
-      },
-    ].forEach((testCase) => {
-      it('should setNextTakeoff on onLinkChange if the snackbar is open with the length measureType', () => {
-        const lengthTakeoffExpected: CanvasCommand = {
-          id: 'canvasToolLength',
-          type: TOOL_TYPE.annotation,
-          command: COMMAND.drawAnnotation,
-          category: TOOL_CATEGORY.annotations,
-          executeImmediately: true,
-          name: '',
-          tool: {
-            name: AnnotationGroupType.lengthTakeoff,
-            isAddition: false,
-            groupId: '',
-            takeoffId: null,
-            hoverCursor: 'default',
-          },
-          svgIcon: '',
-          enabled: true,
-          active: false,
-          hotkey: KEY_BINDING_ACTION.length,
-        };
-
-        const isOpen = true;
-        const isAnnotationDetailsPanelVisible = false;
-        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.onLinkChange({
-          isOpen,
-          lineItem: testCase.lineItem,
-          isAnnotationDetailsPanelVisible,
-          lineItemType: AnnotationGroupType.lengthTakeoff,
-        });
-
-        const expectedNextTakeoff: NextTakeoff = {
-          takeoffId: testCase.lineItem.id,
-          command: lengthTakeoffExpected,
-          isLinkToEstimatingStep: true,
-          canDraw: false,
-        };
-
-        expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledTimes(1);
-        expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledWith(expectedNextTakeoff);
-      });
-    });
-
-    it('should call clearNextTakeoff if the snackbar is NOT open', () => {
-      const lineItem: EstimateLineItem = <any>{
-        estimateId: 'estimateId',
-        id: 'lineItemId',
-      };
-      const isOpen = false;
-      const isAnnotationDetailsPanelVisible = false;
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onLinkChange({
-        isOpen,
-        lineItem,
-        isAnnotationDetailsPanelVisible,
-        lineItemType: AnnotationGroupType.manualCountTakeoff,
-      });
-
-      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe('selectedAnnotationGroup$ subscribe in ngOnInit', () => {
     it('should set value for selectedAnnotationGroup', () => {
       const selectedAnnotationGroup = <any>{
@@ -1685,6 +1532,19 @@ describe('GraphicalTakeoffComponent', () => {
         expect(spinner.mepSpinner).toEqual(false);
         expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
       });
+    });
+
+    it('should call clearNextTakeoff from activeCanvasService when linkSuccessResult$ ', () => {
+      stateService.linkSuccessResult$ = of({
+        success: true,
+        estimateLineItemId: '',
+        annotationGroupId: null,
+        itemDescription: '',
+      });
+
+      createComponent();
+
+      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
     });
 
     it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
@@ -1829,19 +1689,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
   });
 
-  it('should load the custom items when isDeleteTakeoffSuccessfully$ is true', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
-
-    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
-
-    fixture.detectChanges();
-
-    expect(loadCustomItemsSpy).toHaveBeenCalledTimes(1);
-  });
-
   it('should not stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
@@ -1854,19 +1701,6 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
-  });
-
-  it('should not load the custom items when isDeleteTakeoffSuccessfully$ is false', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(false));
-
-    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
-
-    fixture.detectChanges();
-
-    expect(loadCustomItemsSpy).not.toHaveBeenCalled();
   });
 
   it('should stop the spinner when deleteErrorInformation$ is defined', () => {
@@ -1883,19 +1717,6 @@ describe('GraphicalTakeoffComponent', () => {
     const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
     expect(spinner.mepSpinner).toEqual(false);
     expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
-  });
-
-  it('should load the custom items when deleteErrorInformation$ is defined', () => {
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
-    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
-
-    const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
-
-    fixture.detectChanges();
-
-    expect(loadCustomItemsSpy).toHaveBeenCalled();
   });
 
   [
@@ -1917,27 +1738,6 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  [
-    { deleteErrorInformation: { errorMessage: null } },
-    { deleteErrorInformation: { errorMessage: undefined } },
-    { deleteErrorInformation: undefined },
-    { deleteErrorInformation: null },
-    { deleteErrorInformation: { errorMessage: undefined } },
-  ].forEach((item) => {
-    it(`should not load the custom items when deleteErrorInformation$ is undefined`, () => {
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
-      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
-
-      const loadCustomItemsSpy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
-
-      fixture.detectChanges();
-
-      expect(loadCustomItemsSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -2653,6 +2453,50 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(updateDescriptionsByTakeoffIdsSpy).toHaveBeenCalledOnceWith(expectedPayload);
+    });
+  });
+
+  describe('linkAnnotation', () => {
+    it('should set NextTakeoff on active canvas with lengthTakeoffAnnotation for lengthTakeoff', () => {
+      const selectedLineItemId = '1';
+      const itemDescription = 'description';
+      const lineItemType = AnnotationGroupType.lengthTakeoff;
+
+      stateService.linkAnnotation$ = of({ selectedLineItemId, itemDescription, lineItemType });
+      createComponent();
+
+      const expectedTakeoffTool = {
+        ...toolsProvider.lengthTakeoffAnnotation,
+        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool },
+      };
+
+      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledOnceWith({
+        takeoffId: '1',
+        command: expectedTakeoffTool,
+        isLinkToEstimatingStep: true,
+        canDraw: false,
+      });
+    });
+
+    it('should set NextTakeoff on active canvas with manualCountTakeoffAnnotation for manualCountTakeoff', () => {
+      const selectedLineItemId = '1';
+      const itemDescription = 'description';
+      const lineItemType = AnnotationGroupType.manualCountTakeoff;
+
+      stateService.linkAnnotation$ = of({ selectedLineItemId, itemDescription, lineItemType });
+      createComponent();
+
+      const expectedTakeoffTool = {
+        ...toolsProvider.manualCountTakeoffAnnotation,
+        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool },
+      };
+
+      expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledOnceWith({
+        takeoffId: '1',
+        command: expectedTakeoffTool,
+        isLinkToEstimatingStep: true,
+        canDraw: false,
+      });
     });
   });
 });

@@ -1,5 +1,5 @@
-import { Phase, NumberOptions, SystemEarthing } from './common.models';
 import { Observable, throwError } from "rxjs";
+import { NumberOptions, Phase, SelectionOption, SystemEarthing } from './common.models';
 
 /**
  * Determines if the phase is of type three phase.
@@ -21,39 +21,44 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
 
 /**
  * Checks if the value of type number is valid based on the numberOptions.
- * @param value
- * @param numberOptions
+ * @param value The number that needs to be checked
+ * @param numberOptions The options for the number
+ * @param ignoreDecimalPlaces Flag to determine whether or not to check the decimal places
  * @returns true if the value of type number is valid based on the numberOptions.
  */
-export const isNumberValid = (value: number, numberOptions: NumberOptions): boolean => {
-  if(numberOptions.minValueInclusive && value < numberOptions.minValue){
+export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
+  if (numberOptions.minValueInclusive && value < numberOptions.minValue) {
     return false;
   }
 
-  if(!numberOptions.minValueInclusive && value <= numberOptions.minValue){
+  if (!numberOptions.minValueInclusive && value <= numberOptions.minValue) {
     return false;
   }
 
-  if(numberOptions.maxValueInclusive && value > numberOptions.maxValue){
+  if (numberOptions.maxValueInclusive && value > numberOptions.maxValue) {
     return false;
   }
 
-  if(!numberOptions.maxValueInclusive && value >= numberOptions.maxValue){
+  if (!numberOptions.maxValueInclusive && value >= numberOptions.maxValue) {
     return false;
+  }
+
+  if (ignoreDecimalPlaces) {
+    return true
   }
 
   // Checks if the number must be an integer
-  if((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)){
+  if ((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)) {
     return false;
   }
 
-  if(numberOptions.decimalPlaces !== undefined && countDecimals(value) > numberOptions.decimalPlaces){
+  if (numberOptions.decimalPlaces !== undefined && countDecimals(value) > numberOptions.decimalPlaces) {
     console.log("countDecimals(value): " + countDecimals(value));
     return false;
   }
 
   return true;
-  };
+};
 
 /**
  * Returns the number of decimals.
@@ -98,6 +103,21 @@ export const numberValidationError = (propertyName: string, includePropertyMeasu
   measurementUnitText + ".";
   };
 
+/**
+ * Creates the proper validation error message for value of type number based on the numberOptions.
+ * @param propertyName The name of the property for the number
+ * @param numberOptions The options for the number
+ * @returns the short validation error message for value of type number based on the numberOptions.
+ */
+export const numberValidationErrorShort = (propertyName: string, numberOptions: NumberOptions): string => {
+  var decimalPlaces = numberOptions.decimalPlaces;
+  var minComparison = numberOptions.minValueInclusive ? "≤" : "<";
+  var maxComparison = numberOptions.maxValueInclusive ? "≤" : "<";
+
+  return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} 
+  ${minComparison} ${propertyName} ${maxComparison} 
+  ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
+};
 
 /**
  * Calculate the value for voltage drop setting limit percent
@@ -150,4 +170,30 @@ export const throwErrorObservableWithAlertMessage = (errorMessage: string): Obse
   console.log(errorMessage);
   alert(errorMessage);
   return throwError(() => new Error(errorMessage));
+}
+
+/**
+ * Gets the selection option display value.
+ * @param selectionOptions The input selection options.
+ * @param value The input value.
+ * @returns Returns the display value from the input selection options that corresponds to the input value,
+ * if the input value is not present in the input selection options then it returns undefined.
+ */
+export const getSelectionOptionDisplayValue = <T>(selectionOptions: Array<SelectionOption<T>>, value: T): string | null | undefined => {
+  var displayValue = selectionOptions.find(p => p.value == value)?.displayValue;
+  //console.log("getSelectionOptionDisplayValue-> displayValue: " + displayValue);
+  return displayValue;
+}
+
+/**
+ * Gets the selection option value.
+ * @param selectionOptions The input selection options.
+ * @param displayValue The input display value.
+ * @returns Returns the value from the input selection options that corresponds to the input display value,
+ * if the input display value is not present in the input selection options then it returns undefined.
+ */
+export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOption<T>>, displayValue: string | null): T  | null | undefined => {
+  var value = selectionOptions.find(p => p.displayValue == displayValue)?.value;
+  //console.log("getSelectionOptionValue-> value: " + value);
+  return value;
 }

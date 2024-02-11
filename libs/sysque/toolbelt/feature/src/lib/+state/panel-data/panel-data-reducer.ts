@@ -1,5 +1,6 @@
 import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
 import { CircuitList, PanelList, ProjectList } from '../../models/paneldata-info';
+import { SelectedPanelDataItems } from '../../models/selected-panelData-items';
 import {
   InitializeProjectDataSuccess,
   InitializePanelDataSuccess,
@@ -7,6 +8,8 @@ import {
   ValidatePanelCircuitData,
   ValidatePanelCircuitDataSuccess,
   ChangeApplyPanelDialogSize,
+  ApplyPanelData,
+  ApplyPanelDataSuccess
 } from './panel-data-actions';
 import { createReducer, on } from '@ngrx/store';
 
@@ -17,6 +20,8 @@ export interface ApplyPanelDataState {
   panelList: PanelList[];
   circuitList: CircuitList[];
   validSelection: PanelCircuitDataReturnCodes;
+  height: number;
+  
 }
 
 export const InitialPanelDataState: ApplyPanelDataState = {
@@ -24,6 +29,8 @@ export const InitialPanelDataState: ApplyPanelDataState = {
   panelList: [],
   circuitList: [],
   validSelection: PanelCircuitDataReturnCodes.ValidSelection,
+  height: 0,
+  
 };
 
 export const ApplyPanelDataReducer = createReducer(
@@ -46,6 +53,10 @@ export const ApplyPanelDataReducer = createReducer(
   })),
   on(ChangeApplyPanelDialogSize, (state, action) => ({
     ...state,
-    validSelection: action.height,
+    height: action.height,
+  })),
+  on(ApplyPanelDataSuccess, (state, action) => ({
+    ...state,
+    validSelection: action.response,
   }))
 );

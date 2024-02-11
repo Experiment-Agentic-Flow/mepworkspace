@@ -51,6 +51,9 @@ export class OrderDetailsComponent implements OnInit {
   tooltipText: string;
   relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
+  isStatusDisabled: boolean;
+  tabs = [];
+  isDeliveryActive: boolean = false;
 
   private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -87,6 +90,9 @@ export class OrderDetailsComponent implements OnInit {
   }
   get supplierControl() {
     return this.orderForm?.get('supplier');
+  }
+  get deliveryMethodControl() {
+    return this.orderForm?.get('deliveryMethod');
   }
 
   isSendSubmitted = false;
@@ -167,7 +173,8 @@ export class OrderDetailsComponent implements OnInit {
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
             erpJobCode:  this.erpJobCode,
-            supplier: this.order.supplierName
+            supplier: this.order.supplierName,
+            deliveryMethod: this.order.deliveryMethod
           },
           { emitEvent: false }
         );
@@ -198,6 +205,24 @@ export class OrderDetailsComponent implements OnInit {
         if(this.order.phaseType === PhaseTypeEnum.Quote) {
           this.loadApprovedRelationships();
         }
+
+        if(!this.supplierControl.value && this.isQuote && this.isDraft){
+          this.statusControl.disable();
+          this.isStatusDisabled = true;
+        }
+
+        this.tabs = [
+          {
+            active: true,
+            id: this.isQuote ? 'quoteDetailsTab' : 'orderDetailsTab',
+            label: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
+          },
+          {
+            active: false,
+            id: 'deliveryDetailsTab',
+            label: this.translocoService.translate('orders.deliveryDetailsTab'),
+          },
+        ];
       });
   }
 
@@ -224,6 +249,10 @@ export class OrderDetailsComponent implements OnInit {
         }
       });
     });
+  }
+
+  isDeliveryTabActive(): boolean {
+    return this.tabs.find(x => x.active).id === 'deliveryDetailsTab';
   }
 
   ngAfterContentChecked() {
@@ -269,6 +298,13 @@ export class OrderDetailsComponent implements OnInit {
     this.deleteOrder.emit();
   }
 
+  onTabChange(event: any) {
+    this.tabs.forEach(x => x.active = false);
+    this.tabs.find(x => x.id === event.detail).active = true;
+
+    this.isDeliveryActive = this.isDeliveryTabActive();
+  }
+
   onCivicAddressChanged(event: any, child: CivicAddressComponent) {
     if(this.sameAddressIsCheck) {
       this.order.billing = this.order.delivery = this.billingComponent.civicAddress;
@@ -291,6 +327,23 @@ export class OrderDetailsComponent implements OnInit {
     this.syncOrderEvent.emit(false);
     this.validateERPFields();
     this.validate();
+  }
+
+  onSupplierChanged(event: any) {
+
+    let isDraftQuote = this.isDraft && this.isQuote;
+
+    switch(true) {
+      case event.value && isDraftQuote:
+        this.statusControl.enable();
+        this.isStatusDisabled = false;
+        break;
+      case !event.value && isDraftQuote:
+        this.statusControl.disable();
+        this.isStatusDisabled = true;
+        break;
+    }
+
   }
 
   onSelectedContactsChange(contacts) {
@@ -435,6 +488,7 @@ export class OrderDetailsComponent implements OnInit {
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
       supplier: [[], [this.requiredValidator.bind(this)]],
+      deliveryMethod: null
     });
 
     this.orderForm.valueChanges
@@ -454,6 +508,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.erpSync.vendorCode = this.vendorCodeControl.value;
         this.order.supplierId = supplierId ?? this.order.supplierId;
         this.order.supplierName = this.supplierControl.value;
+        this.order.deliveryMethod = this.deliveryMethodControl.value;
         if(!this.order.isDigital) {
           this.order.status.value = this.statusControl.value;
         }
@@ -546,6 +601,7 @@ export class OrderDetailsComponent implements OnInit {
       this.vendorCodeControl.disable();
       this.internalNotesControl.disable();
       this.supplierControl.disable();
+      this.deliveryMethodControl.disable();
     }
   }
 

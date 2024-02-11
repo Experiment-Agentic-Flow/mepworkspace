@@ -88,7 +88,11 @@ import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-a
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import {
+  StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
+  SharedSymbolPointsDataAccessModule,
+} from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
@@ -144,7 +148,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { jobsConfig } from './module-configs/jobs.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
@@ -152,12 +155,10 @@ import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-aut
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { models3DConfig } from './module-configs/models-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { patternConfig } from './module-configs/pattern.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { getTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -185,6 +186,8 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingDrawingsDataAccessStateService } from './module-services/shared-estimating-drawings-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { SharedEstimatingSymbolPointsDataAccessStateService } from './module-services/shared-estimating-symbol-points-data-access-state.service';
+import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -224,8 +227,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedMepLicenseFeatureModule,
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
-    SharedAutocountDataAccessModule.forRoot(patternConfig),
-    LivecountJobsDataAccessModule.forRoot(jobsConfig),
+    SharedAutocountDataAccessModule,
+    LivecountJobsDataAccessModule,
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
@@ -240,7 +243,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedSymbolPointsDataAccessModule,
     SharedLegacyUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
@@ -366,6 +369,14 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
     { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
+    {
+      provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
+    },
+    {
+      provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
+      useExisting: SharedEstimatingSymbolPointsFeatureStateService,
+    },
   ],
   bootstrap: [AppComponent],
 })

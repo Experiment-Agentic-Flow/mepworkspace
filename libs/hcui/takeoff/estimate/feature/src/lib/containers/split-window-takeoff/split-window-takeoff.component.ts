@@ -1,13 +1,14 @@
 import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
-import { Observable, combineLatest, filter, map, take, withLatestFrom } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { Router } from '@angular/router';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Observable, combineLatest, filter, map, take, withLatestFrom } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -30,7 +31,8 @@ export class SplitWindowTakeoffComponent implements OnInit {
   constructor(
     private stateService: StateService,
     private router: Router,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private coreTakeofFacade: CoreTakeoffFacade
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -79,6 +81,9 @@ export class SplitWindowTakeoffComponent implements OnInit {
       });
 
     this.combinePrimaryDrawingWindow();
+
+    this.updateTakeoffCountOnAnnotationDrawn();
+    this.updateTakeoffLengthOnAnnotationDrawn();
   }
 
   private combinePrimaryDrawingWindow() {
@@ -128,24 +133,20 @@ export class SplitWindowTakeoffComponent implements OnInit {
     this.activeBottomPanel = panel;
   }
 
-  onLinkChange(linkSnackBarDetails: {
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-    lineItemType: AnnotationGroupType;
-  }) {
-    if (!linkSnackBarDetails.isOpen) {
-      return;
-    }
-    this.stateService.showLinkLineItemSnackbar(
-      linkSnackBarDetails.lineItem.id,
-      linkSnackBarDetails.lineItem.itemDescription,
-      linkSnackBarDetails.lineItemType
-    );
-  }
-
   onSelectItemIdFromAuditTrail(selectedLineItemId: string) {
     this.estimateTakeoffFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
+  }
+
+  private updateTakeoffCountOnAnnotationDrawn() {
+    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
+      this.coreTakeofFacade.updateTakeoffCount(qty?.countedCount || null);
+    });
+  }
+
+  private updateTakeoffLengthOnAnnotationDrawn() {
+    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
+      this.coreTakeofFacade.updateTakeoffLength(qty?.countedLength || null);
+    });
   }
 
   ngOnDestroy(): void {

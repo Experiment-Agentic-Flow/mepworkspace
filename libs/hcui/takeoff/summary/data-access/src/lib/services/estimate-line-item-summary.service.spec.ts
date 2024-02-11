@@ -4,7 +4,7 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { of } from 'rxjs';
 
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
@@ -405,9 +405,24 @@ describe('Estimate Line Item Summary Service', () => {
 
       subject.manufacturerPricingUpdate('groupId', 'estimateId').subscribe();
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = estimateLineItemURI + '/price/manufacturerupdate';
+      const expectedUrl = estimateLineItemURI + '/price/applymanufacturerupdates';
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
+    });
+  });
+
+  describe('updateManufacturerPrices', () => {
+    it('should call httpClient get with correct URL', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+      const manufacturerPrices = [{itemId: '1', unitPrice: 10}];
+
+      subject.updateManufacturerPrices(manufacturerPrices).subscribe();
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const expectedUrl = estimateLineItemURI + '/price/updatemanufacturerprices';
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual(manufacturerPrices);
     });
   });
 });

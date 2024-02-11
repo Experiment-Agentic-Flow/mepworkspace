@@ -115,7 +115,9 @@
     "acceptAllChanges": "Accept All Changes",
     "itemDescription": "Description",
     "size": "Size",
-    "price": "Price ($)",
+    "price": "Total Price ($)",
+    "unitPrice": "Unit Price ($)",
+    "uom": "UOM",
     "costCode": "Cost Code",
     "erpJobCodeLenghtWarning": "Erp Job Code must have less than 50 characters",
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
@@ -239,6 +241,7 @@
   "orderDetailsTab": "ORDER DETAILS",
   "quoteDetailsTab": "Quote Details",
   "deliveryDetailsTab": "DELIVERY DETAILS",
+  "statusDisabledTooltip": "Please select a supplier before changing the status",
   "convertToOrder": {
     "buttonLabel": "Convert Quote to Order",
     "noResolutionTooltip": "All changes must be resolved to convert to order",

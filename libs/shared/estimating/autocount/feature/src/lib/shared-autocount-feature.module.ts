@@ -7,6 +7,7 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annota
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import {
@@ -18,15 +19,14 @@ import {
   DxSliderModule,
   DxTooltipModule,
 } from 'devextreme-angular';
+import { AutocountDrawComponent } from './components/autocount-draw/autocount-draw.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
+import { AutoCountReviewInGridComponent } from './components/autocount-review-in-grid/autocount-review-in-grid.component';
+import { AutocountReviewOnDrawingBottomPanelComponent } from './components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
-import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { featureScopeFactory } from './transloco.scope';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { AutocountReviewOnDrawingBottomPanelComponent } from './components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
-import { AutocountDrawComponent } from './components/autocount-draw/autocount-draw.component';
 
 @NgModule({
   imports: [
@@ -53,7 +53,7 @@ import { AutocountDrawComponent } from './components/autocount-draw/autocount-dr
   declarations: [
     AutoCountSidePanelComponent,
     AutoCountSearchPopupComponent,
-    AutoCountSearchResultComponent,
+    AutoCountReviewInGridComponent,
     AutocountResultMatchesComponent,
     AutocountRepeatSearchComponent,
     AutocountReviewOnDrawingBottomPanelComponent,
@@ -62,7 +62,7 @@ import { AutocountDrawComponent } from './components/autocount-draw/autocount-dr
   exports: [
     AutoCountSidePanelComponent,
     AutoCountSearchPopupComponent,
-    AutoCountSearchResultComponent,
+    AutoCountReviewInGridComponent,
     AutocountRepeatSearchComponent,
     AutocountReviewOnDrawingBottomPanelComponent,
   ],

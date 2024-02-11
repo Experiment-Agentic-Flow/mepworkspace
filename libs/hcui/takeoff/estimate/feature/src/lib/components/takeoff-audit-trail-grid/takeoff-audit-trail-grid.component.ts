@@ -28,7 +28,7 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
@@ -81,12 +81,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() linkAnnotationClicked = new EventEmitter<{
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-    lineItemType: AnnotationGroupType;
-  }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -405,14 +399,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             annotationGroupId: linkSuccessResult.annotationGroupId,
           };
           this.selectedRows.next([linkedLineItem]);
-          const lineItemType = this.getLineItemType(linkedLineItem);
-          var linkSnackBarDetails = {
-            isOpen: false,
-            lineItem: linkedLineItem,
-            isAnnotationDetailsPanelVisible: true,
-            lineItemType,
-          };
-          this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
       });
 
@@ -530,7 +516,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   duplicateSelectedRow() {
-    this.duplicateSelectedRowClicked.emit(this.selectedRows.value[0]);
+    const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
+    this.duplicateSelectedRowClicked.emit(selectedAssembly);
   }
 
   replaceSelectedRow() {
@@ -549,13 +536,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   linkAnnotation() {
     const lineItem = this.selectedRows.value[0];
     const lineItemType = this.getLineItemType(lineItem);
-    const linkSnackBarDetails = {
-      isOpen: true,
-      lineItem,
-      isAnnotationDetailsPanelVisible: false,
-      lineItemType,
-    };
-    this.linkAnnotationClicked.emit(linkSnackBarDetails);
+    this.estimateTakeoffFacade.linkAnnotation(lineItem.id, lineItem.itemDescription, lineItemType);
   }
 
   private getLineItemType(lineItem: EstimateLineItem): AnnotationGroupType {

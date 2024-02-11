@@ -9,6 +9,7 @@ import { ToolBeltState } from "../tool-belt.reducer";
 import { TestBed } from "@angular/core/testing";
 import { FittingTreeView } from "../../models/fitting-tree-view-vm";
 import { selectManageMode } from "../tool-belt.selector";
+import { BooleanObject } from "../../models/boolean-object";
 
 describe('SelectCategoryFacade', () => {
     let facade: SelectCategoryFacade;
@@ -30,6 +31,18 @@ describe('SelectCategoryFacade', () => {
         updateRootPath: "",
         treeViewItems: [],
         updatedTreeViewItem: new FittingTreeView(),
+        projectList: [],
+        wireFillList:[],
+        varList:[],
+        processStatus: {value: false } as BooleanObject,
+        isCableTaryType: {value: false } as BooleanObject,
+        dockablePanelList: [],
+        circuitList:[],
+        dockVariables:[false,false],
+        isHangerUpdated : {value: false } as BooleanObject,
+        isClearanceUpdated : {value: false } as BooleanObject,
+        updatedIsOnlyFitting : {value: false } as BooleanObject,
+        updated: {value: false } as BooleanObject
     }
 
     beforeEach(() => {
@@ -58,6 +71,18 @@ describe('SelectCategoryFacade', () => {
             updateRootPath: "",
             treeViewItems: [],
             updatedTreeViewItem: new FittingTreeView(),
+            projectList: [],
+            wireFillList:[],
+            varList:[],
+            processStatus: {value: false } as BooleanObject,
+            isCableTaryType: {value: false } as BooleanObject,
+            dockablePanelList: [],
+            circuitList:[],
+            dockVariables:[false,false],
+            isHangerUpdated : {value: false } as BooleanObject,
+            isClearanceUpdated : {value: false } as BooleanObject,
+            updatedIsOnlyFitting : {value: false } as BooleanObject,
+            updated: {value: false } as BooleanObject
         };
         store.setState(store);
     });
