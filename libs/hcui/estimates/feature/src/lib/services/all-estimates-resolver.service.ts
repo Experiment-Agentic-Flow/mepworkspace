@@ -11,12 +11,14 @@ import { StateService } from '../application-services/state.service';
 export class AllEstimatesResolverService {
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
-    private actions$: Actions
+    private actions$: Actions,
+    private stateService: StateService,
   ) { }
 
   resolve() {
-
-    this.estimatesFacade.loadCustomerEstimates();
+    this.stateService.allUserProjects$.pipe(take(1)).subscribe(allUserProjects=>{
+      this.estimatesFacade.loadCustomerEstimates(allUserProjects);
+    });
 
     const success$ =
       this.estimatesFacade.loaded$ ||

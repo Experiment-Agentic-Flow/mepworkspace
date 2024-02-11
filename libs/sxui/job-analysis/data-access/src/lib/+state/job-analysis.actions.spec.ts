@@ -21,4 +21,10 @@ describe('Manage Contractors Actions', () => {
       '[JobAnalysis/API] Close Import Cross Reference Popup'
     );
   });
+
+  it('should return Set selected price request id action', () => {
+    expect(JobAnalysisActions.setSelectedPriceRequestId.type).toEqual(
+      '[JobAnalysis/API] Set selected price request id'
+    );
+  });
 });
