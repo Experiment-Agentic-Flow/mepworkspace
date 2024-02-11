@@ -59,10 +59,10 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bOMResultsNewBOM.ExpectedNumberOfItems, _bomDetailPage.ReturnItemCount());
       Assert.Equal(_bOMResultsNewBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(0));
       Assert.Equal(_bOMResultsNewBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(0));
-      Assert.Equal(_bOMResultsNewBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedRequiredQuantity, _bomDetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedOrderedQuantity, _bomDetailPage.ReturnOrderedQuantity());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedOutstandingQuantity, _bomDetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMResultsNewBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription(0));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedRequiredQuantity, _bomDetailPage.ReturnRequiredQuantity(0));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedOrderedQuantity, _bomDetailPage.ReturnOrderedQuantity(0));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedOutstandingQuantity, _bomDetailPage.ReturnOutstandingQuantity(0));
       _tearDownHelper.DeleteBomDeleteAllProjects();
     }
 
@@ -75,7 +75,7 @@ namespace sxui_e2e.Steps
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectNameFromDropdown());
       Assert.Equal(_bOMResultsExistingBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(0));
       Assert.Equal(_bOMResultsExistingBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(0));
-      Assert.Equal(_bOMResultsExistingBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription());
+      Assert.Equal(_bOMResultsExistingBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription(0));
       _tearDownHelper.DeleteBomDeleteAllProjects();
     }
 
