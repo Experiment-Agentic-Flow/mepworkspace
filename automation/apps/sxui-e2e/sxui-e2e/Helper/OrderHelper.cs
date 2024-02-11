@@ -167,6 +167,8 @@ namespace sxui_e2e.Helper
     {
       _navigationPanelPage.ClickMyQuotesOrdersLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBackgroundSpinnerToBeVisible();
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
     }
 
     public void PerformAsserts(OrderFieldsData orderFieldsData)
@@ -196,7 +198,8 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickSaveButton();
       _spinner.WaitForBigBlueSpinnerToBeVisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _orderDetailPage.WaitUntilToastVisible();
+      _orderDetailPage.WaitUntilToastInvisible();
       GoToOrders();
     }
 
@@ -213,6 +216,7 @@ namespace sxui_e2e.Helper
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _orderDetailPage.WaitUntilToastVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessInVisible();
     }
   }
