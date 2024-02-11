@@ -556,7 +556,8 @@
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés",
     "estimateItemText": "Articles d’estimation",
-    "ductwork": "Conduits"
+    "ductwork": "Conduits",
+    "takeoffAssistant": "Assistant de saisie (Beta)"
   },
   "sharedAnnotationsDataAccess": {
     "split": {

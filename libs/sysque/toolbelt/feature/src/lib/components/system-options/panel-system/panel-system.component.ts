@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CheckBoxConfig } from 'libs/sysque/shared/ui/src/lib/models/check-box-config';
+import { PanelDetails } from '../../../models/panel-detail';
 
 @Component({
   selector: 'sysque-panel-system',
@@ -9,5 +10,18 @@ import { CheckBoxConfig } from 'libs/sysque/shared/ui/src/lib/models/check-box-c
 export class PanelSystemComponent {
   @Input() checkBoxConfigs: CheckBoxConfig[];
   @Input() addFittingMode: boolean;
-  panelsList: string[] = ['Panel 1', 'Panel 2', 'Panel 3'];
+  @Input() panelsList: PanelDetails[];
+  @Output() panelValueChanged: EventEmitter<any> = new EventEmitter<string[]>();
+  @Output() checkedCircuit: EventEmitter<any> = new EventEmitter<string[]>();
+  items: PanelDetails= new PanelDetails();
+
+  onPanelValueChanged(e: any) {
+    this.items.PanelName = e.value.panelName;
+    this.items.ProjectName = e.value.projectName;
+    this.addFittingMode = false;
+    this.panelValueChanged.emit(this.items);
+  }
+  getUpdatedCircuit(e: any) {
+    this.checkedCircuit.emit(e);
+  }
 }

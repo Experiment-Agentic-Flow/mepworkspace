@@ -33,19 +33,70 @@ export class GlobalConstants {
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
+    public static DOCKABLE_CIRCUIT: string =  'dockableCircuit'
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
     public static SYSTEM_DELETED_SUCCESS: string = "systemDeletedSuccess";
     public static SYSTEM_RENAMED_SUCCESS: string = "systemRenamedSuccess";
+    public static PLACECOUPLING_RESPONSE: string = "PlaceCouplingResponse";
+    public static CONVERTSYSTEM_RESPONSE: string = "ConvertSystemResponse";
+    public static CONVERT_OPTION_TITLE: string = "convertOptionTitle";
+    public static PANEL_LIST: string = "panelList";
+    public static PROJECT_LIST: string = "projectList";
+    public static SCOPE: string = "scope";
 
 
     // System State Manager Keys
-    public static Docked2Fitting: string  = "FromDockedModeToAddFittingMode";
-    public static Fitting2Docked: string  = "FromAddFittingModeToDockedMode";
-    public static Fitting2Manage: string    = "FromFittingModeToManageMode";
-    public static Manage2Fitting: string    = "FromManageModeToAddFittingMode";
+    public static Docked2Fitting: string = "FromDockedModeToAddFittingMode";
+    public static Fitting2Docked: string = "FromAddFittingModeToDockedMode";
+    public static Fitting2Manage: string = "FromFittingModeToManageMode";
+    public static Manage2Fitting: string = "FromManageModeToAddFittingMode";
 
+    //Keys for message handler
+    public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
+    public static DownloadCustomContentFamilies: string = "DownloadCustomContentFamilies";
+    public static CheckMissingFamilies: string = "CheckIfMissingFamilies";
+    public static DownloadMissingFamilies: string = "DownloadMissingFamilies";
+    public static CheckUnreferencedFamilies: string = "CheckIfUnreferencedFamilies";
+    public static DownloadUnreferencedFamilies: string = "DownloadUnreferencedFamilies";
+    public static CloseBtnClick: string = "CloseBtnClick";
+    public static ApplyBtnClick: string = 'ApplyBtnClick'
+    public static UpdateRetainValue: string = 'UpdateRetainValue'
+    public static UpdateIsIgnoreValue: string = 'UpdateIsIgnoreValue'
+    public static ValidateSelection: string = 'ValidateSelection'
+    public static InitializeData: string = 'InitializeData'
+    public static ChangeDialogDimensions: string = 'ChangeDialogDimensions'
+    public static GetSystems: string = 'GetSystems'
+    public static HangerSpecifications: string = 'hangerSpecifications'
+    public static GetCategories: string = 'GetCategories'
+    public static OnApplyClick: string = 'OnApplyClick'
+    public static OnFolderPickerClick: string = 'OnFolderPickerClick'
+    public static GetFittingsBySystemNameAndCategory: string = 'GetFittingsBySystemNameAndCategory'
+    public static GetRootPath: string = 'GetRootPath'
+    public static GetDockableVariable: string = 'GetDockableVariable'
+    public static GetCircuitList: string = 'GetCircuitList'
+    public static GetProjectList: string = 'GetProjectList'
+    public static GetWireSpecList: string = 'GetWireSpecList'
+    public static GetProcessStatus: string = 'GetProcessStatus'
+    public static GetSystemsType: string = 'GetSystemsType'
+    public static GetPanelList: string = 'GetPanelList'
+    public static UpdateIsHangerNeeded: string = 'UpdateIsHangerNeeded'
+    public static UpdateIsClearance   : string = 'UpdateIsClearance'
+    public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
+    public static rootPath: string= 'rootPath'
+    public static SelectionExists: string = 'SelectionExists'
+
+    //general Keys 
+    public static ConduitId: string = 'ConduitId';
+    public static AddDataParameters: string = 'Add Data Parameters';
+    public static ConvertSystem: string = 'Convert System';
+    public static PlaceCouplings: string = 'Place Couplings';
+    public static Convert   : string = 'Convert';
+    public static Place   : string = 'Place';
+    public static Conduit : string = 'Conduit';
+    public static FieldFabConduit: string = 'FieldFabConduit';
+    
 }
 
 // map between routing and the dialog name
