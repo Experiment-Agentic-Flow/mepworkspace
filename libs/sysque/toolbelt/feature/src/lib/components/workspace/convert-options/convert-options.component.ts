@@ -55,7 +55,7 @@ export class ConvertOptionsComponent implements OnInit {
 
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private router: Router,
-    private service: BackendService
+    public service: BackendService
   ) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
@@ -88,7 +88,6 @@ export class ConvertOptionsComponent implements OnInit {
 
   showAlertForConvertSystem(event: StorageEvent) {
     const response:  ConvertOptionReturnCodes = JSON.parse(event.newValue);
-    console.log('response', response);
     switch (response) {
     
       case ConvertOptionReturnCodes.Success:
@@ -108,15 +107,12 @@ export class ConvertOptionsComponent implements OnInit {
       case ConvertOptionReturnCodes.NoSelectionCt:
         this.msgcontent = 'Please select at least one CableTray.';
         break;
-      case ConvertOptionReturnCodes.IsWireMeshAndClearance:
-        this.msgcontent = 'Selected structure does not support.';
-        break;
-      case ConvertOptionReturnCodes.CableTrayTypeRequired:
+     case ConvertOptionReturnCodes.CableTrayTypeRequired:
         this.componentAlertTitle = 'CableTray Type Required.';
         this.msgcontent = 'This CableTray Type is not Available.';
         break;
       case ConvertOptionReturnCodes.CableTraySizeMismatch:
-        this.componentAlertTitle = 'Convert System';
+        this.componentAlertTitle = GlobalConstants.ConvertSystem;
         this.msgcontent = 'CableTray Size not found for the Selected System.';
         break;
       default:
@@ -130,6 +126,7 @@ export class ConvertOptionsComponent implements OnInit {
     this.ngOnDestroy();
     this.close.emit();
   }
+
   savedata(event) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.convertSystemInfo.SystemName = this.systemName;
@@ -138,6 +135,7 @@ export class ConvertOptionsComponent implements OnInit {
     this.messageHandler.sendRequest(GlobalConstants.ApplyBtnClick, [this.convertSystemInfo]);
     this.closeWindow();
   }
+
   showAlert() {
     this.warningMessage =
       '<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
@@ -147,12 +145,12 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   getButtonContent(): void {
-    if (this.componentTitle === 'Convert System') {
-      this.btnContent = 'Convert';
-      this.componentTitle = 'Convert System';
+    if (this.componentTitle === GlobalConstants.ConvertSystem) {
+      this.btnContent = GlobalConstants.Convert;
+      this.componentTitle = GlobalConstants.ConvertSystem;
     } else {
-      this.btnContent = 'Place';
-      this.componentTitle = 'Place Couplings';
+      this.btnContent = GlobalConstants.Place;
+      this.componentTitle = GlobalConstants.PlaceCouplings;
     }
     this.localStorageService.updateStorage(GlobalConstants.CONVERT_OPTION_TITLE, this.componentTitle);
   }
@@ -174,23 +172,33 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   ValidateSelection() {
-    debugger;
     this.localStorageService.updateStorage(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
     this.localStorageService.updateStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
     this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, '');
     const response = this.messageHandler.sendRequest(GlobalConstants.ValidateSelection, [this.dockedState]);
     if (response != null) {
-      if (response == ConvertOptionReturnCodes.NoSelection) {
-        this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
-        this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
-        this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Please Select at least one System.');
-      } else {
-        console.log('response_onShowWindow', response);
-        this.service.onShowWindow();
-        this.initializeData();
-      }
+      this.updateResponse(response );
     }
+  }
+
+  updateResponse(response) {
+    switch (response) {
+      case ConvertOptionReturnCodes.NoSelection:
+        this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Please Select at least one System.');
+      break;
+      case ConvertOptionReturnCodes.IsWireMeshAndClearance:
+        this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
+      break;
+      default:
+        this.service.onShowWindow();
+      this.initializeData();
+    }
+   
   }
 
   initializeData() {
