@@ -65,17 +65,21 @@ import {
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import {
+  StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
+  SharedSymbolPointsDataAccessModule,
+} from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -84,6 +88,7 @@ import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { annotationsConfig } from './module-configs/annotations.config';
@@ -96,10 +101,8 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { patternConfig } from './module-configs/pattern.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
@@ -116,15 +119,15 @@ import { SharedCanvasFrameworkFeatureStateService } from './module-services/shar
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { SharedEstimatingSymbolPointsDataAccessStateService } from './module-services/shared-estimating-symbol-points-data-access-state.service';
+import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
-import { TranslocoRootModule } from './transloco-root.module';
-import { AppEndpointModule } from './app-endpoint.module';
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 
 @NgModule({
   declarations: [AppComponent],
@@ -155,7 +158,6 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
     QuantityTakeoffFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    TranslocoRootModule,
     SharedPlatformGainsightUtilModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedDrawingsFeatureModule,
@@ -171,14 +173,14 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
     }),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedSymbolPointsDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyUiModule,
-    SharedAutocountDataAccessModule.forRoot(patternConfig),
+    SharedAutocountDataAccessModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedPlatformApplicationSettingsGroupDataAccessModule.forRoot(applicationSettingsGroupConfig),
     LivecountMepGridViewsDataAccessModule,
@@ -197,7 +199,7 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
     },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
     {
@@ -242,6 +244,14 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
     { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
+    {
+      provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
+    },
+    {
+      provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
+      useExisting: SharedEstimatingSymbolPointsFeatureStateService,
+    },
   ],
   bootstrap: [AppComponent],
 })

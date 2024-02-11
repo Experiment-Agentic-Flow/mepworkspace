@@ -1,7 +1,7 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AssembliesGuard, StateService } from '../..';
@@ -71,7 +71,7 @@ describe('AssembliesGuard  Guard', () => {
       ];
 
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
+      jest.spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').mockReturnValue(
         testCase.expected
       );
 
@@ -106,7 +106,7 @@ describe('AssembliesGuard  Guard', () => {
         { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
       ];
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
+      jest.spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').mockReturnValue(
         testCase.expected
       );
 
@@ -120,12 +120,15 @@ describe('AssembliesGuard  Guard', () => {
         },
       };
 
-      subject.canActivate(next).subscribe((result) => emits.push(result));
+      const subjectNext = subject.canActivate(next);
+      subjectNext.subscribe((result) => emits.push(result));
 
-      spyOn(subject, 'buildTree').and.callFake(() => expected$);
+      jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
-      expect(subject.canActivate(next)).toBeObservable(expected$);
-      expect(subject.buildTree).toHaveBeenCalledWith('');
+      expect(subjectNext).toSatisfyOnFlush(() => {
+        expect(subject.canActivate(next)).toBeObservable(expected$);
+        expect(subject.buildTree).toHaveBeenCalledWith('');
+      });
     })
   );
 });

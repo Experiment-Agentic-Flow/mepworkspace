@@ -556,7 +556,8 @@
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés",
     "estimateItemText": "Articles d’estimation",
-    "ductwork": "Conduits"
+    "ductwork": "Conduits",
+    "takeoffAssistant": "Assistant de saisie (Beta)"
   },
   "sharedAnnotationsDataAccess": {
     "split": {
@@ -1318,7 +1319,8 @@
     "contacts": "Contacts",
     "attachments": "Gestionnaire de documents",
     "projects": "Projets",
-    "allEstimates": "Toutes les offres"
+    "allEstimates": "Toutes les offres",
+    "companyWBS": "Structure des subdivisions"
   },
   "linkedView": {
     "nextStepToast": {

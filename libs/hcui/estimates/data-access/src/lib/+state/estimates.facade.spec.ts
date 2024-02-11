@@ -10,8 +10,7 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade, ngrxSignalr } from './estimates.facade';
 import { EstimatesPartialState, HcuiEstimatesState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
-
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 describe('HcuiEstimatesFacade', () => {
   const copyJobOrchestratorConfigStub = {
@@ -19,7 +18,7 @@ describe('HcuiEstimatesFacade', () => {
       url: 'test_url',
       hubName: 'duplicateEstimateTest',
     }
-  } as CopyJobOrchestratorConfig;
+  };
 
   beforeEach(() => {
     const initialState: HcuiEstimatesState = {
@@ -64,7 +63,7 @@ describe('HcuiEstimatesFacade', () => {
         provideMockStore({
           initialState,
         }),
-        { provide: CopyJobOrchestratorConfig, useFactory: () => copyJobOrchestratorConfigStub },
+        { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
       ],
     });
   });
@@ -253,12 +252,28 @@ describe('HcuiEstimatesFacade', () => {
   [
     {
       isNewProject: false,
+      userId: 'userId112',
       projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
     },
-    { isNewProject: false, projectInfo: undefined },
-    { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' } },
+    { isNewProject: false, userId: 'userId112', projectInfo: undefined },
+    {
+      isNewProject: true,
+      userId: 'userId112',
+      projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+    },
+    {
+      isNewProject: false,
+      userId: undefined,
+      projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+    },
+    { isNewProject: false, userId: undefined, projectInfo: undefined },
+    {
+      isNewProject: true,
+      userId: undefined,
+      projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+    },
   ].forEach((data) => {
-    it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject and projectInfo', () => {
+    it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject, userId and projectInfo', () => {
       const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(HcuiEstimatesFacade);
@@ -268,13 +283,14 @@ describe('HcuiEstimatesFacade', () => {
         name: 'estimateName',
       };
 
-      subject.duplicateEstimate(estimateIdToCopyFrom, estimate, data.isNewProject, data.projectInfo);
+      subject.duplicateEstimate(estimateIdToCopyFrom, estimate, data.isNewProject, data.userId, data.projectInfo);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         HcuiEstimateActions.duplicateEstimate({
           estimateIdToCopyFrom: estimateIdToCopyFrom,
           estimate: estimate,
           isNewProject: data.isNewProject,
+          userId: data.userId,
           projectInfo: data.projectInfo,
         })
       );
@@ -303,11 +319,7 @@ describe('HcuiEstimatesFacade', () => {
   });
 
   it('duplicateEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      url: 'test_url',
-      hubName: 'createTakeoffTest',
-    };
+    const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
     spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -317,19 +329,15 @@ describe('HcuiEstimatesFacade', () => {
     subject.duplicateEstimateHubConnection(userId);
 
     const expectedHubConnection = {
-      hubName: copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
-      url: `${copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: copyJobOrchestratorConfig.hubName,
+      url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
       automaticReconnect: true
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
   });
 
   it('disconnectDuplicateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
-    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
-    copyJobOrchestratorConfig.copyJobSagaHubConfig = {
-      url: 'test_url',
-      hubName: 'createTakeoffTest',
-    };
+    const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
     spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
 
     const storeMock = TestBed.inject(Store);
@@ -340,21 +348,31 @@ describe('HcuiEstimatesFacade', () => {
     subject.disconnectDuplicateEstimateHub(userId);
 
     const expectedHubConnection = {
-      hubName: copyJobOrchestratorConfig.copyJobSagaHubConfig.hubName,
-      url: `${copyJobOrchestratorConfig.copyJobSagaHubConfig.url}?userId=${userId}`,
+      hubName: copyJobOrchestratorConfig.hubName,
+      url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
   });
-
 
   it('should dispatch a loadCustomerEstimates action when loadCustomerEstimates is called', () => {
     const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
     const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
     const subject = TestBed.inject(HcuiEstimatesFacade);
-    subject.loadCustomerEstimates(["1","2"]);
+    const allUserProjects = [
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ];
+
+    subject.loadCustomerEstimates(allUserProjects);
     expect(dispatchSpy).toHaveBeenCalledWith(
-      HcuiEstimateActions.loadCustomerEstimates({allUserProjects:["1","2"]})
+      HcuiEstimateActions.loadCustomerEstimates({userProjects :allUserProjects})
     );
   });
 });

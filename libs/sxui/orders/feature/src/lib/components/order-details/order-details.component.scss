@@ -1,18 +1,38 @@
 @import 'trimbleThemes/theme.scss';
 
+
+.hidden-data {
+  display: none;
+}
+
 .details-container {
   background-color: white;
   padding: 2px 16px 42px 16px;
 }
 
-.order-status-select {
+.tabs-container {
+  display: flex;
+  justify-content: space-between;
+}
+
+.order-status-select,
+.order-status-select-disabled{
   width: 150px;
+}
+
+.mep-toolbar {
+  margin: 8px 0 0 0;
 }
 
 :host ::ng-deep #detailsContainer {
   .order-status-select.ng-select .ng-select-container .ng-value-container {
     justify-content: center;
   }
+
+  .order-status-select-disabled.ng-select .ng-select-container .ng-value-container {
+    justify-content: center;
+  }
+
 
   .height {
     max-height: 32px;
@@ -26,6 +46,11 @@
     }
   }
 
+  button.theme-input-icon{
+    opacity: .6;
+    color: #6a6e79;
+  }
+
   .custom-border-theme {
     border: 1px solid #e0e1e9;
     border-bottom: 1px solid #6a6e79;
@@ -35,6 +60,12 @@
     background-color: $col_blue_light;
     color: white;
   }
+
+  .order-status-select-disabled.ng-select .ng-select-container {
+    background-color: $col_blue_light_2;
+    color: white;
+  }
+
 
   .order-status-select.ng-select .ng-arrow-wrapper .ng-arrow {
     border-color: white transparent transparent;

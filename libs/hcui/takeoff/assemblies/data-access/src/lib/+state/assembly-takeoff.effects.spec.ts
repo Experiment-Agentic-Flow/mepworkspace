@@ -105,6 +105,7 @@ describe('AssemblyTakeoffEffects', () => {
       itemDescription: 'assembly-item',
       itemId: 'assembly-item-1',
       catalog: 'catalog',
+      laborValues: {},
     };
 
     return assemblyItem;
@@ -321,6 +322,21 @@ describe('AssemblyTakeoffEffects', () => {
     it('should dispatch the takeoff orchestrator generateLineItem action', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { assemblyItems: [] } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog' } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffCommitted);
+
+      // Assert
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
+    });
+
+    it('should dispatch the takeoff orchestrator generateLineItem action with catalog from AssemblyTakeoffQuery', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { assemblyItems: [], contentCatalog: 'test-catalog' } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {} as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -500,7 +516,8 @@ describe('AssemblyTakeoffEffects', () => {
           quantityManuallyChanged: false, 
           size: undefined, 
           totalQuantity: undefined, 
-          unitPrice: undefined 
+          unitPrice: undefined,
+          laborValues: undefined, 
         }],
         measureType: undefined,
         length: undefined,

@@ -1,22 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
-import { StateService } from '../../application-services/state.service';
-import { EMPTY, of } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
-import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
   let fixture: ComponentFixture<SplitWindowTakeoffComponent>;
   let stateService: jasmine.SpyObj<StateService>;
+  let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
 
   beforeEach(() => {
@@ -29,10 +31,12 @@ describe('SplitWindowTakeoffComponent', () => {
       'isPrimaryDrawingDetached$',
       'isPrimaryDrawingDetachable$',
       'disconnectTakeoffHub',
-      'createTakeoffHubConnection',
-      'showLinkLineItemSnackbar',
+      'createTakeoffHubConnection',      
     ]);
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
+
+    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    spyOnAllFunctions(coreTakeoffFacade);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -42,6 +46,7 @@ describe('SplitWindowTakeoffComponent', () => {
       ],
       imports: [RouterTestingModule],
       providers: [
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
       ],
@@ -58,6 +63,7 @@ describe('SplitWindowTakeoffComponent', () => {
     stateService.isPrimaryDrawingDetachable$ = EMPTY;
     stateService.selectedEstimateId$ = EMPTY;
     stateService.disconnectTakeoffHub.and.callFake(() => {});
+    stateService.currentAnnotationLinkedQty$ = EMPTY;
 
     fixture.detectChanges();
   });
@@ -155,6 +161,58 @@ describe('SplitWindowTakeoffComponent', () => {
 
       expect(spy).not.toHaveBeenCalled();
     });
+
+    it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffCount with updated quantity when currentAnnotationLinkedQty emits', () => {
+      const expectedCount = 1;
+      const expectedLenght = 2;
+      const mockQuantity = {
+        countedCount: expectedCount,
+        countedLength: expectedLenght,
+      } as Quantities;
+      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
+
+      component.ngOnInit();
+
+      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledOnceWith(expectedCount);
+    });
+
+    it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffCount with null when currentAnnotationLinkedQty emits without countedCount', () => {
+      const expectedLenght = 2;
+      const mockQuantity = {
+        countedLength: expectedLenght,
+      } as Quantities;
+      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
+
+      component.ngOnInit();
+
+      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledOnceWith(null);
+    });
+
+    it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffLength with updated quantity when currentAnnotationLinkedQty emits', () => {
+      const expectedCount = 1;
+      const expectedLenght = 2;
+      const mockQuantity = {
+        countedCount: expectedCount,
+        countedLength: expectedLenght,
+      } as Quantities;
+      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
+
+      component.ngOnInit();
+
+      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledOnceWith(expectedLenght);
+    });
+
+    it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffLength with null when currentAnnotationLinkedQty emits without countedLenght', () => {
+      const expectedCount = 1;
+      const mockQuantity = {
+        countedCount: expectedCount,
+      } as Quantities;
+      stateService.currentAnnotationLinkedQty$ = of(mockQuantity);
+
+      component.ngOnInit();
+
+      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledOnceWith(null);
+    });
   });
 
   describe('onTakeoffToolbarSearch', () => {
@@ -227,37 +285,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-  describe('onLinkChange', () => {
-    it('should not open snack bar', () => {
-      const input = {
-        isOpen: false,
-        lineItem: { id: 'test_id', itemDescription: 'test_description' } as EstimateLineItem,
-        isAnnotationDetailsPanelVisible: false,
-        lineItemType: AnnotationGroupType.lengthTakeoff,
-      };
-
-      component.onLinkChange(input);
-
-      expect(stateService.showLinkLineItemSnackbar).not.toHaveBeenCalled();
-    });
-
-    it('should open snack bar', () => {
-      const input = {
-        isOpen: true,
-        lineItem: <EstimateLineItem>{ id: 'test_id', itemDescription: 'test_description' },
-        isAnnotationDetailsPanelVisible: false,
-        lineItemType: AnnotationGroupType.lengthTakeoff,
-      };
-
-      component.onLinkChange(input);
-
-      expect(stateService.showLinkLineItemSnackbar).toHaveBeenCalledOnceWith(
-        'test_id',
-        'test_description',
-        AnnotationGroupType.lengthTakeoff
-      );
-    });
-  });
 
   describe('onSelectItemIdFromAuditTrail', () => {
     it('should call selectAnnotationByEstimateLineItemId method in order to select annotation corresponding to selected audit trail item', () => {

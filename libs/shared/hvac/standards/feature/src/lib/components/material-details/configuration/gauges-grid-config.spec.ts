@@ -6,14 +6,6 @@ import { of } from 'rxjs';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
 describe('GaugesGridConfig', () => {
 
   beforeEach(() => {

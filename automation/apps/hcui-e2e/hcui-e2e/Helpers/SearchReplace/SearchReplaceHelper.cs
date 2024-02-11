@@ -70,12 +70,16 @@ namespace hcui_e2e.Helpers.SearchReplace
       ClickOnReplaceItemButton();
     }
 
-    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
+    public void SearchReplaceWithTradeServiceItemInAuditTrail(string regionIndustry, int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
     {
+      string industry = GetIndustryOrDefault(regionIndustry);
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
       SearchAndSelectTradeServiceItem(item);
-      SelectSize(item.Size);
+      if (industry == "Mechanical")
+      {
+        SelectSize(item.Size);
+      }
       ClickOnReplaceItemButton();
     }
 
@@ -131,7 +135,6 @@ namespace hcui_e2e.Helpers.SearchReplace
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _searchAndReplacePage.ClickFavoritesLink();
-      //_waitHelper.WaitUntilUrlContains("estimate-takeoff/favorite/favorite-takeoff");
       _searchAndReplacePage.ClickFirstItemListName();
       _searchAndReplacePage.ClickFirstDataRow();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -182,6 +185,20 @@ namespace hcui_e2e.Helpers.SearchReplace
         _searchAndReplacePage.ClickSelectSizeDropDownArrow();
         _searchAndReplacePage.ClickSelectSize();
         _searchAndReplacePage.SelectSize(size);
+      }
+    }
+
+    private string GetIndustryOrDefault(string regionIndustry)
+    {
+      switch (regionIndustry)
+      {
+        case "CAMech":
+        case "USMech":
+        case "UKMech":
+          return "Mechanical";
+
+        default:
+          return "Electrical";
       }
     }
   }

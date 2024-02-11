@@ -33,8 +33,13 @@
       "MetricScale": "Metrisch (Zentimeter, Meter)",
       "UsScale": "Imperial (Fuss, Zoll)"
     },
-    "mcaaLaborTranslationKey": "MCAA Arbeit",
-    "trimbleLaborTranslationKey": "Trimble Arbeit",
+    "laborUnitNames": {
+      "mcaaLabor": "MCAA Arbeit",
+      "trimbleLabor": "Trimble Arbeit",
+      "necaNormal": "[NECA Normal]",      
+      "necaDifficult": "[NECA Difficult]",
+      "necaVeryDifficult": "[NECA Very Difficult]"
+    },    
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
@@ -104,5 +109,6 @@
   "projectPlaceholder": "Projekt auswählen",
   "requiredProject": "Projekt ist erforderlich",
   "createNewProject": "Erstellen eines neuen Projekts",
-  "allEstimates": "[All Estimates]"
+  "allEstimates": "[All Estimates]",
+  "projectWithoutAccess":"[Project without access]"
 }

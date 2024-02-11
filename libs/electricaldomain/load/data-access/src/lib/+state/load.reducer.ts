@@ -318,6 +318,45 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.setMaxCableSize, (state, { maxCableSize }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        cableSizing: {
+          ...state.loadEntity?.currentState?.cableSizing!, maxCableSize: maxCableSize
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLimitPercentage, (state, { limitPercentage }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        voltageDrop: {
+          ...state.loadEntity?.currentState?.voltageDrop!, limitPercentage: limitPercentage
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setUseGlobalLimit, (state, { useGlobalLimit }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        voltageDrop: {
+          ...state.loadEntity?.currentState?.voltageDrop!, useGlobalLimit: useGlobalLimit
+        }
+      }
+    }
+  })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

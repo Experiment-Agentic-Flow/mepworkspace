@@ -22,7 +22,6 @@ export interface IEnvironment {
   readonly logRocketKey: string;
 
   readonly ampURI: string;
-  readonly patternURI: string;
   readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
@@ -34,8 +33,6 @@ export interface IEnvironment {
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
-  readonly copyJobOrchestratorURI: string;
-  readonly copyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorURI: string;
   readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
@@ -69,7 +66,6 @@ export interface IEnvironment {
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
-  readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
   readonly termsCommonTag: string;
   readonly toolsURI: string;
@@ -126,9 +122,7 @@ export class IEnvironmentTest implements IEnvironment {
   regionLocales = null;
   workbenchRegionsIndustries = null;
   features = null;
-
   ampURI = null;
-  patternURI = null;
   applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
@@ -140,8 +134,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
-  copyJobOrchestratorURI = null;
-  copyJobSagaHubConfig = null;
   distributorURI = null;
   relationshipManagerURI = null;
   contractorIntegrationURI = null;
@@ -170,7 +162,6 @@ export class IEnvironmentTest implements IEnvironment {
   myTrimbleURI = null;
   organizerURI = null;
   scalesURI = null;
-  symbolPointsURI = null;
   summaryV2_URI = null;
   termsCommonTag = null;
   toolsURI = null;

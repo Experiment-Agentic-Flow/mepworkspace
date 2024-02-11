@@ -21,7 +21,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
 import { DxSelectBoxModule, DxDataGridModule, DxTreeListModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxDropDownButtonModule, DxButtonModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
-import { MatLegacyProgressSpinnerModule as MatProgressSpinnerModule } from '@angular/material/legacy-progress-spinner';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { HangersStatusEffects } from './+state/hangers-status.effects';
 import { HangersStartEffects } from './+state/hangers-start.effects';
 import { HangersApplyModelEffects } from './+state/hangers-apply-model.effects';

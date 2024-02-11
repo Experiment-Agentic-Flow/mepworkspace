@@ -556,7 +556,8 @@
     "library": "Library",
     "customItemText": "Custom Items",
     "estimateItemText": "Estimate Items",
-    "ductwork": "Ductwork"
+    "ductwork": "Ductwork",
+    "takeoffAssistant": "Takeoff Assistant (Beta)"
   },
   "sharedAnnotationsDataAccess": {
     "split": {
@@ -621,7 +622,7 @@
     "Assemblies": "Trimble Assemblies",
     "BuildingData": "Trade Service",
     "Custom": "Custom",
-    "EstimateItems": "Estimate Items",    
+    "EstimateItems": "Estimate Items",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazComponent": "Trade Service",
@@ -1318,7 +1319,8 @@
     "contacts": "Contacts",
     "attachments": "Document Manager",
     "projects": "Projects",
-    "allEstimates": "All Estimates"
+    "allEstimates": "All Estimates",
+    "companyWBS": "Work Breakdown Structure"
   },
   "linkedView": {
     "nextStepToast": {

@@ -23,22 +23,29 @@ export class AllEstimateGridConfig {
   private getGridColumns() {
     const columnName = this.columnDefinitions.name;
     this.allowReorderingAndResizing(columnName);
+    columnName.allowSorting = true;
 
     const columnProjectName = this.columnDefinitions.projectName;
+
     this.allowReorderingAndResizing(columnProjectName);
+    columnProjectName.allowSorting = true;
 
     const columnStatus = this.columnDefinitions.status;
     this.allowReorderingAndResizing(columnStatus);
+    columnStatus.allowSorting = true;
 
     const columnCreatedBy = this.columnDefinitions.createdBy;
     this.allowReorderingAndResizing(columnCreatedBy);
+    columnCreatedBy.allowSorting = true;
 
     const columnCreatedDate = this.columnDefinitions.createdDate;
     this.allowReorderingAndResizing(columnCreatedDate);
+    columnCreatedDate.allowSorting = true;
+    columnCreatedDate.sortOrder = 'desc';
 
     const columnSubmitByDate = this.columnDefinitions.submitByDate;
     this.allowReorderingAndResizing(columnSubmitByDate);
-
+    columnSubmitByDate.allowSorting = true;
     return [columnName, columnProjectName, columnStatus, columnCreatedBy, columnCreatedDate, columnSubmitByDate];
   }
 

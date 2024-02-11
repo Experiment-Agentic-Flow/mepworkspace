@@ -15,6 +15,10 @@ export class AutocountImageService {
 
     const targetSearch = subSearchId ? search.subSearches.find((s) => s.searchId === subSearchId) : search;
 
+    if (targetSearch.matches.length < 1) {
+      return;
+    }
+
     const match = targetSearch.matches.reduce((maxConfidenceMatch, currentMatch) => {
       return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
     });

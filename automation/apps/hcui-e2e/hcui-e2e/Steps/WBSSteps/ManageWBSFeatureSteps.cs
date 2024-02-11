@@ -1,9 +1,13 @@
-using hcui_e2e.Helpers.WBS;
+using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.Pages.WBS;
+using hcui_e2e.TestData;
 using MEP.automation.project.Helper;
+using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -12,86 +16,72 @@ namespace hcui_e2e.Steps.WBSSteps
   [Binding]
   public class ManageWBSFeatureSteps
   {
+    private static List<EstimateLineItemData> wbsData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"));
     private AuditTrailPage _auditTrailPage;
     private CustomItemPage _customItemPage;
     private ProjectHelper _projectHelper;
     private WBSComboAndSliderPage _wbsComboAndSliderPage;
     private WBSHelper _wbsHelper;
+    private string _wbsTag = wbsData[0].WorkBreakdown + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
-    private string _tag = "Tag" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-
-    public ManageWBSFeatureSteps(AuditTrailPage auditTrailPage, CustomItemPage customItemPage, ProjectHelper projectHelper, 
-       WBSComboAndSliderPage wbsComboAndSliderPage, WBSHelper wbsHelper)
+    public ManageWBSFeatureSteps(AuditTrailPage auditTrailPage, CustomItemPage customItemPage, ProjectHelper projectHelper,
+        WBSComboAndSliderPage wbsComboAndSliderPage, WBSHelper wbsHelper)
     {
       _auditTrailPage = auditTrailPage;
       _customItemPage = customItemPage;
       _customItemPage = customItemPage;
       _projectHelper = projectHelper;
       _wbsComboAndSliderPage = wbsComboAndSliderPage;
-      _wbsHelper = wbsHelper;      
+      _wbsHelper = wbsHelper;
     }
 
-    [Given(@"the estimator navigates to custom items and opens create item slider")]
+    [Given(@"the estimator creates a new tag, (.*), if it does not exists, in manage wbs slider")]
+    public void GivenTheEstimatorAddANewTagInManageWbsSlider(string wbsTag)
+    {
+      _wbsHelper.SetWBSTag(wbsTag);
+    }
+
+    [Given(@"the estimator choose to create a Custom Item")]
     public void GivenTheEstimatorNavigatesToCustomItemsAndOpensCreateItemSlider()
     {
       _auditTrailPage.ClickCustomItemsLink();
       _customItemPage.ClickCreateButton();
     }
 
-    [Given(@"the estimator creates a new tag, (.*), if it does not exists, in manage wbs slider")]
-    public void GivenTheEstimatorAddANewTagInManageWbsSlider(string wbsTag)
+    [Then(@"Tag should be added for the category in manage WBS slider")]
+    public void ThenTagShouldBeAddedForTheCategoryInManageWBSSlider()
     {
-      if (!_wbsComboAndSliderPage.IsWBSTagDisplayedInCombo(wbsTag)) {
-        _wbsHelper.addWBSTag(wbsTag);
-      }
-      _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
-    }
-
-    [When(@"the estimator add a new tag in manage wbs slider")]
-    public void WhenTheEstimatorAddANewTagInManageWbsSlider()
-    {
-      _wbsHelper.addWBSTag(_tag);
-      _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
+      Assert.True(_wbsHelper.IsWBSTagDisplayedInManageWBSSlider(_wbsTag));
+      _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+      _wbsComboAndSliderPage.ClickWbsDropDownList();
+      _wbsComboAndSliderPage.ClickManageWbsButton();
+      _wbsHelper.DeleteAllWBSTagsFromSlider();
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"Tag should be added for the category in WBS selector combo")]
     public void ThenTagShouldBeAddedForTheCategoryInWBSSelectorCombo()
     {
-      Assert.True(_wbsComboAndSliderPage.IsWBSTagDisplayedInCombo(_tag));
+      Assert.True(_wbsHelper.IsWBSTagDisplayedInCombo(_wbsTag));
     }
 
-    [Then(@"Tag should be added for the category in manage WBS slider")]
-    public void ThenTagShouldBeAddedForTheCategoryInManageWBSSlider()
-    {
-      Assert.True(_wbsComboAndSliderPage.IsWBSTagDisplayedInManageWBSSlider(_tag));
-      _wbsHelper.deleteAllWBSTags();
-      _projectHelper.DeleteAllProjects();
-    }
-
-    [Given(@"the estimator add a new tag in manage wbs slider")]
-    public void GivenTheEstimatorAddANewTagInManageWbsSlider()
-    {
-      _wbsHelper.addWBSTag(_tag);
-      _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
-    }
-
-    [When(@"the estimator delete a tag in manage wbs slider")]
-    public void WhenTheEstimatorDeleteATagInManageWbsSlider()
-    {
-      _wbsHelper.deleteWBSTag(_tag);
-    }
-
-    [Then(@"Tag should be deleted from the WBS selector combo")]
+    [Then(@"All the Tags should be deleted from the WBS selector combo")]
     public void ThenTagShouldBeDeletedFromTheWBSSelectorCombo()
     {
-      Assert.False(_wbsComboAndSliderPage.IsWBSTagDisplayedInCombo(_tag));
+      Assert.True(_wbsHelper.IsNoWBSTagDisplayedInCombo());
+      _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"Tag should be deleted from manage WBS panel")]
-    public void ThenTagShouldBeDeletedFromManageWBSPanel()
+    [When(@"the estimator adds a new WBS tag")]
+    public void WhenTheEstimatorAddANewTagInManageWbsSlider()
     {
-      Assert.False(_wbsComboAndSliderPage.IsWBSTagDisplayedInManageWBSSlider(_tag));
-      _projectHelper.DeleteAllProjects();
+      _wbsHelper.AddWBSTag(_wbsTag);
+    }
+
+    [When(@"the estimator deletes all the WBS tags")]
+    public void WhenTheEstimatorDeleteATagInManageWbsSlider()
+    {
+      _wbsHelper.DeleteAllWBSTags();
     }
   }
 }

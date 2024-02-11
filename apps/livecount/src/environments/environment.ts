@@ -17,10 +17,6 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
-  get patternURI() {
-    return 'https://dev-services.trimbleplatform.ninja/autocount';
-    // return "http://localhost:60088";
-  },
   get licenseURIv3() {
     return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
     // return "http://localhost:5000/licenses/v3";
@@ -31,8 +27,8 @@ export const environment: IEnvironment = {
   },
 
   get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
-    // return 'http://localhost:50013/estimatedata/estimate';
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata';
+    // return 'http://localhost:50013/estimatedata';
   },
 
   get estimateDataURIV2() {
@@ -76,11 +72,6 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  get copyJobOrchestratorURI() {
-    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
-    //return "https://localhost:59445/copyjoborchestrators";
-  },
-  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },

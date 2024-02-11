@@ -12,7 +12,7 @@
       class="chevrondownmed1"
       [dataSource]="projectList"
       displayExpr="projectName"
-      [value]="projectList[projectIndex]??''"
+      [value]="projectList[projectIndex] ?? ''"
       (onValueChanged)="onProjectValueChanged($event)"
       placeholder="Project Name"
     >
@@ -24,7 +24,7 @@
       class="chevrondownmed1"
       [dataSource]="panelList"
       displayExpr="panelName"
-      [value]="panelList[panelIndex]??''"
+      [value]="panelList[panelIndex] ?? ''"
       (onValueChanged)="onPanelValueChanged($event)"
       placeholder="Panel Name"
     >
@@ -33,39 +33,46 @@
       </div>
     </dx-select-box>
 
-      <div class="content-inner">
+    <div class="content-inner">
+      <div class="header-container-parent">
+        <div class="header-container">
+          <div class="header-text">Circuit Names</div>
+        </div>
 
-         <div class="header-container-parent">
-            <div class="header-container">
-               <div class="header-text">Circuit Names</div>
+        <div class="items-parent">
+          <div class="items-container">
+            <div class="box-container">
+              <div class="items" *ngFor="let item of circuitList">
+                <modus-checkbox
+                  style="padding-top: 3px"
+                  (checkboxClick)="onValueChanged($event, item)"
+                  [checked]="item.isSelected"
+                  [label]="item.circuitName"
+                ></modus-checkbox>
+              </div>
             </div>
-            <dx-scroll-view style="height: 147px ; ">
-               <div class="items-parent">
-
-                  <div class="items" *ngFor="let item of circuitList">                    
-                     <div class="checkbox-checkbox">
-                     <modus-checkbox style="padding-top: 3px;"(checkboxClick)="onValueChanged($event,item)" [checked]="item.isSelected"
-            [label]="item.circuitName"></modus-checkbox>
-         </div>
-
-                  </div>
-
-               </div>
-            </dx-scroll-view>
-         </div>
+          </div>
+        </div>
       </div>
-      <div style="width: 100%;">
-         <modus-toast *ngIf="isSuccess" type="success">Panel/Circuit Data
-            Successfully Applied.</modus-toast>
-         <modus-toast *ngIf="isWarning" type="warning">Please Select Fittings to
-            Apply Panel/Circuit Data.</modus-toast>
-         <modus-toast *ngIf="isError" type="danger">Connection to the internet
-            is not detected and is required.Please Connect to the internet and
-            Try Again.</modus-toast>
-      </div>
-   </div>
+    </div>
+    <div style="width: 100%">
+      <sysque-alert
+        [showAlertName]="true"
+        [alertType]="alertType"
+        [message]="warningMessage"
+        [isDissmisible]="true"
+        *ngIf="warningMessage"
+        (closeButtonClicked)="onDismissClick()"
+      ></sysque-alert>
+    </div>
+  </div>
 
   <span class="btnbutton-grid" style="background: rgba(243, 243, 243, 0.5)">
-    <dx-button class="apply-button btnbutton-button btnmin-width" text="Apply" (onClick)="saveData()" [disabled]="isApplyButtonDisabled"></dx-button>
+    <dx-button
+      class="apply-button btnbutton-button btnmin-width"
+      text="Apply"
+      (onClick)="saveData()"
+      [disabled]="isApplyButtonDisabled"
+    ></dx-button>
   </span>
 </sysque-popup>

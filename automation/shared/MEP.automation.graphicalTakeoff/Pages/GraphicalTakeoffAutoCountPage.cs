@@ -4,7 +4,6 @@ using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
-using System.Xml.Serialization;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -32,7 +31,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCustomRotationStartSlider = By.CssSelector("[aria-label='From']");
     private By _byDeleteAutoCountButton = By.CssSelector(".searchItemDelete");
     private By _byDeselectedResultCheckbox = By.CssSelector("[class=\"ticons ticons-check_box_outline_blank\"]");
-    private By _byDrawAndCloseButton = By.Id("autoCountSearchDrawAndCloseResultsButton");
+    private By _byDrawAndCloseButton = By.XPath("//div[@id='autoCountSearchResult']//button[@id='autoCountSearchDrawAndCloseResultsButton']");
     private By _byIntervalSlider = By.Id("createSearchCustomRotationInterval");
     private By _byItemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
     private By _byLaunchRepeatSearchButton = By.Id("repeatSearchButton");
@@ -40,13 +39,24 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
+    private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
     private By _bySecondarySearchFirstResultCount = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
     private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
+    private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
 
     #endregion By Locators
 
     #region Methods
+
+    public static double ConvertRange(
+      double originalStart, double originalEnd,
+      double newStart, double newEnd,
+      double value)
+    {
+      double scale = (newEnd - newStart) / (originalEnd - originalStart);
+      return newStart + ((value - originalStart) * scale);
+    }
 
     public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
@@ -89,6 +99,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickRepeatSearchCheckbox(int index) => ActionsHelper.Click(_byRepeatSearchCheckBox, index: index);
 
     public void ClickReviewOnDrawingButton() => ActionsHelper.Click(_byReviewOnDrawingButton);
+    public void ClickReviewInGridButton() => ActionsHelper.Click(_byReviewInGridButton);
 
     public void ClickRotationOption(string rotationOption) => ActionsHelper.ClickOnEqualText(_byItemToSelectInRotationOptionDropdown, rotationOption);
 
@@ -100,27 +111,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.MoveToElement(_byDeleteAutoCountButton);
       _actions.MoveByOffset(25, 0).Click().Build().Perform();
-    }
-
-    private void MoveConfidenceSliderToPercent(By locatorToClickOn, int confidencePercent)
-    {
-      int sliderWidth = 314;
-      int max = sliderWidth / 2;
-      int min = -sliderWidth / 2;
-
-      int targetX = (int) ConvertRange(1, 100,  min, max, confidencePercent);
-
-      ActionsHelper.MoveToElement(locatorToClickOn);
-      _actions.MoveByOffset(targetX, 0).Click().Build().Perform();
-    }
-
-    public static double ConvertRange(
-      double originalStart, double originalEnd,
-      double newStart, double newEnd, 
-      double value) 
-    {
-      double scale = (newEnd - newStart) / (originalEnd - originalStart);
-      return newStart + ((value - originalStart) * scale);
     }
 
     public void MoveConfidenceSliderToValue(int confidenceSliderValue)
@@ -177,6 +167,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 300000);
 
+    private void MoveConfidenceSliderToPercent(By locatorToClickOn, int confidencePercent)
+    {
+      int sliderWidth = 314;
+      int max = sliderWidth / 2;
+      int min = -sliderWidth / 2;
+
+      int targetX = (int)ConvertRange(1, 100, min, max, confidencePercent);
+
+      ActionsHelper.MoveToElement(locatorToClickOn);
+      _actions.MoveByOffset(targetX, 0).Click().Build().Perform();
+    }
 
     private void MoveSlider(By locatorToClickOn, By locatorToStopOn, string directionToMoveSlider = "right")
     {
@@ -207,6 +208,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
         }
       }
     }
+    public string ReturnTextSearchResultNameReviewPanel() => ActionsHelper.ReturnText(_bySearchResultNameReviewPane);
 
     #endregion Methods
   }
