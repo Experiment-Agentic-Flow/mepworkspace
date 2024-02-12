@@ -3,7 +3,8 @@
     <div class="cont-2">
       <div class="cont-3">
         <div class="project-name">
-          <dx-select-box [items]="tests" [readOnly]="false" [disabled]="false" placeholder="Project Name">
+          <dx-select-box   width="160px" [items]="projectList" [readOnly]="false" [disabled]="false" placeholder="Project Name"
+            (onValueChanged)="onProjectValueChanged($event)">
             <div *dxTemplate="let data of 'dropDownButton'">
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
             </div>
@@ -20,13 +21,8 @@
 
   <div class="p-container">
     <div class="project-name">
-      <dx-select-box
-        width="185px"
-        [items]="tests"
-        [readOnly]="false"
-        [disabled]="false"
-        placeholder="Wire Fill Specification"
-      >
+      <dx-select-box width="185px" [items]="wireSpecList" [readOnly]="false" [disabled]="false"
+        placeholder="Wire Fill Specification" (onValueChanged)="onWireFillSpecValueChanged($event)">
         <div *dxTemplate="let data of 'dropDownButton'">
           <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
         </div>
@@ -35,16 +31,24 @@
   </div>
 
   <div class="clearance-chbx-container">
-    <modus-checkbox class="modus-checkbox-r" checked label="Cable Tray Clearance"> </modus-checkbox>
+    <modus-checkbox class="modus-checkbox-r" (checkboxClick)="onCableTraytValueChanged($event)" *ngIf="needToShow"
+      [checked]="isClearance" checked label="Cable Tray Clearance"> </modus-checkbox>
   </div>
 
-  <div class="direction-container">
-    <modus-text-input label="Left" placeholder="" class="direction-input-width"></modus-text-input>
+  <div class="direction-container" *ngIf="isClearance">
+    <modus-text-input label="Left" placeholder="" (focusout)="onFocusOutEvent($event,leftInputValue.label)"
+      inputmode="numeric" #leftInputValue class="direction-input-width"></modus-text-input>
 
-    <modus-text-input label="Right" placeholder="" class="direction-input-width"> </modus-text-input>
+    <modus-text-input label="Right" placeholder="" inputmode="numeric"
+      (focusout)="onFocusOutEvent($event,rightInputValue.label)" #rightInputValue class="direction-input-width">
+    </modus-text-input>
 
-    <modus-text-input label="Top" placeholder="" class="direction-input-width"> </modus-text-input>
+    <modus-text-input label="Top" placeholder="" inputmode="numeric"
+      (focusout)="onFocusOutEvent($event,topInputValue.label)" #topInputValue class="direction-input-width">
+    </modus-text-input>
 
-    <modus-text-input label="Bottom" placeholder="" class="direction-input-width"> </modus-text-input>
+    <modus-text-input label="Bottom" placeholder="" inputmode="numeric"
+      (focusout)="onFocusOutEvent($event,bottomInputValue.label)" #bottomInputValue class="direction-input-width">
+    </modus-text-input>
   </div>
 </div>
