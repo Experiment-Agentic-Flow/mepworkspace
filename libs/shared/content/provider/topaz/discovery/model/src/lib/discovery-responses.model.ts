@@ -36,6 +36,7 @@ export class DiscoveryContributor {
   provider: string;
   version: string;
   data: AccubidData | TraserData | LuckinsData;
+  labor?: DiscoveryLabor;
   pricing?: DiscoveryPricing;
   files: any[];
 }
@@ -106,4 +107,10 @@ export class DiscoveryPricing {
   uomQuantity?: number;
   uom?: string;
   currencyCode?: string;
+}
+
+
+export class DiscoveryLabor {
+  rates?: { type: 'com' | 'wam', value: number}[]
+  uomQuantity?: number;
 }

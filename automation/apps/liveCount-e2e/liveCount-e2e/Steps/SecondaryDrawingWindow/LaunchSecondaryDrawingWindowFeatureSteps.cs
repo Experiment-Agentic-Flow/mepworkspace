@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData;
-using MEP.automation.core.Configuration;
+using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -10,7 +9,6 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
-using Xunit.Sdk;
 
 namespace liveCount_e2e.Steps.SecondaryDrawingWindow
 {
@@ -20,7 +18,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     #region Data
 
     //Coordinate Data
-    private CanvasDrawings detachedDrawingName1 = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+    private DrawingData detachedDrawingName1 = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
 
     #endregion Data
 

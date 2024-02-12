@@ -46,7 +46,7 @@ describe('ContentListManagementEffects', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('categoriesUpdated$', () => {
+  describe('loadLists$', () => {
     it('should dispatch an action to expandedListsLoadedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
@@ -66,12 +66,12 @@ describe('ContentListManagementEffects', () => {
       const contentListManagementServiceResponse = cold('(a|)', { a: listsResponse });
       const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
-        a: contentListManagementActions.categoriesUpdated({
+        a: contentListManagementActions.loadLists({
           categories: ['Favorites', 'Electrical'],
         }),
       }) as any;
 
-      expect(subject.categoriesUpdated$).toBeObservable(
+      expect(subject.loadLists$).toBeObservable(
         hot('-a', {
           a: contentListManagementActions.expandedListsLoadedSuccess({
             loadedLists: listsResponse,
@@ -114,12 +114,12 @@ describe('ContentListManagementEffects', () => {
         .mockReturnValueOnce(contentListManagementServiceResponse)
         .mockReturnValueOnce(contentListManagementServiceResponseExpanded);
       actions$ = hot('-a', {
-        a: contentListManagementActions.categoriesUpdated({
+        a: contentListManagementActions.loadLists({
           categories: ['Favorites', 'Electrical'],
         }),
       }) as any;
 
-      expect(subject.categoriesUpdated$).toBeObservable(
+      expect(subject.loadLists$).toBeObservable(
         hot('-a', {
           a: contentListManagementActions.expandedListsLoadedSuccess({
             loadedLists: listsResponse.concat(expandedListsResponse),
@@ -146,12 +146,12 @@ describe('ContentListManagementEffects', () => {
       const listsResponse = cold('#', {}, errorResponse);
       jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listsResponse);
       actions$ = hot('(-a|)', {
-        a: contentListManagementActions.categoriesUpdated({
+        a: contentListManagementActions.loadLists({
           categories: ['Favorites', 'Electrical'],
         }),
       }) as any;
 
-      expect(subject.categoriesUpdated$).toBeObservable(
+      expect(subject.loadLists$).toBeObservable(
         hot('(-a|)', { a: contentListManagementActions.listsLoadedFailure() })
       );
     });
@@ -235,7 +235,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listExpanded({ listId: '1234' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -308,7 +308,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listAdded({ categories: ['Mechanical'], list: {} as ContentList }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -366,7 +366,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listDeleted({ listId: '1234' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -451,7 +451,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listMoved({ sourceListId: '1234', destinationListId: '2345' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -518,7 +518,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listRenamed({ listId: '1234', newDescription: 'test' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());

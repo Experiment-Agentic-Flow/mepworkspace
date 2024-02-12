@@ -21,39 +21,44 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
 
 /**
  * Checks if the value of type number is valid based on the numberOptions.
- * @param value
- * @param numberOptions
+ * @param value The number that needs to be checked
+ * @param numberOptions The options for the number
+ * @param ignoreDecimalPlaces Flag to determine whether or not to check the decimal places
  * @returns true if the value of type number is valid based on the numberOptions.
  */
-export const isNumberValid = (value: number, numberOptions: NumberOptions): boolean => {
-  if(numberOptions.minValueInclusive && value < numberOptions.minValue){
+export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
+  if (numberOptions.minValueInclusive && value < numberOptions.minValue) {
     return false;
   }
 
-  if(!numberOptions.minValueInclusive && value <= numberOptions.minValue){
+  if (!numberOptions.minValueInclusive && value <= numberOptions.minValue) {
     return false;
   }
 
-  if(numberOptions.maxValueInclusive && value > numberOptions.maxValue){
+  if (numberOptions.maxValueInclusive && value > numberOptions.maxValue) {
     return false;
   }
 
-  if(!numberOptions.maxValueInclusive && value >= numberOptions.maxValue){
+  if (!numberOptions.maxValueInclusive && value >= numberOptions.maxValue) {
     return false;
+  }
+
+  if (ignoreDecimalPlaces) {
+    return true
   }
 
   // Checks if the number must be an integer
-  if((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)){
+  if ((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)) {
     return false;
   }
 
-  if(numberOptions.decimalPlaces !== undefined && countDecimals(value) > numberOptions.decimalPlaces){
+  if (numberOptions.decimalPlaces !== undefined && countDecimals(value) > numberOptions.decimalPlaces) {
     console.log("countDecimals(value): " + countDecimals(value));
     return false;
   }
 
   return true;
-  };
+};
 
 /**
  * Returns the number of decimals.
@@ -98,6 +103,21 @@ export const numberValidationError = (propertyName: string, includePropertyMeasu
   measurementUnitText + ".";
   };
 
+/**
+ * Creates the proper validation error message for value of type number based on the numberOptions.
+ * @param propertyName The name of the property for the number
+ * @param numberOptions The options for the number
+ * @returns the short validation error message for value of type number based on the numberOptions.
+ */
+export const numberValidationErrorShort = (propertyName: string, numberOptions: NumberOptions): string => {
+  var decimalPlaces = numberOptions.decimalPlaces;
+  var minComparison = numberOptions.minValueInclusive ? "≤" : "<";
+  var maxComparison = numberOptions.maxValueInclusive ? "≤" : "<";
+
+  return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} 
+  ${minComparison} ${propertyName} ${maxComparison} 
+  ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
+};
 
 /**
  * Calculate the value for voltage drop setting limit percent
