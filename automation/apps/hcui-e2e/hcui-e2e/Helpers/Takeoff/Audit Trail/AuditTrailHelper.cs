@@ -99,6 +99,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void SelectAnAssemblyToEdit(int index)
     {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForEditAssemblyIconToBeClickableAndVisible();
       _auditTrailPage.ClickEditAssemblyIcon();

@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
@@ -9,17 +10,19 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
   public class AssembliesHelper
   {
     private AddAssemblyPage _addAssemblyPage;
+    private AuditTrailHelper _auditTrailHelper;
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
     public AssembliesHelper(
-       AddAssemblyPage addAssemblyPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, Spinners spinner,
+       AddAssemblyPage addAssemblyPage, AuditTrailPage auditTrailPage, AuditTrailHelper auditTrailHelper, ContentSearchPage contentSearchPage, Spinners spinner,
       WaitHelper waitHelper
       )
     {
       _addAssemblyPage = addAssemblyPage;
+      _auditTrailHelper = auditTrailHelper;
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _spinner = spinner;
@@ -77,7 +80,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
 
     public void EditAssemblyQuantity(string quantity, int index, string measureType)
     {
-      SelectAnAssemblyToEdit(index);
+      _auditTrailHelper.SelectAnAssemblyToEdit(index);
 
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
@@ -114,12 +117,6 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
     {
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
-    }
-
-    public void SelectAnAssemblyToEdit(int index)
-    {
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      SelectAnAssemblyToEdit(index);
     }
 
     public void TakeOffAssemblyContentInGraphicalTakeOff()
