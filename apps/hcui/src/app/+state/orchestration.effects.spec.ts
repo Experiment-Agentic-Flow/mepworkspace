@@ -667,51 +667,18 @@ describe('Orchestration effects', () => {
   it(`should dispatch ${LayersActions.initializeEstimateTree}
         and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
         and ${ItemManagerActions.clearSelectedFavorite}
-        and ${ProjectsActions.selectProject}
-        actions on ${HcuiEstimateActions.duplicateEstimateSuccess} without create new project`, () => {
+        actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
 
-    actions$ = hot('a', {
-      a: HcuiEstimateActions.duplicateEstimateSuccess({
-        isNewProject: false,
-        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: 'test' } },
-      }),
-    });
+    actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
     const subject = TestBed.inject(OrchestrationEffects);
 
     expect(subject.duplicateEstimateSuccess$).toBeObservable(
-      cold('(abcd)', {
+      cold('(abc)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         c: ItemManagerActions.clearSelectedFavorite(),
-        d: ProjectsActions.selectProject('test'),
-      })
-    );
-  });
-
-  it(`should dispatch ${LayersActions.initializeEstimateTree}
-      and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
-      and ${ItemManagerActions.clearSelectedFavorite}
-      and ${ProjectsActions.selectProjectOnDuplicate}
-      actions on ${HcuiEstimateActions.duplicateEstimateSuccess} when create new project`, () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDuplicateEstimate$').and.returnValue(of(true));
-
-    actions$ = hot('a', {
-      a: HcuiEstimateActions.duplicateEstimateSuccess({
-        isNewProject: true,
-        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: 'testId', name: 'test' } },
-      }),
-    });
-    const subject = TestBed.inject(OrchestrationEffects);
-
-    expect(subject.duplicateEstimateSuccess$).toBeObservable(
-      cold('(abcd)', {
-        a: LayersActions.initializeEstimateTree(),
-        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-        c: ItemManagerActions.clearSelectedFavorite(),
-        d: ProjectsActions.selectProjectOnDuplicate(<any>{ id: 'testId', name: 'test' }),
       })
     );
   });
@@ -722,12 +689,7 @@ describe('Orchestration effects', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
-    actions$ = hot('--a', {
-      a: HcuiEstimateActions.duplicateEstimateSuccess({
-        isNewProject: false,
-        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: 'test' } },
-      }),
-    });
+    actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
 
     const subject = TestBed.inject(OrchestrationEffects);
     subject.duplicateEstimateSuccess$.subscribe();

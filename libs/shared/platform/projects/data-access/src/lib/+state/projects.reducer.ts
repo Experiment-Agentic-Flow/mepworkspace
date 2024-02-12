@@ -13,7 +13,7 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface ProjectsState {
   projects: ProjectResponse[];
-  loaded:boolean;
+  loaded: boolean;
   projectStatus: ProjectStatus;
   selectedProjectId: string;
   selectedProject: ProjectResponse;
@@ -75,7 +75,7 @@ export const reducer = createReducer(
     ...state,
     projectStatus: ProjectStatus.CreateProjectFailed,
   })),
-  on(ProjectsActions.editProjectSuccess, ProjectsActions.editProjectSuccessWithReset, (state, action) => ({
+  on(ProjectsActions.editProjectSuccess, (state, action) => ({
     ...state,
     projects: [...state.projects.filter((p) => p.id !== action.payload.id), action.payload],
     selectedProject: { ...state.projects.find((p) => p.id === action.payload.id), ...action.payload },
@@ -89,11 +89,20 @@ export const reducer = createReducer(
     ...state,
     projectStatus: ProjectStatus.EditProjectFailed,
   })),
-  on(ProjectsActions.deleteProjectSuccess, (state, action) => ({
-    ...state,
-    projects: [...state.projects.filter((p) => p.id !== action.payload)],
-    projectStatus: ProjectStatus.DeleteProjectSuccess,
-  })),
+  on(ProjectsActions.deleteProjectSuccess, (state, action) => {
+    const deletedProjectId = action.payload;
+    state = {
+      ...state,
+      projects: [...state.projects.filter((p) => p.id !== deletedProjectId)],
+      projectStatus: ProjectStatus.DeleteProjectSuccess,
+    };
+    if (state.selectedProjectId === deletedProjectId) {
+      state.selectedProject = undefined;
+      state.selectedProjectId = undefined;
+      state.selectedProjectUsers = undefined;
+    }
+    return state;
+  }),
   on(ProjectsActions.deleteProject, (state) => ({
     ...state,
     projectStatus: ProjectStatus.DeleteProjectPending,
@@ -137,6 +146,7 @@ export const reducer = createReducer(
     ...state,
     selectedProjectId: action.project.id,
     selectedProject: { ...state.projects.find((p) => p.id === action.project.id), ...action.project },
+    projects: [...(state.projects ?? []).filter((p) => p.id !== action.project.id), action.project],
     filesAndFolders: [],
   })),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({
@@ -147,14 +157,6 @@ export const reducer = createReducer(
   on(ProjectsActions.deleteAddressSuccess, (state) => ({
     ...state,
     address: undefined,
-  })),
-  on(ProjectsActions.selectProjectOnDuplicate, (state, action) => ({
-    ...state,
-    projects: [...(state.projects ?? []), action.project as ProjectResponse],
-    projectStatus: ProjectStatus.CreateProjectSuccess,
-    selectedProjectId: action.project.id,
-    selectedProject: action.project as ProjectResponse,
-    filesAndFolders: [],
   }))
 );
 

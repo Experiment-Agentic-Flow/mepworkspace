@@ -1,0 +1,13 @@
+@import 'trimbleThemes/theme.scss';
+
+::ng-deep #change-associated-project-content {
+  .dialog-buttons {
+    margin-top: $spacing-04;
+    gap: $spacing-02;
+  }
+
+  .dx-popup-content-scrollable,
+  .dx-overlay-content {
+    overflow: unset;
+  }
+}

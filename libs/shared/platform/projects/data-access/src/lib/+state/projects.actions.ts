@@ -51,10 +51,6 @@ export const editProjectSuccess = createAction('[Projects] Edit Project Success'
   payload,
 }));
 
-export const editProjectSuccessWithReset = createAction('[Projects] Edit Success And Reset Project', (payload: ProjectResponse) => ({
-  payload,
-}));
-
 export const editProjectError = createAction('[Projects] Edit Project Error');
 
 export const deleteProject = createAction('[Projects] Delete Project', (payload: string) => ({ payload }));
@@ -70,11 +66,6 @@ export const deleteProjectError = createAction('[Projects] Delete Project Error'
 export const selectProject = createAction('[Projects] Select Project', (projectId: string) => ({ projectId }));
 
 export const resetSelectedProject = createAction('[Projects] Reset Selected Project');
-
-export const selectProjectOnDuplicate = createAction(
-  '[Projects] Select Project On Duplicate',
-  (project: { id: string; name: string; }) => ({ project })
-);
 
 export const getFilesAndFolders = createAction('[Files And Folders] Get Files And Folders');
 
