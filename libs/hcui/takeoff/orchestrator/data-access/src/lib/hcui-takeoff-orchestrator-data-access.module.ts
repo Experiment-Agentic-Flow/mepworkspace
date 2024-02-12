@@ -4,7 +4,6 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SignalREffects } from 'ngrx-signalr-core';
-import { DeleteLineItemOrchestratorEffect } from './+state/delete-lineitem/delete-lineitem-orchestrator.effects';
 import { EditLineItemOrchestratorEffects } from './+state/edit-lineitem/edit-lineitem-orchestrator.effect';
 import { GenerateLineItemOrchestratorEffects } from './+state/generate-lineitem/generate-lineitem-orchestrator.effect';
 import { ScaleChangeOrchestratorEffects } from './+state/scale-change/scale-change-orchestrator.effects';
@@ -22,7 +21,6 @@ import { featureScopeFactory } from './transloco.scope';
       GenerateLineItemOrchestratorEffects,
       EditLineItemOrchestratorEffects,
       ScaleChangeOrchestratorEffects,
-      DeleteLineItemOrchestratorEffect,
     ]),
   ],
   providers: [
