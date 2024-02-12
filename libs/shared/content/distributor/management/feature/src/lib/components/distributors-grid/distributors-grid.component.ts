@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { map, skip, take, takeUntil } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
@@ -211,7 +211,7 @@ export class DistributorsGridComponent implements OnInit {
   }
 
   async loadContactsByPage(pageNumber = 1): Promise<{ contacts: ContactResponse[], totalPages: number }> {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       this.distributorManagementFacade.loadContacts(pageNumber, 100);
 
       this.distributorManagementFacade.isLoadContactsFailure$.pipe(take(1)).subscribe((_) => {
@@ -219,11 +219,9 @@ export class DistributorsGridComponent implements OnInit {
         resolve({ contacts: [], totalPages: 0 });
       });
 
-      this.distributorManagementFacade.contacts$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
+      this.distributorManagementFacade.contacts$.pipe(skip(1)).subscribe((response) => {
         if(response && response.items) {
           resolve({ contacts: response.items, totalPages: response.totalPages });
-        } else {
-          resolve({ contacts: [], totalPages: 0 });
         }
       })
     });
