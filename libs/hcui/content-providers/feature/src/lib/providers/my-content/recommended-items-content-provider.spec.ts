@@ -75,11 +75,32 @@ describe('RecommendedItemsContentProvider', () => {
     });
   });
 
+  describe('getTranslatedItemsSource()', () => {
+    it('should translate the input string if it is a member of Catalog enum', () => {
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoServiceStub, 'translate');
+      const subject = TestBed.inject(RecommendedItemsContentProvider);
+
+
+      subject.getTranslatedItemsSource('Assemblies');
+
+      expect(translateSpy).toHaveBeenCalledWith('source.Assemblies');
+    });
+
+    it('should not translate the input string if is not a member of Catalog enum', () => {
+      const subject = TestBed.inject(RecommendedItemsContentProvider);
+
+      const result = subject.getTranslatedItemsSource('Grogu');
+
+      expect(result).toEqual('Grogu');
+    });
+  });
+
   describe('getGridColumns()', () => {
     it('should return all the columns', () => {
       const subject = TestBed.inject(RecommendedItemsContentProvider);
       const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns;
-      expect(columnDefs.length).toEqual(1);
+      expect(columnDefs.length).toEqual(6);
     });
   });
 
