@@ -1,4 +1,9 @@
-import { AddressResponse, ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import {
+  AddressResponse,
+  ProjectResponse,
+  ProjectStatus,
+  UserDetailsResponse,
+} from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 import * as ProjectsActions from './projects.actions';
 import { initialState, projectsReducer } from './projects.reducer';
@@ -176,20 +181,30 @@ describe('Projects Reducer', () => {
       expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectPending);
     });
 
-    it('deleteProjectSuccess - Should remove the deleted item from the existing list of projects and set ProjectStatus to DeleteProjectSuccess', () => {
-      initialState.projects = <any>[
-        { id: '123456', name: 'project1' },
-        { id: '789415', name: 'project2' },
-      ];
+    it('deleteProjectSuccess - Should remove the deleted item from the existing list of projects', () => {
+      initialState.projects = initialState.projects = [
+        { name: 'selected-project-name', id: 'selected-project-id' } as ProjectResponse,
+        { name: 'project-name', id: 'project-id' } as ProjectResponse,
+      ] as ProjectResponse[];
       initialState.projectStatus = ProjectStatus.Undefined;
+      initialState.selectedProject = { name: 'selected-project-name', id: 'selected-project-id' } as ProjectResponse;
+      initialState.selectedProjectId = 'selected-project-id';
+      initialState.selectedProjectUsers = [
+        { company: { id: 'selected-project-users-company-id' } as UserDetailsResponse },
+      ] as UserDetailsResponse[];
 
       // Act
-      const action = ProjectsActions.deleteProjectSuccess('123456');
+      const action = ProjectsActions.deleteProjectSuccess('selected-project-id');
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual(jasmine.arrayContaining([{ id: '789415', name: 'project2' }]));
+      expect(newState.projects).toEqual(
+        jasmine.arrayContaining([{ name: 'project-name', id: 'project-id' } as ProjectResponse] as ProjectResponse[])
+      );
       expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectSuccess);
+      expect(newState.selectedProject).toEqual(undefined);
+      expect(newState.selectedProjectId).toEqual(undefined);
+      expect(newState.selectedProjectUsers).toEqual(undefined);
     });
 
     it('deleteProjectError - should set the ProjectStatus to deleteProjectFailed', () => {
@@ -302,19 +317,45 @@ describe('Projects Reducer', () => {
   });
 
   describe('getProjectSuccess', () => {
-    it('should set the selectedProject in state', () => {
-      initialState.selectedProjectId = undefined;
-      initialState.projects = [<any>{ name: 'test', id: 'test' }];
+    it('should set the selected project in state', () => {
+      {
+        initialState.selectedProjectId = undefined;
+        initialState.projects = [
+          { name: 'project-name-1', id: 'project-id-1' } as ProjectResponse,
+        ] as ProjectResponse[];
 
-      // Act
-      const action = ProjectsActions.getProjectSuccess({
-        project: <any>{ id: 'test', extraPropertyFromService: 'test' },
-      });
-      const newState = projectsReducer(initialState, action);
+        // Act
+        const action = ProjectsActions.getProjectSuccess({
+          project: { name: 'project-name-2', id: 'project-name-2' } as ProjectResponse,
+        });
+        const newState = projectsReducer(initialState, action);
 
-      // Assert
-      expect(newState.selectedProjectId).toEqual('test');
-      expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: 'test', extraPropertyFromService: 'test' });
+        // Assert
+        expect(newState.selectedProjectId).toEqual('project-name-2');
+        expect(newState.selectedProject).toEqual({ name: 'project-name-2', id: 'project-name-2' } as ProjectResponse);
+        expect(newState.projects).toEqual([
+          { name: 'project-name-1', id: 'project-id-1' } as ProjectResponse,
+          { name: 'project-name-2', id: 'project-name-2' } as ProjectResponse,
+        ] as ProjectResponse[]);
+      }
+
+      {
+        initialState.selectedProjectId = undefined;
+        initialState.projects = [{ name: 'project-name', id: 'project-name' } as ProjectResponse] as ProjectResponse[];
+
+        // Act
+        const action = ProjectsActions.getProjectSuccess({
+          project: { name: 'project-name', id: 'project-name' } as ProjectResponse,
+        });
+        const newState = projectsReducer(initialState, action);
+
+        // Assert
+        expect(newState.selectedProjectId).toEqual('project-name');
+        expect(newState.selectedProject).toEqual({ name: 'project-name', id: 'project-name' } as ProjectResponse);
+        expect(newState.projects).toEqual([
+          { name: 'project-name', id: 'project-name' } as ProjectResponse,
+        ] as ProjectResponse[]);
+      }
     });
 
     it('should reset the files and folders', () => {
@@ -400,24 +441,6 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       expect(newState.address).toEqual(undefined);
-    });
-  });
-
-  describe('selectProjectOnDuplicate', () => {
-    it('should set the selectedProject in state and add in projects', () => {
-      initialState.selectedProjectId = undefined;
-      initialState.projects = [<any>{ name: 'test', id: 'test' }];
-
-      // Act
-      const action = ProjectsActions.selectProjectOnDuplicate(
-        { id: 'testId', name: 'test' }
-      );
-      const newState = projectsReducer(initialState, action);
-
-      // Assert
-      expect(newState.selectedProjectId).toEqual('testId');
-      expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: 'testId' });
-      expect(newState.projects).toEqual([<any>{ name: 'test', id: 'test' }, < any > { name: 'test', id: 'testId' }]);
     });
   });
 });

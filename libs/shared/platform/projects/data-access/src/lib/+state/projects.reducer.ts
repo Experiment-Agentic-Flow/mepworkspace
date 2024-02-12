@@ -146,7 +146,7 @@ export const reducer = createReducer(
     ...state,
     selectedProjectId: action.project.id,
     selectedProject: { ...state.projects.find((p) => p.id === action.project.id), ...action.project },
-    projects: [...(state.projects ?? []).filter((p) => p.id !== action.project.id), action.project],
+    projects: [...state.projects.filter((p) => p.id !== action.project.id), action.project],
     filesAndFolders: [],
   })),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({

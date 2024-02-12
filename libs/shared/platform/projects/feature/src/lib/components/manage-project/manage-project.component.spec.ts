@@ -40,6 +40,7 @@ describe('ManageProjectComponent', () => {
       selectedProject$: of(<any>{ id: 'test' }),
       isCreatedAddressSuccess$: EMPTY,
       isCreatedAddressFailure$: EMPTY,
+      selectedProjectId$: EMPTY,
     });
     spyOnAllFunctions(projectsFacade);
 
@@ -65,14 +66,18 @@ describe('ManageProjectComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule.forRoot({
+      imports: [
+        DevExtremeModule,
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        MockModule(MatTabsModule)
+        MockModule(MatTabsModule),
       ],
       declarations: [
         ManageProjectComponent,
@@ -551,7 +556,6 @@ describe('ManageProjectComponent', () => {
         usersToAdd: mockUsersToAdd,
         usersToRemove: mockUsersToRemove,
         currentUserRole: 'TEST_ADMIN',
-        resetProject: true,
       };
 
       component.onUpdateEvent();
@@ -563,29 +567,51 @@ describe('ManageProjectComponent', () => {
     });
 
     describe('handle submit result: project status success or error', () => {
-      [ProjectStatus.CreateProjectSuccess, ProjectStatus.EditProjectSuccess].forEach((projStatus) => {
-        it(`should hide spinner, close popup, and set form submitted to true if project status is ${ProjectStatus[projStatus]}`, () => {
-          spyOn(manageProjectService, 'getProjectFromForm');
-          projectForm = <any>{ invalid: false, reset() {} };
-          createComponent();
-          spyOn(component, 'getUsersToAdd');
-          spyOn(component, 'getUsersToRemove');
-          const closeSpy = spyOn(component, 'closePopUp');
-          component.isNewProject = false;
+      it('should hide spinner, close popup and set form submitted to true if project status is edit project success', () => {
+        spyOn(manageProjectService, 'getProjectFromForm');
+        projectForm = <any>{ invalid: false, reset() {} };
+        createComponent();
+        spyOn(component, 'getUsersToAdd');
+        spyOn(component, 'getUsersToRemove');
+        const closeSpy = spyOn(component, 'closePopUp');
+        component.isNewProject = false;
 
-          projectsFacade.projectStatus$ = of(projStatus);
-          fixture.detectChanges();
+        projectsFacade.projectStatus$ = of(ProjectStatus.EditProjectSuccess);
+        fixture.detectChanges();
 
-          component.isFormSubmitted = true;
-          component.showSpinner = true;
-          component.selectedProject = <any>{ currentUserRole: 'test' };
+        component.isFormSubmitted = true;
+        component.showSpinner = true;
+        component.selectedProject = <any>{ currentUserRole: 'test' };
 
-          component.onUpdateEvent();
+        component.onUpdateEvent();
 
-          expect(component.showSpinner).toEqual(false);
-          expect(component.isFormSubmitted).toEqual(false);
-          expect(closeSpy).toHaveBeenCalled();
-        });
+        expect(component.showSpinner).toEqual(false);
+        expect(component.isFormSubmitted).toEqual(false);
+        expect(closeSpy).toHaveBeenCalled();
+      });
+
+      it('should hide spinner, close popup and emit the created project id and set form submitted to true if project status is create project success', () => {
+        spyOn(manageProjectService, 'getProjectFromForm');
+        projectForm = <any>{ invalid: false, reset() {} };
+        projectsFacade.selectedProjectId$ = of('selected-project-id');
+        createComponent();
+        spyOn(component, 'getUsersToAdd');
+        spyOn(component, 'getUsersToRemove');
+        const closeSpy = spyOn(component, 'closePopUp');
+        component.isNewProject = false;
+
+        projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectSuccess);
+        fixture.detectChanges();
+
+        component.isFormSubmitted = true;
+        component.showSpinner = true;
+        component.selectedProject = <any>{ currentUserRole: 'test' };
+
+        component.onUpdateEvent();
+
+        expect(component.showSpinner).toEqual(false);
+        expect(component.isFormSubmitted).toEqual(false);
+        expect(closeSpy).toHaveBeenCalledWith({ createdProjectId: 'selected-project-id' });
       });
 
       [ProjectStatus.CreateProjectFailed, ProjectStatus.EditProjectFailed].forEach((projStatus) => {
@@ -677,6 +703,20 @@ describe('ManageProjectComponent', () => {
         component.onCreateEvent();
 
         expect(component.isFormSubmitted).toEqual(true);
+      });
+
+      it('should emit close event with selected project id when project was created with success', () => {
+        projectForm = <any>{ invalid: false, value: {} };
+        projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectSuccess);
+        projectsFacade.selectedProjectId$ = of('selected-project-id');
+        createComponent();
+        spyOn(component, 'closePopUp');
+
+        component.onCreateEvent();
+
+        expect(component.isFormSubmitted).toEqual(false);
+        expect(component.showSpinner).toEqual(false);
+        expect(component.closePopUp).toHaveBeenCalledWith({ createdProjectId: 'selected-project-id' });
       });
     });
 
@@ -880,7 +920,7 @@ describe('ManageProjectComponent', () => {
       createComponent();
 
       component.onShowing();
-      component.onTabChange({detail:"projectAddressTab"});
+      component.onTabChange({ detail: 'projectAddressTab' });
 
       expect(component.tabs[1].active).toEqual(true);
     });
@@ -897,7 +937,24 @@ describe('ManageProjectComponent', () => {
 
       component.closePopUp();
 
-      expect(component.close.emit).toHaveBeenCalled();
+      expect(component.close.emit).toHaveBeenCalledWith({});
+      expect(component.projectForm.reset).toHaveBeenCalled();
+      expect(component.emailInput.reset).toHaveBeenCalled();
+      expect(component.selectedProjectUsers).toEqual([]);
+    });
+
+    it('should emit with the arguments when arguments are passed', () => {
+      createComponent();
+      component.emailInput = <any>{ reset() {} };
+      component.selectedProjectUsers = <any>['blah@aol.com'];
+      const args = { createdProjectId: 'created-project-id' };
+
+      spyOn(component.emailInput, 'reset');
+      spyOn(component.close, 'emit');
+
+      component.closePopUp(args);
+
+      expect(component.close.emit).toHaveBeenCalledWith(args);
       expect(component.projectForm.reset).toHaveBeenCalled();
       expect(component.emailInput.reset).toHaveBeenCalled();
       expect(component.selectedProjectUsers).toEqual([]);
