@@ -7,7 +7,7 @@
     "DescriptionHeader": "Description",
     "SizeHeader": "Size",
     "CostCodeHeader": "Cost Code",
-    "PriceHeader": "Price ($)",
+    "PriceHeader": "Total Price ($)",
     "QuantityHeader": "Quantity",
     "TotalQuantityHeader": "Total Quantity",
     "TotalQuantityValue": "2,852.00"

@@ -33,7 +33,6 @@ public class QuoteDetailPage : BasePageModel
   private readonly By _byModalButtonYes = By.Id("modalSubmit");
   private readonly By _byOrderDetailsHeader = By.Id("orderDetailsHeader");
   private readonly By _byOrderItemsTitle = By.Id("order-items-title");
-  private readonly By _byPrice = By.CssSelector("[data-test-header='requestPricing.totalPrice']");
   private readonly By _byProjectName = By.Id("projectName");
   private readonly By _byQuantity = By.CssSelector("[data-test-header='requestPricing.quantity']");
   private readonly By _byQuoteRow = By.ClassName("component-name-cell");
@@ -41,6 +40,7 @@ public class QuoteDetailPage : BasePageModel
   private readonly By _bySize = By.CssSelector("[data-test-header='size']");
   private readonly By _bySupplier = By.CssSelector(".supplier-item");
   private readonly By _bySupplierDropDownArrow = By.ClassName("dx-dropdowneditor-icon");
+  private readonly By _byTotalPrice = By.CssSelector("[data-test-header='requestPricing.totalPrice']");
   private readonly By _byTotalQuantity = By.Id("totalQuantityValue");
 
   #endregion Locators
@@ -67,13 +67,9 @@ public class QuoteDetailPage : BasePageModel
 
   public string ReturnItemCount() => ActionsHelper.ReturnCount(_byQuoteRow).ToString();
 
-  public string ReturnOrderDetailsHeader() => ActionsHelper.ReturnText(_byOrderDetailsHeader);
-
   public string ReturnOrderItemsTitle() => ActionsHelper.ReturnText(_byOrderItemsTitle);
 
   public string ReturnPrice(int index = 0) => ActionsHelper.ReturnText(_byGridPrice, index);
-
-  public string ReturnPriceHeader() => ActionsHelper.ReturnText(_byPrice);
 
   public string ReturnProjectName() => ActionsHelper.ReturnText(_byProjectName);
 
@@ -81,11 +77,15 @@ public class QuoteDetailPage : BasePageModel
 
   public string ReturnQuantityHeader() => ActionsHelper.ReturnText(_byQuantity);
 
+  public string ReturnQuoteDetailsHeader() => ActionsHelper.ReturnText(_byOrderDetailsHeader);
+
   public string ReturnSize(int index = 0) => ActionsHelper.ReturnText(_byGridSize, index);
 
   public string ReturnSizeHeader() => ActionsHelper.ReturnText(_bySize);
 
   public string ReturnStatus() => ActionsHelper.ReturnText(_byQuoteStatus);
+
+  public string ReturnTotalPriceHeader() => ActionsHelper.ReturnText(_byTotalPrice);
 
   public string ReturnTotalQuantity() => ActionsHelper.ReturnText(_byTotalQuantity);
 
