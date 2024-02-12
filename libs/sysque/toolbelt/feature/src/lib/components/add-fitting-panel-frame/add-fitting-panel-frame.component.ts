@@ -51,9 +51,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
   }
 
-
   ngOnInit(): void {
-
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.system = this.addFittingState.selectedSystem;
     this.menuItems = [
@@ -69,6 +67,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
 
 
 
+ 
   onValueChanged(e: any) {
     if(e.value === undefined) return;
       this.addFittingState.selectedSystem = e.value;
@@ -92,25 +91,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     });
   }
 
-  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
-    this.tooltipItems = [
-      { header: 'FittingType', value: fittingItem.fittingType , valueAsArray:[]},
-      { header: 'Angle', value: fittingItem.angle , valueAsArray:[]},
-      { header: 'Connectors', value: fittingItem.connectors , valueAsArray:[]},
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray:[] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer , valueAsArray:[]},
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray:[] },
-      { header: 'Shape', value: fittingItem.shape , valueAsArray:[]},
-      { header: 'Length', value: fittingItem.lengthTooltip , valueAsArray:[]},
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray:[]},
-      { header: 'Service Color', value: fittingItem.serviceColor , valueAsArray:[]},
-      { header: 'Lead Length', value: fittingItem.leadLength , valueAsArray:[]},
-      { header: 'Bend Radius', value: fittingItem.bendRadius , valueAsArray:[]}
-    ];
-
-    return this.tooltipItems = this.tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
-  }
-
   onCategoryChanged(e: any) {
     if(e.value === undefined) return;
     this.addFittingState.selectedCategory = e.value;
@@ -120,11 +100,11 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.addFittingState.fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item);
         this.addFittingState.fittingList.push(item);
       });
-  });
-this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
+    });
+    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
   }
 
   handleContextMenuItem(item: string) {
@@ -175,20 +155,18 @@ this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.ad
    if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
     const data = JSON.parse(event.newValue);
     this.addFittingState = data;
-  }
+    }
 
-  if (event &&  systemActions.includes(event.key)) {
-    this.facade.updateSystemList();
-    this.systemInfo$ = this.facade.selectSystems();
+    if (event &&  systemActions.includes(event.key)) {
+      this.facade.updateSystemList();
+      this.systemInfo$ = this.facade.selectSystems();
+    }
 
-  }
-
-  if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
-    this.categoryList$ = of([]); 
-    this.fittingsList$ = of([]);
-    this.fittingsList = []; 
-    
-  }
+    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+      this.categoryList$ = of([]); 
+      this.fittingsList$ = of([]);
+      this.fittingsList = []; 
+    }
 
   }
 

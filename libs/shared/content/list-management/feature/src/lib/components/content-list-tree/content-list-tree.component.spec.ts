@@ -393,7 +393,7 @@ describe('ContentListTreeComponent', () => {
         },
       });
 
-      expect(contentListTreeFacade.categoriesUpdated).toHaveBeenCalledWith(expectedCategories);
+      expect(contentListTreeFacade.loadLists).toHaveBeenCalledWith(expectedCategories);
       expect(component.expandedRowKeys).toEqual([]);
     });
   });

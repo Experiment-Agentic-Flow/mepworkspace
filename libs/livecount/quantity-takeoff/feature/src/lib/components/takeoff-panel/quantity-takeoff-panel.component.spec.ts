@@ -1,53 +1,57 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
-import { TakeoffPanelComponent } from './quantity-takeoff-panel.component';
 import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffPanelFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { provideMockStore } from '@ngrx/store/testing';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { AddTakeoffItemDetailsComponent } from '../add-takeoff-item-details/add-takeoff-item-details.component';
 import { AddTakeoffItemQuantitiesComponent } from '../add-takeoff-item-quantities/add-takeoff-item-quantities.component';
-import { StateService } from '../../application-services/state.service';
-import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { TakeoffPanelComponent } from './quantity-takeoff-panel.component';
 
 describe('TakeoffPanelComponent', () => {
-  const commitTakeoffSubject = new Subject<void>();
-  const cancelTakeoffSubject = new Subject<void>();
-  const initialState = {};
+  let commitTakeoffSubject: Subject<void>;
+  let cancelTakeoffSubject: Subject<void>;
   let stateService: StateService;
   let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
-  let drawing: Drawing = {
-    id: '1',
-    name: 'drawing 1',
-    connectFileId: '',
-    userId: '',
-    originalFileName: '',
-    thumbnailPath: '',
-    estimateId: '',
-    scaleId: '',
-    rotation: 0,
-    drawingStatus: '',
-    pageNumber: 0,
-    order: 0,
-    isConverting: false,
-    createdDate: '',
-    scale: undefined,
-    isDigitalDrawing: false,
-    isNoDrawing: false,
-    status: StatusType.None,
-    hasAnnotations: false,
-  };
-  beforeEach(waitForAsync(() => {
+
+  beforeEach(async () => {
+    commitTakeoffSubject = new Subject<void>();
+    cancelTakeoffSubject = new Subject<void>();
+
+    const drawing: Drawing = {
+      id: '1',
+      name: 'drawing 1',
+      connectFileId: '',
+      userId: '',
+      originalFileName: '',
+      thumbnailPath: '',
+      estimateId: '',
+      scaleId: '',
+      rotation: 0,
+      drawingStatus: '',
+      pageNumber: 0,
+      order: 0,
+      isConverting: false,
+      createdDate: '',
+      scale: undefined,
+      isDigitalDrawing: false,
+      isNoDrawing: false,
+      status: StatusType.None,
+      hasAnnotations: false,
+    };
+
     const takeoffPanelFacade = MockService(QuantityTakeoffPanelFacade, {
       isQuantityTakeoffPanelOpen$: of(true),
       commitQuantityTakeoff$: commitTakeoffSubject.asObservable(),
@@ -72,16 +76,17 @@ describe('TakeoffPanelComponent', () => {
     });
     spyOnAllFunctions(stateService);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        FormsModule, ReactiveFormsModule
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [
         TakeoffPanelComponent,
@@ -94,15 +99,13 @@ describe('TakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: QuantityTakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
-        provideMockStore({ initialState }),
+        provideMockStore({ initialState: {} }),
         { provide: QuantityTakeoffItemDetailsFacade, useFactory: () => takeoffItemDetailFacade },
         { provide: StateService, useFactory: () => stateService },
         { provide: QuantityTakeoffItemQuantitiesFacade, useFactory: () => quantityTakeoffItemQuantitiesFacade },
       ],
     }).compileComponents();
-  }));
-
-  beforeEach(() => {});
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffPanelComponent);

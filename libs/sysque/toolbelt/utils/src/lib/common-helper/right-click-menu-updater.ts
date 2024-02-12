@@ -17,7 +17,10 @@ export class RightClickMenuUpdater {
 
     menuItemsUpdate(item: Item, defaultCategory: string) : any{
       this.menuItems = [];
-      if (item.itemType === 'ElectricalTypeItems') {
+      if(item.image === null || item.image === undefined || item.image === ''){
+        this.menuItems.push({ text: 'Copy' }, { text: 'Delete' }, { text: 'Download Latest Fitting' });
+        return this.menuItems;
+      }else if (item.itemType === 'ElectricalTypeItems') {
         this.updateMenuItemsForElectricalTypeItems(item);
       } else if (item.itemType === 'AddDefaultItem') {
         this.updateMenuItemsForAddDefaultItems(item, defaultCategory);
