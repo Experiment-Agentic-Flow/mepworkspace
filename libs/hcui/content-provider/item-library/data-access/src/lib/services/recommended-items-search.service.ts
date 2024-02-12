@@ -1,7 +1,11 @@
-import { Injectable, OnDestroy } from '@angular/core';
-import { Observable, Subject, map, take, takeUntil } from 'rxjs';
+import { Injectable, Inject, OnDestroy } from '@angular/core';
+import { Observable, Subject, map, takeUntil } from 'rxjs';
 import { AnnotationViewModel } from '../models/annotation-view.model';
 import { StateService } from '../application-services/state.service';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { HttpClient } from '@angular/common/http';
+import { RecommendedItemViewModel } from '../models/recommended-item.model';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +14,9 @@ export class RecommendedItemsSearchService implements OnDestroy {
   destroyed$ = new Subject<void>();
   
   constructor(
-    private stateService: StateService
+    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
+    private stateService: StateService,
+    private httpClient: HttpClient,
     ) {}
 
   getAnnotationSourceNames(): Observable<AnnotationViewModel[]> {
@@ -34,6 +40,28 @@ export class RecommendedItemsSearchService implements OnDestroy {
           return a.sourceName.localeCompare(b.sourceName);      
         });
       }));
+  }
+
+  getRecommendedTakeoffItems(sourceName: string): Observable<RecommendedItemViewModel[]> {
+    return this.httpClient.get<EstimateLineItem[]>(
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/items-by-annotationsourcename/${sourceName}`
+    ).pipe(map((items) => {
+      const mappedItems = items.map(item => {
+        return {
+          id: item.id,
+          sourceId: item.itemId,
+          source: item.catalog,
+          sortOrder: 1,
+          description: item.itemDescription,
+          manufacturer: item.manufacturer,
+          catalogNumber: item.catalogNumber,
+          itemType: item.itemType,
+          size: item.sizeString,
+        }
+      });
+      return mappedItems;
+
+    }));
   }
 
   ngOnDestroy() {
