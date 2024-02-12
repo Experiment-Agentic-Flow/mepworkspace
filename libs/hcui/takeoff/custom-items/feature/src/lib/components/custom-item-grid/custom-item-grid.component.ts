@@ -1,20 +1,20 @@
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemDataSourceBuilderService, CustomItemGridFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
+  MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultSecondaryButtonToolbarItem,
-  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
-import { StateService } from '../../application-services/state.service';
-import { map, take, takeUntil } from 'rxjs/operators';
-import DataSource from 'devextreme/data/data_source';
-import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { CustomItemDataSourceBuilderService, CustomItemGridFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
@@ -76,8 +76,20 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     });
 
     this.customItemGridFacade.refreshCustomItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.refreshGrid();
+      this.refreshGrid();
     })
+
+    combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
+            isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null
+        )
+      )
+      .subscribe(() => {
+        this.refreshGrid();
+      });
   }
 
   setUpGridOptions() {
@@ -157,7 +169,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.mepGrid.dxGrid?.instance.deselectAll();
   }
 
-  refreshGrid() {
+  private refreshGrid() {
     this.mepGrid.dxGrid?.instance.refresh();
   }
 }
