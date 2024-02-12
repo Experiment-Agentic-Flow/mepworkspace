@@ -1,5 +1,6 @@
 {
   "cancel": "Cancel",
+  "save": "Save",
   "estimates": {
     "createEstimate": "Create Job",
     "filterEstimates": "Filter jobs",
@@ -47,10 +48,10 @@
     "laborUnitNames": {
       "mcaaLabor": "MCAA Labour",
       "trimbleLabor": "Trimble Labour",
-      "necaNormal": "NECA Normal",      
+      "necaNormal": "NECA Normal",
       "necaDifficult": "NECA Difficult",
       "necaVeryDifficult": "NECA Very Difficult"
-    },    
+    },
     "createEstimateButton": "Create job",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save job",
@@ -104,5 +105,7 @@
     "electrical": "Electrical"
   },
   "projectPlaceholder": "Select Project",
-  "createNewProject": "Create New Project"
+  "selectProject": "Select Project",
+  "createNewProject": "Create New Project",
+  "changeAssociatedProject": "Change Associated Project"
 }

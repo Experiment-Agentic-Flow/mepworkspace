@@ -44,12 +44,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
-  @Input() resetProject: boolean = true;
   /**
    * Optionally defines the project name to be filled for a new project.
    */
   @Input() newProjectName: string;
-  @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Output() close: EventEmitter<CloseArgs> = new EventEmitter();
   @Output() showPreviousPopup: EventEmitter<boolean> = new EventEmitter();
   @Output() open: EventEmitter<boolean> = new EventEmitter();
 
@@ -122,8 +121,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onTabChange(event: any) {
-    this.tabs.forEach(x => x.active = false);
-    this.tabs.find(x => x.id === event.detail).active = true;
+    this.tabs.forEach((x) => (x.active = false));
+    this.tabs.find((x) => x.id === event.detail).active = true;
   }
 
   private onCreateWithAddress() {
@@ -212,8 +211,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.updateProject();
   }
 
-  closePopUp() {
-    this.close.emit(false);
+  closePopUp(args?: CloseArgs) {
+    this.close.emit(args || {});
     this.clearForm();
   }
 
@@ -231,13 +230,13 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       {
         active: true,
         id: 'projectDetailsTab',
-        label: this.translocoService.translate('projects.tab.projectDetails')
+        label: this.translocoService.translate('projects.tab.projectDetails'),
       },
       {
         active: false,
         id: 'projectAddressTab',
-        label: this.translocoService.translate('projects.tab.projectAddress')
-      }
+        label: this.translocoService.translate('projects.tab.projectAddress'),
+      },
     ];
 
     this.open.emit();
@@ -345,7 +344,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       usersToAdd: this.getUsersToAdd(false),
       usersToRemove: this.getUsersToRemove(),
       currentUserRole: this.selectedProject.currentUserRole,
-      resetProject: this.resetProject,
     };
     this.projectsFacade.editProject(config);
 
@@ -354,7 +352,14 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private handleProjectStatusChange() {
     this.projectsFacade.projectStatus$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
-      if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess) {
+      if (status === ProjectStatus.CreateProjectSuccess) {
+        this.isFormSubmitted = false;
+
+        this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
+          this.closePopUp({ createdProjectId: selectedProjectId });
+          this.showSpinner = false;
+        });
+      } else if (status === ProjectStatus.EditProjectSuccess) {
         this.isFormSubmitted = false;
         this.closePopUp();
         this.showSpinner = false;
@@ -394,3 +399,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.selectedTab = !isProjectFormValid && isAddressFormValid ? 0 : 1;
   }
 }
+
+type CloseArgs = {
+  createdProjectId?: string;
+};

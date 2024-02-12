@@ -1,13 +1,9 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
+import { ChangeAssociatedProjectComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
-import {
-  ManageProjectComponent,
-  SetProjectsResolverService,
-  projectRoutes,
-} from '@hcworkspace/livecount/projects/feature';
+import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -98,6 +94,12 @@ const routes: Routes = [
       menuType: menuType.projects,
       menuItemIds: ['menuJobs'],
     },
+  },
+  {
+    path: ROUTE_PATHS.CHANGE_ASSOCIATED_PROJECT,
+    component: ChangeAssociatedProjectComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    outlet: AUX_OUTLET_NAME,
   },
   {
     path: ROUTE_PATHS.DRAWINGS,
@@ -295,10 +297,7 @@ const routes: Routes = [
 @NgModule({
   providers: [RedirectGuard],
   declarations: [RedirectGuard],
-  imports: [
-   BrowserModule, 
-   RouterModule.forRoot(routes, { paramsInheritanceStrategy: 'always' }),
-  ],
+  imports: [BrowserModule, RouterModule.forRoot(routes, { paramsInheritanceStrategy: 'always' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

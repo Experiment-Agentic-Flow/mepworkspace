@@ -1,0 +1,38 @@
+<dx-popup
+  *transloco="let t; read: 'mepEstimates'"
+  id="change-associated-project"
+  [width]="415"
+  [height]="'auto'"
+  [visible]="true"
+  title="{{ t('changeAssociatedProject') }}"
+  [dragEnabled]="false"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="false"
+  [wrapperAttr]="{ id: 'change-associated-project-content' }"
+>
+  <div>{{ t('selectProject') }}</div>
+  <mep-select-project
+    [selectedProject]="selectedProject"
+    (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
+    (selectionChanged)="onSelectionChanged($event)"
+  ></mep-select-project>
+
+  <div class="dialog-buttons">
+    <button class="theme-button-secondary" (click)="onClose()">
+      {{ t('cancel') }}
+    </button>
+    <button class="theme-button-primary" (click)="onSave()">
+      {{ t('save') }}
+    </button>
+  </div>
+</dx-popup>
+
+<mep-manage-project
+  *ngIf="creatingNewProject"
+  id="create-new-popup-id"
+  [isNewProject]="true"
+  [isPopUpVisible]="true"
+  [newProjectName]="selectedEstimate?.name"
+  (close)="onCloseCreateProjectModal($event)"
+>
+</mep-manage-project>
