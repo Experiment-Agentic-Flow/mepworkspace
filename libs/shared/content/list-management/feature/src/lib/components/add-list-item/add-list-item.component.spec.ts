@@ -25,14 +25,11 @@ describe('AddListItemComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       declarations: [AddListItemComponent, SliderPanelTestDoubleComponent, MockComponent(ContentSearchComponent)],
-      providers: [
-        AddListItemFacade,
-        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-      ],
+      providers: [AddListItemFacade, { provide: MepToastService, useFactory: () => MockService(MepToastService) }],
     }).compileComponents();
 
     TestBed.overrideProvider(AddListItemFacade, { useFactory: () => addListItemFacade });
@@ -72,7 +69,7 @@ describe('AddListItemComponent', () => {
   describe('onSliderPanelClose', () => {
     it('should emit isOpen as false', () => {
       setupFixture().detectChanges();
-      spyOn(component.isOpenChange, 'emit');
+      jest.spyOn(component.isOpenChange, 'emit');
       // Act
       component.onSliderPanelClose();
 
@@ -103,7 +100,7 @@ describe('AddListItemComponent', () => {
     });
     it('should emit isOpen as false when the current target is equal to the target', () => {
       setupFixture();
-      spyOn(component.isOpenChange, 'emit');
+      jest.spyOn(component.isOpenChange, 'emit');
       // Act
       component.onClickOutsideOfSliderPanel(new MouseEvent('click'));
 
@@ -113,7 +110,7 @@ describe('AddListItemComponent', () => {
 
     it('should NOT emit isOpen as false when the current target is not equal to the target', () => {
       setupFixture();
-      spyOn(component.isOpenChange, 'emit');
+      jest.spyOn(component.isOpenChange, 'emit');
       // Act
       const args = { currentTarget: 1, target: 2 } as any;
       component.onClickOutsideOfSliderPanel(args);
@@ -125,7 +122,7 @@ describe('AddListItemComponent', () => {
 
   it('should call the facade with the item that was selected to be added to the list', () => {
     const addItemFacade = TestBed.inject(AddListItemFacade);
-    spyOn(addItemFacade, 'itemSelectedToAdd');
+    jest.spyOn(addItemFacade, 'itemSelectedToAdd');
 
     const itemAddedSubject = new Subject();
     setupFixture().detectChanges();
@@ -140,14 +137,14 @@ describe('AddListItemComponent', () => {
   });
 
   describe('Status Toasts', () => {
-    it('should show a success message when the item was added succesfully', () => {
+    it('should show a success message when the item was added successfully', () => {
       const itemAddedSuccessSubject = new Subject<void>();
 
       const addItemFacade = TestBed.inject(AddListItemFacade);
       addItemFacade.addItemSuccess$ = itemAddedSuccessSubject.asObservable();
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
       setupFixture().detectChanges();
 
       // Act
@@ -164,7 +161,7 @@ describe('AddListItemComponent', () => {
       addItemFacade.addItemFailure$ = itemAddedFailedSubject.asObservable();
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       setupFixture().detectChanges();
 
       // Act
