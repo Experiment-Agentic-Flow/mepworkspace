@@ -75,31 +75,6 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       CommonStepsToDrilldownForAssemblies();
     }
 
-    public void SearchForAssembly(string contentSource, string searchString)
-    {
-      CommonStepsToSearchForAssemblies(contentSource, searchString);
-    }
-
-    public void SearchForAssemblyInGraphicalTakeOff(string contentSource, string searchString)
-    {
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
-    }
-
-    public void TakeOffAssemblyContentInGraphicalTakeOff()
-    {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
-      _contentSearchPage.ClickTakeoffButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    public void SelectAnAssemblyToEdit(int index)
-    {
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      SelectAnAssemblyToEdit(index);
-    }
-
     public void EditAssemblyQuantity(string quantity, int index, string measureType)
     {
       SelectAnAssemblyToEdit(index);
@@ -128,6 +103,31 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _contentSearchPage.ClickCommitButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void SearchForAssembly(string contentSource, string searchString)
+    {
+      CommonStepsToSearchForAssemblies(contentSource, searchString);
+    }
+
+    public void SearchForAssemblyInGraphicalTakeOff(string contentSource, string searchString)
+    {
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
+    }
+
+    public void SelectAnAssemblyToEdit(int index)
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      SelectAnAssemblyToEdit(index);
+    }
+
+    public void TakeOffAssemblyContentInGraphicalTakeOff()
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
   }
 }
