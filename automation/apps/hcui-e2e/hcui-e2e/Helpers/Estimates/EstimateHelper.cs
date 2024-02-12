@@ -201,22 +201,22 @@ namespace hcui_e2e.Helpers.Estimates
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CopyEstimate(CreateEstimateDataModel copyEstimateData, CreateEstimateDataModel templateEstimateData)
+    public void CopyEstimate(CreateEstimateDataModel copyEstimateData, string templateEstimateName)
     {
       _estimatesPage.ClickCreateEstimateButton();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, copyEstimateData);
-      _estimatePopUpPage.SelectCreateFromEstimate(templateEstimateData.EstimateName);
+      _estimatePopUpPage.SelectCreateFromEstimate(templateEstimateName);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void VerifyRowInEstimateGrid(CreateEstimateDataModel estimateData)
+    public void VerifyRowInEstimateGrid(string estimateName,CreateEstimateDataModel estimateData)
     {
       NavigateToEstimates();
       _waitHelper.PowerNap("large");
       _estimatesPage.IsEstimatesPageVisible();
       _estimatesPage.IsCreateEstimateButtonDisplayed();
-      _assertHelper.AssertEstimateGrid(estimateData, 0);
+      _assertHelper.AssertEstimateGrid(estimateName,estimateData, 0);
     }
     #endregion Private Methods
   }

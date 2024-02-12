@@ -197,22 +197,33 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
     }
 
-    [Given(@"the estimator created an estimate as template")]
-    public void GivenTheEstimatorCreatedAnEstimateAsTemplate()
+    [Given(@"the estimator created a project and template estimate")]
+    public void GivenTheEstimatorCreatedAProjectAndTemplateEstimate()
     {
+      _commonHelper.CommonStepsToCreateProject();
       _estimateHelper.CreateTemplateEstimate();
+      _estimateHelper.NavigateToEstimates();
+    }
+
+    [Given(@"the estimator navigates to estimates page")]
+    public void GivenTheEstimatorNavigatesToEstimatesPage()
+    {
+      _estimateHelper.NavigateToEstimates();
     }
 
     [When(@"the estimator copied an estimate")]
     public void WhenTheEstimatorCopiedAnEstimate()
     {
-      _estimateHelper.CopyEstimate(_copyEstimateData, _templateEstimateData);
+      string templateEstimateName = _estimatesPage.ReturnTextForEstimateName(0);
+      _estimateHelper.CopyEstimate(_copyEstimateData, templateEstimateName);
     }
 
     [Then(@"Copied estimate is created with right details")]
     public void ThenCopiedEstimateIsCreatedWithRightDetails()
     {
-      _estimateHelper.VerifyRowInEstimateGrid(_copyEstimateData);
+      GivenTheEstimatorNavigatesToEstimatesPage();
+      string estimateName = _estimatesPage.ReturnTextForEstimateName(1);
+      _estimateHelper.VerifyRowInEstimateGrid(estimateName, _copyEstimateData);
       _projectHelper.DeleteAllProjects();
     }
 
