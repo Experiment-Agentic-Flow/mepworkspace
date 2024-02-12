@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HvacDimensionsTabComponent } from './hvac-dimensions-tab.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { HvacTakeoffDimensionsRowComponent } from '../hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
@@ -59,9 +59,9 @@ describe('HvacTakeoffDimensionsComponent', () => {
 
   const formBuilder = new FormBuilder();
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -81,7 +81,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
         { provide: FieldsService, useFactory: () => fieldsServiceStub },
       ],
     }).compileComponents();
-  }));
+  });
   
 
   it('should create', () => {

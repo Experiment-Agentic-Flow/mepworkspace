@@ -41,6 +41,7 @@ export const duplicateEstimate = createAction(
     estimate: Estimate,
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+    userId?: string;
   }>()
 );
 export const duplicateEstimateSuccess = createAction(
@@ -59,6 +60,7 @@ export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob
 
 export const loadCustomerEstimates = createAction(
   '[Estimates] Load Customer Estimates',
+  props<{ userProjects }>()
 );
 
 export const loadCustomerEstimatesSuccess = createAction(

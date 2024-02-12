@@ -555,7 +555,8 @@
     "library": "Library",
     "customItemText": "Custom Items",
     "estimateItemText": "Estimate Items",
-    "ductwork": "Ductwork"
+    "ductwork": "Ductwork",
+    "takeoffAssistant": "Takeoff Assistant (Beta)"
   },
   "sharedAnnotationsDataAccess": {
     "split": {

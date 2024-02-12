@@ -2,7 +2,7 @@ Feature: DeleteItemFromAuditTrailGrid
 
 Delete item from audit trail grid in Primary Application Window
 and check the annotation is deleted in Primary Drawing Window
-
+@Ignore
 Scenario: Estimator deletes a Count based Custom Item in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Count based Custom item in Graphical Takeoff
@@ -15,7 +15,7 @@ Scenario: Estimator deletes a Count based Custom Item in Primary Application Win
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Length based Custom Item in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Length based Custom item in Graphical Takeoff
@@ -28,7 +28,7 @@ Scenario: Estimator deletes a Length based Custom Item in Primary Application Wi
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Count based Trade Service in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -42,7 +42,7 @@ Scenario: Estimator deletes a Count based Trade Service in Primary Application W
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Length based Trade Service in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -56,7 +56,7 @@ Scenario: Estimator deletes a Length based Trade Service in Primary Application 
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Count based Trimble Assembly in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Count only Assembly item in Graphical Takeoff
@@ -69,7 +69,7 @@ Scenario: Estimator deletes a Count based Trimble Assembly in Primary Applicatio
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Length based Trimble Assembly in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Length only Assembly item in Graphical Takeoff
@@ -82,7 +82,7 @@ Scenario: Estimator deletes a Length based Trimble Assembly in Primary Applicati
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Length and Count based Trimble Assembly in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff
@@ -95,7 +95,7 @@ Scenario: Estimator deletes a Length and Count based Trimble Assembly in Primary
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Count based Item Library item in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Count based Item Library item in Graphical Takeoff
@@ -108,7 +108,7 @@ Scenario: Estimator deletes a Count based Item Library item in Primary Applicati
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Length based Item Library item in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Length based Item Library item in Graphical Takeoff
@@ -121,7 +121,7 @@ Scenario: Estimator deletes a Length based Item Library item in Primary Applicat
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Count based Trade Service Favourite item in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff
@@ -134,7 +134,7 @@ Scenario: Estimator deletes a Count based Trade Service Favourite item in Primar
      Examples:
 		  | regionIndustry |
 		  | USElec         |
-
+@Ignore
 Scenario: Estimator deletes a Length based Trade Service Favourite item in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff

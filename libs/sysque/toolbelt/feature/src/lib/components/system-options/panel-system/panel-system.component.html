@@ -1,18 +1,27 @@
 <div class="p-system">
-  <div class="p-container" >
+  <div class="p-container">
     <div class="panel-name">
-      <dx-select-box [items]="panelsList" [readOnly]="false" [disabled]="false" placeholder="A Panel Name">
+      <dx-select-box style="width: 250px;" [dataSource]="panelsList" displayExpr="panelName" placeholder="A Panel Name"
+        (onValueChanged)="onPanelValueChanged($event)" itemTemplate="item">
+        <div *dxTemplate="let data of 'item'">
+          <span>
+            <img  src="assets/img/list-bulleted.png" />
+            <span style="padding-left: 10px">{{ data.projectName }} : {{ data.panelName }} </span>
+          </span>
+        </div>
         <div *dxTemplate="let data of 'dropDownButton'">
           <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
         </div>
       </dx-select-box>
     </div>
-    <div class="p-name-group-btn" >
+    <div class="p-name-group-btn">
       <modus-button button-style="borderless">
         <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
       </modus-button>
     </div>
   </div>
 
-  <hcworkspace-check-box-container  *ngIf="!addFittingMode" [data]="checkBoxConfigs"> </hcworkspace-check-box-container>
+  <sysque-check-box-container *ngIf="!addFittingMode" (circuitListUpdated)="getUpdatedCircuit($event)"
+    [data]="checkBoxConfigs">
+  </sysque-check-box-container>
 </div>

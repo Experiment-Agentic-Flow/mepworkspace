@@ -8,6 +8,8 @@ import { featureScopeName } from '../../transloco.scope';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BomLineInterface } from '@hcworkspace/sxui/search/model';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Component({
   selector: 'mep-search',
@@ -31,7 +33,9 @@ export class SearchComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private toastService: MepToastService,
-    private router: Router
+    private router: Router,
+    private ordersFacade: OrdersFacade,
+    private projectsFacade: SxuiProjectsFacade
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -75,13 +79,25 @@ export class SearchComponent implements OnInit, OnDestroy {
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.subscribe((selected) => {
       this.selectedBomLines = selected.data.map(this.mapModel);
-
+      const searchBreadcrumb = {
+        id: 'search',
+        name: this.translocoService.translate(`${this.translationScopeSelector}.searchBreadcrumb`),
+        path: '/search'
+      };
       if (this.searchOpenedFromBomPage) {
         this.stateService.selectedBom$.pipe(take(1)).subscribe((bom) => {
           this.addNewBomLines(bom.id, this.selectedBomLines);
+          this.ordersFacade.addNewBreadcrumb(searchBreadcrumb);
+          this.ordersFacade.addNewBreadcrumb({
+            id: 'bomName',
+            name: bom.name,
+            path: `/bom/${bom.id}`
+          });
+          this.projectsFacade.openSearchPageFromBomItem(false);
         });
       } else {
         this.openAddItemsPopup();
+        this.ordersFacade.setOrdersBreadcrumbs([searchBreadcrumb]);
       }
     });
   }
