@@ -567,22 +567,22 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator choose to take off a count based assembly")]
     public void GivenTheEstimatorChooseToTakeOffACountBasedAssembly()
     {
-      _contentSearchHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
-      _contentSearchHelper.TakeoffContent(_countBasedAssembly, quantity, true);
+      _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _commonHelper.Takeoff(_countBasedAssembly, quantity, true);
     }
 
     [Given(@"the estimator choose to take off a length based assembly")]
     public void GivenTheEstimatorChooseToTakeOffALengthBasedAssembly()
     {
-      _contentSearchHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
-      _contentSearchHelper.TakeoffContent(_lengthBasedAssembly, quantity, true);
+      _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      _commonHelper.Takeoff(_lengthBasedAssembly, quantity, true);
     }
 
     [Given(@"the estimator choose to take off a length and count based assembly")]
     public void GivenTheEstimatorChooseToTakeOffALengthAndCountBasedAssembly()
     {
-      _contentSearchHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
-      _contentSearchHelper.TakeoffContent(_lengthAndCountBasedAssembly, quantity, true);
+      _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      _commonHelper.Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
 
     [When(@"the estimator takes off the count based assembly content")]
