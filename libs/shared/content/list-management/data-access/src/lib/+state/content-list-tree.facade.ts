@@ -27,8 +27,8 @@ export class ContentListTreeFacade {
   categories$ = this.store.select(contentListManagementQuery.getCategories);
   isSpinnerVisible$ = this.store.select(contentListManagementQuery.getIsSpinnerVisible);
 
-  categoriesUpdated(categories: string[]) {
-    this.store.dispatch(ContentListManagementActions.categoriesUpdated({ categories }));
+  loadLists(categories: string[]) {
+    this.store.dispatch(ContentListManagementActions.loadLists({ categories }));
   }
 
   listSelected(selectedList: ContentList) {
