@@ -14,11 +14,12 @@ namespace hcui_e2e.Helpers.AssertHelper
   {
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
+    private EstimatesPage _estimatesPage;
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
-    private EstimatesPage _estimatesPage;
-    public AssertHelper(AuditTrailPage auditTrailPage,ProjectHelper projectHelper,SummaryPage summaryPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+
+    public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
@@ -26,6 +27,13 @@ namespace hcui_e2e.Helpers.AssertHelper
       _spinner = spinner;
       _summaryPage = summaryPage;
       _estimatesPage = estimatesPage;
+    }
+
+    public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
+    {
+      Assert.Equal(estimateGridData.EstimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      Assert.Equal(estimateGridData.EstimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
+      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
     }
 
     public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex)
@@ -98,6 +106,17 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
     }
 
+    public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)
+    {
+      Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemTypeFilter(index));
+
+      int totalPriceIndex = index + index;
+      int laborIndex = totalPriceIndex + 1;
+
+      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+    }
+
     public void AssertSummaryGridWithManufacturerGrouping(EstimateLineItemData summaryGridData, int index)
     {
       Assert.Equal(summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturerFilter(index));
@@ -127,25 +146,5 @@ namespace hcui_e2e.Helpers.AssertHelper
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
-
-    public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
-    {
-      Assert.Equal(estimateGridData.EstimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
-      Assert.Equal(estimateGridData.EstimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
-      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
-    }
-
-    public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)
-    {
-      Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemTypeFilter(index));
-
-      int totalPriceIndex = index + index;
-      int laborIndex = totalPriceIndex + 1;
-
-      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
-      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
-
-    }
   }
 }
-
