@@ -39,7 +39,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   contractorsCount: MEPToolbarItem = {
     text: 'Contractor',
     location: 'before',
-    cssClass: 'countOrders'
+    cssClass: 'contractorsCount'
   };
 
   private unsubscribe$ = new Subject<void>();
