@@ -60,12 +60,12 @@ public class QuoteHelper
     const string count = "9";
 
     Assert.Equal(_quotesFields.BOMName, _quoteDetailPage.ReturnBomName());
-    Assert.Equal(_quotesFields.OrderDetailsHeader, _quoteDetailPage.ReturnOrderDetailsHeader());
+    Assert.Equal(_quotesFields.OrderDetailsHeader, _quoteDetailPage.ReturnQuoteDetailsHeader());
     Assert.Equal(_quotesFields.ProjectName, _quoteDetailPage.ReturnProjectName());
     Assert.Equal(_quotesFields.DescriptionHeader, _quoteDetailPage.ReturnDescriptionHeader());
     Assert.Equal(_quotesFields.SizeHeader, _quoteDetailPage.ReturnSizeHeader());
     Assert.Equal(_quotesFields.CostCodeHeader, _quoteDetailPage.ReturnCostCodeHeader());
-    Assert.Equal(_quotesFields.PriceHeader, _quoteDetailPage.ReturnPriceHeader());
+    Assert.Equal(_quotesFields.PriceHeader, _quoteDetailPage.ReturnTotalPriceHeader());
     Assert.Equal(_quotesFields.QuantityHeader, _quoteDetailPage.ReturnQuantityHeader());
     Assert.Equal(_quotesFields.TotalQuantityValue, _quoteDetailPage.ReturnTotalQuantity());
     Assert.Equal(count, _quoteDetailPage.ReturnItemCount());
