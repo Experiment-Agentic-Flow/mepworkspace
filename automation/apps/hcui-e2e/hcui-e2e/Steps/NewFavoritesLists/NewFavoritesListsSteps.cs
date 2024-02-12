@@ -34,6 +34,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ItemLibrary.json"));
     private List<EstimateLineItemData> itemLibraryList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private string secondFavoriteListName = favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private string editedFavoriteListName = favoritesData[4].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
 
     public NewFavoritesListsSteps(
@@ -80,24 +81,6 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListDeleted(favoritesListsData[1]));
     }
 
-    [Then(@"the Count based Item Library item  is displayed in the audit trail")]
-    public void ThenTheCountBasedItemLibraryItemIsDisplayedInTheAuditTrail()
-    {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[0], 0);
-    }
-
-    [Then(@"the custom length and count assembly is displayed in the audit trail")]
-    public void ThenTheCustomLengthAndCountAssemblyIsDisplayedInTheAuditTrail()
-    {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[1], 0);
-    }
-
-    [Then(@"the Audit trail is displayed with the custom length and count assembly")]
-    public void ThenTheCustomLnCAssemblyIsDisplayedInTheAuditTrail()
-    {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[0], 0);
-    }
-
     [Then(@"the favorite item is removed")]
     public void ThenTheFavoriteItemIsRemoved()
     {
@@ -112,40 +95,16 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 1));
     }
 
-    [Then(@"the Length based Item Library item  is displayed in the audit trail")]
-    public void ThenTheLengthBasedItemLibraryItemIsDisplayedInTheAuditTrail()
-    {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[1], 0);
-    }
-
-    [Then(@"the new favorite count based Trade Service item is displayed in the audit trail")]
-    public void ThenTheNewFavoriteCountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
-    {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[8], 0);
-    }
-
-    [Then(@"the new favorite length based Trade Service item is displayed in the audit trail")]
-    public void ThenTheNewFavoriteLengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
-    {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, contentData[9], 0);
-    }
-
-    [Then(@"the new favorite length based Trade Service item is displayed in the audit trail after graphical takeoff")]
-    public void ThenTheNewFavoriteLengthBasedTradeServiceItemIsDisplayedInTheAuditTrailAfterGraphicalTakeoff()
-    {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[9], 0);
-    }
-
     [Then(@"the new favorites list is created")]
     public void ThenTheNewFavoritesListIsCreated()
     {
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 0));
     }
 
-    [When(@"the estimator takeoff after adding a count based Favorites item to a Length only assembly")]
-    public void WhenTheEstimatorChooseToGraphicalTakeOffALengthOnlyAssemblyAndACountBasedFavoritesItem()
+    [Then(@"the new favorites list is updated")]
+    public void ThenTheNewFavoritesListIsUpdated()
     {
-      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical();
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, editedFavoriteListName, 0));
     }
 
     [When(@"the estimator choose to move the favorite lists")]
@@ -184,11 +143,72 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _newFavoritesListsHelper.DeleteAllFavoritesLists(_scenarioRegionIndustry, toastMessageDataList[4]);
     }
 
+    [When(@"the estimator edits a new Favorites List")]
+    public void WhenTheEstimatorEditsANewFavoritesList()
+    {
+      WhenTheEstimatorCreatesANewFavoritesList();
+      _newFavoritesListsHelper.EditAFavoritesList(editedFavoriteListName, toastMessageDataList[7]);
+    }
+
+    // Takeoff
+
+    [Then(@"the Count based Item Library item  is displayed in the audit trail")]
+    public void ThenTheCountBasedItemLibraryItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[0], 0);
+    }
+
+    [Then(@"the custom length and count assembly is displayed in the audit trail")]
+    public void ThenTheCustomLengthAndCountAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[1], 0);
+    }
+
+    [Then(@"the Audit trail is displayed with the custom length and count assembly")]
+    public void ThenTheCustomLnCAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[0], 0);
+    }
+
+    [Then(@"the Length based Item Library item  is displayed in the audit trail")]
+    public void ThenTheLengthBasedItemLibraryItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[1], 0);
+    }
+
+    [Then(@"the new favorite count based Trade Service item is displayed in the audit trail")]
+    public void ThenTheNewFavoriteCountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[8], 0);
+    }
+
+    [Then(@"the new favorite length based Trade Service item is displayed in the audit trail")]
+    public void ThenTheNewFavoriteLengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, contentData[9], 0);
+    }
+
+    [Then(@"the new favorite length based Trade Service item is displayed in the audit trail after graphical takeoff")]
+    public void ThenTheNewFavoriteLengthBasedTradeServiceItemIsDisplayedInTheAuditTrailAfterGraphicalTakeoff()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[9], 0);
+    }
+
+    // Fullscreen
+
     [When(@"the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff")]
     public void WhenTheEstimatorTakeoffACountBasedItemLibraryItemFromFavoritesInFullScreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInFullscreen();
     }
+
+    [When(@"the estimator takeoff a Length based Item Library item from Favorites in Full screen Takeoff")]
+    public void WhenTheEstimatorTakeoffALengthBasedItemLibraryItemFromFavoritesInFullScreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen();
+    }
+
+    // Graphical
 
     [When(@"the estimator takeoff a Count based Item Library item from Favorites in Graphical Takeoff")]
     public void WhenTheEstimatorTakeoffACountBasedItemLibraryItemFromFavoritesInGraphicalTakeoff()
@@ -196,10 +216,10 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical();
     }
 
-    [When(@"the estimator takeoff a Length based Item Library item from Favorites in Full screen Takeoff")]
-    public void WhenTheEstimatorTakeoffALengthBasedItemLibraryItemFromFavoritesInFullScreenTakeoff()
+    [When(@"the estimator takeoff after adding a count based Favorites item to a Length only assembly")]
+    public void WhenTheEstimatorChooseToGraphicalTakeOffALengthOnlyAssemblyAndACountBasedFavoritesItem()
     {
-      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen();
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical();
     }
 
     [When(@"the estimator takeoff a Length based Item Library item from Favorites in Graphical Takeoff")]

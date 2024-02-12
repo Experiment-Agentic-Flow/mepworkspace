@@ -1,0 +1,63 @@
+#@ignore
+
+# Ignoring this feature file because the related feature is still in development
+
+Feature: GraphicalTakeoff_Favorites
+
+Graphical Takeoff a Favorite item
+
+Scenario: Graphical TakeOff a count based Trade Service
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff
+  Then the new favorite count based Trade Service item is displayed in the audit trail
+  
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical TakeOff a length based Trade Service
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff
+  Then the new favorite length based Trade Service item is displayed in the audit trail after graphical takeoff
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical TakeOff a Count based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Count based Item Library item from Favorites in Graphical Takeoff
+  Then the Count based Item Library item  is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical TakeOff a Length based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a Length based Item Library item from Favorites in Graphical Takeoff
+  Then the Length based Item Library item  is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical Takeoff an assembly by adding a favorite Trade service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a count based Trade service item to favorite
+  When the estimator takeoff after adding a count based Favorites item to a Length only assembly
+  Then the Audit trail is displayed with the custom length and count assembly
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical Takeoff an assembly by adding a favorite Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator add a count based Item Library item to favorite
+  When the estimator takeoff after adding a count based Favorites item to a Length only assembly
+  Then the custom length and count assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |

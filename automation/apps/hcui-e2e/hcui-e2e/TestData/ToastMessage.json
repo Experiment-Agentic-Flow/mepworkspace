@@ -26,5 +26,9 @@
   //Green Toast Message after successfully removing an item from the Favorite list
   {
     "Message": "The item was successfully removed from the list"
+  },
+  //Green Toast Message after successfully editing a Favorite list name
+  {
+    "Message": "This list was successfully renamed"
   }
 ]
