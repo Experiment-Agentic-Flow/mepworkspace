@@ -2,7 +2,6 @@
 
 .containment-container {
     width: 100%;
-    //height: 188px;
     padding: 28px;
     background: rgba(255, 255, 255, 0.70);
     border-radius: 7px;
@@ -17,13 +16,13 @@
         justify-content: flex-start;
         align-items: center;
         gap: 18px;
-        display: inline-flex
+        display: inline-flex;
     }
 
     .c-c-2 {
-        width: 150px;
+        width: 210px;
         display: flex;
-        flex-direction: row
+        flex-direction: row;
     }
 
     .p-container {
@@ -48,7 +47,7 @@
         justify-content: flex-start;
         align-items: flex-start;
         gap: 18px;
-        display: inline-flex
+        display: inline-flex;
     }
 
     .p-c-3 {
@@ -58,7 +57,7 @@
         flex-direction: column;
         justify-content: space-between;
         align-items: flex-start;
-        display: inline-flex
+        display: inline-flex;
     }
 
     .color-t-1 {
@@ -74,14 +73,14 @@
         justify-content: flex-start;
         align-items: flex-end;
         gap: 38px;
-        display: inline-flex
+        display: inline-flex;
     }
 
     .color-t-3 {
         justify-content: flex-start;
         align-items: center;
         gap: 18px;
-        display: flex
+        display: flex;
     }
 
     .color-t-4 {
@@ -108,7 +107,7 @@
         justify-content: flex-start;
         align-items: center;
         gap: 18px;
-        display: flex
+        display: flex;
     }
   
     .range-t-3 {
@@ -118,24 +117,22 @@
         font-family: $primary-font;
         font-weight: 400;
         line-height: 16px;
-        word-wrap: break-word
+        word-wrap: break-word;
     }
 
-    .group-btn {
-        width: 26.43px;
-        margin-top: 55px;
-        height: 28.93px;
-        padding-top: 1.82px;
-        padding-bottom: 9.82px;
-        transform: rotate(-90deg);
-        transform-origin: 0 0;
-        border-radius: 4px;
-        overflow: hidden;
-        flex-direction: column;
+    .containment-gr-2 {
+        display: flex;
+        padding: 4px 11px;
+        height: 32px;
+        flex-direction: row;
         justify-content: center;
         align-items: center;
-        display: inline-flex;
-        margin-left: 60px;
+        gap: 8px;
+        align-self: stretch;
+        text-wrap: nowrap;
+        border-radius: 999px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        background: rgba(243, 243, 243, 0.76);
     }
 
     .add-c {
@@ -149,7 +146,7 @@
         border: 0px;
         box-sizing: content-box;
         background-color: white;
-        margin-left: 900px;
+        margin-left: 850px;
     }
 
     .btn-c {
