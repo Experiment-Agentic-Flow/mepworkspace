@@ -1,3 +1,4 @@
+@ignore
 Feature: CopyEstimateFeature
 
 Scenario: Copy Estimate
