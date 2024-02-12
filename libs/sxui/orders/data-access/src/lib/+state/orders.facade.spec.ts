@@ -568,6 +568,34 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('addNewBreadcrumb', () => {
+    it('should dispatch an action to add new breadcrumb', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.addNewBreadcrumb({ name: 'orders', path: '/orders' });
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.addNewBreadcrumb({ orderBreadcrumb: { name: 'orders', path: '/orders' } })
+      );
+    });
+  });
+
+  describe('ordersBreadcrumbsChanged', () => {
+    it('should dispatch an action to change breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.ordersBreadcrumbsChanged(2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.ordersBreadcrumbsChanged({ index: 2 })
+      );
+    });
+  });
+
   describe('deleteOrderLine', () => {
     it('should dispatch an action to delete order line', () => {
       const storeMock = TestBed.inject(Store);
