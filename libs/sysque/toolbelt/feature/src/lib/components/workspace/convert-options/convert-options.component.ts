@@ -13,6 +13,10 @@ import { Router } from '@angular/router';
 import { BackendService } from '../../../../../../utils/src/lib/sysque-backend/backend.service';
 import { BaseReceiveController } from '../../../receive-controllers/base-receive-controller';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
+import { CheckBoxConfig } from '@hcworkspace/sysque/shared/ui';
+import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
+import { PanelDetails } from '../../../models/panel-detail';
+import { ConvertOptionState } from '../../../models/convert-option-state';
 
 @Component({
   selector: 'sysque-convert-options',
@@ -39,6 +43,7 @@ export class ConvertOptionsComponent implements OnInit {
   systemName: string = '';
   convertSystemInfo: ConvertSystemInfo;
   dockedState = new SysqueElectricalState();
+  convertOptionState = new ConvertOptionState();
   alertVisible: boolean = false;
   componentAlertTitle: string = '';
   msgcontent: string = '';
@@ -49,12 +54,12 @@ export class ConvertOptionsComponent implements OnInit {
     'Values of shared project parameters',
   ];
   warningMessage: string;
+  component: { selectedSystem: string; cableTrayNumberText: SysqueNumberBoxVM[]; checkBoxConfigs: { checked: boolean; label: string; }[]; isCableTrayClearance: true; isCableTrayClearanceNeeded: false; isHangerNeeded: true; onlyFittingProcess: false; projectAndPanelName: string[]; projectName: string; wirefillSpec: string; selectedCategory: string; };
   constructor(
     public messageHandler: DotNetRequestMessageService,
     public localStorageService: LocalStorageService,
 
     private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private router: Router,
     public service: BackendService
   ) {
     this.convertSystemInfo = new ConvertSystemInfo();
@@ -74,18 +79,18 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === GlobalConstants.PLACECOUPLING_RESPONSE || event.key === GlobalConstants.CONVERTSYSTEM_RESPONSE) {
-      if (JSON.parse(event.newValue) === '') {
-        return;
-      } else {
-        this.showAlertForConvertSystem(event);
-      }
+    const isMatchedKey =event.key=== GlobalConstants.PLACECOUPLING_RESPONSE || event.key === GlobalConstants.CONVERTSYSTEM_RESPONSE
+    const newEventValue=JSON.parse(event.newValue) === ''
+    if(!isMatchedKey|| newEventValue)
+    {
+      return;
+    }
+    this.showAlertForConvertSystem(event)
       this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
       this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
       this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, this.msgcontent);
     }
-  }
-
+  
   showAlertForConvertSystem(event: StorageEvent) {
     const response:  ConvertOptionReturnCodes = JSON.parse(event.newValue);
     switch (response) {
@@ -138,7 +143,7 @@ export class ConvertOptionsComponent implements OnInit {
 
   showAlert() {
     this.warningMessage =
-      '<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
+      '<span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
     this.alertType = AlertType.Warning;
     this.showOrNotShow = true;
     this.showClose = false;
@@ -172,14 +177,29 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   ValidateSelection() {
+    this.GetDockableVariables();    
     this.localStorageService.updateStorage(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
     this.localStorageService.updateStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
     this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, '');
-    const response = this.messageHandler.sendRequest(GlobalConstants.ValidateSelection, [this.dockedState]);
+    const response = this.messageHandler.sendRequest(GlobalConstants.ValidateSelection, [this.convertOptionState]);
     if (response != null) {
       this.updateResponse(response );
     }
+  }
+
+   GetDockableVariables() {
+    this.convertOptionState.selectedSystem = this.dockedState?.selectedSystem;
+    this.convertOptionState.cableTrayNumberText = this.dockedState?.cableTrayNumberText as SysqueNumberBoxVM[];
+    this.convertOptionState.checkBoxConfigs = this.dockedState?.checkBoxConfigs as CheckBoxConfig[];
+    this.convertOptionState.isCableTrayClearance = this.dockedState?.isCableTrayClearance;
+    this.convertOptionState.isCableTrayClearanceNeeded = this.dockedState?.isCableTrayClearanceNeeded;
+    this.convertOptionState.isHangerNeeded = this.dockedState?.isHangerNeeded;
+    this.convertOptionState.onlyFittingProcess = this.dockedState?.onlyFittingProcess;
+    this.convertOptionState.projectAndPanelName = this.dockedState?.projectAndPanelName as string[];
+    this.convertOptionState.projectName = this.dockedState?.projectName;
+    this.convertOptionState.wirefillSpec = this.dockedState?.wirefillSpec;
+    this.convertOptionState.selectedCategory=this.dockedState?.selectedCategory;
   }
 
   updateResponse(response) {
@@ -197,8 +217,7 @@ export class ConvertOptionsComponent implements OnInit {
       default:
         this.service.onShowWindow();
       this.initializeData();
-    }
-   
+    }   
   }
 
   initializeData() {

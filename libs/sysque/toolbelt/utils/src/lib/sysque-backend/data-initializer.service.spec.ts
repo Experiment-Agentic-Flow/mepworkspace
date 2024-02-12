@@ -75,7 +75,7 @@ describe('DataInitializerService', () => {
     const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getDockVariables(systemName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetDockableVariable, [systemName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetHangerAndClearanceValues, [systemName]);
     done();
   });
 
@@ -92,7 +92,7 @@ describe('DataInitializerService', () => {
     const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.InitializeProjectList(systemName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetProjectList, [systemName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetProjectList);
     done();
   });
 
@@ -115,7 +115,7 @@ describe('DataInitializerService', () => {
     const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getSystemType(systemName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetSystemsType, [systemName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetTypeOfSystem, [systemName]);
     done();
   });
 
