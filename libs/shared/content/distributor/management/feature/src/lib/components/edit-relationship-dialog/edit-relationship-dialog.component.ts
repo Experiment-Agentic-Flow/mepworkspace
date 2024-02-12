@@ -95,6 +95,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
   onUpdateEvent(): void {
     this.distributorFacade.selectedRelationship$.pipe(take(1)).subscribe((selectedRelationship) => {
       let operation: UpdateRelationshipRequest;
+
       this.showSpinner = true;
 
       if(this.oldErpVendor !== this.erpVendorCodeControl.value) {
@@ -114,46 +115,67 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
         this.distributorFacade.updateRelationship(selectedRelationship.id, [operation]);
 
-      this.distributorFacade.isUpdatedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
-        this.handleUpdateCompletion();
-      });
-      }
-
-      if(this.deletedContacts.length > 0) {
-        this.deletedContacts.forEach((deletedContact) => {
-          this.distributorFacade.deleteContact(deletedContact.id);
-
-          this.distributorFacade.isDeletedContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-            this.handleUpdateCompletion();
-          });
-
-          this.distributorFacade.isDeletedContactFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-            this.handleError();
-          });
-        });
-      }
-
-      if(this.newContacts.length > 0) {
-        const distinctContacts = this.newContacts.filter((contact, index) => this.newContacts.indexOf(contact) === index);
-        const totalContacts = distinctContacts.length;
-        let successCount = 0;
-
-        distinctContacts.forEach((newContact) => {
-          this.distributorFacade.createContact({ relationshipId: selectedRelationship.id, email: newContact });
+        this.distributorFacade.isUpdatedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
+          this.manageContacts(selectedRelationship);
         });
 
-        this.distributorFacade.isCreatedContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-          successCount++;
-          if (successCount === totalContacts) {
-            this.handleUpdateCompletion();
-          }
-        });
-
-        this.distributorFacade.isCreatedContactFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+        this.distributorFacade.isUpdatedRelationshipFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
           this.handleError();
         });
+      } else {
+        this.manageContacts(selectedRelationship);
       }
     });
+  }
+
+  manageContacts(selectedRelationship) {
+    let deleteCompleted$ = new Subject<boolean>();
+    let createCompleted$ = new Subject<boolean>();
+
+    if(this.deletedContacts.length > 0) {
+      this.deletedContacts.forEach((deletedContact) => {
+        this.distributorFacade.deleteContact(deletedContact.id);
+      });
+
+      this.distributorFacade.isDeletedContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+        this.deletedContacts.shift();
+
+        if(this.deletedContacts.length === 0) {
+          deleteCompleted$.next(true);
+        }
+      });
+
+      this.distributorFacade.isDeletedContactFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+        this.handleError();
+      });
+    }
+
+    if(this.newContacts.length > 0) {
+      const distinctContacts = this.newContacts.filter((contact, index) => this.newContacts.indexOf(contact) === index);
+
+      distinctContacts.forEach((newContact) => {
+        this.distributorFacade.createContact({ relationshipId: selectedRelationship.id, email: newContact });
+      });
+
+      this.distributorFacade.isCreatedContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+        this.newContacts.shift();
+
+        if(this.newContacts.length === 0) {
+          createCompleted$.next(true);
+        }
+      });
+
+      this.distributorFacade.isCreatedContactFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+        this.handleError();
+      });
+    }
+
+    merge(createCompleted$, deleteCompleted$).subscribe((_) => {
+      if(this.deletedContacts.length === 0 && this.newContacts.length === 0) {
+        this.handleUpdateCompletion();
+        this.unsubscribe$.next();
+      }
+    })
   }
 
   closePopUp() {
