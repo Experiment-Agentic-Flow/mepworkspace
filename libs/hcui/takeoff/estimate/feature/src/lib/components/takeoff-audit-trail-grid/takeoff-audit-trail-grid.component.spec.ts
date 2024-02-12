@@ -1879,7 +1879,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         tooltip: 'estimateTakeoffFeature.unlinkButtonTooltip',
         state: 'enabled',
-        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', origin: 'Manual' }],
+        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', isAutomaticFitting: false }],
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledUnlinkButtonTooltip',
@@ -1889,7 +1889,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         tooltip: 'estimateTakeoffFeature.automaticBendUnlinkButtonToolTip',
         state: 'disabled',
-        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', origin: 'Automatic' }],
+        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', isAutomaticFitting: true }],
       },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of unlink button if button is ${testcase.state} `, () => {
