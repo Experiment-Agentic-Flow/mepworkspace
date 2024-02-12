@@ -1,6 +1,6 @@
 <div class="bom-list-container">
   <div class="bom-navigation-breadcrumbs">
-    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
+    <mep-breadcrumb (itemSelected)="onItemSelected($event)" [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
   </div>
   <div class="bom-list-grid-container">
     <mep-sxui-bom-list-grid></mep-sxui-bom-list-grid>

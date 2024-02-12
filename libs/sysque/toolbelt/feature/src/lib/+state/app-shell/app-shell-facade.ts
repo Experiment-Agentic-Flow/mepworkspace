@@ -95,14 +95,6 @@ export class AppShellFacade implements IAppShellFacade {
     this.store.dispatch(InitializeRootPath());
   }
 
-  checkIfMissingCustomFamilies(): boolean {
-    return this.backendService.checkIfMissingCustomFamilies();
-  }
-
-  downloadCustomContentFamilies(): void{
-    this.backendService.downloadCustomContentFamilies();
-  }
-
   downloadMissingFamilies(): boolean{
     return this.backendService.downloadMissingFamilies();
   }
