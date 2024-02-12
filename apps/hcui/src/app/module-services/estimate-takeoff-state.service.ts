@@ -272,6 +272,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
   }
 
+  combinePrimaryDrawing() {
+    this.splitPrimaryDrawingFacade.combinePrimaryDrawing();
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
