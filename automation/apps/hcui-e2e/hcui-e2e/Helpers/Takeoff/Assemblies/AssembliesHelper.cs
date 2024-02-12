@@ -1,3 +1,4 @@
+using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
 using MEP.automation.core.Helpers;
@@ -8,16 +9,18 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
   public class AssembliesHelper
   {
     private AddAssemblyPage _addAssemblyPage;
+    private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
     public AssembliesHelper(
-       AddAssemblyPage addAssemblyPage, ContentSearchPage contentSearchPage, Spinners spinner,
+       AddAssemblyPage addAssemblyPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, Spinners spinner,
       WaitHelper waitHelper
       )
     {
       _addAssemblyPage = addAssemblyPage;
+      _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -89,6 +92,42 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void SelectAnAssemblyToEdit(int index)
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      SelectAnAssemblyToEdit(index);
+    }
+
+    public void EditAssemblyQuantity(string quantity, int index, string measureType)
+    {
+      SelectAnAssemblyToEdit(index);
+
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _contentSearchPage.WaitForPriceFieldToBeVisible();
+
+      switch (measureType)
+      {
+        case "Count Based":
+          _contentSearchPage.ReplaceDataInCountTextbox(quantity);
+          _contentSearchPage.IsLengthQuantityTextBoxDisabled();
+          break;
+
+        case "Length Based":
+          _contentSearchPage.ReplaceDataInLengthTextbox(quantity);
+          _contentSearchPage.IsCountQuantityTextBoxDisabled();
+          break;
+
+        default:
+          _contentSearchPage.ReplaceDataInCountTextbox(quantity);
+          _contentSearchPage.ReplaceDataInLengthTextbox(quantity);
+          break;
+      }
+      _contentSearchPage.ClickCommitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }
