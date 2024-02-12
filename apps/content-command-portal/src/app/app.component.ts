@@ -14,12 +14,10 @@ export class AppComponent implements OnInit {
   constructor(
     public stateService: StateService,
     public identityService: IdentityService
+
   ) { }
 
   ngOnInit(): void {
-    console.log('AppComponent ngOnInit');
 
-    console.log('redirecting to TID login...');
-    this.identityService.navigateToTIDLogin(window.location.pathname);
   }
 }
