@@ -288,6 +288,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItemId, estimateLineItemDescription);
   }
 
+  combinePrimaryDrawing() {
+    this.splitPrimaryDrawingFacade.combinePrimaryDrawing();
+  }
+
   addConnector(
     currentAnnotationId: string,
     currentAnnotationDescription: string,
