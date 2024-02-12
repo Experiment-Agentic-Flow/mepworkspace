@@ -2,13 +2,13 @@
   "name": "shared-estimating-wbs-feature",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/estimating/wbs/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "tags": ["scope:shared", "type:feature"],
   "projectType": "library",
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-wbs-feature"],
       "options": {
         "jestConfig": "libs/shared/estimating/wbs/feature/jest.config.ts",
         "passWithNoTests": true

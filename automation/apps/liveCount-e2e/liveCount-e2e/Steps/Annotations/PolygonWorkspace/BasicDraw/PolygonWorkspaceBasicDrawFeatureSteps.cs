@@ -1,7 +1,6 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData;
-using liveCount_e2e.TestData.LinkedLength.BasicDraw;
-using liveCount_e2e.TestData.PolygonWorkspace.BasicDraw;
+using liveCount_e2e.TestData.CommonAnnotationData;
+using liveCount_e2e.TestData.WorkspaceData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -29,16 +28,19 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
     #region Data
 
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static List<ImperialPolygonWorkspace> imperial = JsonConvert.DeserializeObject<List<ImperialPolygonWorkspace>>(File.ReadAllText(@"TestData/PolygonWorkspace/BasicDraw/Imperial.json"));
-    private static List<MetricPolygonWorkspace> metric = JsonConvert.DeserializeObject<List<MetricPolygonWorkspace>>(File.ReadAllText(@"TestData/PolygonWorkspace/BasicDraw/Metric.json"));
-    private AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
-    private Imperial imperialCustomLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[2];
-    private ImperialPolygonWorkspace imperialPolygonWorkspaceCustom = imperial[1];
-    private ImperialPolygonWorkspace imperialPolygonWorkspaceDefaults = imperial[0];
-    private Metric metricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[2];
-    private MetricPolygonWorkspace metricPolygonWorkspaceCustom = metric[1];
-    private MetricPolygonWorkspace metricPolygonWorkspaceDefaults = metric[0];
+    private static List<WorkspaceData> workspace = JsonConvert.DeserializeObject<List<WorkspaceData>>(File.ReadAllText(@"TestData/WorkspaceData/WorkspaceData.json"));
+    private WorkspaceData CustomPolygonWSName = workspace[12];
+    private CommonAnnotationData customStyleLayer = common[16];
+    private CommonAnnotationData defaultStyleLayer = common[15];
+    private WorkspaceData imperialCustomValues = workspace[1];
+    private WorkspaceData imperialDefaultValues = workspace[0];
+    private WorkspaceData metricCustomValues = workspace[4];
+    private WorkspaceData metricDefaultValues = workspace[3];
+    private WorkspaceData polygonWSName = workspace[11];
+    private CommonAnnotationData type = common[10];
+    private CommonAnnotationData user = common[0];
     private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
     private CanvasCoordinates xy450CanvasCoordinates = coordinates[15];
@@ -72,7 +74,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     [Then(@"the estimator validates the polygon workspace with custom name and default scale drawn on default layer and style via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesThePolygonWorkspaceWithCustomNameAndDefaultScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanel()
     {
-      Assert.Equal(imperialPolygonWorkspaceCustom.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
+      Assert.Equal(CustomPolygonWSName.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
     }
 
     [Then(@"the estimator validates the polygon workspace with default name and custom scale drawn on custom layer and style via the Annotation Properties Side Panelfor '([^']*)'")]
@@ -81,15 +83,15 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(imperialCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(imperialCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-          Assert.Equal(imperialPolygonWorkspaceCustom.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+          Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+          Assert.Equal(imperialCustomValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(metricCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-          Assert.Equal(metricPolygonWorkspaceCustom.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+          Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+          Assert.Equal(metricCustomValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
         default:
@@ -101,20 +103,20 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     [Then(@"the estimator validates the polygon workspace with default name and scale drawn on custom layer and style via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesThePolygonWorkspaceWithDefaultNameAndScaleDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      Assert.Equal(imperialCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(imperialCustomLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(imperialPolygonWorkspaceDefaults.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(annotationPropertiesImperial.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(imperialPolygonWorkspaceDefaults.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
+      Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(polygonWSName.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
 
-          Assert.Equal(imperialPolygonWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          Assert.Equal(imperialDefaultValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricPolygonWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          Assert.Equal(metricDefaultValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
         default:
@@ -126,20 +128,20 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     [Then(@"the estimator validates the polygon workspace with default name and scale drawn on default layer and style via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesThePolygonWorkspaceWithDefaultNameAndScaleDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      Assert.Equal(annotationPropertiesImperial.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(annotationPropertiesImperial.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(imperialPolygonWorkspaceDefaults.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(annotationPropertiesImperial.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(imperialPolygonWorkspaceDefaults.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
+      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(polygonWSName.workspaceName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
 
-          Assert.Equal(imperialPolygonWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          Assert.Equal(imperialDefaultValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricPolygonWorkspaceDefaults.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
+          Assert.Equal(metricDefaultValues.workspaceScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
           break;
 
         default:
