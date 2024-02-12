@@ -1,0 +1,76 @@
+[
+  {
+    // 0
+    // Rectangular WS Default Test Values - Imperial
+    "workspaceName": "Workspace 1",
+    "workspaceScale": "1/8\" = 1'"
+  },
+  {
+    // 1
+    // Rectangular WS Custom Name and Scale - Imperial
+    "workspaceName": "Custom Rect WS",
+    "workspaceScale": "1/32\" = 1'",
+    "calibratedWorkspaceScale": "1\" = 37.5'"
+  },
+  {
+    // 2
+    // Rectangular WS Copy Pasted Name
+    "workspaceName": "Workspace 2"
+  },
+  {
+    // 3
+    // Rectangular / Polygon WS Default Scale - Metric
+    "workspaceScale": "1 : 500"
+  },
+  {
+    // 4
+    //Rectangular / Polygon WS Custom Scale - Metric
+    "workspaceScale": "1 : 2500",
+    "calibratedWorkspaceScale": "1.00cm = 14.76m"
+  },
+  {
+    // 5
+    // Dimension - Custom / calibrated  Rect WS Scale
+    "totalLength": "32 ft"
+  },
+  {
+    // 6
+    // Dimension - Calibrated Rect WS Scale
+    "totalLength": "50 ft"
+  },
+  {
+    // 7
+    // Dimension, Linked and Unlinked Length - Updated Rect WS Scale
+    "totalLength": "1.33 ft"
+  },
+  {
+    // 8
+    // Dimension - Custom Rect WS Scale
+    "totalLength": "63.5 m"
+  },
+  { // 9
+    // Dimension - Calibrated Rect WS Scale
+    "totalLength": "49.99 m"
+  },
+  {
+    // 10
+    // Dimension, Linked and Unlinked Length - Updated Rect WS Scale
+    "totalLength": "1.27 m"
+  },
+  {
+    // 11
+    // Polygon WS Default Test Values
+    "workspaceName": "Polygon Workspace 1"
+  },
+  {
+    // 12
+    // Polygon WS Custom Name and Scale
+    "workspaceName": "Custom Polygon WS"
+  },
+  {
+    // 13
+    // Polygon WS Copy Pasted Name
+    "workspaceName": "Polygon Workspace 2"
+  }
+
+]

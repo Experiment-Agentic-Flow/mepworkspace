@@ -21,7 +21,6 @@ import {
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsFeatureStateService extends StateService {
   applicationSettings$: Observable<ApplicationSettings>;
-  hvacFeatureEnabled$: Observable<boolean>;
   componentProviders$: Observable<ContentProvider[]>;
   isUkLicense$: Observable<boolean>;
 
@@ -46,37 +45,42 @@ export class FavoriteListsFeatureStateService extends StateService {
       this.itemLibraryProvider,
     ]);
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
-    this.hvacFeatureEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
   }
 
-  getSearchConfigs(industry: string): Observable<ContentSearchProviderConfig[]> {
-    return this.licenseFacade.isUkLicenseFlag$.pipe(
-      switchMap((isUKLicense) => {
+  getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
+    return combineLatest([
+      this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.featureHvacIndustry$,
+      this.applicationSettingsFacade.applicationSettings$,
+    ]).pipe(
+      switchMap(([isUKLicense, hvacFeatureEnabled, settings]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
+        const industries = hvacFeatureEnabled
+          ? settings.selectedIndustries
+          : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
+
         if (isUKLicense) {
-          if (industry === DiscriminatorIndustry.Electrical) {
+          if (industries.includes(DiscriminatorIndustry.Electrical)) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
           }
-          if (industry === DiscriminatorIndustry.Mechanical) {
+          if (industries.includes(DiscriminatorIndustry.Mechanical)) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
           }
         } else {
-          if (industry === DiscriminatorIndustry.Electrical) {
+          if (industries.includes(DiscriminatorIndustry.Electrical)) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
-          } else {
-            if (industry === DiscriminatorIndustry.Mechanical) {
-              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
-            }
+          }
+          if (industries.includes(DiscriminatorIndustry.Mechanical)) {
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
           }
         }
 
-        configs.push(
-          this.itemLibrarySearchConfigFactory.getSearchConfig(
-            isUKLicense,
-            industry as DiscriminatorIndustry
-          )
-        );
+        industries.forEach((industry) => {
+          configs.push(
+            this.itemLibrarySearchConfigFactory.getSearchConfig(isUKLicense, industry as DiscriminatorIndustry)
+          );
+        });
 
         return forkJoin(configs);
       })
