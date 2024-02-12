@@ -10,6 +10,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { RootpathService } from '../../../../../utils/src/lib/rootpath.service';
 import { selectRootPath } from '../tool-belt.selector';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
+import { BooleanObject } from '../../models/boolean-object';
 
 describe('RootPathSelectorFacade', () => {
     let facade: RootPathSelectorFacade;
@@ -54,6 +55,19 @@ describe('RootPathSelectorFacade', () => {
             updateRootPath: "",
             treeViewItems: [],
             updatedTreeViewItem: new FittingTreeView(),
+            projectList: [],
+            wireFillList:[],
+            varList:[],
+            processStatus: {value: false } as BooleanObject,
+            isCableTaryType: {value: false } as BooleanObject,
+            dockablePanelList: [],
+            circuitList:[],
+            dockVariables:[false,false],
+            isHangerUpdated : {value: false } as BooleanObject,
+            isClearanceUpdated : {value: false } as BooleanObject,
+            updatedIsOnlyFitting : {value: false } as BooleanObject,
+            updated: {value: false } as BooleanObject
+            
         }
         store.setState(state);
     });

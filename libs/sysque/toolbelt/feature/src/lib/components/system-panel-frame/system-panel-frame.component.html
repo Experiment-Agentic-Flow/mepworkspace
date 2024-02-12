@@ -1,25 +1,19 @@
-<div
-  style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100%"
-  [ngClass]="{
+<div style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100%" [ngClass]="{
     's-panel-frame': true,
     'addFitting-mode': addFittingMode ? true : false,
     'manage-mode': manageMode ? true : false
-  }"
->
+  }">
   <div style="display: flex; height: 30px">
-    <sysque-select-system (valueChanged)="onValueChanged($event)" [systemInfo$]="stateSystemInfo$" [selectedSystem]="dockedState.selectedSystem"></sysque-select-system>
+    <sysque-select-system (valueChanged)="onValueChanged($event)" [systemInfo$]="stateSystemInfo$"
+      [selectedSystem]="dockedState.selectedSystem"></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
         <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
           <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
         </modus-button>
       </div>
-      <sysque-context-menu
-        #contextMenu
-        target="#modus-button"
-        (contextMenuItemSelected)="handleContextMenuItem($event)"
-        [menuItems]="menuItems"
-      ></sysque-context-menu>
+      <sysque-context-menu #contextMenu target="#modus-button" (contextMenuItemSelected)="handleContextMenuItem($event)"
+        [menuItems]="menuItems"></sysque-context-menu>
     </div>
 
     <div *ngIf="isLoading" class="loading-overlay">
@@ -50,18 +44,24 @@
       </dx-dialog>
     </div>
   </div>
-  <modus-checkbox *ngIf="showAddFittingBtn" class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
+  <modus-checkbox *ngIf="showAddFittingBtn && !manageMode && !addFittingMode" [checked]="dockedState.isHangerNeeded"
+    (checkboxClick)="onHangertValueChanged($event)" class="modus-checkbox-r" checked
+    label="Hanger Needed?"></modus-checkbox>
 
   <ng-container style="height: 350px">
-    <sysque-panel-system
-      *ngIf="isPanelSystem && showAddFittingBtn"
-      [checkBoxConfigs]="checkBoxConfigs"
-    ></sysque-panel-system>
+    <sysque-panel-system *ngIf="isPanelSystem && showAddFittingBtn && !manageMode && !addFittingMode"
+      (circuitListUpdated)="getCheckedCircuit($event)" [checkBoxConfigs]="checkBoxConfigs" [panelsList]="panelsList"
+      (panelValueChanged)="onPanelValueChanged($event)"
+      (checkedCircuit)="getUpdatedCircuit($event)"></sysque-panel-system>
 
     <sysque-cable-tray-system
-      *ngIf="!isPanelSystem && showAddFittingBtn"
-      [addFittingMode]="false"
-    ></sysque-cable-tray-system>
+      *ngIf="!isPanelSystem && !addFittingMode && showAddFittingBtn && !manageMode && !addFittingMode"
+      (onProjectChanged)="onProjectValueChanged($event)" [projectList]="projectList" [wireSpecList]="wireSpecList"
+      [isClearance]="dockedState.isCableTrayClearanceNeeded" (updateIsClearance)="updateIsClearance($event)"
+      [needToShow]="showClearance" [addFittingMode]="addFittingMode"
+      [isClearance]="dockedState.isCableTrayClearanceNeeded" (numberBoxItemsChnaged)="onTextInputChanged($event)"
+      (onWireFillChanged)="onWireFillValueChanged($event)" (updateIsClearance)="updateIsClearance($event)"
+      [needToShow]="showClearance"></sysque-cable-tray-system>
 
     <div class="apply-container" *ngIf="showAddFittingBtn">
       <div class="apply-section">Apply to Selection</div>
@@ -69,26 +69,18 @@
       <div class="h-line"></div>
     </div>
 
-    <sysque-category-scope
-      *ngIf="showAddFittingBtn"
-      [selectedSystem]="dockedState.selectedSystem"
-      [addFittingMode]="false"
-      [manageMode]="false"
-      [categoryList$]="stateCategoryList$"
-      [fittingsList]="fittingsList"
-      [defaultCategory]="this.dockedState.selectedCategory"
-      (categoryChanged)="onCategoryChanged($event)"
-    >
+    <sysque-category-scope *ngIf="showAddFittingBtn" [selectedSystem]="dockedState.selectedSystem"
+      [addFittingMode]="false" [manageMode]="false" [categoryList$]="stateCategoryList$" [fittingsList]="fittingsList"
+      [defaultCategory]="this.dockedState.selectedCategory" (categoryChanged)="onCategoryChanged($event)">
     </sysque-category-scope>
   </ng-container>
 
-  <div
-    [ngClass]="{
+  <div [ngClass]="{
     'std-position': addFittingMode ? false : true,
     'manage-mode-position': addFittingMode || manageMode ? true : false,
-    }"
-  >
-    <sysque-add-fitting-btn *ngIf="showAddFittingBtn" (notify)="addFittingClickedNotification()"></sysque-add-fitting-btn>
+    }">
+    <sysque-add-fitting-btn *ngIf="showAddFittingBtn"
+      (notify)="addFittingClickedNotification()"></sysque-add-fitting-btn>
     <!-- <sysque-manage-btn *ngIf="addFittingMode && !manageMode"></sysque-manage-btn> -->
     <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
   </div>

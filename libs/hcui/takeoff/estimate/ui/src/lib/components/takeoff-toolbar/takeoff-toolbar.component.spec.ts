@@ -253,6 +253,17 @@ describe('TakeoffToolbarComponent', () => {
         .nativeElement as HTMLAnchorElement;
       expect(estimateTakeoffAuditTrail.classList).toContain('disabled');
     });
+
+    it('should disable recommended takeoff toolbar item if isAddTakeoffDisabled is true', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showRecommendedTakeoff = true;
+      fixture.componentInstance.isAddTakeoffDisabled = true;
+      fixture.detectChanges();
+
+      const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#recommendedTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+      expect(estimateTakeoffAuditTrail.classList).toContain('disabled');
+    });
   });
 
   describe('onTakeoffToolbarItemClick', () => {
@@ -343,6 +354,22 @@ describe('TakeoffToolbarComponent', () => {
 
       expect(fixture.componentInstance.estimateAssembliesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.EstimateAssemblies);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.EstimateAssemblies);
+    });
+
+    it('should emit recommendedTakeoffClicked when assemblies tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showRecommendedTakeoff = true;
+
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.recommendedTakeoffClicked, 'emit');
+      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+
+      const recommendedTakeoff = fixture.debugElement.query(By.css('#recommendedTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+        recommendedTakeoff.click();
+
+      expect(fixture.componentInstance.recommendedTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Recommended);
+      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Recommended);
     });
 
     it('should emit hvacTakeoffClicked when Ductwork tab clicked', () => {
