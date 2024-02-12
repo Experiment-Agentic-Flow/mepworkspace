@@ -99,7 +99,9 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
           break;
 
         default:
+          _contentSearchPage.IsCountQuantityTextBoxEnabled();
           _contentSearchPage.ReplaceDataInCountTextbox(quantity);
+          _contentSearchPage.IsLengthQuantityTextBoxEnabled();
           _contentSearchPage.ReplaceDataInLengthTextbox(quantity);
           break;
       }
