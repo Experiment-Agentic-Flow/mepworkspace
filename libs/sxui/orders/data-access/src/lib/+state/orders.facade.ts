@@ -92,6 +92,14 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
   }
 
+  addNewBreadcrumb(orderBreadcrumb: Breadcrumb) {
+    this.store.dispatch(OrdersActions.addNewBreadcrumb({ orderBreadcrumb }));
+  }
+
+  ordersBreadcrumbsChanged(index: number) {
+    this.store.dispatch(OrdersActions.ordersBreadcrumbsChanged({ index }));
+  }
+
   loadOrderSummaries(projectId = '', pageNumber = 1, pageSize= 100) {
     this.store.dispatch(OrdersActions.loadOrderSummaries({ projectId, pageNumber, pageSize }));
   }
