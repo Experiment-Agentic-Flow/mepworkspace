@@ -17,4 +17,8 @@ export class ContainmentFilterComponent {
     onCircuitValueChanged(e: any) {
         console.log(e);
     }
+
+    onAddContainment() {
+        
+    }
 }
