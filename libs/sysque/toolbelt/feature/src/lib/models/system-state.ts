@@ -20,6 +20,9 @@ export class SystemState{
     checkBoxConfigs: CheckBoxConfig[]=[]  
     manageMode:boolean;
     addFittingMode:boolean;
+    processFitting:boolean;
+    processingEnabled:boolean;
+    showNonStandard:boolean;
 }
 
 export enum SystemType{
