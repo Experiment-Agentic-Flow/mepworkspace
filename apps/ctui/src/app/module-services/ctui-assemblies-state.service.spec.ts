@@ -5,10 +5,10 @@ import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { CtuiAssembliesStateService } from './ctui-assemblies-state.service';
+import { ContentProviderFactoryOld } from '../services/factories/content-provider.factory';
+import { CtuiAssembliesStateServiceOld } from './ctui-assemblies-state.service';
 
-describe('CtuiAssembliesStateService', () => {
+describe('CtuiAssembliesStateServiceOld', () => {
   let licenseFacade: LicenseFacade;
   beforeEach(() => {
     licenseFacade = MockService(LicenseFacade);
@@ -28,8 +28,8 @@ describe('CtuiAssembliesStateService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        CtuiAssembliesStateService,
-        { provide: ContentProviderFactory, useValue: {} },
+        CtuiAssembliesStateServiceOld,
+        { provide: ContentProviderFactoryOld, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: LicenseFacade, useValue: licenseFacade },
@@ -38,13 +38,13 @@ describe('CtuiAssembliesStateService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(CtuiAssembliesStateService);
+    const subject = TestBed.inject(CtuiAssembliesStateServiceOld);
     expect(subject).toBeTruthy();
   });
 
   describe('selectedCustomerId$', () => {
     it('should provide the selectedCustomerId', () => {
-      const subject = TestBed.inject(CtuiAssembliesStateService);
+      const subject = TestBed.inject(CtuiAssembliesStateServiceOld);
       const emits = [];
       subject.selectedCustomerId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual('accountId');
@@ -53,7 +53,7 @@ describe('CtuiAssembliesStateService', () => {
 
   describe('applicationSettings$', () => {
     it('should provide the applicationSettings', () => {
-      const subject = TestBed.inject(CtuiAssembliesStateService);
+      const subject = TestBed.inject(CtuiAssembliesStateServiceOld);
       const emits = [];
       subject.applicationSettings$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual({});
@@ -65,7 +65,7 @@ describe('CtuiAssembliesStateService', () => {
       it('should always be false - to be removed at a later date', () => {
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { CT_Access3DViewer: value } });
-        const subject = TestBed.inject(CtuiAssembliesStateService);
+        const subject = TestBed.inject(CtuiAssembliesStateServiceOld);
 
         expect(subject.access3DViewer$).toBeObservable(hot('a', { a: false }));
       })

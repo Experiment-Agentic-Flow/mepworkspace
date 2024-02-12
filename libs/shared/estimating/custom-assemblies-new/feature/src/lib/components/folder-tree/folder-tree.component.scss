@@ -1,0 +1,69 @@
+@import 'trimbleThemes/theme.scss';
+
+#folder-tree-container {
+  height: 100%;
+}
+
+::ng-deep #assembliesTreeList {
+  height: calc(100% - 51px);
+  font-size: $font-size-14;
+
+  .dx-row.dx-selection > .dx-treelist-cell-expandable {
+    background-color: $col_gray_light;
+    border-color: $col_gray_light;
+
+    .dx-treelist-text-content {
+      color: $col_blue;
+      background-color: $col_gray_light;
+    }
+  }
+
+  .dx-treelist-rowsview .dx-row > td {
+    border: none;
+  }
+
+  .dx-treelist-rowsview .dx-selection.dx-row > td {
+    border: none;
+    background-color: $col_gray_light;
+  }
+
+  .ticons.ticons-check {
+    color: $col_blue_dark;
+    position: absolute;
+    right: $spacing-02;
+    margin-top: 2px;
+    font-weight: $font-weight-semi-bold;
+    font-size: $font-size-16;
+  }
+  .dx-treelist-search-panel {
+    margin: 0;
+  }
+  .dx-toolbar-after {
+    left: 0;
+  }
+
+  .dx-treelist-rowsview .dx-row-focused.dx-data-row:not(.dx-selection.dx-row) > td:not(.dx-focused) {
+    background-color: $col_white;
+    color:$col_trimble_gray;
+  }
+
+  .dx-treelist-focus-overlay{
+    border-color: $col_white;
+  }
+}
+
+.separator {
+  border-top: 1px solid $col_gray_1;
+}
+
+::ng-deep #assembliesFoldersActionToolBar .dx-toolbar-before {
+  width: 60%;
+}
+
+input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+:host ::ng-deep span {
+   color: $col_gray_6;
+}

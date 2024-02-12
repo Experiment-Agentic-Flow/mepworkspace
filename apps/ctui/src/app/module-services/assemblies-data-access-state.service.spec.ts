@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { MockService } from 'ng-mocks';
-import { AssembliesDataAccessStateService } from './assemblies-data-access-state.service';
+import { AssembliesDataAccessStateServiceOld } from './assemblies-data-access-state.service';
 
 describe('AssembliesDataAccessStateService', () => {
   let discoverySearchService: DiscoverySearchService;
@@ -11,7 +11,7 @@ describe('AssembliesDataAccessStateService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        AssembliesDataAccessStateService,
+        AssembliesDataAccessStateServiceOld,
         {
           provide: DiscoverySearchService,
           useValue: discoverySearchService,
@@ -21,7 +21,7 @@ describe('AssembliesDataAccessStateService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(AssembliesDataAccessStateService);
+    const subject = TestBed.inject(AssembliesDataAccessStateServiceOld);
     expect(subject).toBeTruthy();
   });
 
@@ -29,7 +29,7 @@ describe('AssembliesDataAccessStateService', () => {
     it('should call getMultipleItemsDetails from DiscoverySearchService', () => {
       jest.spyOn(discoverySearchService, 'getMultipleItemsDetails');
 
-      const subject = TestBed.inject(AssembliesDataAccessStateService);
+      const subject = TestBed.inject(AssembliesDataAccessStateServiceOld);
       const itemIds = ['1', '2'];
       subject.getItemsDetails(itemIds);
       expect(discoverySearchService.getMultipleItemsDetails).toHaveBeenCalledWith(itemIds);

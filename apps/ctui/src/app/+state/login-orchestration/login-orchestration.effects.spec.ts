@@ -7,14 +7,14 @@ import {
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesActions as AssembliesActionsOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
@@ -22,9 +22,11 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { MockService } from 'ng-mocks';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
+  let licenseFacadeMock: LicenseFacade;
 
   beforeEach(() => {
     const router: Router = {
@@ -55,6 +57,11 @@ describe('LoginOrchestrationEffects', () => {
       decodeJwtClaims: () => {},
     };
 
+    licenseFacadeMock = MockService(LicenseFacade);
+    licenseFacadeMock.featureFlagData$ = of ({
+      CT_TrimbleCreatorReplacement: true,
+    } as FeatureFlagsData.FeatureToggleData);
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
@@ -64,6 +71,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: TokenParserService, useFactory: () => tokenParserService },
+        { provide: LicenseFacade, useValue: licenseFacadeMock },
 
         provideMockActions(() => actions$),
       ],
@@ -185,7 +193,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(ab)', {
         a: LicenseActions.loadFeatureFlagsByGroup({ region: 'UK' }),
-        b: AssembliesActions.createFolderStructure(),
+        b: AssembliesActionsOld.createFolderStructure(),
       })
     );
   });
@@ -225,7 +233,7 @@ describe('LoginOrchestrationEffects', () => {
     const routerSpy = jest.spyOn(router, 'navigate');
     const subject = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: AssembliesActions.createFolderStructureSuccess({ folders: foldersResponse }) });
+    actions$ = hot('a', { a: AssembliesActionsOld.createFolderStructureSuccess({ folders: foldersResponse }) });
 
     expect(subject.navigateToHome$).toBeObservable(actions$);
     expect(subject.navigateToHome$).toSatisfyOnFlush(() => {
