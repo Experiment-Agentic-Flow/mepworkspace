@@ -1,4 +1,4 @@
-using liveCount_e2e.TestData.QuantityTakeoff;
+using liveCount_e2e.TestData.TakeoffManager.SelectAnnotation;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.quantityTakeoff.Pages;
@@ -17,7 +17,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"TestData/Toast/ToastMessages.json"));
-    private AnnotationSelectionCoordinates annotationSelectionCoordinates = JsonConvert.DeserializeObject<AnnotationSelectionCoordinates>(File.ReadAllText(@"../../../TestData/TakeoffManager/AnnotationSelectionCoordinates.json"));
+    private AnnotationSelectionCoordinates annotationSelectionCoordinates = JsonConvert.DeserializeObject<AnnotationSelectionCoordinates>(File.ReadAllText(@"../../../TestData/TakeoffManager/SelectAnnotation/AnnotationSelectionCoordinates.json"));
 
     public DeleteTakeoffItemStepDefinitions(
       TakeoffManagerTablePage takeoffManagerTablePage,
