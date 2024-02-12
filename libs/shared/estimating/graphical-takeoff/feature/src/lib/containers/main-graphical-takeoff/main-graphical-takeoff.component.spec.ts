@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -40,8 +40,8 @@ import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/dat
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
-  AutoCountSearchPopupComponent,
   AutoCountReviewInGridComponent,
+  AutoCountSearchPopupComponent,
   AutoCountSidePanelComponent,
   AutocountRepeatSearchComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
@@ -81,6 +81,7 @@ import {
   RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
@@ -147,6 +148,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stylesFacade: StylesFacade;
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
+  let symbolPointsFacade: SymbolPointsFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -358,6 +360,11 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
+    symbolPointsFacade = MockService(SymbolPointsFacade, {
+      manageSymbolPointsSignal: signal<boolean>(false),
+    });
+    spyOnAllFunctions(symbolPointsFacade);
+
     @Directive({ selector: '[mepSpinner]' })
     class MepSpinnerDirectiveStub {
       @Input() mepSpinner;
@@ -438,6 +445,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
+        { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
       ],
     }).compileComponents();
 
@@ -461,6 +469,18 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   it('should create', () => {
     expect(createComponent()).toBeTruthy();
+  });
+
+  describe('signal effects', () => {
+    [true, false].forEach((isManageSymbolPoints) => {
+      it(`should call drawingCanvasSnackbarService.toggleManageSymbolPoints when manageSymbolPointsSignal is ${isManageSymbolPoints}`, () => {
+        symbolPointsFacade.manageSymbolPointsSignal = signal<boolean>(isManageSymbolPoints);
+
+        createComponent();
+
+        expect(drawingCanvasSnackbarService.toggleManageSymbolPoints).toHaveBeenCalledWith(isManageSymbolPoints);
+      });
+    });
   });
 
   describe('resetAnnotations', () => {

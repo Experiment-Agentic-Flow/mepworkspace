@@ -256,10 +256,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
-  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
-    this.takeoffOrchestratorFacade.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, lineItemType);
-  }
-
   initializeGraphicalTakeoffStateForSaga() {
     this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
@@ -279,6 +275,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
     this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItemId, estimateLineItemDescription);
   }
+
+  combinePrimaryDrawing() {
+    this.splitPrimaryDrawingFacade.combinePrimaryDrawing();
+  }
+
 
   ngOnDestroy() {
     this.alive = false;

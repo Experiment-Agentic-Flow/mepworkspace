@@ -1,10 +1,10 @@
 <div class="bom-items-container">
   <div class="bom-navigation-breadcrumbs">
-    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
+    <mep-breadcrumb (itemSelected)="onItemSelected($event)" [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
   </div>
     <mep-sxui-bom-item-grid
       [selectedBom]="selectedBom$ | async"
       (createOrdersSuccess)="onCreateOrdersSuccess($event)"
-      (createOrdersFailure)="onCreateOrdersFailure()"
+      (createOrdersFailure)="onCreateOrdersFailure($event)"
     ></mep-sxui-bom-item-grid>
 </div>
