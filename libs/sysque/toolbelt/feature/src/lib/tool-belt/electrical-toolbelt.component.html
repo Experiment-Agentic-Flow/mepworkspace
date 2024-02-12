@@ -1,16 +1,14 @@
 <div class="toolbelt-container">
-
   <sysque-switch-with-label-v [label]="'Processing Enabled'" [value]="true"
-    >Process</sysque-switch-with-label-v
-  >
+    (onProcessToggleChange)="onProcessToggleChange($event)">Process</sysque-switch-with-label-v>
 
-  <sysque-switch-with-label-v [label]="'Process Fittings Only'"
+  <sysque-switch-with-label-v [label]="'Process Fittings Only'" (onProcessToggleChange)="onProcessToggleChange($event)"
+    [value]="dockedState.onlyFittingProcess">Process</sysque-switch-with-label-v>
+
+  <sysque-switch-with-label-v [label]="'Show Non Standard'" (onProcessToggleChange)="onProcessToggleChange($event)"
     [value]="false">Process</sysque-switch-with-label-v>
 
-  <sysque-switch-with-label-v [label]="'Show Non Standard'"
-    [value]="false">Process</sysque-switch-with-label-v>
-
-  <sysque-shift-segment (emitShiftValue)="emitShiftValue"></sysque-shift-segment>
+  <sysque-shift-segment (emitShiftValue)="(emitShiftValue)"></sysque-shift-segment>
 
   <sysque-rotate-segment [emitRotationValue]="emitRotationValue"></sysque-rotate-segment>
 
@@ -21,26 +19,24 @@
           <div style="float: right">
             <img src="assets/img/{{ data.keyIcon }}" style="width: 15px; margin-right: 12px" />
           </div>
-          <div class="tilte-label" style="font-weight: 500;margin-left: 10px ;">{{ data.key }}</div>
+          <div class="tilte-label" style="font-weight: 500; margin-left: 10px">{{ data.key }}</div>
         </div>
-        <hr style="width: 80%; margin-left: 40px; margin-top: 5px;">
+        <hr style="width: 80%; margin-left: 40px; margin-top: 5px" />
       </div>
       <div *dxTemplate="let data of 'item'">
         <dx-menu [dataSource]="data.items" displayExpr="itemName" orientation="vertical" [submenuDirection]="'auto'"
           [hideSubmenuOnMouseLeave]="true" [closeOnOutsideClick]="true" [closeOnItemClick]="true"
           (onItemClick)="showSysquePopup($event)">
           <div *dxTemplate="let item of 'item'">
-            <div class="toolbelt-menu-item" style="display: flex !important; padding: 3px 3px 3px;">
+            <div class="toolbelt-menu-item" style="display: flex !important; padding: 3px 3px 3px">
               <div style="margin-right: 5px">
                 <img src="assets/img/{{ item.itemIcon }}" style="object-fit: fill; width: 25px" />
               </div>
-              <div class="item-label" >{{ item.itemName }}
-              </div>
+              <div class="item-label">{{ item.itemName }}</div>
             </div>
           </div>
         </dx-menu>
       </div>
     </dx-accordion>
   </div>
-
 </div>
