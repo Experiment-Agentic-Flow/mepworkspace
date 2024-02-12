@@ -52,9 +52,6 @@ describe('AppShellComponent', () => {
   appShellFacade.dispatchShowSysquePopupAction = jest.fn();
   appShellFacade.checkIfMissingFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download);
   appShellFacade.downloadMissingFamilies = jest.fn().mockReturnValue(true);
-  appShellFacade.downloadCustomContentFamilies = jest.fn();
-  appShellFacade.checkIfMissingCustomFamilies = jest.fn().mockReturnValue(true);
-  appShellFacade.checkIfMissingCustomFamilies = jest.fn().mockReturnValue(false);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -99,13 +96,11 @@ describe('AppShellComponent', () => {
   it('should call ngAfterViewInit', () => {
     const spy1 = jest.spyOn(component, 'ngAfterViewInit');
     const spy2 = jest.spyOn(component, 'checkIfMissingFamilies');
-    const spy3 = jest.spyOn(component, 'downloadCustomContentFamilies');
 
     component.ngAfterViewInit();
     
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalled();
-    expect(spy3).toHaveBeenCalled();
   });
 
   it('should dispatch Initialize Data', () => {
@@ -178,29 +173,6 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe("Unable to download missing families... Please contact administrator");
     expect(component.dialogTitle).toBe("Unable to download missing families");
   });
-
-  it('should call downloadCustomContentFamilies', fakeAsync(() => {
-    const spy = jest.spyOn(component, 'downloadCustomContentFamilies');
-    jest.spyOn(component.facade, 'downloadCustomContentFamilies');
-     jest.spyOn(component.facade, 'checkIfMissingCustomFamilies').mockReturnValue(true);
-  
-    component.downloadCustomContentFamilies();
-
-    tick(1501);
-    discardPeriodicTasks();
-    fixture.detectChanges();
-  
-    expect(spy).toHaveBeenCalled();
-  }));
-
-  it('should call checkIfMissingCustomFamilies', fakeAsync(() => {
-    const spy = jest.spyOn(component.facade, 'checkIfMissingCustomFamilies').mockReturnValue(false);
-    jest.spyOn(component, 'downloadCustomContentFamilies');
-  
-    component.downloadCustomContentFamilies();
-  
-    expect(spy).toHaveBeenCalled();
-  }));
   
   it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
     const spy = jest.spyOn(component.facade, 'checkIfMissingFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);

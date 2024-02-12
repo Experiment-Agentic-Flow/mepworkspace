@@ -91,16 +91,6 @@ export class BackendService {
     return result as boolean;
   }
 
-  checkIfMissingCustomFamilies(): boolean {
-    const result = this.messageHandler.sendRequest(GlobalConstants.CheckCustomContentFamilies);
-    return result as boolean;
-  }
-
-  downloadCustomContentFamilies() {
-    this.messageHandler.sendRequest(GlobalConstants.DownloadCustomContentFamilies);
-    return of('OK');
-  }
-
   checkIfMissingFamilies(): DownloadFamiliesReturnCodes {
     const result = this.messageHandler.sendRequest(GlobalConstants.CheckMissingFamilies);
     return result as DownloadFamiliesReturnCodes;
