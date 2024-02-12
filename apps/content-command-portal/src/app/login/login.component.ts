@@ -8,7 +8,7 @@ import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 import { StateService } from '../../../src/app/services/state.service';
 
 @Component({
-  selector: 'hcworkspace-login',
+  selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
@@ -21,26 +21,26 @@ export class LoginComponent implements OnInit {
     public router: Router,
     public identityService: IdentityService,
     public profilesService: ProfilesService,
-    public modalService: ModalService
-  ) { }
+  ) { var temp = route; }
 
   ngOnInit(): void {
-    // if the user is already authenticated, redirect to the previous url
-    if (this.stateService.isAuthenticated) {
-      this.router.navigate(['/']);
-      console.log('User is already authenticated, navigating to /');
-    }
     this.route.queryParams.subscribe(params => {
       // if there is no auth code, redirect to the home page
       const authCode = params['code'];
+      console.log('auth code:', authCode);
       if (!authCode) {
-        this.router.navigateByUrl('/');
+        console.log('No auth code found, redirecting to /');
+        this.identityService.navigateToTIDLogin(location.origin);
       }
-      this.initSubscriptions(authCode);
-    })
+      else {
+        console.log('Auth code found, setting isAuthenticated to true');
+        this.stateService.setIsAuthenticated(true);
+      }
+    });
+    console.log('redirecting to TID login');
+    this.identityService.navigateToTIDLogin(location.origin);
+    console.log('am i back here?');
   }
 
-  public async initSubscriptions(authCode: string): Promise<void> {
-    this.subscriptions.push()
-  }
 }
+

@@ -21,7 +21,9 @@ export class IdentityService {
 
 // function to navigate to TID login and set the redirect url to the final route
 public navigateToTIDLogin(finalRoute: string) {
+  console.log('setting redirect url to', finalRoute);
   this.storageService.setRedirectUrl(finalRoute);
+  console.log('navigating to TID login');
   this.navigate(`${environment.tidUrl}/oauth/authorize?response_type=code&client_id=${environment.clientId}&redirect_uri=${location.origin + '/login'}&scope=openid ${environment.tidAppName}`);
 }
 
