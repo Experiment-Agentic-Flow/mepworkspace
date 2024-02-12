@@ -1,8 +1,23 @@
-import { ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { ContactResponse, ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { distributorManagementQuery } from './distributor-management.selectors';
 
 describe('DistributorManagement Selectors', () => {
   let storeState: any = null;
+
+  const mockContacts = {
+    itemCount: 1,
+    items: [
+      {
+        id: 'contact-1',
+        relationshipId: 'relationshipId-1',
+        email: 'email-1',
+      },
+    ] as ContactResponse[],
+    pageNumber: 1,
+    pageSize: 1,
+    totalItems: 1,
+    totalPages: 1,
+  } as Paginated<ContactResponse>;
 
   const mockErpVendorsResponse = {
     itemCount: 2,
@@ -91,15 +106,27 @@ describe('DistributorManagement Selectors', () => {
     expect(result).toEqual(mockErpVendorsResponse);
   });
 
-  it('getSelectedRelationshipId() should return the selectedRelationshipId', () => {
-    const result = distributorManagementQuery.getSelectedRelationshipId({
+  it('getContacts() should return the contacts', () => {
+    const result = distributorManagementQuery.getContacts({
       ...storeState,
       distributorManagement: {
         ...storeState.distributorManagement,
-        selectedRelationshipId: 'id-1',
+        contacts: mockContacts,
       },
     });
 
-    expect(result).toEqual('id-1');
+    expect(result).toEqual(mockContacts);
+  });
+
+  it('getSelectedRelationship() should return the selectedRelationship', () => {
+    const result = distributorManagementQuery.getSelectedRelationship({
+      ...storeState,
+      distributorManagement: {
+        ...storeState.distributorManagement,
+        selectedRelationship: { id: 'id-1', erpVendorCode: '1234'}
+      },
+    });
+
+    expect(result).toEqual({ id: 'id-1', erpVendorCode: '1234'});
   });
 });

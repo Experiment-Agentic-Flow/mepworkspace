@@ -61,7 +61,7 @@ const reducer = createReducer(
   })),
   on(DistributorManagementActions.updateRelationshipSuccess, (state) => ({
     ...state,
-    selectedRelationshipId: undefined
+    selectedRelationship: undefined
   })),
   on(DistributorManagementActions.selectedRelationship, (state, action) => ({
     ...state,
