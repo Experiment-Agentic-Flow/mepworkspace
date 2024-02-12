@@ -20,7 +20,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import * as env from '../environments/environment';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { ElectricaldomainCableDataAccessModule } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ElectricaldomainLoadDataAccessModule } from '@hcworkspace/electricaldomain/load/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -28,6 +28,7 @@ import { MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { TranslocoRootModule } from './transloco-root.module';
 
 @NgModule({
   declarations: [AppComponent, RedirectGuard],
@@ -53,6 +54,8 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
      !env.environment.production ? StoreDevtoolsModule.instrument() : [],
 
      SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+       HttpClientModule,
+       TranslocoRootModule,
     ],
   providers: [
        {  provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
