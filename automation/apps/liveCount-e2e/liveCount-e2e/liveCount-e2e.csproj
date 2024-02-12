@@ -640,8 +640,6 @@
     <Folder Include="Features\MeasurementSummary\" />
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
-    <Folder Include="Features\TakeoffManager\TakeoffManagerViews\" />
-    <Folder Include="Features\TakeoffManager\Views\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />
     <Folder Include="Steps\Annotations\LinkedLength\ScaleChange\" />
   </ItemGroup>

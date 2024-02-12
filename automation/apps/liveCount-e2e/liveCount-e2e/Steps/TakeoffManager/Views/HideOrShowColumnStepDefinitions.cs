@@ -15,7 +15,7 @@ using vnui_e2e.TestData.TakeoffManagerGridColumns;
 using Xunit;
 
 
-namespace liveCount_e2e
+namespace liveCount_e2e.Steps.TakeoffManager.Views
 {
   [Binding]
   public class HideOrShowColumnStepDefinitions

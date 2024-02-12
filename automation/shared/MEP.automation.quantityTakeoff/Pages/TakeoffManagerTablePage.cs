@@ -43,6 +43,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewOptionSaveAs = By.XPath("//span[contains(text(), \"Save As\")]");
     private By _byViewOptionsButton = By.CssSelector("dx-button[aria-label=\"more-horizontal\"]");
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
+    private By _byViewSelectorDropdownOptions = By.CssSelector("div[role=\"option\"] div span");
     private By _byColumnOptionsButton = By.Id("columnOptionsButton");
     private By _byColumnOptionApplyChangesButton = By.Id("submitButton");
 
