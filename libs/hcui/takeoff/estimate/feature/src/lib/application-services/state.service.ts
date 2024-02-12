@@ -77,4 +77,5 @@ export abstract class StateService {
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
+  abstract combinePrimaryDrawing();
 }
