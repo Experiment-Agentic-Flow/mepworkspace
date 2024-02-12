@@ -101,6 +101,11 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
+import {
+  StateService as UtilsCommonStateServiceInterface,
+  SharedLegacyUtilsCommonModule,
+} from '@hcworkspace/shared/legacy/utils-common';
 
 if (environment.production) {
   enableProdMode();
@@ -162,7 +167,8 @@ bootstrapApplication(AppComponent, {
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
-      SharedEstimatingUtilitiesRegionsIndustriesModule
+      SharedEstimatingUtilitiesRegionsIndustriesModule,
+      SharedLegacyUtilsCommonModule
     ),
     {
       provide: ENVIRONMENT_TYPE,
@@ -217,5 +223,6 @@ bootstrapApplication(AppComponent, {
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: CtuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: CtuiDiscoveryNAStateService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   ],
 }).catch((err) => console.error(err));

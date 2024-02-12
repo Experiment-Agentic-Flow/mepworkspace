@@ -25,9 +25,10 @@ import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities
 import { ROUTE_PATHS as ROUTE_PATHS_OLD } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AccessDeniedComponent } from '@hcworkspace/shared/application/error/feature';
+import { AntiFeatureFlagGuard, FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 
 export const routes: Routes = [
-  { path: '', redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW, pathMatch: 'full' },
+  { path: '', redirectTo: ROUTE_PATHS.ASSEMBLIES, pathMatch: 'full' },
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -46,7 +47,7 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, AntiFeatureFlagGuard],
     component: AssembliesComponentOld,
     resolve: { AssembliesResolverOld },
     data: {
@@ -58,11 +59,12 @@ export const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
       assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
+      antiFeatureFlagGuard: { name: 'CT_TrimbleCreatorReplacement', redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW, useDefaultRedirect: false },
     },
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES_NEW,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
     component: AssembliesComponent,
     resolve: { AssembliesResolver },
     data: {

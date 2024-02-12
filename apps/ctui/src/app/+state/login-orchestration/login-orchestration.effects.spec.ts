@@ -59,7 +59,7 @@ describe('LoginOrchestrationEffects', () => {
 
     licenseFacadeMock = MockService(LicenseFacade);
     licenseFacadeMock.featureFlagData$ = of ({
-      CT_TrimbleCreatorReplacement: true,
+      CT_TrimbleCreatorReplacement: false,
     } as FeatureFlagsData.FeatureToggleData);
 
     TestBed.configureTestingModule({
@@ -238,6 +238,34 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.navigateToHome$).toBeObservable(actions$);
     expect(subject.navigateToHome$).toSatisfyOnFlush(() => {
       expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+    });
+  });
+
+  it('should navigate to assemblies-new page on createFolderStructureSuccess action', () => {
+    const foldersResponse = [
+      {
+        id: '123',
+        path: 'Folder',
+      },
+      {
+        id: '1234',
+        path: 'Folder1',
+      },
+    ] as AssemblyFolder[];
+
+    const router = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(router, 'navigate');
+    const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+    licenseFacadeStub.featureFlagData$ = of ({
+        CT_TrimbleCreatorReplacement: true,
+      } as FeatureFlagsData.FeatureToggleData);
+    const subject = TestBed.inject(LoginOrchestrationEffects);    
+
+    actions$ = hot('a', { a: AssembliesActionsOld.createFolderStructureSuccess({ folders: foldersResponse }) });
+
+    expect(subject.navigateToHome$).toBeObservable(actions$);
+    expect(subject.navigateToHome$).toSatisfyOnFlush(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['assemblies-new']);
     });
   });
 
