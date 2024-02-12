@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { LoadEntity, LoadFacade, Loading, LoadingOptions, setLoading } from '@hcworkspace/electricaldomain/load/data-access';
+import { LoadEntity, LoadFacade, Loading, LoadingOptions, calculateTruePower, setLoading } from '@hcworkspace/electricaldomain/load/data-access';
 import { decimalPlaceFormatter, isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatInputModule } from '@angular/material/input';
@@ -133,6 +133,7 @@ export class LoadLoadingComponent implements OnInit {
 
     if (this.isValidDesignCurrent) {
       this.UpdateLoading();
+      this.UpdateTruePower();
     }
   }
 
@@ -142,6 +143,7 @@ export class LoadLoadingComponent implements OnInit {
 
     if (this.isValidPowerFactor) {
       this.UpdateLoading();
+      this.UpdateTruePower();
     }
   }
 
@@ -157,5 +159,9 @@ export class LoadLoadingComponent implements OnInit {
   UpdateLoading() {
     //console.log("Called the \"updateLoading\" action");
     this.store.dispatch(setLoading({ loading: this.loading! }));
+  }
+
+  UpdateTruePower(){
+    this.store.dispatch(calculateTruePower());
   }
 }
