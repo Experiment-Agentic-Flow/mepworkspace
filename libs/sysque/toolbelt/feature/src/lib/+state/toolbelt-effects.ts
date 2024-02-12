@@ -1,28 +1,17 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, map } from 'rxjs/operators';
-import {
-  InitializeHangerSpecifications,
-  InitializeHangerSpecificationsSuccess,
-  InitializeSystemInfo,
-  InitializeSystemInfoSuccess,
-  InitializeToolbeltAccordionGroups,
-  InitializeToolbeltAccordionGroupsSuccess,
-  UpdateSystemInfo,
-  UpdateSystemInfoSuccess,
-  getCategoryListAction,
-  getCategoryListActionSuccess,
-  getFittingsListAction,
-  getFittingsListActionSuccess,
-  sendClosePopupAction,
-  sendClosePopupActionSuccess,
-  sendPopupRoutingAction,
-  sendPopupRoutingActionSuccess,
-  InitializeRootPath,
-  InitializeRootPathSuccess,
-} from './toolbelt.actions';
+import { Actions, act, createEffect, ofType } from '@ngrx/effects';
+import { concatMap, map, switchMap } from 'rxjs/operators';
+import {  InitializeHangerSpecifications,  InitializeHangerSpecificationsSuccess,  InitializeSystemInfo,  InitializeSystemInfoSuccess,  InitializeToolbeltAccordionGroups,
+  InitializeToolbeltAccordionGroupsSuccess,  UpdateSystemInfo,  UpdateSystemInfoSuccess,  getCategoryListAction,  getCategoryListActionSuccess,
+  getFittingsListAction,  getFittingsListActionSuccess,  sendClosePopupAction,  sendClosePopupActionSuccess,  sendPopupRoutingAction,  sendPopupRoutingActionSuccess,
+  InitializeRootPath,  InitializeRootPathSuccess,  initializeProjectListSuccess,  initializeProjectList,  initializeWireFillList,  initializeWireFillListSuccess,
+  getProcessFittingStatus,  getProcessFittingStatusSuccess,  getSystemType,  getSystemTypeSuccess,  InitializePanelList,  InitializePanelListSuccess,
+  getDockableCircuitListSuccess,  getDockableCircuitList,  InitializeDockableVariablesSuccess,  InitializeDockableVariables,  updateIsClearance,
+  updateIsClearanceSuccess,  updateOnlyFitting,  updateOnlyFittingSuccess,  updateIsHangerNeeded,  updateIsHangerNeededSuccess,} from './toolbelt.actions';
 
 import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
+import { of } from 'rxjs';
+import { BooleanObject } from '../models/boolean-object';
 
 @Injectable()
 export class ToolbeltEffects {
@@ -120,7 +109,7 @@ export class ToolbeltEffects {
       )
     );
   });
-  
+
   FittingsListAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(getFittingsListAction),
@@ -128,6 +117,115 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .InitializeFittingsList(action.systemName, action.category)
           .pipe(map((data) => data && getFittingsListActionSuccess({ fittingsList: data })))
+      )
+    );
+  });
+  ProjectListAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(initializeProjectList),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeProjectList(action.systemName)
+          .pipe(map((data) => data && initializeProjectListSuccess({ projectList: data })))
+      )
+    );
+  });
+
+  WireFillListAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(initializeWireFillList),
+      concatMap((action) =>
+        this.dataInitializerService
+          .InitializeWireList(action.projectName)
+          .pipe(map((data) => data && initializeWireFillListSuccess({ wireFillList: data })))
+      )
+    );
+  });
+
+  ProcessFittingStatusAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(getProcessFittingStatus),
+      concatMap((action) =>
+        this.dataInitializerService
+          .getProcessStatus()
+          .pipe(map((data: BooleanObject) => data && getProcessFittingStatusSuccess({ status: data })))
+      )
+    );
+  });
+
+  GetSystemTypeAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(getSystemType),
+      concatMap((action) =>
+        this.dataInitializerService
+          .getSystemType(action.systemName)
+          .pipe(map((data: BooleanObject) => data && getSystemTypeSuccess({ isPanelType: data })))
+      )
+    );
+  });
+
+  GetPanelListAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(InitializePanelList),
+      concatMap((action) =>
+        this.dataInitializerService
+          .getDockPanelList()
+          .pipe(map((data) => data && InitializePanelListSuccess({ dockPanelList: data })))
+      )
+    );
+  });
+
+  GetCircuitListAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(getDockableCircuitList),
+      concatMap((action) =>
+        this.dataInitializerService
+          .getCircuitList(action.projectName, action.panelName)
+          .pipe(map((data) => data && getDockableCircuitListSuccess({ circuitList: data })))
+      )
+    );
+  });
+
+  GetDockableVariablesAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(InitializeDockableVariables),
+      concatMap((action) =>
+        this.dataInitializerService
+          .getDockVariables(action.systemName)
+          .pipe(map((data) => data && InitializeDockableVariablesSuccess({ itemList: data })))
+      )
+    );
+  });
+
+  UpdateHangerNeededAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(updateIsHangerNeeded),
+      concatMap((action) =>
+        this.dataInitializerService
+          .updateHangerNeeded(action.systemName, action.isChecked)
+          .pipe(map((data: BooleanObject) => data && updateIsHangerNeededSuccess({ isHangerUpdated: data })))
+      )
+    );
+  });
+
+  UpdateClearanceAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(updateIsClearance),
+      concatMap((action) =>
+        this.dataInitializerService
+          .updateClearance(action.systemName, action.isChecked)
+          .pipe(map((data: BooleanObject) => data && updateIsClearanceSuccess({ isClearanceUpdated: data })))
+      )
+    );
+  });
+
+  UpdateOnlyFittingAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(updateOnlyFitting),
+      switchMap((action) =>
+        this.dataInitializerService
+          .updateOnlyFitting(action.systemName, action.isChecked)
+          .pipe(map((data: BooleanObject) => data && updateOnlyFittingSuccess({ isOnlyFittingUpdated: data })))
       )
     );
   });

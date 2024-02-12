@@ -307,14 +307,14 @@ describe('AssemblyLibrarySearchService', () => {
             componentGroup: 'Hangers',
             unitPrice: 0,
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 5.1, uom: 'C', uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 5.1,  uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 172.62,
                   uomQuantity: 100,
-                  uom: 'C',
+                  
                   currencyCode: 'USD',
                 },
               },
@@ -336,14 +336,14 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: 'B24-120-GLV' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 10.0, uom: 'C', uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 10.0,  uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 488.0,
                   uomQuantity: 100,
-                  uom: 'C',
+                  
                   currencyCode: 'USD',
                 },
               },
@@ -365,13 +365,13 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0, uom: 'C', uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 53.5754,
-                  uom: 'C',
+                  
                   uomQuantity: 100,
                   currencyCode: 'USD',
                 },
@@ -393,13 +393,13 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0, uom: 'C', uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 53.5754,
-                  uom: 'C',
+                  
                   uomQuantity: 100,
                   currencyCode: 'USD',
                 },
@@ -463,13 +463,13 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 172.62,
               currency: 'USD',
-              uom: 'C',
+              
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 5.1,
-              uom: 'C',
+              
               uomQuantity: 100,
             },
           },
@@ -491,13 +491,13 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 488.0,
               currency: 'USD',
-              uom: 'C',
+              
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 10.0,
-              uom: 'C',
+              
               uomQuantity: 100,
             },
           },
@@ -519,13 +519,13 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              uom: 'C',
+              
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 12.0,
-              uom: 'C',
+              
               uomQuantity: 100,
             },
           },
@@ -547,13 +547,13 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              uom: 'C',
+              
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 12.0,
-              uom: 'C',
+              
               uomQuantity: 100,
             },
           },
@@ -583,7 +583,6 @@ describe('AssemblyLibrarySearchService', () => {
               data: {},
               pricing: {
                 list: 123,
-                uom: '456',
                 uomQuantity: 789,
                 currencyCode: 'USD',
               },
@@ -599,7 +598,6 @@ describe('AssemblyLibrarySearchService', () => {
       expect(result.pricing).toEqual(<any>{
         provider: 'traser',
         list: 123,
-        uom: '456',
         uomQuantity: 789,
         currency: 'USD',
       });
@@ -613,7 +611,7 @@ describe('AssemblyLibrarySearchService', () => {
           componentId: 'test1',
           attributes: { measureType: 'Length' } as any,
           references: { catalogNumber: 'SCH16B' } as any,
-          contributors: [{ provider: 'accubid', data: { accubidLabor: 123, uom: '456', uomQuantity: 789 } }] as any,
+          contributors: [{ provider: 'accubid', data: { accubidLabor: 123, uomQuantity: 789 } }] as any,
           componentName: 'string',
           componentGroup: '',
           product: {} as any,
@@ -624,7 +622,6 @@ describe('AssemblyLibrarySearchService', () => {
       expect(result.labor).toEqual(<any>{
         provider: 'accubid',
         value: 123,
-        uom: '456',
         uomQuantity: 789,
       });
     });
@@ -637,7 +634,7 @@ describe('AssemblyLibrarySearchService', () => {
           componentId: 'test1',
           attributes: { measureType: 'Length' } as any,
           references: { catalogNumber: 'SCH16B' } as any,
-          contributors: [{ provider: 'accubid', data: { accubidLabor: 123, uom: '456', uomQuantity: 789 } }] as any,
+          contributors: [{ provider: 'accubid', data: { accubidLabor: 123, uomQuantity: 789 } }] as any,
           componentName: 'string',
           componentGroup: '',
           product: {} as any,
@@ -669,12 +666,11 @@ describe('AssemblyLibrarySearchService', () => {
             data: {},
             pricing: {
               list: 123,
-              uom: '456',
               uomQuantity: 789,
               currencyCode: 'USD',
             },
           },
-          { provider: 'accubid', data: { accubidLabor: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
+          { provider: 'accubid', data: { accubidLabor: 123, uomQuantity: 789, currency: 'USD' } },
         ] as DiscoveryContributor[],
       };
       const assemblyComponentSummary: any = {
@@ -698,14 +694,12 @@ describe('AssemblyLibrarySearchService', () => {
         pricing: {
           provider: 'traser',
           list: 123,
-          uom: '456',
           uomQuantity: 789,
           currency: 'USD',
         } as PricingData,
         labor: {
           provider: 'accubid',
           value: 123,
-          uom: '456',
           uomQuantity: 789,
         } as LaborData,
       };
