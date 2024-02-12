@@ -27,8 +27,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
 
     public Assembly_Edit_After_Takeoff_Steps(
-        ProjectHelper projectHelper, ScenarioContext scenarioContext
-      AssertHelper assertHelper, AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper,
+        ProjectHelper projectHelper, ScenarioContext scenarioContext,
+      AssertHelper assertHelper, AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper
       )
 
     {
