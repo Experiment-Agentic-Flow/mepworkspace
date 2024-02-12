@@ -92,6 +92,7 @@ libs/hcui/wbs/	                                    @@Quantum
 
 libs/livecount/	                                    @@PinkPanther @@Phoenix @@Galaxy
 libs/livecount/connect-viewer/                      @@BlackPanthers
+libs/livecount/jobs/                                @@PinkPanther
 libs/livecount/mep-grid-views/                      @@BlackPanthers
 libs/livecount/models/                              @@BlackPanthers
 libs/livecount/projects/                            @@PinkPanther
@@ -111,7 +112,7 @@ libs/shared/estimating/autocount/	                @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
 libs/shared/estimating/custom-assemblies/	        @@Atom
 libs/shared/estimating/drawings/                    @@PinkPanther
-libs/shared/estimating/estimates/                   @@Beethoven @@Quantum
+libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff/	        @@PinkPanther @@Phoenix
 libs/shared/estimating/symbol-points/               @@PinkPanther
 
@@ -125,7 +126,7 @@ libs/shared/platform/gainsight/                     @@EstimationMepGroup
 libs/shared/platform/mep-authenticate/	            @@EstimationMepGroup
 libs/shared/platform/mep-contacts/	                @@EstimationMepGroup
 libs/shared/platform/mep-license/	                @@EstimationMepGroup @@Quantum
-libs/shared/platform/projects/                      @@Beethoven @@Phoenix
+libs/shared/platform/projects/                      @@Beethoven @@Blaze @@Phoenix @@PinkPanther
 libs/shared/platform/project-files/                 @@PinkPanther @@BlackPanthers
 libs/shared/platform/terms-of-service/	            @@Quantum
 
