@@ -555,7 +555,8 @@
     "library": "Library",
     "customItemText": "Custom Items",
     "estimateItemText": "Estimate Items",
-    "ductwork": "Ductwork"
+    "ductwork": "Ductwork",
+    "takeoffAssistant": "Takeoff Assistant (Beta)"
   },
   "sharedAnnotationsDataAccess": {
     "split": {
@@ -1318,7 +1319,8 @@
     "contacts": "Contacts",
     "attachments": "Document Manager",
     "projects": "Projects",
-    "allEstimates": "All Estimates"
+    "allEstimates": "All Estimates",
+    "companyWBS": "Work Breakdown Structure"
   },
   "linkedView": {
     "nextStepToast": {

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
@@ -62,12 +62,12 @@ describe('CtuiAssembliesStateService', () => {
 
   describe('access3DViewer$', () => {
     [true, false].forEach((value) =>
-      it('should provide value (${value}) based on CT_Access3DViewer feature flag', () => {
+      it('should always be false - to be removed at a later date', () => {
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { CT_Access3DViewer: value } });
         const subject = TestBed.inject(CtuiAssembliesStateService);
 
-        expect(subject.access3DViewer$).toBeObservable(hot('a', { a: value }));
+        expect(subject.access3DViewer$).toBeObservable(hot('a', { a: false }));
       })
     );
   });

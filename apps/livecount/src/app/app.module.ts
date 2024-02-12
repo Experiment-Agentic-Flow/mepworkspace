@@ -155,12 +155,10 @@ import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-aut
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { models3DConfig } from './module-configs/models-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { patternConfig } from './module-configs/pattern.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { getTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -229,7 +227,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedMepLicenseFeatureModule,
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
-    SharedAutocountDataAccessModule.forRoot(patternConfig),
+    SharedAutocountDataAccessModule,
     LivecountJobsDataAccessModule,
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,
@@ -245,7 +243,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedSymbolPointsDataAccessModule,
     SharedLegacyUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),

@@ -1,11 +1,11 @@
-import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { Observable, combineLatest, filter, map, take, withLatestFrom } from 'rxjs';
+import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Observable, Subject, combineLatest, filter, map, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 
@@ -14,7 +14,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
   templateUrl: './split-window-takeoff.component.html',
   styleUrls: ['./split-window-takeoff.component.scss'],
 })
-export class SplitWindowTakeoffComponent implements OnInit {
+export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
 
   private readonly destroy: DestroyRef = inject(DestroyRef);
@@ -26,11 +26,13 @@ export class SplitWindowTakeoffComponent implements OnInit {
 
   private selectedEstimateId: string;
   private userId: string;
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private stateService: StateService,
     private router: Router,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private coreTakeofFacade: CoreTakeoffFacade
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -87,7 +89,7 @@ export class SplitWindowTakeoffComponent implements OnInit {
   private combinePrimaryDrawingWindow() {
     this.stateService.isPrimaryDrawingDetached$
       .pipe(
-        takeUntilDestroyed(this.destroy),
+        takeUntil(this.unsubscribe$),
         withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
         filter(
           ([isPrimaryDrawingDetached, isPrimaryDrawingDetachable]) =>
@@ -131,39 +133,25 @@ export class SplitWindowTakeoffComponent implements OnInit {
     this.activeBottomPanel = panel;
   }
 
-  onLinkChange(linkSnackBarDetails: {
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-    lineItemType: AnnotationGroupType;
-  }) {
-    if (!linkSnackBarDetails.isOpen) {
-      return;
-    }
-    this.stateService.showLinkLineItemSnackbar(
-      linkSnackBarDetails.lineItem.id,
-      linkSnackBarDetails.lineItem.itemDescription,
-      linkSnackBarDetails.lineItemType
-    );
-  }
-
   onSelectItemIdFromAuditTrail(selectedLineItemId: string) {
     this.estimateTakeoffFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
-      this.stateService.updateTakeoffCount(qty?.countedCount || null);
+      this.coreTakeofFacade.updateTakeoffCount(qty?.countedCount || null);
     });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$.pipe(takeUntilDestroyed(this.destroy)).subscribe((qty) => {
-      this.stateService.updateTakeoffLength(qty?.countedLength || null);
+      this.coreTakeofFacade.updateTakeoffLength(qty?.countedLength || null);
     });
   }
 
   ngOnDestroy(): void {
     this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+    this.unsubscribe$.next(); //should be before combinePrimaryDrawing to avoid isPrimaryDrawingDetached$ to emit and navigate again to graphical-takeoff
+    this.stateService.combinePrimaryDrawing();
   }
 }

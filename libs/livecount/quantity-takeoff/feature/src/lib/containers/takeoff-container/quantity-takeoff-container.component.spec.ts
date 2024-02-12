@@ -338,7 +338,6 @@ describe('TakeoffContainerComponent', () => {
     fixture.detectChanges();
 
     expect(component.isNewTakeoffInProgress).toBeFalsy();
-    expect(component.estimateLineItemId).toBeUndefined();
     expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
     expect(component.quantitiesResolvedWithAnnotation).toBeFalsy();
   });

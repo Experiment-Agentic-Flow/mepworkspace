@@ -1,0 +1,189 @@
+using hcui_e2e.Helpers.Takeoff.WBS;
+using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.CustomItem;
+using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using Xunit;
+using static hcui_e2e.Hooks.RegionHooks;
+
+namespace hcui_e2e.Helpers.Takeoff.EstimateItems
+{
+  public class EstimateItemsHelper
+  {
+    private AuditTrailPage _auditTrailPage;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private ContentSearchPage _contentSearchPage;
+    private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
+    private CustomItemPage _customItemPage;
+    private Spinners _spinners;
+    private TakeoffCustomItemSliderPage _takeoffCustomItemSliderPage;
+    private WaitHelper _waitHelper;
+    private WBSHelper _wbsHelper;
+
+    public EstimateItemsHelper(
+        ContentSearchPage contentSearchPage, Spinners spinners,
+       WaitHelper waitHelper, WBSHelper wbsHelper, AuditTrailPage auditTrailPage,
+      CanvasAnnotationHelper canvasAnnotationHelper, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
+      CustomItemPage customItemPage, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      TakeoffCustomItemSliderPage takeoffCustomItemSliderPage
+      )
+
+    {
+      _auditTrailPage = auditTrailPage;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _contentSearchPage = contentSearchPage;
+      _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
+      _customItemPage = customItemPage;
+      _spinners = spinners;
+      _takeoffCustomItemSliderPage = takeoffCustomItemSliderPage;
+      _waitHelper = waitHelper;
+      _wbsHelper = wbsHelper;
+    }
+
+    public void VerifyEstimateItemInEstimateItemsGrid(string regionIndustry, EstimateLineItemData estimateItemData, int lineItemRowindex)
+    {
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      Assert.Equal(estimateItemData.CatalogNumber, _customItemPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      Assert.Equal(estimateItemData.ItemDescription, _customItemPage.ReturnTextForItemDescription(lineItemRowindex));
+      if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
+      {
+        Assert.Equal(estimateItemData.Size, _customItemPage.ReturnTextForSize(lineItemRowindex));
+      }
+      Assert.Equal(estimateItemData.ItemType, _customItemPage.ReturnTextForItemType(lineItemRowindex));
+      Assert.Equal(estimateItemData.Manufacturer, _customItemPage.ReturnTextForManufacturer(lineItemRowindex));
+      Assert.Equal(estimateItemData.Price, _customItemPage.ReturnTextForPrice(lineItemRowindex));
+      Assert.Equal(estimateItemData.Labor, _customItemPage.ReturnTextForLaborHrs(lineItemRowindex));
+      Assert.Equal(estimateItemData.PriceUnit, _customItemPage.ReturnTextForPriceUnit(lineItemRowindex));
+      Assert.Equal(estimateItemData.LaborUnit, _customItemPage.ReturnTextForLaborUnit(lineItemRowindex));
+    }
+
+    public void CreateAndCommitEstimateItem(string regionIndustry, EstimateLineItemData estimateItemData)
+    {
+      _customItemPage.ClickCreateButton();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
+      _createAndTakeoffItemSliderPage.EnterCatalogueNumber(estimateItemData.CatalogNumber);
+      _createAndTakeoffItemSliderPage.SelectItemIs(estimateItemData.MeasureType);
+      _createAndTakeoffItemSliderPage.EnterQuantity(estimateItemData.Quantity);
+
+      if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
+      {
+        EnterSizeValues(estimateItemData);
+        _createAndTakeoffItemSliderPage.EnterItemType(estimateItemData.ItemType);
+      }
+
+      _createAndTakeoffItemSliderPage.EnterManufacturer(estimateItemData.Manufacturer);
+
+      if (!string.IsNullOrEmpty(estimateItemData.WorkBreakdown))
+      {
+        _wbsHelper.SetWBSTag(estimateItemData.WorkBreakdown);
+      }
+
+      _createAndTakeoffItemSliderPage.EnterPrice(estimateItemData.Price);
+      _createAndTakeoffItemSliderPage.EnterLabor(estimateItemData.Labor);
+      _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
+
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(estimateItemData.ItemDescription);
+    }
+
+    public void CreateEstimateItemUsingCoordinatesInTheCanvas
+      (EstimateLineItemData estimateItemData, int[] xyCoords)
+    {
+      _customItemPage.ClickCreateButton();
+      _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
+      _createAndTakeoffItemSliderPage.EnterCatalogueNumber(estimateItemData.CatalogNumber);
+      _createAndTakeoffItemSliderPage.SelectItemIs(estimateItemData.MeasureType);
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+
+      if (estimateItemData.WorkBreakdown != "")
+      {
+        _wbsHelper.SetWBSTag(estimateItemData.WorkBreakdown);
+      }
+
+      _createAndTakeoffItemSliderPage.EnterSizeOne(estimateItemData.SizeOne);
+      _createAndTakeoffItemSliderPage.EnterSizeTwo(estimateItemData.SizeTwo);
+      _createAndTakeoffItemSliderPage.EnterSizeThree(estimateItemData.SizeThree);
+      _createAndTakeoffItemSliderPage.EnterItemType(estimateItemData.ItemType);
+      _createAndTakeoffItemSliderPage.EnterManufacturer(estimateItemData.Manufacturer);
+      _createAndTakeoffItemSliderPage.EnterPrice(estimateItemData.Price);
+      _createAndTakeoffItemSliderPage.EnterLabor(estimateItemData.Labor);
+    }
+
+    public void OpenCreateAndTakeoffEstimateItemSlider()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemPage.ClickCreateButton();
+    }
+
+    public void RetakeoffEstimateItem(int lineItemIndex, string itemDescription, string measureType, string quantity)
+    {
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.ClickOnLineItem(lineItemIndex);
+      _customItemPage.WaitForTakeoffButtonToBeClickableAndVisible();
+      _customItemPage.ClickTakeoffButton();
+      _createAndTakeoffItemSliderPage.SelectItemIs(measureType);
+      _takeoffCustomItemSliderPage.EnterQuantity(quantity);
+      _takeoffCustomItemSliderPage.ClickCommitButton();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void UpdateEstimateItem(EstimateLineItemData editEstimateItemData)
+    {
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.EnterDataInCatalogNumberTextbox(editEstimateItemData.CatalogNumber);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.EnterDataInItemDescriptionTextbox(editEstimateItemData.ItemDescription);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.EnterDataInItemTypeTextbox(editEstimateItemData.ItemType);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.EnterDataInManufacturerTextbox(editEstimateItemData.Manufacturer);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.EnterDataInPriceTextbox(editEstimateItemData.Price);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.EnterDataInLaborTextbox(editEstimateItemData.Labor);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.EnterDataInPriceUnitTextbox(editEstimateItemData.PriceUnit);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.EnterDataInLaborUnitTextbox(editEstimateItemData.LaborUnit);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    private void EnterSizeValues(EstimateLineItemData estimateItemData)
+    {
+      if (!string.IsNullOrEmpty(estimateItemData.SizeOne))
+      {
+        _createAndTakeoffItemSliderPage.EnterSizeOne(estimateItemData.SizeOne);
+      }
+
+      if (!string.IsNullOrEmpty(estimateItemData.SizeTwo))
+      {
+        _createAndTakeoffItemSliderPage.EnterSizeTwo(estimateItemData.SizeTwo);
+      }
+
+      if (!string.IsNullOrEmpty(estimateItemData.SizeThree))
+      {
+        _createAndTakeoffItemSliderPage.EnterSizeThree(estimateItemData.SizeThree);
+      }
+    }
+  }
+}

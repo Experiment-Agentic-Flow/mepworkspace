@@ -71,7 +71,7 @@ describe('ManageProjectComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           }
-        }), 
+        }),
         MockModule(MatTabsModule)
       ],
       declarations: [
@@ -198,8 +198,11 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should populate tabs array', () => {
-      createComponent();
+      createComponent(() => {
+        component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
 
+      });
+      component.onShowing();
       expect(component.tabs.length).toEqual(2);
     });
   });
@@ -217,6 +220,8 @@ describe('ManageProjectComponent', () => {
 
     it('should focus on projectNameInput nativeElement', () => {
       createComponent(() => {
+        component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
+        component.onShowing();
         component.isPopUpVisible = true;
       });
       const compiled = fixture.debugElement.nativeElement;
@@ -308,6 +313,22 @@ describe('ManageProjectComponent', () => {
         });
       });
     });
+
+    describe('when PopupVisible is false', () => {
+      it('should reset which tabs is active', () => {
+        createComponent(() => {
+          component.tabs = [
+            { active: false },
+            { active: true },
+          ];
+        });
+
+        component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
+
+        expect(component.tabs[0].active).toEqual(true);
+        expect(component.tabs[1].active).toEqual(false);
+      })
+    })
   });
 
   describe('clearForm', () => {
@@ -639,7 +660,9 @@ describe('ManageProjectComponent', () => {
 
   describe('onCreateEvent()', () => {
     it('should be called when create button is clicked', () => {
-      createComponent();
+      createComponent(() => {
+        component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
+      });
       const submitSpy = spyOn(component, 'onCreateEvent');
       component.projectForm.setErrors({ whitespace: true });
       component.isPopUpVisible = component.isNewProject = true;
@@ -653,7 +676,9 @@ describe('ManageProjectComponent', () => {
 
     it('should be called on enter key', () => {
       createComponent(() => {
+        component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
         spyOn(component, 'onCreateEvent');
+        component.onShowing();
         component.isPopUpVisible = component.isNewProject = true;
       });
 
@@ -875,8 +900,12 @@ describe('ManageProjectComponent', () => {
 
   describe('onTabChange()', () => {
     it('should change tab', () => {
-      createComponent();
+      createComponent(() => {
+        component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
+      });
 
+
+      component.onShowing();
       component.onTabChange({detail:"projectAddressTab"});
 
       expect(component.tabs[1].active).toEqual(true);
@@ -1071,6 +1100,30 @@ describe('ManageProjectComponent', () => {
       expect(result).toEqual(expected);
     });
   });
+
+  describe('isAddressTabActive()', () => {
+    [true, false]
+    .forEach((value) => {
+      it(`should return ${value} when address tab is active`, () => {
+        createComponent();
+
+        component.tabs = [
+          {
+            id: 'projectTab',
+            active: !value
+          },
+          {
+            id: 'projectAddressTab',
+            active: value
+          }
+        ]
+
+        let result = component.isAddressTabActive();
+
+        expect(result).toEqual(value);
+      })
+    })
+  })
 
   describe('ngOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {

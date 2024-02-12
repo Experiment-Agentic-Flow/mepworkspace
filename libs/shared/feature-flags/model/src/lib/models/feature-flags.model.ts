@@ -39,7 +39,6 @@ export interface IFeatureToggle {
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
-  CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
@@ -62,6 +61,8 @@ export interface IFeatureToggle {
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
+  TruEst_DEV_NewCompanyWBSPage: boolean;
+  CT_TrimbleCreatorReplacement: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -110,7 +111,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
-  CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
@@ -138,6 +138,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
+  TruEst_DEV_NewCompanyWBSPage: boolean;
+  CT_TrimbleCreatorReplacement: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -186,7 +188,6 @@ export const initialFeatureData: FeatureToggleData = {
   CX_Distributor_Management_UK: false,
   TruEst_CX_Supplier_Pricing_UK: false,
   TruEst_HCUI_ClearLocalStorage: false,
-  CT_Access3DViewer: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
@@ -214,4 +215,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AddImageToDrawing: false,
   TruEst_LC_CustomSymbolPoints: false,
   TruEst_ItemLibraryNew: false,
+  TruEst_DEV_NewCompanyWBSPage: false,
+  CT_TrimbleCreatorReplacement: false,
 };
