@@ -46,7 +46,7 @@ export class DistributorManagementFacade {
     this.store.dispatch(DistributorManagementActions.createRelationship({ createRelationshipRequest }));
   }
 
-  selectedRelationshipId(selectedRelationship: any) {
+  selectedRelationship(selectedRelationship: any) {
     this.store.dispatch(DistributorManagementActions.selectedRelationship({ selectedRelationship }));
   }
 
