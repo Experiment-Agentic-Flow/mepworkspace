@@ -330,6 +330,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
+  isOpenFilesBrowser = false;
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationFiltersService: AnnotationFiltersService,
@@ -891,7 +893,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.addImage) {
-      //TODO
+      this.isOpenFilesBrowser = true;
       return;
     }
 

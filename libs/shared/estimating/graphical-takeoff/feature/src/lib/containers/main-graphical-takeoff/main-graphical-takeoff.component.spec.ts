@@ -2112,6 +2112,17 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(autocountFacade.closeContext).toHaveBeenCalled();
         });
       });
+
+      it('should set isOpenFilesBrowser = true when the command is addImage', () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.addImage,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(component.isOpenFilesBrowser).toBe(true);
+      });
     });
 
     describe('processCommand', () => {
