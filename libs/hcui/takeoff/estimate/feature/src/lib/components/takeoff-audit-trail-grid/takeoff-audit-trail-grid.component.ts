@@ -217,14 +217,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         disableItem$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].origin != 'Automatic'))
+            map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].isAutomaticFitting != true))
           ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
               rows?.length > 0 && rows[0].annotationGroupId != null
-                ? rows[0].origin === 'Automatic'
+                ? rows[0].isAutomaticFitting == true
                   ? this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
                   : this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
