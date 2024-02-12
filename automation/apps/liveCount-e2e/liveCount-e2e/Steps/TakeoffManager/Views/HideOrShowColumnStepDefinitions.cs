@@ -13,17 +13,19 @@ using System.Threading;
 using TechTalk.SpecFlow;
 using vnui_e2e.TestData.TakeoffManagerGridColumns;
 using Xunit;
-
+using Xunit.Sdk;
 
 namespace liveCount_e2e.Steps.TakeoffManager.Views
 {
   [Binding]
   public class HideOrShowColumnStepDefinitions
   {
-    private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private TakeoffManagerTableHelper _takeoffManagerTableHelper;
     private Spinners _spinner;
+    private TakeoffManagerTableHelper _takeoffManagerTableHelper;
+    private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private WaitHelper _waitHelper;
     private TakeoffManagerGridColumnNames TakeoffManagerGridColumnNames = JsonConvert.DeserializeObject<TakeoffManagerGridColumnNames>(File.ReadAllText(@"TestData/TakeoffManager/TakeoffManagerGridColumns/TakeoffManagerGridColumnNames.json"));
+
     public HideOrShowColumnStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, TakeoffManagerTableHelper takeoffManagerTableHelper, Spinners spinner)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
@@ -31,30 +33,32 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       _spinner = spinner;
     }
 
-    [Given(@"moves the desired column from the visible list to the hidden list")]
-    public void GivenMovesTheDesiredColumnFromTheVisibleListToTheHiddenList()
-    {
-      _takeoffManagerTableHelper.MoveColumnFromVisibleListToHiddenList(TakeoffManagerGridColumnNames.Count);
-    }
-
-    [Given(@"the estimator clicks on the Column options")]
-    public void GivenTheEstimatorClicksOnTheColumnOptions()
-    {
-      _takeoffManagerTablePage.ClickColumnsOptionsButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
-
-    [Then(@"the moved column should be hidden from the current view")]
-    public void ThenTheMovedColumnShouldBeHiddenFromTheCurrentView()
+    [Then(@"the Count column should be removed from the current view")]
+    public void ThenTheCountColumnShouldBeRemovedFromTheCurrentView()
     {
       Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
     }
 
-    [When(@"applies the changes by clicking on the Apply Changes button")]
-    public void WhenAppliesTheChangesByClickingOnTheApplyChangesButton()
+    [When(@"clicks the Apply Changes button")]
+    public void WhenClicksTheApplyChangesButton()
     {
-      _takeoffManagerTablePage.ClickColumnsOptionsApplyChangesButton();
+      _takeoffManagerTablePage.ClickApplyChangesButtonColumnOptionsModal();
     }
+
+    [When(@"the estimator clicks the Column Options button, and moves the Count field from the Visible list to the Hidden list")]
+    public void WhenTheEstimatorClicksTheColumnOptionsButtonAndMovesTheCountFieldFromTheVisibleListToTheHiddenList()
+    {
+      _takeoffManagerTablePage.ClickColumnsOptionsButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _takeoffManagerTableHelper.MoveColumnFromVisibleListToHiddenList(TakeoffManagerGridColumnNames.Count);
+    }
+
+    [Then(@"the current view should turn to Edited state")]
+    public void ThenTheCurrentViewShouldTurnToEditedState()
+    {
+      Assert.True(_takeoffManagerTablePage.IsEditedTagDisplayed());
+    }
+
   }
 }

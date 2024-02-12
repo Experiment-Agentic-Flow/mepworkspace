@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Internal;
@@ -45,7 +46,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
     private By _byViewSelectorDropdownOptions = By.CssSelector("div[role=\"option\"] div span");
     private By _byColumnOptionsButton = By.Id("columnOptionsButton");
-    private By _byColumnOptionApplyChangesButton = By.Id("submitButton");
+    private By _byApplyChangesButtonColumnOptionModal = By.Id("submitButton");
+    private By _byEditedTag = By.Id("editedTag");
 
     #endregion By Elements
 
@@ -215,7 +217,9 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void ClickColumnsOptionsButton() => ActionsHelper.Click(_byColumnOptionsButton);
 
-    public void ClickColumnsOptionsApplyChangesButton() => ActionsHelper.Click(_byColumnOptionApplyChangesButton);
+    public void ClickApplyChangesButtonColumnOptionsModal() => ActionsHelper.Click(_byApplyChangesButtonColumnOptionModal);
+
+    public bool IsEditedTagDisplayed() => ActionsHelper.IsElementTextPresent(_byEditedTag, "Edited");
 
 
     #endregion Methods
