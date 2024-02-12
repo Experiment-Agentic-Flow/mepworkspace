@@ -53,5 +53,14 @@
     "source": "Quelle",
     "beginYourSearchTextTitle": "Wählen Sie eine Liste aus ",
     "beginYourSearchTextMessage": "Wählen Sie eine Favoritenliste aus, um die Artikel anzuzeigen, die schnell aus der Liste entfernt werden können"
+  },
+  "recommendedItems": {
+    "providerName": "[Recommended Items]",
+    "catalogNumber": "[Catalogue Number]",
+    "description": "[Item Description]",
+    "size": "[Size]",
+    "itemType": "[Item Type]",
+    "manufacturer": "[Manufacturer]",
+    "source": "[Source]"
   }
 }

@@ -6,7 +6,7 @@ import {
   SearchResults,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, mergeMap, toArray } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { RecommendedItemsSearchService } from '../services/recommended-items-search.service';
 import { AnnotationViewModel } from '../models/annotation-view.model';
@@ -20,9 +20,27 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
 
   constructor(private recommendedItemsSearchService: RecommendedItemsSearchService) {}
 
-  runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
-    //Still to implement
+  runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {   
+    let filterKey = null;
+
+    if (searchParams?.filters?.length > 0) {
+      filterKey = searchParams.filters[searchParams.filters.length - 1].filterKey;
+    }
+
+    if (filterKey) {
+      return this.recommendedItemsSearchService.getRecommendedTakeoffItems(filterKey).pipe(
+        mergeMap((r) => r),
+        toArray(),
+        map((results) => {
+          return { data: results };
+        })
+      );
+    }
+    
     return of({ data: [] });
+    
+
+    
   }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {

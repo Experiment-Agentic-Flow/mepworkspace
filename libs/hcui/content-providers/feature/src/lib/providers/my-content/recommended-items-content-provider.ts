@@ -44,14 +44,44 @@ export class RecommendedItemsContentProvider implements ContentProvider {
     return null;
   }
 
-  //This work is part of https://jira.trimble.tools/browse/HON-25050 and has only been added to stop runtime errors.
-  //This should be a copy of tyhe favorite grid columns
-  //Please remove this message when complete
+  getTranslatedFavoriteSource = (cellText: string) => {
+    if (cellText in Catalog) {
+      return this.translocoService.translate(`source.${cellText}`);
+    }
+    return cellText;
+  };
+
   private getGridColumns(): Array<MEPColumnOptions> {
     const allColumns = [
       createColumnOptions({
+        dataField: 'catalogNumber',
+        caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.catalogNumber`),
+      }),
+      createColumnOptions({
         dataField: 'description',
-        caption: 'Description',
+        caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.description`),
+      }),
+      createColumnOptions({
+        dataField: 'size',
+        caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.size`),
+      }),
+      createColumnOptions({
+        dataField: 'itemType',
+        caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.itemType`),
+        allowFiltering: true,
+      }),
+      createColumnOptions({
+        dataField: 'manufacturer',
+        caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.manufacturer`),
+        allowFiltering: true,
+      }),
+      createColumnOptions({
+        dataField: 'source',
+        caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.source`),
+        allowFiltering: true,
+        calculateDisplayValue: (rowData) => {
+          return this.getTranslatedFavoriteSource(rowData.source);
+        },
       }),
     ];
 

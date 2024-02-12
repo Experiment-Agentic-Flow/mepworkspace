@@ -53,5 +53,14 @@
     "source": "Source",
     "beginYourSearchTextTitle": "Select A List",
     "beginYourSearchTextMessage": "Select a Favorite List to show the items that can be quickly taken off from it"
+  },
+  "recommendedItems": {
+    "providerName": "Recommended Items",
+    "catalogNumber": "Catalog Number",
+    "description": "Item Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "source": "Source"
   }
 }

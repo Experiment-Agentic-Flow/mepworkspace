@@ -126,7 +126,9 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
 
     component.componentBusy
       .pipe(takeUntil(this.componentSubscriptionActive))
-      .subscribe((isComponentBusy) => (this.isComponentBusy = isComponentBusy));
+      .subscribe((isComponentBusy) => {
+        this.isComponentBusy = isComponentBusy
+      });
 
     component.rowDblClicked.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((_) => {
       this.itemRowDblClicked.emit();

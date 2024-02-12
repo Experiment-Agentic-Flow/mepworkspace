@@ -55,6 +55,12 @@
     "beginYourSearchTextMessage": "Select a Favourite List to show the items that can be quickly taken off from it"
   },
   "recommendedItems": {
-    "providerName": "Recommended Items"
+    "providerName": "Recommended Items",
+    "catalogNumber": "Catalogue Number",
+    "description": "Item Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "source": "Source"
   }
 }
