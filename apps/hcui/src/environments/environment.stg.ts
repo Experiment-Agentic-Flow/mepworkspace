@@ -45,7 +45,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
-  patternURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   assembliesURI: 'https://stg-services.trimbleplatform.ninja/assemblyservices',
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',

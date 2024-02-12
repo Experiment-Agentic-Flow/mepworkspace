@@ -26,6 +26,13 @@ describe('HcuiEstimatesReducer', () => {
         { id: 'id1', name: 'estimate1', projectId: 'proj_1', laborUnits: LaborUnits.UKLabour },
         { id: 'id2', name: 'estimate2', projectId: 'proj_1', laborUnits: LaborUnits.CHLabour },
       ],
+      allEstimatesInfo: [
+        { id: 'id1', name: 'estimate1', projectId: 'proj_1' },
+        { id: 'id2', name: 'estimate2', projectId: 'proj_1' },
+        { id: 'id1', name: 'estimate1', projectId: 'proj_1' },
+        { id: 'id2', name: 'estimate2', projectId: 'proj_1' },
+        { id: 'id3', name: 'estimate3', projectId: 'proj_2' },
+      ],
       estimatesForProjectStatus: undefined,
     };
 
@@ -35,6 +42,7 @@ describe('HcuiEstimatesReducer', () => {
     );
 
     expect(result.loadedEstimates).toEqual([]);
+    expect(result.allEstimatesInfo).toEqual([{ id: 'id3', name: 'estimate3', projectId: 'proj_2' }]);
     expect(result.estimatesForProjectStatus).toEqual(
       DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess
     );
@@ -272,7 +280,7 @@ describe('HcuiEstimatesReducer', () => {
       allEstimatesInfo: [],
     };
 
-    const estimate = { id: 'test-id', name: 'test' };
+    const estimate = { id: 'test-id', name: 'test', projectId: 'proj_1' };
 
     const result = reducer(<any>state, EstimateActions.createEstimateSuccess({ estimate: <any>estimate }));
 
@@ -288,7 +296,7 @@ describe('HcuiEstimatesReducer', () => {
       allEstimatesInfo: [],
     };
 
-    const estimate = { id: 'test-id', name: 'test' };
+    const estimate = { id: 'test-id', name: 'test', projectId: 'proj_1'};
 
     const result = reducer(
       <any>state,

@@ -86,30 +86,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.downloadCustomContentFamilies();
     this.checkIfMissingFamilies();
     this.cd.detectChanges();
-  }
-
-  downloadCustomContentFamilies() {
-    if(!this.facade.checkIfMissingCustomFamilies()){
-      return;
-    }
-    this.isLoading = true;
-    this.alertType = AlertType.Info;
-    this.alertMessage = '<strong>Downloading</strong>  custom content families';
-    this.downloadProgress = 10;
-    const intervalId = setInterval(() => {
-      this.zone.run(() => {
-        this.cd.detectChanges();
-        this.downloadProgress = (this.downloadProgress || 0) + 20;
-        if (this.downloadProgress >= 100) {
-          clearInterval(intervalId);
-          this.facade.downloadCustomContentFamilies();
-          this.isLoading = false;
-        }
-      });
-    }, 1500);
   }
 
   checkIfMissingFamilies() {
