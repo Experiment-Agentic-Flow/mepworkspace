@@ -45,10 +45,6 @@ export class LoadTruePowerComponent implements OnInit {
     return this.truePowerOptions !== undefined ? this.truePowerOptions?.voltage != 0 : false;
   }
 
-  getStringTruePower(): string {
-    return "True Power";
-  }
-
   get calculatedTruePower(): any {
     //console.log(this.truePowerOptions);
     return this.hasVoltage() ? decimalPlaceFormatter(this.truePowerOptions?.calculatedTruePower!,
@@ -78,7 +74,7 @@ export class LoadTruePowerComponent implements OnInit {
     //console.log("Called update");
     if(isNumberValid(this.calculatedTruePower, this.truePowerOptions!)){
       this.store.dispatch(calculateCurrent());
-      //console.log("Called the \"calculateCurrent\" action");
+      console.log("Called the \"calculateCurrent\" action");
     }
   }
 
