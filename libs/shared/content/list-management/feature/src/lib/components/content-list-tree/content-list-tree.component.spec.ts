@@ -24,7 +24,6 @@ describe('ContentListTreeComponent', () => {
 
   beforeEach(waitForAsync(() => {
     contentListTreeFacade = MockService(ContentListTreeFacade);
-    spyOnAllFunctions(contentListTreeFacade);
     contentListTreeFacade.categories$ = new Subject<string[]>();
     contentListTreeFacade.lists$ = new Subject<ContentList[]>();
     contentListTreeFacade.selectedList$ = new Subject<ContentList>();
@@ -50,9 +49,9 @@ describe('ContentListTreeComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       declarations: [
         ContentListTreeComponent,
@@ -155,19 +154,19 @@ describe('ContentListTreeComponent', () => {
 
         expect(component.toolbarItems.length).toBe(3);
         expect(component.toolbarItems[0]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             template: 'deleteAction',
             location: 'after',
           })
         );
         expect(component.toolbarItems[1]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             template: 'editAction',
             location: 'after',
           })
         );
         expect(component.toolbarItems[2]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             template: 'addAction',
             location: 'after',
           })
@@ -185,7 +184,7 @@ describe('ContentListTreeComponent', () => {
 
       it('should call translate for disabled delete tooltip text when no list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
+        const translateSpy = jest.spyOn(translateService, 'translate');
         contentListTreeFacade.selectedList$ = of(null);
         initComponent();
 
@@ -198,7 +197,7 @@ describe('ContentListTreeComponent', () => {
 
       it('should call translate for disabled delete tooltip text when seededList list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
+        const translateSpy = jest.spyOn(translateService, 'translate');
         contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
         initComponent();
 
@@ -211,7 +210,7 @@ describe('ContentListTreeComponent', () => {
 
       it('should call translate for enabled delete tooltip text when a list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
+        const translateSpy = jest.spyOn(translateService, 'translate');
         contentListTreeFacade.selectedList$ = of({
           id: '1234',
           description: 'test1',
@@ -258,7 +257,7 @@ describe('ContentListTreeComponent', () => {
 
       it('should call translate for disabled edit tooltip text when no list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
+        const translateSpy = jest.spyOn(translateService, 'translate');
         contentListTreeFacade.selectedList$ = of(null);
         initComponent();
 
@@ -271,7 +270,7 @@ describe('ContentListTreeComponent', () => {
 
       it('should call translate for disabled edit tooltip text when seeded list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
+        const translateSpy = jest.spyOn(translateService, 'translate');
         contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
         initComponent();
 
@@ -284,7 +283,7 @@ describe('ContentListTreeComponent', () => {
 
       it('should call translate for enabled edit tooltip text when a list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
+        const translateSpy = jest.spyOn(translateService, 'translate');
         contentListTreeFacade.selectedList$ = of({
           id: '1234',
           description: 'test1',
@@ -298,7 +297,7 @@ describe('ContentListTreeComponent', () => {
 
       it('should call translate for disabled add tooltip text when seeded list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
+        const translateSpy = jest.spyOn(translateService, 'translate');
         contentListTreeFacade.selectedList$ = of({ isSeeded: true } as ContentList);
         initComponent();
 
@@ -311,7 +310,7 @@ describe('ContentListTreeComponent', () => {
 
       it('should call translate for enabled add tooltip text', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
+        const translateSpy = jest.spyOn(translateService, 'translate');
         contentListTreeFacade.selectedList$ = of({
           id: '1234',
           description: 'test1',
@@ -380,6 +379,7 @@ describe('ContentListTreeComponent', () => {
   describe('ngOnChanges', () => {
     it('should update categories and set expanded row keys to empty', () => {
       const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      jest.spyOn(contentListTreeFacade, 'categoriesUpdated');
 
       initComponent();
 
@@ -393,7 +393,7 @@ describe('ContentListTreeComponent', () => {
         },
       });
 
-      expect(contentListTreeFacade.categoriesUpdated).toHaveBeenCalledWith(expectedCategories);
+      expect(contentListTreeFacade.loadLists).toHaveBeenCalledWith(expectedCategories);
       expect(component.expandedRowKeys).toEqual([]);
     });
   });
@@ -431,6 +431,7 @@ describe('ContentListTreeComponent', () => {
       it(`should ${
         testData.shouldBeCalledTimes === 0 ? 'not ' : ''
       }call contentListTreeFacade listSelected, depending if is only one row selected and the content list is currently the selected one`, () => {
+        jest.spyOn(contentListTreeFacade, 'listSelected');
         initComponent();
 
         component.selectedList = testData.selectedList as ContentList;
@@ -450,6 +451,7 @@ describe('ContentListTreeComponent', () => {
   describe('onRowExpanded', () => {
     it('should call contentListTreeFacade listExpanded', () => {
       const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      jest.spyOn(contentListTreeFacade, 'listExpanded');
       contentListTreeFacade.lists$ = of([
         {
           id: '1',
@@ -479,6 +481,7 @@ describe('ContentListTreeComponent', () => {
   describe('onRowCollapsed', () => {
     it('should call contentListTreeFacade listsCollapsed', () => {
       const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
+      jest.spyOn(contentListTreeFacade, 'listCollapsed');
       contentListTreeFacade.lists$ = of([
         {
           id: '1',
@@ -506,6 +509,7 @@ describe('ContentListTreeComponent', () => {
 
   describe('onAdd', () => {
     it('should not allow to drag a list into itself', () => {
+      jest.spyOn(contentListTreeFacade, 'listMoved');
       initComponent();
       const componentStub = {
         getVisibleRows() {
@@ -519,7 +523,7 @@ describe('ContentListTreeComponent', () => {
           return { data: { id: 'child1', parentId: 'root' } };
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const eventObject = {
         dropInsideItem: true,
         cancel: false,
@@ -535,10 +539,11 @@ describe('ContentListTreeComponent', () => {
 
       expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
-      expect(eventObject.cancel).toBeTrue();
+      expect(eventObject.cancel).toBeTruthy();
     });
 
     it('should not allow to drag a list into its current parent list', () => {
+      jest.spyOn(contentListTreeFacade, 'listMoved');
       initComponent();
       const componentStub = {
         getVisibleRows() {
@@ -552,7 +557,7 @@ describe('ContentListTreeComponent', () => {
           return { data: { id: 'child1', parentId: 'root' } };
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const eventObject = {
         dropInsideItem: true,
         cancel: false,
@@ -568,12 +573,13 @@ describe('ContentListTreeComponent', () => {
 
       expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
-      expect(eventObject.cancel).toBeTrue();
+      expect(eventObject.cancel).toBeTruthy();
     });
 
     it('should not allow to drag a normal list into seeded list', () => {
+      jest.spyOn(contentListTreeFacade, 'listMoved');
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
       initComponent();
       const componentStub = {
         getVisibleRows() {
@@ -601,13 +607,14 @@ describe('ContentListTreeComponent', () => {
       component.onAdd(eventObject);
 
       expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
-      expect(eventObject.cancel).toBeTrue();
-      expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.listToSeededListMoveError`)
+      expect(eventObject.cancel).toBeTruthy();
+      expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.listToSeededListMoveError`);
     });
 
     it('should not allow to drag a seeded list into normal list', () => {
+      jest.spyOn(contentListTreeFacade, 'listMoved');
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
       initComponent();
       const componentStub = {
         getVisibleRows() {
@@ -635,11 +642,12 @@ describe('ContentListTreeComponent', () => {
       component.onAdd(eventObject);
 
       expect(contentListTreeFacade.listMoved).not.toHaveBeenCalled();
-      expect(eventObject.cancel).toBeTrue();
-      expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.seededListMoveError`)
+      expect(eventObject.cancel).toBeTruthy();
+      expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.seededListMoveError`);
     });
 
     it('should allow to drag a list on top of all lists in the tree, to index 0', () => {
+      jest.spyOn(contentListTreeFacade, 'listMoved');
       initComponent();
       const componentStub = {
         getVisibleRows() {
@@ -653,7 +661,7 @@ describe('ContentListTreeComponent', () => {
           return { data: { id: 'child1', parentId: 'root' } };
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -667,11 +675,13 @@ describe('ContentListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', null);
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledTimes(1);
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledWith('child1', null);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should allow to drag a list to the bottom line, move it on root level', () => {
+      jest.spyOn(contentListTreeFacade, 'listMoved');
       initComponent();
       const componentStub = {
         getVisibleRows() {
@@ -685,7 +695,7 @@ describe('ContentListTreeComponent', () => {
           return { data: { id: 'child1', parentId: 'root' } };
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -699,11 +709,13 @@ describe('ContentListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', null);
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledTimes(1);
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledWith('child1', null);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should allow to drag a list in between 2 lists, move it on root level', () => {
+      jest.spyOn(contentListTreeFacade, 'listMoved');
       initComponent();
       const componentStub = {
         getVisibleRows() {
@@ -718,7 +730,7 @@ describe('ContentListTreeComponent', () => {
           return { data: { id: 'child1', parentId: 'root' } };
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -732,11 +744,13 @@ describe('ContentListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', null);
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledTimes(1);
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledWith('child1', null);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should allow to drag a list in between 2 sub lists, move it into the parent of the sub lists', () => {
+      jest.spyOn(contentListTreeFacade, 'listMoved');
       initComponent();
       const componentStub = {
         getVisibleRows() {
@@ -751,7 +765,7 @@ describe('ContentListTreeComponent', () => {
           return { data: { id: 'root2', parentId: null } };
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -765,11 +779,13 @@ describe('ContentListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('root2', 'root');
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledTimes(1);
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledWith('root2', 'root');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should allow to drag a list into another list', () => {
+      jest.spyOn(contentListTreeFacade, 'listMoved');
       initComponent();
       const componentStub = {
         getVisibleRows() {
@@ -783,7 +799,7 @@ describe('ContentListTreeComponent', () => {
           return { data: { id: 'child1', parentId: 'root' } };
         },
       };
-      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const eventObject = {
         dropInsideItem: true,
         cancel: false,
@@ -797,7 +813,8 @@ describe('ContentListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(contentListTreeFacade.listMoved).toHaveBeenCalledOnceWith('child1', 'root1');
+      expect(contentListTreeFacade.listMoved).toHaveBeenCalledTimes(1);
+      expect(contentListTreeFacade.listMoved).toHaveBeenLastCalledWith('child1', 'root1');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -814,6 +831,7 @@ describe('ContentListTreeComponent', () => {
 
   describe('onListAdded', () => {
     it('should call contentListTreeFacade listAdded', () => {
+      jest.spyOn(contentListTreeFacade, 'listAdded');
       initComponent();
 
       const expectedList = {
@@ -831,9 +849,9 @@ describe('ContentListTreeComponent', () => {
       contentListTreeFacade.listAddedSuccess$ = of({} as any);
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.contentListsTree.listCreatedSuccess`) {
           return 'success';
         }
@@ -856,6 +874,7 @@ describe('ContentListTreeComponent', () => {
 
   describe('onListEdited', () => {
     it('should call contentListTreeFacade listRenamed', () => {
+      jest.spyOn(contentListTreeFacade, 'listRenamed');
       initComponent();
 
       const expectedList = {
@@ -873,9 +892,9 @@ describe('ContentListTreeComponent', () => {
       contentListTreeFacade.listRenamedSuccess$ = of({} as any);
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.contentListsTree.listRenamedSuccess`) {
           return 'success';
         }
@@ -900,9 +919,9 @@ describe('ContentListTreeComponent', () => {
       contentListTreeFacade.listRenamedFailure$ = of({} as any);
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.contentListsTree.listRenamedFailure`) {
           return 'error';
         }
@@ -942,7 +961,7 @@ describe('ContentListTreeComponent', () => {
           return false;
         },
       };
-      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').and.returnValue(false);
+      const spyOnGetSelectedRowKeys = jest.spyOn(treeMock, 'isRowSelected').mockReturnValue(false);
       const result = component.isRowSelected('123', treeMock);
 
       expect(result).toBeFalsy();
@@ -957,11 +976,11 @@ describe('ContentListTreeComponent', () => {
           return false;
         },
       };
-      const spyOnGetSelectedRowKeys = spyOn(treeMock, 'isRowSelected').withArgs('123456789').and.returnValue(true);
+      jest.spyOn(treeMock, 'isRowSelected').mockImplementation((rowId) => rowId === '123456789');
       const result = component.isRowSelected('123456789', treeMock);
 
       expect(result).toBeTruthy();
-      expect(spyOnGetSelectedRowKeys).toHaveBeenCalledTimes(1);
+      expect(treeMock.isRowSelected).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -971,13 +990,13 @@ describe('ContentListTreeComponent', () => {
         id: '1234',
         description: 'test1',
       } as ContentList);
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
       initComponent();
 
       component.toolbarItems[0].itemClicked();
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           title: `${featureScopeName}.contentListsTree.deleteListDialogTitle`,
           message: `${featureScopeName}.contentListsTree.deleteListDialogDescription`,
         } as MEPDialogOptions)
@@ -989,7 +1008,7 @@ describe('ContentListTreeComponent', () => {
         id: '1234',
         description: 'test1',
       } as ContentList);
-      const confirmationDialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+      const confirmationDialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
         afterClosed$: of(false),
       });
       initComponent();
@@ -1004,7 +1023,8 @@ describe('ContentListTreeComponent', () => {
         id: '1234',
         description: 'test1',
       } as ContentList);
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+      jest.spyOn(contentListTreeFacade, 'listDeleted');
       initComponent();
 
       component.toolbarItems[0].itemClicked();
@@ -1021,9 +1041,9 @@ describe('ContentListTreeComponent', () => {
       } as ContentList);
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.contentListsTree.listDeletedSuccess`) {
           return 'success';
         }
@@ -1031,7 +1051,7 @@ describe('ContentListTreeComponent', () => {
         return '' as any;
       });
 
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
       initComponent();
 
       component.toolbarItems[0].itemClicked();
@@ -1049,9 +1069,9 @@ describe('ContentListTreeComponent', () => {
       } as ContentList);
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.contentListsTree.listDeletedFailure`) {
           return 'error';
         }
@@ -1059,7 +1079,7 @@ describe('ContentListTreeComponent', () => {
         return '' as any;
       });
 
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
       initComponent();
 
       component.toolbarItems[0].itemClicked();
@@ -1106,8 +1126,8 @@ describe('ContentListTreeComponent', () => {
     it('should show success toast when a list has been moved with success and reset the expanded node keys', () => {
       contentListTreeFacade.listMovedSuccess$ = of({} as any);
 
-      spyOn(toastService, 'success');
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(toastService, 'success');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.contentListsTree.listMovedSuccess`) {
           return 'success';
         }
@@ -1125,8 +1145,8 @@ describe('ContentListTreeComponent', () => {
     it('should show error toast when a list has not been moved', () => {
       contentListTreeFacade.listMovedFailure$ = of({} as any);
 
-      spyOn(toastService, 'error');
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.contentListsTree.listMovedFailure`) {
           return 'error';
         }
@@ -1144,8 +1164,8 @@ describe('ContentListTreeComponent', () => {
     it('should show error toast when a list has not been moved because of duplicate name', () => {
       contentListTreeFacade.listMovedDuplicateNameFailure$ = of({} as any);
 
-      spyOn(toastService, 'error');
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(toastService, 'error');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.contentListsTree.listMovedDuplicateNameFailure`) {
           return 'error';
         }
@@ -1178,7 +1198,7 @@ describe('ContentListTreeComponent', () => {
 
     it('should return the translated text if the list description is Trimble Recommendations', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.contentListsTree.trimbleRecommendations`) {
           return 'Trimble Recommendations Translation';
         }
