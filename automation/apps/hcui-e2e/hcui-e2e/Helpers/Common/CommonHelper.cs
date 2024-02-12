@@ -660,5 +660,12 @@ namespace hcui_e2e.Helpers.Common
         _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem, toastMessageDataList[5]);
       }
     }
+
+    public void CommonStepsToCreateProject()
+    {
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+    }
   }
 }
