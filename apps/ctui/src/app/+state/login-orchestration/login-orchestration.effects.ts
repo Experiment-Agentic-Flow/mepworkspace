@@ -1,18 +1,29 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { concatMap, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesActions as AssembliesActionsOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) {}
+  private isTrimbleCreatorReplacementActive = false;
+
+  constructor(
+    private actions$: Actions,
+    private router: Router,
+    private customerFacade: CustomerFacade,
+    private licenseFacade: LicenseFacade
+  ) {
+    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe((data) => {
+      this.isTrimbleCreatorReplacementActive = data.CT_TrimbleCreatorReplacement;
+    });
+  }
 
   sameCustomerSelection$ = createEffect(
     () =>
@@ -66,17 +77,26 @@ export class LoginOrchestrationEffects {
         ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
         ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
       ),
-      mergeMap((action) => [
-        LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
-        AssembliesActions.createFolderStructure(),
-      ])
+      concatMap((action) => {
+        if (this.isTrimbleCreatorReplacementActive) {
+          return [
+            LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+            AssembliesActionsOld.createFolderStructure(),
+          ]
+        } else {
+          return [
+            LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+          ]
+        }
+      })
     )
   );
 
+  // TODO - to be removed when isTrimbleCreatorReplacementActive is deleted
   navigateToHome$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AssembliesActions.createFolderStructureSuccess),
+        ofType(AssembliesActionsOld.createFolderStructureSuccess),
         tap(() => this.router.navigate(['assemblies']))
       ),
     { dispatch: false }
