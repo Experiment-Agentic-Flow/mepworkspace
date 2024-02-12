@@ -36,11 +36,9 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
         })
       );
     }
-    
-    return of({ data: [] });
-    
-
-    
+    else{
+      return of({ data: [] });
+    }
   }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {

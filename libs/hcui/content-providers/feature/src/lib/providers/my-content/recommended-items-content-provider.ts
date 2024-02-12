@@ -44,7 +44,7 @@ export class RecommendedItemsContentProvider implements ContentProvider {
     return null;
   }
 
-  getTranslatedFavoriteSource = (cellText: string) => {
+  getTranslatedItemsSource = (cellText: string) => {
     if (cellText in Catalog) {
       return this.translocoService.translate(`source.${cellText}`);
     }
@@ -80,7 +80,7 @@ export class RecommendedItemsContentProvider implements ContentProvider {
         caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.source`),
         allowFiltering: true,
         calculateDisplayValue: (rowData) => {
-          return this.getTranslatedFavoriteSource(rowData.source);
+          return this.getTranslatedItemsSource(rowData.source);
         },
       }),
     ];

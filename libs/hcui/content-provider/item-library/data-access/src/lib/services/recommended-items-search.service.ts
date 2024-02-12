@@ -60,7 +60,6 @@ export class RecommendedItemsSearchService implements OnDestroy {
         }
       });
       return mappedItems;
-
     }));
   }
 
