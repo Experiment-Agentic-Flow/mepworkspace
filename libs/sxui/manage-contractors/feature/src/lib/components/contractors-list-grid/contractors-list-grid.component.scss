@@ -17,7 +17,7 @@
 }
 
 #contractors-list-grid {
-  height: calc(100vh - 174px);
+  height: calc(100vh - 200px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -92,6 +92,11 @@
 
   .dx-datagrid .dx-header-filter.dx-header-filter-empty {
     color: rgb(148 148 148 / 50%) !important;
+  }
+
+  .contractors-count {
+    padding: 8px 0 8px 0;
+    font-size: 14px;
   }
 }
 

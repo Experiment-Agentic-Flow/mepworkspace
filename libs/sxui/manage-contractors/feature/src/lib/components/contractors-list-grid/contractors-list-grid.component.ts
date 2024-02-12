@@ -13,12 +13,13 @@ import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
 import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
   templateUrl: './contractors-list-grid.component.html',
   styleUrls: ['./contractors-list-grid.component.scss'],
-  providers: [ContractorsListGridConfig, ContractorsListGridColumnDefinition],
+  providers: [ContractorsListGridConfig, ContractorsListGridColumnDefinition]
 })
 export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -35,6 +36,11 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   isAssignPopupVisible$: Observable<boolean>;
   isUploadPopupVisible$: Observable<boolean>;
   isEditPopupVisible$: Observable<boolean>;
+  contractorsCount: MEPToolbarItem = {
+    text: 'Contractor',
+    location: 'before',
+    cssClass: 'countOrders'
+  };
 
   private unsubscribe$ = new Subject<void>();
 
@@ -44,7 +50,8 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     private translocoService: TranslocoService,
     private cdref: ChangeDetectorRef,
     private gridConfig: ContractorsListGridConfig
-  ) {}
+  ) {
+  }
 
   ngOnInit() {
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
@@ -92,10 +99,13 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.headerFilter = {
       visible: true,
-      texts: { ok: `${this.translocoService.translate('manageContractors.contractorsListGrid.apply')}` },
+      texts: { ok: `${this.translocoService.translate('manageContractors.contractorsListGrid.apply')}` }
     };
     this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
     this.gridOptions.onCellClick = this.onCellClick.bind(this);
+    this.gridOptions.onContentReady = (e) => {
+      this.contractorsCount.text = `${e.component.getDataSource().items().length} Contractors`;
+    };
   }
 
   onUpdate(data): void {
