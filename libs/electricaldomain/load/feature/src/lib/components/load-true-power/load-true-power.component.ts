@@ -39,6 +39,9 @@ export class LoadTruePowerComponent implements OnInit {
     });
   }
 
+  showForm(): boolean {
+    return this.truePowerOptions !== undefined;
+  }
 
   hasVoltage(): boolean {
     //console.log(this.truePowerOptions?.voltage);
