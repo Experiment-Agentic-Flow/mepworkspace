@@ -473,3 +473,8 @@
   (snackbarCancel)="onManageSymbolPointsCancelled()"
   [config]="snackbarService.manageSymbolPointsConfig"
 ></mep-snackbar>
+
+<mep-upload-image-to-connect
+  [(isOpenFilesBrowser)]="isOpenFilesBrowser"
+  (onCloseFilesBrowser)="isOpenFilesBrowser = false"
+></mep-upload-image-to-connect>
