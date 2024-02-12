@@ -5,7 +5,6 @@ import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { SYSTEM_OPTIONS_FACADE_TOKEN, ISystemOptionsFacade } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-options-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
 import { Observable } from 'rxjs';
-import { SystemState } from '../models/system-state';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
@@ -42,17 +41,22 @@ export class SysqueSystemOptionsComponent implements OnInit {
   disabled: boolean = false;
   displayExpr: string = '';
   categories = SystemCategories.getSystemCategories();
-  
+
   constructor(@Inject(SYSTEM_OPTIONS_FACADE_TOKEN) private systemOptionsFacade: ISystemOptionsFacade) { }
 
+
   ngOnInit(): void {
+
     this.systemOptionsFacade.showWindow();
+    this.systemState = this.systemOptionsFacade.getSystemState();      
+
     this.validateApply();
   }
 
   validateApply() {
+
     if (this.data.buttonLabel === 'Apply') {
-      this.systemState = this.systemOptionsFacade.getSystemState();
+      this.systemState = this.systemOptionsFacade.getSystemState();      
       this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
       this.selectedCategory = this.systemState?.selectedCategory;
       this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
@@ -73,6 +77,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   validateCreateButton() {
+    
     this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);
     if (this.isCreateButtonDisabled || this.systemName.trim() === '') {
       this.showAlert();
@@ -138,11 +143,20 @@ export class SysqueSystemOptionsComponent implements OnInit {
           this.showAlertOnSystemExists();
         } else {
           this.systemOptionsFacade.updateSystemInfo(this.systemName);
-          localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
-          localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true');
+          this.notifyForUpdateSystemList();
+
           this.closeWindow();
         }
       });
+    }
+  }
+  notifyForUpdateSystemList() {
+    if(this.data.buttonLabel == 'Create'){
+    localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS) ;
+    localStorage.setItem(GlobalConstants.SYSTEM_CREATION_SUCCESS, 'true')}
+    else{
+      localStorage.removeItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS) ;
+      localStorage.setItem(GlobalConstants.SYSTEM_RENAMED_SUCCESS, 'true')
     }
   }
 

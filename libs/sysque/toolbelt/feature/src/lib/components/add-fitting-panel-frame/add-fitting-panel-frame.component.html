@@ -32,12 +32,11 @@
   </div>
   <ng-container style="height: 350px">
 
-    <sysque-category-scope
-    
+    <sysque-category-scope 
       [addFittingMode]="true"
       [manageMode]="false"
       [categoryList$]="categoryList$"
-      [fittingsList]="addFittingState.fittingList"
+      [fittingsList]="fittingsList"
       [defaultCategory]="addFittingState.selectedCategory"
       (categoryChanged)="onCategoryChanged($event)"
     >

@@ -419,7 +419,7 @@ describe('LicenseFacade', () => {
 
       expect(emits).toEqual([false]);
     });
-    
+
   });
 
   [true, false].forEach((value) => {
@@ -529,6 +529,36 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureDistributorManagementNAMech$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureNewCompanyWBSPage$ should return TruEst_DEV_NewCompanyWBSPage FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_NewCompanyWBSPage: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureNewCompanyWBSPage$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureDevRecommendedTakeoff$ should return TruEst_DEV_RecommendedProducts FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_RecommendedProducts: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureDevRecommendedTakeoff$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });

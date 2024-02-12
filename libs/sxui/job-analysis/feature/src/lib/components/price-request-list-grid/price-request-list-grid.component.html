@@ -5,7 +5,7 @@
     </div>
   </div>
 
-  <div id="jobAnalysisListGrid">
+  <div id="jobAnalysisListGrid" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <dx-data-grid
       #priceRequestDataGrid
       id="jobAnalysisTableGrid"

@@ -63,11 +63,6 @@ export abstract class StateService {
     estimateId: string;
     annotationGroupId: string;
   });
-  abstract showLinkLineItemSnackbar(
-    selectedLineItemId: string,
-    itemDescription: string,
-    lineItemType: AnnotationGroupType
-  );
   abstract initializeGraphicalTakeoffStateForSaga();
   abstract startDeleteTakeoff(deleteItem: {
     estimateLineItemId: string;
@@ -82,6 +77,5 @@ export abstract class StateService {
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
-  abstract updateTakeoffCount(quantity: number);
-  abstract updateTakeoffLength(quantity: number);
+  abstract combinePrimaryDrawing();
 }

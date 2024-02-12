@@ -1,12 +1,19 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxPopupModule } from 'devextreme-angular';
 import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
+import { LinkEstimateWithoutProjectComponent } from './components/link-estimate-without-project/link-estimate-without-project.component';
+import { SetProjectComponent } from './components/set-project/set-project.component';
+import { featureScopeFactory } from './transloco.scope';
 
 export const sharedEstimatesFeatureScopeName = 'mepEstimates';
 
@@ -19,8 +26,19 @@ export const sharedEstimatesFeatureScopeName = 'mepEstimates';
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepDialogModule,
+    SharedPlatformProjectsFeatureModule,
+    DxPopupModule,
+    ScrollingModule,
+    FormsModule,
   ],
-  declarations: [EstimateGridComponent],
-  exports: [EstimateGridComponent],
+  declarations: [EstimateGridComponent, LinkEstimateWithoutProjectComponent, SetProjectComponent],
+  exports: [EstimateGridComponent, LinkEstimateWithoutProjectComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ]
 })
 export class SharedEstimatingEstimatesFeatureModule {}

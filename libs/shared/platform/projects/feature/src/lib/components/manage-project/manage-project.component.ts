@@ -67,6 +67,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   selectedTab: number;
   PROJECT_DESCRIPTION_MAX_LENGTH = 1024;
   tabs = [];
+  isAddressActive: boolean = false;
+
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -83,13 +85,16 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.isPopUpVisible?.currentValue) {
       this.resetProjectForm();
+      this.isAddressActive = false;
+    } else {
+      this.setTabs();
     }
   }
 
   ngOnInit() {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
       this.selectedProject = <any>project;
-      this.addressUuid = project.address?.text;
+      this.addressUuid = project?.address?.text;
 
       if (!this.isNewProject) {
         this.setEditValues();
@@ -106,19 +111,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
       this.currentUserId = userId;
     });
-    
-    this.tabs = [
-      {
-        active: true,
-        id: 'projectDetailsTab',
-        label: this.translocoService.translate('projects.tab.projectDetails')
-      },
-      {
-        active: false,
-        id: 'projectAddressTab',
-        label: this.translocoService.translate('projects.tab.projectAddress')
-      }
-    ];
   }
 
   onCreateEvent() {
@@ -133,10 +125,12 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       this.onCreateWithoutAddress();
     }
   }
-  
+
   onTabChange(event: any) {
     this.tabs.forEach(x => x.active = false);
     this.tabs.find(x => x.id === event.detail).active = true;
+
+    this.isAddressActive = this.isAddressTabActive();
   }
 
   private onCreateWithAddress() {
@@ -243,6 +237,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.open.emit();
   }
 
+  isAddressTabActive(): boolean{
+    return this.tabs.find(x => x.active).id === 'projectAddressTab';
+  }
+
   private resetProjectForm() {
     if (!this.isNewProject) {
       this.projectsFacade.loadUsersForProject(this.selectedProject.id);
@@ -325,6 +323,22 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnDestroy() {
     this.unsubscribe.next();
+  }
+
+
+  private setTabs() {
+    this.tabs = [
+      {
+        active: true,
+        id: 'projectDetailsTab',
+        label: this.translocoService.translate('projects.tab.projectDetails')
+      },
+      {
+        active: false,
+        id: 'projectAddressTab',
+        label: this.translocoService.translate('projects.tab.projectAddress')
+      }
+    ];
   }
 
   private createProject(addressUuid: string = null) {
