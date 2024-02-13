@@ -188,14 +188,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeCommand: CanvasCommand = null;
   activeCanvasToolName: string;
 
-  readonly isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
+  readonly isMultiPageRunInProgress$ = this.activeCanvasService.isMultiPageRunInProgress$;
   isMultiPageRunDrawingChanged = false;
 
   readonly scales$ = combineLatest([
     this.annotationsFacade.annotationGroups$,
     this.scalesService.scales$,
     this.stateService.selectedDrawing$,
-    this.activeCanvasService.multiPageRunInprogress$,
+    this.activeCanvasService.isMultiPageRunInProgress$,
   ]).pipe(
     map(([annotations, scales, drawing, isMultiPageRun]) => {
       if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || isMultiPageRun) {
@@ -473,7 +473,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
         let shouldCancelRun = false;
 
-        if (!this.activeCanvasService.isMultiPageRunInprogress) {
+        if (!this.activeCanvasService.isMultiPageRunInProgress) {
           if (this.drawingChanged) {
             shouldCancelRun = true;
           } else if (previousDrawing) {
@@ -1304,7 +1304,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private tryContinueMultiPageRun(selectedDrawing: Drawing) {
     if (
-      this.activeCanvasService.isMultiPageRunInprogress &&
+      this.activeCanvasService.isMultiPageRunInProgress &&
       selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId
     ) {
       switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
