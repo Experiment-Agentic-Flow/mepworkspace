@@ -71,7 +71,7 @@ const estimatesReducer = createReducer(
   on(EstimateActions.loadEstimatesInfo, (state) => ({ ...state, loaded: false, estimateLaborChangeSaving: false })),
   on(EstimateActions.loadEstimatesInfoSuccess, (state, action) => ({
     ...state,
-    allEstimatesInfo: action.estimates.map((estimate) => ({ id: estimate.id, name: estimate.name })),
+    allEstimatesInfo: action.estimates.map((estimate) => ({ id: estimate.id, name: estimate.name, projectId: estimate.projectId})),
     loaded: true,
   })),
   on(EstimateActions.loadEstimate, (state, action) => ({
