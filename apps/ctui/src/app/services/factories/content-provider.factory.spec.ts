@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/ctui/content-providers/feature';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';

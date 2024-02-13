@@ -1,0 +1,23 @@
+<div
+ class="assembly-content-container fx-layout-column fx-flex-fill"
+  *transloco="let t; read: 'assemblies.assembliesContentSearch'"
+>
+  <div class="assembly-toolbar-container  fx-flex-48">
+    <dx-toolbar class="assembly-dx-toolbar">
+      <dxi-item location="before">
+        <a id="estimateTakeoffSearch" class="btn btn-light trimble-icon-anchor toolbar-button" [class.active]="true">
+          <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
+          <span class="custom-item-icon-text toolbar-tab-text"> {{ t('library') }}</span>
+        </a>
+      </dxi-item>
+    </dx-toolbar>
+  </div>
+  <div id="assemblyContentSearchContainer" class="fx-flex">
+    <mep-content-search
+      id="assemblyContentSearch"
+      data-test="new-content-search"
+      [options]="contentSearchOptions"
+      (searchReady)="onContentSearchReady($event)"
+    ></mep-content-search>
+  </div>
+</div>

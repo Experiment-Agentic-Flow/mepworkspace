@@ -19,3 +19,6 @@ export * from './lib/models/distributor-contact-operations.model';
 export * from './lib/models/distributor-settings.enum';
 export * from './lib/models/distributor-user-response.model';
 export * from './lib/models/distributor-user.model';
+export * from './lib/models/distributor.-summary.model';
+export * from './lib/models/contractor-summary.model';
+export * from './lib/models/address-response.model';

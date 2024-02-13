@@ -7,49 +7,80 @@
     <div *ngIf="activeTab === 'Keyboard Shortcuts'">
       <div class="keyboard-shortcuts">
         <div class="keyboard-shortcuts-content" *ngFor="let item of items">
-          <label class="feature-shortcut">{{ item.label }}</label>
-          <select id="myComboBox" [(ngModel)]="selectedValue">
-            <option value="" disabled selected hidden>Modifiers</option>
-            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
-          </select>
-          <select id="myComboBox" [(ngModel)]="selectedValue">
-            <option value="" disabled selected hidden>Key 1</option>
-            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
-          </select>
-          <select id="myComboBox" [(ngModel)]="selectedValue">
-            <option value="" disabled selected hidden>Key 2</option>
-            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
-          </select>
+          <label class="feature-shortcut">{{ item.optionMenu }}</label>
+          <dx-select-box [items]="optionsKeyOne" [placeholder]="'Modifier'"
+            (onValueChanged)="onValueChanged('modifiers', item, $event)" [value]="setDefaultModifierShortcuts(item)"></dx-select-box>
+          <dx-select-box [items]="optionsKeyTwo" [placeholder]="'Key 1'"
+            (onValueChanged)="onValueChanged('keyOne', item, $event)" [value]="setDefaultKeyOneShortcuts(item)"></dx-select-box>
+          <dx-select-box [items]="optionsKeyThree" [placeholder]="'Key 2'"
+            (onValueChanged)="onValueChanged('keyTwo', item, $event)" [value]="setDefaultKeyTwoShortcuts(item)"></dx-select-box>
+          <div *ngIf="isApplyButtonClicked && isElementInvalid(item)">
+            <span id="iconAlert" class="error-icon" (mouseover)="showErrorMessage(item)">
+              &#9888;
+            </span>
+            <dx-tooltip
+            target="#iconAlert"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            position="top"
+            [hideOnOutsideClick]="false"
+          > 
+          <div>{{errorMessage}}</div>
+        </dx-tooltip>
+          </div>
         </div>
       </div>
       <div class="restore-button">
-        <dx-button id="restore-button-content" class="revert-container" text="{{data.restoreName}}"></dx-button>
+        <dx-button id="restore-button-content" class="revert-container" text="{{data.restoreName}}" (onClick)="onRevertClick()"></dx-button>
       </div>
     </div>
+
     <div *ngIf="activeTab === 'Preferences'" class="preferences-container">
       <div class="preferences">
-        <div class="switch-elements" *ngFor="let item of switchOptions">
-          <label>{{item}}</label>
-          <modus-switch></modus-switch>
+        <div class="switch-elements">
+          <label>Enable Tool Tips</label>
+          <dx-switch [value]="isEnableTooltips" (onValueChanged)="onEnableClick($event)"></dx-switch>
+        </div>
+        <div class="switch-elements">
+          <label>Enable Worksharing Alerts</label>
+          <dx-switch [value]="isWorksharingAlerts" (onValueChanged)="onWorksharingClick($event)"></dx-switch>
+        </div>
+        <div class="switch-elements">
+          <label>Edit and Delete in Add Fittings view only</label>
+          <dx-switch [value]="isEditDeleteAddFitting" (onValueChanged)="onEditDeleteAddFittingClick($event)"></dx-switch>
+        </div>
+        <div class="switch-elements">
+          <label>Auto Process Nominal Size Values</label>
+          <dx-switch [value]="isNominalSize" (onValueChanged)="onNominalSizeClick($event)"></dx-switch>
         </div>
 
-        <div class="description-element" *ngFor="let descriptions of descriptionOptions">
-          <label>{{descriptions}}</label>
-          <select id="myComboBox" [(ngModel)]="selectedValue">
-            <option value="" disabled selected hidden>None</option>
-            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
-          </select>
+        <div class="description-container">
+          <div class="description-element">
+            <label>Image Description</label>
+            <dx-select-box [items]="imageDescription"
+              (onValueChanged)="onImageDescritpionChanged($event)" [value]="imageDescriptionChanged"></dx-select-box>
+          </div>
+          <div class="description-element">
+            <label>Alternate Description</label>
+            <dx-select-box [items]="alternateDescription"
+              (onValueChanged)="onAlternateDescritpionChanged($event)" [value]="alternateDescriptionChanged"></dx-select-box>
+          </div>
         </div>
 
-        <div class="selection-element-container" *ngFor="let numberOption of numberOptions">
-          <label>{{numberOption}}</label>
-          <input id="point-size-input" type="number" placeholder="" min="1" max="200" />
+        <div class="selection-element-container">
+          <label>Fitting Rotation Angle Increment(degrees)</label>
+          <input id="rotation-angle" type="number" placeholder="" value="fittingRotation" min="1" max="200"
+            (input)="onFittingRotationChange($event)" />
+          <label>SysQue Connect Size(inches)</label>
+          <input id="connect-size" type="number" value="connectSize" placeholder="" min="1" max="200"
+            (input)="onConnectSizeChange($event)" />
         </div>
       </div>
     </div>
 
   </div>
   <div class="bottom-container">
-    <dx-button id="apply-button" class="apply-container" text="{{data.applyName}}"></dx-button>
+    <dx-button id="apply-button" class="apply-container" text="{{data.applyName}}"
+      (onClick)="onApplyClick($event)" [disabled]="isApplyButtonDisabled"></dx-button>
   </div>
 </sysque-popup>
