@@ -163,11 +163,7 @@ export class DistributorsGridComponent implements OnInit {
             resolve({data: relationships, totalCount: response.totalItems})
           }
         }
-      ),
-      (error) => {
-        this.showBusy = false;
-        reject({data: [], totalCount: 0});
-      }
+      )
     });
   };
 
@@ -220,8 +216,14 @@ export class DistributorsGridComponent implements OnInit {
       });
 
       this.distributorManagementFacade.contacts$.pipe(skip(1)).subscribe((response) => {
-        if(response && response.items) {
-          resolve({ contacts: response.items, totalPages: response.totalPages });
+        switch(true) {
+          case response !== undefined && response?.items?.length > 0:
+            resolve({ contacts: response.items, totalPages: response.totalPages });
+            break;
+
+          case response === null:
+            resolve({ contacts: [], totalPages: 0 });
+            break;
         }
       })
     });

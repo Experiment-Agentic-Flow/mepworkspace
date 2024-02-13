@@ -11,7 +11,7 @@ import { RelationshipStatusCellTemplateComponent } from '../templates/relationsh
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
-      isVendorCodeVisible$: EMPTY,
+      showAdditionalColumns$: EMPTY,
     });
     TestBed.configureTestingModule({
       imports: [
@@ -48,6 +48,13 @@ describe('DistributorsGridColumnDefinition', () => {
             templateName: 'addressTemplate',
             component: DistributorAddressCellTemplateComponent,
           },
+        },
+      },
+      {
+        propertyName: 'emailAddresses',
+        expected: {
+          dataField: 'emailAddresses',
+          visible: true
         },
       },
       {
@@ -88,7 +95,7 @@ describe('DistributorsGridColumnDefinition', () => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
         const stateService = TestBed.inject(StateService);
-        stateService.isVendorCodeVisible$ = of(true);
+        stateService.showAdditionalColumns$ = of(true);
         transloco.translate = <T>() => {
           return <any>'caption';
         };

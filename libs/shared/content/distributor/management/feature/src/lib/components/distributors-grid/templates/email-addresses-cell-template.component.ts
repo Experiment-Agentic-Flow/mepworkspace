@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
+  selector: 'mep-email-addresses-template',
   template: `
     <div
       *dxTemplate="let cell of 'emailAddressesTemplate'"
