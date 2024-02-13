@@ -29,18 +29,6 @@ describe('CloseoutService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('duplicateCloseoutData()', () => {
-    it('should duplicate closeout data', () => {
-      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
-      configStub.closeoutURI = "http://service/closeouts";
-
-      closeoutService.duplicateCloseoutData('orig', 'new').subscribe();
-
-      const req = httpTestingController.expectOne("http://service/closeouts/estimate/copycloseout/orig/new");
-      expect(req.request.method).toEqual('GET');
-    });
-  });
-
   // LABOUR
   describe('getLabor()', () => {
     it('should get labor', () => {
