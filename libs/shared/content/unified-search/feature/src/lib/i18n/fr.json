@@ -3,8 +3,7 @@
     "addSearchItem": "Ajouter l'article",
     "createNewItem": "Créer un nouvel article",
     "filterIconTooltip": "Filtrer les résultats",
-    "itemsSelected": "Article(s) sélectionné(s)",
-    "linkToTakeoff": "[Link To Takeoff]"
+    "itemsSelected": "Article(s) sélectionné(s)"
   },
   "defaultComponents": {
     "searchBar": {

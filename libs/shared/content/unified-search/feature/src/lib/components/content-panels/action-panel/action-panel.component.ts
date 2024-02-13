@@ -19,7 +19,6 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
 
   @Output() addItem = new EventEmitter<any>();
   @Output() createItem = new EventEmitter<any>();
-  @Output() linkItem = new EventEmitter<any>();
 
   private readonly unsubscribe = new Subject<void>();
 
@@ -66,10 +65,6 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
 
   addSearchItemClicked() {
     this.addItem.emit();
-  }
-
-  linkToTakeoffClicked() {
-    this.linkItem.emit();
   }
 
   createNewItemClicked() {
