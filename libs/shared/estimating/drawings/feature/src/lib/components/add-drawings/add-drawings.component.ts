@@ -1,8 +1,5 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import {
-  DrawingsFacade,
-  DrawingsService
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ACCEPTED_FILE_EXTENSIONS,
   ConnectFileOrFolderItem,
@@ -26,7 +23,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
-  
+
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
   readonly uploadTabId = 'uploadDrawingId';
@@ -46,7 +43,6 @@ export class AddDrawingsComponent implements OnDestroy {
     uploadSuccessIcon: boolean;
   }[] = [];
   rootFolderId: string;
-  isNotInvitedToProjectDialogVisible: boolean;
   fileName: string;
 
   readonly drawingsFilesOrFolders$ = combineLatest([
@@ -84,7 +80,7 @@ export class AddDrawingsComponent implements OnDestroy {
     private readonly drawingsFacade: DrawingsFacade,
     private readonly drawingsService: DrawingsService,
     private readonly stateService: StateService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 
@@ -94,9 +90,6 @@ export class AddDrawingsComponent implements OnDestroy {
     });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      if (!selectedProject) {
-        this.toggleNotInvitedToProjectDialog(true);
-      }
       this.stateService.getFilesAndFolders();
       this.rootFolderId = selectedProject?.rootId;
     });
@@ -182,9 +175,5 @@ export class AddDrawingsComponent implements OnDestroy {
     this.uploadInProgress = false;
     this.uploadMoreEnabled = false;
     this.filesToUpload = [];
-  }
-
-  toggleNotInvitedToProjectDialog(visible: boolean) {
-    this.isNotInvitedToProjectDialogVisible = visible;
   }
 }

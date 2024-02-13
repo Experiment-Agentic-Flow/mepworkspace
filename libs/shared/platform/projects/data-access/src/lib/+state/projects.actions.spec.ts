@@ -133,6 +133,18 @@ describe('Projects Actions', () => {
     expect(fromProjects.getProjectFailure({ errorMessage: 'failed' }).type).toBe('[Projects] Get Project Failure');
   });
 
+  it('should return requestProject action', () => {
+    expect(fromProjects.requestAccess('test').type).toBe('[Projects] Request Access');
+  });
+
+  it('should return requestAccessSuccess action', () => {
+    expect(fromProjects.requestAccessSuccess().type).toBe('[Projects] Request Access Success');
+  });
+
+  it('should return requestAccessFailure action', () => {
+    expect(fromProjects.requestAccessFailure({ errorMessage: 'failed' }).type).toBe('[Projects] Request Access Failure');
+  });
+
   it('should return getFilesAndFolders action', () => {
     expect(fromProjects.getFilesAndFolders().type).toEqual('[Files And Folders] Get Files And Folders');
   });

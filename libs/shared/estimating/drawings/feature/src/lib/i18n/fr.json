@@ -128,6 +128,14 @@
       "message": "Vous essayez d'ajouter des dessins à un travail qui a été lié à un projet Trimble Connect. Vous n'êtes actuellement pas autorisé à ajouter des fichiers à ce projet.",
       "disclaimer": "Veuillez contacter les administrateurs du projet pour vous inviter à ce projet. Lorsque vous aurez été invité à ce projet, vous pourrez alors ajouter des dessins.",
       "OkButtonText": "Ok"
+    },
+    "requestAccess": {
+      "title": "Request Access",
+      "message1": "In order to add drawings to this job, you need permissions to the associated",
+      "message2": ". You can request access here, or contact the project administrator for help.",
+      "trimbleConnect": " Trimble Connect project",
+      "requestAccessButtonText": "Request Access",
+      "cancelButtonText": "Cancel"
     }
   },
   "graphicalTakeoff": {

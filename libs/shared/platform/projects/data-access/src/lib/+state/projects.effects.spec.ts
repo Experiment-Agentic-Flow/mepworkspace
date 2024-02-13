@@ -749,6 +749,48 @@ describe('ProjectsEffects', () => {
     });
   });
 
+  describe('requestAccess', () => {
+    it('should use projects service and toastService to send the request and report on successful action', () => {
+      effects = TestBed.inject(ProjectsEffects);
+
+      const response = of({
+        status: 201,
+        statusText: 'Created',
+        ok: true,
+        type: HttpEventType.Response,
+        body: {} as any,
+      } as HttpResponse<Object>);
+
+      const projectService = TestBed.inject(ProjectsService);
+      const toastService = TestBed.inject(ToastService);
+      projectService.requestAccess = jasmine.createSpy('requestAccess').and.returnValue(response);
+      toastService.success = jasmine.createSpy('success');
+
+      let result;
+      effects.requestAccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.requestAccess('projectId'));
+
+      expect(projectService.requestAccess).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledOnceWith('projects.requestSent', '', 5000);
+    });
+
+    it('should use projects service and toastService to send the request and report on failed action', () => {
+      effects = TestBed.inject(ProjectsEffects);
+
+      const projectService = TestBed.inject(ProjectsService);
+      const toastService = TestBed.inject(ToastService);
+      projectService.requestAccess = jasmine.createSpy('requestAccess').and.returnValue((throwError(() => 'error')));;
+      spyOn(toastService, 'error');
+
+      let result;
+      effects.requestAccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.requestAccess('projectId'));
+
+      expect(projectService.requestAccess).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledOnceWith('projects.failedToSendRequestForAccess', '', 5000);
+    });
+  });
+
   describe('getFilesAndFolders$', () => {
     it('should get files and folders for current project', (done) => {
       projectsFacade.selectedProjectId$ = of('selected-project-id');

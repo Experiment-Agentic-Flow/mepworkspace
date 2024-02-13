@@ -1,0 +1,25 @@
+@import 'trimbleThemes/theme.scss';
+
+.dialog-content {
+  padding-bottom: 8px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.dialog-message {
+  padding-bottom: 20px;
+  line-height: 21px;
+  & .dialog-bolded {
+    font-weight: 700;
+    line-height: 24px;
+  }
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

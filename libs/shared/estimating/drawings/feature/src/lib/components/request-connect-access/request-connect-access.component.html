@@ -1,0 +1,22 @@
+<div *transloco="let t; read: 'drawingsFeature'">
+  <div class="dialog-content">
+    <svg-icon src="/assets/estimation/images/permissions.svg"></svg-icon>
+    <div class="dialog-message">
+      {{ t('newDrawingList.requestAccess.message1')
+      }}<b class="dialog-bolded">{{ t('newDrawingList.requestAccess.trimbleConnect') }}</b
+      >{{ t('newDrawingList.requestAccess.message2') }}
+    </div>
+  </div>
+  <div class="dialog-buttons">
+    <button id="closeRequestProjectAccess" class="theme-button-secondary btn-secondary" (click)="onClose()">
+      {{ t('newDrawingList.requestAccess.cancelButtonText') }}
+    </button>
+    <button
+      id="submitRequestProjectAccess"
+      class="theme-button-primary btn-primary"
+      (click)="requestAccessConnectProject()"
+    >
+      {{ t('newDrawingList.requestAccess.requestAccessButtonText') }}
+    </button>
+  </div>
+</div>
