@@ -48,9 +48,9 @@ describe('FeatureGuard', () => {
     });
 
     [
-      { useDefaultRedirect: true, redirectTo: '', expected: 'projects' },
-      { useDefaultRedirect: true, redirectTo: 'url', expected: 'projects' },
-      { useDefaultRedirect: false, redirectTo: '', expected: 'projects' },
+      { useDefaultRedirect: true, redirectTo: '', expected: '' },
+      { useDefaultRedirect: true, redirectTo: 'url', expected: '' },
+      { useDefaultRedirect: false, redirectTo: '', expected: '' },
       { useDefaultRedirect: false, redirectTo: 'url', expected: 'url' },
     ].forEach((testCase) => {
       it(`should navigate the ${
@@ -102,9 +102,9 @@ describe('FeatureGuard', () => {
     });
 
     [
-      { useDefaultRedirect: true, redirectTo: '', expected: 'projects' },
-      { useDefaultRedirect: true, redirectTo: 'url', expected: 'projects' },
-      { useDefaultRedirect: false, redirectTo: '', expected: 'projects' },
+      { useDefaultRedirect: true, redirectTo: '', expected: '' },
+      { useDefaultRedirect: true, redirectTo: 'url', expected: '' },
+      { useDefaultRedirect: false, redirectTo: '', expected: '' },
       { useDefaultRedirect: false, redirectTo: 'url', expected: 'url' },
     ].forEach((testCase) => {
       it(`should navigate the ${
