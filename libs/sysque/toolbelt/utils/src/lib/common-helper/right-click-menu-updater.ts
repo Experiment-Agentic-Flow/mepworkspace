@@ -1,6 +1,7 @@
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 export class RightClickMenuUpdater {
+    excludedShapes: string[] = ['CustomContent', 'BuildingLayout', 'Accessories', 'Equipment', 'Assemblies']
     takeOffItems = [
         { text: '0.5x0.5' },
         { text: '0.75x0.75' },
@@ -14,21 +15,47 @@ export class RightClickMenuUpdater {
         { text: '4x4' },
     ];
     menuItems: any = [];
+    windowName: string = '';
 
-    menuItemsUpdate(item: Item, defaultCategory: string) : any{
+    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string) : any{
+      this.windowName = windowName;
+      if(this.windowName === "Dockable"){
+        return this.menuItemsUpdateDockable(item, defaultCategory);
+      } else if(this.windowName === "AddFittings" || this.windowName === "ManageMode"){
+        return this.menuItemsUpdateAddFittingsAndManageMode(item);
+      } 
+      return this.menuItems;
+    }
+
+    menuItemsUpdateDockable(item: Item, defaultCategory: string) : any{
       this.menuItems = [];
       if(item.image === null || item.image === undefined || item.image === ''){
         this.menuItems.push({ text: 'Copy' }, { text: 'Delete' }, { text: 'Download Latest Fitting' });
         return this.menuItems;
       }else if (item.itemType === 'ElectricalTypeItems') {
-        this.updateMenuItemsForElectricalTypeItems(item);
+        this.dockableElectricalTypeItems(item);
       } else if (item.itemType === 'AddDefaultItem') {
-        this.updateMenuItemsForAddDefaultItems(item, defaultCategory);
+        this.dockableAddDefaultItems(item, defaultCategory);
       }
       return this.menuItems;
-  }
+    }
 
-  updateMenuItemsForElectricalTypeItems(item: Item) {
+    menuItemsUpdateAddFittingsAndManageMode(item: Item) : any{
+      this.menuItems = [];
+      if(item.image === null || item.image === undefined || item.image === ''){
+        this.menuItems.push({ text: 'Copy' }, { text: 'Delete' });
+        return this.menuItems;
+      }else if (item.itemType === 'ElectricalTypeItems') {
+        this.addFittingsManageModeElectricalTypeItems();
+      } else if (item.itemType === 'AddDefaultItem') {
+        this.addFittingsManageModeAddDefaultItems(item);
+      }
+      return this.menuItems;
+    }
+
+  // #region Dockable menu options
+
+  dockableElectricalTypeItems(item: Item) {
     if (!item.isSysQueConnectOn) {
         this.menuItems.push({ text: 'Copy' }, { text: 'Duplicate' });
       if (!item.isEditViewSettings) {
@@ -42,27 +69,25 @@ export class RightClickMenuUpdater {
     }
   }
 
-  updateMenuItemsForAddDefaultItems(item: Item, defaultCategory: string) {
+  dockableAddDefaultItems(item: Item, defaultCategory: string) {
     if (!item.isSysQueConnectOn && item.shape != 'Assemblies') {
-        this.menuItems.push({ text: 'Copy' });
+      this.menuItems.push({ text: 'Copy' });
     }
 
-    this.checkOptionsTakeOffAndTakeOffCuIn(item);
-
-    const excludedShapes = ['CustomContent', 'BuildingLayout', 'Accessories', 'Equipment', 'Assemblies']
+    this.dockableTakeOffAndTakeOffCuIn(item);
 
     if (!item.isSysQueConnectOn) {
-      if (!excludedShapes.includes(item.shape)) {
-        this.optionsForOtherShapes(item);
+      if (!this.excludedShapes.includes(item.shape)) {
+        this.dockableForOtherShapes(item);
       } else {
-        this.optionsForSelectedShapes(item, defaultCategory);
+        this.dockableForSelectedShapes(item, defaultCategory);
       }
     }
   }
 
-  checkOptionsTakeOffAndTakeOffCuIn(item: Item) {
+  dockableTakeOffAndTakeOffCuIn(item: Item) {
     if (item.isHanger == null || (item.isHanger == '' && !item.isEnabled)) {
-        this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
+      this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
       if (item.offSetType != null && item.offSetType != '' && item.fittingType == 'MultiPort' 
             && !item.offSetType.includes('Two Point Saddle') && !item.offSetType.includes('Kick 90')
       ) {
@@ -71,7 +96,7 @@ export class RightClickMenuUpdater {
     }
   }
 
-  optionsForOtherShapes(item: Item) {
+  dockableForOtherShapes(item: Item) {
     const isFittingTypeTee = (item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee');
     const isBendTypeValid = (item.bendType === null || item.bendType === '');
     const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.includes('saddle'));
@@ -83,9 +108,9 @@ export class RightClickMenuUpdater {
       }
       if (!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub) {
         if (item.isDefault) {
-            this.menuItems.push({ text: 'Remove default' });
+          this.menuItems.push({ text: 'Remove default' });
         } else {
-            this.menuItems.push({ text: 'Set as default' });
+          this.menuItems.push({ text: 'Set as default' });
         }
       }
       this.menuItems.push({ text: 'Disable' });
@@ -98,7 +123,7 @@ export class RightClickMenuUpdater {
     this.menuItems.push({ text: 'Download Latest Fitting' });
   }
 
-  optionsForSelectedShapes(item: Item, defaultCategory: string) {
+  dockableForSelectedShapes(item: Item, defaultCategory: string) {
     if (item.isHanger && !item.isEnabled) {
       if (defaultCategory === 'Conduit' || defaultCategory === 'FieldFabConduit') {
         this.menuItems.push({ text: 'Take Off as MultiRack Hanger', items: this.takeOffItems });
@@ -106,13 +131,66 @@ export class RightClickMenuUpdater {
       this.menuItems.push({ text: 'Place Hanger' });
     }
     if (!item.isEnabled && item.shape != 'Assemblies' && !item.isEditViewSettings) {
-        this.menuItems.push({ text: 'Edit' });
+      this.menuItems.push({ text: 'Edit' });
     }
     if (!item.isEditViewSettings) {
-        this.menuItems.push({ text: 'Delete' });
+      this.menuItems.push({ text: 'Delete' });
     }
     if (item.shape != 'Assemblies' && item.shape != 'CustomContent' && item.id != null) {
-        this.menuItems.push({ text: 'Download Latest Fitting' });
+      this.menuItems.push({ text: 'Download Latest Fitting' });
     }
   }
+
+  // #endregion
+
+  // #region Add Fittings and Manage Mode menu options
+
+  addFittingsManageModeElectricalTypeItems() {
+    this.menuItems.push({ text: 'Copy' }, { text: 'Edit' }, { text: 'Delete' });
+    if(this.windowName === "AddFittings"){
+      this.menuItems.push({ text: 'Go to this folder' });
+    }
+  }
+
+  addFittingsManageModeAddDefaultItems(item: Item) {
+    if(item.shape !== "Assemblies"){
+      this.menuItems.push({ text: 'Copy' });
+    }
+    if(!this.excludedShapes.includes(item.shape)){
+      this.addFittingsManageModeForOtherShapes(item);
+    }else{
+      this.addFittingsManageModeForSelectedShapes(item);
+    }
+    if(this.windowName === "AddFittings"){
+      this.menuItems.push({ text: 'Go to this folder' });
+    }
+  }
+
+  addFittingsManageModeForOtherShapes(item: Item) {
+    const isFittingTypeTee = (item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee');
+    const isBendTypeValid = (item.bendType === null || item.bendType === '');
+    const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.includes('saddle'));
+    const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.includes('stub'));
+
+    if(!item.isEnabled){
+      this.menuItems.push({ text: 'Edit' }, { text: 'Delete' }, { text: 'Disable' });
+      if(!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub){
+        if (item.isDefault) {
+          this.menuItems.push({ text: 'Remove default' });
+        } else {
+          this.menuItems.push({ text: 'Set as default' });
+        }
+      }
+    }else{
+      this.menuItems.push({ text: 'Enable' }, { text: 'Delete' });
+    }
+  }
+
+  addFittingsManageModeForSelectedShapes(item: Item) {
+    if(!item.isEnabled){
+      this.menuItems.push({ text: 'Edit' }, { text: 'Delete' });
+    }
+  }
+
+  // #endregion
 }

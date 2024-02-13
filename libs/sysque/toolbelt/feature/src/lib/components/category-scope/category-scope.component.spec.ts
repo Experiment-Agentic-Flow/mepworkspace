@@ -224,9 +224,45 @@ describe('CategoryScopeComponent', () => {
 
   it('should add "Copy" and "Duplicate" to defaultItems', () => {
     component.isMenuUpdated = false;
-    const item = {
+    const item: Item = {
       itemType: "ElectricalTypeItems",
       isSysQueConnectOn: false,
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
     };
     component.updateMenuItems(item);
 
@@ -240,10 +276,45 @@ describe('CategoryScopeComponent', () => {
 
   it('should add "Copy" to defaultItems', () => {
     component.isMenuUpdated = false;
-    const item = {
+    const item: Item = {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
-      Shape: "Conduit"
+      shape: "Conduit",
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
     };
     component.updateMenuItems(item);
 

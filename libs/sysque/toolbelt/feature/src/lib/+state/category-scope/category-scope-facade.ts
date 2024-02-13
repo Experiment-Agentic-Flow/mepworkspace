@@ -16,16 +16,14 @@ import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/too
     providedIn: 'root'
 })
 export class CategoryScopeFacade implements ICategoryScopeFacade {
-    menuUpdater = new RightClickMenuUpdater();
-    tooltipInfo = new TooltipItemInfo();
     constructor(private localStorageService: LocalStorageService, private backendService: BackendService) { }
 
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
     }
 
-    menuItemsUpdate(item: Item, defaultCategory: string): any{
-        return this.menuUpdater.menuItemsUpdate(item, defaultCategory);
+    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any{
+        return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName);
     }
 
     downloadFitting(itemId: string): boolean {
@@ -37,6 +35,6 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     }
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
     }
 }

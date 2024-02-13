@@ -8,6 +8,8 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
+import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
+import { QueryList } from '@angular/core';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModePanelFrameComponent;
@@ -57,7 +59,30 @@ describe('ManageModePanelFrameComponent', () => {
     expect(storageEventListenerSpy).toHaveBeenCalledWith(mockEvent);
   });
 
- 
+  it('should close all other context menus on context menu showing', () => {
+    const contextMenu1 = { visible: true };
+    const contextMenu2 = { visible: true };
+  
+    const contextMenus = new QueryList<DxContextMenuComponent>();
+    contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
+  
+    component.contextMenus = contextMenus;
+  
+    component.onContextMenuShowing({ component: contextMenu1 });
+  
+    expect(contextMenu1.visible).toBe(true);
+    expect(contextMenu2.visible).toBe(false);
+  });
+
+  it('should call preventDefault when onRightClick is called', () => {
+    const event = {
+      preventDefault: jest.fn()
+    } as unknown as MouseEvent;
+
+    component.onRightClick(event);
+
+    expect(event.preventDefault).toHaveBeenCalled();
+  });
 
   it('should handle value change', () => {
     const testValue = 'testValue';
