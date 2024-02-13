@@ -14,19 +14,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-    <Compile Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
-    <EmbeddedResource Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-    <EmbeddedResource Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
-    <None Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-    <None Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
-    <SpecFlowFeatureFiles Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-    <SpecFlowFeatureFiles Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Features\TakeoffManager\TakeoffManagerViews\**" />
-    <SpecFlowObsoleteCodeBehindFiles Remove="Steps\TakeoffManager\TakeoffManagerViews\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <UpToDateCheckInput Remove="features\annotations\unlinkedlength\annotationproperties\CreateNewStyleFromCanvas.feature" />
   </ItemGroup>
   <ItemGroup>
@@ -336,9 +323,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Dimension\DimensionData.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\Canvas\DrawingScale.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\DrawingData\DrawingData.json">

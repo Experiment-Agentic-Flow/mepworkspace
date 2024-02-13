@@ -108,4 +108,8 @@ export class ManageContractorsFacade {
   resetDistributorContactsData(): void {
     this.store.dispatch(ManageContractorsActions.resetDistributorContactsData());
   }
+
+  resetContractorsGridData(): void {
+    this.store.dispatch(ManageContractorsActions.resetContractorsGridData());
+  }
 }
