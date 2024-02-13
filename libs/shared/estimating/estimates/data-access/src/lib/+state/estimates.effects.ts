@@ -99,13 +99,22 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   editEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.editEstimate),
-      withLatestFrom(this.estimatesFacade.allEstimates$),
-      switchMap(([action, estimates]) => {
+      withLatestFrom(this.estimatesFacade.allEstimates$, this.projectsFacade.allUserProjects$),
+      switchMap(([action, estimates, allUserProjects]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
+            let projectName = allUserProjects.find((project) => project.id === data.projectId)?.name || '';
+            if (!projectName && data.projectId) {
+              projectName = this.translocoService.translate('mepEstimates.projectWithoutAccess');
+            }
+            const dataWithProjectName = {
+              ...data,
+              projectName: projectName,
+            };
+
             const emits: Action[] = [
               EstimateActions.editEstimateSuccess({
-                estimate: data,
+                estimate: dataWithProjectName,
                 removeFromActiveEstimates: Boolean(action.removeFromActiveEstimates),
               }),
             ];

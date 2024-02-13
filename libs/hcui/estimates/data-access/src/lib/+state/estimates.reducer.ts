@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
@@ -30,7 +30,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   pendingEstimate: null,
   pendingEstimateMode: PendingEstimateMode.None,
   hasEstimatesWithoutProject: false,
-  duplicateEstimateInformation: null
+  duplicateEstimateInformation: null,
 };
 
 const estimatesReducer = createReducer(
@@ -62,16 +62,38 @@ const estimatesReducer = createReducer(
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
   })),
-  on(EstimateActions.createEstimateSuccess, EstimateActions.editEstimateSuccess, (state, action) => ({
+  on(EstimateActions.createEstimateSuccess, (state, action) => ({
     ...state,
     isSpinnerVisible: false,
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
-    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.estimate.id, name: action.estimate.name}],
+    allEstimatesInfo: [...state.allEstimatesInfo, { id: action.estimate.id, name: action.estimate.name }],
   })),
+  on(EstimateActions.editEstimateSuccess, (state, action) => {
+    const actionEstimateInfo: EstimateInfo = {
+      id: action.estimate.id,
+      name: action.estimate.name,
+      estimatorName: action.estimate.estimatorName,
+      dueDate: action.estimate.dueDate,
+      createdDate: action.estimate.createdDate,
+      status: action.estimate.status,
+      projectId: action.estimate.projectId,
+      projectName: action.estimate.projectName,
+    };
+    const updatedEstimatesInfo = state.allEstimatesInfo.map((x) =>
+      x.id === action.estimate.id ? actionEstimateInfo : x
+    );
+    return {
+      ...state,
+      isSpinnerVisible: false,
+      pendingEstimate: null,
+      pendingEstimateMode: PendingEstimateMode.None,
+      allEstimatesInfo: updatedEstimatesInfo,
+    };
+  }),
   on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
     ...state,
-    hasEstimatesWithoutProject: action.hasEstimatesWithoutProject
+    hasEstimatesWithoutProject: action.hasEstimatesWithoutProject,
   })),
   on(HcuiEstimateActions.duplicateEstimate, (state) => ({
     ...state,
@@ -82,7 +104,10 @@ const estimatesReducer = createReducer(
     ...state,
     duplicateEstimateInformation: action.duplicateEstimateInformation,
     loadedEstimates: [...state.loadedEstimates, action.duplicateEstimateInformation.estimate],
-    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.duplicateEstimateInformation.estimate.id, name: action.duplicateEstimateInformation.estimate.name}],
+    allEstimatesInfo: [
+      ...state.allEstimatesInfo,
+      { id: action.duplicateEstimateInformation.estimate.id, name: action.duplicateEstimateInformation.estimate.name },
+    ],
     selectedId: action.duplicateEstimateInformation.estimate.id,
     selectedProjectId: action.duplicateEstimateInformation.estimate.projectId,
     selectedPhysicalDrawingId: null,
@@ -100,7 +125,7 @@ const estimatesReducer = createReducer(
     ...state,
     allEstimatesInfo: action.allEstimates,
     loaded: true,
-  })),
+  }))
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {
