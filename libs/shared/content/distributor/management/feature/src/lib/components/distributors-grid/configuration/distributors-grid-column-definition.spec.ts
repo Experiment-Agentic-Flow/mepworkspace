@@ -11,7 +11,7 @@ import { RelationshipStatusCellTemplateComponent } from '../templates/relationsh
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
-      showAdditionalColumns$: EMPTY,
+      showRelationsAdditionalColumns$: EMPTY,
     });
     TestBed.configureTestingModule({
       imports: [
@@ -95,7 +95,7 @@ describe('DistributorsGridColumnDefinition', () => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
         const stateService = TestBed.inject(StateService);
-        stateService.showAdditionalColumns$ = of(true);
+        stateService.showRelationsAdditionalColumns$ = of(true);
         transloco.translate = <T>() => {
           return <any>'caption';
         };

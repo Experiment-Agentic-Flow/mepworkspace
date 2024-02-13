@@ -10,7 +10,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 export class SharedContentDistributorManagementStateService extends StateService {
   companyName$: Observable<string>;
 
-  showAdditionalColumns$: Observable<boolean>;
+  showRelationsAdditionalColumns$: Observable<boolean>;
   isSendToERPEnabled$: Observable<boolean>;
 
   countryCode$: Observable<string>;
@@ -27,7 +27,7 @@ export class SharedContentDistributorManagementStateService extends StateService
   ) {
     super();
 
-    this.showAdditionalColumns$ = of(environment.features.showAdditionalColumns);
+    this.showRelationsAdditionalColumns$ = of(environment.features.showRelationsAdditionalColumns);
     this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
 
     this.companyName$ = customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));

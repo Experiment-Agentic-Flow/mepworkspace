@@ -89,18 +89,18 @@ export class DistributorsGridComponent implements OnInit {
       },
     ];
 
-    combineLatest([this.stateService.showAdditionalColumns$, this.stateService.isSendToERPEnabled$])
+    combineLatest([this.stateService.showRelationsAdditionalColumns$, this.stateService.isSendToERPEnabled$])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(async ([isVisible, isSendEnabled]) => {
-        this.isErpVendorVisible = isVisible && isSendEnabled;
+      .subscribe(async ([areVisible, isSendEnabled]) => {
+        this.isErpVendorVisible = areVisible && isSendEnabled;
 
         switch(true) {
-          case isVisible && !isSendEnabled:
+          case areVisible && !isSendEnabled:
             await this.loadAllContacts();
             options.columns = options.columns.filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
             break;
 
-          case isVisible && isSendEnabled:
+          case areVisible && isSendEnabled:
             await this.loadAllContacts();
             await this.loadAllErpVendors();
             break;

@@ -10,6 +10,6 @@ export abstract class StateService {
   abstract requestSupplierToAddress: string;
   abstract requestSupplierToName: string;
 
-  abstract showAdditionalColumns$: Observable<boolean>;
+  abstract showRelationsAdditionalColumns$: Observable<boolean>;
   abstract isSendToERPEnabled$: Observable<boolean>;
 }

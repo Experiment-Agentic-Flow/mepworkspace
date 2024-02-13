@@ -9,7 +9,7 @@ import { EMPTY, of } from 'rxjs';
 describe('DistributorsGridConfig', () => {
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
-      showAdditionalColumns$: EMPTY,
+      showRelationsAdditionalColumns$: EMPTY,
     });
     TestBed.configureTestingModule({
       imports: [
@@ -29,11 +29,11 @@ describe('DistributorsGridConfig', () => {
     });
   });
 
-  it('should provide the right columns to item list grid when showAdditionalColumns is true', () => {
+  it('should provide the right columns to item list grid when showRelationsAdditionalColumns is true', () => {
     const dataFields = ['distributor.name', 'distributorAddress', 'emailAddresses', 'erpVendorCode', 'statusUtc', 'status', 'actions'];
     const config = TestBed.inject(DistributorsGridConfig);
     const stateService = TestBed.inject(StateService);
-    stateService.showAdditionalColumns$ = of(true);
+    stateService.showRelationsAdditionalColumns$ = of(true);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
