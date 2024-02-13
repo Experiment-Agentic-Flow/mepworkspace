@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  Estimate,
+  EstimateWithCustomerId,
+  MeasurementSystem,
+  SubJob,
+} from '@hcworkspace/shared/estimating/estimates/model';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
@@ -14,11 +19,11 @@ export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
   allEstimates$ = this.store.select(estimatesQuery.getAllEstimates);
   allEstimatesInfo$ = this.store.select(estimatesQuery.getEstimatesInfo);
+  loadedEstimate$ = this.store.pipe(select(estimatesQuery.getLoadedEstimate));
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
   selectedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
-  
   /**
    * This is the selected estimate's project id.
    * Emits NO_PROJECT if the selected estimate has no project.
@@ -64,6 +69,10 @@ export class EstimatesFacade {
 
   loadEstimate(id: string) {
     this.store.dispatch(EstimateActions.loadEstimate({ id }));
+  }
+
+  unloadEstimate() {
+    this.store.dispatch(EstimateActions.unloadEstimate());
   }
 
   loadThumbNails(estimateIds: string[]) {

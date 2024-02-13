@@ -1,5 +1,11 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimateInfo, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  Estimate,
+  EstimateInfo,
+  EstimateWithCustomerId,
+  MeasurementSystem,
+  SubJob,
+} from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import * as EstimateActions from './estimates.actions';
@@ -26,6 +32,7 @@ export interface EstimatesState {
     systemOfMeasurement?: MeasurementSystem;
     industry?: DiscriminatorIndustry;
   };
+  loadedEstimate: Estimate;
 }
 
 export interface EstimatePartialState {
@@ -45,6 +52,7 @@ export const initialState: EstimatesState = {
   isActionResultSuccessfull: false,
   selectedSubJob: null,
   nextEstimate: null,
+  loadedEstimate: null,
 };
 
 const estimatesReducer = createReducer(
@@ -82,13 +90,19 @@ const estimatesReducer = createReducer(
     const index = state.loadedEstimates.findIndex((estimate) => estimate.id === action.estimate.id);
     const loadedEstimates = [...state.loadedEstimates];
     loadedEstimates.splice(index, 1, action.estimate);
+    const loadedEstimate = action.estimate;
 
     return {
       ...state,
       loadedEstimates: [...loadedEstimates],
       selectedEstimateLoaded: true,
+      loadedEstimate: loadedEstimate,
     };
   }),
+  on(EstimateActions.unloadEstimate, (state, action) => ({
+    ...state,
+    loadedEstimate: null,
+  })),
   on(EstimateActions.updateEstimates, (state, action) => ({ ...state, loadedEstimates: action.updatedEstimates })),
   on(EstimateActions.loadEstimateFirstDrawingSuccess, (state, action) => {
     const index = state.loadedEstimates.findIndex((estimate: Estimate) => estimate.id === action.drawing.estimateId);
@@ -206,6 +220,7 @@ const estimatesReducer = createReducer(
       isSpinnerVisible: false,
       isActionResultSuccessfull: true,
       pendingUpdate,
+      loadedEstimate: null,
     };
   }),
   on(EstimateActions.editEstimateFailure, (state) => ({

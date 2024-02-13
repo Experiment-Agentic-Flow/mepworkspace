@@ -2,7 +2,6 @@ import {
   Estimate,
   MeasurementSystem,
   DRAFT,
-  EstimateWithCustomerId,
   LaborUnits,
   EstimateInfo,
 } from '@hcworkspace/shared/estimating/estimates/model';
@@ -107,6 +106,7 @@ describe('Estimates Selectors', () => {
         isActionResultSuccessfull: false,
         selectedSubJob: { id: '1' },
         nextEstimate: { id: '2' },
+        loadedEstimate: {},
       } as EstimatesState,
     };
   });
@@ -402,6 +402,12 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getNextEstimate(storeState);
 
       expect(result).toEqual(storeState.estimates.nextEstimate);
+    });
+
+    it('getLoadedEstimate() should return the loaded estimate', () => {
+      const result = estimatesQuery.getLoadedEstimate(storeState);
+
+      expect(result).toEqual(storeState.estimates.loadedEstimate);
     });
   });
 });

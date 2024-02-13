@@ -37,6 +37,8 @@ export const loadEstimateSuccess = createAction('[Estimates] Load Estimate Succe
 
 export const loadEstimateFailure = createAction('[Estimates] Load Estimate Failure', props<{ error: any }>());
 
+export const unloadEstimate = createAction('[Estimates] Unload Estimate');
+
 export const loadEstimateFirstDrawingSuccess = createAction(
   '[Estimates] Load Estimate First Drawing Success',
   props<{ drawing: { estimateId: string; thumbnailPath: string; rotation: number } }>()

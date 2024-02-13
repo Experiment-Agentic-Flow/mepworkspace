@@ -14,10 +14,10 @@ import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/e
 
 describe('HcuiEstimatesFacade', () => {
   const copyJobOrchestratorConfigStub = {
-    copyJobSagaHubConfig:  {
+    copyJobSagaHubConfig: {
       url: 'test_url',
       hubName: 'duplicateEstimateTest',
-    }
+    },
   };
 
   beforeEach(() => {
@@ -55,6 +55,7 @@ describe('HcuiEstimatesFacade', () => {
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
       hasEstimatesWithoutProject: false,
+      loadedEstimate: null,
     };
     TestBed.configureTestingModule({
       imports: [],
@@ -243,9 +244,7 @@ describe('HcuiEstimatesFacade', () => {
       const subject = TestBed.inject(HcuiEstimatesFacade);
       subject.checkEstimatesWithoutProject();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        HcuiEstimateActions.checkEstimatesWithoutProject()
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.checkEstimatesWithoutProject());
     });
   });
 
@@ -331,7 +330,7 @@ describe('HcuiEstimatesFacade', () => {
     const expectedHubConnection = {
       hubName: copyJobOrchestratorConfig.hubName,
       url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
-      automaticReconnect: true
+      automaticReconnect: true,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
   });
@@ -372,7 +371,7 @@ describe('HcuiEstimatesFacade', () => {
 
     subject.loadCustomerEstimates(allUserProjects);
     expect(dispatchSpy).toHaveBeenCalledWith(
-      HcuiEstimateActions.loadCustomerEstimates({userProjects :allUserProjects})
+      HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects })
     );
   });
 });
