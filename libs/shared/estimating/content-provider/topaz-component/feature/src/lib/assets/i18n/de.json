@@ -19,6 +19,7 @@
   "resultFilters": {
     "componentName": "Abmessung",
     "manufacturerName": "Hersteller",
-    "productType": "Elementtyp"
+    "productType": "Elementtyp",
+    "installType": "Installation Type"
   }
 }
