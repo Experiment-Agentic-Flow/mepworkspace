@@ -12,7 +12,7 @@
                   </div>
                   <div class="input-container medium"
                       [ngClass]="{'error' : !isValidTruePower()}">
-                      <input  id="truePower" name="calculatedTruePower"
+                      <input id="truePower" name="calculatedTruePower" placeholder="True Power"
                         [(ngModel)]="calculatedTruePower" (change)="onUpdateTruePower()" [disabled]="!hasVoltage()" />
                   </div>
                   <label *ngIf="!isValidTruePower()" class="sub-text error">{{getStringCalculatedTruePowerError()}}</label>

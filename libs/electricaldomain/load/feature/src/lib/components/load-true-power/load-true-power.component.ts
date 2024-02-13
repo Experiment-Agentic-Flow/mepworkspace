@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, type OnInit } from '@angular/core';
-import { LoadEntity, Loading, LoadingOptions, TruePowerOptions, calculateCurrent } from '@hcworkspace/electricaldomain/load/data-access';
+import { LoadEntity, Loading, LoadingOptions, TruePowerOptions, calculateCurrent, calculateTruePower, calculateTruePowerSuccess } from '@hcworkspace/electricaldomain/load/data-access';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
@@ -49,16 +49,14 @@ export class LoadTruePowerComponent implements OnInit {
   }
 
   get calculatedTruePower(): any {
-    //console.log(this.truePowerOptions);
-    return this.hasVoltage() ? decimalPlaceFormatter(this.truePowerOptions?.calculatedTruePower!,
+    console.log(this.truePowerOptions?.calculatedTruePower);
+    return this.hasVoltage() ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
       this.truePowerOptions?.decimalPlaces!) : "N\\A";
   }
 
 
   set calculatedTruePower(calculatedTruePower: number){
-    if(this.hasVoltage!){
-      this.calculatedTruePower = calculatedTruePower;
-    }
+    this.truePowerOptions!.calculatedTruePower = calculatedTruePower;
   }
 
   getStringCalculatedTruePower(): string {
@@ -75,8 +73,9 @@ export class LoadTruePowerComponent implements OnInit {
 
   onUpdateTruePower(): void {
     //console.log("Called update");
+    console.log(this.calculatedTruePower);
     if(isNumberValid(this.calculatedTruePower, this.truePowerOptions!)){
-      this.store.dispatch(calculateCurrent());
+      this.store.dispatch(calculateTruePowerSuccess({calculatedTruePower: this.calculatedTruePower}));
       console.log("Called the \"calculateCurrent\" action");
     }
   }
