@@ -1,6 +1,6 @@
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Inject, Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, act, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import {
   ManufacturerPricingUpdateDisconnected,
@@ -140,7 +140,7 @@ export class SummaryEffects {
       ofType(SummaryActionTypes.ManufacturerPricingUpdate),
       switchMap((action: any) => {
         return this.lineItemSummaryService
-          .manufacturerPricingUpdate(action.groupId, action.estimateId)
+          .manufacturerPricingUpdate(action.groupId, action.estimateId, action.acceptMockPriceUpdates)
           .pipe(map(() => ({ type: 'NO_ACTION' })));
       })
     )
