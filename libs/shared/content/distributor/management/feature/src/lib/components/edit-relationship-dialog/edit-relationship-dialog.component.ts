@@ -73,6 +73,13 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     this.isDisabled = contactEmails.length > 0 ? !this.contactSelectComponent?.validateSelectedContacts() : false;
   }
 
+  onShowing() {
+    this.isDisabled = true;
+    this.distributorFacade.selectedRelationship$.pipe(take(1)).subscribe((selectedRelationship) => {
+      this.populateForm(selectedRelationship);
+    });
+  }
+
   populateForm(selectedRelationship:any): void {
     this.oldErpVendor = selectedRelationship.erpVendorCode;
     this.contacts$ = selectedRelationship.contacts ? of(selectedRelationship.contacts
@@ -84,12 +91,6 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
         email: selectedRelationship.contacts.map((x) => x.email)
       }
     );
-  }
-
-  onShowing() {
-    this.distributorFacade.selectedRelationship$.pipe(take(1)).subscribe((selectedRelationship) => {
-      this.populateForm(selectedRelationship);
-    });
   }
 
   onUpdateEvent(): void {
@@ -114,23 +115,25 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
         }
 
         this.distributorFacade.updateRelationship(selectedRelationship.id, [operation]);
-
-        this.distributorFacade.isUpdatedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
-          this.manageContacts(selectedRelationship);
-        });
-
-        this.distributorFacade.isUpdatedRelationshipFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-          this.handleError();
-        });
-      } else {
-        this.manageContacts(selectedRelationship);
       }
+
+      this.manageContacts(selectedRelationship);
     });
   }
 
   manageContacts(selectedRelationship) {
     let deleteCompleted$ = new Subject<boolean>();
     let createCompleted$ = new Subject<boolean>();
+    let updateCompleted$ = new Subject<boolean>();
+    let distinctContacts = [];
+
+    this.distributorFacade.isUpdatedRelationshipSuccess$.pipe(take(1)).subscribe((_) => {
+      updateCompleted$.next(true);
+    });
+
+    this.distributorFacade.isUpdatedRelationshipFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.handleError();
+    });
 
     if(this.deletedContacts.length > 0) {
       this.deletedContacts.forEach((deletedContact) => {
@@ -151,16 +154,16 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     }
 
     if(this.newContacts.length > 0) {
-      const distinctContacts = this.newContacts.filter((contact, index) => this.newContacts.indexOf(contact) === index);
+      distinctContacts = this.newContacts.filter((contact, index) => this.newContacts.indexOf(contact) === index);
 
       distinctContacts.forEach((newContact) => {
         this.distributorFacade.createContact({ relationshipId: selectedRelationship.id, email: newContact });
       });
 
       this.distributorFacade.isCreatedContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-        this.newContacts.shift();
+        distinctContacts.shift();
 
-        if(this.newContacts.length === 0) {
+        if(distinctContacts.length === 0) {
           createCompleted$.next(true);
         }
       });
@@ -170,10 +173,12 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
       });
     }
 
-    merge(createCompleted$, deleteCompleted$).subscribe((_) => {
-      if(this.deletedContacts.length === 0 && this.newContacts.length === 0) {
+    merge(createCompleted$, deleteCompleted$, updateCompleted$).subscribe((_) => {
+      if(this.deletedContacts.length === 0 && distinctContacts.length === 0) {
         this.handleUpdateCompletion();
         this.unsubscribe$.next();
+        this.deletedContacts = [];
+        this.newContacts = [];
       }
     })
   }

@@ -43,7 +43,7 @@ export class DistributorActionsCellTemplateComponent {
     ) {}
 
   onClick(selectedRelationship: any) {
-    this.distributorFacade.selectedRelationshipId(selectedRelationship);
+    this.distributorFacade.selectedRelationship(selectedRelationship);
     this.distributorGrid.displayEditDialog = true;
   }
 }

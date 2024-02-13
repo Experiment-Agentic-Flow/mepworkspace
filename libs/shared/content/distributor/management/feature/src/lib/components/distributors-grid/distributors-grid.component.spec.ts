@@ -1,8 +1,8 @@
-import { ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { ContactResponse, ErpVendorResponse, Paginated, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { EMPTY, Subject, of, throwError } from 'rxjs';
+import { EMPTY, Subject, concat, of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
@@ -22,10 +22,12 @@ import { EditRelationshipComponent } from '../edit-relationship-dialog/edit-rela
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
   let fixture: ComponentFixture<DistributorsGridComponent>;
+  let mockContacts: Paginated<ContactResponse>;
+  let mockErpVendorsResponse: Paginated<ErpVendorResponse>;
 
   const mockRelationships = [
     {
-      id: '1',
+      id: 'relationshipId-1',
       distributor: {
         id: 'distributor-1',
         name: 'example1',
@@ -33,7 +35,7 @@ describe('DistributorsGridComponent', () => {
       }
     },
     {
-      id: '2',
+      id: 'relationshipId-2',
       distributor: {
         id: 'distributor-1',
         name: 'example2',
@@ -51,30 +53,46 @@ describe('DistributorsGridComponent', () => {
     pageSize: 1
   } as any;
 
-  const mockErpVendorsResponse = {
-    itemCount: 2,
-    items: [
-      {
-        name: 'erpVendorName-1',
-        erpVendorCode: 'erpVendorCode-1'
-      },
-      {
-        name: 'erpVendorName-2',
-        erpVendorCode: 'erpVendorCode-2'
-      }
-  ] as ErpVendorResponse[],
-    pageNumber: 1,
-    pageSize: 2,
-    totalItems: 2,
-    totalPages: 2
-  } as Paginated<ErpVendorResponse>;
-
   beforeEach(
     waitForAsync(() => {
       const mockGridOptions = <MEPGridOptions>{
         columns: [{ dataField: 'distributorId' }],
         editing: {},
+        noDataInfoGraphic: {}
       };
+
+      mockContacts = {
+        itemCount: 1,
+        items: [
+          {
+            id: 'contact-1',
+            relationshipId: 'relationshipId-1',
+            email: 'email-1',
+          },
+        ] as ContactResponse[],
+        pageNumber: 1,
+        pageSize: 1,
+        totalItems: 1,
+        totalPages: 1,
+      } as Paginated<ContactResponse>;
+
+      mockErpVendorsResponse = {
+        itemCount: 2,
+        items: [
+          {
+            name: 'erpVendorName-1',
+            erpVendorCode: 'erpVendorCode-1'
+          },
+          {
+            name: 'erpVendorName-2',
+            erpVendorCode: 'erpVendorCode-2'
+          }
+      ] as ErpVendorResponse[],
+        pageNumber: 1,
+        pageSize: 2,
+        totalItems: 2,
+        totalPages: 1
+      } as Paginated<ErpVendorResponse>;
 
       const gridConfigStub = MockService(DistributorsGridConfig, {
         getGridOptions: () => {
@@ -88,10 +106,12 @@ describe('DistributorsGridComponent', () => {
         relationships$: EMPTY,
         erpVendors$: EMPTY,
         isLoadedRelationshipFailure$: EMPTY,
+        isLoadContactsFailure$: EMPTY,
         isDeletedRelationshipSuccess$: EMPTY,
         isDeletedRelationshipFailure$: EMPTY,
         loadRelationships() {},
         deleteRelationship() {},
+        loadContacts() {}
       });
 
       const contractorIntegrationServiceStub = MockService(ContractorIntegrationService, {
@@ -104,7 +124,7 @@ describe('DistributorsGridComponent', () => {
       });
 
       const stateServiceStub = MockService(StateService, {
-        isVendorCodeVisible$: EMPTY,
+        showAdditionalColumns$: EMPTY,
         isSendToERPEnabled$: EMPTY,
       });
 
@@ -142,7 +162,7 @@ describe('DistributorsGridComponent', () => {
   describe('Grid configuration', () => {
     it('should not allow grid editing', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isVendorCodeVisible$ = of(false);
+      stateService.showAdditionalColumns$ = of(false);
       stateService.isSendToERPEnabled$ = of(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -156,7 +176,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should exclude vendorCode column from grid when it is configured not to show it', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isVendorCodeVisible$ = of(false);
+      stateService.showAdditionalColumns$ = of(false);
       stateService.isSendToERPEnabled$ = of(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -171,7 +191,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should exclude actions column from grid when it is configured not to show it', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isVendorCodeVisible$ = of(false);
+      stateService.showAdditionalColumns$ = of(false);
       stateService.isSendToERPEnabled$ = of(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -182,6 +202,42 @@ describe('DistributorsGridComponent', () => {
 
       expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'actions')).toEqual(undefined);
       expect(mepGrid.gridOptions.columns.length).toEqual(4);
+    });
+
+    it('should exclude emailAddresses column from grid when it is configured not to show it', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showAdditionalColumns$ = of(false);
+      stateService.isSendToERPEnabled$ = of(false);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'emailAddresses')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.length).toEqual(4);
+    });
+
+    it('should exclude erpVendorCode column from grid when it is configured not to show it and to load only contacts', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showAdditionalColumns$ = of(true);
+      stateService.isSendToERPEnabled$ = of(false);
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      let loadContactsSpy = spyOn(distributorManagementFacade, "loadContacts").withArgs(1, 100).and.returnValue();
+      mockContacts.totalPages = 2;
+      distributorManagementFacade.contacts$ = concat(of(undefined), of(mockContacts));
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'vendorCode')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.length).toEqual(7);
+      expect(loadContactsSpy).toHaveBeenCalled();
     });
   });
 
@@ -213,13 +269,13 @@ describe('DistributorsGridComponent', () => {
 
           distributorManagementFacade.relationships$ = of(mockResponse);
 
-          component.loadRelationships({skip: 0, take: pagination.pageSize} as any);
+          component.loadData({skip: 0, take: pagination.pageSize} as any);
         } else {
           loadRelationshipsSpy = spyOn(distributorManagementFacade, "loadRelationships")
             .withArgs(1, 100).and.returnValue();
           distributorManagementFacade.relationships$ = of(mockResponse);
 
-          component.loadRelationships({skip: 0, take: 100} as any);
+          component.loadData({skip: 0, take: 100} as any);
         }
 
         fixture.detectChanges();
@@ -242,7 +298,7 @@ describe('DistributorsGridComponent', () => {
       distributorManagementFacade.relationships$ = of(null);
 
       component
-        .loadRelationships({
+        .loadData({
           skip: 40,
           take: 20,
         } as any)
@@ -254,7 +310,7 @@ describe('DistributorsGridComponent', () => {
         });
     });
 
-    it('should stop the spinner and display a tost error message when the GET relationship operation failed', () => {
+    it('should stop the spinner and display a tost error message when the GET relationship operation failed', fakeAsync(() => {
       const fixture = TestBed.createComponent(DistributorsGridComponent);
       const component = fixture.componentInstance;
       let isLoadedRelationshipFailureSubject: Subject<any>;
@@ -271,38 +327,55 @@ describe('DistributorsGridComponent', () => {
       spyOn(distributorManagementFacade, 'loadRelationships');
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.distributorsGrid.loadDistributorsFailure' as any)
-        .and.returnValue(<any>'Failed to load distributors');
+        .and.returnValue(<any>'Failed to load distributors')
+        .withArgs('distributorManagement.noDistributorConnections.title' as any)
+        .and.returnValue(<any>'Title')
+        .withArgs('distributorManagement.noDistributorConnections.message' as any)
+        .and.returnValue(<any>'Message');
       spyOn(toastService, 'error');
 
-      component.loadRelationships({skip: 0, take: 100} as any);
+      component.loadData({skip: 0, take: 100} as any);
       isLoadedRelationshipFailureSubject.next(true);
 
+      tick(100);
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
       expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors');
-    });
+      expect(mepGrid.gridOptions.noDataInfoGraphic).toEqual({
+        imageSrc: 'assets/estimation/images/sad-faces.svg',
+        title: 'Title',
+        message: 'Message'
+      });
+    }));
   });
 
-  describe('Load Erp Vendors', () => {
-    it('should GET the loadErpVendors and returns data', () => {
+  describe('Load Erp Vendors and Contacts', () => {
+    it('should GET the erpVendors/contacts and returns data', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
-      stateService.isVendorCodeVisible$ = of(true);
+      stateService.showAdditionalColumns$ = of(true);
       stateService.isSendToERPEnabled$ = of(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
 
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      let loadErpVendorsSpy = spyOn(distributorManagementFacade, "loadErpVendors")
-        .withArgs(1, 100).and.returnValue();
+      let loadErpVendorsSpy = spyOn(distributorManagementFacade, "loadErpVendors").and.returnValue();
+      mockErpVendorsResponse.totalPages = 2;
       distributorManagementFacade.erpVendors$ = of(mockErpVendorsResponse);
 
+      let loadContactsSpy = spyOn(distributorManagementFacade, "loadContacts").withArgs(1, 100).and.returnValue();
+      distributorManagementFacade.contacts$ = concat(of(undefined), of(mockContacts));
+
       fixture.detectChanges();
+      tick(100);
 
-      expect(loadErpVendorsSpy).toHaveBeenCalledWith(1, 100);
-    });
+      expect(loadErpVendorsSpy).toHaveBeenCalled();
+      expect(loadContactsSpy).toHaveBeenCalled();
+    }));
 
-    it('the GET erpVendors should return empty list when no one items were fund', () => {
+    it('the GET erpVendors should return empty list when no one items were found', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
-      stateService.isVendorCodeVisible$ = of(true);
+      stateService.showAdditionalColumns$ = of(true);
       stateService.isSendToERPEnabled$ = of(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -312,11 +385,65 @@ describe('DistributorsGridComponent', () => {
       let loadErpVendorsSpy = spyOn(distributorManagementFacade, 'loadErpVendors').and.returnValue();
       distributorManagementFacade.erpVendors$ = of(null);
 
+      let loadContactsSpy = spyOn(distributorManagementFacade, "loadContacts").withArgs(1, 100).and.returnValue();
+      distributorManagementFacade.contacts$ = concat(of(undefined), of(mockContacts));
+
       fixture.detectChanges();
+      tick(100);
 
       expect(component.erpVendors).toEqual([]);
       expect(loadErpVendorsSpy).toHaveBeenCalledWith(1, 100);
-    });
+      expect(loadContactsSpy).toHaveBeenCalledWith(1, 100);
+    }));
+
+    it('the GET contacts should return empty list when no one items were found', fakeAsync(() => {
+      const stateService = TestBed.inject(StateService);
+      stateService.showAdditionalColumns$ = of(true);
+      stateService.isSendToERPEnabled$ = of(false);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+
+      let loadContactsSpy = spyOn(distributorManagementFacade, "loadContacts").withArgs(1, 100).and.returnValue();
+      distributorManagementFacade.contacts$ = concat(of(undefined), of(null));
+
+      fixture.detectChanges();
+      tick(100);
+
+      expect(component.allContacts).toEqual([]);
+      expect(loadContactsSpy).toHaveBeenCalledWith(1, 100);
+    }));
+
+    it('should return an empty list and display a tost error message when the GET contacts operation failed', fakeAsync(() => {
+      const fixture = TestBed.createComponent(DistributorsGridComponent);
+      const component = fixture.componentInstance;
+      let isLoadContactsFailureSubject: Subject<any>;
+
+      fixture.detectChanges();
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+
+      isLoadContactsFailureSubject = new Subject();
+      distributorManagementFacade.isLoadContactsFailure$ = isLoadContactsFailureSubject.asObservable();
+      distributorManagementFacade.contacts$ = of(null);
+
+      spyOn(distributorManagementFacade, 'loadContacts');
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.loadContactsFailure' as any)
+        .and.returnValue(<any>'Failed to load contacts')
+      spyOn(toastService, 'error');
+
+      component.loadAllContacts();
+      isLoadContactsFailureSubject.next(true);
+      tick(100);
+
+      expect(component.allContacts).toEqual([]);
+      expect(toastService.error).toHaveBeenCalledWith('Failed to load contacts');
+    }));
   });
 
   describe('Add distributor', () => {
@@ -626,7 +753,12 @@ describe('DistributorsGridComponent', () => {
   });
 
   describe('onEditCompleted', () => {
-    it('should reload the dataSource on onEditCompleted', () => {
+    it('should reload the dataSource on onEditCompleted', fakeAsync(() => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+
+      let loadContactsSpy = spyOn(distributorManagementFacade, "loadContacts").withArgs(1, 100).and.returnValue();
+      distributorManagementFacade.contacts$ = concat(of(undefined), of(mockContacts));
+
       fixture = TestBed.createComponent(DistributorsGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -644,8 +776,11 @@ describe('DistributorsGridComponent', () => {
 
       component.onEditCompleted();
 
+      tick(100);
+
       expect(component.mepGrid.dxGrid.instance.getDataSource).toHaveBeenCalled();
       expect(component.mepGrid.dxGrid.instance.getDataSource().reload).toHaveBeenCalled();
-    });
+      expect(loadContactsSpy).toHaveBeenCalledWith(1, 100);
+    }));
   });
 });
