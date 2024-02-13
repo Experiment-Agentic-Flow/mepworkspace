@@ -207,25 +207,5 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen();
     }
-
-    // Graphical
-
-    [When(@"the estimator takeoff a Count based Item Library item from Favorites in Graphical Takeoff")]
-    public void WhenTheEstimatorTakeoffACountBasedItemLibraryItemFromFavoritesInGraphicalTakeoff()
-    {
-      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical();
-    }
-
-    [When(@"the estimator takeoff after adding a count based Favorites item to a Length only assembly")]
-    public void WhenTheEstimatorChooseToGraphicalTakeOffALengthOnlyAssemblyAndACountBasedFavoritesItem()
-    {
-      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical();
-    }
-
-    [When(@"the estimator takeoff a Length based Item Library item from Favorites in Graphical Takeoff")]
-    public void WhenTheEstimatorTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphicalTakeoff()
-    {
-      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphical();
-    }
   }
 }

@@ -12,7 +12,7 @@ using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
 
-namespace hcui_e2e.Steps.TakeOffSteps
+namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 {
   [Binding]
   public class GraphicalTakeoff_Favorites_Steps
@@ -48,6 +48,24 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _newFavoritesPage = newFavoritesPage;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinner;
+    }
+
+    [When(@"the estimator takeoff a Count based Item Library item from Favorites in Graphical Takeoff")]
+    public void WhenTheEstimatorTakeoffACountBasedItemLibraryItemFromFavoritesInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical();
+    }
+
+    [When(@"the estimator takeoff after adding a count based Favorites item to a Length only assembly")]
+    public void WhenTheEstimatorChooseToGraphicalTakeOffALengthOnlyAssemblyAndACountBasedFavoritesItem()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical();
+    }
+
+    [When(@"the estimator takeoff a Length based Item Library item from Favorites in Graphical Takeoff")]
+    public void WhenTheEstimatorTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphical();
     }
   }
 }
