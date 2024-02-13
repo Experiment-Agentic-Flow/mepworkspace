@@ -133,7 +133,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     if (control.dirty || this.catalog === ContentCatalog.Custom || this.catalog === Catalog.EstimateAssembly) {
       return this.assemblyTakeoffService
-        .assemblyItemExists(this.estimateId, description, null, this.originalItemId)
+        .assemblyItemExists(this.estimateId, description, this.originalItemId)
         .pipe(map((result: boolean) => (result ? { notUniqueDescription: true } : null)));
     }
 
