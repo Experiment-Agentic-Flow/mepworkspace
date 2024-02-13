@@ -63,11 +63,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import {
   SharedUserInterfaceMepAppliedResultFilterModule
 } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { ContractorListGridResolverService } from './services/contractor-list-grid-resolver.service';
 
 export const manageContractorsFeatureRoutes: Route[] = [
   {
     path: '',
-    component: ContractorsListGridComponent
+    component: ContractorsListGridComponent,
+    resolve: { data: ContractorListGridResolverService }
   }
 ];
 

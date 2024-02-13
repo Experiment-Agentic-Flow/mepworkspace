@@ -13,6 +13,7 @@ import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { BooleanObject } from '../../models/boolean-object';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 
 describe('ToolbeltFacade', () => {
   let facade: ToolbeltFacade;
@@ -94,6 +95,7 @@ describe('ToolbeltFacade', () => {
       isClearanceUpdated: { value: false } as BooleanObject,
       updatedIsOnlyFitting: { value: false } as BooleanObject,
       updated: { value: false } as BooleanObject,
+      invalidShortcut: ElectricalSettingsReturnCodes.Success
     };
     store.setState(state);
   });

@@ -37,6 +37,18 @@
     </dx-dialog>
   </div>
 
+  <div *ngIf="isInvalidShortcut" class="loading-overlay">
+    <dx-dialog id="errorDownload">
+      <div class="dialog-content">
+        <p class="dialog-title">{{dialogTitle}}</p>
+        <p class="dialog-body">{{dialogBody}}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="openElectricalSettings()">OK</button>
+      </div>
+    </dx-dialog>
+  </div>
+
 </div>
 <div adPopupDirective></div>
 <sysque-msg-popup class="sysque-msgpopup" [(visible)]="msgPopupVisible" ></sysque-msg-popup>
