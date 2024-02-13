@@ -1931,4 +1931,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.toggleManageSymbolPoints(false);
   }
+
+  onImageUploadedToConnect(connectFileId: string) {}
 }

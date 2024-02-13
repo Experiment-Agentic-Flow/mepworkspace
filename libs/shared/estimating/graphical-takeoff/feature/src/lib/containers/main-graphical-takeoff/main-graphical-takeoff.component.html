@@ -477,4 +477,5 @@
 <mep-upload-image-to-connect
   [(isOpenFilesBrowser)]="isOpenFilesBrowser"
   (onCloseFilesBrowser)="isOpenFilesBrowser = false"
+  (onImageUploaded)="onImageUploadedToConnect($event)"
 ></mep-upload-image-to-connect>
