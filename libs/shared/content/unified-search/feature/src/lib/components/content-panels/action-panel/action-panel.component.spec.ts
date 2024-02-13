@@ -79,13 +79,6 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: false,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
       };
 
       fixture.detectChanges();
@@ -106,13 +99,6 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: false,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
       };
 
       fixture.detectChanges();
@@ -148,13 +134,6 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: false,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
       };
 
       fixture.detectChanges();
@@ -178,13 +157,6 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: false,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
       };
       fixture.detectChanges();
 
@@ -207,13 +179,6 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: false,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
       };
 
       fixture.detectChanges();
@@ -225,189 +190,6 @@ describe('ActionPanelComponent', () => {
       addSelectedButton.click();
 
       expect(subject.addItem.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('link Selected Item', () => {
-    it('should display the action when a single search results item is selected', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.selectedSearchResults$ = of(<any>[{}]);
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-      fixture.componentInstance.options = {
-        addSearchItem: {
-          text: undefined,
-          isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-        createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-      };
-
-      fixture.detectChanges();
-
-      const linkSearchItemButton = fixture.debugElement.query(By.css('#link-search-item'));
-
-      expect(linkSearchItemButton).not.toBeNull();
-    });
-
-    it('should display the action when configured to be shown', () => {
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-      fixture.componentInstance.options = {
-        addSearchItem: {
-          text: undefined,
-          isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-        createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-      };
-
-      fixture.detectChanges();
-
-      const linkSearchItemButton = fixture.debugElement.query(By.css('#link-search-item'));
-
-      expect(linkSearchItemButton).toBeTruthy();
-    });
-
-    it('should NOT display the action when configured not to be shown', () => {
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-      fixture.componentInstance.options = {
-        addSearchItem: {
-          text: undefined,
-          isVisible: false,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-        createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: false,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-      };
-
-      fixture.detectChanges();
-
-      const linkSearchItemButton = fixture.debugElement.query(By.css('#link-search-item'));
-
-      expect(linkSearchItemButton).toBeFalsy();
-    });
-
-    it('should disable the action when no search result is selected', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.selectedSearchResults$ = EMPTY;
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-      fixture.componentInstance.options = {
-        addSearchItem: {
-          text: undefined,
-          isVisible: false,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-        createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-      };
-
-      fixture.detectChanges();
-
-      const linkSearchItemButton = fixture.debugElement.query(By.css('#link-search-item'));
-
-      expect(linkSearchItemButton).not.toBeNull();
-      expect(linkSearchItemButton.properties.disabled).toBeTruthy();
-    });
-
-    it('should display default action text', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.selectedSearchResults$ = of(<any>[{}]);
-
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.options = {
-        addSearchItem: {
-          text: undefined,
-          isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-        createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-      };
-
-      fixture.detectChanges();
-
-      const linkSearchItemButton = fixture.debugElement.query(By.css('#link-search-item'));
-
-      expect(linkSearchItemButton.nativeElement.textContent.trim()).toBeTruthy();
-    });
-
-    it('should emit the linkItem event', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.selectedSearchResults$ = of(<any>[{}]);
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      const subject = fixture.componentInstance;
-      fixture.componentInstance.options = {
-        addSearchItem: {
-          text: undefined,
-          isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-        createNewItem: { isVisible: false },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-      };
-
-      fixture.detectChanges();
-
-      const linkSearchItemButton = fixture.debugElement.query(By.css('#link-search-item')).nativeElement;
-
-      spyOn(subject.linkItem, 'emit');
-
-      linkSearchItemButton.click();
-
-      expect(subject.linkItem.emit).toHaveBeenCalled();
     });
   });
 
@@ -424,13 +206,6 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: true },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: false,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
       };
 
       fixture.detectChanges();
@@ -446,13 +221,6 @@ describe('ActionPanelComponent', () => {
         addSearchItem: {
           text: undefined,
           isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: false,
           isTooltipVisible: false,
           tooltipEnabledText: '',
           tooltipDisabledText: '',
@@ -474,13 +242,6 @@ describe('ActionPanelComponent', () => {
         addSearchItem: {
           text: undefined,
           isVisible: true,
-          isTooltipVisible: false,
-          tooltipEnabledText: '',
-          tooltipDisabledText: '',
-        },
-        linkSearchItem: {
-          text: undefined,
-          isVisible: false,
           isTooltipVisible: false,
           tooltipEnabledText: '',
           tooltipDisabledText: '',

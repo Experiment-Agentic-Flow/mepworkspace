@@ -12,7 +12,6 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { hot } from 'jasmine-marbles';
 
 describe('AssembliesDataAccessStateService', () => {
   let estimateFacade = MockService(HcuiEstimatesFacade);
@@ -150,16 +149,5 @@ describe('AssembliesDataAccessStateService', () => {
 
       expect(emits[0]).toEqual([{ providerKey: 'Favorites' }]);
     });
-  });
-
-  describe('recommendedProductsEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_RecommendedProducts: value } });
-        const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
-        expect(subject.recommendedProductsEnabled$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 });
