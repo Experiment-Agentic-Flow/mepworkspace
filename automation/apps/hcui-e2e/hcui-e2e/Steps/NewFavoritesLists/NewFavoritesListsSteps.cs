@@ -90,21 +90,21 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [Then(@"the favorite list is moved")]
     public void ThenTheFavoriteListIsMoved()
     {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, secondFavoriteListName, 0));
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(secondFavoriteListName, 0));
       _newFavoritesPage.ClickOnChevron();
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 1));
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(firstFavoriteListName, 1));
     }
 
     [Then(@"the new favorites list is created")]
     public void ThenTheNewFavoritesListIsCreated()
     {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 0));
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(firstFavoriteListName, 0));
     }
 
     [Then(@"the new favorites list is updated")]
     public void ThenTheNewFavoritesListIsUpdated()
     {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, editedFavoriteListName, 0));
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(editedFavoriteListName, 0));
     }
 
     [When(@"the estimator choose to move the favorite lists")]
@@ -119,7 +119,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [When(@"the estimator choose to remove a favorite Item Library item")]
     public void WhenTheEstimatorChooseToRemoveAFavoriteItemLibraryItem()
     {
-      _commonHelper.NavigateToAppropriateFavoritesPage(itemLibraryList[3]);
+      _commonHelper.NavigateToAppropriateFavoritesPageAndAddAnItem(itemLibraryList[3]);
       _newFavoritesListsHelper.CommonStepsToDeleteAnItem(toastMessageDataList[6]);
     }
 
@@ -133,21 +133,21 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [When(@"the estimator creates a new favorites list")]
     public void WhenTheEstimatorCreatesANewFavoritesList()
     {
-      _newFavoritesListsHelper.DeleteAllFavoritesLists(_scenarioRegionIndustry, toastMessageDataList[4]);
+      _newFavoritesListsHelper.DeleteAllFavoritesLists(toastMessageDataList[4]);
       _newFavoritesListsHelper.CreateFavoritesList(firstFavoriteListName, toastMessageDataList[3]);
     }
 
     [When(@"the estimator deletes all new favorites lists")]
     public void WhenTheEstimatorDeletesAllNewFavoritesLists()
     {
-      _newFavoritesListsHelper.DeleteAllFavoritesLists(_scenarioRegionIndustry, toastMessageDataList[4]);
+      _newFavoritesListsHelper.DeleteAllFavoritesLists(toastMessageDataList[4]);
     }
 
     [When(@"the estimator edits a new Favorites List")]
     public void WhenTheEstimatorEditsANewFavoritesList()
     {
       WhenTheEstimatorCreatesANewFavoritesList();
-      _newFavoritesListsHelper.EditAFavoritesList(editedFavoriteListName, toastMessageDataList[7]);
+      _newFavoritesListsHelper.EditAFavoritesList(editedFavoriteListName, toastMessageDataList[8]);
     }
 
     // Takeoff

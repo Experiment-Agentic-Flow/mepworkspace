@@ -33,6 +33,6 @@
   },
   //Green Toast Message after successfully editing a Favorite list name
   {
-    "Message": "This list was successfully renamed"
+    "Message": "The list was successfully renamed"
   }
 ]
