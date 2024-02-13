@@ -123,8 +123,8 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  manufacturerPricingUpdate(groupId: string, estimateId: string) {
-    const headers = new HttpHeaders().set("isMock", "true");
+  manufacturerPricingUpdate(groupId: string, estimateId: string, acceptMockPriceUpdates: boolean) {
+    const headers = new HttpHeaders().set("isMock", acceptMockPriceUpdates.toString());
     return this.httpClient.post<any>(`${this.estimateLineItemBaseURI}/price/applymanufacturerupdates`, {
       groupId,
       estimateId,

@@ -52,8 +52,8 @@ export class SummaryFacade {
     this.store.dispatch(new SummaryUnloaded(userId));
   }
 
-  manufacturerPricingUpdate(groupId: string, estimateId: string) {
-    this.store.dispatch(new ManufacturerPricingUpdate(groupId, estimateId));
+  manufacturerPricingUpdate(groupId: string, estimateId: string, acceptMockPriceUpdates: boolean) {
+    this.store.dispatch(new ManufacturerPricingUpdate(groupId, estimateId, acceptMockPriceUpdates));
   }
 
   loadSummaryNotifications() {

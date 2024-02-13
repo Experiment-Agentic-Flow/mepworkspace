@@ -35,7 +35,7 @@ describe('Summary Reducer', () => {
         newPricingUpdateStatus: { progress: 0, progressText: '' },
       },
       {
-        action: new ManufacturerPricingUpdate('1', '1'),
+        action: new ManufacturerPricingUpdate('1', '1', false),
         currentPricingUpdateStatus: { progress: 20, progressText: 'test' },
         newPricingUpdateStatus: { progress: 0, progressText: '' },
       },

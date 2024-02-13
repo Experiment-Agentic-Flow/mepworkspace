@@ -43,7 +43,7 @@ export class SummaryUnloaded implements Action {
 
 export class ManufacturerPricingUpdate implements Action {
   readonly type = SummaryActionTypes.ManufacturerPricingUpdate;
-  constructor(public groupId: string, public estimateId: string) {}
+  constructor(public groupId: string, public estimateId: string, public acceptMockPriceUpdates: boolean) {}
 }
 
 export class ManufacturerPricingUpdateDisconnected implements Action {
