@@ -52,7 +52,7 @@
           </div>
         </div>
         <div id='contractorsListContainer' class='mep-grid mep-grid-list' *transloco="'manageContractors'">
-          <div id='contractorsListGrid' [mepSpinner]='isBusy' mepSpinnerSize='large' mepSpinnerPosition='centre'>
+          <div id='contractorsListGrid' [mepSpinner]='showLoader' mepSpinnerSize='large' mepSpinnerPosition='centre'>
             <div class="contractors-count" id="contractorsCount">{{ contractorsCount.text }}</div>
             <mep-applied-result-filter
               id="manageContractorsAppliedFilters"

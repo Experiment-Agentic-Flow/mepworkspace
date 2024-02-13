@@ -1,9 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { config, of } from 'rxjs';
+import { config, of, Subject } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -371,49 +371,6 @@ describe('ContractorsListGridComponent', () => {
     });
   });
 
-
-  describe('loadRelationshipsByPage', () => {
-    it('should load all relationships by page', async () => {
-
-      component.distributorsBranches = [mockDistributorResponse];
-      spyOn(manageContractorsFacade, 'loadAllRelationships');
-
-      var result = await component.loadRelationshipsByPage(1);
-
-      expect(result.relationships).toBe(mockRelationships.items);
-      expect(result.totalPages).toBe(mockRelationships.totalPages);
-      expect(manageContractorsFacade.loadAllRelationships).toHaveBeenCalledWith(1, ['1'], 100);
-
-    });
-  });
-
-  describe('loadDistributorBranchesByPage', () => {
-    it('should load all distributor branches', async () => {
-
-      spyOn(manageContractorsFacade, 'loadDistributorBranches');
-
-      var result = await component.loadDistributorBranchesByPage(1);
-
-      expect(result.distributors).toBe(mockDistributors.items);
-      expect(result.totalPages).toBe(mockDistributors.totalPages);
-      expect(manageContractorsFacade.loadDistributorBranches).toHaveBeenCalledWith(1);
-
-    });
-  });
-
-  describe('loadContractorDetails', () => {
-    it('should load all distributor branches', async () => {
-
-      component.relationships = mockRelationships.items;
-      spyOn(manageContractorsFacade, 'loadContractorDetails');
-
-      var result = await component.loadContractorDetails();
-
-      expect(result.contractorDetails).toBe(mockContractorDetails.items);
-      expect(manageContractorsFacade.loadContractorDetails).toHaveBeenCalledWith(['12']);
-    });
-  });
-
   describe('onUpdate', () => {
     it('should update contractors array when called with an existing relationshipId', () => {
       const data = {
@@ -443,6 +400,45 @@ describe('ContractorsListGridComponent', () => {
 
       expect(updatedContractor).toEqual(jasmine.objectContaining(data.updatedData));
     });
+  });
+
+  describe('getContractorDetails$', () => {
+    it('should stop spinner and show no data', fakeAsync(() => {
+      let getContractorDetails$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.getContractorDetails$ = getContractorDetails$.asObservable();
+
+      manageContractorsFacade.getContractorDetails$ = of(null);
+      manageContractorsFacade.getAllRelationships$ = of(mockRelationships);
+      manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
+      component.ngOnInit();
+      getContractorDetails$.next(null);
+      tick();
+      expect(component.showLoader).toEqual(false);
+      expect(component.gridOptions.noDataText).toEqual('manageContractors.contractorsListGrid.noData');
+    }));
+
+    it('should stop loader and set grid data', fakeAsync(() => {
+      let getContractorDetails$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.getContractorDetails$ = getContractorDetails$.asObservable();
+
+      manageContractorsFacade.getContractorDetails$ = of(mockContractorDetails);
+      manageContractorsFacade.getAllRelationships$ = of(mockRelationships);
+      manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
+      component.ngOnInit();
+
+      getContractorDetails$.next(mockContractorDetails);
+      tick();
+
+      expect(component.showLoader).toEqual(false);
+      expect(component.relationships).toEqual(mockRelationships.items);
+      expect(component.distributorsBranches).toEqual(mockDistributors.items);
+    }));
   });
 });
 
