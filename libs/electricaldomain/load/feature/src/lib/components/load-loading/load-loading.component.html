@@ -36,6 +36,17 @@
                 {{loadingOptions!.powerFactor.maxValue | number: '1.2-2'}}.</label>
         </div>
 
+        <div class="modus-text-input" style="width:160px;">
+          <div>
+            <label class="common-content-area-section-header-text">{{ getStringCalculatedTruePower() }}</label>
+          </div>
+          <div class="input-container medium" [ngClass]="{'error' : !isValidTruePower}">
+            <input id="truePower" name="calculatedTruePower" placeholder="True Power" [(ngModel)]="calculatedTruePower"
+              (change)="onUpdateTruePower()" [disabled]="!hasVoltage()" />
+          </div>
+          <label *ngIf="!isValidTruePower" class="sub-text error">{{getStringCalculatedTruePowerError()}}</label>
+        </div>
+
         <!--Third Harmonic-->
         <div class="modus-text-input" style="width:160px;">
             <div>

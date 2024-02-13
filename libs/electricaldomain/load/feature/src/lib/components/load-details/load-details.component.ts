@@ -5,7 +5,6 @@ import { LoadEarthFaultDisconnectionLimitComponent } from '../load-earth-fault-d
 import { LoadLoadingComponent } from '../load-loading/load-loading.component';
 import { LoadPhaseComponent } from "../load-phase/load-phase.component";
 import { LoadTypeComponent } from "../load-type/load-type.component";
-import { LoadTruePowerComponent } from '../load-true-power/load-true-power.component';
 
 @Component({
     selector: 'mep-load-details',
@@ -19,7 +18,6 @@ import { LoadTruePowerComponent } from '../load-true-power/load-true-power.compo
         LoadLoadingComponent,
         LoadPhaseComponent,
         LoadTypeComponent,
-        LoadTruePowerComponent
     ]
 })
 export class LoadDetailsComponent implements OnInit {
