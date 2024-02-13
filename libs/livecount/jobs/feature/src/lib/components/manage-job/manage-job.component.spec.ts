@@ -1,10 +1,10 @@
 import { forwardRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -27,10 +27,15 @@ describe('ManageJobComponent', () => {
       allEstimates$: EMPTY,
       featureCreateJobs$: EMPTY,
       featureFlagData$: EMPTY,
-      hasProjectsFeatureOnLC$: EMPTY,
+      hasProjectsFeatureOnLC$: of(true),
       selectedProjectId$: EMPTY,
-      companySettings$: EMPTY,
-      allUserProjects$: EMPTY,
+      companySettings$: of({
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC] as DiscriminatorIndustry[],
+      } as CompanySettings),
+      allUserProjects$: of([
+        { id: 'test', name: 'test' },
+        { id: 'test1', name: 'test1' },
+      ] as ProjectResponse[]),
       createEstimate: () => {},
     });
     spyOnAllFunctions(stateService);
@@ -77,15 +82,6 @@ describe('ManageJobComponent', () => {
   });
 
   function createComponent() {
-    stateService.companySettings$ = of({
-      selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC],
-    } as any);
-    stateService.allUserProjects$ = of([
-      { id: 'test', name: 'test' },
-      { id: 'test1', name: 'test1' },
-    ] as any);
-    stateService.hasProjectsFeatureOnLC$ = of(true);
-
     fixture = TestBed.createComponent(ManageJobComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -165,7 +161,7 @@ describe('ManageJobComponent', () => {
     });
   });
 
-  describe('onShowning', () => {
+  describe('onShowing', () => {
     it('should set default values and selected project as create new project on no project id', () => {
       const component = createComponent();
       component.projectId = NO_PROJECT;
@@ -181,6 +177,21 @@ describe('ManageJobComponent', () => {
 
       expect(component.selectedProjectId).toEqual(NO_PROJECT);
       expect(component.selectedProject).toEqual(component.createNewProjectOption);
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
+    });
+
+    it('should set the selected project from the projects list when project id is different from NO_PROJECT', () => {
+      stateService.allUserProjects$ = of([
+        { id: 'project-id', name: 'project-name' },
+        { id: 'another-project-id', name: 'another-project-name' },
+      ] as ProjectResponse[]);
+      const component = createComponent();
+      component.projectId = 'project-id';
+
+      component.onShowing();
+
+      expect(component.selectedProjectId).toEqual('project-id');
+      expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as ProjectResponse);
       expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
     });
   });
