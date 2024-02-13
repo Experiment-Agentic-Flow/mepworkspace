@@ -193,7 +193,7 @@ export class LoadLoadingComponent implements OnInit {
     //console.log(this.calculatedTruePower);
     this.isValidTruePower = isNumberValid(this.truePowerOptions?.calculatedTruePower!, this.truePowerOptions!);
 
-    if(this.isValidTruePower){
+    if (this.isValidTruePower) {
       this.UpdateTruePower();
     }
   }
