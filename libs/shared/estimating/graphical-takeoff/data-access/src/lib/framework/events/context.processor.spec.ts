@@ -68,6 +68,49 @@ describe('ContextProcessor', () => {
         ActiveRun.run.length = 0;
       });
 
+      describe('activeRun', () => {
+        it('should be false if there is no active run', () => {
+          ActiveRun.run = [];
+          ActiveRun.inProgress = false;
+          spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(false);
+
+          const contextInfo = contextProcessor.buildContextInfo(null);
+
+          expect(contextInfo.activeRun).toBe(false);
+        });
+
+        it('should be true is ActiveRun.run includes 1 object', () => {
+          // note: I don't know if this actually possible - inProgress to be false while run contains objects
+          ActiveRun.run = [{}];
+          ActiveRun.inProgress = false;
+          spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(false);
+
+          const contextInfo = contextProcessor.buildContextInfo(null);
+
+          expect(contextInfo.activeRun).toBe(true);
+        });
+
+        it('should be true is ActiveRun.inProgress is true', () => {
+          ActiveRun.run = [];
+          ActiveRun.inProgress = true;
+          spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(false);
+
+          const contextInfo = contextProcessor.buildContextInfo(null);
+
+          expect(contextInfo.activeRun).toBe(true);
+        });
+
+        it('should be true if multi page run is in progress', () => {
+          ActiveRun.run = [];
+          ActiveRun.inProgress = false;
+          spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress').and.returnValue(true);
+
+          const contextInfo = contextProcessor.buildContextInfo(null);
+
+          expect(contextInfo.activeRun).toBe(true);
+        });
+      });
+
       describe('findSelectionObj()', () => {
         it('should call search possible target for each canvas object', () => {
           (ActiveCanvas.canvas.searchPossibleTarget as jasmine.Spy).and.returnValue(true);

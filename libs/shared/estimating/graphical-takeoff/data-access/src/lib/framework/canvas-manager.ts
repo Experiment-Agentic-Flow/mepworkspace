@@ -967,7 +967,7 @@ export class CanvasManager {
   }
 
   private setMultiPageRunInfoOnTool(tool: CanvasTool) {
-    if (!this.activeCanvasService.isMultiPageRunInprogress || !this.activeCanvasService.currentMultiPageRunInfo) {
+    if (!this.activeCanvasService.isMultiPageRunInProgress || !this.activeCanvasService.currentMultiPageRunInfo) {
       return;
     }
 
