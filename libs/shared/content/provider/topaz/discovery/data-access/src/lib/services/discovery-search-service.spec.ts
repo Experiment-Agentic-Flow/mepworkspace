@@ -50,6 +50,7 @@ describe('DiscoverySearchService', () => {
         line: 'hammer line',
         class: 'classy hammer',
         type: 'hammer type',
+        installationType: 'installation type',
         manufacturerName: 'MC Hammer',
         parentManufacturer: '',
         material: '',
