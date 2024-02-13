@@ -5,6 +5,7 @@ using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
+using System;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -27,13 +28,6 @@ namespace hcui_e2e.Helpers.AssertHelper
       _spinner = spinner;
       _summaryPage = summaryPage;
       _estimatesPage = estimatesPage;
-    }
-
-    public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
-    {
-      Assert.Equal(estimateGridData.EstimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
-      Assert.Equal(estimateGridData.EstimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
-      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
     }
 
     public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex)
@@ -147,11 +141,13 @@ namespace hcui_e2e.Helpers.AssertHelper
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void AssertEstimateGrid(string estimateName,CreateEstimateDataModel estimateGridData, int estimateIndex)
+    public void AssertEstimateGrid(string estimateName,string estimateId,CreateEstimateDataModel estimateGridData, int estimateIndex)
     {
       Assert.NotEqual(estimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
-      //Assert.Equal(estimateGridData.EstimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
+      Assert.NotEqual(estimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
       Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
+      Assert.Equal(estimateGridData.Industry, _estimatesPage.ReturnTextForEstimateIndustry(estimateIndex));
+      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
     }
   }
 }
