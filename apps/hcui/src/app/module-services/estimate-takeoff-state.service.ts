@@ -21,7 +21,6 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
-  AnnotationGroupType,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -282,10 +281,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   disconnectTakeoffHub(estimateId: string, userId: string) {
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
-  }
-
-  deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
-    this.takeoffOrchestratorFacade.deleteLineItem(estimateLineItemId, estimateLineItemDescription);
   }
 
   combinePrimaryDrawing() {

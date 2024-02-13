@@ -79,8 +79,4 @@ export class TakeoffOrchestratorFacade {
       TakeoffOrchestratorActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
     );
   }
-
-  deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
-    this.store.dispatch(TakeoffOrchestratorActions.deleteLineItem({ estimateLineItemId, estimateLineItemDescription }));
-  }
 }

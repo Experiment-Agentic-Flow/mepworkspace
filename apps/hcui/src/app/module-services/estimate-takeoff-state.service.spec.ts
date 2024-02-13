@@ -1027,15 +1027,6 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  it('deleteLineItem should call deleteTakeoff from takeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const deleteLineItemSpy = spyOn(takeoffOrchestratorFacade, 'deleteLineItem');
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.deleteLineItem('lineItemID', 'lineItemDescription');
-
-    expect(deleteLineItemSpy).toHaveBeenCalledWith('lineItemID', 'lineItemDescription');
-  });
-
   it('should set currentAnnotationLinkedQty$ with the currentAnnotationLinkedQty$ from AnnotationsFacade', () => {
     const quantities = {
       totalCount: 0,

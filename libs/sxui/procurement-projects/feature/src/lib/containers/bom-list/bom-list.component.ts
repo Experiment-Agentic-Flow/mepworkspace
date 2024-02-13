@@ -1,10 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TranslocoService } from '@ngneat/transloco';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
-import { Router } from '@angular/router';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   templateUrl: './bom-list.component.html',
@@ -15,36 +12,15 @@ export class BomListComponent implements OnInit, OnDestroy {
   breadCrumbs$: Observable<Breadcrumb[]>;
 
   constructor(
-    private translocoService: TranslocoService,
-    private projectsFacade: SxuiProjectsFacade,
-    private router: Router
+    private ordersFacade: OrdersFacade,
   ) {}
 
   ngOnInit(): void {
-    this.breadCrumbs$ = this.projectsFacade.selectedProject$.pipe(
-      map((project) => this.setupBreadCrumb(project)),
-      takeUntil(this.unsubscribe$)
-    );
+    this.breadCrumbs$ = this.ordersFacade.ordersBreadcrumbs$;
   }
 
-  private setupBreadCrumb(project) {
-    return [
-      {
-        id: 'projects',
-        name: this.translocoService.translateObject('procurementProjects.projects'),
-        path: '/projects',
-      },
-      {
-        id: 'projectName',
-        name: project?.name,
-        path: '/projects/' + project?.id,
-      },
-      {
-        id: 'bomList',
-        name: this.translocoService.translateObject('procurementProjects.bomList'),
-        path: '/bomlist',
-      },
-    ];
+  onItemSelected($event: any) {
+    this.ordersFacade.ordersBreadcrumbsChanged($event);
   }
 
   ngOnDestroy(): void {
