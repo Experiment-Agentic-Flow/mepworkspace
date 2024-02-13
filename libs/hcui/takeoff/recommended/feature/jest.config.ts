@@ -11,7 +11,7 @@ const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
 export default {
   ...baseConfig,
   displayName: 'hcui-takeoff-recommended-feature',
-  setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
+  setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
   moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {

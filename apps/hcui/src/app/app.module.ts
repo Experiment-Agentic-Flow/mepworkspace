@@ -28,6 +28,8 @@ import {
   HcuiContentProvidersFeatureModule,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
+import { TakeoffRecommendedFeatureStateService } from './module-services/takeoff-recommended-feature-state.service';
+import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
 import {
   StateService as EstimateExportStateService,
   HcuiEstimateExportDataAccessModule,
@@ -532,6 +534,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: TakeoffEstimateAssembliesDataAccessStateServiceInterface,
       useExisting: TakeoffEstimateAssembliesDataAccessStateService,
     },
+    { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService  },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },

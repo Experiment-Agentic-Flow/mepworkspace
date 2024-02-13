@@ -53,5 +53,8 @@
     "source": "Source",
     "beginYourSearchTextTitle": "Select A List",
     "beginYourSearchTextMessage": "Select a Favourite List to show the items that can be quickly taken off from it"
+  },
+  "recommendedItems": {
+    "providerName": "Recommended Items"
   }
 }

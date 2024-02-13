@@ -60,6 +60,9 @@ import {
   ContractorGroupHeaderCustomCellTemplateComponent
 } from './components/contractors-list-grid/templates/contractor-group-header-cell-template.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import {
+  SharedUserInterfaceMepAppliedResultFilterModule
+} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { ContractorListGridResolverService } from './services/contractor-list-grid-resolver.service';
 
 export const manageContractorsFeatureRoutes: Route[] = [
@@ -100,7 +103,8 @@ export const manageContractorsFeatureRoutes: Route[] = [
     DxProgressBarModule,
     DxDataGridModule,
     SxuiUtilsCommonModule,
-    SharedUserInterfaceMepSpinnerModule
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepAppliedResultFilterModule
   ],
   declarations: [
     ContractorsListGridComponent,
