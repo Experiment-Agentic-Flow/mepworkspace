@@ -39,6 +39,12 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
     }
 
+    [Then(@"the current view should turn to Edited state")]
+    public void ThenTheCurrentViewShouldTurnToEditedState()
+    {
+      Assert.True(_takeoffManagerTablePage.IsEditedTagDisplayed());
+    }
+
     [When(@"clicks the Apply Changes button")]
     public void WhenClicksTheApplyChangesButton()
     {
@@ -53,12 +59,5 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _takeoffManagerTableHelper.MoveColumnFromVisibleListToHiddenList(TakeoffManagerGridColumnNames.Count);
     }
-
-    [Then(@"the current view should turn to Edited state")]
-    public void ThenTheCurrentViewShouldTurnToEditedState()
-    {
-      Assert.True(_takeoffManagerTablePage.IsEditedTagDisplayed());
-    }
-
   }
 }
