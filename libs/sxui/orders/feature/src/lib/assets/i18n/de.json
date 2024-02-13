@@ -37,9 +37,6 @@
     "disabledButtonTooltipNeedValidOrderDetails": "Zum Absenden einer Bestellung müssen gültige Bestelldaten eingegeben werden ",
     "sendSuccess": "Order was successfully sent and details saved",
     "sendFailure": "Die Bestellung konnte nicht versendet werden",
-    "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
-    "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
-    "emailFromName": "From {{name}}",
     "confirmBtnLabel": "Bestellung bestätigen",
     "confirmSuccess": "Bestellung erfolgreich bestätigt",
     "disabledButtonTooltipConfirm": "Alle Änderungen des Lieferanten müssen vor der Auftragsbestätigung geklärt werden"
@@ -51,9 +48,6 @@
     "disabledButtonTooltipNeedValidOrderDetails": "Valid quote details must be entered to send a quote",
     "sendSuccess": "Quote was successfully sent and details saved",
     "sendFailure": "Failed to send the quote",
-    "emailTemplate": "Hello,<br><br>Congratulations! A quote confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Quote<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Quote ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
-    "emailSubject": "Response Required: A Quote Request Has Been Submitted through Supplier Xchange",
-    "emailFromName": "From {{name}}",
     "confirmBtnLabel": "Confirm Quote",
     "confirmSuccess": "Quote successfully confirmed",
     "disabledButtonTooltipConfirm": "All changes from supplier require a resolution before confirming the quote"
