@@ -103,10 +103,9 @@ describe('AddDrawingsComponent', () => {
     expect(component.selectedEstimateName).toEqual('AddDrawingEstimate');
   });
 
-  it('selectedProjectName should toggle the not invited to the project dialog when user cannot retrieve the project', () => {
+  it('selectedProjectName should set the root folder id to be undefined', () => {
     stateService.selectedProject$ = of(undefined);
     createComponent();
-    expect(component.isNotInvitedToProjectDialogVisible).toBeTrue();
     expect(component.rootFolderId).toBeUndefined();
   });
 
@@ -590,20 +589,6 @@ describe('AddDrawingsComponent', () => {
       expect(component.uploadMoreEnabled).toBeFalse();
       expect(component.filesToUpload).toEqual([]);
     });
-  });
-
-  describe('toggleNotInvitedToProjectDialog', () => {
-    [true, false].forEach((value) =>
-      it(`toggleNotInvitedToProjectDialog should set isNotInvitedToProjectDialogVisible to ${value}`, () => {
-        createComponent();
-        component.isNotInvitedToProjectDialogVisible = undefined;
-
-        component.toggleNotInvitedToProjectDialog(value);
-        fixture.detectChanges();
-
-        expect(component.isNotInvitedToProjectDialogVisible).toBe(value);
-      })
-    );
   });
 
   describe('constructor', () => {

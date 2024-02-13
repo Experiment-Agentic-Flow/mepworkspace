@@ -10,11 +10,11 @@
     (onUploaded)="onChunkUploaded($event)"
   ></dx-file-uploader>
 
-  <div *ngIf="estimateHasProjectId">
+  <div *ngIf="isAddDrawingsModalVisible">
     <dx-popup
       *transloco="let t; read: 'drawingsFeature'"
       id="addDrawingsModalId"
-      [(visible)]="isAddDrawingsModalVisible"
+      [(visible)]="addDrawingsMode === AddDrawingMode.AddDrawings"
       [width]="'700px'"
       [height]="'auto'"
       [dragEnabled]="false"
@@ -23,15 +23,35 @@
       [showTitle]="true"
       title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
     >
-      <mep-add-drawings *ngIf="isAddDrawingsModalVisible" (close)="toggleAddDrawingModal()"></mep-add-drawings>
+      <mep-add-drawings
+        *ngIf="addDrawingsMode === AddDrawingMode.AddDrawings"
+        (close)="toggleAddDrawingModal()"
+      ></mep-add-drawings>
     </dx-popup>
-  </div>
 
-  <div *ngIf="!estimateHasProjectId">
+    <dx-popup
+      *transloco="let t; read: 'drawingsFeature'"
+      [(visible)]="addDrawingsMode === AddDrawingMode.RequestProjectAccess"
+      [height]="'auto'"
+      [width]="'448px'"
+      [dragEnabled]="false"
+      [shading]="true"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="true"
+      [showTitle]="true"
+      title="{{ t('newDrawingList.requestAccess.title') }}"
+      [wrapperAttr]="{ class: 'request-access-dialog' }"
+    >
+      <mep-request-connect-access
+        [projectId]="projectId$ | async"
+        (close)="toggleAddDrawingModal()"
+      ></mep-request-connect-access>
+    </dx-popup>
+
     <dx-popup
       *transloco="let t; read: 'drawingsFeature'"
       id="addDrawingsModalId"
-      [(visible)]="isAddDrawingsModalVisible"
+      [(visible)]="addDrawingsMode === AddDrawingMode.AddDrawingsWithoutConnect"
       [width]="'824px'"
       [height]="'auto'"
       [dragEnabled]="false"
@@ -41,7 +61,6 @@
       title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
     >
       <mep-add-drawings-without-connect
-        *ngIf="isAddDrawingsModalVisible"
         (close)="toggleAddDrawingModal()"
         (isCreateNewProjectPopupVisible)="createNewProject($event)"
         (isSelectExistingProjectPopupVisible)="selectExistingProject($event)"

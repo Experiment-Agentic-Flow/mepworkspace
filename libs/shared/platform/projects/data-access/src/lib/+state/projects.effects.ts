@@ -262,6 +262,26 @@ export class ProjectsEffects implements OnInitEffects {
     )
   );
 
+  requestAccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.requestAccess),
+      switchMap((action) => {
+        return this.projectsService.requestAccess(action.projectId).pipe(
+          map(() => {
+            const successMessage = this.translocoService.translate('projects.requestSent');
+            this.toastService.success(successMessage, '', 5000);
+            return ProjectsActions.requestAccessSuccess();
+          }),
+          catchError((error) => {
+            const errorMessage = this.translocoService.translate('projects.failedToSendRequestForAccess');
+            this.toastService.error(errorMessage, '', 5000);
+            return of(ProjectsActions.requestAccessFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
   getFilesAndFolders$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getFilesAndFolders),

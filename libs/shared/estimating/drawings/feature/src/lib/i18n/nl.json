@@ -97,6 +97,14 @@
       "message": "You are trying to add drawings to a job that has been linked to a Trimble Connect Project. You do currently not have permission to add files to this project.",
       "disclaimer": "Please contact the project administrators to invite you to this project. When you have been invited to this project then you will be able to add drawings.",
       "OkButtonText": "Ok"
+    },
+    "requestAccess": {
+      "title": "Request Access",
+      "message1": "In order to add drawings to this job, you need permissions to the associated",
+      "message2": ". You can request access here, or contact the project administrator for help.",
+      "trimbleConnect": " Trimble Connect project",
+      "requestAccessButtonText": "Request Access",
+      "cancelButtonText": "Cancel"
     }
   },
   "graphicalTakeoff": {

@@ -57,6 +57,10 @@ export class ProjectsFacade {
     this.store.dispatch(ProjectsActions.getProject(projectId));
   }
 
+  requestAccess(projectId: string) {
+    this.store.dispatch(ProjectsActions.requestAccess(projectId));
+  }
+
   selectProject(projectId) {
     this.store.dispatch(ProjectsActions.selectProject(projectId));
   }
