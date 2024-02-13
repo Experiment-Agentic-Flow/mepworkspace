@@ -3,8 +3,8 @@ import { Store } from '@ngrx/store';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { LoadEntity, LoadFacade, Loading, LoadingOptions, calculateTruePower, setCurrent, setPowerFactor, setThirdHarmonic} from '@hcworkspace/electricaldomain/load/data-access';
-import { decimalPlaceFormatter, isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { LoadEntity, LoadFacade, Loading, LoadingOptions, TruePowerOptions, calculateTruePower, calculateTruePowerSuccess, setCurrent, setPowerFactor, setThirdHarmonic} from '@hcworkspace/electricaldomain/load/data-access';
+import { decimalPlaceFormatter, isNumberValid, numberValidationError, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -27,8 +27,10 @@ export class LoadLoadingComponent implements OnInit {
   isValidDesignCurrent: boolean;
   isValidPowerFactor: boolean;
   isValidThirdHarmonic: boolean;
+  isValidTruePower: boolean;
   loading: Loading | null | undefined
   loadingOptions: LoadingOptions | null | undefined;
+  truePowerOptions: TruePowerOptions | undefined
 
   getStringDesignCurrent(): string {
     // en string
@@ -62,10 +64,23 @@ export class LoadLoadingComponent implements OnInit {
     //return "Loading Settings"
   }
 
+  getStringCalculatedTruePower(): string {
+    //en string
+    return "True Power (W)";
+
+    //nl string
+    //return "True Power (W)";
+  }
+
+  getStringCalculatedTruePowerError(): string {
+    return numberValidationErrorShort(this.calculatedTruePower, this.truePowerOptions!);
+  }
+
   constructor(private readonly loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
     this.isValidThirdHarmonic = true;
+    this.isValidTruePower = true;
   }
 
   get designCurrent(): number {
@@ -92,6 +107,17 @@ export class LoadLoadingComponent implements OnInit {
     this.loading!.thirdHarmonic = value;
   }
 
+  get calculatedTruePower(): any {
+    console.log(this.truePowerOptions?.calculatedTruePower);
+    return this.hasVoltage() ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
+      this.truePowerOptions?.decimalPlaces!) : "N\\A";
+  }
+
+
+  set calculatedTruePower(calculatedTruePower: number){
+    this.truePowerOptions!.calculatedTruePower = calculatedTruePower;
+  }
+
   ngOnInit(): void {
     this.loadFacade.fetchedLoad$.pipe().subscribe(ld => {
       //console.log('%cIn fetchedLoad$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
@@ -100,6 +126,13 @@ export class LoadLoadingComponent implements OnInit {
       }
       else {
         console.log("Loading failed to initialize");
+      }
+    });
+
+    this.loadFacade.truePowerOptions$.pipe().subscribe(truePowerOpts => {
+      //console.log('%cIn truePowerOptions$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
+      if (truePowerOpts!== null && truePowerOpts !== undefined) {
+        this.truePowerOptions = truePowerOpts;
       }
     });
 
@@ -120,12 +153,14 @@ export class LoadLoadingComponent implements OnInit {
   showLoadLoadingForm(): boolean {
     return this.loading !== undefined &&
       this.loadingOptions !== undefined && this.loading?.current !== undefined
-      && this.loading?.powerFactor !== undefined && this.loading?.thirdHarmonic !== undefined;
+      && this.loading?.powerFactor !== undefined && this.loading?.thirdHarmonic !== undefined
+      && this.truePowerOptions !== undefined && this.truePowerOptions.calculatedTruePower !== null;
   }
 
   isLoadingValid(voltage: number, options: NumberOptions): boolean {
     return isNumberValid(voltage, options);
   }
+
 
   onUpdateDesignCurrent() {
     //console.log("Entered the \"onUpdateDesignCurrent\" function");
@@ -155,6 +190,15 @@ export class LoadLoadingComponent implements OnInit {
     }
   }
 
+  onUpdateTruePower(): void {
+    //console.log(this.calculatedTruePower);
+    this.isValidTruePower = isNumberValid(this.truePowerOptions?.calculatedTruePower!, this.truePowerOptions!);
+
+    if(this.isValidTruePower){
+      this.UpdateTruePower();
+    }
+  }
+
   UpdateDesignCurrent(){
     this.store.dispatch(setCurrent({ current: this.loading!.current }));
   }
@@ -164,11 +208,15 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   UpdateThirdHarmonic() {
-    //console.log("Called the \"updateLoading\" action");
     this.store.dispatch(setThirdHarmonic({ thirdHarmonic: this.loading!.thirdHarmonic }));
   }
 
   UpdateTruePower(){
-    this.store.dispatch(calculateTruePower());
+    this.store.dispatch(calculateTruePowerSuccess({calculatedTruePower: this.calculatedTruePower}));
+  }
+
+  hasVoltage(): boolean {
+    //console.log(this.truePowerOptions?.voltage);
+    return this.truePowerOptions !== undefined ? this.truePowerOptions?.voltage != 0 : false;
   }
 }
