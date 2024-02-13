@@ -58,6 +58,11 @@ describe('ChangeAssociatedProjectComponent', () => {
     }).compileComponents();
   });
 
+  beforeEach(() => {
+    fixture = undefined;
+    component = undefined;
+  });
+
   function createComponent() {
     fixture = TestBed.createComponent(ChangeAssociatedProjectComponent);
     component = fixture.componentInstance;
