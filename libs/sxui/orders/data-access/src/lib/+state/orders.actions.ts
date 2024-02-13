@@ -127,6 +127,10 @@ export const setOrdersBreadcrumbs = createAction(
   props<{ ordersBreadcrumbs: Breadcrumb[] }>()
 );
 
+export const addNewBreadcrumb = createAction('[Orders] Add New Breadcrumb', props<{ orderBreadcrumb: Breadcrumb }>());
+
+export const ordersBreadcrumbsChanged = createAction('[Orders] Orders Breadcrumbs Changed', props<{ index: number }>());
+
 export const confirmOrderSuccess = createAction('[Orders] Confirm Order Success');
 
 export const orderDetailsChanged = createAction('[Orders] Order Details Changed', props<{ order: OrderResponse }>());

@@ -1,7 +1,7 @@
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.Canvas;
+using liveCount_e2e.TestData.DefaultDrawingScales;
 using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -24,9 +24,9 @@ namespace liveCount_e2e.Helper
     #region Data
 
     private static List<DrawingData> drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"));
-    private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
-    private DrawingScale _imperialScales = scales[0];
-    private DrawingScale _metricScales = scales[1];
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
+    private DefaultDrawingScales _imperialScales = scales[2];
+    private DefaultDrawingScales _metricScales = scales[3];
     private DrawingData multiPageDrawings = drawings[0];
 
     #endregion Data
