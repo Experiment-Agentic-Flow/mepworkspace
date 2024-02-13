@@ -27,9 +27,13 @@ namespace MEP.automation.drawingUpload.Pages
     #region By Locators
 
     public By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byAddDrawingsButton = By.Id("add-drawings-button");
+    private By _byAddDrawingsConfirmButton = By.Id("add-drawings-confirm");
     private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
     private By _byDeleteDrawingsButton = By.Id("new-drawing-list-delete-button");
+    private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
+    private By _byDocumentManagerRootFolder = By.CssSelector("[class=\"tree-item\"]");
     private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
@@ -58,7 +62,15 @@ namespace MEP.automation.drawingUpload.Pages
     // IWebElement elements
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
 
+    public void ClickFileItemLabel(int index) => ActionsHelper.Click(_byDocumentManagerFileItemLabel, index: index);
+
+    public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);
+
     #region Methods
+
+    public void ClickAddDrawingsButton() => ActionsHelper.Click(_byAddDrawingsButton);
+
+    public void ClickAddDrawingsConfirmButton() => ActionsHelper.Click(_byAddDrawingsConfirmButton);
 
     public void ClickAssignedDrawingScale() => ActionsHelper.Click(_byAssignedDrawingScale);
 

@@ -182,6 +182,13 @@ namespace MEP.automation.project.Helper
       _projectsPage.IsProjectsPageVisible();
     }
 
+    public void OpenProject(string projectName)
+    {
+      _projectsPage.OpenProject(projectName);
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
     private void WaitAndEditName(string newProjectName)
     {
       _projectsPage.WaitUntilNameExists();
