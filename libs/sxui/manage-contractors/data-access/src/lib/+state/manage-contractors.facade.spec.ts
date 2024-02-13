@@ -407,7 +407,7 @@ describe('ManageContractorsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ManageContractorsFacade);
-      subject.updateDistributorContact([{contactId: mockContactId, operation: mockDistributorContactOperation}]);
+      subject.updateDistributorContact([{ contactId: mockContactId, operation: mockDistributorContactOperation }]);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.updateDistributorContact({
         updatedSettings: [{
@@ -425,7 +425,7 @@ describe('ManageContractorsFacade', () => {
       const subject = TestBed.inject(ManageContractorsFacade);
       subject.deleteDistributorContact([mockDistributorUser.distributorContactId]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.deleteDistributorContact({contactIds: [mockDistributorUser.distributorContactId]}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.deleteDistributorContact({ contactIds: [mockDistributorUser.distributorContactId] }));
     });
   });
 
@@ -436,9 +436,20 @@ describe('ManageContractorsFacade', () => {
       const emits = [];
       subject.isLoadDistributorContactsSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(ManageContractorsActions.loadDistributorContactsSuccess({distributorContacts: mockDistributorContactsResponse}));
+      actions$.next(ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: mockDistributorContactsResponse }));
 
-      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsSuccess({distributorContacts: mockDistributorContactsResponse}));
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorContactsSuccess({ distributorContacts: mockDistributorContactsResponse }));
+    });
+  });
+
+  describe('resetContractorsGridData', () => {
+    it('should dispatch an action to reset contractors grid data in the store', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.resetContractorsGridData();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.resetContractorsGridData());
     });
   });
 });

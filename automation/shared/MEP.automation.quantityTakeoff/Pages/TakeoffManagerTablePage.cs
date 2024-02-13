@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Internal;
@@ -20,10 +21,13 @@ namespace MEP.automation.quantityTakeoff.Pages
     #region By Elements
 
     private By _byAddTakeoffButton = By.Id("addTakeoffButton");
+    private By _byApplyChangesButtonColumnOptionModal = By.Id("submitButton");
+    private By _byColumnOptionsButton = By.Id("columnOptionsButton");
     private By _byColumnPickerButton = By.Id("columnPicker");
     private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
     private By _byDeleteViewButtonConfirmationDialog = By.CssSelector("button[id=\"modalSubmit\"]");
+    private By _byEditedTag = By.Id("editedTag");
     private By _byExpandCollapseIcon = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[class*=dx-datagrid-group]");
     private By _byExpandCollapseIconViewGroupViewSelectorDropdown = By.CssSelector("div[role=\"listbox\"] div[role=\"group\"] div i");
     private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
@@ -51,7 +55,11 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
 
+    public void ClickApplyChangesButtonColumnOptionsModal() => ActionsHelper.Click(_byApplyChangesButtonColumnOptionModal);
+
     public void ClickColumnPickerButton() => ActionsHelper.Click(_byColumnPickerButton);
+
+    public void ClickColumnsOptionsButton() => ActionsHelper.Click(_byColumnOptionsButton);
 
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
@@ -145,6 +153,8 @@ namespace MEP.automation.quantityTakeoff.Pages
         return true;
       }
     }
+
+    public bool IsEditedTagDisplayed() => ActionsHelper.IsElementTextPresent(_byEditedTag, "Edited");
 
     public bool IsTextInputGridCellEnabled(string textInputGridCellDataTestFieldAttributeValue, int index)
     {
