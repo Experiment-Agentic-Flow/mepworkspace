@@ -13,6 +13,7 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   discoveryItem.catalogNumber = response.references.catalogNumber;
   discoveryItem.id = response.componentId;
   discoveryItem.itemType = response.product.type;
+  discoveryItem.installationType = response.product.installationType;
   discoveryItem.itemDescription = response.product.name;
   discoveryItem.manufacturerName = response.product.manufacturerName;
   discoveryItem.measureType = response.attributes.measureType;
@@ -40,32 +41,18 @@ const revertComponentSize = (size: string): string => {
 
 const determinePriceLaborDetail = (
   response: DiscoveryItemResponse
-): {
-  unitPrice: number;
-  laborHours: number;
-  priceQuantity: number;
-  laborQuantity: number;
-  laborUnit: string;
-  laborValues: {};
-  priceUnit: string;
-  currency: string;
-} => {
+) => {
   let unitPrice: number;
   let laborHours: number;
   let priceQuantity: number;
   let laborQuantity: number;
-  let laborUnit: string;
-  let laborValues: {};
-  let priceUnit: string;
+  let laborValues: {}; 
   let currency: string;
 
-  laborValues = {};
+  laborValues = {}; // HON-25335 - Replace with Map<string, number>
 
   if (response.contributors) {
-    const traserPricing = response.contributors?.find(
-      (contributor) => contributor.provider === Contributor.Traser
-    )?.pricing;
-
+    // Luckins
     const luckinsData = response.contributors?.find((contributor) => contributor.provider === Contributor.Luckins)
       ?.data as LuckinsData;
 
@@ -75,31 +62,44 @@ const determinePriceLaborDetail = (
 
     if (luckinsData && luckinsPricing) {
       laborHours = isNaN(+luckinsData.labor) ? undefined : +luckinsData.labor;
-      laborValues["TrimbleLabor"] = laborHours;
+      laborValues['TrimbleLabor'] = laborHours;
       laborQuantity = luckinsPricing.uomQuantity;
       priceQuantity = luckinsPricing.uomQuantity;
       unitPrice = luckinsPricing.list;
     }
 
+    // Traser
+    const traserPricing = response.contributors?.find(
+      (contributor) => contributor.provider === Contributor.Traser
+    )?.pricing;
+
     if (traserPricing) {
       unitPrice = traserPricing.list as number;
       priceQuantity = traserPricing.uomQuantity as number;
-      priceUnit = traserPricing.uom?.trim();
       currency = traserPricing.currencyCode;
     }
 
+    // Accubid
     const accubidData = response?.contributors?.find((contributor) => contributor.provider === Contributor.Accubid)
       ?.data as AccubidData;
-
     if (accubidData) {
       laborHours = accubidData.accubidLabor as number;
-      laborValues["TrimbleLabor"] = laborHours;
+      laborValues['TrimbleLabor'] = laborHours;
       laborQuantity = accubidData.uomQuantity as number;
-      laborUnit = accubidData.uom.trim();
     }
 
+    // MCAA Labor
+    const mcaaLabor = response.contributors?.find((contributor) => contributor.provider === Contributor.MCAA)?.labor;
+
+    if (mcaaLabor) {
+      laborHours = mcaaLabor.rates.find((r) => r.type === 'com').value;
+      laborQuantity = mcaaLabor.uomQuantity;
+      laborValues['MCAALabor'] = laborHours;
+    }
+
+    // NECA Labor
     const necaData = response?.contributors?.find((contributor) => contributor.provider === Contributor.NECA)
-    ?.data as NECAData;
+      ?.data as NECAData;
 
     if (necaData) {
       laborValues['NECANormal'] = necaData.normalRate;
@@ -107,14 +107,16 @@ const determinePriceLaborDetail = (
       laborValues['NECAVeryDifficult'] = necaData.veryDifficultRate;
     }
 
-    if (!priceQuantity && laborQuantity) {
+    // The below appears to be attempting to default the price and labor quantities (to match) if one or the other is missing.
+    // Added a guard to check if price or laborHour values exists or else we risk providing the wrong values
+    // The responsbilities should be reviewed by HON-19504
+    if (laborQuantity && !priceQuantity && !unitPrice) {
       priceQuantity = laborQuantity;
-    } else if (!priceQuantity && !laborQuantity) {
+    } else if (priceQuantity && !laborQuantity && !laborHours) {
+      laborQuantity = priceQuantity;
+    } else if (!priceQuantity && !laborQuantity && !laborHours && !unitPrice) {
       priceQuantity = 1;
       laborQuantity = 1;
-    }
-    if (priceQuantity && !laborQuantity) {
-      laborQuantity = priceQuantity;
     }
   }
   return {
@@ -122,9 +124,7 @@ const determinePriceLaborDetail = (
     laborHours,
     priceQuantity,
     laborQuantity,
-    laborUnit,
     laborValues,
-    priceUnit,
     currency,
   };
 };

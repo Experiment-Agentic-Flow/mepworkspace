@@ -1,17 +1,17 @@
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { MEPGridComponent, createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { MEPGridComponent, MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
-import { StateService } from '../../application-services/state.service';
-import { map, take, takeUntil } from 'rxjs/operators';
-import DataSource from 'devextreme/data/data_source';
-import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
 
 @Component({
   selector: 'mep-estimate-assemblies-takeoff-grid',
@@ -54,10 +54,10 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     this.dataSource = this.estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration(this.dataSource);
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
-     this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
-     const descriptionColumn = this.gridOptions.columns.find(c => c.dataField == 'itemDescription');
-     if (descriptionColumn)
-      descriptionColumn.allowEditing = !this.isGridEditingDisabled;
+      this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
+      const descriptionColumn = this.gridOptions.columns.find(c => c.dataField == 'itemDescription');
+      if (descriptionColumn)
+        descriptionColumn.allowEditing = !this.isGridEditingDisabled;
     });
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.toolbarOptions.visible = this.isToolbarVisible;
@@ -72,8 +72,20 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     });
 
     this.estimateAssembliesGridFacade.refreshEstimateAssemblies$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.refreshGrid();
+      this.refreshGrid();
     })
+
+    combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
+            isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null
+        )
+      )
+      .subscribe(() => {
+        this.refreshGrid();
+      });
   }
 
   setUpGridOptions() {
@@ -126,7 +138,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     this.mepGrid.dxGrid?.instance.deselectAll();
   }
 
-  refreshGrid() {
+  private refreshGrid() {
     this.mepGrid.dxGrid?.instance.refresh();
   }
 }

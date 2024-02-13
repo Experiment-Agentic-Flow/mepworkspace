@@ -1,6 +1,6 @@
 <div class="orders-container">
   <div class="orders-navigation-breadcrumbs">
-    <mep-breadcrumb [breadcrumbList]="breadCrumbs" maxItemsShown="5"></mep-breadcrumb>
+    <mep-breadcrumb (itemSelected)="onItemSelected($event)" [breadcrumbList]="breadCrumbs" maxItemsShown="5"></mep-breadcrumb>
   </div>
 
   <div class="orders-toolbar">

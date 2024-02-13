@@ -7,7 +7,11 @@
   }"
 >
   <div style="display: flex; height: 30px">
-    <sysque-select-system (valueChanged)="onValueChanged($event)" [systemInfo$]="stateSystemInfo$" [selectedSystem]="dockedState.selectedSystem"></sysque-select-system>
+    <sysque-select-system
+      (valueChanged)="onValueChanged($event)"
+      [systemInfo$]="stateSystemInfo$"
+      [selectedSystem]="dockedState.selectedSystem"
+    ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
         <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
@@ -23,44 +27,63 @@
     </div>
 
     <div *ngIf="isLoading" class="loading-overlay">
-      <sysque-alert class="info-bar"
-        [alertType]="alertType" 
-        [message]="alertMessage" 
+      <sysque-alert
+        class="info-bar"
+        [alertType]="alertType"
+        [message]="alertMessage"
         [showAlertName]="false"
-        [isDissmisible]="showClose">
+        [isDissmisible]="showClose"
+      >
       </sysque-alert>
-      <dx-progress-bar 
-        [min]="0"
-        [max]="100"
-        [value]="downloadProgress"
-        [showStatus]="false">
-      </dx-progress-bar>
+      <dx-progress-bar [min]="0" [max]="100" [value]="downloadProgress" [showStatus]="false"> </dx-progress-bar>
     </div>
-  
+
     <div *ngIf="areMissing || isError" class="loading-overlay">
       <dx-dialog id="errorDownload">
         <div class="dialog-content">
-          <p class="dialog-title">{{dialogTitle}}</p>
-          <p class="dialog-body">{{dialogBody}}</p>
+          <p class="dialog-title">{{ dialogTitle }}</p>
+          <p class="dialog-body">{{ dialogBody }}</p>
         </div>
         <div class="button-grid">
-          <button class="button-yes-no" (click)="onYesClick()">{{buttonOkOrYes}}</button>
+          <button class="button-yes-no" (click)="onYesClick()">{{ buttonOkOrYes }}</button>
           <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">NO</button>
         </div>
       </dx-dialog>
     </div>
   </div>
-  <modus-checkbox *ngIf="showAddFittingBtn" class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
+  <modus-checkbox
+    *ngIf="showAddFittingBtn && !manageMode && !addFittingMode"
+    [checked]="dockedState.isHangerNeeded"
+    (checkboxClick)="onHangertValueChanged($event)"
+    class="modus-checkbox-r"
+    checked
+    label="Hanger Needed?"
+  ></modus-checkbox>
 
   <ng-container style="height: 350px">
     <sysque-panel-system
-      *ngIf="isPanelSystem && showAddFittingBtn"
+      *ngIf="isPanelSystem && showAddFittingBtn && !manageMode && !addFittingMode"
+      (circuitListUpdated)="getCheckedCircuit($event)"
       [checkBoxConfigs]="checkBoxConfigs"
+      [panelsList]="panelsList"
+      (panelValueChanged)="onPanelValueChanged($event)"
+      (checkedCircuit)="getUpdatedCircuit($event)"
     ></sysque-panel-system>
 
     <sysque-cable-tray-system
-      *ngIf="!isPanelSystem && showAddFittingBtn"
-      [addFittingMode]="false"
+      *ngIf="!isPanelSystem && !addFittingMode && showAddFittingBtn && !manageMode && !addFittingMode"
+      (onProjectChanged)="onProjectValueChanged($event)"
+      [projectList]="projectList"
+      [wireSpecList]="wireSpecList"
+      [isClearance]="dockedState.isCableTrayClearanceNeeded"
+      (updateIsClearance)="updateIsClearance($event)"
+      [needToShow]="showClearance"
+      [addFittingMode]="addFittingMode"
+      [isClearance]="dockedState.isCableTrayClearanceNeeded"
+      (numberBoxItemsChnaged)="onTextInputChanged($event)"
+      (onWireFillChanged)="onWireFillValueChanged($event)"
+      (updateIsClearance)="updateIsClearance($event)"
+      [needToShow]="showClearance"
     ></sysque-cable-tray-system>
 
     <div class="apply-container" *ngIf="showAddFittingBtn">
@@ -85,11 +108,14 @@
 
   <div
     [ngClass]="{
-    'std-position': addFittingMode ? false : true,
-    'manage-mode-position': addFittingMode || manageMode ? true : false,
-    }"
+  'std-position': addFittingMode ? false : true,
+  'manage-mode-position': addFittingMode || manageMode ? true : false,
+  }"
   >
-    <sysque-add-fitting-btn *ngIf="showAddFittingBtn" (notify)="addFittingClickedNotification()"></sysque-add-fitting-btn>
+    <sysque-add-fitting-btn
+      *ngIf="showAddFittingBtn"
+      (notify)="addFittingClickedNotification()"
+    ></sysque-add-fitting-btn>
     <!-- <sysque-manage-btn *ngIf="addFittingMode && !manageMode"></sysque-manage-btn> -->
     <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
   </div>

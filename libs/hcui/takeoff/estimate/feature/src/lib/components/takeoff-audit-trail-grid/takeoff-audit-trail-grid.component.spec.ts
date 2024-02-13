@@ -581,9 +581,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('deleteSelectedRow()', () => {
-    it('should call deleteLineItem from stateService if the selected item is an automatic fitting and has an annotation', () => {
+    it('should set annotationGroupId with null and call startDeleteTakeoff if the selected item is an automatic fitting and has an annotation', () => {
       const stateService = TestBed.inject(StateService);
-      const deleteLineItemSpy = spyOn(stateService, 'deleteLineItem');
+      const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -597,7 +597,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           ],
         },
       });
-      const selectedRowData = { id: '123456', annotationGroupId: '789', isAutomaticFitting: true };
+      const selectedRowData = { id: '123456', annotationGroupId: '789', isAutomaticFitting: true, estimateId: '112' };
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -613,8 +613,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       item.itemClicked(undefined);
       fixture.detectChanges();
 
+      const expectedDeleteItem = {
+        estimateLineItemId: selectedRowData.id,
+        annotationGroupId: null,
+        estimateId: selectedRowData.estimateId,
+      };
+
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
-      expect(deleteLineItemSpy).toHaveBeenCalledTimes(1);
+      expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
     });
   });
 
@@ -1873,7 +1879,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         tooltip: 'estimateTakeoffFeature.unlinkButtonTooltip',
         state: 'enabled',
-        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', origin: 'Manual' }],
+        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', isAutomaticFitting: false }],
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledUnlinkButtonTooltip',
@@ -1883,7 +1889,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         tooltip: 'estimateTakeoffFeature.automaticBendUnlinkButtonToolTip',
         state: 'disabled',
-        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', origin: 'Automatic' }],
+        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', isAutomaticFitting: true }],
       },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of unlink button if button is ${testcase.state} `, () => {
@@ -2565,7 +2571,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
     });
 
-    it(`should not call startDeleteTakeoff when estimateLineItem.isAutomaticFitting is true on deleteSelectedRow`, () => {
+    it(`should call startDeleteTakeoff when estimateLineItem.isAutomaticFitting is true on deleteSelectedRow`, () => {
       const stateService = TestBed.inject(StateService);
       const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
 
@@ -2599,7 +2605,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.deleteSelectedRow();
 
-      expect(startDeleteTakeoffSpy).not.toHaveBeenCalled();
+      const expectedDeleteItem = {
+        estimateLineItemId: selectedRowData.id,
+        annotationGroupId: null,
+        estimateId: selectedRowData.estimateId,
+      };
+
+      expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
     });
   });
 
