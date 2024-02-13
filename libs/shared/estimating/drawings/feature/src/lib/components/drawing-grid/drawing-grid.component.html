@@ -61,6 +61,7 @@
       title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
     >
       <mep-add-drawings-without-connect
+        *ngIf="isAddDrawingsModalVisible"
         (close)="toggleAddDrawingModal()"
         (isCreateNewProjectPopupVisible)="createNewProject($event)"
         (isSelectExistingProjectPopupVisible)="selectExistingProject($event)"
