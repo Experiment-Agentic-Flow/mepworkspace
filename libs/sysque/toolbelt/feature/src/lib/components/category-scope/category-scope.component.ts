@@ -20,6 +20,8 @@ export class CategoryScopeComponent {
   @Input() defaultCategory: string;
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
+  @Input() windowName: string;
+  @Input() key: string;
   fittings: Item[];
   defaultItems: any;
   isSelectBoxVisible = false;
@@ -60,9 +62,18 @@ export class CategoryScopeComponent {
     }
   }
 
-  updateMenuItems(item){
+  @HostListener('document:contextmenu', ['$event'])
+  onDocumentRightClick(event: MouseEvent) {
+    event.preventDefault(); 
+    this.isMenuUpdated = false;
+  }
+
+  updateMenuItems(item: Item){
     if(!this.isMenuUpdated){
-      this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory);
+      if(this.key === 'src'){
+        this.windowName = 'ManageMode';
+      }
+      this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName);
     }
     this.isMenuUpdated = true;
   }
