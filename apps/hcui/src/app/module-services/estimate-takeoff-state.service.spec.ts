@@ -177,6 +177,7 @@ describe('EstimateTakeoffStateService', () => {
     assembliesFacade.isRootFoldersLoaded$ = of(false);
 
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
+    spyOnAllFunctions(splitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
 
     const coreTakeofFacadeStub = <any>{
@@ -985,28 +986,9 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(updateScaleInformation);
   });
 
-  describe('showLinkLineItemSnackbar$', () => {
-    it('should call showLinkLineItemSnackbar from takeoffOrchestratorFacade', () => {
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      spyOn(takeoffOrchestratorFacade, 'showLinkLineItemSnackbar');
-      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-      service.showLinkLineItemSnackbar(
-        'selectedLineItemId',
-        'selectedLineItemDescription',
-        AnnotationGroupType.manualCountTakeoff
-      );
-      expect(takeoffOrchestratorFacade.showLinkLineItemSnackbar).toHaveBeenCalledWith(
-        'selectedLineItemId',
-        'selectedLineItemDescription',
-        AnnotationGroupType.manualCountTakeoff
-      );
-    });
-  });
-
   describe('isPrimaryDrawingDetached$', () => {
     [true, false].forEach((testcase) => {
       it('should set isPrimaryDrawingDetached$ from SplitPrimaryDrawingFacade', () => {
-        const splitPrimaryDrawingFacade = TestBed.inject(SplitPrimaryDrawingFacade);
         splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(testcase);
 
         const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -1035,15 +1017,6 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  it('deleteLineItem should call deleteTakeoff from takeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const deleteLineItemSpy = spyOn(takeoffOrchestratorFacade, 'deleteLineItem');
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.deleteLineItem('lineItemID', 'lineItemDescription');
-
-    expect(deleteLineItemSpy).toHaveBeenCalledWith('lineItemID', 'lineItemDescription');
-  });
-
   it('should set currentAnnotationLinkedQty$ with the currentAnnotationLinkedQty$ from AnnotationsFacade', () => {
     const quantities = {
       totalCount: 0,
@@ -1059,5 +1032,14 @@ describe('EstimateTakeoffStateService', () => {
     service.currentAnnotationLinkedQty$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(quantities);
+  });
+
+  describe('combinePrimaryDrawing', () => {
+    it('should call combinePrimaryDrawing on the SplitPrimaryDrawingFacade', () => {
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      service.combinePrimaryDrawing();
+
+      expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
+    });
   });
 });

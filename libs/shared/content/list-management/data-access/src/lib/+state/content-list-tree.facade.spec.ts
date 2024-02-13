@@ -25,22 +25,22 @@ describe('ContentListTreeFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('categoriesUpdated should dispatch categoriesUpdated action', () => {
+  it('loadLists should dispatch loadLists action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
     const categories = ['Electrical'];
 
-    subject.categoriesUpdated(categories);
+    subject.loadLists(categories);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.categoriesUpdated({ categories: categories })
+      ContentListManagementActions.loadLists({ categories: categories })
     );
   });
 
   it('listSelected should dispatch listSelected action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
     const list = { id: '1', description: 'test', hasChildren: true } as ContentList;
 
@@ -51,7 +51,7 @@ describe('ContentListTreeFacade', () => {
 
   it('listCollapsed should dispatch listCollapsed action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
     const list = { id: '1', description: 'test', hasChildren: true } as ContentList;
 
@@ -62,9 +62,8 @@ describe('ContentListTreeFacade', () => {
 
   it('listExpanded should dispatch listExpanded action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
-    const categories = ['Electrical'];
     const listId = '1';
 
     subject.listExpanded(listId);
@@ -76,7 +75,7 @@ describe('ContentListTreeFacade', () => {
 
   it('listAdded should dispatch listAdded action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
     const list = { id: '1', description: 'test', hasChildren: true } as ContentList;
     const categories = ['Electrical'];
@@ -93,7 +92,7 @@ describe('ContentListTreeFacade', () => {
 
   it('listDeleted should dispatch listDeleted action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
     const listId = '1';
 
@@ -104,7 +103,7 @@ describe('ContentListTreeFacade', () => {
 
   it('listMoved should dispatch listMoved action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
     const sourceListId = '1';
     const destinationListId = '2';
@@ -121,7 +120,7 @@ describe('ContentListTreeFacade', () => {
 
   it('listRenamed should dispatch listRenamed action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
     const listId = '1';
     const newDescription = 'test';

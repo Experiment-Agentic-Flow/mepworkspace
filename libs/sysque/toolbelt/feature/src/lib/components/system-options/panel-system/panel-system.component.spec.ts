@@ -12,7 +12,6 @@ describe('PanelSystemComponent', () => {
       declarations: [PanelSystemComponent],
       imports: [DxSelectBoxModule, DxTemplateModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-
     }).compileComponents();
 
     fixture = TestBed.createComponent(PanelSystemComponent);
@@ -22,5 +21,34 @@ describe('PanelSystemComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit panel value changes', () => {
+    // Arrange
+    component.items = { PanelName: '', ProjectName: '' };
+    const panelName = 'Test Panel';
+    const projectName = 'Test Project';
+    const expectedItems = { PanelName: panelName, ProjectName: projectName };
+    const event = { value: { panelName, projectName } };
+    const emitSpy = jest.spyOn(component.panelValueChanged, 'emit');
+    // Act
+    component.onPanelValueChanged(event);
+
+    // Assert
+    expect(component.items).toEqual(expectedItems);
+    expect(component.addFittingMode).toBeFalsy();
+    expect(emitSpy).toHaveBeenCalledWith(expectedItems);
+  });
+
+  
+  it('should emit checked circuit', () => {
+    // Arrange
+    const mockEvent = { detail: true };
+    const emitSpy = jest.spyOn(component.checkedCircuit, 'emit');
+    // Act
+    component.getUpdatedCircuit(mockEvent);
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith(mockEvent);
   });
 });

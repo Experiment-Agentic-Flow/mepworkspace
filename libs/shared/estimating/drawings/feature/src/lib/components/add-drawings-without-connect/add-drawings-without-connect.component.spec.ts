@@ -81,36 +81,6 @@ describe('AddDrawingsWithoutConnectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit close event when cancelAddDrawingsModal is called', () => {
-    createComponent();
-
-    const emitSpy = spyOn(component.close, 'emit');
-
-    component.cancelAddDrawingsModal();
-
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('should emit isCreateNewProjectPopupVisible event when createNew is called', () => {
-    createComponent();
-
-    const emitSpy = spyOn(component.isCreateNewProjectPopupVisible, 'emit');
-
-    component.createNewProject();
-
-    expect(emitSpy).toHaveBeenCalledWith(true);
-  });
-
-  it('should emit isSelectExistingProjectPopupVisible event when selectExisting is called', () => {
-    createComponent();
-
-    const emitSpy = spyOn(component.isSelectExistingProjectPopupVisible, 'emit');
-
-    component.selectExistingProject();
-
-    expect(emitSpy).toHaveBeenCalledWith(true);
-  });
-
   describe('uploadDrawings to Conversion', () => {
     it('should call uploadDrawings method of drawingsFacade when onFileUploaded is called', () => {
       createComponent();

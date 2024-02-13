@@ -113,25 +113,6 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
-  it('should return showLinkLineItemSnackbar action', () => {
-    expect(
-      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
-        itemDescription: null,
-        selectedLineItemId: '',
-        lineItemType: AnnotationGroupType.manualCountTakeoff,
-      }).type
-    ).toBe('[TakeoffOrchestrator] Show Link Line Item Snackbar');
-  });
-
-  it('should return deleteLineItem action', () => {
-    expect(
-      TakeoffOrchestratorActions.deleteLineItem({
-        estimateLineItemId: 'testID',
-        estimateLineItemDescription: 'testDescr',
-      }).type
-    ).toBe('[TakeoffOrchestrator] Delete LineItem');
-  });
-
   describe('LinkLineItemAnnotation actions', () => {
     it('should return linkLineItemAnnotation action', () => {
       expect(
