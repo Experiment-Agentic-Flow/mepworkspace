@@ -25,8 +25,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
     private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[1];
     private CommonHelper _commonHelper;
-    private CreateEstimateDataModel _copyEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[1];
-    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[0];
+    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[3];
+    private CreateEstimateDataModel _createEstimateBasedOnTemplateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[4];
     private List<CreateEstimateDataModel> _estimateDataList = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"));
 
     public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper)
@@ -202,7 +202,6 @@ namespace hcui_e2e.Steps.EstimatesSteps
     {
       _commonHelper.CommonStepsToCreateProject();
       _estimateHelper.CreateTemplateEstimate();
-      _estimateHelper.NavigateToEstimates();
     }
 
     [Given(@"the estimator navigates to estimates page")]
@@ -211,19 +210,20 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimateHelper.NavigateToEstimates();
     }
 
-    [When(@"the estimator copied an estimate")]
-    public void WhenTheEstimatorCopiedAnEstimate()
+    [When(@"the estimator creates an estimate based on existing estimate")]
+    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimate()
     {
       string templateEstimateName = _estimatesPage.ReturnTextForEstimateName(0);
-      _estimateHelper.CopyEstimate(_copyEstimateData, templateEstimateName);
+      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData, templateEstimateName);
     }
 
-    [Then(@"Copied estimate is created with right details")]
-    public void ThenCopiedEstimateIsCreatedWithRightDetails()
+    [Then(@"the estimate is created with expected details")]
+    public void ThenTheEstimateIsCreatedWithExpectedDetails()
     {
-      GivenTheEstimatorNavigatesToEstimatesPage();
+      _estimateHelper.NavigateToEstimates();
       string estimateName = _estimatesPage.ReturnTextForEstimateName(1);
-      _estimateHelper.VerifyRowInEstimateGrid(estimateName, _copyEstimateData);
+      string estimateId = _estimatesPage.ReturnTextForEstimateId(1);
+      _estimateHelper.VerifyRowInEstimateGrid(estimateName, estimateId,_createEstimateBasedOnTemplateData);
       _projectHelper.DeleteAllProjects();
     }
 

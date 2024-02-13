@@ -26,7 +26,7 @@ namespace hcui_e2e.Helpers.Estimates
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
     private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[1];
     private CreateEstimateDataModel _createMechanicalMCAAEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[2];
-    private CreateEstimateDataModel _createTemplateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/copyEstimate.json"))[0];
+    private CreateEstimateDataModel _createTemplateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[3];
     private AssertHelper.AssertHelper _assertHelper;
     public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager, AssertHelper.AssertHelper assertHelper)
     {
@@ -201,22 +201,22 @@ namespace hcui_e2e.Helpers.Estimates
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CopyEstimate(CreateEstimateDataModel copyEstimateData, string templateEstimateName)
+    public void CreateEstimateBasedOnExistingEstimate(CreateEstimateDataModel createEstimateBasedOnTemplateData, string templateEstimateName)
     {
       _estimatesPage.ClickCreateEstimateButton();
-      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, copyEstimateData);
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, createEstimateBasedOnTemplateData);
       _estimatePopUpPage.SelectCreateFromEstimate(templateEstimateName);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void VerifyRowInEstimateGrid(string estimateName,CreateEstimateDataModel estimateData)
+    public void VerifyRowInEstimateGrid(string estimateName,string estimateId,CreateEstimateDataModel estimateData)
     {
       NavigateToEstimates();
       _waitHelper.PowerNap("large");
       _estimatesPage.IsEstimatesPageVisible();
       _estimatesPage.IsCreateEstimateButtonDisplayed();
-      _assertHelper.AssertEstimateGrid(estimateName,estimateData, 0);
+      _assertHelper.AssertEstimateGrid(estimateName,estimateId,estimateData, 0);
     }
     #endregion Private Methods
   }
