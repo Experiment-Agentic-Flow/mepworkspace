@@ -1,2 +1,8 @@
 <div id="recommendedTakeoffContainer">
+    <mep-takeoff-search 
+        id="recommendedTakeoffSearch" 
+        data-test="favoritesTakeoffSearch"
+        [providerConfigs]="providerConfigs$ | async" 
+        >
+    </mep-takeoff-search>
 </div>
