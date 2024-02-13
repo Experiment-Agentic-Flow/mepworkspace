@@ -141,30 +141,12 @@ describe('AssemblyTakeoffService', () => {
       expect(emittedResult).toBeTruthy();
     });
     
-    it('should check for duplicate assembly item description conditionally adding item id parameter', () => {
+    it('should check for duplicate assembly item description', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
-      subject.assemblyItemExists('estimate-id', 'item-description', 'item-id').subscribe((result) => (emittedResult = result));
-
-      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl =
-      estimateLineItemURI +
-        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description&itemId=item-id';
-
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('GET');
-      request.flush('true');
-      expect(emittedResult).toBeTruthy();
-    });
-    
-    it('should check for duplicate assembly item description conditionally adding original item id parameter', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-
-      let emittedResult = null;
-      subject.assemblyItemExists('estimate-id', 'item-description', null, 'original-item-id').subscribe((result) => (emittedResult = result));
+      subject.assemblyItemExists('estimate-id', 'item-description', 'original-item-id').subscribe((result) => (emittedResult = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
@@ -176,18 +158,18 @@ describe('AssemblyTakeoffService', () => {
       request.flush('true');
       expect(emittedResult).toBeTruthy();
     });
-    
-    it('should check for duplicate assembly item description', () => {
+
+    it('should check for duplicate assembly item description with no originalId parameter if none sent', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
-      subject.assemblyItemExists('estimate-id', 'item-description', 'item-id', 'original-item-id').subscribe((result) => (emittedResult = result));
+      subject.assemblyItemExists('estimate-id', 'item-description').subscribe((result) => (emittedResult = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
       estimateLineItemURI +
-        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description&itemId=item-id&originalItemId=original-item-id';
+        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');

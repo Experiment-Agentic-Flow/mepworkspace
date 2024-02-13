@@ -268,7 +268,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         // Act
         fixture.componentInstance.takeoffForm.controls.description.setValue(assemblyDescription);
 
-        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, assemblyDescription, null, 'originalItemId');
+        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, assemblyDescription, 'originalItemId');
       });
 
       describe('Error Message', () => {
