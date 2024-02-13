@@ -54,7 +54,6 @@ export class ConvertOptionsComponent implements OnInit {
     'Values of shared project parameters',
   ];
   warningMessage: string;
-  component: { selectedSystem: string; cableTrayNumberText: SysqueNumberBoxVM[]; checkBoxConfigs: { checked: boolean; label: string; }[]; isCableTrayClearance: true; isCableTrayClearanceNeeded: false; isHangerNeeded: true; onlyFittingProcess: false; projectAndPanelName: string[]; projectName: string; wirefillSpec: string; selectedCategory: string; };
   constructor(
     public messageHandler: DotNetRequestMessageService,
     public localStorageService: LocalStorageService,
