@@ -4,18 +4,17 @@ import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-inte
 
 @Injectable()
 export class WbsCategoryGridConfig {
-  gridOptions: MEPGridOptions;
+  constructor(private wbsGridColumnDefinition: WbsGridColumnDefinition) {}
 
-  constructor(private wbsGridColumnDefinition: WbsGridColumnDefinition) {
-    this.gridOptions = createGridOptions({
+  getGridOptions = (): MEPGridOptions =>
+    createGridOptions({
       columns: this.getWbsCategoryGridColumns(),
       editing: {
         mode: 'cell',
       },
     });
-  }
 
-  getWbsCategoryGridColumns() {
+  private getWbsCategoryGridColumns() {
     return [this.wbsGridColumnDefinition.name, this.wbsGridColumnDefinition.industry];
   }
 }

@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsCategoryGridComponent } from './wbs-category-grid.component';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 
 describe('WbsGridComponent', () => {

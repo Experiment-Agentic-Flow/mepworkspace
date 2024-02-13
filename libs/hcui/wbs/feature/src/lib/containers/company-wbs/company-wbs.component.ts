@@ -2,11 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TranslocoModule } from '@ngneat/transloco';
-import {
-  MEPGridOptions,
-  SharedUserInterfaceMepGridModule,
-  createGridOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsCategoryGridConfig } from './configuration/wbs-category-grid-config';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -23,8 +19,9 @@ export class CompanyWbsComponent implements OnInit {
   gridOptions: MEPGridOptions;
 
   constructor(private wbsCategoryGridConfig: WbsCategoryGridConfig) {}
-  ngOnInit(): void {
-    this.gridOptions = this.wbsCategoryGridConfig.gridOptions;
+
+  ngOnInit() {
+    this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
     this.gridOptions.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
