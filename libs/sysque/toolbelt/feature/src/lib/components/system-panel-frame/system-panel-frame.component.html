@@ -63,7 +63,6 @@
   <ng-container style="height: 350px">
     <sysque-panel-system
       *ngIf="isPanelSystem && showAddFittingBtn && !manageMode && !addFittingMode"
-      (circuitListUpdated)="getCheckedCircuit($event)"
       [checkBoxConfigs]="checkBoxConfigs"
       [panelsList]="panelsList"
       (panelValueChanged)="onPanelValueChanged($event)"
