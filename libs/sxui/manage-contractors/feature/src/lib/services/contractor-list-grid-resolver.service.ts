@@ -3,7 +3,7 @@ import { ContractorListGridService } from './contractor-list-grid.service';
 import { merge } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, take } from 'rxjs/operators';
-import * as ManageContractorsActions from '../../../../data-access/src/lib/+state/manage-contractors.actions';
+import * as ManageContractorsActions from 'libs/sxui/manage-contractors/data-access/src';
 
 @Injectable({
   providedIn: 'root'
