@@ -61,8 +61,6 @@ export const environment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
-  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
-  patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket in dev, uncomment the below line

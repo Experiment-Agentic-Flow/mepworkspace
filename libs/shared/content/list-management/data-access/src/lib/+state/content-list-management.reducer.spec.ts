@@ -18,12 +18,12 @@ describe('ContentListManagement Reducer', () => {
     };
   });
 
-  describe('categoriesUpdated', () => {
+  describe('loadLists', () => {
     it('should set categories with received value from action and contentListTreeStatesByCategory', () => {
       initialState.categories = ['Favorites', 'Electrical'];
       const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(state, ContentListManagementActions.categoriesUpdated({ categories: ['Mechanical'] }));
+      const newState = reducer(state, ContentListManagementActions.loadLists({ categories: ['Mechanical'] }));
       expect(newState).toEqual({
         ...state,
         categories: ['Mechanical'],

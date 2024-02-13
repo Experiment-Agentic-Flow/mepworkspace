@@ -2,13 +2,42 @@ import { Injectable } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { StateService as StateServiceOld } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { ContentProviderFactoryOld, ContentProviderFactory } from '../services/factories/content-provider.factory';
+
 import { environment } from '../../environments/environment';
 import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+
+@Injectable({ providedIn: 'root' })
+export class CtuiAssembliesStateServiceOld extends StateServiceOld {
+  contentProviders$: Observable<ContentProvider[]>;
+  selectedCustomerId$: Observable<string>;
+  applicationSettings$: Observable<ApplicationSettings>;
+  access3DViewer$: Observable<boolean>;
+  accessCraftTableEnabled$: Observable<boolean>;
+  isAssembliesTakeoffEnabled$: Observable<boolean>;
+  supportedRegionIndustries: RegionIndustries[];
+  constructor(
+    private contentProviderFactory: ContentProviderFactoryOld,
+    private customerFacade: CustomerFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private licenseFacade: LicenseFacade
+  ) {
+    super();
+
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
+    this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
+    this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => false));
+    this.accessCraftTableEnabled$ = of(true);
+    this.isAssembliesTakeoffEnabled$ = of(false);
+    this.supportedRegionIndustries = environment.regionsIndustries
+  }
+}
 
 @Injectable({ providedIn: 'root' })
 export class CtuiAssembliesStateService extends StateService {
@@ -30,7 +59,7 @@ export class CtuiAssembliesStateService extends StateService {
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
-    this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_Access3DViewer));
+    this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => false));
     this.accessCraftTableEnabled$ = of(true);
     this.isAssembliesTakeoffEnabled$ = of(false);
     this.supportedRegionIndustries = environment.regionsIndustries

@@ -4,8 +4,8 @@ import { createAction } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
 
-export const broadcastShowSnackbarToLinkAnnotation = createAction(
-  '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
+export const broadcastLinkAnnotation = createAction(
+  '[Split Primary Drawing Broadcast] Link Annotation',
   (payload: { selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }) => ({ payload })
 );
 

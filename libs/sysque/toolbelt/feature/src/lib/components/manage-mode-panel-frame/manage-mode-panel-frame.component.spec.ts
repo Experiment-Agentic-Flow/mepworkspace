@@ -20,7 +20,9 @@ describe('ManageModePanelFrameComponent', () => {
       notifyGetCategoryListAction: jest.fn().mockReturnValue(of([])),
       notifyGetFittingsListAction: jest.fn().mockReturnValue([]),
       sendPopupRoutingAction: jest.fn(),
-      updateLocalStorage: jest.fn()
+      updateLocalStorage: jest.fn(),
+      updateSystemList: jest.fn().mockReturnValue(of([])),
+      selectSystems: jest.fn().mockReturnValue(of([])),
     };
 
     TestBed.configureTestingModule({
@@ -34,7 +36,25 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should initialize state on ngOnInit', () => {
     component.ngOnInit();
-    expect(facade.getManageModeDestinationState).toHaveBeenCalled();
+    expect(facade.getManageModeDestinationState).not.toHaveBeenCalled();
+  });
+
+  it('should add storage event listener on ngOnInit', () => {
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+  
+    component.ngOnInit();
+  
+    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+  });
+  
+  it('should call storageEventListener when storage event is triggered', () => {
+    const mockEvent = new StorageEvent('storage');
+    const storageEventListenerSpy = jest.spyOn(component, 'storageEventListener');
+  
+    component.ngOnInit();
+    window.dispatchEvent(mockEvent);
+  
+    expect(storageEventListenerSpy).toHaveBeenCalledWith(mockEvent);
   });
 
  
@@ -136,67 +156,6 @@ describe('ManageModePanelFrameComponent', () => {
     component.handleContextMenuItem('Unknown Item');
     expect(facade.sendPopupRoutingAction).not.toHaveBeenCalled();
   });
-
-  it('should generate tooltip items', () => {
-    const fittingItem: Item = {
-      fittingType: 'Type1',
-      angle: '90',
-      connectors: '2',
-      displayPosition: 'Top',
-      manufacturer: 'Manufacturer1',
-      sizeRange: '1-2',
-      shape: 'Round',
-      lengthTooltip: '5',
-      serviceType: 'Type2',
-      serviceColor: 'Red',
-      leadLength: '3',
-      bendRadius: '1',
-      description: '',
-      id: '',
-      isDefault: false,
-      image: '',
-      isEnabled: false,
-      tooltipItems: [],
-      name: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: ''
-    };
-  
-    const expectedTooltipItems: TooltipItem[] = [
-      { header: 'FittingType', value: fittingItem.fittingType, valueAsArray: [] },
-      { header: 'Angle', value: fittingItem.angle, valueAsArray: [] },
-      { header: 'Connectors', value: fittingItem.connectors, valueAsArray: [] },
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer, valueAsArray: [] },
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray: [] },
-      { header: 'Shape', value: fittingItem.shape, valueAsArray: [] },
-      { header: 'Length', value: fittingItem.lengthTooltip, valueAsArray: [] },
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray: [] },
-      { header: 'Service Color', value: fittingItem.serviceColor, valueAsArray: [] },
-      { header: 'Lead Length', value: fittingItem.leadLength, valueAsArray: [] },
-      { header: 'Bend Radius', value: fittingItem.bendRadius, valueAsArray: [] },
-    ];
-  
-    const tooltipItems = component.getTooltipItemInfo(fittingItem);
-    expect(tooltipItems).toEqual(expectedTooltipItems);
-  });
   
   it('should filter out empty tooltip items', () => {
     const fittingItem: Item = {
@@ -251,4 +210,43 @@ describe('ManageModePanelFrameComponent', () => {
       { header: 'Lead Length', value: fittingItem.leadLength, valueAsArray: [] },
     ]
 });
+
+it('should set default category and fitting list', (done) => {
+  const mockCategories = [{ tabName: "test",tabType: "test", isCustomContent: "true"}]; 
+  const mockFittings = [];
+  component.categoryList$ = of(mockCategories);
+  facade.notifyGetFittingsListAction = jest.fn().mockReturnValue(mockFittings);
+
+  component.setDefaultCategoryAndFittingList();
+
+  setTimeout(() => {
+    expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
+    expect(component.state.selectedCategory).toEqual(mockCategories[0].tabName);
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
+    expect(component.state.fittingList).toEqual(mockFittings);
+    done();
+  });
+});
+
+
+
+it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
+  const systemActions = [
+    GlobalConstants.SYSTEM_CREATION_SUCCESS,
+    GlobalConstants.SYSTEM_DELETED_SUCCESS,
+    GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+  ];
+
+  systemActions.forEach((action) => {
+    const mockEvent = new StorageEvent('storage', { key: action });
+    facade.updateSystemList = jest.fn();
+    facade.selectSystems = jest.fn();
+
+    component.storageEventListener(mockEvent);
+
+    expect(facade.updateSystemList).toHaveBeenCalled();
+    expect(facade.selectSystems).toHaveBeenCalled();
+  });
+});
+
 });

@@ -126,6 +126,7 @@ describe('DiscoverySearchRoundAdapter', () => {
           id: 'component-id-1',
           itemDescription: 'description-1',
           itemType: 'class-1',
+          installationType: 'installation-type-1',
           laborHours: 1000,
           laborQuantity: 0,
           manufacturerName: 'manufacturer-name-1',
@@ -134,6 +135,7 @@ describe('DiscoverySearchRoundAdapter', () => {
           priceQuantity: 0,
           unitPrice: 1000,
           modelSources: [],
+          laborValues: {}
         });
 
         const subject = TestBed.inject(DiscoverySearchRoundAdapter);
@@ -153,6 +155,7 @@ describe('DiscoverySearchRoundAdapter', () => {
             id: 'component-id-1',
             itemDescription: 'description-1',
             itemType: 'class-1',
+            installationType: 'installation-type-1',
             laborHours: 1000,
             laborQuantity: 0,
             manufacturerName: 'manufacturer-name-1',
@@ -161,6 +164,7 @@ describe('DiscoverySearchRoundAdapter', () => {
             priceQuantity: 0,
             unitPrice: 1000,
             modelSources: [],
+            laborValues: {}
           },
         ]);
       });
