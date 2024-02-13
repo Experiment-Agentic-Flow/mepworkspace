@@ -24,7 +24,9 @@ export const setLoadTypeSocketUsedByInstructedOrSkilledPerson = createAction('[S
 export const setLoadTypeSocketUsedUnderSupervision = createAction('[Set Load Type SocketUsedUnderSupervision]', props<{ socketUsedUnderSupervision: boolean }>());
 export const setLoadTypeSocketNotInDwelling = createAction('[Set Load Type SocketNotInDwelling]', props<{ socketNotInDwelling: boolean }>());
 
-export const setLoading = createAction('[Set Loading settings]', props<{ loading: Loading }>());
+export const setCurrent = createAction('[Set current]', props<{ current: number }>());
+export const setPowerFactor = createAction('[Set power factor]', props<{ powerFactor: number }>());
+export const setThirdHarmonic = createAction('[Set third harmonic]', props<{ thirdHarmonic: number }>());
 export const setLoadName = createAction('[Set Load name]', props<{ loadName: string }>());
 export const setLoadPhase = createAction('[Set Load phase]', props<{ phase: Phase }>());
 
@@ -46,8 +48,9 @@ export const setMaxCableSize = createAction('[Set Load Max Cable Size]', props<{
 
 export const setLimitPercentage = createAction('[Set Load Voltage Drop Limit Percentage]', props<{ limitPercentage: number }>());
 export const setUseGlobalLimit  = createAction('[Set Load Voltage Drop Use Global Limit]', props<{ useGlobalLimit : boolean }>());
+
 export const calculateTruePower = createAction('[Calculate True Power]');
-export const calculateTruePowerSuccess = createAction('[Calculate True Power Success]', props<{ truePowerValue: number }>());
+export const calculateTruePowerSuccess = createAction('[Calculate True Power Success]', props<{ calculatedTruePower: number }>());
 export const calculateTruePowerFailure = createAction('[Calculate True Power Failure]', props<{ error: any }>());
 
 export const calculateCurrent = createAction('[Calculate Current]');

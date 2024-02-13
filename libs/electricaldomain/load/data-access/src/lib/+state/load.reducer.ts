@@ -205,17 +205,57 @@ const reducer = createReducer(
 
   /* End of Region Load Type*/
 
-  on(LoadActions.setLoading, (state, { loading }) => ({
+  on(LoadActions.setCurrent, (state, { current }) => ({
     ...state,
     loadEntity:
     {
       ...state.loadEntity,
       currentState:
       {
-        ...state.loadEntity?.currentState, loading: loading
+        ...state.loadEntity?.currentState,
+        loading:
+        {
+          ...state.loadEntity?.currentState?.loading!,
+          current: current
+        }
       }
     }
   })),
+
+  on(LoadActions.setPowerFactor, (state, { powerFactor }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loading:
+        {
+          ...state.loadEntity?.currentState?.loading!,
+          powerFactor: powerFactor
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setThirdHarmonic, (state, { thirdHarmonic }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loading:
+        {
+          ...state.loadEntity?.currentState?.loading!,
+          thirdHarmonic: thirdHarmonic
+        }
+      }
+    }
+  })),
+
   on(LoadActions.setLoadName, (state, { loadName }) =>
   ({
     ...state,
@@ -359,15 +399,15 @@ const reducer = createReducer(
     }
   })),
 
-  on(LoadActions.calculateTruePowerSuccess, (state, { truePowerValue }) => ({
+  on(LoadActions.calculateTruePowerSuccess, (state, { calculatedTruePower }) => ({
     ...state,
     loadEntity: {
       ...state.loadEntity,
       options: {
         ...state.loadEntity?.options!,
-        truePower: {
+        truePowerOptions: {
           ...state.loadEntity?.options?.truePowerOptions!,
-          calculatedTruePower: truePowerValue,
+          calculatedTruePower: calculatedTruePower!,
         }
       }
     }

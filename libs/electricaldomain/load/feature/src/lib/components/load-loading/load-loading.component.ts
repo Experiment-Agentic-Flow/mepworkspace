@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { LoadEntity, LoadFacade, Loading, LoadingOptions, calculateTruePower, setLoading } from '@hcworkspace/electricaldomain/load/data-access';
+import { LoadEntity, LoadFacade, Loading, LoadingOptions, calculateTruePower, setCurrent, setPowerFactor, setThirdHarmonic} from '@hcworkspace/electricaldomain/load/data-access';
 import { decimalPlaceFormatter, isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatInputModule } from '@angular/material/input';
@@ -129,11 +129,11 @@ export class LoadLoadingComponent implements OnInit {
 
   onUpdateDesignCurrent() {
     //console.log("Entered the \"onUpdateDesignCurrent\" function");
+    console.log(this.designCurrent);
     this.isValidDesignCurrent = isNumberValid(this.loading!.current, this.loadingOptions!.current);
 
     if (this.isValidDesignCurrent) {
-      this.UpdateLoading();
-      this.UpdateTruePower();
+      this.UpdateDesignCurrent();
     }
   }
 
@@ -142,8 +142,7 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidPowerFactor = isNumberValid(this.loading!.powerFactor, this.loadingOptions!.powerFactor);
 
     if (this.isValidPowerFactor) {
-      this.UpdateLoading();
-      this.UpdateTruePower();
+      this.UpdatePowerFactor();
     }
   }
 
@@ -152,13 +151,21 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidThirdHarmonic = isNumberValid(this.loading!.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
 
     if (this.isValidThirdHarmonic) {
-      this.UpdateLoading();
+      this.UpdateThirdHarmonic();
     }
   }
 
-  UpdateLoading() {
+  UpdateDesignCurrent(){
+    this.store.dispatch(setCurrent({ current: this.loading!.current }));
+  }
+
+  UpdatePowerFactor(){
+    this.store.dispatch(setPowerFactor({ powerFactor: this.loading!.powerFactor }));
+  }
+
+  UpdateThirdHarmonic() {
     //console.log("Called the \"updateLoading\" action");
-    this.store.dispatch(setLoading({ loading: this.loading! }));
+    this.store.dispatch(setThirdHarmonic({ thirdHarmonic: this.loading!.thirdHarmonic }));
   }
 
   UpdateTruePower(){
