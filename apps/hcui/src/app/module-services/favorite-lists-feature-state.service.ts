@@ -11,10 +11,8 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { switchMap } from 'rxjs/operators';
 import {
-  DiscoveryNAElectricalContentProvider,
-  DiscoveryNAMechanicalContentProvider,
-  DiscoveryUKElectricalContentProvider,
-  DiscoveryUKMechanicalContentProvider,
+  DiscoveryNAContentProvider,
+  DiscoveryUKContentProvider,
   ItemLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 
@@ -29,19 +27,15 @@ export class FavoriteListsFeatureStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
-    private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
-    private discoveryNAMechanicalProvider: DiscoveryNAMechanicalContentProvider,
-    private dicoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
-    private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider,
+    private discoveryNAProvider: DiscoveryNAContentProvider,
+    private discoveryUKProvider: DiscoveryUKContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider
   ) {
     super();
 
     this.componentProviders$ = of([
-      this.discoveryNAElectricalProvider,
-      this.discoveryNAMechanicalProvider,
-      this.dicoveryUKElectricalProvider,
-      this.discoveryUKMechanicalProvider,
+      this.discoveryNAProvider,
+      this.discoveryUKProvider,
       this.itemLibraryProvider,
     ]);
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
@@ -61,19 +55,9 @@ export class FavoriteListsFeatureStateService extends StateService {
           : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
 
         if (isUKLicense) {
-          if (industries.includes(DiscriminatorIndustry.Electrical)) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
-          }
-          if (industries.includes(DiscriminatorIndustry.Mechanical)) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
-          }
+          configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.UK));
         } else {
-          if (industries.includes(DiscriminatorIndustry.Electrical)) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
-          }
-          if (industries.includes(DiscriminatorIndustry.Mechanical)) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
-          }
+          configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.NA));
         }
 
         industries.forEach((industry) => {
