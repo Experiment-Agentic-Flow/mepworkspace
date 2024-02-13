@@ -12,15 +12,17 @@ import {
   ProjectStatus,
   SaveProjectConfig,
 } from '@hcworkspace/shared/platform/projects/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
+import { DxDateBoxComponent, DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 import { ManageProjectComponent } from './manage-project.component';
+import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -67,7 +69,7 @@ describe('ManageProjectComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule,
+        DevextremeTestDoublesModule,
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
@@ -84,6 +86,8 @@ describe('ManageProjectComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(EmailInputComponent),
         MockComponent(CivicAddressComponent),
+        MockComponent(DxiToolbarItemComponent),
+        MockComponent(DxDateBoxComponent),
       ],
       providers: [
         { provide: ProjectsFacade, useValue: projectsFacade },
@@ -205,7 +209,6 @@ describe('ManageProjectComponent', () => {
     it('should populate tabs array', () => {
       createComponent(() => {
         component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
-
       });
       component.onShowing();
       expect(component.tabs.length).toEqual(2);
@@ -229,15 +232,11 @@ describe('ManageProjectComponent', () => {
         component.onShowing();
         component.isPopUpVisible = true;
       });
-      const compiled = fixture.debugElement.nativeElement;
-      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
-      const content = popupInstance.instance.content();
-      const element = content.querySelector('#projectName') as HTMLInputElement;
-      element.focus = jasmine.createSpy('focus');
+      spyOn(component.projectNameInput.nativeElement, 'focus');
 
       fixture.componentInstance.onShown();
 
-      expect(element.focus).toHaveBeenCalled();
+      expect(component.projectNameInput.nativeElement.focus).toHaveBeenCalled();
     });
   });
 
@@ -322,18 +321,15 @@ describe('ManageProjectComponent', () => {
     describe('when PopupVisible is false', () => {
       it('should reset which tabs is active', () => {
         createComponent(() => {
-          component.tabs = [
-            { active: false },
-            { active: true },
-          ];
+          component.tabs = [{ active: false }, { active: true }];
         });
 
         component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
 
         expect(component.tabs[0].active).toEqual(true);
         expect(component.tabs[1].active).toEqual(false);
-      })
-    })
+      });
+    });
   });
 
   describe('clearForm', () => {
@@ -944,7 +940,6 @@ describe('ManageProjectComponent', () => {
         component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
       });
 
-
       component.onShowing();
       component.onTabChange({ detail: 'projectAddressTab' });
 
@@ -1159,28 +1154,27 @@ describe('ManageProjectComponent', () => {
   });
 
   describe('isAddressTabActive()', () => {
-    [true, false]
-    .forEach((value) => {
+    [true, false].forEach((value) => {
       it(`should return ${value} when address tab is active`, () => {
         createComponent();
 
         component.tabs = [
           {
             id: 'projectTab',
-            active: !value
+            active: !value,
           },
           {
             id: 'projectAddressTab',
-            active: value
-          }
-        ]
+            active: value,
+          },
+        ];
 
         let result = component.isAddressTabActive();
 
         expect(result).toEqual(value);
-      })
-    })
-  })
+      });
+    });
+  });
 
   describe('ngOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {

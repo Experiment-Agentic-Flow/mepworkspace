@@ -33,7 +33,7 @@ export class ChangeAssociatedProjectComponent {
     this.projectsFacade.loadCustomerProjects();
   }
 
-  onSelectionChanged(event) {
+  onSelectionChanged(event: ProjectResponse) {
     this.selectedProject = event;
   }
 

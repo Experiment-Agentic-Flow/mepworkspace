@@ -6,10 +6,9 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent, SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ChangeAssociatedProjectComponent } from './change-associated-project.component';
 
@@ -48,7 +47,6 @@ describe('ChangeAssociatedProjectComponent', () => {
       declarations: [
         ChangeAssociatedProjectComponent,
         MockComponent(DxPopupComponent),
-        MockModule(NgSelectModule), // nu merge, arunca erori in consola
         MockComponent(SelectProjectComponent),
         MockComponent(ManageProjectComponent),
       ],

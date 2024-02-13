@@ -1,17 +1,19 @@
+import { forwardRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DevExtremeModule } from 'devextreme-angular';
-import { MockDirective, MockService } from 'ng-mocks';
+import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageJobComponent } from './manage-job.component';
-import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { forwardRef } from '@angular/core';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import exp from 'constants';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
@@ -40,18 +42,24 @@ describe('ManageJobComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule,
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
-      declarations: [ManageJobComponent, MockDirective(SpinnerDirective)],
+      declarations: [
+        ManageJobComponent,
+        MockDirective(SpinnerDirective),
+        MockComponent(NgSelectComponent),
+        MockComponent(SelectProjectComponent),
+        MockComponent(DxiToolbarItemComponent),
+      ],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade },
