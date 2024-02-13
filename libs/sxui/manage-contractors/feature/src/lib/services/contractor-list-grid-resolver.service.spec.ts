@@ -6,7 +6,7 @@ import { Store } from '@ngrx/store';
 import { of, Subject } from 'rxjs';
 import { ContractorListGridService } from './contractor-list-grid.service';
 import { ContractorListGridResolverService } from './contractor-list-grid-resolver.service';
-import * as ManageContractorsActions from '../../../../data-access/src/lib/+state/manage-contractors.actions';
+import * as ManageContractorsActions from 'libs/sxui/manage-contractors/data-access/src';
 
 describe('ContractorListGridResolverService', () => {
   let actions$: Subject<any>;

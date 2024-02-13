@@ -5,18 +5,18 @@ import { EMPTY, of } from 'rxjs';
 import { Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorListGridService } from './contractor-list-grid.service';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { DistributorSummary } from '../../../../model/src/lib/models/distributor.-summary.model';
-import { ContractorSummary } from '../../../../model/src/lib/models/contractor-summary.model';
 import {
+  AddressResponse,
   BatchResponse,
   ContactResponse,
   ContactResponseItem,
   ContractorResponse,
+  ContractorSummary,
   DistributorResponse,
+  DistributorSummary,
   Relationship,
   RelationshipResponse
 } from '@hcworkspace/sxui/manage-contractors/model';
-import { AddressResponse } from '../../../../model/src/lib/models/address-response.model';
 
 describe('ContractorListGridService', () => {
   let mockDistributorSummary: DistributorSummary;
