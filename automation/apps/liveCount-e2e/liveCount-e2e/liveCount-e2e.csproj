@@ -176,6 +176,9 @@
     <Compile Update="TestData\Note\BasicDraw\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\PolygonData\PolygonData.cs">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\UnlinkedLength\AddToRun\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -416,10 +419,7 @@
     <None Update="TestData\Note\BasicDraw\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Polygon\BasicDraw\Imperial.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\Polygon\BasicDraw\Metric.json">
+    <None Update="TestData\PolygonData\PolygonData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\TakeoffManager\AddTakeoff\ManualTakeoffWithHardcodedQuantities\TakeoffItemData.json">
