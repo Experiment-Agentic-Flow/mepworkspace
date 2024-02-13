@@ -108,12 +108,10 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   get calculatedTruePower(): any {
-    console.log(this.truePowerOptions?.calculatedTruePower);
+    //console.log(this.truePowerOptions?.calculatedTruePower);
     return this.hasVoltage() ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
       this.truePowerOptions?.decimalPlaces!) : "N\\A";
   }
-
-
   set calculatedTruePower(calculatedTruePower: number){
     this.truePowerOptions!.calculatedTruePower = calculatedTruePower;
   }
@@ -161,6 +159,10 @@ export class LoadLoadingComponent implements OnInit {
     return isNumberValid(voltage, options);
   }
 
+  hasVoltage(): boolean {
+    //console.log(this.truePowerOptions?.voltage);
+    return this.truePowerOptions !== undefined ? this.truePowerOptions?.voltage != 0 : false;
+  }
 
   onUpdateDesignCurrent() {
     //console.log("Entered the \"onUpdateDesignCurrent\" function");
@@ -213,10 +215,5 @@ export class LoadLoadingComponent implements OnInit {
 
   UpdateTruePower(){
     this.store.dispatch(calculateTruePowerSuccess({calculatedTruePower: this.calculatedTruePower}));
-  }
-
-  hasVoltage(): boolean {
-    //console.log(this.truePowerOptions?.voltage);
-    return this.truePowerOptions !== undefined ? this.truePowerOptions?.voltage != 0 : false;
   }
 }
