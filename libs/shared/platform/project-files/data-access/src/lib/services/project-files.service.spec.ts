@@ -7,7 +7,7 @@ import { ProjectFilesService } from './project-files.service';
 describe('ProjectFilesService', () => {
   let service: ProjectFilesService;
 
-  const connectURI = 'http://trimble.connect.service/ytimbleconnectservice';
+  const connectURI = 'http://trimble.connect.service/trimbleconnectservice';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -270,6 +270,101 @@ describe('ProjectFilesService', () => {
       expect(getRequest.request.method).toEqual('GET');
 
       getRequest.flush(getResponse);
+    });
+  });
+
+  describe('getOrCreateFolder', () => {
+    it('should get the folder if it exists', (done) => {
+      const folderName = 'folder-name';
+      const projectId = 'project-id';
+      const parentId = 'parent-id';
+      const folderResponse = {
+        id: 'folder-id',
+        name: folderName,
+        parentId: parentId,
+        projectId: projectId,
+        type: PARENT_TYPE.folder,
+      };
+
+      const service: ProjectFilesService = TestBed.inject(ProjectFilesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.getOrCreateFolder(folderName, projectId, parentId).then((result) => {
+        expect(result).toEqual(folderResponse);
+        done();
+      });
+
+      const getRequest = httpTestingController.expectOne(
+        `${connectURI}/search?projectId=${projectId}&type=${PARENT_TYPE.folder}&query=${encodeURIComponent(folderName)}`
+      );
+      expect(getRequest.request.method).toEqual('GET');
+
+      getRequest.flush([{ type: 'FOLDER', details: folderResponse }]);
+    });
+
+    it('should create the folder if it does not exist', (done) => {
+      const folderName = 'folder-name';
+      const projectId = 'project-id';
+      const parentId = 'parent-id';
+      const folderResponse = {
+        id: 'folder-id',
+        name: 'not_existing_folder_name',
+        parentId: parentId,
+        projectId: projectId,
+        type: PARENT_TYPE.folder,
+      };
+
+      const service: ProjectFilesService = TestBed.inject(ProjectFilesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.getOrCreateFolder(folderName, projectId, parentId).then((result) => {
+        expect(result).toEqual(folderResponse);
+        done();
+      });
+
+      const getRequest = httpTestingController.expectOne(
+        `${connectURI}/search?projectId=${projectId}&type=${PARENT_TYPE.folder}&query=${encodeURIComponent(folderName)}`
+      );
+      expect(getRequest.request.method).toEqual('GET');
+
+      getRequest.flush([]);
+
+      setTimeout(() => {
+        const postRequest = httpTestingController.expectOne(`${connectURI}/folders`);
+        expect(postRequest.request.method).toEqual('POST');
+        expect(postRequest.request.body).toEqual({ name: folderName, parentId });
+
+        postRequest.flush(folderResponse);
+      });
+    });
+
+    it('should return null if the folder cannot be created', (done) => {
+      const folderName = 'folder-name';
+      const projectId = 'project-id';
+      const parentId = 'parent-id';
+
+      const service: ProjectFilesService = TestBed.inject(ProjectFilesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.getOrCreateFolder(folderName, projectId, parentId).then((result) => {
+        expect(result).toBeNull();
+        done();
+      });
+
+      const getRequest = httpTestingController.expectOne(
+        `${connectURI}/search?projectId=${projectId}&type=${PARENT_TYPE.folder}&query=${encodeURIComponent(folderName)}`
+      );
+      expect(getRequest.request.method).toEqual('GET');
+
+      getRequest.flush([]);
+
+      setTimeout(() => {
+        const postRequest = httpTestingController.expectOne(`${connectURI}/folders`);
+        expect(postRequest.request.method).toEqual('POST');
+        expect(postRequest.request.body).toEqual({ name: folderName, parentId });
+
+        postRequest.flush(null);
+      });
     });
   });
 });
