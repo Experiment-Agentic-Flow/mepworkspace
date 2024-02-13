@@ -1,3 +1,4 @@
+using liveCount_e2e.Pages.Toasts;
 using liveCount_e2e.TestData.TakeoffManager.SelectAnnotation;
 using liveCount_e2e.TestData.TakeoffManager.Views;
 using MEP.automation.core.Pages;
@@ -19,15 +20,18 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     private Spinners _spinner;
     private TakeoffManagerTableHelper _takeoffManagerTableHelper;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private ToastsPage _toastsPage;
     private SystemViews systemViews = JsonConvert.DeserializeObject<SystemViews>(File.ReadAllText(@"../../../TestData/TakeoffManager/Views/SystemViews.json"));
 
     public DeleteViewStepDefinitions(
       TakeoffManagerTableHelper takeoffManagerTableHelper,
       TakeoffManagerTablePage takeoffManagerTablePage,
+      ToastsPage toastsPage,
       Spinners spinner)
     {
       _takeoffManagerTableHelper = takeoffManagerTableHelper;
       _takeoffManagerTablePage = takeoffManagerTablePage;
+      _toastsPage = toastsPage;
       _spinner = spinner;
     }
 
@@ -52,7 +56,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     [Then(@"the delete view confirmation toast is displayed")]
     public void ThenTheDeleteViewConfirmationToastIsDisplayed()
     {
-      Assert.Equal($"Your view '{ViewName}' has been deleted.", _takeoffManagerTablePage.ReturnToastMessage());
+      Assert.Equal($"Your view '{ViewName}' has been deleted.", _toastsPage.ReturnToastMessage());
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
