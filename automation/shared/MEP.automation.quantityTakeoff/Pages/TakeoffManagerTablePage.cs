@@ -36,7 +36,6 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byItemTypeTextInputCell = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-editor-cell dx-hidden-cell'] div dx-select-box div div div input");
     private By _bySaveViewButtonSaveAsPopup = By.CssSelector("div[id=\"new-view-content\"] div button[type=\"submit\"]");
     private By _byScrollableColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
-    private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
     private By _byViewNameSelected = By.CssSelector("div[class=\"ng-value\"] span[class=\"view-name\"]");
     private By _byViewNameTextInputSaveAsPopup = By.CssSelector("input[placeholder=\"Enter View Name\"]");
     private By _byViewOptionDeleteView = By.XPath("//span[contains(text(), \"Delete View\")]//ancestor::div[2]");
@@ -187,8 +186,6 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public string ReturnTakeoffItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCell, "title", index);
 
-    public string ReturnToastMessage() => ActionsHelper.ReturnText(_byToastMessage);
-
     public void SelectDefaultViewFromViewSelectorDropdown()
     {
       ClickViewSelectorDropdown();
@@ -201,11 +198,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void SelectSaveAsFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionSaveAs);
 
-    public void WaitForInvisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
-
     public void WaitForItemTypeDropDownCellToBeVisible() => WaitHelper.WaitUntilAllElementsArePresent(_byItemTypeSelected);
-
-    public void WaitForVisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
 
     public void WaitUntilColumnPickerPopoverIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byColumnPickerPopover);
 
