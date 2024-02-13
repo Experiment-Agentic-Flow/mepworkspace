@@ -88,9 +88,6 @@
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="DevEnv_Hema.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="TestData\AssemblyLibrary\AssemblyLibraryData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
