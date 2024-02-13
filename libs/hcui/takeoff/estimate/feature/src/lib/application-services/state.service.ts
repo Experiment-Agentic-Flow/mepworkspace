@@ -1,12 +1,10 @@
-import { ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   AnnotationGroup,
-  AnnotationGroupType,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -81,7 +79,6 @@ export abstract class StateService {
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
-  abstract deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string);
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract combinePrimaryDrawing();
   abstract addConnector(

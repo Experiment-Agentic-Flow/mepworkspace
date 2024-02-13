@@ -217,14 +217,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         disableItem$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].origin != 'Automatic'))
+            map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].isAutomaticFitting != true))
           ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
               rows?.length > 0 && rows[0].annotationGroupId != null
-                ? rows[0].origin === 'Automatic'
+                ? rows[0].isAutomaticFitting == true
                   ? this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
                   : this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
@@ -501,10 +501,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
     if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      this.stateService.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
+      //set annotationGroupId to null to delete automatic fittings using saga. 
+      //there is no implementation for updating annotation after estimateLineItem is deleted, so the annotation will keep the estimateLineItemId that was deleted
+      estimateLineItem.annotationGroupId = null;
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
-      return;
     }
 
     this.stateService.startDeleteTakeoff({
