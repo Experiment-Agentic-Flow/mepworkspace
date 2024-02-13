@@ -1,0 +1,67 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@ngneat/transloco';
+import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
+
+describe('AssembliesGridColumnDefinition', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        AssembliesGridColumnDefinition,
+        { provide: TranslocoService, useValue: { getActiveLang: () => {} } },
+      ],
+    });
+  });
+
+  describe('configure assemblies columns', () => {
+    const cases = [
+      {
+        propertyName: 'description',
+        expected: {
+          dataField: 'assetName',
+          caption: 'caption',
+          allowSorting: false,
+          allowFiltering: false,
+          width: '33%',
+        },
+      },
+      {
+        propertyName: 'creationDate',
+        expected: {
+          dataField: 'createdDate',
+          caption: 'caption',
+          cssClass: 'read-only-cell',
+          allowSorting: false,
+          allowFiltering: false,
+          width: '33%',
+        },
+      },
+      {
+        propertyName: 'modificationDate',
+        expected: {
+          dataField: 'modifiedDate',
+          cssClass: 'read-only-cell',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: '33%',
+        },
+      },
+    ];
+    cases.forEach((testData) => {
+      it(`should provide the ${testData.propertyName} column`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+
+        const definitions = TestBed.inject(AssembliesGridColumnDefinition);
+
+        Object.keys(testData.expected).forEach((key) => {
+          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+        });
+      });
+    });
+  });
+});
