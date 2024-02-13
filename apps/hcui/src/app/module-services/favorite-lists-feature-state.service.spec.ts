@@ -28,7 +28,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-      featureHvacIndustry$: EMPTY,
+      featureHvacIndustry$: of(false),
     });
 
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
@@ -109,6 +109,9 @@ describe('FavoriteListsFeatureStateService', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({ selectedIndustries: ['Electrical'] } as any);
+
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.ElectricalUK)
@@ -116,7 +119,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs('Electrical').subscribe((result) => (actualConfigs = result));
+      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(2);
       expect(actualConfigs).toEqual(expectedConfigs);
@@ -129,6 +132,9 @@ describe('FavoriteListsFeatureStateService', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({ selectedIndustries: ['Mechanical'] } as any);
+
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.MechanicalUK)
@@ -136,7 +142,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs('Mechanical').subscribe((result) => (actualConfigs = result));
+      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(2);
       expect(actualConfigs).toEqual(expectedConfigs);
@@ -147,6 +153,9 @@ describe('FavoriteListsFeatureStateService', () => {
       const libraryConfig = { providerKey: 'ItemLibrary' } as any;
       const expectedConfigs = [componentConfig, libraryConfig];
 
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({ selectedIndustries: ['Electrical'] } as any);
+
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.ElectricalNA)
@@ -154,7 +163,7 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs('Electrical').subscribe((result) => (actualConfigs = result));
+      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(2);
       expect(actualConfigs).toEqual(expectedConfigs);
@@ -165,6 +174,9 @@ describe('FavoriteListsFeatureStateService', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const expectedConfigs = [componentConfig, libraryConfig];
 
+    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({ selectedIndustries: ['Mechanical'] } as any);
+
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
       .withArgs(TopazComponentProvider.MechanicalNA)
@@ -172,22 +184,9 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const subject = TestBed.inject(FavoriteListsFeatureStateService);
     let actualConfigs: ContentSearchProviderConfig[];
-    subject.getSearchConfigs('Mechanical').subscribe((result) => (actualConfigs = result));
+    subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
     expect(actualConfigs.length).toEqual(2);
     expect(actualConfigs).toEqual(expectedConfigs);
-  });
-
-  describe('hvacFeatureEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureHvacIndustry$ = of(value);
-        const subject = TestBed.inject(FavoriteListsFeatureStateService);
-        const emits = [];
-        subject.hvacFeatureEnabled$.subscribe((e) => emits.push(e));
-        expect(emits[0]).toEqual(value);
-      })
-    );
   });
 });

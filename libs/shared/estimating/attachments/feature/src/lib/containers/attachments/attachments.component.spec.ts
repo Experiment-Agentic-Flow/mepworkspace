@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { EmbedAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
 import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
@@ -10,6 +14,7 @@ describe('AttachmentsComponent', () => {
   let fixture: ComponentFixture<AttachmentsComponent>;
   let component: AttachmentsComponent;
   let stateService: StateService;
+  let estimatesFacadeStub: EstimatesFacade;
   let trimbleWorkspaceAPI: WorkspaceAPI;
   let workspaceAPIConnectSpy: jasmine.Spy;
 
@@ -25,9 +30,9 @@ describe('AttachmentsComponent', () => {
         .and.returnValue(Promise.resolve(true)),
       initProjectList: jasmine.createSpy('TrimbleWorkspaceAPI.embed.initProjectList'),
       configFileExplorer: jasmine
-      .createSpy('TrimbleWorkspaceAPI.embed.configFileExplorer')
-      .and.returnValue(Promise.resolve(true)),
-    init3DViewer: jasmine.createSpy('TrimbleWorkspaceAPI.embed.init3DViewer').and.returnValue(Promise.resolve(true)),
+        .createSpy('TrimbleWorkspaceAPI.embed.configFileExplorer')
+        .and.returnValue(Promise.resolve(true)),
+      init3DViewer: jasmine.createSpy('TrimbleWorkspaceAPI.embed.init3DViewer').and.returnValue(Promise.resolve(true)),
     };
 
     trimbleWorkspaceAPI = { embed: embedAPI } as WorkspaceAPI;
@@ -42,11 +47,16 @@ describe('AttachmentsComponent', () => {
     });
     spyOnAllFunctions(stateService);
 
+    estimatesFacadeStub = MockService(EstimatesFacade, {
+      selectedEstimate$: of(undefined),
+    });
+
     TestBed.configureTestingModule({
-      declarations: [AttachmentsComponent],
+      declarations: [AttachmentsComponent, MockComponent(LinkEstimateWithoutProjectComponent)],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: AttachmentsConfig, useValue: attachmentsConfigStub },
+        { provide: EstimatesFacade, useValue: estimatesFacadeStub },
       ],
     }).compileComponents();
   });
@@ -55,11 +65,13 @@ describe('AttachmentsComponent', () => {
     fixture = TestBed.createComponent(AttachmentsComponent);
     component = fixture.componentInstance;
 
+    spyOn(component.retryRunner, 'retry');
+    spyOn(component.retryRunner, 'reset');
+
     if (detectChanges) {
       fixture.detectChanges();
     }
   }
-
   it('should create', () => {
     const config = TestBed.inject(AttachmentsConfig);
     config.trimbleConnectEnvironment = 'prod';
@@ -69,52 +81,172 @@ describe('AttachmentsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set token and initialize file explorer on Trimble WorkspaceAPI', fakeAsync(() => {
-    createComponent();
+  describe('Trimble WorkspaceAPI', () => {
+    it('should set token and initialize file explorer', fakeAsync(() => {
+      createComponent();
 
-    tick();
+      tick();
 
-    expect(workspaceAPI.connect).toHaveBeenCalled();
-    expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
-    expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalledWith({
-      projectId: 'connectProjectId',
-      folderId: 'connectProjectRootId',
+      expect(workspaceAPI.connect).toHaveBeenCalled();
+      expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
+      expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalledWith({
+        projectId: 'connectProjectId',
+        folderId: 'connectProjectRootId',
+      });
+    }));
+
+    it('should process event callback', () => {
+      createComponent(false);
+
+      const messageControllerSpy = spyOn(component, 'messageController');
+
+      fixture.detectChanges();
+
+      const connectArgs = workspaceAPIConnectSpy.calls.mostRecent().args;
+
+      connectArgs[1]();
+
+      expect(messageControllerSpy).toHaveBeenCalled();
     });
-  }));
 
-  it('should process Trimble WorkspaceAPI event callback', () => {
-    createComponent(false);
+    it('should retry connection on failure',fakeAsync(() => {
+      workspaceAPIConnectSpy.and.returnValue(Promise.reject());
+      createComponent();
 
-    const messageControllerSpy = spyOn(component, 'messageController');
+      tick();
 
-    fixture.detectChanges();
+      expect(workspaceAPI.connect).toHaveBeenCalled();
+      expect(component.retryRunner.retry).toHaveBeenCalled();
 
-    const connectArgs = workspaceAPIConnectSpy.calls.mostRecent().args;
+      workspaceAPIConnectSpy.and.returnValue(Promise.resolve<WorkspaceAPI>(trimbleWorkspaceAPI));
+      (component.retryRunner.retry as jasmine.Spy).calls.mostRecent().args[0]();
 
-    connectArgs[1]();
+      tick();
 
-    expect(messageControllerSpy).toHaveBeenCalled();
-  });
+      expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
+      expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalledWith({
+        projectId: 'connectProjectId',
+        folderId: 'connectProjectRootId',
+      });
+      expect(component.retryRunner.reset).toHaveBeenCalled();
+    }));
 
-  [null, undefined, {}, { data: undefined }, { data: { action: 'TEST_EVENT' } }].forEach((event) => {
-    it('should not open a new tab if fms event is not file.selected', () => {
+    [null, undefined, {}, { data: undefined }, { data: { action: 'TEST_EVENT' } }].forEach((event) => {
+      it('should not open a new tab if fms event is not file.selected', () => {
+        const openSpy = spyOn(window, 'open');
+
+        createComponent();
+
+        component.messageController(event);
+
+        expect(openSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should  open a new tab if fms event is file.selected', () => {
       const openSpy = spyOn(window, 'open');
 
       createComponent();
 
-      component.messageController(event);
+      component.messageController({ action: 'file.selected', data: [{ link: 'testUrl' }] });
 
-      expect(openSpy).not.toHaveBeenCalled();
+      expect(openSpy).toHaveBeenCalledWith('testUrl', '_blank');
     });
   });
 
-  it('should  open a new tab if fms event is file.selected', () => {
-    const openSpy = spyOn(window, 'open');
+  describe('estimateRequiresProject$', () => {
+    it('should set value to true when selectedEstimate$ does not have a project associated', (done) => {
+      const estimate: Estimate = <any>{
+        id: 'id',
+        name: 'name',
+        projectId: NO_PROJECT,
+      };
 
-    createComponent();
+      estimatesFacadeStub.selectedEstimate$ = of(estimate);
+      createComponent();
 
-    component.messageController({ action: 'file.selected', data: [{ link: 'testUrl' }] });
+      component.estimateRequiresProject$.subscribe((estimateRequiresProject) => {
+        expect(estimateRequiresProject).toBeTrue();
+        done();
+      });
+    });
 
-    expect(openSpy).toHaveBeenCalledWith('testUrl', '_blank');
+    it('should set value to false when selectedEstimate$ has a project associated', (done) => {
+      const estimate: Estimate = <any>{
+        id: 'id',
+        name: 'name',
+        projectId: 'projectId',
+      };
+
+      estimatesFacadeStub.selectedEstimate$ = of(estimate);
+
+      createComponent();
+
+      component.estimateRequiresProject$.subscribe((estimateRequiresProject) => {
+        expect(estimateRequiresProject).toBeFalse();
+        done();
+      });
+    });
+
+    [null, undefined].forEach((testCase) => {
+      it(`should set value to true when selectedEstimate$ emits ${testCase} value`, (done) => {
+        const estimate: Estimate = <any>{
+          id: 'id',
+          name: 'name',
+          projectId: testCase,
+        };
+
+        estimatesFacadeStub.selectedEstimate$ = of(estimate);
+
+        createComponent();
+
+        component.estimateRequiresProject$.subscribe((estimateRequiresProject) => {
+          expect(estimateRequiresProject).toBeTrue();
+          done();
+        });
+      });
+    });
+
+    it('should update value after selecting or creating a project and initialize file explorer', fakeAsync(async () => {
+      const connectProject$ = new BehaviorSubject({ id: NO_PROJECT, name: '', rootId: '' } as ProjectResponse);
+      stateService.connectProject$ = connectProject$;
+
+      const selectedEstimate$ = new BehaviorSubject({
+        id: 'id',
+        name: 'name',
+      } as Estimate);
+      estimatesFacadeStub.selectedEstimate$ = selectedEstimate$;
+
+      createComponent();
+
+      {
+        const result = await firstValueFrom(component.estimateRequiresProject$);
+        expect(result).toBeTrue();
+      }
+
+      connectProject$.next({
+        id: 'connectProjectId',
+        name: 'connectProjectName',
+        rootId: 'connectProjectRootId',
+      } as ProjectResponse);
+      selectedEstimate$.next({
+        id: 'id',
+        name: 'name',
+        projectId: 'connectProjectId',
+      } as Estimate);
+      {
+        const result = await firstValueFrom(component.estimateRequiresProject$);
+        expect(result).toBeFalse();
+      }
+
+      tick();
+
+      expect(workspaceAPI.connect).toHaveBeenCalled();
+      expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
+      expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalledWith({
+        projectId: 'connectProjectId',
+        folderId: 'connectProjectRootId',
+      });
+    }));
   });
 });

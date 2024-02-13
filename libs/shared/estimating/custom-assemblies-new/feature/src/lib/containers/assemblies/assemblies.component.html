@@ -1,0 +1,21 @@
+<div class="assemblies-container grid-container">
+  <mep-industry-toolbar
+    [industries]="availableIndustries"
+    [selectedIndustry]="selectedIndustry"
+    (industryTabClicked)="onIndustryTabClicked($event)"
+  ></mep-industry-toolbar>
+
+  <as-split direction="horizontal" class="horizontal-splitter-container" (dragEnd)="onDragEnd($event)">
+    <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
+      <as-split direction="vertical">
+        <as-split-area>
+          <mep-folder-tree [dragAndDropGroup]="assembliesDragAndDropGroup"></mep-folder-tree>
+        </as-split-area>
+      </as-split>
+    </as-split-area>
+
+    <as-split-area [size]="config.columns[1].size" [minSize]="config.columns[1].minSize">
+      <mep-assemblies-grid [dragAndDropGroup]="assembliesDragAndDropGroup"></mep-assemblies-grid>
+    </as-split-area>
+  </as-split>
+</div>

@@ -71,7 +71,7 @@ describe('Core Takeoff Selectors', () => {
         isInEditMode: false,
         isLinked: false
       };
-      featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1 };
+      featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1, laborValues: {}};
       featureState.pricing = { price: 100, priceQuantity: 1, priceTotal: 100 };
       featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false, isInEditMode : false };
 

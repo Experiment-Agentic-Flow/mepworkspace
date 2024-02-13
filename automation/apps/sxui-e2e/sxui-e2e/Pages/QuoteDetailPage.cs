@@ -30,6 +30,7 @@ public class QuoteDetailPage : BasePageModel
   public readonly By _byProjectName = By.Id("projectName");
   public readonly By _byQuantity = By.CssSelector("[data-test-header='requestPricing.quantity']");
   public readonly By _byQuantityValue = By.CssSelector("[data-test-field='quantity']");
+  public readonly By _byQuoteNumber = By.Id("purchaseOrderNumber");
   public readonly By _byQuoteRow = By.ClassName("component-name-cell");
   public readonly By _byQuoteStatus = By.Id("dropDownOrderStatus");
   private readonly By _bySaveButton = By.Id("saveButton");

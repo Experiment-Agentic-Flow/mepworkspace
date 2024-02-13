@@ -20,6 +20,7 @@ import {
 } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
+import { RecommendedTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/recommended/feature';
 
 describe('TakeoffBottomPanelComponent', () => {
   let component: TakeoffBottomPanelComponent;
@@ -44,6 +45,7 @@ describe('TakeoffBottomPanelComponent', () => {
         MockComponent(EstimateAssembliesTakeoffContainerComponent),
         MockComponent(FavoriteTakeoffSearchComponent),
         MockComponent(AssemblyTakeoffSearchComponent),
+        MockComponent(RecommendedTakeoffSearchComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -201,6 +203,22 @@ describe('TakeoffBottomPanelComponent', () => {
     });
   });
 
+  describe('Recommended Takeoff', () => {
+    const setupFixture = () => {
+      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      component = fixture.componentInstance;
+      component.activePanel = TakeoffBottomPanelType.Recommended;
+      fixture.detectChanges();
+    };
+
+    it('should show recommended takeoff when the active tab is Recommended', () => {
+      setupFixture();
+
+      const recommended = fixture.debugElement.query(By.directive(RecommendedTakeoffSearchComponent));
+      expect(recommended).not.toBeNull();
+    });
+  });
+
   describe('Assemblies', () => {
     const setupFixture = () => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
@@ -270,23 +288,6 @@ describe('TakeoffBottomPanelComponent', () => {
       expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBeTruthy();
     });
 
-    [
-      { isOpen: false, lineItem: <EstimateLineItem>{ id: '12384' }, isAnnotationDetailsPanelVisible: false },
-      { isOpen: true, lineItem: <EstimateLineItem>{ id: '987634' }, isAnnotationDetailsPanelVisible: false },
-    ].forEach((testCase) => {
-      it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
-        fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const linkAnnotationSpy = spyOn(component.linkAnnotationChanged, 'emit');
-        component.onLinkChange(testCase);
-
-        fixture.detectChanges();
-
-        expect(linkAnnotationSpy).toHaveBeenCalledOnceWith(testCase);
-      });
-    });
 
     it('should emit selectItemIdFromAuditTrail event with the selected line item id on onSelectItemId', () => {
       const eventMock = <any>{
@@ -302,27 +303,6 @@ describe('TakeoffBottomPanelComponent', () => {
       fixture.detectChanges();
 
       expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
-    });
-  });
-
-  describe('onLinkChange', () => {
-    it('should emit linkAnnotationChanged event with the linkSnackBarDetails', () => {
-      const linkSnackBarDetailsMock = <any>{
-        isOpen: true,
-        lineItemId: '1235678',
-        isAnnotationDetailsPanelVisible: false,
-      };
-
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const linkAnnotationClickSpy = spyOn(component.linkAnnotationChanged, 'emit');
-      component.onLinkChange(linkSnackBarDetailsMock);
-
-      fixture.detectChanges();
-
-      expect(linkAnnotationClickSpy).toHaveBeenCalledWith(linkSnackBarDetailsMock);
     });
   });
 });
