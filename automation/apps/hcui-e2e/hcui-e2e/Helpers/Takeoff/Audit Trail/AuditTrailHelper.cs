@@ -97,6 +97,15 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void SelectAnAssemblyToEdit(int index)
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.ClickOnLineItem(index);
+      _auditTrailPage.WaitForEditAssemblyIconToBeClickableAndVisible();
+      _auditTrailPage.ClickEditAssemblyIcon();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
     {
       switch (contentType)

@@ -121,7 +121,18 @@ describe('Estimates Reducer', () => {
     });
 
     it('should return set the list of known EstimatesInfo', () => {
-      const estimates = [createEstimatesInfo('PRODUCT-AAA', 'name'), createEstimatesInfo('PRODUCT-BBB', 'name')];
+      const estimates = [
+        createEstimatesInfo(
+          'PRODUCT-AAA',
+          'name',
+          'projectId'
+        ),
+        createEstimatesInfo(
+          'PRODUCT-BBB',
+          'name',
+          'projectId'
+        ),
+      ];
 
       const action = EstimateActions.loadEstimatesInfoSuccess({ estimates });
       const result: EstimatesState = reducer(initialState, action);
@@ -710,13 +721,13 @@ describe('Estimates Reducer', () => {
         { id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour },
       ],
       allEstimatesInfo: [
-        { id: 'id1', name: 'estimate1' },
-        { id: 'id2', name: 'estimate2' },
+        { id: 'id1', name: 'estimate1', projectId: 'project-id' },
+        { id: 'id2', name: 'estimate2', projectId: 'project-id' },
       ],
     };
 
     const oldEstimates = [{ id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour }];
-    const oldEstimatesInfo = [{ id: 'id2', name: 'estimate2' }];
+    const oldEstimatesInfo = [{ id: 'id2', name: 'estimate2', projectId: 'project-id' }];
 
     const result = reducer(<any>state, EstimateActions.deleteEstimateSuccess({ id: 'id1' }));
 

@@ -1,6 +1,6 @@
 <div class="order-list-container" *transloco="translationBaseSelector">
   <div class="order-navigation-breadcrumbs">
-    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
+    <mep-breadcrumb (itemSelected)="onItemSelected($event)" [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
   </div>
 
   <div class="order-list-grid-container">
