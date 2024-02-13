@@ -115,7 +115,7 @@ describe('DataInitializerService', () => {
     const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getSystemType(systemName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetTypeOfSystem, [systemName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.CheckPanelSystem, [systemName]);
     done();
   });
 
