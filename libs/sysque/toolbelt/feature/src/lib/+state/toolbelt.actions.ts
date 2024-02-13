@@ -7,6 +7,7 @@ import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/featu
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
+import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -187,4 +188,13 @@ export const updateOnlyFitting = createAction(
 export const updateOnlyFittingSuccess = createAction(
   ToolbeltActionsNames.updateOnlyFittingSuccess(),
   props<{ isOnlyFittingUpdated: BooleanObject }>()
+);
+
+export const CheckInvalidShortcuts = createAction(
+  ToolbeltActionsNames.checkInvalidShortcuts()
+);
+
+export const CheckInvalidShortcutsSuccess = createAction(
+  ToolbeltActionsNames.checkInvalidShortcutsSuccess(),
+  props<{ invalidShortcut: ElectricalSettingsReturnCodes }>()
 );
