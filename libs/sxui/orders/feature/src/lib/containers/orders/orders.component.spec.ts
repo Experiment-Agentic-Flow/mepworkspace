@@ -2485,14 +2485,26 @@ describe('OrdersComponent', () => {
   });
 
   describe('onItemSelected', () => {
-    it('should change breadcrumbs when ', () => {
+    it('should change breadcrumbs when a link from breadcrumbs is pressed', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'ordersBreadcrumbsChanged');
       initComponent();
+      component.hasUnsavedChanges$.next(false);
 
       fixture.componentInstance.onItemSelected(2);
 
       expect(ordersFacade.ordersBreadcrumbsChanged).toHaveBeenCalled();
+    });
+    
+    it('should not change the breadcrumbs list when there are unsaved changes', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'ordersBreadcrumbsChanged');
+      initComponent();
+      component.hasUnsavedChanges$.next(true);
+
+      fixture.componentInstance.onItemSelected(2);
+
+      expect(ordersFacade.ordersBreadcrumbsChanged).toHaveBeenCalledTimes(0);
     });
   });
 
