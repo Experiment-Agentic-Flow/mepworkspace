@@ -22,11 +22,13 @@ import {
   selectHangerNeeded,
   selectIsClearance,
   selectOnlyFitting,
+  selectInvalidShortcut,
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { BooleanObject } from '../models/boolean-object';
+import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 
 describe('toolbelt Selectors', () => {
   let store: MockStore<toolbeltReducer.ToolBeltState>;
@@ -65,6 +67,7 @@ describe('toolbelt Selectors', () => {
             isClearanceUpdated: { value: false } as BooleanObject,
             updatedIsOnlyFitting: { value: false } as BooleanObject,
             updated: { value: false } as BooleanObject,
+            invalidShortcus: ElectricalSettingsReturnCodes.Success
           },
         }),
       ],
@@ -181,5 +184,10 @@ describe('toolbelt Selectors', () => {
   it('should select the onlyFitting', () => {
     const result = selectOnlyFitting.projector(state);
     expect(result).toEqual(state.updated);
+  });
+
+  it('should select the invalid shortcut', () => {
+    const result = selectInvalidShortcut.projector(state);
+    expect(result).toEqual(state.invalidShortcut);
   });
 });
