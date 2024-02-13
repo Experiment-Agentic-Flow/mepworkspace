@@ -4,7 +4,6 @@ import { Observable, of } from 'rxjs';
 
 import {
   CreateOrdersRequest,
-  OrderEmailRequestModel,
   CreateOrderResponse,
   OrderSummaryResponse,
   SendOrderRequest,
@@ -110,10 +109,10 @@ export class OrderService {
     return this.httpClient.put<BatchResponse>(url, updateOrderLineRequest);
   }
 
-  sendOrder(order: OrderResponse, emailRequest: OrderEmailRequestModel) {
+  sendOrder(order: OrderResponse, contractorName: string) {
     const sendOrderRequest: SendOrderRequest = {
       isDigital: order.isDigital,
-      emailRequest
+      contractorName
     };
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${secondVersion}/orders/${order.id}?action=Send`, sendOrderRequest);
   }

@@ -13,14 +13,11 @@ describe('SourceFilterFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        SourceFilterFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [SourceFilterFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
@@ -55,6 +52,32 @@ describe('SourceFilterFactory', () => {
         { property: 'TradeDisciplines', values: [TradeDiscipline.Piping, TradeDiscipline.Plumbing] },
       ],
     },
+    {
+      provider: TopazComponentProvider.UK,
+      expectedFilters: [
+        { property: 'ContinentCode', values: [ContinentCode.EU] },
+        { property: 'CountryCode', values: ['GB'] },
+        {
+          property: 'TradeDisciplines',
+          values: [
+            TradeDiscipline.Electrical,
+            TradeDiscipline.LowVoltage,
+            TradeDiscipline.Piping,
+            TradeDiscipline.Plumbing,
+          ],
+        },
+      ],
+    },
+    {
+      provider: TopazComponentProvider.NA,
+      expectedFilters: [
+        { property: 'ContinentCode', values: [ContinentCode.NA] },
+        {
+          property: 'TradeDisciplines',
+          values: [TradeDiscipline.Electrical, TradeDiscipline.Piping, TradeDiscipline.Plumbing],
+        },
+      ],
+    },
   ].forEach((testCase) => {
     it(`should return the filter properties for provider: ${testCase.provider} `, () => {
       const subject = TestBed.inject(SourceFilterFactory);
@@ -66,7 +89,7 @@ describe('SourceFilterFactory', () => {
 
   it(`should throw an error when no filters have been configured for the given provider`, () => {
     const subject = TestBed.inject(SourceFilterFactory);
-    const getFiltersWithError = () => subject.getFilters("unconfigured" as TopazComponentProvider);
+    const getFiltersWithError = () => subject.getFilters('unconfigured' as TopazComponentProvider);
 
     expect(getFiltersWithError).toThrowError();
   });

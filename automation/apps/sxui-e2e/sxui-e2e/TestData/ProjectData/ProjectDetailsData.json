@@ -1,5 +1,13 @@
 [
   {
     "NumberOfBomsAfterDelete" : "0"
+  },
+  {
+    "Supplier" : "Trimble Tech - XMEN Distributing 1",
+    "Type" : "Quote",
+    "BomName" : "Verify Quote on Project Detail Page",
+    "RequiredByDate" : "10/31/2026",
+    "TotalCost" : "6,281",
+    "TotalQuantity" : "2,852"
   }
 ]

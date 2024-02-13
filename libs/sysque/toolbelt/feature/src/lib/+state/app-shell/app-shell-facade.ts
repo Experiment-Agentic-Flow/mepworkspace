@@ -7,34 +7,25 @@ import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Store } from '@ngrx/store';
 import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-receive-controller';
 import { IAppShellFacade } from '@hcworkspace/sysque/toolbelt/data-access';
-import {
-  InitializeHangerSpecifications,
-  InitializeRootPath,
-  InitializeSystemInfo,
-  InitializeToolbeltAccordionGroups,
-  ShowSysquePopupAction,
-  setAddFittingModeAction,
-} from '../toolbelt.actions';
-import { Observable, forkJoin } from 'rxjs';
+import { CheckInvalidShortcuts, InitializeHangerSpecifications, InitializeRootPath, InitializeSystemInfo, InitializeToolbeltAccordionGroups, ShowSysquePopupAction, sendPopupRoutingAction, setAddFittingModeAction} from '../toolbelt.actions';
+import { Observable, forkJoin, of } from 'rxjs';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { ToolGroup } from '../../models/tool-item-group';
-import { selectAddFittingMode, selectSysquePopup, selectSystemInfo, selectToolBeltItems } from '../tool-belt.selector';
+import { selectAddFittingMode, selectInvalidShortcut, selectSysquePopup, selectSystemInfo, selectToolBeltItems } from '../tool-belt.selector';
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class AppShellFacade implements IAppShellFacade {
-  constructor(
-    public store: Store,
-    public localStorageService: LocalStorageService,
-    public readonly receiveMessageHandler: ReceiveMessageHandler,
-    public backendService: BackendService
-  ) {
+  constructor(public store: Store, public localStorageService: LocalStorageService, public readonly receiveMessageHandler: ReceiveMessageHandler, public backendService: BackendService)
+   {
     this.receiveMessageHandler.registerController(new ApplyIdReceiveController());
   }
 
@@ -46,6 +37,10 @@ export class AppShellFacade implements IAppShellFacade {
     return this.store.select(selectSysquePopup);
   }
 
+  sendPopupRoutingAction(itemName: any, width: number, height: number) {
+    this.store.dispatch(sendPopupRoutingAction({ route: itemName, width: width, height: height }));
+  }
+
   selectShowAddFittingResultPanel(): Observable<boolean> {
     return this.store.select(selectShowAddFittingResultPanel);
   }
@@ -53,9 +48,11 @@ export class AppShellFacade implements IAppShellFacade {
   selectAddFittingMode(): Observable<boolean> {
     return this.store.select(selectAddFittingMode);
   }
+
   selectSystemInfo(): Observable<SystemInfo[]> {
     return this.store.select(selectSystemInfo);
   }
+
   selectToolBeltItems(): Observable<ToolGroup[]> {
     return this.store.select(selectToolBeltItems);
   }
@@ -74,23 +71,27 @@ export class AppShellFacade implements IAppShellFacade {
   }
 
   initializeData(): void {
-    forkJoin([
-      this.InitializeToolbeltAccordionGroups(),
-      this.InitializeSystemInfo(),
-      this.InitializeHangerSpecifications(),
-      this.InitializeRootPath(),
-    ]);
+    const data = [
+      of(this.InitializeToolbeltAccordionGroups()),
+      of(this.InitializeSystemInfo()),
+      of(this.InitializeHangerSpecifications()),
+      of(this.InitializeRootPath()),
+    ]
+    forkJoin(data);
   }
 
   InitializeToolbeltAccordionGroups() {
     this.store.dispatch(InitializeToolbeltAccordionGroups());
   }
+
   InitializeSystemInfo() {
     this.store.dispatch(InitializeSystemInfo());
   }
+
   InitializeHangerSpecifications() {
     this.store.dispatch(InitializeHangerSpecifications());
   }
+  
   InitializeRootPath() {
     this.store.dispatch(InitializeRootPath());
   }
@@ -101,5 +102,10 @@ export class AppShellFacade implements IAppShellFacade {
 
   checkIfMissingFamilies(): DownloadFamiliesReturnCodes{
     return this.backendService.checkIfMissingFamilies();
+  }
+
+  checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes>{
+    this.store.dispatch(CheckInvalidShortcuts());
+    return this.store.select(selectInvalidShortcut);
   }
 }
