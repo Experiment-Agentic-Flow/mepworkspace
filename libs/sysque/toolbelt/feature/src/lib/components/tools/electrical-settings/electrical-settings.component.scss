@@ -6,8 +6,8 @@
   justify-content: center;
   align-items: center;
   border-radius: 7px;
-  background: #F6F6F6;
   background-blend-mode: overlay;
+  background: #F6F6F6;
   box-shadow: 0px 21px 21px 0px rgba(0, 0, 0, 0.15), 0px 32px 64px 0px rgba(0, 0, 0, 0.19);
 }
 
@@ -30,12 +30,10 @@
 .content-container {
   display: flex;
   padding: 0px 30px 0px 30px;
-  height: 666px;
   flex-direction: column;
   align-items: flex-start;
   align-self: stretch;
   gap: 28px;
-  background: #F6F6F6;
 }
 
 ::ng-deep #longtabs {
@@ -54,47 +52,139 @@
   line-height: 20px;
   margin-top: 20px;
   margin-left: 40px;
-  background: #FCFCFCD9;
 }
 
 .keyboard-shortcuts {
   width: 664px;
-  max-height: 424px;
-  align-items: center;
+  max-height: 350px;
   margin-left: 28px;
   margin-right: 28px;
   overflow-y: auto;
   border-radius: 7px 7px 0px 0px;
-  background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
+  align-items: center; 
+  line-height: 20px; 
 }
+
+::ng-deep .dx-switch.dx-state-hover .dx-switch-handle:before {
+  background-color: $col_white;
+}
+
+::ng-deep .dx-switch.dx-state-hover .dx-switch-handle {
+  margin-top: 0;
+}
+
+::ng-deep .dx-switch-handle:before {
+  background-color: $col_white;
+  border-radius: 100%;
+  width: 16px;
+  height: 16px;
+}
+
+::ng-deep .dx-switch-handle {
+  background-color: $col_white;
+  border-radius: 100%;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+::ng-deep .dx-switch.dx-state-focused .dx-switch-handle:before {
+  background-color: $col_white;
+  margin-top: 0;
+}
+
+::ng-deep .dx-switch.dx-state-focused .dx-switch-handle {
+  margin-top: 0;
+}
+
+::ng-deep .dx-switch-on-value {
+  .dx-switch-handle:before {
+    background-color: $col_white;
+  }
+  .dx-switch-container {
+    background-color: $col_blue_light;
+  }
+}
+
+.error-icon {
+  position: relative;
+  color: red;
+  cursor: pointer;
+  gap: 5px;
+}
+
+::ng-deep .dx-switch-container {
+  width: 40px;
+  height: 20px;
+  border-radius: 12px;
+  background-color: $col_gray_5;
+  border: 0;
+  animation: none !important;
+
+  .dx-switch-off {
+    visibility: hidden;
+  }
+
+  .dx-switch-on {
+    visibility: hidden;
+  }
+}
+
+::ng-deep .dx-switch.dx-state-hover .dx-switch-container {
+  border: 2px solid $col_blue_light;
+  background-color: $col_gray_5;
+  margin: 0;
+  padding: 0;
+}
+
+::ng-deep .dx-switch-on-value.dx-state-hover .dx-switch-container {
+  background-color: $col_blue_light;
+}
+
+::ng-deep .dx-switch.dx-state-focused .dx-switch-container {
+  border: 2px solid $col_blue_light;
+  margin: 0;
+  padding: 0;
+  box-shadow: 0 0 0 2px #dcedf9;
+}
+
+.dx-field-value:not(.dx-widget) > .dx-switch {
+  margin: 0;
+}
+
 
 .keyboard-shortcuts-content {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 18px;
+  align-items: center; 
+  gap: 5px;
+  margin-right: 30px;
+  margin-bottom: 30px;
+  margin-top: 20px;
 }
 
 .feature-shortcut {
   display: flex;
   width: 602px;
+  
+  text-align: center;
   justify-content: space-between;
-  align-items: center;
   color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
   font-feature-settings: 'init' on, 'fina' on;
   font-family: $primary-font;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
-  line-height: 20px;
+  align-items: center; 
+  line-height: 20px; 
 }
 
 .preferences-container {
   display: flex;
-  padding: 18px 28px;
+  padding: 10px 28px;
   justify-content: center;
   align-items: flex-start;
-  gap: 28px;
+  gap: 18px;
   align-self: stretch;
 }
 
@@ -102,22 +192,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 27px;
-}
-
-.switch-container {
-  width: 40px;
-  height: 20px;
-  flex-shrink: 0;
-  padding: 18px;
   gap: 18px;
-  border-radius: 7px 7px 0px 0px;
-  background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
-  position: relative;
-  display: inline-block;
 }
 
 .switch-elements {
+  display: flex;
   color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
   font-feature-settings: 'rclt' off;
   font-family: $primary-font;
@@ -125,20 +204,13 @@
   font-style: normal;
   font-weight: 400;
   line-height: 20px;
-  width: 371px;
+  column-gap: 25px;
   padding: 0px 4px 0px 10px;
   justify-content: space-between;
   align-items: flex-start;
 }
 
 .description-container {
-  padding: 18px;
-  gap: 18px;
-  border-radius: 7px 7px 0px 0px;
-  background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
-}
-
-.description-element {
   color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
   font-feature-settings: 'rclt' off;
   font-family: $primary-font;
@@ -147,19 +219,29 @@
   font-weight: 400;
   line-height: 20px;
   display: flex;
-  padding: 1px;
-  flex-direction: column;
+  flex-direction: row;
   align-items: flex-start;
   border-radius: 4px;
 }
 
+.description-element {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-radius: 7px 7px 0px 0px;
+  &:not(:last-child) {
+    margin-left: 10px; 
+  }
+  &:not(:first-child) {
+    margin-left: 10px; 
+  }
+}
+
 .selection-container {
   display: flex;
-  padding: 18px;
   gap: 18px;
   align-self: stretch;
   border-radius: 7px 7px 0px 0px;
-  background: var(--light-background-fill-color-card-background-default, rgba(255, 255, 255, 0.70));
 }
 
 .selection-element-container {
@@ -170,6 +252,7 @@
   color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
   font-feature-settings: 'rclt' off;
   font-family: $primary-font;
+  padding: 0px 4px 0px 10px;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
@@ -218,15 +301,14 @@
   left: 0;
   right: 0;
   width: 100%;
-  background: #F6F6F6;
   border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
   position: fixed;
   z-index: 0;
 
   .apply-container {
     display: flex;
-    max-width: 300px;
-    padding: 5px 12px 7px 12px;
+    max-width: 100px;
+    padding: 5px 5px 5px 5px;
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -256,25 +338,20 @@
 .switch-label {
   display: block;
   width: 40px;
-  /* Adjust the width as needed */
   height: 20px;
-  /* Adjust the height as needed */
   background-color: #ddd;
   border-radius: 10px;
-  /* Half of the height for a pill shape */
   position: absolute;
   cursor: pointer;
 }
 
 .switch-input:checked+.switch-label {
   background-color: #4caf50;
-  /* Change color when switched on */
 }
 
 .switch-label:before {
   content: '';
   width: 18px;
-  /* Adjust the size of the switch handle */
   height: 18px;
   background-color: white;
   border-radius: 50%;
@@ -282,11 +359,9 @@
   top: 50%;
   transform: translateY(-50%);
   left: 2px;
-  /* Adjust the left position of the switch handle */
   transition: 0.3s;
 }
 
 .switch-input:checked+.switch-label:before {
   left: calc(100% - 20px);
-  /* Move the handle to the right when switched on */
 }
