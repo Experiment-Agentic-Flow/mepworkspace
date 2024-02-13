@@ -1,3 +1,5 @@
+using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
 using MEP.automation.core.Helpers;
@@ -8,16 +10,20 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
   public class AssembliesHelper
   {
     private AddAssemblyPage _addAssemblyPage;
+    private AuditTrailHelper _auditTrailHelper;
+    private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
     public AssembliesHelper(
-       AddAssemblyPage addAssemblyPage, ContentSearchPage contentSearchPage, Spinners spinner,
+       AddAssemblyPage addAssemblyPage, AuditTrailPage auditTrailPage, AuditTrailHelper auditTrailHelper, ContentSearchPage contentSearchPage, Spinners spinner,
       WaitHelper waitHelper
       )
     {
       _addAssemblyPage = addAssemblyPage;
+      _auditTrailHelper = auditTrailHelper;
+      _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -70,6 +76,38 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       CommonStepsToDrilldownForAssemblies();
+    }
+
+    public void EditAssemblyQuantity(string quantity, int index, string measureType)
+    {
+      _auditTrailHelper.SelectAnAssemblyToEdit(index);
+
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _contentSearchPage.WaitForPriceFieldToBeVisible();
+
+      switch (measureType)
+      {
+        case "Count Based":
+          _contentSearchPage.ReplaceDataInCountTextbox(quantity);
+          _contentSearchPage.IsLengthQuantityTextBoxDisabled();
+          break;
+
+        case "Length Based":
+          _contentSearchPage.ReplaceDataInLengthTextbox(quantity);
+          _contentSearchPage.IsCountQuantityTextBoxDisabled();
+          break;
+
+        default:
+          _contentSearchPage.IsCountQuantityTextBoxEnabled();
+          _contentSearchPage.ReplaceDataInCountTextbox(quantity);
+          _contentSearchPage.IsLengthQuantityTextBoxEnabled();
+          _contentSearchPage.ReplaceDataInLengthTextbox(quantity);
+          break;
+      }
+      _contentSearchPage.ClickCommitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void SearchForAssembly(string contentSource, string searchString)

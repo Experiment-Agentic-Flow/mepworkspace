@@ -89,13 +89,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private orderTemplateService: OrderTemplateService,
     private navigationFacade: NavigationFacade,
     private actions$: Actions
-  ) {
-    const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
-
-    if (breadCrumbs?.length > 0) {
-      this.ordersFacade.setOrdersBreadcrumbs(breadCrumbs);
-    }
-  }
+  ) { }
 
   ngOnInit() {
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
@@ -293,6 +287,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     }
 
     return of(true);
+  }
+
+  onItemSelected($event: any) {
+    this.ordersFacade.ordersBreadcrumbsChanged($event);
   }
 
   private setupBreadCrumbs() {

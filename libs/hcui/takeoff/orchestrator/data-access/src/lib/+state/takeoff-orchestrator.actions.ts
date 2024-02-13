@@ -129,11 +129,6 @@ export const updateScaleFailure = createAction(
 
 export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
 
-export const deleteLineItem = createAction(
-  '[TakeoffOrchestrator] Delete LineItem',
-  props<{ estimateLineItemId: string; estimateLineItemDescription: string }>()
-);
-
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
@@ -153,7 +148,6 @@ const takeoffOrchestratorActions = union({
   updateScaleSuccess,
   updateScaleFailure,
   updateScaleCompleted,
-  deleteLineItem,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

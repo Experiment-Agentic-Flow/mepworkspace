@@ -1,0 +1,55 @@
+<div
+  id="assembliesGridContainer"
+  class="mep-grid mep-grid-list"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="medium"
+>
+  <ng-container *ngIf="hasNoFolders; else selectedFolder">
+    <div id="noFoldersContainer">
+      <div id="noFoldersCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div id="noFoldersMessage">
+          {{ t('createInitialFolder') }}
+        </div>
+        <div id="noFoldersDescription">
+          {{ t('createInitialFolderDescription') }}
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #selectedFolder>
+    <ng-container *ngIf="selectedFolderId; else noSelectedFolder">
+      <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #noSelectedFolder>
+    <div id="noSelectedFolderContainer">
+      <div id="Refactoring identifier">This is the replacement page</div>
+      <div id="noSelectedFolderCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div id="noSelectedFolderMessage">
+          {{ t('selectFolder') }}
+        </div>
+        <div id="noSelectedFolderDescription">
+          {{ t('selectFolderDescription') }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #noAssemblies>
+    <mep-toolbar [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+    <div *ngIf="assembliesLoaded$ | async" id="noAssembliesContainer">
+      <div id="noAssembliesCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div class="no-assemblies-content">
+          <div id="noAssembliesMessage">
+            {{ t('noAssemblies') }}
+          </div>
+          <div id="noAssembliesDescription">
+            {{ t('noAssembliesDescription') }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>

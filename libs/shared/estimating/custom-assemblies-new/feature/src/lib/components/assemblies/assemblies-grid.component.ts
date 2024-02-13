@@ -1,0 +1,276 @@
+import { Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { createScrollOptions, MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createToolbarItem,
+  defaultCreateToolbarItem,
+  defaultCustomButtonToolbarItem,
+  defaultDeleteToolbarItem,
+  defaultEditToolbarItem,
+  MEPToolbarItem,
+  SharedUserInterfaceMepToolbarModule,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { map, mergeMap, takeUntil } from 'rxjs/operators';
+
+import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { CommonModule } from '@angular/common';
+import { featureScopeName } from '../../transloco.scope';
+
+@Component({
+  selector: 'mep-assemblies-grid',
+  templateUrl: './assemblies-grid.component.html',
+  styleUrls: ['./assemblies-grid.component.scss'],
+  standalone: true,
+  imports: [
+    CommonModule,
+    TranslocoDirective,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepGridModule
+  ]
+})
+export class AssembliesGridComponent implements OnDestroy, OnInit {
+  private readonly unsubscribe$ = new Subject<void>();
+
+  displayFolderNameToolbarItem: MEPToolbarItem = {
+    location: 'before',
+  };
+
+  hasNoFolders: boolean;
+  hasAssemblies = false;
+  isSpinnerVisible = false;
+  gridOptions: MEPGridOptions;
+  selectedFolderId: string;
+  private selectedAssemblyId: string;
+  toolbarItems = [];
+  draggedRowIndex = -1;
+  private folderNameItem: MEPToolbarItem;
+  assembliesLoaded$: Observable<boolean>;
+  translationScope: ProviderScope;
+
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() dragAndDropGroup = 'none';
+  constructor(
+    private gridConfig: AssembliesGridConfig,
+    private translocoService: TranslocoService,
+    private mepDialog: MepDialogService,
+    private assembliesFacade: AssembliesFacade,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
+  ) {
+    this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
+  }
+
+  ngOnInit(): void {
+    //Wait for translation to be loaded before setting up the grid
+    this.translocoService.selectTranslate('assembliesGrid.createAssemblyButton', {}, this.translationScope).pipe(mergeMap(() => {
+      this.setToolbarItems();
+      return of(this.setupGridOptions());
+    })).subscribe(() => {
+      combineLatest([this.assembliesFacade.folders$, this.assembliesFacade.selectedRootFolderId$])
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(([folders, selectedRootFolderId]) => {
+          const countWithoutDefaultFolders = folders.filter(
+            (e) => e.parentId !== null && e.parentId === selectedRootFolderId
+          ).length;
+
+          this.hasNoFolders = countWithoutDefaultFolders === 0;
+        });
+
+      this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+        this.clearDataSource();
+        this.selectedFolderId = folder?.id;
+        if (folder) {
+          this.assembliesFacade.loadAssemblies(this.selectedFolderId);
+          this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
+            folder: folder.folderName,
+          });
+        }
+      });
+
+      combineLatest([this.assembliesFacade.assemblies$, this.assembliesFacade.selectedAssembly$])
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(([assemblies, selectedAssembly]) => {
+          this.selectedAssemblyId = selectedAssembly?.id;
+          this.hasAssemblies = assemblies.length > 0;
+
+          this.gridOptions.dataSource = assemblies;
+          const hasSelectedKey =
+            this.selectedAssemblyId && assemblies.filter((item) => item.id === this.selectedAssemblyId).length > 0;
+
+          if (hasSelectedKey) {
+            this.gridOptions.selectedRowKeys = [this.selectedAssemblyId];
+            setTimeout(() => {
+              this.mepGrid?.dxGrid.instance.selectRows([this.selectedAssemblyId], false);
+            }, 500);
+          } else {
+            this.gridOptions.selectedRowKeys = [];
+            this.assembliesFacade.selectAssembly(null);
+          }
+
+        });
+
+      this.assembliesLoaded$ = this.assembliesFacade.assembliesLoaded$;
+
+      this.assembliesFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSpinnerVisible) => {
+        this.isSpinnerVisible = isSpinnerVisible;
+      });
+    });
+  }
+
+  deleteSelectedAssembly(assemblyId: string) {
+    const dialogOptions = createDialogOptions({
+      message: this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'),
+      primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
+      secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
+    });
+    const deleteDialog = this.mepDialog.customDialog(dialogOptions);
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.assembliesFacade.deleteAssembly(assemblyId);
+      }
+    });
+  }
+
+  private clearDataSource() {
+    this.isSpinnerVisible = false;
+    this.hasAssemblies = false;
+    if (this.gridOptions) {
+      this.gridOptions.dataSource = null;
+      this.gridOptions.selectedRowKeys = [];
+    }
+  }
+
+  setupGridOptions(): void {
+    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.columnAutoWidth = false;
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [];
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.keyExpr = 'id';
+    this.gridOptions.scrolling = createScrollOptions({
+      showScrollbar: 'onHover',
+      columnRenderingMode: 'virtual',
+    });
+    this.gridOptions.stateStoring.enabled = false;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'duplicateAssemblyButton',
+        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
+        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
+          map((row) =>
+            row
+              ? this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonTooltip')
+              : this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonDisabledTooltip')
+          )
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.assembliesFacade.duplicateAssembly(this.selectedAssemblyId);
+        },
+        templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
+      },
+      {
+        ...defaultDeleteToolbarItem,
+        id: 'deleteAssemblyButton',
+        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
+        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
+          map((row) =>
+            row
+              ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
+              : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
+          )
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedAssembly(this.selectedAssemblyId);
+        },
+      },
+      {
+        ...defaultEditToolbarItem,
+        id: 'editAssemblyButton',
+        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
+        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
+          map((row) =>
+            row
+              ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
+              : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
+          )
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editAssembly();
+        },
+      },
+      this.createAssemblyButton(),
+      this.folderNameItem,
+    ];
+    this.gridOptions.onRowDblClick = this.onRowDblClick;
+    this.gridOptions.rowDragging = {
+      group: this.dragAndDropGroup,
+      allowDropInsideItem: false,
+      allowReordering: false,
+      showDragIcons: false,
+      onDragStart: this.onDragStart,
+      container: '#assembliesGrid',
+    };
+  }
+
+  setToolbarItems() {
+    this.displayFolderName();
+    this.toolbarItems = [this.createAssemblyButton(), this.folderNameItem] as MEPToolbarItem[];
+  }
+
+  createDisplayFolderNameToolbarItem = (item: Partial<MEPToolbarItem>): MEPToolbarItem => {
+    return { ...this.displayFolderNameToolbarItem, ...item };
+  };
+
+  onRowDblClick = (e) => {
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
+  };
+
+  onSelectionChanged(e) {
+    if (e.selectedRowsData && e.selectedRowsData[0]) {
+      this.assembliesFacade.selectAssembly(e.selectedRowsData[0]);
+    }
+  }
+
+  onDragStart = (e) => {
+    this.draggedRowIndex = e.fromIndex;
+    const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[e.fromIndex];
+    this.assembliesFacade.selectAssembly(assembly);
+  };
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  createAssembly() {
+    this.assembliesFacade.createAssembly();
+  }
+
+  createAssemblyButton() {
+    return createToolbarItem({
+      ...defaultCreateToolbarItem,
+      disableItem$: of(false),
+      id: 'createAssemblyButton',
+      text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
+      itemClicked: (action: MEPToolbarItem) => {
+        this.createAssembly();
+      },
+    });
+  }
+
+  displayFolderName() {
+    this.folderNameItem = this.createDisplayFolderNameToolbarItem({
+      cssClass: 'displayFolderName',
+    });
+  }
+
+  private editAssembly() {
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
+  }
+}
