@@ -1,7 +1,7 @@
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -217,24 +217,6 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 
-  it('showLinkLineItemSnackbar() should dispatch an showLinkLineItemSnackbar() action with the selected line item id, item description and takeoff tool', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const selectedLineItemId = 'estimateLineItemId1';
-    const itemDescription = 'itemDescription';
-
-    subject.showLinkLineItemSnackbar(selectedLineItemId, itemDescription, AnnotationGroupType.manualCountTakeoff);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
-        selectedLineItemId,
-        itemDescription,
-        lineItemType: AnnotationGroupType.manualCountTakeoff,
-      })
-    );
-  });
-
   it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -264,20 +246,5 @@ describe('Service: TakeoffOrchestrator', () => {
     const emits = [];
     subject.updateScaleInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
-  });
-
-  it('deleteLineItem should dispatch an deleteLineItem action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-
-    subject.deleteLineItem('testEstimateLineItemId', 'testEstimateLineItemDescription');
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.deleteLineItem({
-        estimateLineItemId: 'testEstimateLineItemId',
-        estimateLineItemDescription: 'testEstimateLineItemDescription',
-      })
-    );
   });
 });

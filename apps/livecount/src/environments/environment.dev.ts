@@ -17,7 +17,6 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
-  patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata',
@@ -36,7 +35,6 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   licenseFeatures: [

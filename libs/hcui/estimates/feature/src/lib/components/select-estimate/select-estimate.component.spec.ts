@@ -1,13 +1,15 @@
+import { isEqual } from 'lodash.isequal';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectEstimateComponent } from './select-estimate.component';
 import { MockModule, MockService } from 'ng-mocks';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { EMPTY, of } from 'rxjs';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { StateService } from '../../application-services/state.service';
 
 describe('SelectEstimateComponent', () => {
   let component: SelectEstimateComponent;
@@ -19,6 +21,10 @@ describe('SelectEstimateComponent', () => {
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
+
+    const stateServiceStub = {
+      userId$: EMPTY,
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -33,8 +39,16 @@ describe('SelectEstimateComponent', () => {
         MockModule(NgSelectModule),
       ],
       declarations: [SelectEstimateComponent],
-      providers: [{ provide: HcuiEstimatesFacade, useFactory: () => estimateFacade }],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
+      ],
     }).compileComponents();
+
+    const _localStorage = Object.getPrototypeOf(localStorage);
+    spyOn(_localStorage, 'getItem');
+    spyOn(_localStorage, 'setItem');
+    spyOn(_localStorage, 'removeItem');
 
     fixture = TestBed.createComponent(SelectEstimateComponent);
     component = fixture.componentInstance;
@@ -43,20 +57,6 @@ describe('SelectEstimateComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should sort projects alphabetically by name', () => {
-    const expectedEstimates = [
-      { id: 'id-2', name: 'Estimate 2' },
-      { id: 'id-1', name: 'First Estimate' },
-    ] as Estimate[];
-
-    const fixture = TestBed.createComponent(SelectEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.allEstimates).not.toBeNull();
-    expect(component.allEstimates).toEqual(expectedEstimates);
   });
 
   describe('onEstimateSelectionChanged', () => {
@@ -138,6 +138,68 @@ describe('SelectEstimateComponent', () => {
       const selectElement = fixture.debugElement.query(By.css('#copyEstimate')).nativeElement as HTMLElement;
 
       expect(selectElement.getAttribute('ng-reflect-clearable')).toEqual('false');
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should sort all estimates alphabetically by name', () => {
+      const expectedEstimates = [
+        { id: 'id-2', name: 'Estimate 2' },
+        { id: 'id-1', name: 'First Estimate' },
+      ] as Estimate[];
+
+      component.ngOnChanges();
+
+      expect(component.allEstimates).not.toBeNull();
+      expect(component.allEstimates).toEqual(expectedEstimates);
+    });
+
+    it('should put name from all estimates for selectedEstimateForCopy', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const userId = 'userId1';
+      stateServiceStub.userId$ = of(userId);
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1').and.returnValue('id-1');
+
+      component.selectedEstimateForCopy = { id: 'id-1', name: undefined };
+
+      component.ngOnChanges();
+
+      expect(component.selectedEstimateForCopy.name).toEqual('First Estimate');
+    });
+
+    it('should remove last duplicate estimate id from localstorage if is not on all estimates', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translateObject')
+        .withArgs('mepEstimates.estimates.doNotCopy' as any)
+        .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
+      const stateServiceStub = TestBed.inject(StateService);
+      const userId = 'userId1';
+      stateServiceStub.userId$ = of(userId);
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy)
+        .withArgs('lastDuplicateEstimateId-userId1')
+        .and.returnValue('id-not-in-all-estimates');
+
+      component.userId = userId;
+      component.selectedEstimateForCopy = { id: 'id-not-in-all-estimates', name: undefined };
+
+      component.ngOnChanges();
+
+      expect(window.localStorage.removeItem).toHaveBeenCalledWith('lastDuplicateEstimateId-userId1');
+      expect(translateSpy).toHaveBeenCalledTimes(1);
+    });
+
+     it(`should set stateUserId`, () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const userId = 'userId1';
+      stateServiceStub.userId$ = of(userId);
+      const fixture = TestBed.createComponent(SelectEstimateComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnChanges();
+
+      expect(component.userId).toEqual(userId);
     });
   });
 });

@@ -1,15 +1,12 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.Canvas;
 using liveCount_e2e.TestData.Circle;
+using liveCount_e2e.TestData.DefaultDrawingScales;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
-using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -24,10 +21,10 @@ namespace liveCount_e2e.Steps.Scales
     #region Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
     private static CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-    private DrawingScale _imperialScales = scales[0];
-    private DrawingScale _metricScales = scales[1];
+    private DefaultDrawingScales _imperialScales = scales[2];
+    private DefaultDrawingScales _metricScales = scales[3];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy450CanvasCoordinates = coordinates[15];
     private CanvasCoordinates xy700CanvasCoordinates = coordinates[16];
