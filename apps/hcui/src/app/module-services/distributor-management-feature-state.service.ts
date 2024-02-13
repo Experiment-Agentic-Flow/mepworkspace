@@ -11,7 +11,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 export class DistributorManagementFeatureStateService extends StateService {
   companyName$: Observable<string>;
 
-  showAdditionalColumns$: Observable<boolean>;
+  showRelationsAdditionalColumns$: Observable<boolean>;
   isSendToERPEnabled$: Observable<boolean>;
 
   requestSupplierFromAddress: string;
@@ -28,7 +28,7 @@ export class DistributorManagementFeatureStateService extends StateService {
   ) {
     super();
 
-    this.showAdditionalColumns$ = of(environment.features.showAdditionalColumns);
+    this.showRelationsAdditionalColumns$ = of(environment.features.showRelationsAdditionalColumns);
     this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
 
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));

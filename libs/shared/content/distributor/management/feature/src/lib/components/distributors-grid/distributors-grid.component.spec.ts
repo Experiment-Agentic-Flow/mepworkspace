@@ -124,7 +124,7 @@ describe('DistributorsGridComponent', () => {
       });
 
       const stateServiceStub = MockService(StateService, {
-        showAdditionalColumns$: EMPTY,
+        showRelationsAdditionalColumns$: EMPTY,
         isSendToERPEnabled$: EMPTY,
       });
 
@@ -162,7 +162,7 @@ describe('DistributorsGridComponent', () => {
   describe('Grid configuration', () => {
     it('should not allow grid editing', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.showAdditionalColumns$ = of(false);
+      stateService.showRelationsAdditionalColumns$ = of(false);
       stateService.isSendToERPEnabled$ = of(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -176,7 +176,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should exclude vendorCode column from grid when it is configured not to show it', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.showAdditionalColumns$ = of(false);
+      stateService.showRelationsAdditionalColumns$ = of(false);
       stateService.isSendToERPEnabled$ = of(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -191,7 +191,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should exclude actions column from grid when it is configured not to show it', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.showAdditionalColumns$ = of(false);
+      stateService.showRelationsAdditionalColumns$ = of(false);
       stateService.isSendToERPEnabled$ = of(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -206,7 +206,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should exclude emailAddresses column from grid when it is configured not to show it', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.showAdditionalColumns$ = of(false);
+      stateService.showRelationsAdditionalColumns$ = of(false);
       stateService.isSendToERPEnabled$ = of(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -221,7 +221,7 @@ describe('DistributorsGridComponent', () => {
 
     it('should exclude erpVendorCode column from grid when it is configured not to show it and to load only contacts', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.showAdditionalColumns$ = of(true);
+      stateService.showRelationsAdditionalColumns$ = of(true);
       stateService.isSendToERPEnabled$ = of(false);
 
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
@@ -352,7 +352,7 @@ describe('DistributorsGridComponent', () => {
   describe('Load Erp Vendors and Contacts', () => {
     it('should GET the erpVendors/contacts and returns data', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
-      stateService.showAdditionalColumns$ = of(true);
+      stateService.showRelationsAdditionalColumns$ = of(true);
       stateService.isSendToERPEnabled$ = of(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -375,7 +375,7 @@ describe('DistributorsGridComponent', () => {
 
     it('the GET erpVendors should return empty list when no one items were found', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
-      stateService.showAdditionalColumns$ = of(true);
+      stateService.showRelationsAdditionalColumns$ = of(true);
       stateService.isSendToERPEnabled$ = of(true);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
@@ -398,7 +398,7 @@ describe('DistributorsGridComponent', () => {
 
     it('the GET contacts should return empty list when no one items were found', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
-      stateService.showAdditionalColumns$ = of(true);
+      stateService.showRelationsAdditionalColumns$ = of(true);
       stateService.isSendToERPEnabled$ = of(false);
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
