@@ -81,7 +81,7 @@ export class DataInitializerService {
   }
 
   getSystemType(systemName: string) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetTypeOfSystem, [systemName]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.CheckPanelSystem, [systemName]);
     return of({ value: result });
   }
 

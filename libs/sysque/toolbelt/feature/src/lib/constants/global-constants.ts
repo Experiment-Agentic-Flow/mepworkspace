@@ -79,7 +79,7 @@ export class GlobalConstants {
     public static GetProjectList: string = 'GetProjectList'
     public static GetWireSpecList: string = 'GetWireSpecList'
     public static GetProcessStatus: string = 'GetProcessStatus'
-    public static GetTypeOfSystem: string = 'GetTypeOfSystem'
+    public static CheckPanelSystem: string = 'CheckPanelSystem'
     public static GetPanelList: string = 'GetPanelList'
     public static UpdateIsHangerNeeded: string = 'UpdateIsHangerNeeded'
     public static UpdateIsClearance   : string = 'UpdateIsClearance'
