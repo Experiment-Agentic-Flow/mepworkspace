@@ -110,4 +110,9 @@ describe('Manage Contractors Actions', () => {
       '[DistributorFiles/API] Get Price Columns Failure'
     );
   });
+  it('should return refresh contractors grid action', () => {
+    expect(ManageContractorsActions.resetContractorsGridData.type).toEqual(
+      '[ManageContractors] Reset Contractor Grid Data'
+    );
+  });
 });

@@ -1,27 +1,15 @@
-import {
-  Component,
-  OnInit,
-  ViewChild,
-  Output,
-  EventEmitter,
-  OnDestroy,
-  Inject,
-  NgZone,
-  ChangeDetectorRef,
-} from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import {Component, OnInit, ViewChild,OnDestroy,Inject, NgZone, ChangeDetectorRef} from '@angular/core';
+import { Observable } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/system-def';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import {
-  APP_SHELL_FACADE_TOKEN,
-  IAppShellFacade,
-} from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
+import { APP_SHELL_FACADE_TOKEN, IAppShellFacade} from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
+import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -34,17 +22,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
   addFittingMode$: Observable<boolean>;
   showAddFittingResultPanel$: Observable<boolean>;
   systemInfo$: Observable<SystemInfo[]>;
-  systemInfo: SystemInfo[] = [];
-  sysDef$: Observable<SystemDef[]>;
   rootPath$: Observable<string>;
-  sysDef: SystemDef[] = [];
-  sysDefSub: Subscription = new Subscription();
   config: SysquePopupConfig = null;
-  key = 'name';
-  disabled = false;
-  showClearButton = false;
-  systemPlaceHolder = 'System';
-  updatedRootPath: string = '';
   msgPopupVisible: boolean = false;
   msgPopupTitle: string = '';
   msgPopupContent: string = '';
@@ -60,12 +39,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
   alertMessage: string;
   showClose = false;
   downloadProgress = 10;
+  isInvalidShortcut: boolean = false;
 
-  constructor(
-    @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
-    private zone: NgZone,
-    private cd: ChangeDetectorRef
-  ) {}
+  constructor(@Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade, private zone: NgZone, private cd: ChangeDetectorRef) { }
+
   ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
   }
@@ -78,7 +55,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.showAddFittingResultPanel$ = this.facade.selectShowAddFittingResultPanel();
     this.selectSysquePopup$ = this.facade.selectSysquePopup();
 
-    this.selectSysquePopup$.subscribe((comp) => this.resolvePopupVisibility(comp));
+    this.selectSysquePopup$.subscribe((comp: SysquePopupConfig) => this.resolvePopupVisibility(comp));
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.msgPopupContent = '';
@@ -86,8 +63,30 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.checkIfMissingFamilies();
-    this.cd.detectChanges();
+   this.checkIfMissingFamilies();
+   this.cd.detectChanges();
+  }
+
+  checkInvalidShortcuts(){
+    const result: Observable<ElectricalSettingsReturnCodes> = this.facade.checkInvalidShortcuts();
+    result.subscribe((response) => {
+      if(response === ElectricalSettingsReturnCodes.InvalidShortcutsOpening){
+        this.isInvalidShortcut = true;
+        this.dialogTitle = 'Invalid shortcut'
+        this.dialogBody = "Please re-assign Menu's shortkeys."
+      }
+    });
+  }
+
+  openElectricalSettings(){
+    let sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.ELECTRICAL_SETTINGS_DIALOG);
+    this.facade.sendPopupRoutingAction(
+      GlobalConstants.ELECTRICAL_SETTINGS_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+    this.isInvalidShortcut = false;
   }
 
   checkIfMissingFamilies() {
@@ -104,6 +103,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case DownloadFamiliesReturnCodes.NotDownload:
         this.areMissing = false;
         this.isError = false;
+        this.checkInvalidShortcuts();
         break;
       case DownloadFamiliesReturnCodes.Error:
         this.areMissing = false;
@@ -130,25 +130,33 @@ export class AppShellComponent implements OnInit, OnDestroy {
           this.downloadProgress = (this.downloadProgress || 0) + 20;
           if (this.downloadProgress >= 100) {
             clearInterval(intervalId);
-            this.isError = !this.facade.downloadMissingFamilies();
-            if (this.isError) {
+            this.isError = this.facade.downloadMissingFamilies();
+            if (!this.isError) {
               this.dialogTitle = 'Unable to download missing families';
               this.dialogBody = 'Unable to download missing families... Please contact administrator';
               this.buttonOkOrYes = 'OK';
               this.isButtonNoDisabled = true;
             }
+            else{
+              this.checkInvalidShortcuts();
+              this.isError = false;
+              this.areMissing = false;
+            }
             this.isLoading = false;
           }
         });
       }, 1500);
-    } else {
+    }
+    if(this.buttonOkOrYes === 'OK'){
       this.isError = false;
+      this.checkInvalidShortcuts();
     }
   }
 
   onNoClick() {
     this.areMissing = false;
     this.isLoading = false;
+    this.checkInvalidShortcuts();
   }
 
   resolvePopupVisibility(config: SysquePopupConfig) {
