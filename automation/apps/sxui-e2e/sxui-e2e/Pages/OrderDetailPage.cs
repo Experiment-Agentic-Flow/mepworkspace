@@ -51,6 +51,7 @@ namespace sxui_e2e.Pages
     private By _bySendQuoteToastSuccess = By.Id("sendQuoteToastSuccess");
     private By _byTabInactive = By.CssSelector("[class='tab medium']");
     private By _byTabParent = By.CssSelector("modus-tabs");
+    private By _byToastSuccess = By.CssSelector(".dx-toast-success");
     private By _byTotalOrderCost = By.Id("totalCostValue");
     private By _byTotalOrderQuantity = By.Id("totalQuantityValue");
 
@@ -177,6 +178,10 @@ namespace sxui_e2e.Pages
     public void WaitUntilSendOrderToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendOrderToastSuccess);
 
     public void WaitUntilSendQuoteToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendQuoteToastSuccess);
+
+    public void WaitUntilToastInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastSuccess);
+
+    public void WaitUntilToastVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccess);
 
     public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_byTotalOrderCost);
 

@@ -164,3 +164,7 @@ export const deleteDistributorContactFailure = createAction('[DistributorContact
   errorMessage: string
 }>());
 
+export const resetContractorsGridData = createAction(
+  '[ManageContractors] Reset Contractor Grid Data'
+);
+

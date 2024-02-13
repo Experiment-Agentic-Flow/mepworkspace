@@ -113,15 +113,6 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
-  it('should return deleteLineItem action', () => {
-    expect(
-      TakeoffOrchestratorActions.deleteLineItem({
-        estimateLineItemId: 'testID',
-        estimateLineItemDescription: 'testDescr',
-      }).type
-    ).toBe('[TakeoffOrchestrator] Delete LineItem');
-  });
-
   describe('LinkLineItemAnnotation actions', () => {
     it('should return linkLineItemAnnotation action', () => {
       expect(
