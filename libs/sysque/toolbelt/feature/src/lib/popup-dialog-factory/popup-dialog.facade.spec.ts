@@ -87,7 +87,7 @@ describe('createDialog', () => {
   });
 
   it('should create an instance of ElectricalSettingsDialog', () => {
-    const dialogName = GlobalConstants.ELECTRIC_SETTINGS_DIALOG;
+    const dialogName = GlobalConstants.ELECTRICAL_SETTINGS_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).not.toBeNull();
   });
