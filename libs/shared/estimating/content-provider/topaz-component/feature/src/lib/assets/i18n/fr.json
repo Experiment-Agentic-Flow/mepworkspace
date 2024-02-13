@@ -19,6 +19,7 @@
   "resultFilters": {
     "componentName": "Dimension",
     "manufacturerName": "Fabricant",
-    "productType": "Type d'article"
+    "productType": "Type d'article",
+    "installType": "Type d'installation"
   }
 }
