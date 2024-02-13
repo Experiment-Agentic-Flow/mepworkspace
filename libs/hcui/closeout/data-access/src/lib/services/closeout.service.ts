@@ -19,10 +19,6 @@ export class CloseoutService {
   @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient) { }
 
-  duplicateCloseoutData(originalId: string, targetId: string) {
-    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/copycloseout/' + originalId + '/' + targetId, { responseType: 'text' as 'json' });
-  }
-
   //BEGIN LABOR
   //this handles the button text of Start or Review on the libs>closeout>labor>labor.component
   getLabor(estimateId): Observable<LaborPayloadModel> {
