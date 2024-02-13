@@ -3,4 +3,6 @@ export enum TopazComponentProvider {
     MechanicalUK = "TopazMechanicalUK",
     ElectricalNA = "TopazElectricalNA",
     MechanicalNA = "TopazMechanicalNA",
+    UK = "TopazUK",
+    NA = "TopazNA",
 }
