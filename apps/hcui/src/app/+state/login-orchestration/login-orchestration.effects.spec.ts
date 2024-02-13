@@ -192,7 +192,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
     expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
-    expect(routerSpy).toHaveBeenCalledWith(['projects']);
+    expect(routerSpy).toHaveBeenCalledWith(['']);
   });
 
   it('should redirect to invalid license page on NoCustomerAvailable action', () => {
@@ -457,7 +457,7 @@ describe('LoginOrchestrationEffects', () => {
         a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
       })
     );
-    expect(routerSpy).toHaveBeenCalledWith(['projects']);
+    expect(routerSpy).toHaveBeenCalledWith(['']);
   });
 
   describe('featureFlagsByGroupSuccess$', () => {
@@ -645,8 +645,8 @@ describe('LoginOrchestrationEffects', () => {
       });
     });
 
-    it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims 
-      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to false 
+    it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims
+      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to false
       if selectedIndustries is Electrical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });

@@ -59,7 +59,7 @@ describe('AllEstimatesResolverService', () => {
     expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalled();
   });
 
-  it('should call loadCustomerEstimates on the estimate facade', () => {
+  it('should call loadCustomerEstimates from the estimate facade when user projects are loaded', () => {
     const userProjects = [
       {
         id: 'test1',
@@ -77,6 +77,26 @@ describe('AllEstimatesResolverService', () => {
     service.resolve();
 
     expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalledWith(userProjects);
+  });
+
+  it('should not call loadCustomerEstimates from the estimate facade when user projects are not loaded', () => {
+    const userProjects = [
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ];
+
+    stateService.isProjectsLoaded$ = of(false);
+    stateService.allUserProjects$ = of(userProjects);
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    service.resolve();
+
+    expect(estimateFacade.loadCustomerEstimates).not.toHaveBeenCalled();
   });
 
 });

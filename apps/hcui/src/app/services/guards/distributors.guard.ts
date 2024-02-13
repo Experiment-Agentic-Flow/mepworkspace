@@ -32,7 +32,7 @@ export class DistributorsGuard {
   }
 
   activateRoute(next: ActivatedRouteSnapshot) {
-    let redirect = 'projects';
+    let redirect = '';
     const redirectTo = next.data?.distributorGuard?.redirectTo;
     const useDefaultRedirect = next.data?.distributorGuard?.useDefaultRedirect;
     if (useDefaultRedirect === false && redirectTo !== '') {

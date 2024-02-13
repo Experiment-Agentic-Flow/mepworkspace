@@ -109,11 +109,11 @@ describe('Estimates Project Guard', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('should not activate and redirect to projects, when allUserProjects$ is falsy', () => {
+  it('should not activate and redirect to homepage, when allUserProjects$ is falsy', () => {
     const stateService = TestBed.inject(StateService);
     stateService.allUserProjects$ = of(undefined);
     const emits = [];
-    const expected$ = hot('d|', { d: 'projects' });
+    const expected$ = hot('d|', { d: '' });
     const next: ActivatedRouteSnapshot = <any>{
       params: {
         projectId: 'test1',
@@ -125,7 +125,7 @@ describe('Estimates Project Guard', () => {
     spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
     expect(subject.canActivate(next)).toBeObservable(expected$);
-    expect(subject.buildTree).toHaveBeenCalledWith('projects');
+    expect(subject.buildTree).toHaveBeenCalledWith('');
   });
 
   it('should not activate and redirect to projects, when allUserProjects$ does not have a project with id === projectId', () => {
@@ -141,7 +141,7 @@ describe('Estimates Project Guard', () => {
       },
     ]);
     const emits = [];
-    const expected$ = hot('d|', { d: 'projects' });
+    const expected$ = hot('d|', { d: '' });
     const next: ActivatedRouteSnapshot = <any>{
       params: {
         projectId: 'test3',
@@ -153,7 +153,7 @@ describe('Estimates Project Guard', () => {
     spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
     expect(subject.canActivate(next)).toBeObservable(expected$);
-    expect(subject.buildTree).toHaveBeenCalledWith('projects');
+    expect(subject.buildTree).toHaveBeenCalledWith('');
   });
 
   it('should not activate and redirect to projects, if no projectId in path or selectedProjectId$', () => {
@@ -170,7 +170,7 @@ describe('Estimates Project Guard', () => {
     ]);
     stateService.selectedProjectId$ = of('');
     const emits = [];
-    const expected$ = hot('d|', { d: 'projects' });
+    const expected$ = hot('d|', { d: '' });
     const next: ActivatedRouteSnapshot = <any>{
       params: {},
     };
@@ -180,7 +180,7 @@ describe('Estimates Project Guard', () => {
     spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
     expect(subject.canActivate(next)).toBeObservable(expected$);
-    expect(subject.buildTree).toHaveBeenCalledWith('projects');
+    expect(subject.buildTree).toHaveBeenCalledWith('');
   });
 
   it('should not activate and redirect to projects, if path params and selectedProjectId$ do not exist', () => {
@@ -197,7 +197,7 @@ describe('Estimates Project Guard', () => {
     ]);
     stateService.selectedProjectId$ = of(null);
     const emits = [];
-    const expected$ = hot('d|', { d: 'projects' });
+    const expected$ = hot('d|', { d: '' });
     const next: ActivatedRouteSnapshot = <any>{};
 
     subject.canActivate(next).subscribe((result) => emits.push(result));
@@ -205,6 +205,6 @@ describe('Estimates Project Guard', () => {
     spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
     expect(subject.canActivate(next)).toBeObservable(expected$);
-    expect(subject.buildTree).toHaveBeenCalledWith('projects');
+    expect(subject.buildTree).toHaveBeenCalledWith('');
   });
 });

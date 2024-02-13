@@ -204,7 +204,7 @@ describe('McaaAuthenticationComponent', () => {
     });
   });
 
-  it('should navigate to /projects when onNavigateToHome() is called', () => {
+  it('should navigate to homepage when onNavigateToHome() is called', () => {
 
     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
     const component = fixture.componentInstance;
@@ -215,7 +215,7 @@ describe('McaaAuthenticationComponent', () => {
 
     component.onNavigateToHome();
 
-    expect(routerSpy).toHaveBeenCalledWith(['projects']);
+    expect(routerSpy).toHaveBeenCalledWith(['']);
   });
 
   describe('Wizard State', () => {

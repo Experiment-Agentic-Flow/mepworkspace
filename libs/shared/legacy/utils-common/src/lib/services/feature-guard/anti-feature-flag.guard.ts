@@ -29,7 +29,7 @@ export class AntiFeatureFlagGuard  {
     return this.stateService.featureFlagData$.pipe(
       switchMap((featureFlagData) => {
         if (featureFlagData[next.data?.antiFeatureFlagGuard?.name]) {
-          let redirect = 'projects';
+          let redirect = '';
           const redirectTo = next.data.antiFeatureFlagGuard.redirectTo;
           const useDefaultRedirect = next.data.antiFeatureFlagGuard.useDefaultRedirect;
           if (useDefaultRedirect === false && redirectTo !== '') {
