@@ -10,16 +10,9 @@
             <sysque-select-box [data]="projects" placeholder="Project" [key]="null" [disabled]="true"
               [showClearButton]="true" [width]="150" [height]="30"></sysque-select-box>
 
-            <div class="group-btn">
-              <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
-                <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-              </modus-button>
+              <button class="project-gr-2" (click)="onAddProject()">
+                <img src="assets/img/addProject.png"/> New Project</button>            
             </div>
-
-            <sysque-context-menu #contextMenu target="#modus-button"
-              (contextMenuItemSelected)="handleContextMenuItem($event)" [menuItems]="menuItems"
-              style="margin-left: 90px; margin-top: 50px; z-index: 9999;"></sysque-context-menu>
-          </div>
         </div>
 
         <div class="lb-1">
