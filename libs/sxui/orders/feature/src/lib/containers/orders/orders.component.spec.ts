@@ -2360,36 +2360,6 @@ describe('OrdersComponent', () => {
   });
 
   describe('Breadcrumbs', () => {
-    it('should save breadcrumbs which is from current navigation extras', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        extras: <NavigationExtras>{
-          state: {
-            breadCrumbs: [
-              {
-                name: 'orders',
-                path: '/orders',
-              },
-            ],
-          },
-        },
-        previousNavigation: <NavigationExtras>{
-          finalUrl: 'finalUrl-test',
-        },
-      });
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      spyOn(ordersFacade, 'setOrdersBreadcrumbs');
-
-      initComponent();
-
-      expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalledWith([
-        {
-          name: 'orders',
-          path: '/orders',
-        },
-      ]);
-    });
-
     [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
       it('should setup breadcrumbs with current page name', () => {
         const pageName = phaseType === PhaseTypeEnum.Quote ? 'quoting' : 'ordering'
@@ -2511,6 +2481,18 @@ describe('OrdersComponent', () => {
       component.onOrderSelected('1');
 
       expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
+    });
+  });
+
+  describe('onItemSelected', () => {
+    it('should change breadcrumbs when ', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'ordersBreadcrumbsChanged');
+      initComponent();
+
+      fixture.componentInstance.onItemSelected(2);
+
+      expect(ordersFacade.ordersBreadcrumbsChanged).toHaveBeenCalled();
     });
   });
 

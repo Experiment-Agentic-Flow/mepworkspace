@@ -13,6 +13,7 @@ import {
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 describe('Orders Reducer', () => {
   const mockAddress = {
@@ -133,6 +134,19 @@ describe('Orders Reducer', () => {
     id: 'test-id',
     name: 'test-name'
   } as ProjectInfo;
+
+  const mockBreadcrumbs = [
+    {
+      id: 'test-id-1',
+      name: 'test-name-1',
+      path: 'test-path-1'
+    },
+    {
+      id: 'test-id-2',
+      name: 'test-name-2',
+      path: 'test-path-2'
+    }
+  ] as Breadcrumb[];
 
   describe('Create Orders', () => {
     it('should clear order id(s) when creating orders', () => {
@@ -318,6 +332,37 @@ describe('Orders Reducer', () => {
       const result = reducer(initialState, action);
 
       expect(result.ordersBreadcrumbs).toEqual([{ name: 'orders', path: '/orders' }]);
+    });
+  });
+
+  describe('Add New Breadcrumb', () => {
+    it('should add new breadcrumb', () => {
+      const action = OrdersActions.addNewBreadcrumb({ orderBreadcrumb: { id: 'orders', name: 'orders', path: '/orders' } });
+
+      const originalState = { ...initialState, ordersBreadcrumbs: mockBreadcrumbs };
+      const result = reducer(originalState, action);
+
+      expect(result.ordersBreadcrumbs.length).toEqual(3);
+    });
+
+    it('should not add new breadcrumb if it\'s already last', () => {
+      const action = OrdersActions.addNewBreadcrumb({ orderBreadcrumb: { id: 'test-id-2', name: 'test-name-2', path: 'test-path-2' }});
+
+      const originalState = { ...initialState, ordersBreadcrumbs: mockBreadcrumbs };
+      const result = reducer(originalState, action);
+
+      expect(result.ordersBreadcrumbs.length).toEqual(2);
+    });
+  });
+
+  describe('Orders Breadcrumbs Changed', () => {
+    it('should change breadcrumbs', () => {
+      const action = OrdersActions.ordersBreadcrumbsChanged({ index: 0 });
+
+      const originalState = { ...initialState, ordersBreadcrumbs: mockBreadcrumbs };
+      const result = reducer(originalState, action);
+
+      expect(result.ordersBreadcrumbs.length).toEqual(1);
     });
   });
 

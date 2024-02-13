@@ -4,7 +4,6 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { FavoriteListsContainerComponent } from './containers/favorite-lists-container.component';
-import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { FavoritesListItemResolver } from './services/favorites-list-item.resolver';
@@ -14,7 +13,6 @@ import { FavoritesListItemResolver } from './services/favorites-list-item.resolv
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    SharedEstimatingUserInterfaceIndustryToolbarModule,
     SharedContentListManagementFeatureModule,
   ],
   declarations: [FavoriteListsContainerComponent],

@@ -1,14 +1,28 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalSettingsComponent } from './electrical-settings.component';
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
+import { ELECTRICAL_SETTINGS_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
+import { of } from 'rxjs';
+import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 
 describe('ElectricalSettingsComponent', () => {
   let component: ElectricalSettingsComponent;
   let fixture: ComponentFixture<ElectricalSettingsComponent>;
+  const mockElectricalSettingsFacade = {
+    getElectricalSystemsInformation: jest.fn().mockReturnValue(of({})),
+    getElectricalShortcutsModifiersInformation: jest.fn().mockReturnValue(of({})),
+    getInvalidShortcuts: jest.fn().mockReturnValue(of({})),
+    applyPreferences: jest.fn(),
+    showWindow: jest.fn(),
+    closeWindow: jest.fn()
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ElectricalSettingsComponent],
+      providers: [
+        { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useValue: mockElectricalSettingsFacade },
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ElectricalSettingsComponent);
@@ -19,6 +33,316 @@ describe('ElectricalSettingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set selectedModifier and return modifiers if item has modifiers', () => {
+    const item = new ElectricalSettingsShortcutInformation();
+    item.modifiers = 'test';
+    const result = component.setDefaultModifierShortcuts(item);
+    expect(result).toBe('test');
+    expect(item.defaultModifier).toBe('test');
+  });
+
+  it('should return empty string if item has no modifiers', () => {
+    const item = new ElectricalSettingsShortcutInformation();
+    item.modifiers = '';
+    const result = component.setDefaultModifierShortcuts(item);
+    expect(result).toBe('');
+    expect(item.defaultModifier).toBeUndefined();
+  });
+
+  it('should set selectedKey1 and return key1 if item has key1', () => {
+    const item = new ElectricalSettingsShortcutInformation();
+    item.key2 = 'test';
+    const result = component.setDefaultKeyOneShortcuts(item);
+    expect(result).toBe('test');
+    expect(item.defaultKey1).toBe('test');
+  });
+
+  it('should return empty string if item has no key1', () => {
+    const item = new ElectricalSettingsShortcutInformation();
+    item.key2 = '';
+    const result = component.setDefaultKeyOneShortcuts(item);
+    expect(result).toBe('');
+    expect(item.defaultKey1).toBeUndefined();
+  });
+
+  it('should set selectedKey2 and return modifiers if item has key2', () => {
+    const item = new ElectricalSettingsShortcutInformation();
+    item.key1 = 'test';
+    const result = component.setDefaultKeyTwoShortcuts(item);
+    expect(result).toBe('test');
+    expect(item.defaultKey2).toBe('test');
+  });
+
+  it('should return empty string if item has no key2', () => {
+    const item = new ElectricalSettingsShortcutInformation();
+    item.key1 = '';
+    const result = component.setDefaultKeyTwoShortcuts(item);
+    expect(result).toBe('');
+    expect(item.defaultKey2).toBeUndefined();
+  });
+
+  it('should return true if element is invalid', () => {
+    component.invalidElements = [{ element: 'test', message: 'lala' }];
+    const result = component.isElementInvalid({ optionMenu: 'TEST' });
+    expect(result).toBe(true);
+  });
+
+  it('should return false if element is not invalid', () => {
+    component.invalidElements = [{ element: 'test', message: 'lala' }];
+    const result = component.isElementInvalid({ optionMenu: 'other' });
+    expect(result).toBe(false);
+  });
+
+  it('should set isEnableTooltips to the value of the event', () => {
+    const event = { value: true };
+    component.onEnableClick(event);
+    expect(component.isEnableTooltips).toBe(true);
+  });
+
+  it('should set isEnableTooltips to the value of the event', () => {
+    const event = { value: false };
+    component.onEnableClick(event);
+    expect(component.isEnableTooltips).toBe(false);
+  });
+
+  it('should set isWorksharingAlerts to the value of the event', () => {
+    const event = { value: true };
+    component.onWorksharingClick(event);
+    expect(component.isWorksharingAlerts).toBe(true);
+  });
+
+  it('should set isWorksharingAlerts to the value of the event', () => {
+    const event = { value: false };
+    component.onWorksharingClick(event);
+    expect(component.isWorksharingAlerts).toBe(false);
+  });
+
+  it('should set isEditDelete to the value of the event', () => {
+    const event = { value: true };
+    component.onEditDeleteAddFittingClick(event);
+    expect(component.isEditDeleteAddFitting).toBe(true);
+  });
+
+  it('should set isEditDelete to the value of the event', () => {
+    const event = { value: false };
+    component.onEditDeleteAddFittingClick(event);
+    expect(component.isEditDeleteAddFitting).toBe(false);
+  });
+
+  it('should set isNominalSize to the value of the event', () => {
+    const event = { value: true };
+    component.onNominalSizeClick(event);
+    expect(component.isNominalSize).toBe(true);
+  });
+
+  it('should set isNominalSize to the value of the event', () => {
+    const event = { value: false };
+    component.onNominalSizeClick(event);
+    expect(component.isNominalSize).toBe(false);
+  });
+
+  it('should set fittingRotation to the value of the event target', () => {
+    const mockEvent = { target: { value: '90' } } as unknown as Event;
+
+    component.onFittingRotationChange(mockEvent);
+
+    expect(component.fittingRotation).toBe('90');
+  });
+
+  it('should set connectSize to the value of the event target', () => {
+    const mockEvent = { target: { value: '80' } } as unknown as Event;
+
+    component.onConnectSizeChange(mockEvent);
+
+    expect(component.connectSize).toBe('80');
+  });
+
+  it('should set imageDescriptionChanged to the value of the event', () => {
+    const mockEvent = { value: 'Test description' };
+
+    component.onImageDescritpionChanged(mockEvent);
+
+    expect(component.imageDescriptionChanged).toBe('Test description');
+  });
+
+  it('should set alternateDescriptionChanged  to the value of the event', () => {
+    const mockEvent = { value: 'Test description1' };
+
+    component.onAlternateDescritpionChanged(mockEvent);
+
+    expect(component.alternateDescriptionChanged).toBe('Test description1');
+  });
+
+  it('should update selectedValueMap correctly with the modifiers', () => {
+    const key = 'modifiers';
+    const item = { optionMenu: 'test' };
+    const event = { value: 'newValue' };
+
+    component.onValueChanged(key, item, event);
+
+    expect(component.selectedValueMap[item.optionMenu]).toEqual({
+      optionMenu: item.optionMenu,
+      modifiers: event.value,
+      key1: '',
+      key2: ''
+    });
+  });
+
+  it('should update selectedValueMap correctly with key1', () => {
+    const key = 'keyOne';
+    const item = { optionMenu: 'test' };
+    const event = { value: 'newValue' };
+
+    component.onValueChanged(key, item, event);
+
+    expect(component.selectedValueMap[item.optionMenu]).toEqual({
+      optionMenu: item.optionMenu,
+      modifiers: '',
+      key1: event.value,
+      key2: ''
+    });
+  });
+
+  it('should update selectedValueMap correctly with key2', () => {
+    const key = 'keyTwo';
+    const item = { optionMenu: 'test' };
+    const event = { value: 'newValue' };
+
+    component.onValueChanged(key, item, event);
+
+    expect(component.selectedValueMap[item.optionMenu]).toEqual({
+      optionMenu: item.optionMenu,
+      modifiers: '',
+      key1: '',
+      key2: event.value
+    });
+  });
+
+  it('should return immediately if isRevertButtonClicked is true', () => {
+    const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3' };
+    component.isRevertButtonClicked = true;
+    component.selectedValueMap[item.optionMenu] = item;
+
+    component.onValueChanged('modifiers', item, { value: 'newValue' });
+
+    expect(component.selectedValueMap['test'].modifiers).toBe('t1');
+  });
+
+  it('should set the selected value map modifier with the default value', () => {
+    const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultModifier: '' };
+    item.defaultModifier = 'test1'
+    component.selectedValueMap[item.optionMenu] = item;
+
+    component.onValueChanged('test', item, { value: 'newValue' });
+
+    expect(component.selectedValueMap['test'].modifiers).toBe('test1');
+  });
+
+  it('should set the selected value map key1 with the default value', () => {
+    const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultKey1: '' };
+    item.defaultKey1 = 'test2'
+    component.selectedValueMap[item.optionMenu] = item;
+
+    component.onValueChanged('test', item, { value: 'newValue' });
+
+    expect(component.selectedValueMap['test'].key1).toBe('test2');
+  });
+
+  it('should set the selected value map key2 with the default value', () => {
+    const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3', defaultKey2: '' };
+    item.defaultKey2 = 'test3'
+    component.selectedValueMap[item.optionMenu] = item;
+
+    component.onValueChanged('test', item, { value: 'newValue' });
+
+    expect(component.selectedValueMap['test'].key2).toBe('test3');
+  });
+
+  it('should set activeTab to the detail of the event', () => {
+    const mockEvent = { detail: 'Test tab' };
+
+    component.onTabChange(mockEvent);
+
+    expect(component.activeTab).toBe('Test tab');
+  });
+
+  it('should set errorMessage to the message of the matching element', () => {
+    const item = { optionMenu: 'test', modifiers: 't1', key1: 't2', key2: 't3' };
+    component.invalidElements = [
+      { element: 'Other', message: 'Other message' },
+      { element: 'Test', message: 'Test message' },
+    ];
+
+    component.showErrorMessage(item);
+
+    expect(component.errorMessage).toBe('Test message');
+  });
+
+  it('should not change errorMessage if no matching element is found', () => {
+    const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
+    component.invalidElements = [
+      { element: 'Other', message: 'Other message' },
+      { element: 'Test', message: 'Test message' },
+    ];
+    component.errorMessage = 'Initial message';
+
+    component.showErrorMessage(item);
+
+    expect(component.errorMessage).toBe('Initial message');
+  });
+
+  it('should set properties, build electricalSettingsChanges, and call getInvalidShortcuts if activeTab is Keyboard Shortcuts', () => {
+    component.activeTab = 'Keyboard Shortcuts';
+    const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
+    component.selectedValueMap[item.modifiers] = item;
+    mockElectricalSettingsFacade.getInvalidShortcuts.mockReturnValue(of([{ returnCodes: 'Success', settingName: 'Test' }]));
+
+    component.onApplyClick();
+
+    expect(component.isRevertButtonClicked).toBe(false);
+    expect(component.isApplyButtonClicked).toBe(true);
+    expect(mockElectricalSettingsFacade.getInvalidShortcuts).toHaveBeenCalled();
+    expect(component.isApplyButtonDisabled).toBe(true);
+  });
+
+  it('should set properties, build electricalSettingsChanges, and call applyPreferences if activeTab is not Keyboard Shortcuts', () => {
+    component.activeTab = 'Other';
+    component.isEnableTooltips = true;
+    component.alternateDescriptionChanged = 'Test';
+    component.connectSize = 'Test';
+    component.isEditDeleteAddFitting = true;
+    component.imageDescriptionChanged = 'Test';
+    component.fittingRotation = 'Test';
+    component.isWorksharingAlerts = true;
+    component.isNominalSize = true;
+
+    component.onApplyClick();
+
+    expect(component.isRevertButtonClicked).toBe(false);
+    expect(component.isApplyButtonClicked).toBe(true);
+    expect(mockElectricalSettingsFacade.applyPreferences).toHaveBeenCalled();
+  });
+
+  it('should reset selectedValueMap, clear item properties, and set isRevertButtonClicked to true', () => {
+    const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
+    component.selectedValueMap[item.optionMenu] = item;
+    component.items = [
+      { optionMenu: 'test-lala', modifiers: 'oldValue', key1: 'oldValue', key2: 'oldValue' },
+      { optionMenu: 'test-lala', modifiers: 'oldValue', key1: 'oldValue', key2: 'oldValue' },
+    ];
+    component.isRevertButtonClicked = false;
+
+    component.onRevertClick();
+
+    expect(component.selectedValueMap).toEqual([]);
+    component.items.forEach(item => {
+      expect(item.modifiers).toBe('');
+      expect(item.key1).toBe('');
+      expect(item.key2).toBe('');
+    });
+    expect(component.isRevertButtonClicked).toBe(true);
   });
 
   it('should set visible to false and emit close event when closeWindow is called', () => {
