@@ -166,7 +166,7 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title + " Project");
+      CreateOrder(_scenarioContext.ScenarioInfo.Title);
     }
 
     [When(@"the user deletes all items from the order")]
