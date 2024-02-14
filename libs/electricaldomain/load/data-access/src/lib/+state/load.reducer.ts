@@ -399,7 +399,7 @@ const reducer = createReducer(
     }
   })),
 
-  on(LoadActions.calculateTruePowerSuccess, (state, { calculatedTruePower }) => ({
+  on(LoadActions.calculateTruePowerSuccess, LoadActions.setTruePower, (state, { truePower }) => ({
     ...state,
     loadEntity: {
       ...state.loadEntity,
@@ -407,7 +407,7 @@ const reducer = createReducer(
         ...state.loadEntity?.options!,
         truePowerOptions: {
           ...state.loadEntity?.options?.truePowerOptions!,
-          calculatedTruePower: calculatedTruePower!,
+          calculatedTruePower: truePower!,
         }
       }
     }
@@ -416,7 +416,7 @@ const reducer = createReducer(
   on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
 
-  on(LoadActions.calculateCurrentSuccess, (state, { currentValue }) => ({
+  on(LoadActions.calculateCurrentSuccess, LoadActions.setCurrent, (state, { current }) => ({
     ...state,
     loadEntity: {
       ...state.loadEntity,
@@ -424,7 +424,7 @@ const reducer = createReducer(
         ...state.loadEntity?.currentState,
         loading: {
           ...state.loadEntity?.currentState?.loading!,
-          current: currentValue!,
+          current: current!,
         }
       }
     }
