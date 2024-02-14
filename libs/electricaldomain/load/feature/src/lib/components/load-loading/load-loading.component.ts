@@ -170,7 +170,6 @@ export class LoadLoadingComponent implements OnInit {
 
   onUpdateDesignCurrent() {
     //console.log("Entered the \"onUpdateDesignCurrent\" function");
-    console.log(this.designCurrent);
     this.isValidDesignCurrent = isNumberValid(this.loading!.current, this.loadingOptions!.current);
 
     if (this.isValidDesignCurrent) {
