@@ -2,7 +2,7 @@
   <div class="job-analysis-breadcrumbs" *ngIf="breadcrumbList?.length">
     <mep-breadcrumb id="jobAnalysisBreadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
-  <div id="priceRequestDetailListGrid">
+  <div id="priceRequestDetailListGrid" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <dx-tree-list
       id="priceRequestDetailTreeListGrid"
       #priceRequestDetailTreeListGrid

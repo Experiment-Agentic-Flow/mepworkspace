@@ -11,6 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   AddressRequest,
@@ -22,15 +23,14 @@ import {
   SaveProjectConfig,
   UserDetailsResponse,
 } from '@hcworkspace/shared/platform/projects/model';
-import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
-import { StateService } from '../../application-services/state.service';
-import { ManageProjectService } from '../../services/manage-project.service';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { TranslocoService } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { StateService } from '../../application-services/state.service';
+import { ManageProjectService } from '../../services/manage-project.service';
 
 @Component({
   selector: 'mep-manage-project',
@@ -44,12 +44,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
-  @Input() resetProject: boolean = true;
   /**
    * Optionally defines the project name to be filled for a new project.
    */
   @Input() newProjectName: string;
-  @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Output() close: EventEmitter<CloseArgs> = new EventEmitter();
   @Output() showPreviousPopup: EventEmitter<boolean> = new EventEmitter();
   @Output() open: EventEmitter<boolean> = new EventEmitter();
 
@@ -67,6 +66,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   selectedTab: number;
   PROJECT_DESCRIPTION_MAX_LENGTH = 1024;
   tabs = [];
+  isAddressActive: boolean = false;
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -83,13 +83,16 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.isPopUpVisible?.currentValue) {
       this.resetProjectForm();
+      this.isAddressActive = false;
+    } else {
+      this.setTabs();
     }
   }
 
   ngOnInit() {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
       this.selectedProject = <any>project;
-      this.addressUuid = project.address?.text;
+      this.addressUuid = project?.address?.text;
 
       if (!this.isNewProject) {
         this.setEditValues();
@@ -106,19 +109,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
       this.currentUserId = userId;
     });
-    
-    this.tabs = [
-      {
-        active: true,
-        id: 'projectDetailsTab',
-        label: this.translocoService.translate('projects.tab.projectDetails')
-      },
-      {
-        active: false,
-        id: 'projectAddressTab',
-        label: this.translocoService.translate('projects.tab.projectAddress')
-      }
-    ];
   }
 
   onCreateEvent() {
@@ -133,10 +123,12 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       this.onCreateWithoutAddress();
     }
   }
-  
+
   onTabChange(event: any) {
-    this.tabs.forEach(x => x.active = false);
-    this.tabs.find(x => x.id === event.detail).active = true;
+    this.tabs.forEach((x) => (x.active = false));
+    this.tabs.find((x) => x.id === event.detail).active = true;
+
+    this.isAddressActive = this.isAddressTabActive();
   }
 
   private onCreateWithAddress() {
@@ -225,8 +217,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.updateProject();
   }
 
-  closePopUp() {
-    this.close.emit(false);
+  closePopUp(args?: CloseArgs) {
+    this.close.emit(args || {});
     this.clearForm();
   }
 
@@ -241,6 +233,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   onShowing() {
     this.open.emit();
+  }
+
+  isAddressTabActive(): boolean {
+    return this.tabs.find((x) => x.active).id === 'projectAddressTab';
   }
 
   private resetProjectForm() {
@@ -327,6 +323,21 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.unsubscribe.next();
   }
 
+  private setTabs() {
+    this.tabs = [
+      {
+        active: true,
+        id: 'projectDetailsTab',
+        label: this.translocoService.translate('projects.tab.projectDetails'),
+      },
+      {
+        active: false,
+        id: 'projectAddressTab',
+        label: this.translocoService.translate('projects.tab.projectAddress'),
+      },
+    ];
+  }
+
   private createProject(addressUuid: string = null) {
     this.projectsFacade.connectLicenseId$.pipe(takeUntil(this.unsubscribe)).subscribe((licenseId) => {
       const config: SaveProjectConfig = {
@@ -345,7 +356,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       usersToAdd: this.getUsersToAdd(false),
       usersToRemove: this.getUsersToRemove(),
       currentUserRole: this.selectedProject.currentUserRole,
-      resetProject: this.resetProject,
     };
     this.projectsFacade.editProject(config);
 
@@ -354,7 +364,14 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private handleProjectStatusChange() {
     this.projectsFacade.projectStatus$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
-      if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess) {
+      if (status === ProjectStatus.CreateProjectSuccess) {
+        this.isFormSubmitted = false;
+
+        this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
+          this.closePopUp({ createdProjectId: selectedProjectId });
+          this.showSpinner = false;
+        });
+      } else if (status === ProjectStatus.EditProjectSuccess) {
         this.isFormSubmitted = false;
         this.closePopUp();
         this.showSpinner = false;
@@ -394,3 +411,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.selectedTab = !isProjectFormValid && isAddressFormValid ? 0 : 1;
   }
 }
+
+type CloseArgs = {
+  createdProjectId?: string;
+};

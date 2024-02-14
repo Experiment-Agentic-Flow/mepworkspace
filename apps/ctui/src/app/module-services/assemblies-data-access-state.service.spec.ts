@@ -8,7 +8,6 @@ describe('AssembliesDataAccessStateService', () => {
 
   beforeEach(() => {
     discoverySearchService = MockService(DiscoverySearchService);
-    spyOnAllFunctions(discoverySearchService);
 
     TestBed.configureTestingModule({
       providers: [
@@ -28,6 +27,8 @@ describe('AssembliesDataAccessStateService', () => {
 
   describe('getItemsDetails', () => {
     it('should call getMultipleItemsDetails from DiscoverySearchService', () => {
+      jest.spyOn(discoverySearchService, 'getMultipleItemsDetails');
+
       const subject = TestBed.inject(AssembliesDataAccessStateService);
       const itemIds = ['1', '2'];
       subject.getItemsDetails(itemIds);

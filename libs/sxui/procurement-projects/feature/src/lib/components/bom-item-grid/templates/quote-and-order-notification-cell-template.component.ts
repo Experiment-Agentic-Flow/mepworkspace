@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { take } from 'rxjs/operators';
-import { BomBreadcrumbsService } from '../../../services/bom-breadcrumbs.service';
 import { OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   selector: 'mep-quote-and-order-notification-cell-template',
@@ -45,7 +45,7 @@ export class QuoteAndOrderNotificationCellTemplateComponent extends BaseCellTemp
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor(private router: Router, private bomBreadcrumbsService: BomBreadcrumbsService) {
+  constructor(private router: Router, private ordersFacade: OrdersFacade) {
     super();
   }
 
@@ -57,13 +57,13 @@ export class QuoteAndOrderNotificationCellTemplateComponent extends BaseCellTemp
     const ids = data.filter(x => x.phaseType?.toLowerCase() === phaseType)
                     .map((x) => x.orderId);
 
-    this.bomBreadcrumbsService.projectBreadCrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
-      this.router.navigate(['/orders'], {
+    this.ordersFacade.ordersBreadcrumbs$.pipe(take(1)).subscribe((breadcrumbs) => {
+      this.router.navigate(['orders'], {
         queryParams: { ids: ids },
         state: {
-          breadCrumbs: [...breadCrumbs],
-        },
-      });
+          breadcrumbs: [...breadcrumbs],
+        }
+      })
     });
   }
 }

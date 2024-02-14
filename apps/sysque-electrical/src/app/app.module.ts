@@ -69,6 +69,7 @@ import { SystemOptionsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state
 import { RemoveSystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/remove-system/remove-system-facade';
 import { CategoryScopeFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/category-scope/category-scope-facade';
 import { SysqueTooltipFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-tooltip/sysque-tooltip-facade';
+import { ElectricalSettingsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/electrical-settings/electrical-settings-facade';
 
 import { ROOT_PATH_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
 import { SELECT_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-category-facade-interface';
@@ -78,6 +79,9 @@ import { REMOVE_SYSTEM_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src
 import { ABOUT_DIALOG_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
+import { ELECTRICAL_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
+import { ElectricalSettingsKey, ElectricalSettingsReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/electrical-settings/electrical-settings-reducer';
+import { ElectricalSettingsEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/electrical-settings/electrical-settings-effects';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 
 @NgModule({
@@ -104,6 +108,7 @@ import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-acce
     StoreModule.forFeature(ConfigurationLocationKey, ConfigurationLocationReducer),
     StoreModule.forFeature(CurateSearchKey, CurateSearchReducer),
     StoreModule.forFeature(FittingTreeViewKey, FittingTreeViewReducer),
+    StoreModule.forFeature(ElectricalSettingsKey, ElectricalSettingsReducer),
     StoreModule.forFeature(AnnotationSettingsKey, AnnotationSettingsReducer),
 
     EffectsModule.forFeature([
@@ -114,6 +119,7 @@ import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-acce
       ConfigurationLocationEffects,
       CurateSearchEffects,
       FittingTreeViewEffects,
+      ElectricalSettingsEffects,
       AnnotationSettingsEffects
     ]),
     StoreDevtoolsModule.instrument({ maxAge: 25 }),
@@ -153,8 +159,8 @@ import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-acce
     { provide: SYSQUE_TOOLTIP_FACADE_TOKEN, useClass: SysqueTooltipFacade },
     { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useClass: AddFittingPanelFrameFacade },
     { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useClass: ManageModePanelFrameFacade },
+    { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useClass: ElectricalSettingsFacade }
     { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useClass: AnnotationSettingsFacade}
-
   ],
   bootstrap: [AppComponent],
 })

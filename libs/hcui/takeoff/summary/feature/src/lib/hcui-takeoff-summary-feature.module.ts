@@ -16,6 +16,7 @@ import {
   DxListModule,
   DxLookupModule,
   DxToolbarModule,
+  DxFileUploaderModule,
 } from 'devextreme-angular';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -138,6 +139,7 @@ export const summaryRoutes: Route[] = [
     SharedUserInterfaceMepItemInfoModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepProgressDialogModule,
+    DxFileUploaderModule,
   ],
   declarations: [
     SummaryComponent,

@@ -61,6 +61,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
+import { CompanyWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -277,6 +278,18 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_DEV_FavouritesNewUX', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuNewFavorites', 'menuMycontent'],
+    },
+  },
+  {
+    path: 'mycontent/item-library-new',
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/item-library/feature').then((m) => m.SharedEstimatingItemLibraryFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_ItemLibraryNew', redirectTo: 'mycontent', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuNewItemLibrary', 'menuMycontent'],
     },
   },
   {
@@ -545,17 +558,28 @@ const appRoutes: Routes = [
     component: McaaUserSettingComponent,
     outlet: 'mep-user-settings-menu-custom-content',
   },
-
   {
     path: 'all-estimates',
     component: AllEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    resolve: { AllEstimatesResolverService, user: UserResolverService },
+    resolve: {ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAllEstimates'],
+    },
+  },
+  {
+    path: 'companywbs',
+    component: CompanyWbsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_DEV_NewCompanyWBSPage', redirectTo: 'mycontent', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuCompanyWBS'],
     },
   },
 ];

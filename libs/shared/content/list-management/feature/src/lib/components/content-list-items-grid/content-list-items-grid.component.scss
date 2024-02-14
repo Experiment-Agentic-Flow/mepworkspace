@@ -82,4 +82,9 @@
   }
 }
 
-
+:host ::ng-deep #itemsGrid {
+  #noDataInfographic {
+    left: 57%;
+    top: 48%;
+  }
+}

@@ -4,7 +4,6 @@ import { Observable, of } from 'rxjs';
 
 import {
   CreateOrdersRequest,
-  OrderEmailRequestModel,
   CreateOrderResponse,
   OrderSummaryResponse,
   SendOrderRequest,
@@ -18,7 +17,6 @@ import {
   Paginated
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
-import { environment } from 'apps/sxui/src/environments/environment';
 
 const defaultVersion = "v1";
 const secondVersion = "v2";
@@ -78,6 +76,7 @@ export class OrderService {
       requiredByDate: orderResponse.requiredByDate,
       shipping: this.allPropertiesAreNull(orderResponse.delivery) ? null : orderResponse.delivery,
       billing: this.allPropertiesAreNull(orderResponse.billing) ? null : orderResponse.billing,
+      deliveryMethod: orderResponse.deliveryMethod,
       internalNotes: orderResponse.internalNotes,
       erpSync: {
         status: orderResponse.erpSync.status,
@@ -110,10 +109,10 @@ export class OrderService {
     return this.httpClient.put<BatchResponse>(url, updateOrderLineRequest);
   }
 
-  sendOrder(order: OrderResponse, emailRequest: OrderEmailRequestModel) {
+  sendOrder(order: OrderResponse, contractorName: string) {
     const sendOrderRequest: SendOrderRequest = {
       isDigital: order.isDigital,
-      emailRequest
+      contractorName
     };
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${secondVersion}/orders/${order.id}?action=Send`, sendOrderRequest);
   }

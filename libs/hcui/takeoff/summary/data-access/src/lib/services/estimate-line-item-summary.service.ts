@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Store } from '@ngrx/store';
@@ -16,6 +16,7 @@ import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryRequestOptions } from '../models/summary-request-options';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { ManufacturerPriceUpdate } from '../models/manufacturer-price-update.model';
 
 @Injectable({
   providedIn: 'root',
@@ -122,10 +123,15 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  manufacturerPricingUpdate(groupId: string, estimateId: string) {
-    return this.httpClient.post<any>(`${this.estimateLineItemBaseURI}/price/manufacturerupdate`, {
+  manufacturerPricingUpdate(groupId: string, estimateId: string, acceptMockPriceUpdates: boolean) {
+    const headers = new HttpHeaders().set("isMock", acceptMockPriceUpdates.toString());
+    return this.httpClient.post<any>(`${this.estimateLineItemBaseURI}/price/applymanufacturerupdates`, {
       groupId,
       estimateId,
-    });
+    }, { headers });
+  }
+
+  updateManufacturerPrices(manufacturerPrices: ManufacturerPriceUpdate[]) {
+    return this.httpClient.post<any>(`${this.estimateLineItemBaseURI}/price/updatemanufacturerprices`, manufacturerPrices);
   }
 }

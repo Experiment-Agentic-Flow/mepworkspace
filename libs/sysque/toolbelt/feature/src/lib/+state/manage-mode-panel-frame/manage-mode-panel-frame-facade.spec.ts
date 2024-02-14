@@ -8,7 +8,9 @@ import { of } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { sendPopupRoutingAction } from '../toolbelt.actions';
+import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
+import { selectSystemInfo } from '../tool-belt.selector';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 describe('ManageModePanelFrameFacade', () => {
   let facade: ManageModePanelFrameFacade;
@@ -209,5 +211,53 @@ describe('ManageModePanelFrameFacade', () => {
       expect(result).toEqual(categories);
       done();
     });
+  });
+
+
+  it('should update system list', (done) => {
+    const mockSourceState: SysqueElectricalState = new SysqueElectricalState();
+    const mockDestinationState: SysqueElectricalState = new SysqueElectricalState();
+    const mockSystemInfo: SystemInfo[] = []; 
+    stateManager.getManageModeSourceState = jest.fn().mockReturnValue(mockSourceState);
+    stateManager.getManageModeDestinationState = jest.fn().mockReturnValue(mockDestinationState);
+    stateManager.setManageModeSourceState = jest.fn();
+    stateManager.setManageModeDestinationState = jest.fn();
+    store.dispatch = jest.fn();
+    store.select = jest.fn().mockReturnValue(of(mockSystemInfo));
+  
+    facade.updateSystemList();
+  
+    setTimeout(() => {
+      expect(stateManager.getManageModeSourceState).toHaveBeenCalled();
+      expect(stateManager.getManageModeDestinationState).toHaveBeenCalled();
+      expect(store.dispatch).toHaveBeenCalledWith(InitializeSystemInfo());
+      expect(store.select).toHaveBeenCalledWith(selectSystemInfo);
+      expect(stateManager.setManageModeSourceState).toHaveBeenCalledWith(mockSourceState);
+      expect(stateManager.setManageModeDestinationState).toHaveBeenCalledWith(mockDestinationState);
+      done();
+    });
+  });
+
+
+  it('should select systems', (done) => {
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    const mockSystemInfo: SystemInfo[] = [];    mockState.systemList = mockSystemInfo;
+    stateManager.getAddFittingModeState = jest.fn().mockReturnValue(mockState);
+  
+    facade.selectSystems().subscribe((result) => {
+      expect(stateManager.getAddFittingModeState).toHaveBeenCalled();
+      expect(result).toEqual(mockSystemInfo);
+      done();
+    });
+  });
+
+  it('should not call backend service when systemName is not provided', () => {
+    const systemName = '';
+    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+  
+    const result = facade.notifyGetCategoryListAction(systemName);
+  
+    expect(sendRequestSpy).not.toHaveBeenCalled();
+  
   });
   });

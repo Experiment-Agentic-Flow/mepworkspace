@@ -77,6 +77,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   doNotCopyFromEstimateOption: EstimateInfo;
   featureDuplicateEstimate: boolean;
   trimbleConnectLicenseId: string;
+  lastDuplicateEstimateId: string;
+  userId: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -168,6 +170,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.trimbleConnectLicenseId$.pipe(take(1)).subscribe((trimbleConnectLicenseId) => {
       this.trimbleConnectLicenseId = trimbleConnectLicenseId;
     });
+
+    this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
+      this.userId = userId;
+    });
   }
 
   private storeSelectedIndustry() {
@@ -254,7 +260,16 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     if (this.featureDuplicateEstimate) {
-      this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+
+      this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
+
+      if (this.lastDuplicateEstimateId) {
+        this.selectedEstimateForCopy = <any>{
+          id: this.lastDuplicateEstimateId
+        };
+      } else {
+        this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+      }
     }
   }
 
@@ -539,6 +554,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedEstimateForCopy.id,
       this.estimateViewModel,
       generateNewProject,
+      this.userId,
       projectInfo
     );
 

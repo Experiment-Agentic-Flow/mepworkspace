@@ -1,4 +1,8 @@
-import { AnnotationGroup, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  DescriptionByTakeoffIds,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -33,6 +37,7 @@ export abstract class StateService {
   abstract isPrimaryDrawingDetached$: Observable<boolean>;
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
+  abstract featureRecommendedTakeoff$: Observable<boolean>;
   abstract isLineItemReplaced$: Observable<boolean>;
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
 
@@ -44,6 +49,11 @@ export abstract class StateService {
   });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string);
+  abstract linkAnnotation$: Observable<{
+    selectedLineItemId: string;
+    itemDescription: string;
+    lineItemType: AnnotationGroupType;
+  }>;
   abstract linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
     annotationGroupId: string;
@@ -52,7 +62,7 @@ export abstract class StateService {
     length: number;
     itemDescription: string;
     annotationSourceName: string;
-  });
+  });  
   abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
   abstract updateScale(drawingId, scaleMultiplier);
 }

@@ -31,5 +31,6 @@
     "bomListLabel": "BOM",
     "select": "Select...",
     "bomCreationFailed": "BOM creation failed"
-  }
+  },
+  "searchBreadcrumb": "Search"
 }

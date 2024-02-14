@@ -1,6 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.DrawingRename;
+using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Pages;
@@ -18,17 +18,24 @@ namespace liveCount_e2e.Steps.DrawingRename.DrawingsPageList
   [Binding]
   public class DrawingsPageDrawingRenameFeatureSteps
   {
-    // Common Test Data
-    DrawingRenameData drawingRenameCommon = JsonConvert.DeserializeObject<List<DrawingRenameData>>(File.ReadAllText(@"TestData/DrawingRename/DrawingRenameData.json"))[0];
-
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+
     private CanvasSetupHelper _canvasSetupHelper;
-    private DrawingsPage _drawingsPage;
-    private DrawingsHelper _drawingsHelper;
+
     private DrawingRenameHelper _drawingRenameHelper;
+
+    private DrawingsHelper _drawingsHelper;
+
+    private DrawingsPage _drawingsPage;
+
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+
     private WaitHelper _waitHelper;
+
+    // Common Test Data
+    private DrawingData drawingRenameCommon = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
 
     public DrawingsPageDrawingRenameFeatureSteps
      (
@@ -52,13 +59,6 @@ namespace liveCount_e2e.Steps.DrawingRename.DrawingsPageList
       _waitHelper = waitHelper;
     }
 
-    [When(@"the estimator renames the drawing on the drawings page")]
-    public void WhenTheEstimatorRenamesTheDrawingOnTheDrawingsPage()
-    {
-      _waitHelper.PowerNap("medium");
-      _drawingRenameHelper.RenameDrawingOnDrawingsPage(drawingRenameCommon.renamedDrawing);
-    }
-
     [Then(@"the estimator validates the drawing name in canvas drawing dropdown")]
     public void ThenTheEstimatorValidatesTheDrawingNameInCanvasDrawingDropdown()
     {
@@ -66,7 +66,11 @@ namespace liveCount_e2e.Steps.DrawingRename.DrawingsPageList
       Assert.Equal(drawingRenameCommon.renamedDrawing, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
     }
 
-
-
+    [When(@"the estimator renames the drawing on the drawings page")]
+    public void WhenTheEstimatorRenamesTheDrawingOnTheDrawingsPage()
+    {
+      _waitHelper.PowerNap("medium");
+      _drawingRenameHelper.RenameDrawingOnDrawingsPage(drawingRenameCommon.renamedDrawing);
+    }
   }
 }

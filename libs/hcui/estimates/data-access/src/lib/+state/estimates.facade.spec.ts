@@ -252,12 +252,28 @@ describe('HcuiEstimatesFacade', () => {
   [
     {
       isNewProject: false,
+      userId: 'userId112',
       projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
     },
-    { isNewProject: false, projectInfo: undefined },
-    { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' } },
+    { isNewProject: false, userId: 'userId112', projectInfo: undefined },
+    {
+      isNewProject: true,
+      userId: 'userId112',
+      projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+    },
+    {
+      isNewProject: false,
+      userId: undefined,
+      projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+    },
+    { isNewProject: false, userId: undefined, projectInfo: undefined },
+    {
+      isNewProject: true,
+      userId: undefined,
+      projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+    },
   ].forEach((data) => {
-    it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject and projectInfo', () => {
+    it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject, userId and projectInfo', () => {
       const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(HcuiEstimatesFacade);
@@ -267,13 +283,14 @@ describe('HcuiEstimatesFacade', () => {
         name: 'estimateName',
       };
 
-      subject.duplicateEstimate(estimateIdToCopyFrom, estimate, data.isNewProject, data.projectInfo);
+      subject.duplicateEstimate(estimateIdToCopyFrom, estimate, data.isNewProject, data.userId, data.projectInfo);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         HcuiEstimateActions.duplicateEstimate({
           estimateIdToCopyFrom: estimateIdToCopyFrom,
           estimate: estimate,
           isNewProject: data.isNewProject,
+          userId: data.userId,
           projectInfo: data.projectInfo,
         })
       );
@@ -342,9 +359,20 @@ describe('HcuiEstimatesFacade', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
     const subject = TestBed.inject(HcuiEstimatesFacade);
-    subject.loadCustomerEstimates(["1","2"]);
+    const allUserProjects = [
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ];
+
+    subject.loadCustomerEstimates(allUserProjects);
     expect(dispatchSpy).toHaveBeenCalledWith(
-      HcuiEstimateActions.loadCustomerEstimates({allUserProjects:["1","2"]})
+      HcuiEstimateActions.loadCustomerEstimates({userProjects :allUserProjects})
     );
   });
 });

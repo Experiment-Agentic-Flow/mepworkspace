@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { switchMap } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -33,6 +33,8 @@ export class SymbolPointsFacade {
   updatedSymbolPointIds$ = this.store.select(symbolPointsQuery.updatedSymbolPointIds);
   LoadUpdatedSymbolPointIdsStatus$ = this.store.select(symbolPointsQuery.updatedSymbolPointIdsStatus);
 
+  manageSymbolPointsSignal = signal<boolean>(false);
+
   constructor(private stateService: StateService, private store: Store<fromSymbolPoints.SymbolPointsPartialState>) {}
 
   public loadSymbolPoints() {
@@ -58,5 +60,9 @@ export class SymbolPointsFacade {
         areDefaultSymbolPointIds: areDefaultSymbolPointIds,
       })
     );
+  }
+
+  toggleManageSymbolPoints(value: boolean) {
+    this.manageSymbolPointsSignal.set(value);
   }
 }

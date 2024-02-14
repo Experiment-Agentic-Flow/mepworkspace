@@ -7,6 +7,7 @@ import * as JobAnalysisActions from "./job-analysis.actions";
 import { JobAnalysisEffects } from './job-analysis.effects';
 import { JobsService } from "../services/jobs.service";
 import { MockService } from "ng-mocks";
+import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
 
 describe('JobAnalysisEffects', () => {
     let actions$: ReplaySubject<any>;
@@ -16,6 +17,13 @@ describe('JobAnalysisEffects', () => {
         getJobsByPriceRequestId: () => EMPTY
     });
 
+    const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
+        isCrossReferencePopUpVisible$: of(false),
+        jobs$: of(null),
+        getJobsByPriceRequestIdErrorMessage$: EMPTY,
+        getSelectedPriceRequestId$: of('priceRequestId')
+    });
+
     beforeEach(() => {
         actions$ = new ReplaySubject(1);
         TestBed.configureTestingModule({
@@ -23,6 +31,7 @@ describe('JobAnalysisEffects', () => {
             providers: [
                 JobAnalysisEffects,
                 { provide: JobsService, useFactory: () => jobsServiceStub },
+                { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
                 provideMockActions(() => actions$)
             ],
         });
@@ -96,7 +105,7 @@ describe('JobAnalysisEffects', () => {
         it('should return an action when getJobsByPriceRequestId got failed', () => {
             const request = {priceRequestId: 'priceRequestId', skip: 0};
             const jobsService = TestBed.inject(JobsService);
-            spyOn(jobsService, 'getJobsByPriceRequestId').and.returnValue(throwError('error'));
+            spyOn(jobsService, 'getJobsByPriceRequestId').and.returnValue(throwError({message: 'Failed to load jobs'}));
             const effects = TestBed.inject(JobAnalysisEffects);
             const emits = [];
             effects.getJobsByPriceRequestId$.subscribe((result) => emits.push(result));
@@ -107,7 +116,7 @@ describe('JobAnalysisEffects', () => {
                 )
             );
 
-            expect(emits[0]).toEqual(JobAnalysisActions.loadJobsByPriceRequestIdFailure({errorMessage: 'error'}));
+            expect(emits[0]).toEqual(JobAnalysisActions.loadJobsByPriceRequestIdFailure({errorMessage: 'Failed to load jobs'}));
         });
     });
 });

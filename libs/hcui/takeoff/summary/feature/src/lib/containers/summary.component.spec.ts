@@ -7,18 +7,20 @@ import {
   ProcurementService,
   PricingUpdateCompleted,
   PricingUpdateFailed,
+  EstimateLineItemSummaryService,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, Observable, of } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
 
 describe('SummaryComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -30,6 +32,7 @@ describe('SummaryComponent', () => {
     const licenseFacadeStub = MockService(LicenseFacade, {
       featureProcurement$: EMPTY,
       featureDevTopazDiscoveryNAMech$: EMPTY,
+      featureTruEstDevTopazPriceUpdateMock$: of(false),
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -52,6 +55,11 @@ describe('SummaryComponent', () => {
 
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
     const toastServiceStub = MockService(MepToastService);
+    const estimateLineItemSummaryService = MockService(EstimateLineItemSummaryService, {
+      updateManufacturerPrices(manufacturerPrices) {
+        return EMPTY;
+      },
+    });
 
     TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
@@ -64,8 +72,9 @@ describe('SummaryComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryService },
       ],
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, MockModule(DxFileUploaderModule)],
     }).compileComponents();
   }));
 
@@ -78,26 +87,26 @@ describe('SummaryComponent', () => {
   });
 
   describe('onGridEmptyStatusCheck', () => {
-    it('should set disableUpdatePrices$ to true if event is true', () => {
+    it('should set isGridEmpty$ to true if event is true', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      component.disableUpdatePrices$.next(false);
+      component.isGridEmpty$.next(false);
       fixture.detectChanges();
 
       component.onGridEmptyStatusCheck(true);
 
-      expect(component.disableUpdatePrices$.value).toEqual(true);
+      expect(component.isGridEmpty$.value).toEqual(true);
     });
 
-    it('should set disableUpdatePrices$ to false if event is false', () => {
+    it('should set isGridEmpty$ to false if event is false', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      component.disableUpdatePrices$.next(true);
+      component.isGridEmpty$.next(true);
       fixture.detectChanges();
 
       component.onGridEmptyStatusCheck(false);
 
-      expect(component.disableUpdatePrices$.value).toEqual(false);
+      expect(component.isGridEmpty$.value).toEqual(false);
     });
   });
 
@@ -106,7 +115,7 @@ describe('SummaryComponent', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    expect(component.toolbarItems.length).toBe(2);
+    expect(component.toolbarItems.length).toBe(3);
     expect(component.toolbarItems[0]).toEqual(
       jasmine.objectContaining({
         iconOnly: false,
@@ -126,6 +135,35 @@ describe('SummaryComponent', () => {
     component.toolbarItems[1].tooltipText$.subscribe((text) =>
       expect(text).toEqual('summaryFeature.updatePricesTooltip')
     );
+    expect(component.toolbarItems[2]).toEqual(
+      jasmine.objectContaining({
+        id: 'uploadManufacturerPricesButton',
+        tooltipText: 'Upload Manufacturer Updated prices file',
+        templateCssClass: 'ticons ticons-file_upload',
+        iconOnly: true,
+      })
+    );
+  });
+
+  [true, false].forEach((acceptMockUpdatePrices) => {
+    it(`should ${acceptMockUpdatePrices ? 'show' : 'hide'} upload manufacturer prices button`, () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of({ region: 'US', industry: 'Electrical', id: 'id-1', name: 'name-1' } as any);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureProcurement$ = of(true);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+      licenseFacade.featureTruEstDevTopazPriceUpdate$ = of(true);
+      licenseFacade.featureTruEstDevTopazPriceUpdateMock$ = of(acceptMockUpdatePrices);
+      const fixture = TestBed.createComponent(SummaryComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let emit: boolean;
+      component.toolbarItems[2].hideItem$.subscribe((hidden) => emit = hidden);
+
+      expect(emit).toEqual(!acceptMockUpdatePrices);
+    });
   });
 
   describe('send bom button', () => {
@@ -182,9 +220,9 @@ describe('SummaryComponent', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         fixture.detectChanges();
         const component = fixture.componentInstance;
-        component.disableUpdatePrices$.next(input.disabled);
+        component.isGridEmpty$.next(input.disabled);
 
-        expect(component.toolbarItems.length).toBe(2);
+        expect(component.toolbarItems.length).toBe(3);
         component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
       });
     });
@@ -226,9 +264,7 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.success).toHaveBeenCalledWith(
-        `summaryFeature.${PricingUpdateCompleted.name}`
-      );
+      expect(toastService.success).toHaveBeenCalledWith(`summaryFeature.${PricingUpdateCompleted.name}`);
     });
 
     it('should close progress dialog when pricing updated failed and display an error toast message', () => {
@@ -243,9 +279,7 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith(
-        `summaryFeature.${PricingUpdateFailed.name}`
-      );
+      expect(toastService.error).toHaveBeenCalledWith(`summaryFeature.${PricingUpdateFailed.name}`);
     });
   });
 
@@ -462,30 +496,6 @@ describe('SummaryComponent', () => {
     });
   });
 
-  describe('onSelectionChanged', () => {
-    it('should set disableSendBom$ to false if event is true', () => {
-      const fixture = TestBed.createComponent(SummaryComponent);
-      const component = fixture.componentInstance;
-      component.disableSendBom$.next(true);
-      fixture.detectChanges();
-
-      component.onGridSelectionChanged(true);
-
-      expect(component.disableSendBom$.value).toEqual(false);
-    });
-
-    it('should set disableSendBom$ to true if event is false', () => {
-      const fixture = TestBed.createComponent(SummaryComponent);
-      const component = fixture.componentInstance;
-      component.disableSendBom$.next(false);
-      fixture.detectChanges();
-
-      component.onGridSelectionChanged(false);
-
-      expect(component.disableSendBom$.value).toEqual(true);
-    });
-  });
-
   describe('Quote Changes Deactivate Guard', () => {
     describe('canDeactivate', () => {
       it('should return true if cannotDeactivate flag is false', () => {
@@ -595,4 +605,82 @@ describe('SummaryComponent', () => {
       expect(loadNotificationsSpy).not.toHaveBeenCalled();
     });
   });
+
+  describe('upload manufacturer prices dialog configuration', () => {
+    let fileUploader: DxFileUploaderComponent;
+
+    beforeEach(() => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      fileUploader = fixture.debugElement
+        .query(By.directive(DxFileUploaderComponent))
+        .injector.get(DxFileUploaderComponent);
+      fileUploader.instance = { reset: () => {} } as any;
+    });
+
+    it('should set button to trigger manufacturer prices upload', () => {
+      expect(fileUploader.dialogTrigger).toEqual('#uploadManufacturerPricesButton');
+    });
+
+    it('should not allow multiple manufacturer prices upload', () => {
+      expect(fileUploader.multiple).toBeFalsy();
+    });
+
+    it('should allow manufacturer prices upload in json format only', () => {
+      expect(fileUploader.allowedFileExtensions).toEqual(['.json']);
+      expect(fileUploader.accept).toEqual('.json');
+    });
+  });
+
+  /*
+    Async/promise function not letting allow move next line synchronously eventhough tried fakeAsync/waitForAsync
+     These test cases are commented out for now
+     Will be uncommented once we find a way to test async/promise function
+  */
+  // describe('Upload Manufacturer Prices', () => {
+  //   it('should show success toast message when manufacturer prices are uploaded successfully', waitForAsync(() => {
+  //     const manufacturerPrices = [{ itemId: '1', unitPrice: 100 }];
+  //     const toastService = TestBed.inject(MepToastService);
+  //     spyOn(toastService, 'success');
+  //     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+  //     spyOn(estimateLineItemSummaryService, 'updateManufacturerPrices').and.returnValue(of(true));
+  //     const fixture = TestBed.createComponent(SummaryComponent);
+  //     fixture.detectChanges();
+
+  //     const fileUploader = fixture.debugElement
+  //       .query(By.directive(DxFileUploaderComponent))
+  //       .injector.get(DxFileUploaderComponent);
+  //     fileUploader.instance = { reset: () => {} } as any;
+  //     const valueChangedEvent = {
+  //       value: [new File([JSON.stringify(manufacturerPrices)], "filename", { type: 'application/json' })],
+  //     } as ValueChangedEvent;
+
+  //     fileUploader.onValueChanged.emit(valueChangedEvent);
+
+  //     expect(toastService.success).toHaveBeenCalledWith('Manufacturer prices uploaded successfully');
+  //   }));
+
+  //   it('should show error toast message when manufacturer prices upload failed', waitForAsync(() => {
+  //     const manufacturerPrices = [{ itemId: '1', unitPrice: 100 }];
+  //     const toastService = TestBed.inject(MepToastService);
+  //     spyOn(toastService, 'error');
+  //     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+  //     spyOn(estimateLineItemSummaryService, 'updateManufacturerPrices').and.returnValue(throwError(() => new Error('error')));
+  //     const fixture = TestBed.createComponent(SummaryComponent);
+  //     fixture.detectChanges();
+
+  //     const fileUploader = fixture.debugElement
+  //       .query(By.directive(DxFileUploaderComponent))
+  //       .injector.get(DxFileUploaderComponent);
+  //     fileUploader.instance = { reset: () => {} } as any;
+  //     const valueChangedEvent = {
+  //       value: [new File([JSON.stringify(manufacturerPrices)], "filename", { type: 'application/json' })],
+  //     } as ValueChangedEvent;
+
+  //     fileUploader.onValueChanged.emit(valueChangedEvent);
+
+  //     expect(toastService.error).toHaveBeenCalledWith('Manufacturer prices upload failed');
+  //   }));
+  // });
 });

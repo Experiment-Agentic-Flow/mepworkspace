@@ -9,7 +9,7 @@ import { OrderDetailsComponent } from './order-details.component';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule, DxSelectBoxComponent } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { ErpSync, OrderResponse, OrderStatusEnum, PhaseTypeEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { DeliveryMethodEnum, ErpSync, OrderResponse, OrderStatusEnum, PhaseTypeEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
@@ -39,6 +39,19 @@ describe('OrderDetailsComponent', () => {
 
   const currentDate = new Date();
   const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
+
+  function getTabValues(){
+    return  [
+      {
+        active: true,
+        id: 'orderDetailsTab',
+      },
+      {
+        active: false,
+        id: 'deliveryDetailsTab',
+      },
+    ]
+  }
 
   beforeEach(waitForAsync(() => {
     mockEmptyAddress = {
@@ -105,7 +118,8 @@ describe('OrderDetailsComponent', () => {
     supplierName: 'supplier-name-1',
     totalCost: 1000,
     totalQuantity: 10,
-    lastModified: new Date()
+    lastModified: new Date(),
+    deliveryMethod: DeliveryMethodEnum.Delivery
    } as OrderResponse;
 
     mockCustomOrder = {
@@ -242,11 +256,11 @@ describe('OrderDetailsComponent', () => {
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
     component.deliveryMethods = [];
+    component.tabs = getTabValues();
     fixture.detectChanges();
     orderBehaviorSubject$.next(mockOrder);
     selectedProjectBehaviorSubject$.next(mockSelectedProject)
     isLoadOrderSuccessSubject$.next(true);
-    component.tabs[0].active = true;
     fixture.detectChanges();
   }));
 
@@ -265,11 +279,11 @@ describe('OrderDetailsComponent', () => {
 
   it('should populate tabs array when order/quote has been loaded successfully', () => {
     isLoadOrderSuccessSubject$.next(true);
-    
+
     expect(component.tabs.length).toEqual(2);
   });
 
-  [true, false].forEach((isQuote) => 
+  [true, false].forEach((isQuote) =>
   it(`should have the first tab named ${isQuote ? 'QUOTE DETAILS' : 'ORDER DETAILS'}`, () => {
     fixture = TestBed.createComponent(OrderDetailsComponent);
     const transloco = TestBed.inject(TranslocoService);
@@ -284,6 +298,7 @@ describe('OrderDetailsComponent', () => {
     });
     component = fixture.componentInstance;
     component.isQuote = isQuote;
+    component.tabs = getTabValues();
     fixture.detectChanges();
     isLoadOrderSuccessSubject$.next(true);
 
@@ -336,7 +351,8 @@ describe('OrderDetailsComponent', () => {
         address1: 'address-1'
       } as CivicAddress,
       lastModified: new Date(),
-      phaseType: "Order"
+      phaseType: "Order",
+      deliveryMethod: DeliveryMethodEnum.Delivery
     });
 
     selectedProjectBehaviorSubject$.next({
@@ -363,7 +379,8 @@ describe('OrderDetailsComponent', () => {
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
-        supplier: 'supplier-name-1'
+        supplier: 'supplier-name-1',
+        deliveryMethod: DeliveryMethodEnum.Delivery
       },
       jasmine.anything()
     );
@@ -377,6 +394,8 @@ describe('OrderDetailsComponent', () => {
   it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
     const fixture = TestBed.createComponent(OrderDetailsComponent);
     const component = fixture.componentInstance;
+
+    component.tabs = getTabValues();
 
     fixture.detectChanges();
 
@@ -407,6 +426,8 @@ describe('OrderDetailsComponent', () => {
     const fixture = TestBed.createComponent(OrderDetailsComponent);
     const component = fixture.componentInstance;
 
+    component.tabs = getTabValues();
+
     fixture.detectChanges();
 
     mockOrder.erpSync = {
@@ -426,6 +447,9 @@ describe('OrderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
+
+    component.tabs = getTabValues();
+
     fixture.detectChanges();
 
     component.erpJobCode = mockOrder.erpSync.erpJobCode;
@@ -458,7 +482,8 @@ describe('OrderDetailsComponent', () => {
       totalQuantity: 10,
       isDigital: true,
       lastModified: new Date(),
-      phaseType: "Order"
+      phaseType: "Order",
+      deliveryMethod: DeliveryMethodEnum.Delivery
     });
 
     const statusElement = fixture.debugElement.query(By.css('.order-field-value'));
@@ -474,7 +499,8 @@ describe('OrderDetailsComponent', () => {
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
-        supplier: 'Trimble Dev Testing - Distributor 4'
+        supplier: 'Trimble Dev Testing - Distributor 4',
+        deliveryMethod: DeliveryMethodEnum.Delivery
       },
       jasmine.anything()
     );
@@ -487,6 +513,9 @@ describe('OrderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
+
+    component.tabs = getTabValues();
+
     fixture.detectChanges();
 
     component.erpJobCode = mockOrder.erpSync.erpJobCode;
@@ -519,7 +548,8 @@ describe('OrderDetailsComponent', () => {
       totalQuantity: 10,
       isDigital: false,
       lastModified: new Date(),
-      phaseType: "Order"
+      phaseType: "Order",
+      deliveryMethod: DeliveryMethodEnum.Pickup
     });
 
     const statusElement = fixture.debugElement.query(By.css('#dropDownOrderStatus'));
@@ -535,7 +565,8 @@ describe('OrderDetailsComponent', () => {
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
-        supplier: 'Trimble Dev Testing - Distributor 3'
+        supplier: 'Trimble Dev Testing - Distributor 3',
+        deliveryMethod: DeliveryMethodEnum.Pickup
       },
       jasmine.anything()
     );
@@ -548,6 +579,9 @@ describe('OrderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
+
+    component.tabs = getTabValues();
+
 
     fixture.detectChanges();
 
@@ -588,7 +622,8 @@ describe('OrderDetailsComponent', () => {
       totalCost: 1000,
       totalQuantity: 10,
       lastModified: new Date(),
-      phaseType: "Order"
+      phaseType: "Order",
+      deliveryMethod: DeliveryMethodEnum.Delivery
     });
 
     fixture.detectChanges();
@@ -781,6 +816,9 @@ describe('OrderDetailsComponent', () => {
 
       fixture = TestBed.createComponent(OrderDetailsComponent);
       component = fixture.componentInstance;
+
+      component.tabs = getTabValues();
+
       fixture.detectChanges();
 
       orderBehaviorSubject$.next(mockOrder);
@@ -821,6 +859,9 @@ describe('OrderDetailsComponent', () => {
         ['orders.pickup', 'Pickup'],
       ]);
 
+      component.tabs = getTabValues();
+
+
       spyOn(transloco, 'translate').and.callFake((key: string) => {
         return translationMap.get(key) || key as any;
       });
@@ -844,14 +885,16 @@ describe('OrderDetailsComponent', () => {
     it('should emit the saveBillingAddressEvent', () => {
       let orderSubject$ = new BehaviorSubject(mockOrder);
       let fixture = TestBed.createComponent(OrderDetailsComponent);
-      let component = fixture.componentInstance;       
+      let component = fixture.componentInstance;
+
+      component.tabs = getTabValues();
+
 
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject$.asObservable();
-      
+
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next(true);
-      component.tabs[1].active = true;
       fixture.detectChanges();
 
       const spy = spyOn(component.saveBillingAddressEvent, 'emit').and.callThrough();
@@ -866,12 +909,14 @@ describe('OrderDetailsComponent', () => {
       let fixture = TestBed.createComponent(OrderDetailsComponent);
       let component = fixture.componentInstance;
 
+      component.tabs = getTabValues();
+
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next(true);
-      component.tabs[1].active = true;
       fixture.detectChanges();
 
       const spy = spyOn(component.saveDeliveryAddressEvent, 'emit').and.callThrough();
@@ -887,12 +932,14 @@ describe('OrderDetailsComponent', () => {
       let fixture = TestBed.createComponent(OrderDetailsComponent);
       let component = fixture.componentInstance;
 
+      component.tabs = getTabValues();
+
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next(true);
-      component.tabs[1].active = true;
       fixture.detectChanges();
 
       spyOn(component.saveBillingAddressEvent, 'emit').and.callThrough();
@@ -908,12 +955,13 @@ describe('OrderDetailsComponent', () => {
       let fixture = TestBed.createComponent(OrderDetailsComponent);
       let component = fixture.componentInstance;
 
+      component.tabs = getTabValues();
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next(true);
-      component.tabs[1].active = true;
       fixture.detectChanges();
 
       spyOn(component.saveDeliveryAddressEvent, 'emit').and.callThrough();
@@ -931,12 +979,14 @@ describe('OrderDetailsComponent', () => {
       let fixture = TestBed.createComponent(OrderDetailsComponent);
       let component = fixture.componentInstance;
 
+      component.tabs = getTabValues();
+
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of(order);
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next(true);
-      component.tabs[1].active = true;
       fixture.detectChanges();
       spyOn(component.saveBillingAddressEvent, 'emit').and.callThrough();
       spyOn(component.saveDeliveryAddressEvent, 'emit').and.callThrough();
@@ -1344,7 +1394,8 @@ describe('OrderDetailsComponent', () => {
           glCode: expected.erpSync.glCode,
           vendorCode: expected.erpSync.vendorCode,
           erpJobCode: expectedProject.procurement.erpJobCode,
-          supplier: expected.supplierName
+          supplier: expected.supplierName,
+          deliveryMethod: expected.deliveryMethod
         },
         jasmine.anything()
       );
@@ -1423,6 +1474,9 @@ describe('OrderDetailsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject.asObservable();
       fixture = TestBed.createComponent(OrderDetailsComponent);
+
+      fixture.componentInstance.tabs = getTabValues();
+
       fixture.detectChanges();
 
       orderSubject.next(mockOrder);
@@ -1453,6 +1507,9 @@ describe('OrderDetailsComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = orderSubject.asObservable();
         fixture = TestBed.createComponent(OrderDetailsComponent);
+
+        fixture.componentInstance.tabs = getTabValues();
+
         fixture.detectChanges();
 
         mockOrder.isDigital = data.isDigital;
@@ -1468,6 +1525,9 @@ describe('OrderDetailsComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = orderSubject.asObservable();
         fixture = TestBed.createComponent(OrderDetailsComponent);
+
+        fixture.componentInstance.tabs = getTabValues();
+
         fixture.detectChanges();
         spyOn(fixture.componentInstance.orderForm, 'reset');
 
@@ -1491,12 +1551,14 @@ describe('OrderDetailsComponent', () => {
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
-                
+
+                fixture.componentInstance.tabs = getTabValues();
+
+
                 fixture.detectChanges();
                 isLoadOrderSuccessSubject$.next(true);
                 if(field === 'required-date')
-                fixture.componentInstance.tabs[1].active = true;
-                
+
                 fixture.detectChanges();
 
                 orderSubject.next({...mockOrder, status: {value: OrderStatusEnum.Draft}, requiredByDate: null, contactEmails: []});
@@ -1512,11 +1574,12 @@ describe('OrderDetailsComponent', () => {
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
-                
+
+                fixture.componentInstance.tabs = getTabValues();
+
                 fixture.detectChanges();
                 isLoadOrderSuccessSubject$.next(true);
                 if(field === 'required-date')
-                fixture.componentInstance.tabs[1].active = true;
                 fixture.detectChanges();
 
                 orderSubject.next({...mockOrder, requiredByDate: null, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true, contactEmails: []});
@@ -1536,11 +1599,12 @@ describe('OrderDetailsComponent', () => {
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
-                
+
+                fixture.componentInstance.tabs = getTabValues();
+
                 fixture.detectChanges();
                 isLoadOrderSuccessSubject$.next(true);
                 if(field === 'required-date')
-                fixture.componentInstance.tabs[1].active = true;
                 fixture.detectChanges();
 
                 orderSubject.next({...mockOrder, requiredByDate: futureDate, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true, contactEmails: ["testEmail"]});
@@ -1571,10 +1635,11 @@ describe('OrderDetailsComponent', () => {
                     stateService.selectedProject$ = projetSubject.asObservable();
 
                     fixture = TestBed.createComponent(OrderDetailsComponent);
-                    
+
+                    fixture.componentInstance.tabs = getTabValues();
+
                     fixture.detectChanges();
                     isLoadOrderSuccessSubject$.next(true);
-                    fixture.componentInstance.tabs[1].active = true;
                     fixture.detectChanges();
 
                     orderSubject.next({...mockOrder, status: {value: testOrderStatus}, requiredByDate: undefined});
@@ -1593,10 +1658,12 @@ describe('OrderDetailsComponent', () => {
                   const ordersFacade = TestBed.inject(OrdersFacade);
                   ordersFacade.order$ = orderSubject.asObservable();
                   fixture = TestBed.createComponent(OrderDetailsComponent);
-                  
+
+
+                  fixture.componentInstance.tabs = getTabValues();
+
                   fixture.detectChanges();
                   isLoadOrderSuccessSubject$.next(true);
-                  fixture.componentInstance.tabs[0].active = true;
                   fixture.detectChanges();
 
                   mockOrder.status = { value: testOrderStatus };
@@ -1616,10 +1683,10 @@ describe('OrderDetailsComponent', () => {
                   const ordersFacade = TestBed.inject(OrdersFacade);
                   ordersFacade.order$ = orderSubject.asObservable();
                   fixture = TestBed.createComponent(OrderDetailsComponent);
-                  
+
+                  fixture.componentInstance.tabs = getTabValues();
                   fixture.detectChanges();
                   isLoadOrderSuccessSubject$.next(true);
-                  fixture.componentInstance.tabs[0].active = true;
                   fixture.detectChanges();
 
                   mockOrder.status = { value: testOrderStatus };
@@ -1639,10 +1706,11 @@ describe('OrderDetailsComponent', () => {
                   const ordersFacade = TestBed.inject(OrdersFacade);
                   ordersFacade.order$ = orderSubject.asObservable();
                   fixture = TestBed.createComponent(OrderDetailsComponent);
-                  
+
+                  fixture.componentInstance.tabs = getTabValues();
+
                   fixture.detectChanges();
                   isLoadOrderSuccessSubject$.next(true);
-                  fixture.componentInstance.tabs[0].active = true;
                   fixture.detectChanges();
 
                   orderSubject.next({...mockOrder, contactEmails: ['testEmail']});
@@ -1666,10 +1734,12 @@ describe('OrderDetailsComponent', () => {
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
+
+                fixture.componentInstance.tabs = getTabValues();
+
                 fixture.detectChanges();
                 isLoadOrderSuccessSubject$.next(true);
                 if(field === 'required-date')
-                fixture.componentInstance.tabs[1].active = true;
                 fixture.detectChanges();
 
                 orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: null, isEmailToSupplier: true, contactEmails: [], supplierName: null});
@@ -1689,11 +1759,13 @@ describe('OrderDetailsComponent', () => {
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
-                
+
+                fixture.componentInstance.tabs = getTabValues();
+
+
                 fixture.detectChanges();
                 isLoadOrderSuccessSubject$.next(true);
                 if(field === 'required-date')
-                fixture.componentInstance.tabs[1].active = true;
                 fixture.detectChanges();
 
                 orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: futureDate, isEmailToSupplier: true, contactEmails: ["testEmail"], supplierName: "supplierName"});
@@ -1723,9 +1795,11 @@ describe('OrderDetailsComponent', () => {
                 contactEmails: [],
                 requiredByDate: undefined
               });
-              
+
               isLoadOrderSuccessSubject$.next(true);
-              fixture.componentInstance.tabs[1].active = true;
+
+              fixture.componentInstance.tabs = getTabValues();
+
               fixture.detectChanges();
               fixture.componentInstance.submit();
               fixture.detectChanges();
@@ -1746,6 +1820,9 @@ describe('OrderDetailsComponent', () => {
                 contactEmails: ['email'],
                 requiredByDate: futureDate
               });
+
+              fixture.componentInstance.tabs = getTabValues();
+
               fixture.detectChanges();
 
               // Assert
@@ -1772,6 +1849,9 @@ describe('OrderDetailsComponent', () => {
               stateService.isSendToERPEnabled$ = of(true);
 
               fixture = TestBed.createComponent(OrderDetailsComponent);
+
+              fixture.componentInstance.tabs = getTabValues();
+
               fixture.detectChanges();
               isLoadOrderSuccessSubject$.next(true);
               fixture.componentInstance.tabs[0].active = true;
@@ -1843,7 +1923,6 @@ describe('OrderDetailsComponent', () => {
               });
               fixture.detectChanges();
               isLoadOrderSuccessSubject$.next(true);
-              component.tabs[0].active = true;
               fixture.componentInstance.submit();
               fixture.detectChanges();
 
@@ -1867,7 +1946,6 @@ describe('OrderDetailsComponent', () => {
               });
               fixture.detectChanges();
               isLoadOrderSuccessSubject$.next(true);
-              component.tabs[0].active = true;
               fixture.detectChanges();
 
               // Assert
@@ -2046,6 +2124,9 @@ describe('OrderDetailsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject.asObservable();
       fixture = TestBed.createComponent(OrderDetailsComponent);
+
+      fixture.componentInstance.tabs = getTabValues();
+
       fixture.detectChanges();
 
       orderSubject.next(mockOrder);
@@ -2079,6 +2160,9 @@ describe('OrderDetailsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject.asObservable();
       fixture = TestBed.createComponent(OrderDetailsComponent);
+
+      fixture.componentInstance.tabs = getTabValues();
+
       fixture.detectChanges();
 
       orderSubject.next({
@@ -2106,6 +2190,10 @@ describe('OrderDetailsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject.asObservable();
       fixture = TestBed.createComponent(OrderDetailsComponent);
+
+      fixture.componentInstance.tabs = getTabValues();
+
+
       fixture.detectChanges();
       spyOn(fixture.componentInstance.orderForm, 'reset');
 
@@ -2122,9 +2210,9 @@ describe('OrderDetailsComponent', () => {
         ordersFacade.order$ = orderSubject.asObservable();
 
         fixture = TestBed.createComponent(OrderDetailsComponent);
-        fixture.detectChanges();
+        fixture.componentInstance.tabs = getTabValues();
+
         isLoadOrderSuccessSubject$.next(true);
-        fixture.componentInstance.tabs[0].active = true;
         fixture.detectChanges();
 
         orderSubject.next({
@@ -2157,7 +2245,7 @@ describe('OrderDetailsComponent', () => {
         expect(vendorCode.disabled).toBeTruthy();
       });
 
-      it('should disable interanal notes input', () => {
+      it('should disable internal notes input', () => {
         const internalNotes = fixture.debugElement.query(By.css(`textarea[name='internalNotes']`))
           .nativeElement as HTMLTextAreaElement;
         expect(internalNotes.disabled).toBeTruthy();
@@ -2170,10 +2258,11 @@ describe('OrderDetailsComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = orderSubject.asObservable();
 
-        fixture = TestBed.createComponent(OrderDetailsComponent);        
+        fixture = TestBed.createComponent(OrderDetailsComponent);
+        fixture.componentInstance.tabs = getTabValues();
+
         fixture.detectChanges();
         isLoadOrderSuccessSubject$.next(true);
-        fixture.componentInstance.tabs[0].active = true;
         fixture.detectChanges();
 
         orderSubject.next({
@@ -2219,9 +2308,9 @@ describe('OrderDetailsComponent', () => {
         ordersFacade.order$ = orderSubject.asObservable();
 
         fixture = TestBed.createComponent(OrderDetailsComponent);
+        fixture.componentInstance.tabs = getTabValues();
         fixture.detectChanges();
         isLoadOrderSuccessSubject$.next(true);
-        fixture.componentInstance.tabs[1].active = true;
         fixture.detectChanges();
 
         orderSubject.next({
@@ -2250,7 +2339,7 @@ describe('OrderDetailsComponent', () => {
 
       describe('Required Field >', () => {
         ['required-date'].forEach((selector) => {
-          it('should display fields as required', () => {            
+          it('should display fields as required', () => {
             fixture.detectChanges();
 
             const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${selector}']`))
@@ -2264,7 +2353,7 @@ describe('OrderDetailsComponent', () => {
         ['required-date'].forEach((selector) => {
           it('should show validation errors when form submitted and required fields are empty', () => {
             // Act
-            fixture.componentInstance.submit();            
+            fixture.componentInstance.submit();
             fixture.detectChanges();
 
             // Assert
@@ -2294,9 +2383,10 @@ describe('OrderDetailsComponent', () => {
           ordersFacade.order$ = orderSubject.asObservable();
 
           fixture = TestBed.createComponent(OrderDetailsComponent);
+          fixture.componentInstance.tabs = getTabValues();
+
           fixture.detectChanges();
           isLoadOrderSuccessSubject$.next(true);
-          fixture.componentInstance.tabs[1].active = true;
           fixture.detectChanges();
 
           orderSubject.next({
@@ -2331,6 +2421,9 @@ describe('OrderDetailsComponent', () => {
         describe('Draft Order >', () => {
           it('should publish a validation failure if required fields are empty', () => {
             component.order.status.value = OrderStatusEnum.Draft;
+
+            component.tabs = getTabValues();
+
             fixture.detectChanges();
             spyOrderFormGetControl(fixture)
               .withArgs('isEmailToSupplier')
@@ -2473,6 +2566,8 @@ describe('OrderDetailsComponent', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
 
+      component.tabs = getTabValues();
+
       fixture.detectChanges();
       component.onSameAddressCheckChange({ value: true });
 
@@ -2499,6 +2594,8 @@ describe('OrderDetailsComponent', () => {
         const fixture = TestBed.createComponent(OrderDetailsComponent);
         const component = fixture.componentInstance;
 
+        component.tabs = getTabValues();
+
         fixture.detectChanges();
 
         mockOrder.requiredByDate = data.requiredDate;
@@ -2521,6 +2618,8 @@ describe('OrderDetailsComponent', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
 
+      component.tabs = getTabValues();
+
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
@@ -2540,6 +2639,9 @@ describe('OrderDetailsComponent', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
 
+      component.tabs = getTabValues();
+
+
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
@@ -2555,6 +2657,8 @@ describe('OrderDetailsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
+
+      component.tabs = getTabValues();
 
       ordersFacade.order$ = orderSubject$.asObservable();
 
@@ -2592,11 +2696,13 @@ describe('OrderDetailsComponent', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
 
+      component.tabs = getTabValues();
+
+
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next(true);
-      component.tabs[1].active = true;
       fixture.detectChanges();
 
       component.sameAddressIsCheck = true;
@@ -2615,6 +2721,8 @@ describe('OrderDetailsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
+
+      component.tabs = getTabValues();
 
       ordersFacade.order$ = orderSubject$.asObservable();
 
@@ -2656,10 +2764,14 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('changeTab', () => {
-    it('should set selectedTab to 0 when order detail and order delivery froms are invalid', () => {
+    beforeEach(() => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
 
+      component.tabs = getTabValues();
+    })
+
+    it('should set selectedTab to 0 when order detail and order delivery froms are invalid', () => {
       fixture.detectChanges();
       component["changeTab"](false, false);
 
@@ -2667,9 +2779,6 @@ describe('OrderDetailsComponent', () => {
     });
 
     it('should set selectedTab to 1 when order detail is invalid and order delivery is valid', () => {
-      const fixture = TestBed.createComponent(OrderDetailsComponent);
-      const component = fixture.componentInstance;
-
       fixture.detectChanges();
       component["changeTab"](false, true);
 
@@ -2682,6 +2791,7 @@ describe('OrderDetailsComponent', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const orderFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
+      component.tabs = getTabValues();
 
       mockOrder.phaseType = PhaseTypeEnum.Quote;
       orderFacade.order$ = of(mockOrder);
@@ -2695,6 +2805,7 @@ describe('OrderDetailsComponent', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const orderFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
+      component.tabs = getTabValues();
 
       mockOrder.phaseType = PhaseTypeEnum.Order;
       orderFacade.order$ = of(mockOrder);
@@ -2706,12 +2817,17 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('UpdateTextOfTooltip', () => {
-    it('should set the tooltipText to empty when no supplier was selected', () => {
-      const event = ({ selectedItem: { name: "" }});
-      const fixture = TestBed.createComponent(OrderDetailsComponent);
-      const component = fixture.componentInstance;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      component = fixture.componentInstance;
+      component.tabs = getTabValues();
 
       fixture.detectChanges();
+    })
+
+    it('should set the tooltipText to empty when no supplier was selected', () => {
+      const event = ({ selectedItem: { name: "" }});
       component.updateTextOfTooltip(event);
 
       expect(component.tooltipText).toEqual("");
@@ -2719,13 +2835,24 @@ describe('OrderDetailsComponent', () => {
 
     it('should set the tooltipText to name of item selected by user from dropdown', () => {
       const event = ({ selectedItem: {name:"test" }});
-      const fixture = TestBed.createComponent(OrderDetailsComponent);
-      const component = fixture.componentInstance;
 
-      fixture.detectChanges();
       component.updateTextOfTooltip(event);
 
       expect(component.tooltipText).toEqual("test");
     });
   });
+
+  describe('isDeliveryTabActive', () => {
+    [true, false]
+    .forEach((value) => {
+      it(`should return ${value} if the delivery tab is active`, () => {
+        component.tabs[0].active = !value;
+        component.tabs[1].active = value;
+
+        let result = component.isDeliveryTabActive();
+
+        expect(result).toEqual(value);
+      })
+    })
+  })
 });

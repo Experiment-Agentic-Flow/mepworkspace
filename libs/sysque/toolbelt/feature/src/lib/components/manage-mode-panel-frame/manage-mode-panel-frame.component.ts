@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -29,7 +29,7 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   systemInfo$: Observable<SystemInfo[]>;
   state: SysqueElectricalState = new SysqueElectricalState();
   system: string = '';
-  menuItems: any[] = [
+  menuItems: any[] =  [
     { label: 'Create System', disabled: false },
     { label: 'Rename System', disabled: this.system === '' },
     { label: 'Remove System', disabled: this.system === '' },
@@ -46,6 +46,15 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
 
   ngAfterViewInit(): void {
+    this.state = this.isSystemSource
+      ? this.facade.getManageModeSourceState()
+      : this.facade.getManageModeDestinationState();
+    this.system = this.state.selectedSystem;
+    this.menuItems = [
+      { label: 'Create System', disabled: false },
+      { label: 'Rename System', disabled: this.system === '' },
+      { label: 'Remove System', disabled: this.system === '' },
+    ];
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.state.fittingList;
@@ -54,19 +63,15 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.state = this.isSystemSource
-      ? this.facade.getManageModeSourceState()
-      : this.facade.getManageModeDestinationState();
-    this.systemInfo$ = of(this.state.systemList);
-    this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList = this.state.fittingList;
-    this.fittingsList$ = of(this.state.fittingList);
   }
 
   onValueChanged(e: any) {
-    if (e.value === undefined) {
-      return;
-    }
+    if (e.value === undefined) return;
+
+    this.state.selectedSystem = e.value;
+    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
+    this.menuItems[1].disabled = this.system === '';
+    this.menuItems[2].disabled = this.system === '';
 
     this.clearFittingsAndCategories();
     this.initializeSystem(e.value);
@@ -115,31 +120,7 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     this.updateState();
   }
 
-  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
-    this.tooltipItems = [
-      { header: 'FittingType', value: fittingItem.fittingType, valueAsArray: [] },
-      { header: 'Angle', value: fittingItem.angle, valueAsArray: [] },
-      { header: 'Connectors', value: fittingItem.connectors, valueAsArray: [] },
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer, valueAsArray: [] },
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray: [] },
-      { header: 'Shape', value: fittingItem.shape, valueAsArray: [] },
-      { header: 'Length', value: fittingItem.lengthTooltip, valueAsArray: [] },
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray: [] },
-      { header: 'Service Color', value: fittingItem.serviceColor, valueAsArray: [] },
-      { header: 'Lead Length', value: fittingItem.leadLength, valueAsArray: [] },
-      { header: 'Bend Radius', value: fittingItem.bendRadius, valueAsArray: [] },
-    ];
-
-    return (this.tooltipItems = this.tooltipItems.filter(
-      (x) => x.value !== '' && x.value !== null && x.value !== undefined
-    ));
-  }
-
   onCategoryChanged(e: any) {
-    if (e.value === undefined) {
-      return;
-    }
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
@@ -150,6 +131,10 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   handleContextMenuItem(item: string) {
+    const scope = this.isSystemSource
+      ? GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE
+      : GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE;
+    this.facade.updateLocalStorage('scope', scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case 'Create System':
@@ -185,6 +170,12 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   storageEventListener(event: StorageEvent) {
+    const systemActions = [
+      GlobalConstants.SYSTEM_CREATION_SUCCESS,
+      GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+    ];
+
     if (event && event.key === GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE) {
       this.state = event.newValue && JSON.parse(event.newValue);
     }
@@ -192,11 +183,25 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     if (event && event.key === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
       this.state = event.newValue && JSON.parse(event.newValue);
     }
+
+    if (event && systemActions.includes(event.key)) {
+      this.facade.updateSystemList();
+      this.systemInfo$ = this.facade.selectSystems();  
+    }
+
+    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+      this.categoryList$ = of([]); 
+      this.fittingsList$ = of([]);
+      this.fittingsList = []; 
+      
+    }
+
   }
 
   updateState() {
     this.isSystemSource
       ? this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state)
       : this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
+
   }
 }

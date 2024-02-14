@@ -233,4 +233,15 @@ describe('SymbolPointsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
+
+  describe('toggleManageSymbolPoints()', () => {
+    [true, false].forEach((value) => {
+      it(`shout set the value for manageSymbolPointsSignal = ${value}`, () => {
+        const subject = TestBed.inject(SymbolPointsFacade);
+        subject.toggleManageSymbolPoints(value);
+
+        expect(subject.manageSymbolPointsSignal()).toBe(value);
+      });
+    });
+  });
 });

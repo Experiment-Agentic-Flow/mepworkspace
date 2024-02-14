@@ -7,7 +7,7 @@ import {
   CountTakeoffAnnotation,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { PENDING_MULTI_DRAWING_LINK_ID } from 'libs/shared/estimating/annotations/model/src/lib/server/annotation-domain/annotations/common-annotation-props';
+import { PENDING_MULTI_DRAWING_LINK_ID } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Provides information about annotations, annotation groups or annotation objects (fabric canvas objects that represent annotations).

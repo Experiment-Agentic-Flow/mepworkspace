@@ -85,7 +85,7 @@
       "hvac": "CVC",
       "search": "Rechercher",
       "lastUpdatedDate": "Last Updated",
-      "projectName": "[Project]"
+      "projectName": "Projet"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",
@@ -109,5 +109,6 @@
   "projectPlaceholder": "Sélectionner un projet",
   "requiredProject": "Le projet est requis",
   "createNewProject": "Créer un nouveau projet",
-  "allEstimates": "[All Estimates]"
+  "allEstimates": "Toutes les offres",
+  "projectWithoutAccess":"Projet sans accès"
 }

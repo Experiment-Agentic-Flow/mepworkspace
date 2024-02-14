@@ -4,13 +4,13 @@ const libName = "shared-estimating-custom-assemblies-model";
 const workspacePath = "../../../../../"; // Same as baseConfig
 const jestJunitPath = "../../";
 
+const { pathsToModuleNameMapper } = require('ts-jest');
+const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
+
 export default {
   ...baseConfig,  
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  moduleNameMapper: {
-    "^@/(.*)$": "<rootDir>/src/$1",
-    "^@hcworkspace/(.*)$": `<rootDir>${workspacePath}libs/$1/src/index.ts`,
-  },
+  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {

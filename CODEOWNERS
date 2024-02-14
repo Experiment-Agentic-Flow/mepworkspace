@@ -18,7 +18,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_teleanu@trimble.com andrew_rutter@trimble.com andrii_ovchar@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com taras_lukhymenko@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
 @@@BlackPanthers		   thyagarajan_nithyanandam@trimble.com gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com
-@@@SysQue                  bianca_brinzoi@trimble.com emanuela_fenechiu@trimble.com hicham_hassani@trimble.com
+@@@SysQue                  bianca_brinzoi@trimble.com emanuela_fenechiu@trimble.com hicham_hassani@trimble.com cristina_suliman@trimble.com mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com teodora_anton@trimble.com
 
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
@@ -92,6 +92,7 @@ libs/hcui/wbs/	                                    @@Quantum
 
 libs/livecount/	                                    @@PinkPanther @@Phoenix @@Galaxy
 libs/livecount/connect-viewer/                      @@BlackPanthers
+libs/livecount/jobs/                                @@PinkPanther
 libs/livecount/mep-grid-views/                      @@BlackPanthers
 libs/livecount/models/                              @@BlackPanthers
 libs/livecount/projects/                            @@PinkPanther
@@ -111,7 +112,7 @@ libs/shared/estimating/autocount/	                @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
 libs/shared/estimating/custom-assemblies/	        @@Atom
 libs/shared/estimating/drawings/                    @@PinkPanther
-libs/shared/estimating/estimates/                   @@Beethoven @@Quantum
+libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff/	        @@PinkPanther @@Phoenix
 libs/shared/estimating/symbol-points/               @@PinkPanther
 
@@ -125,7 +126,7 @@ libs/shared/platform/gainsight/                     @@EstimationMepGroup
 libs/shared/platform/mep-authenticate/	            @@EstimationMepGroup
 libs/shared/platform/mep-contacts/	                @@EstimationMepGroup
 libs/shared/platform/mep-license/	                @@EstimationMepGroup @@Quantum
-libs/shared/platform/projects/                      @@Beethoven @@Phoenix
+libs/shared/platform/projects/                      @@Beethoven @@Blaze @@Phoenix @@PinkPanther
 libs/shared/platform/project-files/                 @@PinkPanther @@BlackPanthers
 libs/shared/platform/terms-of-service/	            @@Quantum
 

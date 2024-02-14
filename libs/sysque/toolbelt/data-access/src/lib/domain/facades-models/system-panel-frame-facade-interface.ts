@@ -1,34 +1,77 @@
-import { InjectionToken } from "@angular/core";
-import { Observable } from "rxjs";
-import { Item } from "../item";
-import { TabDescription } from "../tab-description";
-import { SystemInfo } from "../system-info";
-import { SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
-import { TooltipItem } from "../tooltip-item";
+import { InjectionToken } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Item } from '../item';
+import { TabDescription } from '../tab-description';
+import { SystemInfo } from '../system-info';
+import { BooleanObject, SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
+import { TooltipItem } from '../tooltip-item';
+import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
+import { DownloadFamiliesReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes";
 
-export interface ISystemPanelFrameFacade{
-    
-    getAddFittingState():SysqueElectricalState;
 
-    getDockedState():SysqueElectricalState;
+export interface ISystemPanelFrameFacade {
+  getAddFittingState(): SysqueElectricalState;
 
-    getStateChangeNotifications():Observable<string>;
+  getDockedState(): SysqueElectricalState;
 
-    notifyGetFittingsListAction(system: string, value: any): unknown;
+  notifyGetFittingsListAction(system: string, value: any): unknown;
 
-    notifyGetCategoryListAction(systemName: string):void;
+  notifyGetCategoryListAction(systemName: string): void;
 
-    selectCategories(): Observable<TabDescription[]>;
+  selectCategories(): Observable<TabDescription[]>;
 
-    updateLocalStorage(key: string, value: any):any;
+  updateLocalStorage(key: string, value: any): any;
 
-    sendPopupRoutingAction(route:string, width:number, height:number):any;
+  sendPopupRoutingAction(route: string, width: number, height: number): any;
 
-    selectFitting():Observable<Item[]>;
+  selectFitting(): Observable<Item[]>;
 
-    selectSystems():Observable<SystemInfo[]>;
+  selectSystems(): Observable<SystemInfo[]>;
 
-    getTooltipItemInfo(fittingItem: Item): TooltipItem[];
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[];
+
+  selectDockablePanelList(): Observable<PanelDetails[]>;
+
+  notifyGetDockablePanelListAction(): void;
+
+  checkPanelType(systemName: string): void;
+
+  selectPanelType(): Observable<BooleanObject>;
+
+  getCircuitList(projectName: string, panelName: string): void;
+
+  selectCircuitList(): Observable<string[]>;
+
+  getLocalStorage(key: string): any;
+
+  getDockableVars(systemName: string): void;
+
+  selectDockableVars(): Observable<boolean[]>;
+
+  updateHangerNeeded(systemName: string, isChecked: boolean): void;
+
+  selectHangerNeeded(): Observable<BooleanObject>;
+
+  updateClearance(systemName: string, isChecked: boolean): void;
+
+  selectClearance(): Observable<BooleanObject>;
+
+  getProjectList(systemName: string): void;
+
+  selectProjectList(): Observable<string[]>;
+
+  getWireFillList(projectName: string): void;
+
+  selectWireFillList(): Observable<string[]>;
+
+  updateSystemList(): void;
+    updateSystemList():void;
+
+    downloadUnreferencedFamilies(systemName: string): boolean;
+
+    checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
 }
 
-export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>('SYSTEM_PANEL_FRAME_FACADE_TOKEN');
+export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(
+  'SYSTEM_PANEL_FRAME_FACADE_TOKEN'
+);

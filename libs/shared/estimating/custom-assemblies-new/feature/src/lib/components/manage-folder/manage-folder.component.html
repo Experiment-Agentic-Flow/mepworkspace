@@ -1,0 +1,95 @@
+<div
+  *transloco="let t"
+  class="manage-folder-container"
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="medium"
+  mepSpinnerPosition="right"
+>
+  <dx-popup
+    id="manageFolderPopUp"
+    [width]="400"
+    [height]="'auto'"
+    [(visible)]="isPopUpVisible"
+    [dragEnabled]="false"
+    [showCloseButton]="false"
+    [hideOnOutsideClick]="false"
+    [tabIndex]="-1"
+    title="{{ isEditFolder ? t('assemblies.manageFolder.editFolder') : t('assemblies.manageFolder.createNewFolder') }}"
+    [wrapperAttr]="{ class: 'manage-folder-dialog' }"
+    (onHiding)="onPopupHiding($event)"
+  >
+    <dxi-toolbar-item toolbar="top" location="after">
+      <button id="closeManageFolderPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
+        <i #closeIconBtn class="ticons ticons-content_close"></i>
+      </button>
+      <dx-tooltip
+        [target]="closeIconBtn"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('assemblies.manageFolder.closeButtonTooltip') }}</p>
+        </div>
+      </dx-tooltip>
+    </dxi-toolbar-item>
+
+    <div *dxTemplate="let data of 'content'">
+      <form [formGroup]="manageFolderForm" id="manageFolderForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+        <div class="form-group">
+          <label class="theme-input-label theme-input-required-asterisk">{{
+            t('assemblies.manageFolder.folderNameLabel')
+          }}</label>
+          <input
+            id="folderName"
+            class="theme-input input-with-clearinput-with-clear"
+            [class.invalid]="showWarningForInvalidFolderName || invalidFolderName"
+            name="folderName"
+            formControlName="folderName"
+            (keypress)="onFolderNameKeyPress($event)"
+            [placeholder]="t('assemblies.manageFolder.folderNamePlaceholder')"
+            mepClearButton
+            (clearButtonClicked)="onResetError($event)"
+          />
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidFolderName">
+            {{ t('assemblies.manageFolder.folderNameRequired') }}
+          </label>
+          <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidFolderName">
+            {{ t(errorKey) }}
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-container" *ngIf="!isEditFolder">
+            <input
+              type="checkbox"
+              #addTopLevelFolder
+              id="addTopLevelFolder"
+              name="addTopLevelFolder"
+              formControlName="addTopLevelFolder"
+            />
+            <span> {{ t('assemblies.manageFolder.addTopLevelFolder') }}</span>
+          </label>
+        </div>
+      </form>
+    </div>
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-secondary" id="btnCancelNewFolder" (click)="closePopUp()">
+        {{ t('assemblies.manageFolder.cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button
+        class="theme-button-primary"
+        id="btnCreateFolder"
+        form="manageFolderForm"
+        type="submit"
+        [disabled]="isDisabledSaveButton"
+      >
+        {{ isEditFolder ? t('assemblies.manageFolder.save') : t('assemblies.manageFolder.create') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>
