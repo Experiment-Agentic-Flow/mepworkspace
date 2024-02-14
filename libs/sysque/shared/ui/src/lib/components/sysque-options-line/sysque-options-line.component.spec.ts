@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueOptionsLineComponent } from './sysque-options-line.component';
 import { CableTrayComponent } from '../../../../../../toolbelt/feature/src/lib/components/workspace/annotation-settings/annotation-settings-tab/cable-tray/cable-tray.component';
@@ -69,4 +73,15 @@ describe('SysqueOptionsLineComponent', () => {
     component.toggleItem(item);
     expect(component.itemToggled.emit).toHaveBeenCalledWith(item);
   });
+
+  it('should update value and emit event when onValueChanged is called', () => {
+    component.sysqueOption = [
+      { title: 'title1', content: CableTrayComponent, expended:false, enabled: true},
+      { title: 'title2', content: CableTrayComponent, expended:true, enabled: false }
+    ] as SysqueOptionLineVM[];
+    jest.spyOn(component.switchClicked, 'emit');
+    component.onSwitchClick(component.sysqueOption[0]);
+    expect(component.switchClicked.emit).toHaveBeenCalledWith({ title: 'title1', content: CableTrayComponent, expended:false, enabled: true});
+  });
+
 });

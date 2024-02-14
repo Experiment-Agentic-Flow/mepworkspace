@@ -20,6 +20,8 @@ import {
   ApplyIdKey,
   ApplyIdReducer,
   ApplyIdEffects,
+  AnnotationSettingsEffects,
+  AnnotationSettingsKey,
   ImportScheduleKey,
   ImportScheduleReducer,
   ImportScheduleEffects,
@@ -32,7 +34,8 @@ import {
   AddFittingPopupFacade,
   AddFittingPanelFrameFacade,
   ManageModePanelFrameFacade,
-
+  AnnotationSettingsReducer,
+  AnnotationSettingsFacade
 
 } from '@hcworkspace/sysque/toolbelt/feature';
 
@@ -40,7 +43,7 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { AuthGuard } from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager, AnnotationSettingsService } from '@hcworkspace/sysque/toolbelt/utils';
 import { ConfigurationLocationKey, ConfigurationLocationReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-reducer';
 import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-effects';
 import { ImportScheduleFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-schedule/import-schedule-facade';
@@ -75,6 +78,7 @@ import { REMOVE_SYSTEM_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src
 import { ABOUT_DIALOG_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 
 @NgModule({
   declarations: [AppComponent],
@@ -100,6 +104,7 @@ import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/sr
     StoreModule.forFeature(ConfigurationLocationKey, ConfigurationLocationReducer),
     StoreModule.forFeature(CurateSearchKey, CurateSearchReducer),
     StoreModule.forFeature(FittingTreeViewKey, FittingTreeViewReducer),
+    StoreModule.forFeature(AnnotationSettingsKey, AnnotationSettingsReducer),
 
     EffectsModule.forFeature([
       ToolbeltEffects,
@@ -109,6 +114,7 @@ import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/sr
       ConfigurationLocationEffects,
       CurateSearchEffects,
       FittingTreeViewEffects,
+      AnnotationSettingsEffects
     ]),
     StoreDevtoolsModule.instrument({ maxAge: 25 }),
   ],
@@ -124,6 +130,7 @@ import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/sr
     CurateSearchService,
     LocalStorageService,
     SystemStateManager,
+    AnnotationSettingsService,
     { provide: CURATE_SEARCH_FACADE_TOKEN, useClass: CurateSearchFacade },
     { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useClass: ConfigurationLocationFacade },
     { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useClass: FittingTreeViewFacade },
@@ -146,6 +153,7 @@ import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/sr
     { provide: SYSQUE_TOOLTIP_FACADE_TOKEN, useClass: SysqueTooltipFacade },
     { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useClass: AddFittingPanelFrameFacade },
     { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useClass: ManageModePanelFrameFacade },
+    { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useClass: AnnotationSettingsFacade}
 
   ],
   bootstrap: [AppComponent],

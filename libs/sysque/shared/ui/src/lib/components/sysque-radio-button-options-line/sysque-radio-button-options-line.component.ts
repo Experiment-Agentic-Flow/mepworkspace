@@ -1,4 +1,8 @@
-import { Component, Input, OnInit } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SysqueRadioButtonVM } from '../../models/sysque-radio-button-vm';
 
 
@@ -10,6 +14,7 @@ import { SysqueRadioButtonVM } from '../../models/sysque-radio-button-vm';
 export class SysqueRadioButtonOptionsLineComponent implements OnInit{
   @Input() label: string;
   @Input() radioGroupItems: SysqueRadioButtonVM[]; 
+  @Output() valueChanged = new EventEmitter<any>();
 
   items: any[] = [];
   value: string = "";
@@ -18,6 +23,11 @@ export class SysqueRadioButtonOptionsLineComponent implements OnInit{
     for(let value of this.radioGroupItems){
       this.items.push(value.label);
     }
-    this.value = this.radioGroupItems.find(x => x.isChecked).label;
+    this.value = this.radioGroupItems.find(x => x.isChecked)?.label;
+  }
+
+  onValueChanged($event: any) {
+    this.value = $event.value;
+    this.valueChanged.emit($event);
   }
 }
