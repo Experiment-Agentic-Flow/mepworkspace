@@ -79,7 +79,11 @@ const estimatesReducer = createReducer(
   on(EstimateActions.loadEstimatesInfo, (state) => ({ ...state, loaded: false, estimateLaborChangeSaving: false })),
   on(EstimateActions.loadEstimatesInfoSuccess, (state, action) => ({
     ...state,
-    allEstimatesInfo: action.estimates.map((estimate) => ({ id: estimate.id, name: estimate.name, projectId: estimate.projectId})),
+    allEstimatesInfo: action.estimates.map((estimate) => ({
+      id: estimate.id,
+      name: estimate.name,
+      projectId: estimate.projectId,
+    })),
     loaded: true,
   })),
   on(EstimateActions.loadEstimate, (state, action) => ({
@@ -99,10 +103,6 @@ const estimatesReducer = createReducer(
       loadedEstimate: loadedEstimate,
     };
   }),
-  on(EstimateActions.unloadEstimate, (state, action) => ({
-    ...state,
-    loadedEstimate: null,
-  })),
   on(EstimateActions.updateEstimates, (state, action) => ({ ...state, loadedEstimates: action.updatedEstimates })),
   on(EstimateActions.loadEstimateFirstDrawingSuccess, (state, action) => {
     const index = state.loadedEstimates.findIndex((estimate: Estimate) => estimate.id === action.drawing.estimateId);

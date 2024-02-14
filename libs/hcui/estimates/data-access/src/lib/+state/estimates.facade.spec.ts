@@ -374,4 +374,16 @@ describe('HcuiEstimatesFacade', () => {
       HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects })
     );
   });
+
+  it('should dispatch a unloadEstimate action when unloadEstimate() is called', () => {
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+
+    subject.unloadEstimate();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(HcuiEstimateActions.unloadEstimate());
+  });
 });

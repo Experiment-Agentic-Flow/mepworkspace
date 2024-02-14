@@ -71,10 +71,6 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.loadEstimate({ id }));
   }
 
-  unloadEstimate() {
-    this.store.dispatch(EstimateActions.unloadEstimate());
-  }
-
   loadThumbNails(estimateIds: string[]) {
     this.store.dispatch(EstimateActions.loadThumbNails({ estimateIds }));
   }

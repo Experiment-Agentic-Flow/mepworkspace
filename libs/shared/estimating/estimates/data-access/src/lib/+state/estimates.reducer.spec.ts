@@ -122,16 +122,8 @@ describe('Estimates Reducer', () => {
 
     it('should return set the list of known EstimatesInfo', () => {
       const estimates = [
-        createEstimatesInfo(
-          'PRODUCT-AAA',
-          'name',
-          'projectId'
-        ),
-        createEstimatesInfo(
-          'PRODUCT-BBB',
-          'name',
-          'projectId'
-        ),
+        createEstimatesInfo('PRODUCT-AAA', 'name', 'projectId'),
+        createEstimatesInfo('PRODUCT-BBB', 'name', 'projectId'),
       ];
 
       const action = EstimateActions.loadEstimatesInfoSuccess({ estimates });
@@ -385,20 +377,6 @@ describe('Estimates Reducer', () => {
       );
 
       expect(result.loadedEstimate).toEqual(loadedEstimate);
-    });
-  });
-
-  describe('unloadEstimate', () => {
-    it('should set loadedEstimate to null', () => {
-      const previousState = <EstimatesState>{
-        loadedEstimate: {
-          id: 'estimate-id-1',
-          name: 'latest-estimate-1',
-        } as Estimate,
-      };
-      const result = reducer(previousState, EstimateActions.unloadEstimate());
-
-      expect(result.loadedEstimate).toBeNull;
     });
   });
 

@@ -31,5 +31,4 @@ export interface Estimate {
   isModelBased: boolean;
   subJobs?: SubJob[];
   projectId: string;
-  projectName?: string;
 }

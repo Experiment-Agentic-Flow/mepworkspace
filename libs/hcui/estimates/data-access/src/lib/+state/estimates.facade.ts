@@ -81,4 +81,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   loadCustomerEstimates(userProjects) {
     this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates({ userProjects }));
   }
+
+  unloadEstimate() {
+    this.store.dispatch(HcuiEstimateActions.unloadEstimate());
+  }
 }
