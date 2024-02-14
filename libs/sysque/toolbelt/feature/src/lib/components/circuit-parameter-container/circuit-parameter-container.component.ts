@@ -2,6 +2,7 @@ import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular
 import { SpecificationSettingsInfo } from '../../models/specification-settings';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ISpecificationSettingsFacade, SPECIFICATION_SETTINGS_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/specification-settings-facade-interface';
+import { SpecificationStates } from '../../models/specification-states';
 
 @Component({
   selector: 'sysque-circuit-parameter-container',
@@ -29,7 +30,7 @@ export class CircuitParameterContainerComponent implements OnInit {
   showConduitFilter = false;
   showContainmentFilter = false;
   showPanelCircuitFilter = false;
-  projects = ['project1', 'project2', 'project3'];  
+  projects = ['project1', 'project2', 'project3'];
 
   constructor(@Inject(SPECIFICATION_SETTINGS_FACADE_TOKEN) private specFacade: ISpecificationSettingsFacade) {
     this.menuState.set(SpecificationStates.Circuits, true);
@@ -60,13 +61,15 @@ export class CircuitParameterContainerComponent implements OnInit {
   }
 
   onClick(targetKey: number) {
-    this.menuState.forEach((value, key) => {
-      if (key === targetKey) {
-        this.menuState.set(key, true);
-      } else {
-        this.menuState.set(key, false);
-      }
-    });
+    if (targetKey && [0, 1, 2, 3].includes(targetKey)) {
+      this.menuState.forEach((value, key) => {
+        if (key === targetKey) {
+          this.menuState.set(key, true);
+        } else {
+          this.menuState.set(key, false);
+        }
+      });
+    }
 
     switch (targetKey) {
       case 0:
@@ -89,15 +92,8 @@ export class CircuitParameterContainerComponent implements OnInit {
   }
 
   onAddProject() {
-    
-  }
-}
 
-export enum SpecificationStates {
-  Circuits = 0,
-  Conduits = 1,
-  Containments = 2,
-  PanelAndCircuits = 3
+  }
 }
 
 // This is just for UI purpose

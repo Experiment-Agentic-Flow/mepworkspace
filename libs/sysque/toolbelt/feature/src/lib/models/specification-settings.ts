@@ -1,4 +1,4 @@
-import { SpecificationStates } from "../components/circuit-parameter-container/circuit-parameter-container.component";
+import { SpecificationStates } from "./specification-states";
 
 export class SpecificationSettingsInfo {
     selectedTabName: SpecificationStates;

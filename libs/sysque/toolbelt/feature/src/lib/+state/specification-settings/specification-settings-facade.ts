@@ -11,13 +11,15 @@ import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 })
 export class SpecificationSettingsFacade implements ISpecificationSettingsFacade {
     constructor(public backendService: BackendService) { }
-    
+
     closeWindow() {
         this.backendService.messageHandler.sendRequest('OnCloseWindow');
     }
 
     windowResize(height: number) {
-        this.backendService.messageHandler.sendRequest('ChangeHeight', [height]);
+        if (height > 0) {
+            this.backendService.messageHandler.sendRequest('ChangeHeight', [height]);
+        }
     }
 
     showWindow() {
