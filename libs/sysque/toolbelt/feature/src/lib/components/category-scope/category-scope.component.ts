@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -13,7 +13,7 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })
-export class CategoryScopeComponent {
+export class CategoryScopeComponent implements AfterViewInit {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
@@ -21,6 +21,7 @@ export class CategoryScopeComponent {
   @Input() defaultCategory: string;
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
+  @Input() key: string;
   fittings: Item[];
   defaultItems: any;
   isSelectBoxVisible = false;
@@ -33,13 +34,22 @@ export class CategoryScopeComponent {
   showClose = false;
   downloadProgress = 10;
   dockedState = new SysqueElectricalState();
-
+  targetWidth: number = window.innerWidth - 300;
+  targetHeight: number;
+  imageContainerWidth:number;
+  // this one can be any, 
+  // because will be used in the clearTimeout-browser-function 
+  tooltipTimeout: any; 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
+  ngAfterViewInit(): void {
+    this.adjustChildWidth();
+
+  }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
   @ViewChild('selectBoxContainer', { read: ElementRef }) selectBoxContainer: ElementRef;
-
+  @ViewChild('categoryContainer') categoryContainer: ElementRef;
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
     this.contextMenus?.forEach((contextMenu) => {
@@ -60,6 +70,7 @@ export class CategoryScopeComponent {
       }
     }
   }
+
 
   updateMenuItems(item){
     if(!this.isMenuUpdated){
@@ -123,13 +134,22 @@ export class CategoryScopeComponent {
     this.categoryChanged.emit(e);
   }
 
-  tooltipMouseEnter(i: number) {
-    this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
 
+  tooltipMouseEnter(i: number) {
     for (let index = 0; index < this.fittingsList.length; index++) {
-      index === i
-        ? (this.fittingsList[index].tooltipVisible = true)
-        : (this.fittingsList[index].tooltipVisible = false);
+      if(index !== i){
+        this.fittingsList[index].tooltipVisible = false;
+      }
+      else{
+        // Cancel any existing timeout to prevent 
+        // multiple tooltips from being scheduled
+        if (this.tooltipTimeout) {
+          clearTimeout(this.tooltipTimeout);
+        }
+        this.tooltipTimeout = setTimeout(() => {
+          this.fittingsList[i].tooltipVisible = true;
+        }, 600);
+      }
     }
   }
 
@@ -142,4 +162,60 @@ export class CategoryScopeComponent {
       }
     }
   }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    // Handle the resize event here
+    console.log('Window resized to:', event.target.innerWidth, 'x', event.target.innerHeight);
+
+    this.targetWidth =  event.target.innerWidth - 300;
+    console.log('Window real resized to :' , this.targetWidth, this.targetHeight);
+
+    this.adjustChildWidth();
+
+
+  }
+
+  private adjustChildWidth() {
+    // Calculate the child width based on the parent div's current width
+    // This example sets the child width to be 50% of the parent, but adjust as needed
+    this.imageContainerWidth = this.categoryContainer.nativeElement.offsetWidth * 0.5;
+  }
+
+
+  getWidth(){
+    if(this.manageMode){
+      return '480';
+    }
+    if(this.addFittingMode){
+      return '410';
+    }
+    else{
+      return this.targetWidth
+    }
+  }
+
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
+    let tooltipItems = [
+      { header: 'FittingType', value: fittingItem.fittingType , valueAsArray:[]},
+      { header: 'Angle', value: fittingItem.angle , valueAsArray:[]},
+      { header: 'Connectors', value: fittingItem.connectors , valueAsArray:[]},
+      { header: 'Position', value: fittingItem.displayPosition, valueAsArray:[] },
+      { header: 'Manufacturer', value: fittingItem.manufacturer , valueAsArray:[]},
+      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray:[] },
+      { header: 'Shape', value: fittingItem.shape , valueAsArray:[]},
+      { header: 'Length', value: fittingItem.lengthTooltip , valueAsArray:[]},
+      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray:[]},
+      { header: 'Service Color', value: fittingItem.serviceColor , valueAsArray:[]},
+      { header: 'Lead Length', value: fittingItem.leadLength , valueAsArray:[]},
+      { header: 'Bend Radius', value: fittingItem.bendRadius , valueAsArray:[]}
+    ];
+    return tooltipItems = tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
+}
+
+
+addFittingClickedNotification() {
+ // this.localStorageService.updateStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, value);
+  //this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE,  this.dockedState);
+}
 }

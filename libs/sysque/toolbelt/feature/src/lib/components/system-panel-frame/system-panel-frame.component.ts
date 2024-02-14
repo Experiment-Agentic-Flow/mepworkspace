@@ -101,9 +101,10 @@ export class SystemPanelFrameComponent implements OnInit {
 
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
   }
-
  
   onValueChanged(e: any) {
+    // mock
+    this.isPanelSystem = !this.isPanelSystem;
     if (e.value === undefined) {
       return;
     }
@@ -115,6 +116,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
+
   }
 
   private clearFittingsAndCategories() {

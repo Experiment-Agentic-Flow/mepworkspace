@@ -6,8 +6,17 @@
     'manage-mode': manageMode ? true : false
   }"
 >
-  <div style="display: flex; height: 30px">
-    <sysque-select-system (valueChanged)="onValueChanged($event)" [systemInfo$]="stateSystemInfo$" [selectedSystem]="dockedState.selectedSystem"></sysque-select-system>
+<div style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 98vh; width: -webkit-fill-available;">
+  <div style="display: flex; height: 30px; width: -webkit-fill-available">
+    <sysque-select-system 
+      (valueChanged)="onValueChanged($event)"
+       [systemInfo$]="stateSystemInfo$" 
+       [selectedSystem]="dockedState.selectedSystem"
+       [panelName]="'systemPanel'"
+       [ngStyle]="{width: '-webkit-fill-available'}"
+       style="width: -webkit-fill-available;"
+   
+       ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
         <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
@@ -26,19 +35,18 @@
 
   <ng-container style="height: 350px">
     <sysque-panel-system
-      *ngIf="isPanelSystem && showAddFittingBtn"
+    *ngIf="isPanelSystem && showAddFittingBtn"
       [checkBoxConfigs]="checkBoxConfigs"
     ></sysque-panel-system>
 
     <sysque-cable-tray-system
       *ngIf="!isPanelSystem && showAddFittingBtn"
       [addFittingMode]="false"
-    ></sysque-cable-tray-system>
+    ></sysque-cable-tray-system> 
 
     <div class="apply-container" *ngIf="showAddFittingBtn">
       <div class="apply-section">Apply to Selection</div>
 
-      <div class="h-line"></div>
     </div>
 
     <sysque-category-scope
@@ -49,6 +57,7 @@
       [categoryList$]="stateCategoryList$"
       [fittingsList]="fittingsList"
       [defaultCategory]="this.dockedState.selectedCategory"
+      [key]="'sp'"
       (categoryChanged)="onCategoryChanged($event)"
     >
     </sysque-category-scope>
@@ -61,7 +70,7 @@
     }"
   >
     <sysque-add-fitting-btn *ngIf="showAddFittingBtn" (notify)="addFittingClickedNotification()"></sysque-add-fitting-btn>
-    <!-- <sysque-manage-btn *ngIf="addFittingMode && !manageMode"></sysque-manage-btn> -->
     <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
+  </div>
   </div>
 </div>
