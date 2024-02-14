@@ -77,11 +77,11 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
     this.isValidThirdHarmonic = true;
-    this.isValidTruePower = true;
+    this.isValidTruePower = this.hasVoltage();
   }
 
   get designCurrent(): number {
-    var uiDesignCurrent = decimalPlaceFormatter(this.loading!.current, this.loadingOptions!.current.decimalPlaces);
+    var uiDesignCurrent = decimalPlaceFormatter(Number(this.loading!.current), this.loadingOptions!.current.decimalPlaces);
     return uiDesignCurrent;
   }
   set designCurrent(value: number) {
@@ -89,7 +89,10 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   get powerFactor(): number {
-    var uiPowerFactor = decimalPlaceFormatter(this.loading!.powerFactor, this.loadingOptions!.powerFactor.decimalPlaces);
+    var uiPowerFactor = decimalPlaceFormatter(
+      Number(this.loading!.powerFactor),
+      this.loadingOptions!.powerFactor.decimalPlaces
+    );
     return uiPowerFactor;
   }
   set powerFactor(value: number) {
@@ -97,7 +100,10 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   get thirdHarmonic(): number {
-    var uiThirdHarmonic = decimalPlaceFormatter(this.loading!.thirdHarmonic, this.loadingOptions!.thirdHarmonic.decimalPlaces);
+    var uiThirdHarmonic = decimalPlaceFormatter(
+      Number(this.loading!.thirdHarmonic),
+      this.loadingOptions!.thirdHarmonic.decimalPlaces
+    );
     return uiThirdHarmonic;
   }
   set thirdHarmonic(value: number) {
