@@ -69,7 +69,7 @@ export class CategoryScopeComponent {
   }
 
   updateMenuItems(item: Item){
-    if(this.isMenuUpdated){
+    if(this.isMenuUpdated || !item){
       return;
     }
     switch (this.key) {
