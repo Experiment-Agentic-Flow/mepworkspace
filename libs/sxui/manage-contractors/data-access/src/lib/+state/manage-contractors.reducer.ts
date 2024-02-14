@@ -155,6 +155,13 @@ const reducer = createReducer(
   on(ManageContractorsActions.clearEditRelationshipPriceColumnData, (state) => ({
     ...state,
     priceColumns: null
+  })),
+
+  on(ManageContractorsActions.resetContractorsGridData, (state) => ({
+    ...state,
+    contractorDetails: null,
+    distributorBranches: null,
+    relationships: null
   }))
 );
 

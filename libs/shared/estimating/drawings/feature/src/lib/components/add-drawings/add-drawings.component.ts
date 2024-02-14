@@ -1,11 +1,12 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ACCEPTED_FILE_EXTENSIONS,
   ConnectFileOrFolderItem,
   FILE_TYPE,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
@@ -78,7 +79,7 @@ export class AddDrawingsComponent implements OnDestroy {
 
   constructor(
     private readonly drawingsFacade: DrawingsFacade,
-    private readonly drawingsService: DrawingsService,
+    private readonly projectFilesFacade: ProjectFilesFacade,
     private readonly stateService: StateService,
     private translocoService: TranslocoService
   ) {
@@ -127,12 +128,11 @@ export class AddDrawingsComponent implements OnDestroy {
       )
       .subscribe((selectedFiles) => {
         const downloadAllFilesPromises = selectedFiles.map((file) => {
-          const downloadFilePromise = this.drawingsService.downloadConnectFile(file.id).then((blob) => {
+          const downloadFilePromise = this.projectFilesFacade.downloadConnectFile(file.id).then((blob) => {
             return { blob, fileName: file.name, connectFileId: file.id };
           });
           return downloadFilePromise;
         });
-
         Promise.all(downloadAllFilesPromises)
           .then((files) => {
             if (files.length > 0) {
@@ -155,7 +155,7 @@ export class AddDrawingsComponent implements OnDestroy {
     try {
       const selectedProject = await this.stateService.selectedProject$.pipe(take(1)).toPromise();
 
-      const { connectFileIdPromise } = await this.drawingsFacade.uploadFileToConnect(file, selectedProject.rootId);
+      const { connectFileIdPromise } = await this.projectFilesFacade.uploadFileToConnect(file, selectedProject.rootId);
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: connectFileIdPromise }],
         this.selectedEstimateId

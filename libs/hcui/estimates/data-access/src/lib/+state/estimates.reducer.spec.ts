@@ -173,7 +173,6 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(
       <any>initialState,
       HcuiEstimateActions.duplicateEstimateSuccess({
-        isNewProject: false,
         duplicateEstimateInformation: { success: true, estimate: estimate }
       })
     );
@@ -302,7 +301,6 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(
       <any>state,
       HcuiEstimateActions.duplicateEstimateSuccess({
-        isNewProject: false,
         duplicateEstimateInformation: { success: true, estimate: <any>estimate }
       })
     );

@@ -21,6 +21,7 @@ import {
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   ItemLibraryContentProvider,
+  RecommendedItemsContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -70,6 +71,7 @@ describe('ContentProviderFactory ', () => {
     };
     const favoritesContentProvider = {};
     const assemblyFavoritesContentProvider = {};
+    const recommendedItemsContentProvider = {};
 
     const regionsIndustriesHelperMock = {
       checkIfSelectedRegionAndIndustriesAreSupported() {
@@ -91,6 +93,7 @@ describe('ContentProviderFactory ', () => {
         { provide: BuildingDataContentProvider, useFactory: () => buildingDataContentProvider },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
         { provide: FavoritesContentProvider, useFactory: () => favoritesContentProvider },
+        { provide: RecommendedItemsContentProvider, useFactory: () => recommendedItemsContentProvider },
         { provide: AssemblyFavoritesContentProvider, useFactory: () => assemblyFavoritesContentProvider },
         { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryNAElectricalProvider },
         { provide: DiscoveryNAMechanicalContentProvider, useFactory: () => discoveryNAMechanicalProvider },
@@ -140,6 +143,20 @@ describe('ContentProviderFactory ', () => {
       subject.favoritesContentProviders$.subscribe((providers) => (favoritesProviders = providers));
 
       expect(favoritesProviders).toEqual([favoritesContentProvider]);
+    });
+  });
+
+  describe('recommendedItemsContentProviders$', () => {
+    it('should return the Recommended Items content provider', () => {
+      const recommenedItemsContentProvider = TestBed.inject(RecommendedItemsContentProvider);
+      recommenedItemsContentProvider.providerKey = 'recommendedItems';
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let recommendedItemsProviders;
+      subject.recommendedItemsContentProviders$.subscribe((providers) => (recommendedItemsProviders = providers));
+
+      expect(recommendedItemsProviders).toEqual([recommenedItemsContentProvider]);
     });
   });
 

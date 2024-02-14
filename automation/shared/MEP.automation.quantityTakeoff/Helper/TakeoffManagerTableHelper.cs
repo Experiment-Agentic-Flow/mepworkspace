@@ -1,18 +1,23 @@
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.quantityTakeoff.Pages;
+using OpenQA.Selenium;
 
 namespace MEP.automation.quantityTakeoff.Helper
 {
   public class TakeoffManagerTableHelper
   {
+    private ActionsHelper _actionsHelper;
     private Spinners _spinner;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
 
     public TakeoffManagerTableHelper(
       TakeoffManagerTablePage takeoffManagerTablePage,
+      ActionsHelper actionsHelper,
       Spinners spinner)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
+      _actionsHelper = actionsHelper;
       _spinner = spinner;
     }
 
@@ -23,6 +28,12 @@ namespace MEP.automation.quantityTakeoff.Helper
       _takeoffManagerTablePage.ClickDeleteViewButtonInConfirmationDialog();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void MoveColumnFromVisibleListToHiddenList(string columnName)
+    {
+      var removeIcon = By.XPath($"//as-split-area[@id='visiblePanelSplit']//descendant::label[contains(text(), '{columnName}')]//parent::div//child::div");
+      _actionsHelper.Click(removeIcon);
     }
 
     public void RemoveItemTypeGrouping()

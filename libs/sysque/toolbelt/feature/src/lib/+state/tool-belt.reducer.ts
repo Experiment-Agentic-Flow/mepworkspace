@@ -3,17 +3,18 @@ import {  InitializeHangerSpecificationsSuccess,  InitializeRootPathSuccess,  In
   ShowSysquePopupAction,  UpdateSystemInfoSuccess,  UpdateRootPathSuccess,  getCategoryListActionSuccess,  getFittingsListActionSuccess,
   setAddFittingModeAction,  setManageModeAction,  initializeProjectListSuccess,  initializeWireFillListSuccess,  getProcessFittingStatusSuccess,
   getSystemTypeSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  InitializeDockableVariablesSuccess,  updateIsClearanceSuccess,
-  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess,} from './toolbelt.actions';
+  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess,} from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
-import { SysqueElectricalState, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { CurateSearchVm } from '../models/curate-search-vm';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
 import { GlobalConstants } from '../constants/global-constants';
+import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 export const toolBeltFeatureKey = 'ToolBelt';
 
 export interface ToolBeltState {
@@ -44,6 +45,7 @@ export interface ToolBeltState {
   isClearanceUpdated: BooleanObject;
   updatedIsOnlyFitting: BooleanObject;
   updated: BooleanObject;
+  invalidShortcut: ElectricalSettingsReturnCodes;
 }
 
 export const initialState: ToolBeltState = {
@@ -73,6 +75,7 @@ export const initialState: ToolBeltState = {
   isClearanceUpdated: { value: false } as BooleanObject,
   updatedIsOnlyFitting: { value: false } as BooleanObject,
   updated: { value: false } as BooleanObject,
+  invalidShortcut: ElectricalSettingsReturnCodes.Success
 };
 
 export const toolbeltReducer = createReducer(
@@ -180,12 +183,19 @@ export const toolbeltReducer = createReducer(
     ...state,
     isHangerUpdated: action.isHangerUpdated,
   })),
+
   on(updateIsClearanceSuccess, (state, action) => ({
     ...state,
     isClearanceUpdated: action.isClearanceUpdated,
   })),
+
   on(updateOnlyFittingSuccess, (state, action) => ({
     ...state,
     updated: action.isOnlyFittingUpdated,
-  }))
+  })),
+
+  on(CheckInvalidShortcutsSuccess, (state, action) => ({
+    ...state,
+    invalidShortcut: action.invalidShortcut
+  })),
 );

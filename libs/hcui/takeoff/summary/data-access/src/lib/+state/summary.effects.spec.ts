@@ -200,7 +200,7 @@ describe('SummaryEffects', () => {
     it('should start manufacturer pricing update and return no action', () => {
       const estLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estLineItemSummaryService, 'manufacturerPricingUpdate')
-        .withArgs('groupId', 'estimateId')
+        .withArgs('groupId', 'estimateId', true)
         .and.returnValue(of(EMPTY));
 
       const subject = TestBed.inject(SummaryEffects);
@@ -209,7 +209,7 @@ describe('SummaryEffects', () => {
       subject.manufacturerPricingUpdate$.subscribe((result) => emits.push(result));
 
       // Act
-      actions$.next(new ManufacturerPricingUpdate('groupId', 'estimateId'));
+      actions$.next(new ManufacturerPricingUpdate('groupId', 'estimateId', true));
 
       // Assert
       expect(emits).toEqual([{ type: 'NO_ACTION' }]);
