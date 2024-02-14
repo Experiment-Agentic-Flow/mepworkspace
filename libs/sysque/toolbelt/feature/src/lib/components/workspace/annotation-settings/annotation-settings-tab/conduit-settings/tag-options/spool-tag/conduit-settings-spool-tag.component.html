@@ -3,45 +3,53 @@
         [label]="placementLabel" 
         [placeholder]="placementPlaceholder" 
         [selectedValue]="placementSelectedValue"
-        [data]="placementItems">
+        [data]="placementItems"
+        (valueChanged)="onPlacementValueChanged($event)">
     </sysque-dropdown-options-line>
     <div class="offset-container">
         <sysque-number-box-options-line 
             [label]="offsetLabel" 
             [numberBoxItems]="offsetItems"
-            [showSpinButtons]="showOffsetSpinButtons">
+            [showSpinButtons]="showOffsetSpinButtons"
+            (valueChanged)="onOffsetValueChanged($event)">
         </sysque-number-box-options-line>
     </div>
     <div class="h-line"></div>
     <div class="occurrence-container">
         <sysque-check-box-options-line 
             [label]="occurrenceLabel" 
-            [checkboxItems]="occurrenceItems">
+            [checkboxItems]="occurrenceItems"
+            (valueChanged)="onOccurrenceValueChanged($event)">
         </sysque-check-box-options-line>
     </div>
     <div class="h-line"></div>
     <sysque-check-box-options-line 
         [label]="propertiesLabel" 
-        [checkboxItems]="propertiesItems">    
+        [value]="propertiesSelectedValue"
+        [checkboxItems]="propertiesItems"
+        (valueChanged)="onPropertiesValueChanged($event)">    
     </sysque-check-box-options-line>
     <div class="h-line"></div>
     <sysque-number-box-options-line 
         [label]="ignoreStraightsLabel" 
         [numberBoxItems]="ignoreStraightsItems"
-        [showSpinButtons]="ignoreStraightsSpinButtons">
+        [showSpinButtons]="ignoreStraightsSpinButtons"
+        (valueChanged)="onIgnoreStraightValueChanged($event)">
     </sysque-number-box-options-line>
     <div class="h-line"></div>
     <div class="location1-options-line">
         <sysque-location-options-line
              [label]="locationLabel"
-             [placeholder]="locationPlaceholder">
+             [placeholder]="locationPlaceholder"
+             (valueChanged)="onLocationValueChanged($event)">
         </sysque-location-options-line>
     </div>
     <div class="h-line"></div>
     <div class="location2-options-line">
     <sysque-location-options-line
         [label]="fittingLocationLabel"
-        [placeholder]="fittingLocationPlaceholder">
+        [placeholder]="fittingLocationPlaceholder"
+        (valueChanged)="onFittingsLocationValueChanged($event)">
     </sysque-location-options-line>
     </div>
 </div>

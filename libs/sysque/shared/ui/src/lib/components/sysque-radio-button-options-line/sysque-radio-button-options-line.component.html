@@ -4,7 +4,8 @@
                 <dx-radio-group 
                     [items]="items" 
                     [value]="value" 
-                    layout="horizontal">
+                    layout="horizontal"
+                    (onValueChanged)="onValueChanged($event)">
                 </dx-radio-group>
     </div>
 </div>

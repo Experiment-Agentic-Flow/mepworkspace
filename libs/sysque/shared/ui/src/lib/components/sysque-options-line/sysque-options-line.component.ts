@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SysqueOptionLineVM } from '../../models/sysque-option-line-vm';
 
@@ -12,6 +16,7 @@ export class SysqueOptionsLineComponent {
   @Output() expanded: boolean;
   @Output() enabled: boolean;
   @Output() itemToggled = new EventEmitter<any>();
+  @Output() switchClicked = new EventEmitter<any>();
   items: any[] = [];
 
   ngOnInit(): void {
@@ -46,5 +51,9 @@ export class SysqueOptionsLineComponent {
     }
 
     this.itemToggled.emit(item);
+  }
+
+  onSwitchClick(item: any): void {
+    this.switchClicked.emit(item);
   }
 }
