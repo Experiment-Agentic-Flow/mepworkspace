@@ -6,9 +6,9 @@ import {
   InitializeToolbeltAccordionGroupsSuccess, UpdateSystemInfo, UpdateSystemInfoSuccess, getCategoryListAction, getCategoryListActionSuccess,
   getFittingsListAction, getFittingsListActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess,
   InitializeRootPath, InitializeRootPathSuccess, initializeProjectListSuccess, initializeProjectList, initializeWireFillList, initializeWireFillListSuccess,
-  getProcessFittingStatus, getProcessFittingStatusSuccess, getSystemType, getSystemTypeSuccess, InitializePanelList, InitializePanelListSuccess,
-  getDockableCircuitListSuccess, getDockableCircuitList, InitializeDockableVariablesSuccess, InitializeDockableVariables, updateIsClearance,
-  updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess,
+  getProcessFittingStatus, getProcessFittingStatusSuccess, checkPanelSystem, checkPanelSystemSuccess, InitializePanelList, InitializePanelListSuccess,
+  getDockableCircuitListSuccess, getDockableCircuitList, updateIsClearance,
+  updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues,
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
@@ -152,11 +152,11 @@ export class ToolbeltEffects {
 
   GetSystemTypeAction$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(getSystemType),
+      ofType(checkPanelSystem),
       concatMap((action) =>
         this.dataInitializerService
-          .getSystemType(action.systemName)
-          .pipe(map((data: BooleanObject) => data && getSystemTypeSuccess({ isPanelType: data })))
+          .CheckPanelSystem(action.systemName)
+          .pipe(map((data: BooleanObject) => data && checkPanelSystemSuccess({ isPanelType: data })))
       )
     );
   });
@@ -183,13 +183,13 @@ export class ToolbeltEffects {
     );
   });
 
-  GetDockableVariablesAction$ = createEffect(() => {
+  GetHangerAndClearanceValuesAction$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(InitializeDockableVariables),
+      ofType(GetHangerAndClearanceValues),
       concatMap((action) =>
         this.dataInitializerService
-          .getDockVariables(action.systemName)
-          .pipe(map((data) => data && InitializeDockableVariablesSuccess({ itemList: data })))
+          .getHangerAndClearanceValues(action.systemName)
+          .pipe(map((data) => data && GetHangerAndClearanceValuesSuccess({ itemList: data })))
       )
     );
   });

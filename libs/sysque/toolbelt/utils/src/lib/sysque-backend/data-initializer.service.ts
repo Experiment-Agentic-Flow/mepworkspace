@@ -56,7 +56,7 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetRootPath);
     return of(result);
   }
-  getDockVariables(systemName: any) {
+  getHangerAndClearanceValues(systemName: any) {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetHangerAndClearanceValues, [systemName]);
     return of(result as boolean[]);
   }
@@ -80,7 +80,7 @@ export class DataInitializerService {
     return of({ value: result });
   }
 
-  getSystemType(systemName: string) {
+  CheckPanelSystem(systemName: string) {
     const result = this.messageHandler.sendRequest(GlobalConstants.CheckPanelSystem, [systemName]);
     return of({ value: result });
   }

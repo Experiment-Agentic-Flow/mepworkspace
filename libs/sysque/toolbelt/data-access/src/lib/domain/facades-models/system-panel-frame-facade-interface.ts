@@ -44,9 +44,9 @@ export interface ISystemPanelFrameFacade {
 
   getLocalStorage(key: string): any;
 
-  getDockableVars(systemName: string): void;
+  GetHangerAndClearanceValues(systemName: string): void;
 
-  selectDockableVars(): Observable<boolean[]>;
+  selectHangerAndClearanceValues(): Observable<boolean[]>;
 
   updateHangerNeeded(systemName: string, isChecked: boolean): void;
 
