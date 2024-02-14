@@ -7,6 +7,8 @@ import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import {
+  ContactResponse,
+  CreateContactRequest,
   CreateRelationshipRequest,
   ErpVendorResponse,
   Paginated,
@@ -15,12 +17,12 @@ import {
 } from '@hcworkspace/shared/content/distributor/management/model';
 import { RelationshipManagerService } from '../services/relationship-manager.service';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
-import { DistributorService } from '../services/distributor.service';
 
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;
   let mockRelationships;
   let mockErpVendorsResponse;
+  let mockContacts;
 
   beforeEach(() => {
     mockRelationships = {
@@ -105,6 +107,26 @@ describe('DistributorManagementEffects', () => {
       totalPages: 1,
     } as Paginated<ErpVendorResponse>;
 
+    mockContacts = {
+      itemCount: 2,
+      items: [
+        {
+          id: 'contact-1',
+          relationshipId: 'relationshipId-1',
+          email: 'email-1',
+        },
+        {
+          id: 'contact-2',
+          relationshipId: 'erpVendorName-2',
+          email: 'email-2',
+        },
+      ] as ContactResponse[],
+      pageNumber: 1,
+      pageSize: 2,
+      totalItems: 2,
+      totalPages: 1,
+    } as Paginated<ContactResponse>;
+
     const contractorIntegrationService = MockService(ContractorIntegrationService, {
       getErpVendors: () => EMPTY,
     });
@@ -114,6 +136,9 @@ describe('DistributorManagementEffects', () => {
       createRelationship: () => EMPTY,
       getRelationships: () => EMPTY,
       deleteRelationship: () => EMPTY,
+      getContacts: () => EMPTY,
+      createContact: () => EMPTY,
+      deleteContact: () => EMPTY
     });
 
     actions$ = new ReplaySubject(1);
@@ -518,6 +543,150 @@ describe('DistributorManagementEffects', () => {
       );
 
       expect(emits[0]).toEqual(DistributorManagementActions.deleteRelationshipFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('loadContacts', () => {
+    it('should GET contacts and dispatch loadContactsSuccess action', () => {
+      const service = TestBed.inject(RelationshipManagerService);
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const expectedResult = mockContacts;
+      service.getContacts = jasmine.createSpy('getContacts').and.returnValue(of(mockContacts));
+
+      let result;
+      effects.loadContacts$.subscribe((action) => (result = action));
+
+      actions$.next(DistributorManagementActions.loadContacts({ pageNumber: 1, pageSize: 2, distributorId: '' }));
+
+      expect(service.getContacts).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DistributorManagementActions.loadContactsSuccess({ contacts: expectedResult }));
+    });
+
+    it('should dispatch loadContactsFailure action when error is thrown from getContacts on the service ', () => {
+      const service = TestBed.inject(RelationshipManagerService);
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      service.getContacts = jasmine.createSpy('getContacts').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.loadContacts$.subscribe((action) => (result = action));
+
+      actions$.next(DistributorManagementActions.loadContacts({ pageNumber: 1, pageSize: 2, distributorId: '' }));
+
+      expect(service.getContacts).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DistributorManagementActions.loadContactsFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('createContact', () => {
+    it('should return an action when create contact got success', () => {
+      const createContactRequest = {
+        relationshipId: 'relationshipId',
+        email: 'email'
+      } as CreateContactRequest;
+
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'createContact').and.returnValue(of('contactId'));
+
+      const effect = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+
+      effect.createContact$.subscribe((result) => emits.push(result));
+      actions$.next(DistributorManagementActions.createContact({ createContactRequest }));
+
+      expect(emits[0]).toEqual(
+        DistributorManagementActions.createContactSuccess({ contactId: 'contactId' })
+      );
+      expect(relationshipManagerService.createContact).toHaveBeenCalledWith(createContactRequest);
+    });
+
+    it('should return an action when create contact got failure', () => {
+      const createContactRequest = {
+        relationshipId: 'relationshipId',
+        email: 'email'
+      } as CreateContactRequest;
+
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'createContact').and.returnValue(throwError('error'));
+
+      const effect = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+
+      effect.createContact$.subscribe((result) => emits.push(result));
+      actions$.next(DistributorManagementActions.createContact({ createContactRequest }));
+
+      expect(emits[0]).toEqual(DistributorManagementActions.createContactFailure({ errorMessage: 'error' }));
+      expect(relationshipManagerService.createContact).toHaveBeenCalledWith(createContactRequest);
+    });
+  });
+
+  describe('deleteContact', () => {
+    it('should return an action when delete contact got success', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response,
+      } as HttpResponse<Object>;
+
+      spyOn(relationshipManagerService, 'deleteContact').withArgs('1').and.returnValue(of(response));
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+      effects.deleteContact$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorManagementActions.deleteContact({
+          contactId: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteContactSuccess({ contactId : '1' }));
+    });
+
+    it('should return an action when delete contact got failed', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response,
+        body: 'unauthorized error',
+      } as HttpResponse<string>;
+
+      spyOn(relationshipManagerService, 'deleteContact').withArgs('1').and.returnValue(of(response));
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+      effects.deleteContact$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorManagementActions.deleteContact({
+          contactId: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(
+        DistributorManagementActions.deleteContactFailure({ errorMessage: 'unauthorized error' })
+      );
+    });
+
+    it('should return an action when delete contact throws error', () => {
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'deleteContact').withArgs('1').and.returnValue(throwError('error'));
+
+      const effects = TestBed.inject(DistributorManagementEffects);
+      const emits = [];
+      effects.deleteContact$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorManagementActions.deleteContact({
+          contactId: '1',
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorManagementActions.deleteContactFailure({ errorMessage: 'error' }));
     });
   });
 });

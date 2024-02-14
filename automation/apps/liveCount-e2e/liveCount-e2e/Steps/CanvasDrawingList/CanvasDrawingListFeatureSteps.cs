@@ -1,6 +1,6 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.Canvas;
 using liveCount_e2e.TestData.Circle;
+using liveCount_e2e.TestData.DefaultDrawingScales;
 using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
@@ -18,9 +18,10 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
   {
     #region Test Data
 
-    private DrawingData drawingStatus = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
-    private DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
-    private DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
+    private DrawingData drawingStatus = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[1];
+    private DefaultDrawingScales imperialScales = scales[2];
+    private DefaultDrawingScales metricScales = scales[3];
 
     #endregion Test Data
 

@@ -1,0 +1,11 @@
+<<ng-container>
+  <input
+    #fileInput
+    id="fileInput"
+    type="file"
+    [accept]="acceptedFilesExtensionsSting"
+    [multiple]="false"
+    (change)="onOpenFiles($event)"
+    (cancel)="onCancel()"
+  />
+</ng-container>
