@@ -18,6 +18,9 @@ export class RightClickMenuUpdater {
     windowName: string = '';
 
     menuItemsUpdate(item: Item, defaultCategory: string, windowName: string) : any{
+      if(!item){
+        return;
+      }
       this.windowName = windowName;
       switch(this.windowName){
         case "Dockable":
@@ -31,7 +34,7 @@ export class RightClickMenuUpdater {
 
     menuItemsUpdateDockable(item: Item, defaultCategory: string) : any{
       this.menuItems = [];
-      if(item.image === null || item.image === undefined || item.image === ''){
+      if(!item.image){
         this.menuItems.push({ text: 'Copy' }, { text: 'Delete' }, { text: 'Download Latest Fitting' });
         return this.menuItems;
       }
@@ -48,7 +51,7 @@ export class RightClickMenuUpdater {
 
     menuItemsUpdateAddFittingsAndManageMode(item: Item) : any{
       this.menuItems = [];
-      if(item.image === null || item.image === undefined || item.image === ''){
+      if(!item.image){
         this.menuItems.push({ text: 'Copy' }, { text: 'Delete' });
         return this.menuItems;
       }
