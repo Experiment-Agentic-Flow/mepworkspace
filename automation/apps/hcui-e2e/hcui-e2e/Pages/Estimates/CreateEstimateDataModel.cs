@@ -9,5 +9,6 @@ namespace hcui_e2e.Pages.Estimates
     public string Status { get; set; }
     public string EstimateId { get; set; }
     public string EstimateName { get; set; }
+    public string Industry { get; set; }
   }
 }

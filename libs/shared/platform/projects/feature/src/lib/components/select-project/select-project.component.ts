@@ -1,16 +1,16 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { take } from 'rxjs/operators';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import cloneDeep from 'lodash/cloneDeep';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-select-project',
   templateUrl: './select-project.component.html',
   styleUrls: ['./select-project.component.scss'],
 })
-export class SelectProjectComponent implements OnInit {
+export class SelectProjectComponent {
   @ViewChild('projectSelector') projectSelector: NgSelectComponent;
 
   @Input() selectedProject: ProjectResponse;
@@ -19,12 +19,10 @@ export class SelectProjectComponent implements OnInit {
   @Output() selectionChanged: EventEmitter<ProjectResponse> = new EventEmitter();
   projects: ProjectResponse[];
 
-  constructor(private projectsFacade: ProjectsFacade) {}
-
-  ngOnInit(): void {
-    this.projectsFacade.allUserProjects$.pipe(take(1)).subscribe((projects) => {
-      const projectsCopy = cloneDeep(projects);
-      this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
+  constructor(private projectsFacade: ProjectsFacade) {
+    this.projectsFacade.allUserProjects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
+      projects = cloneDeep(projects);
+      this.projects = projects.sort((a, b) => a.name.localeCompare(b.name));
     });
   }
 

@@ -13,3 +13,6 @@ export * from './lib/adapters/assembly-favorites-search.adapter';
 
 export * from './lib/models/item-library-search-results-view.model';
 export * from './lib/models/folder-view.model';
+
+export * from './lib/services/recommended-items-search.service';
+export * from './lib/adapters/recommended-items-search.adapter';
