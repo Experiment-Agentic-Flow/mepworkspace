@@ -19,11 +19,13 @@ export class RightClickMenuUpdater {
 
     menuItemsUpdate(item: Item, defaultCategory: string, windowName: string) : any{
       this.windowName = windowName;
-      if(this.windowName === "Dockable"){
-        return this.menuItemsUpdateDockable(item, defaultCategory);
-      } else if(this.windowName === "AddFittings" || this.windowName === "ManageMode"){
-        return this.menuItemsUpdateAddFittingsAndManageMode(item);
-      } 
+      switch(this.windowName){
+        case "Dockable":
+          return this.menuItemsUpdateDockable(item, defaultCategory);
+        case "AddFittings":
+        case "ManageMode":
+          return this.menuItemsUpdateAddFittingsAndManageMode(item);
+      }
       return this.menuItems;
     }
 
@@ -32,10 +34,14 @@ export class RightClickMenuUpdater {
       if(item.image === null || item.image === undefined || item.image === ''){
         this.menuItems.push({ text: 'Copy' }, { text: 'Delete' }, { text: 'Download Latest Fitting' });
         return this.menuItems;
-      }else if (item.itemType === 'ElectricalTypeItems') {
-        this.dockableElectricalTypeItems(item);
-      } else if (item.itemType === 'AddDefaultItem') {
-        this.dockableAddDefaultItems(item, defaultCategory);
+      }
+      switch (item.itemType) {
+        case 'ElectricalTypeItems':
+          this.dockableElectricalTypeItems(item);
+          break;
+        case 'AddDefaultItem':
+          this.dockableAddDefaultItems(item, defaultCategory);
+          break;
       }
       return this.menuItems;
     }
@@ -45,10 +51,14 @@ export class RightClickMenuUpdater {
       if(item.image === null || item.image === undefined || item.image === ''){
         this.menuItems.push({ text: 'Copy' }, { text: 'Delete' });
         return this.menuItems;
-      }else if (item.itemType === 'ElectricalTypeItems') {
-        this.addFittingsManageModeElectricalTypeItems();
-      } else if (item.itemType === 'AddDefaultItem') {
-        this.addFittingsManageModeAddDefaultItems(item);
+      }
+      switch (item.itemType) {
+        case 'ElectricalTypeItems':
+          this.addFittingsManageModeElectricalTypeItems();
+          break;
+        case 'AddDefaultItem':
+          this.addFittingsManageModeAddDefaultItems(item);
+          break;
       }
       return this.menuItems;
     }
@@ -57,15 +67,18 @@ export class RightClickMenuUpdater {
 
   dockableElectricalTypeItems(item: Item) {
     if (!item.isSysQueConnectOn) {
-        this.menuItems.push({ text: 'Copy' }, { text: 'Duplicate' });
+      this.menuItems.push({ text: 'Copy' }, { text: 'Duplicate' });
+
       if (!item.isEditViewSettings) {
         this.menuItems.push({ text: 'Edit' }, { text: 'Delete' });
       }
+
       if (item.id != null && item.id != '' && item.shape != 'CustomContent') {
         this.menuItems.push({ text: 'Download Latest Fitting' });
       }
+
     } else {
-        this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
+      this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
     }
   }
 
@@ -88,10 +101,11 @@ export class RightClickMenuUpdater {
   dockableTakeOffAndTakeOffCuIn(item: Item) {
     if (item.isHanger == null || (item.isHanger == '' && !item.isEnabled)) {
       this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
+
       if (item.offSetType != null && item.offSetType != '' && item.fittingType == 'MultiPort' 
-            && !item.offSetType.includes('Two Point Saddle') && !item.offSetType.includes('Kick 90')
-      ) {
-        this.menuItems.push({ text: 'Take Off-Cut In', items: this.takeOffItems });
+        && !item.offSetType.includes('Two Point Saddle') && !item.offSetType.includes('Kick 90')) {
+        
+          this.menuItems.push({ text: 'Take Off-Cut In', items: this.takeOffItems });
       }
     }
   }
@@ -102,23 +116,30 @@ export class RightClickMenuUpdater {
     const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.includes('saddle'));
     const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.includes('stub'));
 
-    if (!item.isEnabled) {
-      if (!item.isEditViewSettings) {
-        this.menuItems.push({ text: 'Edit' }, { text: 'Delete' });
-      }
-      if (!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub) {
-        if (item.isDefault) {
-          this.menuItems.push({ text: 'Remove default' });
-        } else {
-          this.menuItems.push({ text: 'Set as default' });
-        }
-      }
-      this.menuItems.push({ text: 'Disable' });
-    } else if (item.isEnabled) {
+    switch (item.isEnabled) {
+      case true:
         this.menuItems.push({ text: 'Enable' });
-      if (!item.isEditViewSettings) {
-        this.menuItems.push({ text: 'Delete' });
-      }
+        if (!item.isEditViewSettings) {
+          this.menuItems.push({ text: 'Delete' });
+        }
+        break;
+      case false:
+        if (!item.isEditViewSettings) {
+          this.menuItems.push({ text: 'Edit' }, { text: 'Delete' });
+        }
+  
+        if (!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub) {
+          switch (item.isDefault){
+            case true:
+              this.menuItems.push({ text: 'Remove default' });
+              break;
+            case false:
+              this.menuItems.push({ text: 'Set as default' });
+              break;
+          }
+        }
+        this.menuItems.push({ text: 'Disable' });
+        break;
     }
     this.menuItems.push({ text: 'Download Latest Fitting' });
   }
@@ -128,14 +149,18 @@ export class RightClickMenuUpdater {
       if (defaultCategory === 'Conduit' || defaultCategory === 'FieldFabConduit') {
         this.menuItems.push({ text: 'Take Off as MultiRack Hanger', items: this.takeOffItems });
       }
+
       this.menuItems.push({ text: 'Place Hanger' });
     }
+
     if (!item.isEnabled && item.shape != 'Assemblies' && !item.isEditViewSettings) {
       this.menuItems.push({ text: 'Edit' });
     }
+
     if (!item.isEditViewSettings) {
       this.menuItems.push({ text: 'Delete' });
     }
+
     if (item.shape != 'Assemblies' && item.shape != 'CustomContent' && item.id != null) {
       this.menuItems.push({ text: 'Download Latest Fitting' });
     }
@@ -156,11 +181,13 @@ export class RightClickMenuUpdater {
     if(item.shape !== "Assemblies"){
       this.menuItems.push({ text: 'Copy' });
     }
+
     if(!this.excludedShapes.includes(item.shape)){
       this.addFittingsManageModeForOtherShapes(item);
     }else{
       this.addFittingsManageModeForSelectedShapes(item);
     }
+
     if(this.windowName === "AddFittings"){
       this.menuItems.push({ text: 'Go to this folder' });
     }
@@ -172,17 +199,23 @@ export class RightClickMenuUpdater {
     const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.includes('saddle'));
     const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.includes('stub'));
 
-    if(!item.isEnabled){
-      this.menuItems.push({ text: 'Edit' }, { text: 'Delete' }, { text: 'Disable' });
-      if(!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub){
-        if (item.isDefault) {
-          this.menuItems.push({ text: 'Remove default' });
-        } else {
-          this.menuItems.push({ text: 'Set as default' });
+    switch (item.isEnabled) {
+      case true:
+        this.menuItems.push({ text: 'Enable' }, { text: 'Delete' });
+        break;
+      case false:
+        this.menuItems.push({ text: 'Edit' }, { text: 'Delete' }, { text: 'Disable' });
+        if(!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub){
+          switch (item.isDefault) {
+            case true:
+              this.menuItems.push({ text: 'Remove default' });
+              break;
+            case false:
+              this.menuItems.push({ text: 'Set as default' });
+              break;
+          }
         }
-      }
-    }else{
-      this.menuItems.push({ text: 'Enable' }, { text: 'Delete' });
+        break;
     }
   }
 
