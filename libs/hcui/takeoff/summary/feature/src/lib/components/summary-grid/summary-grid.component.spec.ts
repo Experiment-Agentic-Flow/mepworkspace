@@ -93,6 +93,7 @@ describe('SummaryGridComponent', () => {
       priceUpdateEstimateLineItemsLoaded$: EMPTY,
       priceUpdateEstimateLineItems$: EMPTY,
       summaryGridLoaded$: EMPTY,
+      pricingUpdateStatus$: EMPTY,
 
       areMissingLaborItemsFiltered$: EMPTY,
       areMissingPriceItemsFiltered$: EMPTY,
@@ -1594,26 +1595,6 @@ describe('SummaryGridComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('translated-partial-success-message');
     });
-
-    it('should emit a gridSelectionChanged event with a true value when there is a selection change in the grid and the number of selected rows is > 0', () => {
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
-
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: ['1', '2'] });
-
-      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(true);
-    });
-
-    it('should emit a gridSelectionChanged event with a false value when there is a selection change in the grid and the number of selected rows is === 0', () => {
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
-
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
-
-      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(false);
-    });
   });
 
   describe('Get Supplier Prices', () => {
@@ -1708,22 +1689,6 @@ describe('SummaryGridComponent', () => {
         expect(isGetPriceButtonHidden).toEqual(testCase.expected);
       })
     );
-
-    it('should emit a gridSelectionChanged event with a true value when there is a selection change in the grid and the number of selected rows is > 0', () => {
-      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
-
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: ['1', '2'] });
-
-      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(true);
-    });
-
-    it('should emit a gridSelectionChanged event with a false value when there is a selection change in the grid and the number of selected rows is === 0', () => {
-      const gridSelectionChangedSpy = spyOn(fixture.componentInstance.gridSelectionChanged, 'emit');
-
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
-
-      expect(gridSelectionChangedSpy).toHaveBeenCalledWith(false);
-    });
 
     it('should get grid columns', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -2495,6 +2460,23 @@ describe('SummaryGridComponent', () => {
         );
         expect(saveAsSpy).toHaveBeenCalledTimes(1);
       }));
+    });
+  });
+
+  describe('pricingUpdateStatus$', () => {
+    it('should refresh the grid once the price update got success', () => {
+      const pricingUpdateStatusSubject = new Subject<any>();
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{ instance: { refresh: () => {} } };
+      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+      pricingUpdateStatusSubject.next({progress: 100});
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
   });
 });

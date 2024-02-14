@@ -83,6 +83,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       itemDescription: 'assembly-item',
       itemId: 'assembly-item-1',
       catalog: 'catalog',
+      laborValues: {},
     };
 
     return assemblyItem;
@@ -108,6 +109,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       itemDescription: 'assembly-item',
       itemId: 'assembly-item-1',
       catalog: 'catalog',
+      laborValues: {},
     };
 
     return assemblyItem;
@@ -187,7 +189,6 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       actions$.next(EstimateAssembliesTakeoffContainerAction.contentSelected(selectedContent));
       
       // Assert
-      console.log(emits[0].assembly);
       expect(emits[0].assembly.assemblyType).toEqual(AssemblyType.Count);
     });
 
@@ -228,7 +229,6 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       actions$.next(EstimateAssembliesTakeoffContainerAction.contentSelected(selectedContent));
       
       // Assert
-      console.log(emits[0].assembly);
       expect(emits[0].assembly.assemblyType).toEqual(AssemblyType.LengthAndCount);
     });
     

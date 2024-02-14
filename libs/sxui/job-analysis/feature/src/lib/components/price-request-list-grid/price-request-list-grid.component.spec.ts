@@ -4,8 +4,9 @@ import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 import { PriceRequestListGridComponent } from './price-request-list-grid.component';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { DxDataGridModule } from 'devextreme-angular';
+import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
 
 describe('PriceRequestListGridComponent', () => {
   let component: PriceRequestListGridComponent;
@@ -38,6 +39,12 @@ describe('PriceRequestListGridComponent', () => {
     langChanges$: of(),
   };
 
+  const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
+    isCrossReferencePopUpVisible$: of(false),
+    jobs$: of(null),
+    getJobsByPriceRequestIdErrorMessage$: EMPTY,
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -53,7 +60,8 @@ describe('PriceRequestListGridComponent', () => {
       declarations: [PriceRequestListGridComponent],
       providers: [
         { provide: Router, useFactory: () => routerStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
       ],
     }).compileComponents();
 

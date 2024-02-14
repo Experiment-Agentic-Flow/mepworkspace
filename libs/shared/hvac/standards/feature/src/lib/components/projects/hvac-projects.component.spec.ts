@@ -121,22 +121,20 @@ describe('ProjectsComponent', () => {
       component.projectsFacade = projectsFacade;
     });
 
-    [
+    test.each([
       [true, false, true],
       [false, true, false],
       [false, false, false],
       [true, true, true],
-    ].forEach((scenario) => {
-      it('toolbarItemDisabled$ should be set with projectsGrid.toolbarItemDisabled$', () => {
-        const projectsGridStub = <any>{
-          toolbarItemDisabled$: of(scenario[0]),
-        };
-        component.projectsGrid = projectsGridStub;
-        component.toolbarItemDisabled$ = new BehaviorSubject(scenario[1]);
-        fixture.detectChanges();
+    ]) ('toolbarItemDisabled$ should be set with projectsGrid.toolbarItemDisabled$', (scenario) => {
+      const projectsGridStub = <any>{
+        toolbarItemDisabled$: of(scenario[0]),
+      };
+      component.projectsGrid = projectsGridStub;
+      component.toolbarItemDisabled$ = new BehaviorSubject(scenario[1]);
+      fixture.detectChanges();
 
-        expect(component.toolbarItemDisabled$.value).toBe(scenario[2]);
-      });
+      expect(component.toolbarItemDisabled$.value).toBe(scenario[2]);
     });
 
     [

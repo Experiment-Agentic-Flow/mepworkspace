@@ -1,0 +1,56 @@
+@import '../styles/common.modus.scss';
+.correction-factor-container {
+    display: flex;
+    padding: 0px 16px 16px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    align-self: stretch;
+}
+
+.correction-factor-sub-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    align-self: stretch;
+}
+
+.correction-factor-label-inputtext-container {
+    display: flex;
+    width: 240px;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.correction-factor-label-container {
+    display: flex;
+    padding: 7px 0px;
+    align-items: center;
+    gap: 8px;
+    align-self: stretch;
+}
+
+.correction-factor-label-text {
+    color: var(--Neutral-Gray-8, #464B52);
+    /* Standard/Small Body */
+    font-family: Open Sans;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 18px;
+    /* 150% */
+    letter-spacing: 0.018px;
+}
+
+.correction-factor-input-text-container {
+    height: 32px;
+    align-self: stretch;
+    border-radius: 2px;
+}
+
+.correction-factor-override-button-container {
+    display: flex;
+    width: 48px;
+    justify-content: flex-end;
+    align-items: center;
+}

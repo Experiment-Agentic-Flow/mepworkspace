@@ -41,7 +41,6 @@ import { featureScopeFactory } from './transloco.scope';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
 import { QuoteAndOrderNotificationCellTemplateComponent } from './components/bom-item-grid/templates/quote-and-order-notification-cell-template.component';
-import { BomBreadcrumbsService } from './services/bom-breadcrumbs.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BomOrderCalculationService } from './services/bom-order-calculation.service';
 import { BomSupplierGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-supplier-grouping-template.component';
@@ -174,7 +173,6 @@ export const projectRoutes: Route[] = [
       useFactory: featureScopeFactory,
       multi: true,
     },
-    BomBreadcrumbsService,
     BomOrderCalculationService,
   ],
 })

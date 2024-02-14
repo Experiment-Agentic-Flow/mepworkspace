@@ -16,6 +16,7 @@ describe('SystemOptionsFacade', () => {
     let store: Store;
     
     localStorageService = {} as LocalStorageService;
+    localStorageService.getStorage = jest.fn().mockReturnValue('test');
     backendService = {} as BackendService;
     backendService.messageHandler = {} as any;
     store = {} as Store;
@@ -101,7 +102,7 @@ describe('SystemOptionsFacade', () => {
     });
 
     it('should get a systemState item when getSystemState is called', () => {
-        localStorageService.getStorage = jest.fn().mockReturnValue('test');
+        localStorage.getItem = jest.fn().mockReturnValue('test');
         const value = 'test';
 
         const result = facade.getSystemState();

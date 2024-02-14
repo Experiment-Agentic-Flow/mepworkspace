@@ -17,6 +17,7 @@ export class RootPathSelectorComponent implements OnInit, OnDestroy {
   public rootPath$: Observable<string>;
   @Input() manageMode: boolean;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() rootPathChanged: EventEmitter<any> = new EventEmitter<any>();
 
   constructor(@Inject(ROOT_PATH_FACADE_TOKEN) private rootPathFacade: IRootPathSelectorFacade, public cdr: ChangeDetectorRef) { }
 
@@ -45,6 +46,7 @@ export class RootPathSelectorComponent implements OnInit, OnDestroy {
       this.rootPathValue = response;
       this.rootPath$ = of(this.rootPathValue);
       this.rootPathFacade.setRootPath(this.rootPathValue);
+      this.rootPathChanged.emit(true);
       this.cdr.detectChanges();
     }
   }

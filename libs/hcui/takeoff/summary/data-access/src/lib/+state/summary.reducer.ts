@@ -54,6 +54,7 @@ export function summaryReducer(
   action: SummaryAction | RouterNavigatedAction
 ): SummaryState {
   switch (action.type) {
+    case SummaryActionTypes.SummaryLoaded:
     case SummaryActionTypes.ManufacturerPricingUpdate: {
       state = {
         ...state,

@@ -91,9 +91,6 @@
     <None Update="TestData\AssemblyLibrary\AssemblyLibraryData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\copyEstimate.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="TestData\customAssembly\Assemblies.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -230,6 +227,10 @@
     <Compile Update="TestData\Summary\SummaryGridColumns.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\TakeoffOnSeparateWindow\" />
   </ItemGroup>
 
 </Project>

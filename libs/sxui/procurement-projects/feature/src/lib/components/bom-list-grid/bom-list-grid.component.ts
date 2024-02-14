@@ -1,3 +1,4 @@
+import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import {
   defaultCustomButtonToolbarItem,
@@ -16,12 +17,14 @@ import { map, take, takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { BomLineResponse, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel, OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { StateService } from '../../application-services/state.service';
 import { NavigationStart, Router } from '@angular/router';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { Url } from '../../assets/constants/create-bom-constants';
 
 @Component({
   selector: 'mep-sxui-bom-list-grid',
@@ -47,6 +50,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   readonly unsubscribe$ = new Subject<void>();
   totalBoms: number = 0;
   spinnerText: string;
+  displayDeleteDialog: boolean = false;
+  deleteBomDialogProperties: any = {};
 
   constructor(
     private gridConfig: BomListGridConfig,
@@ -58,13 +63,25 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     public projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
     private router: Router,
-    private signalRService: CreateBomSignalRReceiverService
+    private signalRService: CreateBomSignalRReceiverService,
+    private ordersFacade: OrdersFacade
   ) { }
 
   ngOnInit(): void {
     this.setupGridOptions();
     this.setupDatasource();
     this.setupToolbarOptions();
+
+    this.router.url === Url.bomList ? this.ordersFacade.addNewBreadcrumb({
+      id: 'bomList',
+      name: this.translocoService.translateObject('procurementProjects.bomList'),
+      path: Url.bomList,
+    }) :
+    this.ordersFacade.setOrdersBreadcrumbs([{
+      id: 'myBoms',
+      name: this.translocoService.translateObject('procurementProjects.myBoms'),
+      path: Url.myBoms
+    },]);
 
     if (!this.defaultConfiguration) {
       this.router.events.pipe(takeUntil(this.unsubscribe$)).subscribe(
@@ -105,6 +122,22 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         this.handleCreateBomSignalREvents();
       }
     })
+  }
+
+  closePopUp(){
+    this.displayDeleteDialog = false;
+    this.deleteBomDialogProperties = {};
+  }
+
+  onSubmit(){
+    if (this.deleteBomDialogProperties.isBomDeleteAllowed){
+      this.closePopUp();
+      this.projectsFacade.deleteBom(this.selectedBom.id);
+      this.isLoading = true;
+    } else {
+      this.closePopUp();
+      this.navigateToBOM(this.selectedBom.id);
+    }
   }
 
   setupGridOptions(): void {
@@ -210,33 +243,49 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
   checkBomAssociationWithOrders(): void {
     this.loadAllBomLines(this.selectedBom?.id).then((bomLines) => {
-      const isBomHasAssociatedOrders =
-        bomLines.length && bomLines?.some((item) => item.orderLines.length >= 1);
-      let dialogOptions;
-      if (isBomHasAssociatedOrders) {
-        dialogOptions = {
-          title: this.translocoService.translate(`${this.bomListGridTranslationKey}.cannotDeleteBOM`),
-          message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomWarning`),
-          primaryButtonText: '',
-          secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.close`)
-        };
+      const nonDeletableStatuses = [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.ChangesPending, OrderStatusEnum.Resubmitted];
+      const deletableSatuses = [OrderStatusEnum.Declined, OrderStatusEnum.Draft];
 
-        this.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText);
-      } else {
-        dialogOptions = {
-          title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom`),
-          message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomPermanently`),
-          primaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
-          secondaryButtonText: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`)
-        };
-        this.displayDialog(dialogOptions.title, dialogOptions.message, dialogOptions.primaryButtonText, dialogOptions.secondaryButtonText)
-          .afterClosed$.pipe(takeUntil(this.unsubscribe$))
-          .subscribe((confirmed) => {
-            if (confirmed) {
-              this.projectsFacade.deleteBom(this.selectedBom.id);
-              this.isLoading = true;
-            }
-          });
+      const hasNonDeletableOrders = bomLines.length && bomLines?.some((item) => this.hasOrderWithStatus(nonDeletableStatuses, item?.orderLines));
+      const hasDeletableOrders = bomLines.length && bomLines?.some((item) => this.hasOrderWithStatus(deletableSatuses, item?.orderLines));
+      const hasNoAssociatedOrders = !bomLines.some((item) => item.orderLines.length > 0)
+
+      switch(true) {
+        case hasNonDeletableOrders:
+          this.deleteBomDialogProperties = {
+            title: this.translocoService.translate(`${this.bomListGridTranslationKey}.cannotDeleteBOMTitle`),
+            isBomDeleteAllowed: false,
+            message: this.translocoService.translate(`${this.bomListGridTranslationKey}.cannotDeleteBom`, { bomName: this.selectedBom.name }),
+            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.goToBom`),
+            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.close`),
+            isMainButtonRed: false
+          }
+          this.displayDeleteDialog = true;
+          break;
+
+        case hasDeletableOrders:
+          this.deleteBomDialogProperties = {
+            title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTitle`),
+            isBomDeleteAllowed: true,
+            message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom&LinkedMessage`, { bomName: this.selectedBom.name }),
+            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom&Linked`),
+            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`),
+            isMainButtonRed: true
+          }
+          this.displayDeleteDialog = true;
+          break;
+
+        case hasNoAssociatedOrders:
+          this.deleteBomDialogProperties = {
+            title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTitle`),
+            isBomDeleteAllowed: true,
+            message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomPermanently`, { bomName: this.selectedBom.name }),
+            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTitle`),
+            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`),
+            isMainButtonRed: false
+          }
+          this.displayDeleteDialog = true;
+          break;
       }
     }).finally(() => this.isLoading = false)
   }
@@ -282,18 +331,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   }
 
-  displayDialog(title: string, message: string, primaryButtonText: string, secondaryButtonText: string) {
-    const dialogOptions = createDialogOptions({
-      title: title,
-      message: message,
-      primaryButtonText: primaryButtonText,
-      secondaryButtonText: secondaryButtonText,
-      dialogWidth: '307px',
-    });
-
-    return this.dialogService.customDialog(dialogOptions);
-  }
-
   onRowSelect(bom: BomModel[]): void {
     this.toolbarDeleteItemDisabled$.next(false);
     this.deleteTooltipText$.next(
@@ -301,6 +338,12 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     );
     this.selectedBom = bom[0];
   }
+
+  private hasOrderWithStatus(statusList: OrderStatusEnum[], orderLines: OrderLineModel[]): boolean {
+
+    return orderLines.some((item) => statusList.includes(item.status));
+  }
+
 
   private handleCreateBomSignalREvents(): void {
 

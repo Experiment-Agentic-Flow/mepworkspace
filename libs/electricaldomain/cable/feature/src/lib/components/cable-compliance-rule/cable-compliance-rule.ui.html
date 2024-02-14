@@ -1,0 +1,42 @@
+<div class="compliance-container"
+    *ngIf="{setting:complianceRules$ | async, opts : complianceRulesOptions$ | async} as compRules">
+    <div class="compliance-sub-container" *ngIf="compRules.setting !== undefined && compRules.opts !== undefined">
+        <div class="complaince-header-chip-container" *ngIf="isConcealedInWall(compRules.opts) || isConcealedInCeiling(compRules.opts)">
+            <div class="complaince-header-chip-sub-container">
+                <label class="compliance-text">Cables concealed in {{isConcealedInCeiling(compRules.opts) ? "cielings or floors" : "walls or partitions" }}</label>
+                <mat-chip id="complaint" class="compliance-chip" disableRipple="true" editable="false"
+                    highlighted="true" [ngClass]="{'compliant': isCompliant(compRules.setting, compRules.opts)}">
+                    {{getComplianceDesc(compRules.setting, compRules.opts)}}
+                </mat-chip>
+            </div>
+            <div class="complaince-checkbox-icon-container">
+                <div *ngIf="isConcealedInCeiling(compRules.opts)">
+                    <modus-checkbox id="cb201204" #cb201204 label="Complies with Regulation 522.6.201 and/or 522.6.204"
+                        size='small'
+                        [ngModel]="compRules.setting.concealedInCeilingsOrFloorsComplianceRule.compliesTo5226201Or5226204"
+                        [checked]="compRules.setting.concealedInCeilingsOrFloorsComplianceRule.compliesTo5226201Or5226204"
+                        (checkboxClick)="onCheckBox201_204(cb201204.checked, compRules.setting, compRules.opts)">
+                    </modus-checkbox>
+                </div>
+
+                <div *ngIf="isConcealedInWall(compRules.opts)">
+                    <modus-checkbox id="cb202203" #cb202203 label="Complies with Regulation 526.6.202 and/or 522.6.203"
+                        size='small'
+                        [ngModel]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203"
+                        [checked]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203"
+                        (checkboxClick)="onCheckBox202_203(cb202203.checked,compRules.setting, compRules.opts)">
+                    </modus-checkbox>
+                    <span class="rcd-required-icon-text-container">
+                        <mat-icon class="rcd-required-icon"></mat-icon>
+                        <label class="rcd-required-text">30 mA RCD is required</label>
+                    </span>
+                    <modus-checkbox id="cb204" #cb204 label="Complies with Regulation 522.6.204" size='small'
+                        [ngModel]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226204"
+                        [checked]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226204"
+                        (checkboxClick)="onCheckBox204(cb204.checked, compRules.setting, compRules.opts)">
+                    </modus-checkbox>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

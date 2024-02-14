@@ -28,6 +28,8 @@ import {
   HcuiContentProvidersFeatureModule,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
+import { TakeoffRecommendedFeatureStateService } from './module-services/takeoff-recommended-feature-state.service';
+import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
 import {
   StateService as EstimateExportStateService,
   HcuiEstimateExportDataAccessModule,
@@ -168,7 +170,6 @@ import {
   StateService as SharedDrawingsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedEstimatingFavoriteListsDataAccessModule } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
@@ -176,6 +177,10 @@ import {
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import {
+  StateService as ItemLibraryFeatureStateServiceInterface,
+  SharedEstimatingItemLibraryFeatureModule,
+} from '@hcworkspace/shared/estimating/item-library/feature';
 import {
   StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
   SharedSymbolPointsDataAccessModule,
@@ -238,8 +243,10 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
-import { SplitPrimaryDrawingBroadcastOrchestrationEffects } from './+state/split-primary-drawing-orchestration/split-primary-drawing-broadcast.orchestration.effects';
-import { SplitWindowTakeoffPublishOrchestrationEffects } from './+state/split-window-takeoff-orchestration/split-window-takeoff-publish.orchestration.effects';
+import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-delete.orchestrator.effects';
+import { SplitWindowLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-link-unlink.orchestrator.effects';
+import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff.orchestrator.effects';
+import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
@@ -274,12 +281,10 @@ import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { myContentDataAccessConfig } from './module-configs/my-content-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { patternConfig } from './module-configs/pattern.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -308,6 +313,7 @@ import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na
 import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
 import { HvacTakeoffStateService } from './module-services/hvac-takeoff-state.service';
+import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
@@ -528,6 +534,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: TakeoffEstimateAssembliesDataAccessStateServiceInterface,
       useExisting: TakeoffEstimateAssembliesDataAccessStateService,
     },
+    { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService  },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
@@ -545,6 +552,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   ],
   imports: [
     AppEndpointModule,
@@ -590,8 +598,10 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       TakeoffWorkflowsOrchestrationEffects,
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
-      SplitPrimaryDrawingBroadcastOrchestrationEffects,
-      SplitWindowTakeoffPublishOrchestrationEffects,
+      SplitWindowDeleteOrchestratorEffects,
+      SplitWindowLinkUnlinkOrchestratorEffects,
+      SplitWindowTakeOffOrchestratorEffects,
+      SplitWindowUpdateOrchestratorEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
@@ -615,12 +625,12 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    SharedAutocountDataAccessModule.forRoot(patternConfig),
+    SharedAutocountDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedSymbolPointsDataAccessModule,
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(
@@ -654,12 +664,12 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiSharedUtilBreadcrumbsModule,
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
-    SharedEstimatingFavoriteListsDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     HcuiEstimatesDataAccessModule,
     HcuiSplitPrimaryDrawingFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
+    SharedEstimatingItemLibraryFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

@@ -26,7 +26,7 @@ interface LimitsPercentTable {
 @Component({
   selector: 'mep-supply-voltagedrop-setting',
   templateUrl: './supply-voltagedrop-setting.html',
-  styleUrls: ['./supply-voltagedrop-setting.scss', '../../../../../../common/styles/common.modus.scss'],
+  styleUrls: ['./supply-voltagedrop-setting.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 
 export class SupplyVoltagedropsettingModusComponent implements OnInit {

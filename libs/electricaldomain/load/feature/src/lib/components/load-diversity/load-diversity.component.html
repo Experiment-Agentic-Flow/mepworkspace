@@ -5,6 +5,7 @@
         <div class="row">
             <!-- 1st column -->
             <div class="col" style="padding-top:8px; padding-left:25px;">
+                <!-- Diversity type -->
                 <mat-chip-list class="chips-section">
                     <mat-chip id="diversityTypeDuty" class="common-chip" disableRipple [highlighted]="isDuty()"
                         (click)="onClickDuty()">{{getStringDuty()}}</mat-chip>
@@ -16,8 +17,8 @@
         <!-- 2nd row -->
         <div class="row">
             <!-- 1st column -->
+            <!-- Diversity -->
             <div class="col" style="padding-top:8px; padding-left:25px;">
-                <!-- Diversity -->
                 <div class="modus-text-input" style="width:160px;"
                     [ngClass]="{'disabled' : !isDiversityFactorEnabled()}">
                     <div>

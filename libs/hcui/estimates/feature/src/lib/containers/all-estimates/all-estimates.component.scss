@@ -1,9 +1,12 @@
 @import 'trimbleThemes/core/colors.scss';
 
-#allEstimatesContainer {
+#allEstimatesPage {
   height: 100%;
-  overflow: hidden;
   background-color: $col_white;
+}
+
+.allEstimatesContainer {
+  height: calc(100% - 30px);
   padding: 16px 16px 0;
 
   .title {
@@ -36,4 +39,3 @@
   height: 72px;
   width: 72px;
 }
-

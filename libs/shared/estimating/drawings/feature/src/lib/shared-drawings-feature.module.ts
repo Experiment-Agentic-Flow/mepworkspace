@@ -52,7 +52,7 @@ import { DrawingFolderOptionsComponent } from './components/drawings-folder-opti
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
-import { SetProjectComponent } from './components/set-project/set-project.component';
+import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -89,6 +89,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepInfographicModule,
     SharedPlatformProjectsFeatureModule,
+    SharedEstimatingEstimatesFeatureModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,
@@ -109,7 +110,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     AddDrawingsComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
-    SetProjectComponent,
     ConnectDrawingsDropdownFoldersComponent,
     DrawingFolderOptionsComponent,
   ],
@@ -123,7 +123,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     AddDrawingsComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
-    SetProjectComponent,
     ConnectDrawingsDropdownFoldersComponent,
   ],
   providers: [

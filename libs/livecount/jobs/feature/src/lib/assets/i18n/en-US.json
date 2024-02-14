@@ -1,5 +1,6 @@
 {
   "cancel": "Cancel",
+  "save": "Save",
   "estimates": {
     "createEstimate": "Create Job",
     "filterEstimates": "Filter jobs",
@@ -43,13 +44,6 @@
     "measurementUnitTypes": {
       "MetricScale": "Metric (centimeters, meters)",
       "UsScale": "Imperial (feet, inches)"
-    },
-    "laborUnitNames": {
-      "mcaaLabor": "MCAA Labor",
-      "trimbleLabor": "Trimble Labor",
-      "necaNormal": "NECA Normal",      
-      "necaDifficult": "NECA Difficult",
-      "necaVeryDifficult": "NECA Very Difficult"
     },
     "createEstimateButton": "Create job",
     "nameRequired": "Name is required",
@@ -104,5 +98,7 @@
     "electrical": "Electrical"
   },
   "projectPlaceholder": "Select Project",
-  "createNewProject": "Create New Project"
+  "selectProject": "Select Project",
+  "createNewProject": "Create New Project",
+  "changeAssociatedProject": "Change Associated Project"
 }

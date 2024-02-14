@@ -78,5 +78,9 @@
   {
     "automatedTakeoffSearchName": "Singleplex - Standard",
     "automatedTakeoffSearchCount": "1/1"
+  },
+  {
+    // Validate auto count search result name from review panel for scenario: Create a new Primary AutoCount search with default layer, style and using 90° rotation with 70% confidence 
+    "autoCountSearchResultNameReviewPanel": "A1 90° Rotation 70%"
   }
 ]

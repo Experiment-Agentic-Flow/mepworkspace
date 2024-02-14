@@ -467,3 +467,15 @@
     {{ t('toast.autoTakeoffReviewOnDrawingPart2') }}
   </mep-feature-snackbar>
 </ng-container>
+
+<mep-snackbar
+  *ngIf="snackbarService.manageSymbolPointsConfig"
+  (snackbarCancel)="onManageSymbolPointsCancelled()"
+  [config]="snackbarService.manageSymbolPointsConfig"
+></mep-snackbar>
+
+<mep-upload-image-to-connect
+  [(isOpenFilesBrowser)]="isOpenFilesBrowser"
+  (onCloseFilesBrowser)="isOpenFilesBrowser = false"
+  (onImageUploaded)="onImageUploadedToConnect($event)"
+></mep-upload-image-to-connect>

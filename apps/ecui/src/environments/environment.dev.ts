@@ -55,14 +55,12 @@ export const environment = {
     };
   },
   get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata';
   },
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
-  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
-  patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket in dev, uncomment the below line

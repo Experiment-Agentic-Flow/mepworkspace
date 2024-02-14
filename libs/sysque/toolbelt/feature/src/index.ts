@@ -30,6 +30,7 @@ export * from './lib/components/detailing/apply-id/apply-id.component';
 export * from './lib/components/add-fitting-popup/add-fitting-popup.component';
 export * from './lib/components/add-fitting-panel-frame/add-fitting-panel-frame.component';
 export * from './lib/components/manage-mode-panel-frame/manage-mode-panel-frame.component';
+export * from './lib/models/boolean-object';
 
 
 

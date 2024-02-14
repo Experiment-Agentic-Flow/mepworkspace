@@ -2,11 +2,11 @@ import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
+  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
   AnnotationType,
-  CircleStyle,
   DEFAULT_POINT_TEXT_BACKGROUND,
   DEFAULT_POINT_TEXT_COLOR,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -15,9 +15,8 @@ import {
   LinePattern,
   LinePatternProvider,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 
@@ -34,49 +33,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   selectedAnnotationIds: string[];
   groupId: string;
   currentLinePattern: any;
-
-  private defaultPointStyles = [
-    {
-      label: this.transLoco.translate('stylesFeature.style.circle'),
-      pointStyle: CircleStyle.circle,
-      symbolPointId: null,
-    },
-    {
-      label: this.transLoco.translate('stylesFeature.style.circleOutline'),
-      pointStyle: CircleStyle.circleOutline,
-      symbolPointId: null,
-    },
-    {
-      label: this.transLoco.translate('stylesFeature.style.cross'),
-      pointStyle: CircleStyle.cross,
-      symbolPointId: null,
-    },
-    {
-      label: this.transLoco.translate('stylesFeature.style.diagonalCross'),
-      pointStyle: CircleStyle.crossDiagonal,
-      symbolPointId: null,
-    },
-    {
-      label: this.transLoco.translate('stylesFeature.style.square'),
-      pointStyle: CircleStyle.square,
-      symbolPointId: null,
-    },
-    {
-      label: this.transLoco.translate('stylesFeature.style.squareOutline'),
-      pointStyle: CircleStyle.squareOutline,
-      symbolPointId: null,
-    },
-    {
-      label: this.transLoco.translate('stylesFeature.style.triangle'),
-      pointStyle: CircleStyle.triangle,
-      symbolPointId: null,
-    },
-    {
-      label: this.transLoco.translate('stylesFeature.style.triangleOutline'),
-      pointStyle: CircleStyle.triangleOutline,
-      symbolPointId: null,
-    },
-  ];
+  selectedAnnotation: Annotation = null;
 
   readonly fontFamilyList = [
     'Arial',
@@ -100,9 +57,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     { value: 'normal', label: this.transLoco.translate('stylesFeature.style.fontWeightRegular') },
     { value: 'bold', label: this.transLoco.translate('stylesFeature.style.fontWeightBold') },
   ];
-
-  allPointStyles: { label: string; pointStyle: string; symbolPointId: string }[] = [];
-  selectedPointStyle: { label: string; pointStyle: string; symbolPointId: string } = null;
 
   defaultPointTextColor = DEFAULT_POINT_TEXT_COLOR;
   defaultPointTextBackground = DEFAULT_POINT_TEXT_BACKGROUND;
@@ -272,30 +226,8 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private transLoco: TranslocoService,
-    private symbolPointsFacade: SymbolPointsFacade,
     private linePatternsOptions: LinePatternProvider
   ) {
-    console.log('AnnotationStyleInputsComponent');
-    this.symbolPointsFacade.selectedSymbolPoints$
-      .pipe(
-        map((points) => {
-          console.log('points', points);
-          console.log('this.defaultPointStyles', this.defaultPointStyles);
-          return [
-            ...this.defaultPointStyles,
-            ...points.map((point) => ({
-              label: point.name,
-              pointStyle: CircleStyle.symbolPoint,
-              symbolPointId: point.id,
-            })),
-          ].sort((a, b) => a.label.localeCompare(b.label));
-        })
-      )
-      .subscribe((symbolPoints) => {
-        console.log('symbolPoints', symbolPoints);
-        this.allPointStyles = symbolPoints;
-      });
-
     this.linePatterns = this.linePatternsOptions.getLinePatterns('stylesFeature');
   }
 
@@ -324,43 +256,37 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.selectedAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAnnotations) => {
       if (selectedAnnotations && selectedAnnotations.length > 0) {
         this.groupId = selectedAnnotations[0].groupId;
-        let selectedAnnotation = selectedAnnotations[0];
+        this.selectedAnnotation = selectedAnnotations[0];
 
         // we have multi selection on canvas
         if (selectedAnnotations.length > 0) {
           if (
-            selectedAnnotation.groupType === AnnotationGroupType.lineHighlighter &&
-            selectedAnnotation.type === AnnotationType.circle
+            this.selectedAnnotation.groupType === AnnotationGroupType.lineHighlighter &&
+            this.selectedAnnotation.type === AnnotationType.circle
           ) {
-            const lineId = selectedAnnotation.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
+            const lineId = this.selectedAnnotation.connectionIds.find(
+              (connection) => connection.attach === 'start'
+            )?.lineId;
 
             if (lineId) {
-              selectedAnnotation = this.selectedAnnotationGroup.annotations.find((a) => a.id === lineId);
+              this.selectedAnnotation = this.selectedAnnotationGroup.annotations.find((a) => a.id === lineId);
             }
           }
         }
 
-        if (selectedAnnotation) {
-          const pointStyle = this.allPointStyles.find(
-            (ps) =>
-              'circleStyle' in selectedAnnotation &&
-              ps.pointStyle === selectedAnnotation.circleStyle &&
-              ps.symbolPointId === (selectedAnnotation.symbolPointId || null)
-          );
-          this.selectedPointStyle = pointStyle;
-
+        if (this.selectedAnnotation) {
           this.updateAnnotationStyleForm.setValue(
             {
-              radius: ('radius' in selectedAnnotation && selectedAnnotation.radius) || null,
-              pointText: ('pointText' in selectedAnnotation && selectedAnnotation.pointText) || null,
+              radius: ('radius' in this.selectedAnnotation && this.selectedAnnotation.radius) || null,
+              pointText: ('pointText' in this.selectedAnnotation && this.selectedAnnotation.pointText) || null,
               linePattern: LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
-                'baseStrokeDashArray' in selectedAnnotation ? selectedAnnotation.baseStrokeDashArray : null
+                'baseStrokeDashArray' in this.selectedAnnotation ? this.selectedAnnotation.baseStrokeDashArray : null
               ),
-              strokeWidth: selectedAnnotation.strokeWidth,
-              transparency: this.opacityToTransparency(selectedAnnotation.opacity),
-              fontFamily: ('fontFamily' in selectedAnnotation && selectedAnnotation.fontFamily) || null,
-              fontSize: ('fontSize' in selectedAnnotation && selectedAnnotation.fontSize) || null,
-              fontWeight: ('fontWeight' in selectedAnnotation && selectedAnnotation.fontWeight) || null,
+              strokeWidth: this.selectedAnnotation.strokeWidth,
+              transparency: this.opacityToTransparency(this.selectedAnnotation.opacity),
+              fontFamily: ('fontFamily' in this.selectedAnnotation && this.selectedAnnotation.fontFamily) || null,
+              fontSize: ('fontSize' in this.selectedAnnotation && this.selectedAnnotation.fontSize) || null,
+              fontWeight: ('fontWeight' in this.selectedAnnotation && this.selectedAnnotation.fontWeight) || null,
             },
             { emitEvent: false }
           );
@@ -420,18 +346,12 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.unsubscribe$.next();
   }
 
-  onPointStyleChanged(event: { value: { label: string; pointStyle: string; symbolPointId: string } }) {
-    const newSelectedPointStyle: { label: string; pointStyle: string; symbolPointId: string } = event.value;
-
-    if (newSelectedPointStyle === this.selectedPointStyle) {
-      return;
-    }
-
+  onPointStyleChanged(value: { circleStyle: string; symbolPointId: string }) {
     this.annotationsFacade.updateAnnotationProperties({
       groupId: this.groupId,
       selectedAnnotationIds: this.selectedAnnotationIds,
-      circleStyle: newSelectedPointStyle.pointStyle,
-      symbolPointId: newSelectedPointStyle.symbolPointId,
+      circleStyle: value.circleStyle,
+      symbolPointId: value.symbolPointId,
     });
   }
 

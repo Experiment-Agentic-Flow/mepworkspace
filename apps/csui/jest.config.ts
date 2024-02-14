@@ -4,18 +4,13 @@ const appName = "csui";
 const workspacePath = "../../"; // Same as baseConfig
 const jestJunitPath = "../../";
 
+const { pathsToModuleNameMapper } = require('ts-jest');
+const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
+
 export default {
   ...baseConfig,
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  moduleNameMapper: {
-    "^@/(.*)$": "<rootDir>/src/$1",
-    '^flat': '<rootDir>../../node_modules/flat/index.js',
-    //Modules that are not matching the usual patterns
-    "@hcworkspace/shared/platform/terms-of-service/tokens": `<rootDir>${workspacePath}libs/shared/platform/terms-of-service/tokens.ts`,
-    "@hcworkspace/shared-platform-mep-authenticate-data-access": `<rootDir>${workspacePath}libs/shared/platform/mep-authenticate/data-access/src/index.ts`,
-    "@hcworkspace/shared/platform/user-settings-data-access": `<rootDir>${workspacePath}libs/shared/platform/user-settings/data-access/src/index.ts`,
-    "@hcworkspace/(.*)$": `<rootDir>${workspacePath}libs/$1/src/index.ts`,
-  },
+  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
   coverageDirectory: `<rootDir>${workspacePath}testreports/${appName}/coverage`,
   coverageThreshold: {
     global: {

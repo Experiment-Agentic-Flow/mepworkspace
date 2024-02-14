@@ -7,7 +7,47 @@
 
   <div  class="s-content c-pos-2" >
     <sysque-system-panel-frame [manageMode]="false"  [showRootPath]="true"></sysque-system-panel-frame>
-</div>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-overlay">
+    <sysque-alert class="info-bar"
+      [alertType]="alertType" 
+      [message]="alertMessage" 
+      [showAlertName]="false"
+      [isDissmisible]="showClose">
+    </sysque-alert>
+    <dx-progress-bar 
+      [min]="0"
+      [max]="100"
+      [value]="downloadProgress"
+      [showStatus]="false">
+    </dx-progress-bar>
+  </div>
+
+  <div *ngIf="areMissing || isError" class="loading-overlay">
+    <dx-dialog id="errorDownload">
+      <div class="dialog-content">
+        <p class="dialog-title">{{dialogTitle}}</p>
+        <p class="dialog-body">{{dialogBody}}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="onYesClick()">{{buttonOkOrYes}}</button>
+        <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">NO</button>
+      </div>
+    </dx-dialog>
+  </div>
+
+  <div *ngIf="isInvalidShortcut" class="loading-overlay">
+    <dx-dialog id="errorDownload">
+      <div class="dialog-content">
+        <p class="dialog-title">{{dialogTitle}}</p>
+        <p class="dialog-body">{{dialogBody}}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="openElectricalSettings()">OK</button>
+      </div>
+    </dx-dialog>
+  </div>
 
 </div>
 <div adPopupDirective></div>

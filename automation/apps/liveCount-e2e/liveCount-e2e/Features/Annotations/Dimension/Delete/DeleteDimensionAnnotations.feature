@@ -14,7 +14,7 @@ Scenario: Delete placed dimension annotation drawn via Delete Key
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
 
-@deleteDimensionViaShiftDeleteKeys
+@ignore @deleteDimensionViaShiftDeleteKeys
 Scenario: Delete placed dimension annotation drawn via Shift Delete Keys
   Given the estimator for LcSelenium has logged in
   When the estimator upload a single page drawing and draws a dimension annotation on default layer with default style

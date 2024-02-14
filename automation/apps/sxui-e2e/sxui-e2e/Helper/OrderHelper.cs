@@ -13,12 +13,12 @@ namespace sxui_e2e.Helper
   public class OrderHelper
   {
     public BOMCreation _bOMCreation;
+    public OrderFieldsData _orderFieldsData;
     private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
     private NavigationPanelPage _navigationPanelPage;
     private OrderDetailPage _orderDetailPage;
-    public OrderFieldsData _orderFieldsData;
     private OrderFieldsData _orderFieldsDataEdits;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
@@ -67,7 +67,7 @@ namespace sxui_e2e.Helper
           _myQuotesOrdersPage.WaitUntilOrderNumberIsVisible();
           _myQuotesOrdersPage.ClickOrderNumber();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
-          _orderDetailPage.ClickDeleteOrderIcon();
+          _orderDetailPage.ClickDeleteOrderButton();
           DeleteConfirmation();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -81,7 +81,7 @@ namespace sxui_e2e.Helper
       _orderDetailPage.WaitUntilItemDeleteDisabledVisible();
       _orderDetailPage.ClickItemRow();
       _orderDetailPage.WaitUntilRowSelectedVisible();
-      _orderDetailPage.ClickDeleteItemIcon();
+      _orderDetailPage.ClickDeleteItemButton();
       DeleteConfirmation();
     }
 
@@ -167,6 +167,8 @@ namespace sxui_e2e.Helper
     {
       _navigationPanelPage.ClickMyQuotesOrdersLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBackgroundSpinnerToBeVisible();
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
     }
 
     public void PerformAsserts(OrderFieldsData orderFieldsData)
@@ -180,7 +182,7 @@ namespace sxui_e2e.Helper
       Assert.Equal(orderFieldsData.BillingCity, _orderDetailPage.ReturnBillingCity(attributeValue));
       Assert.Equal(orderFieldsData.BillingState, _orderDetailPage.ReturnBillingState(attributeValue));
       Assert.Equal(orderFieldsData.BillingPostalCode, _orderDetailPage.ReturnBillingPostalCode(attributeValue));
-      //Assert.Equal(orderFieldsData.DeliveryMethod, _orderDetailPage.ReturnDeliveryMethod(attributeValue));
+      Assert.Equal(orderFieldsData.DeliveryMethod, _orderDetailPage.ReturnDeliveryMethod(attributeValue));
       Assert.Equal(orderFieldsData.NewTotalCost, _orderDetailPage.ReturnTotalCost());
       Assert.Equal(orderFieldsData.NewTotalQuantity, _orderDetailPage.ReturnTotalQuantity());
     }
@@ -196,7 +198,8 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickSaveButton();
       _spinner.WaitForBigBlueSpinnerToBeVisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _orderDetailPage.WaitUntilToastVisible();
+      _orderDetailPage.WaitUntilToastInvisible();
       GoToOrders();
     }
 
@@ -213,6 +216,7 @@ namespace sxui_e2e.Helper
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _orderDetailPage.WaitUntilToastVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessInVisible();
     }
   }

@@ -46,7 +46,8 @@ export class RemoveSystemFacade implements IRemoveSystemFacade {
     }
     
     getSystemState(): SysqueElectricalState {
-        return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+        const scope = this.localStorageService.getStorage('scope');
+        return this.localStorageService.getStorage(scope);
     }
 
     showWindow() {

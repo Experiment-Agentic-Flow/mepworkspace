@@ -4,8 +4,8 @@ import { createAction } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
 
-export const broadcastShowSnackbarToLinkAnnotation = createAction(
-  '[Split Primary Drawing Broadcast] Show Snackbar To Link Annotation',
+export const broadcastLinkAnnotation = createAction(
+  '[Split Primary Drawing Broadcast] Link Annotation',
   (payload: { selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }) => ({ payload })
 );
 
@@ -80,9 +80,9 @@ export const broadcastSetCurrentAnnotationGroup = createAction(
   (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 
-export const broadcastCountCleared = createAction('[Broadcast Takeoff Measure] Count Cleared');
+export const broadcastCountCleared = createAction('[Split Primary Drawing Broadcast Takeoff Measure] Count Cleared');
 
-export const broadcastLengthCleared = createAction('[Broadcast Takeoff Measure] Length Cleared');
+export const broadcastLengthCleared = createAction('[Split Primary Drawing Broadcast Takeoff Measure] Length Cleared');
 
 export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
   '[Split Primary Drawing Broadcast] Update Line Item By Changing Annotation Group',

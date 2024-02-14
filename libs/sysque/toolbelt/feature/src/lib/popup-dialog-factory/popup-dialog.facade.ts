@@ -23,8 +23,9 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
         case GlobalConstants.APPLY_CONDUIT_ID_DIALOG: return create(new ApplyConduitIdDialogCreator(), sysquePopupConfig);
         case GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG: return create(new ApplyEquipmentIdDialogCreator(), sysquePopupConfig);
         case GlobalConstants.ADD_FITTING_DIALOG: return create(new AddFittingsDialogCreator(), sysquePopupConfig);
-        case GlobalConstants.ELECTRIC_SETTINGS_DIALOG: return create(new ElectricalSettingsDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.ELECTRICAL_SETTINGS_DIALOG: return create(new ElectricalSettingsDialogCreator(), sysquePopupConfig);
         case GlobalConstants.ANNOTATION_SETTINGS_DIALOG: return create(new AnnotationSettingsDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.ELECTRICAL_SETTINGS_DIALOG: return create(new ElectricalSettingsDialogCreator(), sysquePopupConfig);
 
         default: return null;
     }

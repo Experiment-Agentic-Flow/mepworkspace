@@ -11,7 +11,6 @@ import { initialState } from './orders.reducer';
 
 import {
   CreateOrdersRequest,
-  OrderEmailRequestModel,
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
@@ -425,11 +424,11 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
+      const contractorName = 'testContractorName';
 
-      subject.sendOrder(emailRequest);
+      subject.sendOrder(contractorName);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ emailRequest }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ contractorName }));
     });
   });
 
@@ -564,6 +563,34 @@ describe('OrdersFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs: [{ name: 'orders', path: '/orders' }] })
+      );
+    });
+  });
+
+  describe('addNewBreadcrumb', () => {
+    it('should dispatch an action to add new breadcrumb', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.addNewBreadcrumb({ name: 'orders', path: '/orders' });
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.addNewBreadcrumb({ orderBreadcrumb: { name: 'orders', path: '/orders' } })
+      );
+    });
+  });
+
+  describe('ordersBreadcrumbsChanged', () => {
+    it('should dispatch an action to change breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.ordersBreadcrumbsChanged(2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.ordersBreadcrumbsChanged({ index: 2 })
       );
     });
   });
