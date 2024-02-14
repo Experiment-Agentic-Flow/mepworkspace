@@ -272,7 +272,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onItemSelected($event: any) {
-    this.ordersFacade.ordersBreadcrumbsChanged($event);
+    this.hasUnsavedChanges$.pipe(take(1), filter((hasChanges) => !hasChanges)).subscribe((_) => {
+        this.ordersFacade.ordersBreadcrumbsChanged($event);
+    });
   }
 
   private setupBreadCrumbs() {
