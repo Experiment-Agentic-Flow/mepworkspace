@@ -47,6 +47,26 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
 
   ngAfterViewInit(): void {
+   
+    // this.state = this.isSystemSource
+    //   ? this.facade.getManageModeSourceState()
+    //   : this.facade.getManageModeDestinationState();
+    // this.system = this.state.selectedSystem;
+    // this.menuItems = [
+    //   { label: 'Create System', disabled: false },
+    //   { label: 'Rename System', disabled: this.system === '' },
+    //   { label: 'Remove System', disabled: this.system === '' },
+    // ];
+    
+    // this.systemInfo$ = of(this.state.systemList);
+    // this.categoryList$ = of(this.state.categoryList);
+    // this.fittingsList = this.state.fittingList;
+    // this.fittingsList$ = of(this.state.fittingList);
+  }
+
+  ngOnInit(): void {
+    window.addEventListener('storage', this.storageEventListener.bind(this));
+     
     this.state = this.isSystemSource
       ? this.facade.getManageModeSourceState()
       : this.facade.getManageModeDestinationState();
@@ -63,12 +83,9 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList$ = of(this.state.fittingList);
   }
 
-  ngOnInit(): void {
-    window.addEventListener('storage', this.storageEventListener.bind(this));
-  }
-
   onValueChanged(e: any) {
-    if (e.value === undefined) return;
+   
+    if (e.value === undefined || e.event === undefined) return;
 
     this.state.selectedSystem = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
@@ -193,19 +210,26 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   storageEventListener(event: StorageEvent) {
+    debugger;
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
     ];
 
-    if (event && event.key === GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE) {
+    const panelStates = [GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE,GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE]
+
+    if (event && panelStates.includes(event.key) &&  event.newValue === event.oldValue) {
+return;
+    }
+   
+    if (event && panelStates.includes(event.key) &&  event.newValue !== event.oldValue) {
       this.state = event.newValue && JSON.parse(event.newValue);
     }
 
-    if (event && event.key === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
-      this.state = event.newValue && JSON.parse(event.newValue);
-    }
+    // if (event && event.key === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
+    //   this.state = event.newValue && JSON.parse(event.newValue);
+    // }
 
     if (event && systemActions.includes(event.key)) {
       this.facade.updateSystemList();
