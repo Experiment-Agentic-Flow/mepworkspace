@@ -92,8 +92,14 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
-  it('should create an instance of AnnoptationSettingsDialog', () => {
+  it('should create an instance of AnnotationSettingsDialog', () => {
     const dialogName = GlobalConstants.ANNOTATION_SETTINGS_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of SpecificationSettingsDialog', () => {
+    const dialogName = GlobalConstants.SPECIFICATION_SETTINGS_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).not.toBeNull();
   });
