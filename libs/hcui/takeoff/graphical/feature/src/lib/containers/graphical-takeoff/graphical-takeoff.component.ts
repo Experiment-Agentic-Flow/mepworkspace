@@ -147,6 +147,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit;
       });
 
+    this.takeoffPanelFacade.isTakeoffPanelOpenForRecommendedItem$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe((isTakeoffPanelOpenForRecommendedItem) => {
+      this.disableGraphicalTakeoff = isTakeoffPanelOpenForRecommendedItem;
+    });
+
+
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.createRunOnTakeoffStarted();

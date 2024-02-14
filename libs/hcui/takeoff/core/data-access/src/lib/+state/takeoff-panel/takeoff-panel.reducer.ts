@@ -6,12 +6,14 @@ export interface TakeoffPanelState {
   isTakeoffPanelOpen: boolean;
   isTakeoffPanelBusy: boolean;
   isInEditMode: boolean;
+  isRecommendedItem: boolean;
 }
 
 export const initialPanelState: TakeoffPanelState = {
   isTakeoffPanelOpen: false,
   isTakeoffPanelBusy: false,
   isInEditMode: false,
+  isRecommendedItem: false,
 };
 
 export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
@@ -26,11 +28,12 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     ...state,
     isTakeoffPanelBusy: true,
   })),
-  on(CoreTakeoffAction.contentLoading, (state) => ({
+  on(CoreTakeoffAction.contentLoading, (state, action) => ({
     ...state,
     isTakeoffPanelBusy: true,
     isTakeoffPanelOpen: true,
     isInEditMode: false,
+    isRecommendedItem: action.isRecommendedItem || false,
   })),
   on(CoreTakeoffAction.contentLoadingFailure, (state) => ({
     ...state,
