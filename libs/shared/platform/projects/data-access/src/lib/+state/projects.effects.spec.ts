@@ -719,7 +719,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.requestAccess('projectId'));
 
       expect(projectService.requestAccess).toHaveBeenCalledTimes(1);
-      expect(toastService.success).toHaveBeenCalledOnceWith('projects.requestSent', '', 5000);
+      expect(toastService.success).toHaveBeenCalledOnceWith('projects.requestSent', 'toastSuccess', 5000);
     });
 
     it('should use projects service and toastService to send the request and report on failed action', () => {
@@ -735,7 +735,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.requestAccess('projectId'));
 
       expect(projectService.requestAccess).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledOnceWith('projects.failedToSendRequestForAccess', '', 5000);
+      expect(toastService.error).toHaveBeenCalledOnceWith('projects.failedToSendRequestForAccess', 'toastError', 5000);
     });
   });
 
