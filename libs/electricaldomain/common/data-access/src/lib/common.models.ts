@@ -27,6 +27,8 @@ export enum Phase {
     Three = 4,
 }
 
+export const availableLanguages = ['en','nl'];
+
 export interface SelectionOptions<T>{
     availableOptions: Array<SelectionOption<T>>;
     available: boolean;
