@@ -5,6 +5,8 @@ import { CommonModule } from '@angular/common';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { Loading, LoadingOptions, TruePowerOptions, LoadFacade, LoadEntity, setCurrent, setPowerFactor, setThirdHarmonic, calculateTruePowerSuccess } from '@hcworkspace/electricaldomain/load/data-access';
+import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
   selector: 'mep-load-loading',
