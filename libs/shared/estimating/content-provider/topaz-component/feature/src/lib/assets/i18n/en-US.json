@@ -21,6 +21,7 @@
   "resultFilters": {
     "componentName": "Size",
     "manufacturerName": "Manufacturer",
-    "productType": "Item Type"
+    "productType": "Item Type",
+    "installType": "Installation Type"
   }
 }
