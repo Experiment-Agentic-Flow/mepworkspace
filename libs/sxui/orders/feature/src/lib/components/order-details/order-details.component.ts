@@ -214,16 +214,13 @@ export class OrderDetailsComponent implements OnInit {
       switch(true) {
         case this.order.phaseType === PhaseTypeEnum.Quote:
           this.loadApprovedRelationships();
-          break;
 
         case !this.supplierControl.value && this.isQuote && this.isDraft:
           this.statusControl.disable();
           this.isStatusDisabled = true;
-          break;
 
         case this.order.supplierName !== undefined:
           this.stateService.loadContacts(1, 100, this.order.supplierId);
-          break;
       }
     });
   }
