@@ -36,7 +36,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   msgPopupTitle: string = '';
   msgPopupContent: string = '';
   selectSysquePopup$: any;
-  transformScale ='scale(1)';
   targetWidth: number = window.innerWidth;
   targetHeight: number = window.innerHeight;
   minWidth: number = 610; 
@@ -64,16 +63,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.msgPopupContent = '';
   }
-  
-  @HostListener('window:resize', ['$event'])
-  onResize(event) {
-    // const scale = event.target.innerWidth / 1920;
-    // this.targetWidth = Math.max(this.minWidth, event.target.innerWidth) - 220;
-    // this.targetHeight = Math.max(this.minHeight, event.target.innerHeight)- 220;
-    console.log('Window real resized to :' , this.targetWidth, this.targetHeight);
-
-  }
-
+ 
   resolvePopupVisibility(config: SysquePopupConfig) {
     if (config) {
       this.config = config;

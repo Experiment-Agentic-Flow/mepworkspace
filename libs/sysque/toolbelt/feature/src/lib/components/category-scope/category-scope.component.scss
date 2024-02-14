@@ -156,8 +156,6 @@
     }
 
     .category-img-container {
-
-       // gap: 8px;
         display: flex;
         flex-direction: row;
         flex-wrap: wrap;
@@ -165,12 +163,9 @@
         margin-top: 15px;
         overflow-y: auto;
         overflow-x: hidden;
-      //  max-height: 80vh;
         height: -webkit-fill-available;
-      //  min-width: auto;
         padding: 0px;
         min-height: 350px;
-       // height: 80vh;
         row-gap: 0px;
         column-gap: 8px;
     }
@@ -273,30 +268,6 @@
 
     }
 
-    // /* width */
-    // ::-webkit-scrollbar {
-    //     width: 2px;
-    // }
-
-    // /* Track */
-    // ::-webkit-scrollbar-track {
-    //     background: #f1f1f1;
-    // }
-
-    // /* Handle */
-    // ::-webkit-scrollbar-thumb {
-    //     background: #bec4c4;
-    //     height: 50%;
-    // }
-
-    // /* Handle on hover */
-    // ::-webkit-scrollbar-thumb:hover {
-    //     background: #555;
-    // }
-
-  
-
-/* Optional: Custom scrollbar styling for WebKit browsers */
 .scrollable-content::-webkit-scrollbar {
     width: 10px;
   }
@@ -312,11 +283,6 @@
   .scrollable-content::-webkit-scrollbar-thumb:hover {
     background: #555;
   }
-
-
-
-
-
 }
 
 .category-container-manage-mode {
