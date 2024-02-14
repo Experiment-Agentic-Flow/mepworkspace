@@ -7,11 +7,12 @@ import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-cable-soil-thermal-resistivity-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule,MatSelectModule, OverrideButtonsComponent],
+  imports: [CommonModule, FormsModule,MatSelectModule, OverrideButtonsComponent, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './cable-soil-thermal-resistivity.ui.html',
   styleUrls: ['./cable-soil-thermal-resistivity.ui.scss'],

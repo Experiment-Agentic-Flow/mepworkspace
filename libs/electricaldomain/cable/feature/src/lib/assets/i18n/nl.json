@@ -1,0 +1,65 @@
+{
+    "window": {
+        "headerTitle": "Instellingen kabel",
+        "applyBtn": "Toepassen",
+        "applyingState": "Applying"
+    },
+    "general": {
+        "auto": "Automatisch",
+        "manual": "Handmatig"
+    },
+    "navigation": {
+        "overview": "Overzicht",
+        "details": "Details",
+        "connection": "Aansluiten",
+        "grouping": "Groeperen",
+        "protection": "Beveiligingsgeleider"
+    },
+    "details": {
+        "cableType": "Kabel type",
+        "euroClass": "Euroklasse",
+        "euroClassToolTip": "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716. Class B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source).        Classes B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source).        Class Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2.        Class Fca = Has not been included in Electricaldomain as it is not a valid cable option under electricaldomain",
+        "smokeProduction": "Rook ontwikkeling",
+        "flamingDroplets": "Brandende Druppels",
+        "acidity": "Zuurgraad",
+        "neutralConductorSizing": "Dimenionering nulgeleider",
+        "method": "Methode",
+        "size": "Doorsnede",
+        "installationMethod": "Installatiemethode",
+        "groundTemp": "Grondtemp.",
+        "ambTemp": "Omgevingstemp.",
+        "designLength": "Ontwerplengte",
+        "cableLength": "Kabel lengte",
+        "designAllowance": "Ontwerptolerantie",
+        "meters": "meters",
+        "percentage": "percentage",
+        "overriddenDesignAllowance": "Overschreven ontwerptolerantie (m)",
+        "calcDesignAllowance": "Berekende ontwerptolerantie (m)",
+        "totalLength": "Totale lengte (m)",
+        "sizeRating": "Doorsnede & nominale waarde",
+        "depthOfLay": "Diepte van ligging",
+        "soilThermalRes": "Thermisch weerstandsvermogen bodem",
+        "complies2Reg": "Conformt met regulatie {{reg1}} and/or {{reg2}}",
+        "complies1Reg": "Conformt met regulatie {{reg1}}",
+        "concealCables": "Kabels geinstalleerde in ",
+        "cielingsOrFloors": "plafonds of vloeren",
+        "wallsOrPartitions" : "wanden of afscheidingen",
+        "compliant": "Conform",
+        "nonCompliant": "Niet-Conform",
+        "errors": {
+            "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
+            "overriddenDesignAllowance": "{{details.designAllowance}} moet tussen {{min}} m en {{max}} m zijn.",
+            "soilThermalRes": "{{details.soilThermalRes}} moet tussen {{min}} K.m/W en {{max}} K.m/W zijn.",
+            "overriddenDeratingFactor": "Overschreven {{deratingFactor}} moet tussen {{min}} en {{max}} zijn.",
+            "temperature": "Temperatuur moet tussen {{min}} °C en {{max}} °C zijn.",
+            "depthOfLay": "{{details.depthOfLay}} moet tussen {{min}} m en {{max}} m zijn."
+        }
+
+    },
+    "connection": {
+        "phase": "Fase",
+        "earthFaultDiscLimit": "Grenswaarde voor afschakeling wegens aardlekstroom",
+        "auto": "{{details.auto}}",
+        "fixed": "Vast"
+    }
+}
