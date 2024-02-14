@@ -17,9 +17,9 @@ export class GlobalConstants {
     public static APPLY_CONDUIT_ID_DIALOG: string = "Apply Conduit ID";
     public static APPLY_EQUIPMENT_ID_DIALOG: string = "Apply Equipment/Device ID";
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
-    public static ELECTRIC_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
     public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
+    public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Setting";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -74,12 +74,12 @@ export class GlobalConstants {
     public static OnFolderPickerClick: string = 'OnFolderPickerClick'
     public static GetFittingsBySystemNameAndCategory: string = 'GetFittingsBySystemNameAndCategory'
     public static GetRootPath: string = 'GetRootPath'
-    public static GetDockableVariable: string = 'GetDockableVariable'
+    public static GetHangerAndClearanceValues: string = 'GetHangerAndClearanceValues'
     public static GetCircuitList: string = 'GetCircuitList'
     public static GetProjectList: string = 'GetProjectList'
     public static GetWireSpecList: string = 'GetWireSpecList'
     public static GetProcessStatus: string = 'GetProcessStatus'
-    public static GetSystemsType: string = 'GetSystemsType'
+    public static CheckPanelSystem: string = 'CheckPanelSystem'
     public static GetPanelList: string = 'GetPanelList'
     public static UpdateIsHangerNeeded: string = 'UpdateIsHangerNeeded'
     public static UpdateIsClearance   : string = 'UpdateIsClearance'
@@ -117,7 +117,7 @@ export const dialogMap = new Map<string, string>([
     ["apply-conduit-id", GlobalConstants.APPLY_CONDUIT_ID_DIALOG],
     ["apply-equipment-device-id", GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG],
     ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
-    ["electrical-settings-dialog", GlobalConstants.ELECTRIC_SETTINGS_DIALOG],
     ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG],
-    ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG]
+    ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
+    ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG]
 ])

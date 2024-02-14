@@ -22,6 +22,7 @@ describe('ComponentPropertyMapper', () => {
       const item = {
         catalogNumber: 'catalog-number',
         itemType: 'item-type',
+        installationType: 'installation-type',
         laborHours: 1.123,
         laborQuantity: 1,
         manufacturerName: 'manufacturer',

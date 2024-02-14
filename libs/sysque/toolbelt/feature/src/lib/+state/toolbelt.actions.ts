@@ -7,6 +7,7 @@ import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/featu
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
+import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -118,13 +119,13 @@ export const initializeWireFillListSuccess = createAction(
   props<{ wireFillList: string[] }>()
 );
 
-export const InitializeDockableVariables = createAction(
-  ToolbeltActionsNames.InitializeDockableVariables(),
+export const GetHangerAndClearanceValues = createAction(
+  ToolbeltActionsNames.GetHangerAndClearanceValues(),
   props<{ systemName: string }>()
 );
 
-export const InitializeDockableVariablesSuccess = createAction(
-  ToolbeltActionsNames.InitializeDockableVariablesSuccess(),
+export const GetHangerAndClearanceValuesSuccess = createAction(
+  ToolbeltActionsNames.GetHangerAndClearanceValuesSuccess(),
   props<{ itemList: boolean[] }>()
 );
 
@@ -135,10 +136,10 @@ export const getProcessFittingStatusSuccess = createAction(
   props<{ status: BooleanObject }>()
 );
 
-export const getSystemType = createAction(ToolbeltActionsNames.getSystemType(), props<{ systemName: string }>());
+export const checkPanelSystem = createAction(ToolbeltActionsNames.checkPanelSystem(), props<{ systemName: string }>());
 
-export const getSystemTypeSuccess = createAction(
-  ToolbeltActionsNames.getSystemTypeSuccess(),
+export const checkPanelSystemSuccess = createAction(
+  ToolbeltActionsNames.checkPanelSystemSuccess(),
   props<{ isPanelType: BooleanObject }>()
 );
 
@@ -187,4 +188,13 @@ export const updateOnlyFitting = createAction(
 export const updateOnlyFittingSuccess = createAction(
   ToolbeltActionsNames.updateOnlyFittingSuccess(),
   props<{ isOnlyFittingUpdated: BooleanObject }>()
+);
+
+export const CheckInvalidShortcuts = createAction(
+  ToolbeltActionsNames.checkInvalidShortcuts()
+);
+
+export const CheckInvalidShortcutsSuccess = createAction(
+  ToolbeltActionsNames.checkInvalidShortcutsSuccess(),
+  props<{ invalidShortcut: ElectricalSettingsReturnCodes }>()
 );

@@ -7,7 +7,6 @@ import * as OrdersSelectors from './orders.selectors';
 
 import {
   CreateOrdersRequest,
-  OrderEmailRequestModel,
   ResolutionEnum,
   ProjectInfo,
   OrderResponse,
@@ -68,8 +67,8 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.saveOrder());
   }
 
-  sendOrder(emailRequest: OrderEmailRequestModel) {
-    this.store.dispatch(OrdersActions.sendOrder({emailRequest}));
+  sendOrder(contractorName: string) {
+    this.store.dispatch(OrdersActions.sendOrder({contractorName}));
   }
 
   refreshStatus() {

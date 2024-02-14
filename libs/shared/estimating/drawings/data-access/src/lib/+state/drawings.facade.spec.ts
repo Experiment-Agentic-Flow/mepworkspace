@@ -13,7 +13,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ClearSelectedDrawing,
@@ -58,7 +57,6 @@ import { drawingsQuery } from './drawings.selectors';
 describe('DrawingsFacade', () => {
   let trimbleConversionService: TrimbleConversionService;
   let stateService: StateService;
-  let drawingsService: DrawingsService;
 
   beforeEach(() => {
     stateService = MockService(StateService, {
@@ -68,16 +66,12 @@ describe('DrawingsFacade', () => {
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
-    drawingsService = MockService(DrawingsService);
-    spyOnAllFunctions(drawingsService);
-
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
         provideMockStore(),
         { provide: StateService, useFactory: () => stateService },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
-        { provide: DrawingsService, useValue: drawingsService },
       ],
     });
   });
@@ -301,29 +295,6 @@ describe('DrawingsFacade', () => {
         runAutoDetection: true,
         scaleId: NOT_SET_SCALE_ID,
       });
-    });
-  });
-
-  describe('uploadFileToConnect', () => {
-    it('should upload file to Trimble Connect and return the file id based on upload id', async () => {
-      const subject = TestBed.inject(DrawingsFacade);
-      (drawingsService.uploadFileToConnect as jasmine.Spy).and.callFake(async () => {
-        return 'test-upload-id';
-      });
-      (drawingsService.getConnectFileId as jasmine.Spy).and.callFake(async () => {
-        return { fileId: 'file-id' };
-      });
-
-      const file = { name: 'test-file-name' } as File;
-      const rootId = 'test-root-id';
-      const result = await subject.uploadFileToConnect(file, rootId);
-
-      expect(result?.connectFileIdPromise).toBeDefined();
-      const connectFileId = await result.connectFileIdPromise;
-      expect(connectFileId).toBe('file-id');
-
-      expect(drawingsService.uploadFileToConnect).toHaveBeenCalledWith(file, rootId);
-      expect(drawingsService.getConnectFileId).toHaveBeenCalledWith('test-upload-id');
     });
   });
 
