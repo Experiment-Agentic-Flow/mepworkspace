@@ -17,7 +17,7 @@ import { StateService } from '../../application-services/state.service';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { provideMockStore } from '@ngrx/store/testing';
-import { RelationshipStatus, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus, Paginated, RelationshipResponse, ContactResponse } from '@hcworkspace/shared/content/distributor/management/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('OrderDetailsComponent', () => {
@@ -36,6 +36,7 @@ describe('OrderDetailsComponent', () => {
   let mockCustomOrder: OrderResponse;
   let mockSelectedProject: ProcurementProjectResponse;
   let mockRelaionships: Paginated<RelationshipResponse>;
+  let mockContacts: Paginated<ContactResponse>;
 
   const currentDate = new Date();
   const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
@@ -180,6 +181,26 @@ describe('OrderDetailsComponent', () => {
       pageSize: 25
     } as Paginated<RelationshipResponse>
 
+    mockContacts = {
+      itemCount: 1,
+      items: [
+        {
+          id: 'contact-1',
+          relationshipId: 'relationshipId-1',
+          email: 'email-1',
+        },
+        {
+          id: 'contact-2',
+          relationshipId: 'relationshipId-2',
+          email: 'email-2',
+        },
+      ] as ContactResponse[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 1,
+      totalPages: 1,
+    } as Paginated<ContactResponse>;
+
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
       isTranslationLoaded$: of(true),
     });
@@ -208,9 +229,11 @@ describe('OrderDetailsComponent', () => {
       isSendToERPEnabled$: EMPTY,
       selectedProject$: EMPTY,
       relationships$: EMPTY,
+      contacts$: EMPTY,
       getProject: () => mockSelectedProject,
-      selectProject: () => { },
-      loadRelationships:() => {}
+      selectProject: () => {},
+      loadRelationships:() => {},
+      loadContacts: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -252,6 +275,7 @@ describe('OrderDetailsComponent', () => {
     selectedProjectBehaviorSubject$ = new Subject<ProcurementProjectResponse>();
     const stateService = TestBed.inject(StateService);
     stateService.selectedProject$ = selectedProjectBehaviorSubject$.asObservable();
+    stateService.contacts$ = of(mockContacts);
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
@@ -717,7 +741,7 @@ describe('OrderDetailsComponent', () => {
       supplierComponent.onValueChanged.emit({value: '1', 'component': null, 'element': null });
 
       expect(component.isStatusDisabled).toBeFalsy();
-    })
+    });
   });
 
   describe('On status change', () => {
@@ -1439,6 +1463,71 @@ describe('OrderDetailsComponent', () => {
 
       expect(statusChangeSpy).toHaveBeenCalled();
       expect(component.supplierWasChanged).toEqual(true);
+    });
+
+    it('should load contacts from state', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const stateService = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+      const stateServiceStub = spyOn(stateService, 'loadContacts');
+
+      ordersFacade.order$ = of(mockOrder);
+      stateService.contacts$ = of(mockContacts);
+
+      fixture.detectChanges();
+      isLoadOrderSuccessSubject$.next(true);
+
+      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
+      expect(component.allContacts$).not.toBeNull();
+      component.allContacts$.subscribe((result) => {
+        expect(result.length).toEqual(2);
+        expect(result[0].email).toEqual('email-1');
+        expect(result[1].email).toEqual('email-2');
+      });
+    });
+
+    it('should load contacts from state and to exclude contacts which are on form', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const stateService = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+      const stateServiceStub = spyOn(stateService, 'loadContacts');
+
+      ordersFacade.order$ = of(mockOrder);
+      stateService.contacts$ = of(mockContacts);
+
+      fixture.detectChanges();
+      isLoadOrderSuccessSubject$.next(true);
+
+      component.contactEmailsControl.setValue(['email-1']);
+
+      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
+      expect(component.allContacts$).not.toBeNull();
+      component.allContacts$.subscribe((result) => {
+        expect(result.length).toEqual(1);
+        expect(result[0].email).toEqual('email-2');
+      });
+    });
+
+    it('should set allContacts to empty list when no contact was found', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const stateService = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+      const stateServiceStub = spyOn(stateService, 'loadContacts');
+
+      ordersFacade.order$ = of(mockOrder);
+      stateService.contacts$ = of(null);
+
+      fixture.detectChanges();
+      isLoadOrderSuccessSubject$.next(true);
+
+
+      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
+      component.allContacts$.subscribe((result) => {
+        expect(result).toEqual([]);
+      });
     });
   });
 
