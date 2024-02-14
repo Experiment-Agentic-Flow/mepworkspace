@@ -11,6 +11,7 @@ import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//too
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { GlobalConstants } from "../../constants/global-constants";
 
 @Injectable({
     providedIn: 'root'
@@ -31,7 +32,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     }
 
     getFittings(systemName: string, categoryName: string): Item[] {
-        return this.backendService.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, categoryName]);
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     }
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[]{

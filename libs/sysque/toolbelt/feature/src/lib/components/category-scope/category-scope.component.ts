@@ -20,8 +20,8 @@ export class CategoryScopeComponent {
   @Input() defaultCategory: string;
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
-  @Input() windowName: string;
   @Input() key: string;
+  windowName: string;
   fittings: Item[];
   defaultItems: any;
   isSelectBoxVisible = false;
@@ -69,12 +69,24 @@ export class CategoryScopeComponent {
   }
 
   updateMenuItems(item: Item){
-    if(!this.isMenuUpdated){
-      if(this.key === 'src'){
-        this.windowName = 'ManageMode';
-      }
-      this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName);
+    if(this.isMenuUpdated){
+      return;
     }
+    switch (this.key) {
+      case 'src': {
+        this.windowName = 'ManageMode';
+        break;
+      }
+      case 'adf': {
+        this.windowName = 'AddFittings';
+        break;
+      }
+      case 'sp': {
+        this.windowName = 'Dockable';
+        break;
+      }
+    }
+    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName);
     this.isMenuUpdated = true;
   }
 
