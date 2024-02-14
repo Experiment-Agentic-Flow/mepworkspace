@@ -16,6 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { of } from 'rxjs';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -33,6 +34,8 @@ export class OrderDetailsComponent implements OnInit {
   @Output() deleteOrder = new EventEmitter();
 
   orderContacts$: Observable<Partial<Contact>[]>;
+  allContacts$: Observable<Partial<Contact>[]>;
+
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
   order = <OrderResponse>{};
@@ -132,9 +135,16 @@ export class OrderDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupOrderForm();
+    this.setupTabs();
+
     this.orderContacts$ = this.ordersFacade.order$.pipe(
       filter((order) => !!order),
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
+    );
+
+    this.allContacts$ = this.stateService.contacts$.pipe(
+      map(response => response?.items.filter(contact => !this.contactEmailsControl.value?.includes(contact.email))),
+      map(filteredContacts => filteredContacts ? filteredContacts.map(contact => ({ id: contact.id, email: contact.email })) : [])
     );
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
@@ -145,7 +155,6 @@ export class OrderDetailsComponent implements OnInit {
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
-
 
         this.addressesAreValid();
         this.addressesAreEqual();
@@ -199,31 +208,24 @@ export class OrderDetailsComponent implements OnInit {
         this.orderForm.markAsPristine();
       });
 
-      this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((_) => {
-        this.getErpJobCode(this.order);
+    this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((_) => {
+      this.getErpJobCode(this.order);
 
-        if(this.order.phaseType === PhaseTypeEnum.Quote) {
+      switch(true) {
+        case this.order.phaseType === PhaseTypeEnum.Quote:
           this.loadApprovedRelationships();
-        }
+          break;
 
-        if(!this.supplierControl.value && this.isQuote && this.isDraft){
+        case !this.supplierControl.value && this.isQuote && this.isDraft:
           this.statusControl.disable();
           this.isStatusDisabled = true;
-        }
+          break;
 
-        this.tabs = [
-          {
-            active: true,
-            id: this.isQuote ? 'quoteDetailsTab' : 'orderDetailsTab',
-            label: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
-          },
-          {
-            active: false,
-            id: 'deliveryDetailsTab',
-            label: this.translocoService.translate('orders.deliveryDetailsTab'),
-          },
-        ];
-      });
+        case this.order.supplierName !== undefined:
+          this.stateService.loadContacts(1, 100, this.order.supplierId);
+          break;
+      }
+    });
   }
 
   async loadApprovedRelationships() {
@@ -249,6 +251,21 @@ export class OrderDetailsComponent implements OnInit {
         }
       });
     });
+  }
+
+  setupTabs() {
+    this.tabs = [
+      {
+        active: true,
+        id: this.isQuote ? 'quoteDetailsTab' : 'orderDetailsTab',
+        label: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
+      },
+      {
+        active: false,
+        id: 'deliveryDetailsTab',
+        label: this.translocoService.translate('orders.deliveryDetailsTab'),
+      },
+    ];
   }
 
   isDeliveryTabActive(): boolean {
@@ -330,6 +347,8 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onSupplierChanged(event: any) {
+    this.contactEmailsControl.reset();
+    this.stateService.loadContacts(1, 100, this.order.supplierId);
 
     let isDraftQuote = this.isDraft && this.isQuote;
 
@@ -343,14 +362,13 @@ export class OrderDetailsComponent implements OnInit {
         this.isStatusDisabled = true;
         break;
     }
-
   }
 
   onSelectedContactsChange(contacts) {
     const contactEmails = contacts.map((contact) => contact.email);
-    this.order.contactEmails = contactEmails;
     this.contactEmailsControl.markAsDirty();
     this.contactEmailsControl.setValue(contactEmails);
+    this.orderContacts$ = of(contacts);
   }
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
