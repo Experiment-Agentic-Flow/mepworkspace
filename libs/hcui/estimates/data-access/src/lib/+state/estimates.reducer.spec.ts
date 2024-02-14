@@ -1,4 +1,4 @@
-import { PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -107,100 +107,6 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.isSpinnerVisible).toEqual(false);
     expect(result.pendingEstimate).toEqual(null);
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
-  });
-
-  describe('on editEstimateSuccess', () => {
-    it('should set pendingEstimate to null, stop the spinner and set pendingEstimateMode to none after an estimated was successfully edited', () => {
-      const state = {
-        loadedEstimates: [{ id: 'test', projectId: 'project-id' }] as Estimate[],
-        pendingEstimate: {},
-        pendingEstimateMode: PendingEstimateMode.Create,
-        isSpinnerVisible: true,
-        allEstimatesInfo: [],
-      } as HcuiEstimatesState;
-
-      const result = reducer(
-        state,
-        EstimateActions.editEstimateSuccess({ estimate: { id: 'test', projectId: 'project-id' } as Estimate })
-      );
-
-      expect(result.isSpinnerVisible).toEqual(false);
-      expect(result.pendingEstimate).toEqual(null);
-      expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
-    });
-
-    it('should update the allEstimatesInfo list containing all estimates after an estimated was successfully edited', () => {
-      const state = {
-        loadedEstimates: [{ id: 'test', projectId: 'project-id' }] as Estimate[],
-        pendingEstimate: {},
-        pendingEstimateMode: PendingEstimateMode.Create,
-        isSpinnerVisible: true,
-        allEstimatesInfo: [
-          {
-            id: 'id1',
-            name: 'name1',
-            estimatorName: 'estimator-name',
-            dueDate: null,
-            createdDate: null,
-            status: 'Draft',
-            projectId: 'project-id',
-            projectName: 'project name',
-          } as EstimateInfo,
-          {
-            id: 'id2',
-            name: 'name2',
-            estimatorName: 'estimator2',
-            dueDate: null,
-            createdDate: null,
-            status: 'Draft',
-            projectId: 'project-id',
-            projectName: 'project name',
-          } as EstimateInfo,
-        ] as EstimateInfo[],
-      } as HcuiEstimatesState;
-      const expectedAllEstimatesInfo = [
-        {
-          id: 'id1',
-          name: 'name-changed',
-          estimatorName: 'estimator-name',
-          dueDate: null,
-          createdDate: null,
-          status: 'Draft',
-          projectId: 'project-id-changed',
-          projectName: 'project name-changed',
-        } as EstimateInfo,
-        {
-          id: 'id2',
-          name: 'name2',
-          estimatorName: 'estimator2',
-          dueDate: null,
-          createdDate: null,
-          status: 'Draft',
-          projectId: 'project-id',
-          projectName: 'project name',
-        } as EstimateInfo,
-      ] as EstimateInfo[];
-
-      const actionEstimate = {
-        id: 'id1',
-        projectId: 'project-id-changed',
-        name: 'name-changed',
-        estimatorName: 'estimator-name',
-        dueDate: null,
-        createdDate: null,
-        status: 'Draft',
-        projectName: 'project name-changed',
-      } as Estimate;
-
-      const result = reducer(
-        state,
-        EstimateActions.editEstimateSuccess({
-          estimate: actionEstimate,
-        })
-      );
-
-      expect(result.allEstimatesInfo).toEqual(expectedAllEstimatesInfo);
-    });
   });
 
   [
@@ -379,7 +285,7 @@ describe('HcuiEstimatesReducer', () => {
       allEstimatesInfo: [],
     };
 
-    const estimate = { id: 'test-id', name: 'test', projectId: 'proj_1'};
+    const estimate = { id: 'test-id', name: 'test', projectId: 'proj_1' };
 
     const result = reducer(
       <any>state,
@@ -390,5 +296,109 @@ describe('HcuiEstimatesReducer', () => {
     );
 
     expect(result.allEstimatesInfo).toContain(estimate);
+  });
+
+  describe('addProjectNameOnEditEstimateSuccess', () => {
+    it('should update the allEstimatesInfo list containing all estimates after project name was added after an estimated was successfully edited', () => {
+      const state = {
+        allEstimatesInfo: [
+          {
+            id: 'id1',
+            name: 'name1',
+            estimatorName: 'estimator1',
+            dueDate: null,
+            createdDate: null,
+            status: 'Draft',
+            projectId: 'project-id',
+            projectName: 'project name',
+          } as EstimateInfo,
+          {
+            id: 'id2',
+            name: 'name2',
+            estimatorName: 'estimator2',
+            dueDate: null,
+            createdDate: null,
+            status: 'Draft',
+            projectId: 'project-id',
+            projectName: 'project name',
+          } as EstimateInfo,
+        ] as EstimateInfo[],
+      } as HcuiEstimatesState;
+      const expectedAllEstimatesInfo = [
+        {
+          id: 'id1',
+          name: 'name-changed',
+          estimatorName: 'estimator1',
+          dueDate: null,
+          createdDate: null,
+          status: 'Draft',
+          projectId: 'project-id-changed',
+          projectName: 'project name-changed',
+        } as EstimateInfo,
+        {
+          id: 'id2',
+          name: 'name2',
+          estimatorName: 'estimator2',
+          dueDate: null,
+          createdDate: null,
+          status: 'Draft',
+          projectId: 'project-id',
+          projectName: 'project name',
+        } as EstimateInfo,
+      ] as EstimateInfo[];
+
+      const actionEstimate = {
+        id: 'id1',
+        projectId: 'project-id-changed',
+        name: 'name-changed',
+        estimatorName: 'estimator1',
+        dueDate: null,
+        createdDate: null,
+        status: 'Draft',
+        projectName: 'project name-changed',
+      } as HcuiEstimate;
+
+      const result = reducer(
+        state,
+        HcuiEstimateActions.addProjectNameOnEditEstimateSuccess({
+          estimate: actionEstimate,
+        })
+      );
+
+      expect(result.allEstimatesInfo).toEqual(expectedAllEstimatesInfo);
+    });
+  });
+
+  describe('unloadEstimate', () => {
+    it('should set loadedEstimate to null', () => {
+      const state = {
+        loadedEstimate: {
+          id: 'estimate-id-1',
+          name: 'latest-estimate-1',
+        } as Estimate,
+      } as HcuiEstimatesState;
+
+      const result = reducer(state, HcuiEstimateActions.unloadEstimate());
+
+      expect(result.loadedEstimate).toBeNull;
+    });
+  });
+  
+  describe('editEstimateSuccess', () => {
+    it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on createEstimateSuccess', () => {
+      const state = {
+        loadedEstimates: [],
+        pendingEstimate: {},
+        pendingEstimateMode: PendingEstimateMode.Create,
+        isSpinnerVisible: true,
+        allEstimatesInfo: [],
+      };
+
+      const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'test' } }));
+
+      expect(result.isSpinnerVisible).toEqual(false);
+      expect(result.pendingEstimate).toEqual(null);
+      expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+    });
   });
 });

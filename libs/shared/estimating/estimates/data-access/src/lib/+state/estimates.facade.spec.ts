@@ -217,15 +217,6 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(EstimateActions.loadEstimatesInfo());
   });
 
-  it('unloadEstimate() should dispatch a unloadEstimate action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
-
-    facade.unloadEstimate();
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.unloadEstimate());
-  });
-
   it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
 

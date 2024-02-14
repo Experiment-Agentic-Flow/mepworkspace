@@ -19,9 +19,10 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -164,7 +165,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       switchMap((action) => {
         return this.estimateDataService.loadCustomerEstimates().pipe(
           map((estimatesList) => {
-
             const allEstimates = this.updateProjectNameForEstimates(estimatesList, action.userProjects);
 
             return HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: allEstimates });
@@ -179,12 +179,32 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
+  addProjectNameOnEditEstimateSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.editEstimateSuccess),
+      withLatestFrom(this.projectsFacade.allUserProjects$),
+      map(([action, allUserProjects]) => {
+        let projectName = allUserProjects.find((project) => project.id === action.estimate.projectId)?.name;
+        if (!projectName) {
+          projectName = action.estimate.projectId
+            ? this.translocoService.translate('mepEstimates.projectWithoutAccess')
+            : '';
+        }
+        const estimateWithProjectName: HcuiEstimate = {
+          ...action.estimate,
+          projectName: projectName,
+        };
+        return HcuiEstimateActions.addProjectNameOnEditEstimateSuccess({ estimate: estimateWithProjectName });
+      })
+    )
+  );
+
   private updateProjectNameForEstimates(estimates, projects) {
     const allEstimatesInfo: EstimateInfo[] = [];
 
-    let projectMap = new Map(projects.map(project => [project.id, project.name]));
+    let projectMap = new Map(projects.map((project) => [project.id, project.name]));
 
-    estimates.forEach(estimate => {
+    estimates.forEach((estimate) => {
       let newEstimate = {
         ...estimate,
       };
