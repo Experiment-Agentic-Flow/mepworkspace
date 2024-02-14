@@ -37,16 +37,13 @@ import { BehaviorSubject, EMPTY, Observable, of, ReplaySubject, Subject } from '
 import { featureScopeName } from '../../transloco.scope';
 import { ActivatedRoute, Navigation, NavigationExtras, Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
-import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { OrderTemplateService } from '../../services/order-template.service';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
-  let fixture: ComponentFixture<OrdersComponent>;
-  let location: SpyLocation;
+  let fixture: ComponentFixture<OrdersComponent>;  
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
   let actions$: Subject<any>;
   let mockOrderLinesResponse: Paginated<OrderLineResponse>;
@@ -221,7 +218,6 @@ describe('OrdersComponent', () => {
 
     const stateServiceStub = MockService(StateService, {
       selectedCustomer$: EMPTY,
-      sessionToken$: EMPTY,
       selectedProject$: EMPTY,
       loadErpRegistrations: () => {},
       updateBomLine: () => {},
@@ -241,8 +237,6 @@ describe('OrdersComponent', () => {
       success: () => {},
       error: () => {},
     });
-
-    const orderTemplateService = MockService(OrderTemplateService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -271,7 +265,6 @@ describe('OrdersComponent', () => {
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: OrderTemplateService, useFactory: () => orderTemplateService },
         { provide: Location, useClass: SpyLocation },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         provideMockActions(() => actions$)
@@ -1054,7 +1047,6 @@ describe('OrdersComponent', () => {
         status: { value: OrderStatusEnum.Draft },
       } as OrderResponse);
       const stateService = TestBed.inject(StateService);
-      stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com', name: 'name' });
       stateService.selectedCustomer$ = of(<Customer>{ accountName: 'accountName' });
     });
 
@@ -1983,39 +1975,6 @@ describe('OrdersComponent', () => {
           fixture.detectChanges();
 
           expect(toastService.success).toHaveBeenCalledWith(`${phaseType} successfully confirmed`, `send${phaseType}ToastSuccess`);
-        });
-
-        it('should call generate template', () => {
-          const orderTemplateService = TestBed.inject(OrderTemplateService);
-          const translocoService = TestBed.inject(TranslocoService);
-          spyOn(translocoService, 'translate').and.callFake((key, param) => {
-            if (
-              key === `orders.send${phaseType}.emailTemplate` &&
-              param.contractorName === 'accountName' &&
-              param.contractorContactDetails === 'test@example.com' &&
-              param.projectName === 'projectName' &&
-              param.numberOfItems === '1' &&
-              param.purchaseOrderId === 'PO13'
-            ) {
-              return 'Email Template';
-            }
-            return <any>'';
-          });
-          spyOn(orderTemplateService, 'generateTemplate');
-          initComponent();
-          component['setupToolbar']();
-          component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
-          fixture.detectChanges();
-          component.onOrderDetailsValidationChanged({ isValid: true });
-          component.onOrderLineEditingChanged(false);
-          const sendToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendButton');
-          sendToolbarItem.itemClicked({});
-
-          // Act
-          sendSuccessSubject.next(true);
-          fixture.detectChanges();
-
-          expect(orderTemplateService.generateTemplate).toHaveBeenCalledWith('Email Template');
         });
       });
     });

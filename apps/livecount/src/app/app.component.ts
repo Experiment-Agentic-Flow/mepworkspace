@@ -10,14 +10,15 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import jwt_decode from 'jwt-decode';
-import { createSignalRHub, ISignalRHub } from 'ngrx-signalr';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { ISignalRHub, createSignalRHub } from 'ngrx-signalr';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'mep-root',
@@ -83,46 +84,77 @@ export class AppComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        const showInviteOthersToThisProject$ = combineLatest([
+        const hasProjectInDesktopApplication$ = combineLatest([
           this.mepAuthenticateFacade.hasIdToken$,
           this.projectsFacade.selectedProjectId$,
           this.livecountConnectLicenseService.enableTrimbleConnectProjects$,
         ]).pipe(
           map(([isStandaloneBrowserApp, selectedProjectId, isTrimbleConnectProjectsFeatureEnabled]) => {
-            return Boolean(!isStandaloneBrowserApp && selectedProjectId && isTrimbleConnectProjectsFeatureEnabled);
+            return Boolean(
+              !isStandaloneBrowserApp &&
+                selectedProjectId &&
+                selectedProjectId !== NO_PROJECT &&
+                isTrimbleConnectProjectsFeatureEnabled
+            );
           }),
           distinctUntilChanged()
         );
 
-        showInviteOthersToThisProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((showInviteOthersToThisProject) => {
-          const userSettings: UserSetting[] = [
-            {
-              id: 'companySettingsMenuLink',
-              link: '/companysettings',
-              description: this.translocoService.translate('settingsMenu.companySettings'),
-              isVisible: true,
-            },
-          ];
+        const showChangeAssociatedProject$ = combineLatest([
+          hasProjectInDesktopApplication$,
+          this.estimatesFacade.selectedEstimate$,
+        ]).pipe(
+          map(([hasProjectInDesktopApplication, selectedEstimate]) => {
+            return Boolean(hasProjectInDesktopApplication && selectedEstimate);
+          })
+        );
 
-          if (showInviteOthersToThisProject) {
-            userSettings.unshift({
-              id: 'editProjectMenuOpenModal',
-              description: this.translocoService.translate('settingsMenu.inviteOthersToThisProject'),
-              isVisible: true,
-              onClick: () => {
-                const outlets = {};
-                outlets[AUX_OUTLET_NAME] = ROUTE_PATHS.MANAGE_PROJECT;
-                this.router.navigate([{ outlets: outlets }]);
+        combineLatest([hasProjectInDesktopApplication$, showChangeAssociatedProject$])
+          .pipe(takeUntil(this.unsubscribe$))
+          .subscribe(([hasProjectInDesktopApplication, showChangeAssociatedProject]) => {
+            const userSettings: UserSetting[] = [
+              {
+                id: 'companySettingsMenuLink',
+                link: '/companysettings',
+                description: this.translocoService.translate('settingsMenu.companySettings'),
+                isVisible: true,
               },
-            });
-          }
+            ];
 
-          this.navigationFacade.setUserSettings(userSettings);
-        });
+            if (hasProjectInDesktopApplication) {
+              userSettings.unshift({
+                id: 'editProjectMenuOpenModal',
+                description: this.translocoService.translate('settingsMenu.inviteOthersToThisProject'),
+                isVisible: true,
+                onClick: () => {
+                  this.navigateAuxRoute(ROUTE_PATHS.MANAGE_PROJECT);
+                },
+              });
+            }
+
+            if (showChangeAssociatedProject) {
+              userSettings.unshift({
+                id: 'changeAssociatedProject',
+                description: this.translocoService.translate('settingsMenu.changeAssociatedProject'),
+                isVisible: true,
+                onClick: () => {
+                  this.navigateAuxRoute(ROUTE_PATHS.CHANGE_ASSOCIATED_PROJECT);
+                },
+              });
+            }
+
+            this.navigationFacade.setUserSettings(userSettings);
+          });
       });
 
     this.logRocketService.initLogRocket();
     this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
+  }
+
+  private navigateAuxRoute(routePath: string) {
+    const outlets = {};
+    outlets[AUX_OUTLET_NAME] = routePath;
+    this.router.navigate([{ outlets: outlets }]);
   }
 
   ngOnDestroy(): void {

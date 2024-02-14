@@ -203,7 +203,8 @@
       "mcaaTokenExpired": "MCAA token expired"
     },
     "companySettings": "Company Settings",
-    "inviteOthersToThisProject": "Invite Others to this Project"
+    "inviteOthersToThisProject": "Invite Others to this Project",
+    "changeAssociatedProject": "Change Associated Project"
   },
   "subJob": {
     "selectSubJob": "Select Sub Job",

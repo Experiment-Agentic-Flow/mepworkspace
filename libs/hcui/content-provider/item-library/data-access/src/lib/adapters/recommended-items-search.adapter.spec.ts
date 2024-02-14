@@ -1,0 +1,97 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { RecommendedItemsSearchService } from '../services/recommended-items-search.service';
+import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { RecommendedItemsSearchAdapter } from './recommended-items-search.adapter';
+import { AnnotationViewModel } from '../models/annotation-view.model';
+
+describe('RecommendedItemsSearchAdapter', () => {
+  beforeEach(async () => {
+
+    const recommendedItemsSearchService = MockService(RecommendedItemsSearchService);  
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        RecommendedItemsSearchAdapter,
+        { provide: RecommendedItemsSearchService, useFactory: () => recommendedItemsSearchService },
+      ],
+    });
+  });
+
+  it('should create', () => {
+    const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+    expect(subject).toBeDefined();
+  });
+
+  it('should be configured to support category search', () => {
+    const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+    expect(subject.filterCategoriesSupported).toEqual(true);
+  });
+
+  it('should be configured to perform client side paging', () => {
+    const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+    expect(subject.paginationMode).toEqual('client');
+  });
+
+  describe('Keyword Search', () => {
+    it('should be configured to NOT support keyword search', () => {
+      const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+      expect(subject.keywordSearchSupported).toEqual(false);
+    });
+  });
+
+  describe('RunSearchQuery', () => {
+    it('should return an empty search result as not implemented yet', () => {
+      const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+
+      const emits = [];
+      subject.runSearchQuery(null).subscribe((results) => emits.push(results));
+
+      expect(emits[0]).toEqual({ data: [] });
+    });
+  });
+
+  describe('loadFilterCategories()', () => {
+    it('should not return a list of search filters categorys', () => {
+      const mockAnotationViewModel1 = <AnnotationViewModel>{ annotationGroupId: 'abc123', sourceName: 'Duplex 456', count: 100 };
+      const mockAnotationViewModel2 = <AnnotationViewModel>{ annotationGroupId: 'abc456', sourceName: 'Triplex 789', count: 425 };
+      const mockAnnotationList = [mockAnotationViewModel1, mockAnotationViewModel2];
+      
+
+      const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
+      const listsSpy = spyOn(recommendedItemsSearchService, 'getAnnotationSourceNames').and.returnValue(of(mockAnnotationList));
+
+      const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+      let emits = [];
+
+      subject.loadFilterCategories().subscribe((results) => (emits = results));
+
+      expect(listsSpy).toHaveBeenCalled();
+      expect(emits).toEqual([
+        jasmine.objectContaining({
+          filterKey: 'Duplex 456',
+          filterHeading: 'Duplex 456 (100)',
+          hasChildren: false,          
+        }),
+        jasmine.objectContaining({
+          filterKey: 'Triplex 789',
+          filterHeading: 'Triplex 789 (425)',
+          hasChildren: false,          
+        })
+      ]);
+    });
+  });
+
+  describe('loadFilterSubCategories()', () => {
+    it('should return an empty list', () => {
+      const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+      let emits = [];
+
+      subject.loadFilterSubCategories('', '').subscribe((results) => (emits = results));
+
+      expect(emits.length).toEqual(0);
+    });
+  });
+});

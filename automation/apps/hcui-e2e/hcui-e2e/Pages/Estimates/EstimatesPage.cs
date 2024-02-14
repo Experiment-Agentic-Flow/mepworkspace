@@ -26,6 +26,8 @@ namespace hcui_e2e.Pages.Estimates
     private By _byNoEstimatesTextDisplayed = By.Id("noItemsMessage");
     private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
     private By _byYesDeleteButton = By.Id("modalSubmit");
+    private By _byEstimateIndustry = By.CssSelector("[data-test-field='industry']");
+    private By _byEstimateSubmitDateTime = By.CssSelector("[data-test-field='dueDate']");
     #endregion By Elements
 
     #region Methods
@@ -84,6 +86,8 @@ namespace hcui_e2e.Pages.Estimates
     public string ReturnTextForEstimateName(int index) => ActionsHelper.ReturnText(_byEstimateName, index: index);
 
     public string ReturnTextForEstimateStatus(int index) => ActionsHelper.ReturnText(_byEstimateStatus, index: index);
+    public string ReturnTextForEstimateIndustry(int index) => ActionsHelper.ReturnText(_byEstimateIndustry, index: index);
+    public string ReturnTextForEstimateSubmitDateTime(int index) => ActionsHelper.ReturnText(_byEstimateSubmitDateTime, index: index);
 
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
     #endregion Methods

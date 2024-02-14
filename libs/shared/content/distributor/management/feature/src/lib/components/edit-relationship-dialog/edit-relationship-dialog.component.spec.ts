@@ -17,11 +17,11 @@ describe('EditRelationshipDialog', () => {
 
   beforeEach(waitForAsync(() => {
     const distributorFacade = MockService(DistributorManagementFacade, {
-      selectedRelationshipId$: EMPTY,
+      selectedRelationship$: EMPTY,
       isUpdatedRelationshipSuccess$: EMPTY,
       isUpdatedRelationshipFailure$: EMPTY,
       updateRelationship:() => {},
-      selectedRelationshipId:() => {}
+      selectedRelationship:() => {}
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -80,23 +80,123 @@ describe('EditRelationshipDialog', () => {
       fixture.detectChanges();
 
       expect(component.erpVendorCodeControl).toBeTruthy();
-      expect(component.supplierNameControl).toBeTruthy();
-      expect(component.addressControl).toBeTruthy();
       expect(component.emailControl).toBeTruthy();
+    });
+
+    it('should set isDisabled to true when oldErpVendorCode is equal with the old one value', () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      component.oldErpVendor = '123';
+      component.erpVendorCodeControl.setValue('123');
+
+      expect(component.isDisabled).toBeTruthy();
+    });
+
+    it('should set isDisabled to false when oldErpVendorCode is not equal with the old one value', () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      component.oldErpVendor = '123';
+      component.erpVendorCodeControl.setValue('12345');
+
+      expect(component.isDisabled).toBeFalsy();
     });
   });
 
   describe('OnSelectedContactsChange', () => {
-    it('onSelectedContactsChange() should update form with emails', () => {
+    it('should update newContacts with right emails', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const contacts = [{ email: 'test@mail.com'}, {email: 'test1@mail.com'}];
 
+      component.emailControl.setValue(['test2@gmail.com']);
+      component.contacts$ = of(contacts);
       component.onSelectedContactsChange(contacts);
-      
-      expect(component.emailControl.value).toEqual(contacts.map(val => val.email));
+
+      expect(component.newContacts).toEqual(contacts.map(val => val.email));
+      expect(component.deletedContacts).toEqual([]);
+    });
+
+    it('should update deletedContacts with right emails', () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.emailControl.setValue([]);
+      component.contacts$ = of([{ email: 'test2@gmail.com' }]);
+      component.onSelectedContactsChange([]);
+
+      expect(component.deletedContacts.map(val => val.email)).toEqual(['test2@gmail.com']);
+      expect(component.newContacts).toEqual([]);
+    });
+
+    [ null, undefined, 'test.com' ].forEach((value) => {
+      it('should set isDisabled to true when one or more emails are invalid', () => {
+        const fixture = TestBed.createComponent(EditRelationshipComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const contacts = [{ email: value}];
+
+        component.contacts$ = of([]);
+        component.emailControl.setValue([]);
+        component.onSelectedContactsChange(contacts);
+
+        expect(component.isDisabled).toBeTruthy();
+      });
+    });
+
+    it('should set isDisabled to false when no one email', () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.contacts$ = of([]);
+      component.emailControl.setValue([]);
+      component.onSelectedContactsChange([]);
+
+      expect(component.isDisabled).toBeFalsy();
+    });
+  });
+
+  describe('OnShowind', () => {
+    it('should populate oldErpVendor and contacts with right values', () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+
+      const distributorFacase = TestBed.inject(DistributorManagementFacade);
+      distributorFacase.selectedRelationship$ = of(
+        { erpVendorCode: '1234', contacts: [{ id: '1', email: "email1" }, { id: '2', email: "email2" }] }
+      );
+
+      fixture.detectChanges();
+      component.onShowing();
+
+      expect(component.oldErpVendor).toEqual('1234');
+      expect(component.erpVendorCodeControl.value).toEqual('1234');
+      expect(component.emailControl.value).toEqual(['email1', 'email2']);
+    });
+
+    it('should set contacts to empty', () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+
+      const distributorFacase = TestBed.inject(DistributorManagementFacade);
+      distributorFacase.selectedRelationship$ = of(
+        { erpVendorCode: '1234', contacts: [] }
+      );
+
+      fixture.detectChanges();
+      component.onShowing();
+
+      expect(component.emailControl.value).toEqual([]);
     });
   });
 
@@ -124,6 +224,10 @@ describe('EditRelationshipDialog', () => {
     let toastService: MepToastService;
     let isUpdatedRelationshipSuccess: Subject<any>;
     let isUpdatedRelationshipFailure: Subject<any>;
+    let isCreatedContactSuccess: Subject<any>;
+    let isCreatedContactFailure: Subject<any>;
+    let isDeletedContactSuccess: Subject<any>;
+    let isDeletedContactFailure: Subject<any>;
     let translocoService: TranslocoService;
 
     beforeEach(() => {
@@ -132,14 +236,24 @@ describe('EditRelationshipDialog', () => {
 
       isUpdatedRelationshipSuccess = new Subject();
       isUpdatedRelationshipFailure = new Subject();
+      isCreatedContactSuccess = new Subject();
+      isCreatedContactFailure = new Subject();
+      isDeletedContactSuccess = new Subject();
+      isDeletedContactFailure = new Subject();
 
       distributorFacade = TestBed.inject(DistributorManagementFacade);
-      spyOn(distributorFacade, 'selectedRelationshipId');
+      spyOn(distributorFacade, 'selectedRelationship');
       spyOn(distributorFacade, 'updateRelationship');
+      spyOn(distributorFacade, 'createContact');
+      spyOn(distributorFacade, 'deleteContact');
 
-      distributorFacade.selectedRelationshipId$ = of('relationshipId');
+      distributorFacade.selectedRelationship$ = of({ id: '1234', contacts: [{ id: '1', email: "email1" }, { id: '2', email: "email2" }] });
       distributorFacade.isUpdatedRelationshipSuccess$ = isUpdatedRelationshipSuccess.asObservable();
       distributorFacade.isUpdatedRelationshipFailure$ = isUpdatedRelationshipFailure.asObservable();
+      distributorFacade.isCreatedContactSuccess$ = isCreatedContactSuccess.asObservable();
+      distributorFacade.isCreatedContactFailure$ = isCreatedContactFailure.asObservable();
+      distributorFacade.isDeletedContactSuccess$ = isDeletedContactSuccess.asObservable();
+      distributorFacade.isDeletedContactFailure$ = isDeletedContactFailure.asObservable();
 
       fixture = TestBed.createComponent(EditRelationshipComponent);
       component = fixture.componentInstance;
@@ -150,6 +264,7 @@ describe('EditRelationshipDialog', () => {
       spyOn(toastService, 'success');
 
       component.erpVendorCodeControl.setValue('erp-vendo-code-value');
+      component.oldErpVendor = 'erp-vendo-code-value';
 
       spyOn(component.close, 'emit');
       spyOn(component.editCompleted, 'emit');
@@ -160,6 +275,7 @@ describe('EditRelationshipDialog', () => {
         let expectedOperation: UpdateRelationshipRequest;
         mockTranslateObject('distributorManagement.updateRelationshipSuccess', 'The relationship was successfully updated');
         component.erpVendorCodeControl.setValue(value);
+        component.oldErpVendor = '123';
 
         fixture.detectChanges();
         component.onUpdateEvent();
@@ -181,7 +297,7 @@ describe('EditRelationshipDialog', () => {
         }
 
         expect(component.showSpinner).toEqual(false);
-        expect(distributorFacade.updateRelationship).toHaveBeenCalledWith('relationshipId', [expectedOperation]);
+        expect(distributorFacade.updateRelationship).toHaveBeenCalledWith('1234', [expectedOperation]);
         expect(component.close.emit).toHaveBeenCalled();
         expect(component.editCompleted.emit).toHaveBeenCalled();
         expect(component.erpVendorCodeControl.value).toEqual(null);
@@ -191,6 +307,7 @@ describe('EditRelationshipDialog', () => {
 
     it('should not update the erpVendorCode for selected relationship', () => {
       let expectedOperation: UpdateRelationshipRequest;
+      component.oldErpVendor = '123';
       mockTranslateObject('distributorManagement.updateRelationshipFailure', 'Failed to update the relationship');
 
       fixture.detectChanges();
@@ -205,9 +322,89 @@ describe('EditRelationshipDialog', () => {
       }
 
       expect(component.showSpinner).toEqual(false);
-      expect(distributorFacade.updateRelationship).toHaveBeenCalledWith('relationshipId', [expectedOperation]);
+      expect(distributorFacade.updateRelationship).toHaveBeenCalledWith('1234', [expectedOperation]);
       expect(component.close.emit).not.toHaveBeenCalled();
       expect(component.erpVendorCodeControl.value).toEqual('erp-vendo-code-value');
+      expect(toastService.error).toHaveBeenCalledWith('Failed to update the relationship');
+    });
+
+    it('should create a new contacts for selected relationship', () => {
+      mockTranslateObject('distributorManagement.updateRelationshipSuccess', 'The relationship was successfully updated');
+      component.newContacts = ['email1@gmail.com', 'email2@gmail.com'];
+
+      fixture.detectChanges();
+      component.onUpdateEvent();
+
+      isCreatedContactSuccess.next(true);
+      isCreatedContactSuccess.next(true);
+
+      expect(component.showSpinner).toEqual(false);
+      expect(distributorFacade.createContact).toHaveBeenCalledTimes(2);
+      expect(component.close.emit).toHaveBeenCalled();
+      expect(component.editCompleted.emit).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalledWith('The relationship was successfully updated');
+    });
+
+    it('should create only one contact when are duplicated', () => {
+      mockTranslateObject('distributorManagement.updateRelationshipSuccess', 'The relationship was successfully updated');
+      component.newContacts = ['email1@gmail.com', 'email1@gmail.com', 'email1@gmail.com'];
+
+      fixture.detectChanges();
+      component.onUpdateEvent();
+
+      isCreatedContactSuccess.next(true);
+
+      expect(component.showSpinner).toEqual(false);
+      expect(distributorFacade.createContact).toHaveBeenCalledTimes(1);
+      expect(component.close.emit).toHaveBeenCalled();
+      expect(component.editCompleted.emit).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalledWith('The relationship was successfully updated');
+    });
+
+    it('should dispaly an error when the contact was not created', () => {
+      mockTranslateObject('distributorManagement.updateRelationshipFailure', 'Failed to update the relationship');
+      component.newContacts = ['email1@gmail.com'];
+
+      fixture.detectChanges();
+      component.onUpdateEvent();
+
+      isCreatedContactFailure.next(true);
+
+      expect(component.showSpinner).toEqual(false);
+      expect(distributorFacade.createContact).toHaveBeenCalled();
+      expect(component.close.emit).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledWith('Failed to update the relationship');
+    });
+
+    it('should delete contacts for selected relationship', () => {
+      mockTranslateObject('distributorManagement.updateRelationshipSuccess', 'The relationship was successfully updated');
+      component.deletedContacts = ['email1@gmail.com', 'email2@gmail.com'];
+
+      fixture.detectChanges();
+      component.onUpdateEvent();
+
+      isDeletedContactSuccess.next(true);
+      isDeletedContactSuccess.next(true);
+
+      expect(component.showSpinner).toEqual(false);
+      expect(distributorFacade.deleteContact).toHaveBeenCalledTimes(2);
+      expect(component.close.emit).toHaveBeenCalled();
+      expect(component.editCompleted.emit).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalledWith('The relationship was successfully updated');
+    });
+
+    it('should dispaly an error when the contact was not deleted', () => {
+      mockTranslateObject('distributorManagement.updateRelationshipFailure', 'Failed to update the relationship');
+      component.deletedContacts = ['email1@gmail.com'];
+
+      fixture.detectChanges();
+      component.onUpdateEvent();
+
+      isDeletedContactFailure.next(true);
+
+      expect(component.showSpinner).toEqual(false);
+      expect(distributorFacade.deleteContact).toHaveBeenCalled();
+      expect(component.close.emit).not.toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalledWith('Failed to update the relationship');
     });
   });
