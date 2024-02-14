@@ -5,10 +5,12 @@ const getMyDistributorsState = createFeatureSelector<MyDistributorsState>(DISTRI
 
 const getRelationships = createSelector(getMyDistributorsState, (state) => state.relationships);
 const getErpVendors = createSelector(getMyDistributorsState, (state) => state.erpVendors);
-const getSelectedRelationshipId = createSelector(getMyDistributorsState, (state) => state.selectedRelationshipId);
+const getContacts = createSelector(getMyDistributorsState, (state) => state.contacts);
+const getSelectedRelationship = createSelector(getMyDistributorsState, (state) => state.selectedRelationship);
 
 export const distributorManagementQuery = {
   getRelationships,
   getErpVendors,
-  getSelectedRelationshipId
+  getContacts,
+  getSelectedRelationship
 };
