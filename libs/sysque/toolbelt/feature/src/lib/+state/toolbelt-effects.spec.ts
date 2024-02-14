@@ -17,9 +17,9 @@ import {
   InitializeHangerSpecificationsSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, sendClosePopupAction,
   sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess, getFittingsListAction, getFittingsListActionSuccess,
   UpdateSystemInfo, InitializeRootPath, initializeProjectList, initializeProjectListSuccess, initializeWireFillList, initializeWireFillListSuccess,
-  getProcessFittingStatus, getProcessFittingStatusSuccess, getSystemType, getSystemTypeSuccess, InitializePanelList, InitializePanelListSuccess,
-  getDockableCircuitList, getDockableCircuitListSuccess, InitializeDockableVariablesSuccess, InitializeDockableVariables, updateIsHangerNeeded,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess,
+  getProcessFittingStatus, getProcessFittingStatusSuccess, InitializePanelList, InitializePanelListSuccess,
+  getDockableCircuitList, getDockableCircuitListSuccess,  updateIsHangerNeeded,
+  updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetHangerAndClearanceValues, GetHangerAndClearanceValuesSuccess,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
@@ -173,10 +173,10 @@ describe('ToolbeltEffects', () => {
   dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
   dataInitializerService.InitializeProjectList = jest.fn(() => of([]));
   dataInitializerService.InitializeWireList = jest.fn(() => of([]));
-  dataInitializerService.getDockVariables = jest.fn(() => of([]));
+  dataInitializerService.getHangerAndClearanceValues = jest.fn(() => of([]));
   dataInitializerService.getDockPanelList = jest.fn(() => of([]));
   dataInitializerService.getProcessStatus = jest.fn(() => of({ value: false }));
-  dataInitializerService.getSystemType = jest.fn(() => of({ value: false }));
+  dataInitializerService.CheckPanelSystem = jest.fn(() => of({ value: false }));
   dataInitializerService.getCircuitList = jest.fn(() => of([]));
   dataInitializerService.updateHangerNeeded = jest.fn(() => of({ value: false }));
   dataInitializerService.updateClearance = jest.fn(() => of({ value: false }));
@@ -367,10 +367,10 @@ describe('ToolbeltEffects', () => {
   });
 
   it('should get system type', () => {
-    actions$ = of(getSystemType);
-    const spy = jest.spyOn(dataInitializerService, 'getSystemType');
+    actions$ = of(checkPanelSystem);
+    const spy = jest.spyOn(dataInitializerService, 'CheckPanelSystem');
     effects.GetSystemTypeAction$.subscribe((res) => {
-      expect(res).toEqual(getSystemTypeSuccess({ isPanelType: res.isPanelType }));
+      expect(res).toEqual(checkPanelSystemSuccess({ isPanelType: res.isPanelType }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
@@ -394,10 +394,10 @@ describe('ToolbeltEffects', () => {
   });
 
   it('should initialize project list', () => {
-    actions$ = of(InitializeDockableVariables);
-    const spy = jest.spyOn(dataInitializerService, 'getDockVariables');
-    effects.GetDockableVariablesAction$.subscribe((res) => {
-      expect(res).toEqual(InitializeDockableVariablesSuccess({ itemList: res.itemList }));
+    actions$ = of(GetHangerAndClearanceValues);
+    const spy = jest.spyOn(dataInitializerService, 'getHangerAndClearanceValues');
+    effects.GetHangerAndClearanceValuesAction$.subscribe((res) => {
+      expect(res).toEqual(GetHangerAndClearanceValuesSuccess({ itemList: res.itemList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

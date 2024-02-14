@@ -164,8 +164,7 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(
       <any>initialState,
       HcuiEstimateActions.duplicateEstimateSuccess({
-        isNewProject: false,
-        duplicateEstimateInformation: { success: true, estimate: estimate },
+        duplicateEstimateInformation: { success: true, estimate: estimate }
       })
     );
 
@@ -290,8 +289,7 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(
       <any>state,
       HcuiEstimateActions.duplicateEstimateSuccess({
-        isNewProject: false,
-        duplicateEstimateInformation: { success: true, estimate: <any>estimate },
+        duplicateEstimateInformation: { success: true, estimate: <any>estimate }
       })
     );
 
@@ -383,7 +381,7 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.loadedEstimate).toBeNull;
     });
   });
-  
+
   describe('editEstimateSuccess', () => {
     it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on createEstimateSuccess', () => {
       const state = {
