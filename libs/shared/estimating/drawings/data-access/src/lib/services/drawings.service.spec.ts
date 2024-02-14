@@ -26,7 +26,6 @@ describe('DrawingService', () => {
     drawingsDataAccessConfig = MockService(DrawingsDataAccessConfig, {
       drawingsURI: 'http://service/drawings',
       drawingsConvertServerlessURI: serverlessUrl,
-      connectURI: 'trimble-connect-url',
     });
 
     TestBed.configureTestingModule({
