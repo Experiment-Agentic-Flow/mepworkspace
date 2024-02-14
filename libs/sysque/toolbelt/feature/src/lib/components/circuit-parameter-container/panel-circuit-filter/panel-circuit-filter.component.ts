@@ -8,10 +8,6 @@ import { Customer } from '../circuit-parameter-container.component';
 })
 export class PanelCircuitFilterComponent {
 
-  menuItems: any[] = [
-    { label: 'add Label', disabled: false }
-  ];
-
   panels = ['panel1', 'panel2', 'panel3'];
   voltages = ['voltage1', 'voltage2', 'voltage3'];
   phases = ['phase1', 'phase2', 'phase3'];
@@ -57,7 +53,7 @@ export class PanelCircuitFilterComponent {
     console.log(e);
   }
 
-  handleContextMenuItem(item: string) {
-    console.log(item);
+  onAddPanel(e: any) {
+    console.log(e);
   }
 }

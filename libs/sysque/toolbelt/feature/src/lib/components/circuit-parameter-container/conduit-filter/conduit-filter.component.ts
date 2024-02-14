@@ -18,6 +18,7 @@ export class ConduitFilterComponent {
     console.log(e);
   }
 
-  onAddConduit() {
+  onAddConduit(e: any) {
+    console.log(e);
   }
 }

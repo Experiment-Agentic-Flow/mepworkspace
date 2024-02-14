@@ -1,4 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { SpecificationSettingsInfo } from '../../models/specification-settings';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { ISpecificationSettingsFacade, SPECIFICATION_SETTINGS_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/specification-settings-facade-interface';
 
 @Component({
   selector: 'sysque-circuit-parameter-container',
@@ -6,24 +9,54 @@ import { Component } from '@angular/core';
   styleUrls: ['./circuit-parameter-container.component.scss'],
 })
 
-export class CircuitParameterContainerComponent {
+export class CircuitParameterContainerComponent implements OnInit {
 
+  @Input() data: SpecificationSettingsInfo;
+  @Input() visible: boolean;
+  @Input() componentTitle: string;
+  @Input() width: number;
+  @Input() height: number;
+  @Input() dragEnabled: boolean;
+  @Input() hideOnOutsideClick: boolean;
+  @Input() showCloseButton: boolean;
+  @Output() close = new EventEmitter();
+  alertType: string;
+  warningMessage: string;
+  isDiscardButtonDisabled: boolean = false;
+  isApplyButtonDisabled: boolean = false;
   menuState: Map<SpecificationStates, boolean> = new Map<SpecificationStates, boolean>();
   showCircuitFilter = false;
   showConduitFilter = false;
   showContainmentFilter = false;
   showPanelCircuitFilter = false;
-  projects = ['project1', 'project2', 'project3'];
-  menuItems: any[] = [
-    { label: 'Add Project', disabled: false }
-  ];
+  projects = ['project1', 'project2', 'project3'];  
 
-  constructor() {
+  constructor(@Inject(SPECIFICATION_SETTINGS_FACADE_TOKEN) private specFacade: ISpecificationSettingsFacade) {
     this.menuState.set(SpecificationStates.Circuits, true);
     this.menuState.set(SpecificationStates.Conduits, false);
     this.menuState.set(SpecificationStates.Containments, false);
     this.menuState.set(SpecificationStates.PanelAndCircuits, false);
     this.onClick(0);
+  }
+
+  ngOnInit(): void {
+    this.specFacade.showWindow();
+    this.showAlert('This is a warning message', AlertType.Warning);
+  }
+
+  showAlert(message: string, alertType: string) {
+    this.warningMessage = message;
+    this.alertType = alertType;
+  }
+
+  hideAlert() {
+    this.warningMessage = '';
+  }
+
+  closeWindow() {
+    this.specFacade.closeWindow();
+    this.visible = false;
+    this.close.emit();
   }
 
   onClick(targetKey: number) {
@@ -55,8 +88,8 @@ export class CircuitParameterContainerComponent {
     }
   }
 
-  handleContextMenuItem($event: any) {
-    console.log($event);
+  onAddProject() {
+    
   }
 }
 
@@ -67,6 +100,7 @@ export enum SpecificationStates {
   PanelAndCircuits = 3
 }
 
+// This is just for UI purpose
 export class Customer {
   ID: number;
 

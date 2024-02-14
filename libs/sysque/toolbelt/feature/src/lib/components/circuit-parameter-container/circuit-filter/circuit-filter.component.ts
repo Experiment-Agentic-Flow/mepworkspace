@@ -7,6 +7,7 @@ import { Customer } from '../circuit-parameter-container.component';
     styleUrls: ['./circuit-filter.component.scss'],
 })
 export class CircuitFilterComponent {
+
     circuit: string = '';
     menuItems: any[] = [
         { label: 'Add Label', disabled: false },
@@ -27,7 +28,7 @@ export class CircuitFilterComponent {
         Zipcode: 72716,
         Phone: '(800) 555-2797',
         Fax: '(800) 555-2171',
-      }, {
+    }, {
         ID: 2,
         CompanyName: 'Electronics Depot',
         Address: '2455 Paces Ferry Road NW',
@@ -36,7 +37,7 @@ export class CircuitFilterComponent {
         Zipcode: 30339,
         Phone: '(800) 595-3232',
         Fax: '(800) 595-3231',
-      }, {
+    }, {
         ID: 3,
         CompanyName: 'K&S Music',
         Address: '1000 Nicllet Mall',
@@ -45,7 +46,7 @@ export class CircuitFilterComponent {
         Zipcode: 55403,
         Phone: '(612) 304-6073',
         Fax: '(612) 304-6074',
-      }];
+    }];
 
     onCircuitValueChanged(e: any) {
         console.log(e);
@@ -67,7 +68,7 @@ export class CircuitFilterComponent {
         console.log(e);
     }
 
-    handleContextMenuItem($event: any) {
-        console.log($event);
+    onAddCircuit(e: any) {
+        console.log(e);
     }
 }
