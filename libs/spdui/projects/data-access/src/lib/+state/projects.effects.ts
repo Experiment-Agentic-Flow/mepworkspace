@@ -84,9 +84,7 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
             project.currentUserRole = action.payload.currentUserRole;
 
             if (usersToAdd.length === 0 && usersToRemove.length === 0) {
-              return action.payload.resetProject
-                ? of(ProjectsActions.editProjectSuccessWithReset(project))
-                : of(ProjectsActions.editProjectSuccess(project));
+              return of(ProjectsActions.editProjectSuccess(project));
             }
 
             const addUsers$ = usersToAdd.map((user) =>
@@ -132,9 +130,7 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
                   this.toastService.error('', '', 5000, combinedErrorMessages);
                 }
 
-                return action.payload.resetProject
-                  ? ProjectsActions.editProjectSuccessWithReset(project)
-                  : ProjectsActions.editProjectSuccess(project);
+                return ProjectsActions.editProjectSuccess(project);
               })
             );
           }),
