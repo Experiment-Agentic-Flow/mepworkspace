@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { Assembly, AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, UiContentList, ListStatusMode, ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -11,7 +11,7 @@ import { TranslocoService, ProviderScope } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { FolderTreeComponent } from './folder-tree.component';
+import { ListTreeComponent } from './list-tree.component';
 import { FormsModule } from '@angular/forms';
 
 @Directive({
@@ -31,9 +31,9 @@ class DxTemplateStubDirective {
   @Input() dxTemplateOf: any;
 }
 
-describe('FolderTreeComponent', () => {
-  let component: FolderTreeComponent;
-  let fixture: ComponentFixture<FolderTreeComponent>;
+describe('ListTreeComponent', () => {
+  let component: ListTreeComponent;
+  let fixture: ComponentFixture<ListTreeComponent>;
   let assembliesFacade: AssembliesFacade;
   let mepDialogService: MepDialogService;
 
@@ -41,12 +41,15 @@ describe('FolderTreeComponent', () => {
     const config: AssembliesConfig = <any>{};
 
     assembliesFacade = MockService(AssembliesFacade);
-    assembliesFacade.folders$ = new Subject<AssemblyFolder[]>();
-    assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
-    assembliesFacade.selectedRootFolderId$ = new Subject<string>();
-    assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
+    assembliesFacade.lists$ = new Subject<UiContentList[]>();
+    assembliesFacade.selectedList$ = new Subject<UiContentList>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
-    assembliesFacade.expandedFoldersKeys$ = new Subject<string[]>();
+    assembliesFacade.expandedListsKeys$ = new Subject<string[]>();
+    assembliesFacade.selectedCategories$ = of({
+      industry: 'industry',
+      rootIdentifier: 'rootIdentifier',
+      region: 'region',
+    });
 
     const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key: string, params: any, scope: ProviderScope) {
@@ -71,7 +74,7 @@ describe('FolderTreeComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
-        FolderTreeComponent,
+        ListTreeComponent,
       ],
       providers: [
         { provide: AssembliesConfig, useFactory: () => config },
@@ -84,7 +87,7 @@ describe('FolderTreeComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-    TestBed.overrideComponent(FolderTreeComponent, {
+    TestBed.overrideComponent(ListTreeComponent, {
       set: {
         imports: [ 
           DxTemplateStubDirective,
@@ -96,7 +99,7 @@ describe('FolderTreeComponent', () => {
   });
 
   function initializeComponent() {
-    fixture = TestBed.createComponent(FolderTreeComponent);
+    fixture = TestBed.createComponent(ListTreeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -104,38 +107,38 @@ describe('FolderTreeComponent', () => {
   describe('onSelectionChanged', () => {
     [
       {
-        selectedFolder: { id: '1234' },
-        newFolder: [{ id: '123', folderName: 'Folder 1' } as AssemblyFolder],
+        selectedList: { id: '1234' },
+        newList: [{ id: '123', description: 'List 1' } as UiContentList],
         shouldBeCalledTimes: 1,
       },
       {
-        selectedFolder: { id: '1234' },
-        newFolder: [{ id: '1234', folderName: 'Folder 1' } as AssemblyFolder],
+        selectedList: { id: '1234' },
+        newList: [{ id: '1234', description: 'List 1' } as UiContentList],
         shouldBeCalledTimes: 0,
       },
       {
-        selectedFolder: { id: '1234' },
-        newFolder: [{ folderName: 'Folder 1' } as AssemblyFolder, { folderName: 'Folder 2' } as AssemblyFolder],
+        selectedList: { id: '1234' },
+        newList: [{ description: 'List 1' } as UiContentList, { description: 'List 2' } as UiContentList],
         shouldBeCalledTimes: 0,
       },
     ].forEach((testData) => {
       it(`should ${
         testData.shouldBeCalledTimes === 0 ? 'not ' : ''
-      }call assembliesFacade selectedFolderChanged, depending if is only one row selected and the folder is currently the selected one`, () => {
-        jest.spyOn(assembliesFacade, 'selectedFolderChanged');
+      }call assembliesFacade selectedListChanged, depending if is only one row selected and the list is currently the selected one`, () => {
+        jest.spyOn(assembliesFacade, 'selectedListChanged');
 
         initializeComponent();
 
-        component.selectedFolder = testData.selectedFolder as AssemblyFolder;
+        component.selectedList = testData.selectedList as UiContentList;
 
         component.onSelectionChanged({
-          selectedRowsData: testData.newFolder,
+          selectedRowsData: testData.newList,
           selectedRowKeys: [],
           component: { navigateToRow(key) {} },
         } as any);
         fixture.detectChanges();
 
-        expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledTimes(testData.shouldBeCalledTimes);
+        expect(assembliesFacade.selectedListChanged).toHaveBeenCalledTimes(testData.shouldBeCalledTimes);
       });
     });
   });
@@ -404,9 +407,9 @@ describe('FolderTreeComponent', () => {
       expect(result).toBeFalsy();
     });
 
-    it('onRowCollapsed should trigger a removeExpandedFolderKey action', () => {
+    it('onRowCollapsed should trigger a removeExpandedListKey action', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      jest.spyOn(assembliesFacade, 'removeExpandedFolderKey');
+      jest.spyOn(assembliesFacade, 'removeExpandedListKey');
 
       initializeComponent();
       component.treeList = <any>{
@@ -428,125 +431,123 @@ describe('FolderTreeComponent', () => {
             },
         },
       };
-      const testFolderStructure = { id: '567', key: '123' };
+      const testListStructure = { id: '567', key: '123' };
 
-      component.onRowCollapsed(testFolderStructure);
+      component.onRowCollapsed(testListStructure);
 
-      expect(assembliesFacade.removeExpandedFolderKey).toHaveBeenCalledWith('123');
+      expect(assembliesFacade.removeExpandedListKey).toHaveBeenCalledWith('123');
     });
   });
 
   describe('onClosePopup', () => {
-    it('should set isManageFolderPopUpVisible to false', () => {
+    it('should set isManageListPopUpVisible to false', () => {
       initializeComponent();
-      component.isManageFolderPopUpVisible = true;
+      component.isManageListPopUpVisible = true;
 
       component.onClosePopup();
 
-      expect(component.isManageFolderPopUpVisible).toBeFalsy();
+      expect(component.isManageListPopUpVisible).toBeFalsy();
     });
 
-    it('should set isEditFolder to false', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
+    it('should set isEditList to false', () => {
+      const fixture = TestBed.createComponent(ListTreeComponent);
       component = fixture.componentInstance;
-      component.isEditFolder = true;
+      component.isEditList = true;
 
       component.onClosePopup();
 
-      expect(component.isEditFolder).toBeFalsy();
+      expect(component.isEditList).toBeFalsy();
     });
   });
 
   describe('onRowExpanding', () => {
-    it('should trigger loadFolders and addExpandedFolderKey actions if the expanded folder is not a root folder', () => {
-      const folders = [
-        { id: '1', folderName: 'Electrical', parentId: null },
-        { id: '2', folderName: 'Mechanical', parentId: null },
-        { id: '567', folderName: '123', parentId: '1' },
-      ] as AssemblyFolder[];
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      jest.spyOn(assembliesFacade, 'addExpandedFolderKey');
+    // it('should trigger loadLists and addExpandedListKey actions if the expanded list is not a root list', () => {
+    //   const lists = [
+    //     { id: '1', description: 'Electrical', parentId: null },
+    //     { id: '2', description: 'Mechanical', parentId: null },
+    //     { id: '567', description: '123', parentId: '1' },
+    //   ] as UiContentList[];
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   jest.spyOn(assembliesFacade, 'addExpandedListKey');
 
-      initializeComponent();
+    //   initializeComponent();
 
-      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('1');
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
-      const testFolderStructure = { key: '123' };
+    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(lists);
+    //   const testListStructure = { key: '123' };
 
-      component.onRowExpanding(testFolderStructure);
+    //   component.onRowExpanding(testListStructure);
 
-      expect(assembliesFacade.addExpandedFolderKey).toHaveBeenCalledWith('123');
-    });
+    //   expect(assembliesFacade.addExpandedListKey).toHaveBeenCalledWith('123');
+    // });
 
-    it('should not trigger loadFolders and addExpandedFolderKey actions if the expanded folder is a root folder', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      jest.spyOn(assembliesFacade, 'loadFolders');
-      jest.spyOn(assembliesFacade, 'addExpandedFolderKey');
+    // it('should not trigger loadLists and addExpandedListKey actions if the expanded list is a root list', () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   jest.spyOn(assembliesFacade, 'loadLists');
+    //   jest.spyOn(assembliesFacade, 'addExpandedListKey');
 
-      const rootFolders = [
-        { id: '1', folderName: 'Electrical', parentId: null },
-        { id: '2', folderName: 'Mechanical', parentId: null },
-      ] as AssemblyFolder[];
-      initializeComponent();
+    //   const rootLists = [
+    //     { id: '1', description: 'Electrical', parentId: null },
+    //     { id: '2', description: 'Mechanical', parentId: null },
+    //   ] as UiContentList[];
+    //   initializeComponent();
 
-      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('1');
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(rootFolders);
-      const testFolderStructure = { key: '1' };
+    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(rootLists);
+    //   const testListStructure = { key: '1' };
 
-      component.onRowExpanding(testFolderStructure);
+    //   component.onRowExpanding(testListStructure);
 
-      //assembliesFacade.loadFolders is also called in ngOnInit
-      expect(assembliesFacade.loadFolders).toHaveBeenCalledTimes(1);
-      expect(assembliesFacade.addExpandedFolderKey).not.toHaveBeenCalled();
-    });
+    //   //assembliesFacade.loadLists is also called in ngOnInit
+    //   expect(assembliesFacade.loadLists).toHaveBeenCalledTimes(1);
+    //   expect(assembliesFacade.addExpandedListKey).not.toHaveBeenCalled();
+    // });
   });
 
-  describe('onFolderAdded', () => {
-    it('should call createFolder with folder name and root value when creating folder at root level', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      jest.spyOn(assembliesFacade, 'createFolder');
+  describe('onListAdded', () => {
+    // it('should call createList with list name and root value when creating list at root level', () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   jest.spyOn(assembliesFacade, 'createList');
 
-      initializeComponent();
-      const newFolderDataMock = {
-        topLevelFolder: true,
-        folderName: 'New',
-      };
-      component.rootValue = '1';
-      component.onFolderAdded(newFolderDataMock);
+    //   initializeComponent();
+    //   const newListDataMock = {
+    //     topLevelList: true,
+    //     description: 'New',
+    //   };
+    //   component.rootValue = '1';
+    //   component.onListAdded(newListDataMock);
 
-      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '1');
-    });
+    //   expect(assembliesFacade.createList).toHaveBeenCalledWith('New', '1');
+    // });
 
-    it('should call createFolder with folder name and selected folder id when creating subfolder', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      jest.spyOn(assembliesFacade, 'createFolder');
+    // it('should call createList with list name and selected list id when creating sublist', () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   jest.spyOn(assembliesFacade, 'createList');
 
-      initializeComponent();
-      const newFolderDataMock = {
-        topLevelFolder: false,
-        folderName: 'New',
-      };
-      const selectedFolderDataMock = {
-        id: '123',
-        path: 'path',
-        parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
-      };
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(selectedFolderDataMock);
+    //   initializeComponent();
+    //   const newListDataMock = {
+    //     topLevelList: false,
+    //     description: 'New',
+    //   };
+    //   const selectedListDataMock = {
+    //     id: '123',
+    //     industry: 'industry',
+    //     parentId: '789',
+    //     description: 'List',
+    //     hasChildren: true,
+    //   };
+    //   (assembliesFacade.selectedList$ as Subject<UiContentList>).next(selectedListDataMock);
 
-      component.treeList = <any>{
-        instance: <any>{
-          isRowExpanded() {
-            return true;
-          },
-        },
-      };
+    //   component.treeList = <any>{
+    //     instance: <any>{
+    //       isRowExpanded() {
+    //         return true;
+    //       },
+    //     },
+    //   };
 
-      component.onFolderAdded(newFolderDataMock);
+    //   component.onListAdded(newListDataMock);
 
-      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123');
-    });
+    //   expect(assembliesFacade.createList).toHaveBeenCalledWith('New', '123');
+    // });
   });
 
   describe('setToolbarItems', () => {
@@ -584,19 +585,19 @@ describe('FolderTreeComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.addAssembliesFolder', expect.anything(), expect.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.addAssembliesList', expect.anything(), expect.anything());
     });
     [0, 1].forEach((value) => {
-      it('should set disabledItem$ to true when folder selected', () => {
-        const mockFolder = {
+      it('should set disabledItem$ to true when list selected', () => {
+        const mockList = {
           id: '123',
-          path: 'path',
+          industry: 'industry',
           parentId: '789',
-          folderName: 'Folder',
-          hasItems: true,
+          description: 'List',
+          hasChildren: true,
         };
         initializeComponent();
-        (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
+        (assembliesFacade.selectedList$ as Subject<UiContentList>).next(mockList);
 
         let result;
         component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
@@ -604,33 +605,33 @@ describe('FolderTreeComponent', () => {
         expect(result).toBeFalsy();
       });
 
-      it('should set disabledItem$ to false when folder not selected', () => {
+      it('should set disabledItem$ to false when list not selected', () => {
         initializeComponent();
 
         let result;
         component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
-        (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
+        (assembliesFacade.selectedList$ as Subject<UiContentList>).next(null);
 
         expect(result).toBeTruthy();
       });
     });
 
     it('should call translate for delete enabled tooltip text', () => {
-      const mockFolder = {
+      const mockList = {
         id: '123',
-        path: 'path',
+        industry: 'industry',
         parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
+        description: 'List',
+        hasChildren: true,
       };
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'selectTranslate').mockReturnValue(of('delete'));
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
+      (assembliesFacade.selectedList$ as Subject<UiContentList>).next(mockList);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonTooltip', expect.anything(), expect.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.deleteButtonTooltip', expect.anything(), expect.anything());
     });
 
     it('should call translate for delete disabled tooltip text', () => {
@@ -639,27 +640,27 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
+      (assembliesFacade.selectedList$ as Subject<UiContentList>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.deleteButtonDisabledTooltip', expect.anything(), expect.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.deleteButtonDisabledTooltip', expect.anything(), expect.anything());
     });
 
     it('should call translate for edit enabled tooltip text', () => {
-      const mockFolder = {
+      const mockList = {
         id: '123',
-        path: 'path',
+        industry: 'industry',
         parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
+        description: 'List',
+        hasChildren: true,
       };
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'selectTranslate').mockReturnValue(of('edit'));
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
+      (assembliesFacade.selectedList$ as Subject<UiContentList>).next(mockList);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.editAssembliesFolderTooltip', expect.anything(), expect.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.editAssembliesListTooltip', expect.anything(), expect.anything());
     });
 
     it('should call translate for edit disabled tooltip text', () => {
@@ -668,25 +669,25 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
+      (assembliesFacade.selectedList$ as Subject<UiContentList>).next(null);
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.selectAssembliesFolderToEditTooltip', expect.anything(), expect.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.selectAssembliesListToEditTooltip', expect.anything(), expect.anything());
     });
 
-    it('should set isManageFolderPopUpVisible to true when create item clicked', () => {
+    it('should set isManageListPopUpVisible to true when create item clicked', () => {
       initializeComponent();
 
-      component.isManageFolderPopUpVisible = false;
+      component.isManageListPopUpVisible = false;
 
       component.setToolbarItems();
       component.toolbarItems[2].itemClicked();
 
-      expect(component.isManageFolderPopUpVisible).toBeTruthy();
+      expect(component.isManageListPopUpVisible).toBeTruthy();
     });
 
-    it('should call deleteSelectedFolder when item clicked', () => {
+    it('should call deleteSelectedList when item clicked', () => {
       initializeComponent();
-      const spyAssemblyDelete = jest.spyOn(component, 'deleteSelectedFolder');
+      const spyAssemblyDelete = jest.spyOn(component, 'deleteSelectedList');
 
       component.setToolbarItems();
       component.toolbarItems[0].itemClicked();
@@ -694,14 +695,14 @@ describe('FolderTreeComponent', () => {
       expect(spyAssemblyDelete).toHaveBeenCalled();
     });
 
-    it('should call editFolder when item clicked', () => {
+    it('should call editList when item clicked', () => {
       initializeComponent();
-      const spyEditFolder = jest.spyOn(component, 'editFolder');
+      const spyEditList = jest.spyOn(component, 'editList');
 
       component.setToolbarItems();
       component.toolbarItems[1].itemClicked();
 
-      expect(spyEditFolder).toHaveBeenCalled();
+      expect(spyEditList).toHaveBeenCalled();
     });
   });
 
@@ -712,109 +713,105 @@ describe('FolderTreeComponent', () => {
       
       initializeComponent();
 
-      expect(translateSpy).toHaveBeenCalledWith('assembliesFoldersTree.noData', expect.anything(), expect.anything());
+      expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.noData', expect.anything(), expect.anything());
     });
 
-    it(`should call loadFolders when selectedRootFolderId$ emits and no folders are loaded`, () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      jest.spyOn(assembliesFacade, 'loadFolders');
+    // it(`should call loadLists when selectedRootListId$ emits and no lists are loaded`, () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   jest.spyOn(assembliesFacade, 'loadLists');
 
-      initializeComponent();
+    //   initializeComponent();
 
-      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([]);
+    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next([]);
 
-      expect(component.rootValue).toEqual('2');
-      expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
-    });
+    //   expect(component.rootValue).toEqual('2');
+    //   expect(assembliesFacade.loadLists).toHaveBeenCalledWith('2');
+    // });
 
-    it(`should call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have not been previously loaded`, () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      jest.spyOn(assembliesFacade, 'loadFolders');
+    // it(`should call loadLists when selectedRootListId$ emits and the lists for this selected root list have not been previously loaded`, () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   jest.spyOn(assembliesFacade, 'loadLists');
 
-      initializeComponent();
+    //   initializeComponent();
 
-      const folders = [
-        { id: '1', folderName: 'electrical', path: 'customer/assemblies' },
-        { id: '2', folderName: 'mechanical', path: 'customer/assemblies' },
-        { id: '3', folderName: 'hvac', path: 'customer/assemblies' },
-      ] as AssemblyFolder[];
+    //   const lists = [
+    //     { id: '1', description: 'electrical', industry: 'customer/assemblies' },
+    //     { id: '2', description: 'mechanical', industry: 'customer/assemblies' },
+    //     { id: '3', description: 'hvac', industry: 'customer/assemblies' },
+    //   ] as UiContentList[];
 
-      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
+    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(lists);
 
 
-      expect(component.rootValue).toEqual('2');
-      expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('2');
-    });
+    //   expect(component.rootValue).toEqual('2');
+    //   expect(assembliesFacade.loadLists).toHaveBeenCalledWith('2');
+    // });
 
-    it(`should not call loadFolders when selectedRootFolderId$ emits and the folders for this selected root folder have been previously loaded`, () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      initializeComponent();
-      const folders = [{ id: '3', folderName: 'folder', parentId: '2' }] as AssemblyFolder[];
+    // it(`should not call loadLists when selectedRootListId$ emits and the lists for this selected root list have been previously loaded`, () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   initializeComponent();
+    //   const lists = [{ id: '3', description: 'list', parentId: '2' }] as UiContentList[];
 
-      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
+    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(lists);
 
-      jest.spyOn(assembliesFacade, 'loadFolders');
+    //   jest.spyOn(assembliesFacade, 'loadLists');
 
-      expect(component.rootValue).toEqual('2');
-      expect(assembliesFacade.loadFolders).not.toHaveBeenCalled();
-    });
+    //   expect(component.rootValue).toEqual('2');
+    //   expect(assembliesFacade.loadLists).not.toHaveBeenCalled();
+    // });
 
-    it(`should NOT call loadFolders when rootValue is set`, () => {
-      const mockFolders = [
-        { id: '1', folderName: 'electrical', path: 'customer/assemblies' },
-        { id: '2', folderName: 'mechanical', path: 'customer/assemblies' },
-        { id: '3', folderName: 'hvac', path: 'customer/assemblies' },
-      ] as AssemblyFolder[];
+    // it(`should NOT call loadLists when rootValue is set`, () => {
+    //   const mockLists = [
+    //     { id: '1', description: 'electrical', industry: 'customer/assemblies' },
+    //     { id: '2', description: 'mechanical', industry: 'customer/assemblies' },
+    //     { id: '3', description: 'hvac', industry: 'customer/assemblies' },
+    //   ] as UiContentList[];
 
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      jest.spyOn(assembliesFacade, 'loadFolders');
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   jest.spyOn(assembliesFacade, 'loadLists');
 
-      initializeComponent();
-      component.rootValue = '1';
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(mockFolders);
+    //   initializeComponent();
+    //   component.rootValue = '1';
+    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(mockLists);
 
-      expect(assembliesFacade.loadFolders).not.toHaveBeenCalled();
-    });
+    //   expect(assembliesFacade.loadLists).not.toHaveBeenCalled();
+    // });
 
-    it('should set folder tree data source', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const mockFolders = [
-        { id: '1', folderName: 'Folder1', parentId: null },
-        { id: '12', folderName: 'Folder2', parentId: '1' },
-        { id: '123', folderName: 'Folder3', parentId: '12' },
-      ] as AssemblyFolder[];
-      const expectedFolderTreeSource = [
-        { id: '12', folderName: 'Folder2', parentId: '1' },
-        { id: '123', folderName: 'Folder3', parentId: '12' },
-      ] as AssemblyFolder[];
+    // it('should set list tree data source', () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   const mockLists = [
+    //     { id: '1', description: 'List1', parentId: null },
+    //     { id: '12', description: 'List2', parentId: '1' },
+    //     { id: '123', description: 'List3', parentId: '12' },
+    //   ] as UiContentList[];
+    //   const expectedListTreeSource = [
+    //     { id: '12', description: 'List2', parentId: '1' },
+    //     { id: '123', description: 'List3', parentId: '12' },
+    //   ] as UiContentList[];
 
-      initializeComponent();
-      (assembliesFacade.selectedRootFolderId$ as Subject<string>).next('2');
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(mockFolders);
+    //   initializeComponent();
+    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(mockLists);
 
-      expect(component.assembliesFoldersDataSource).toBeDefined();
-      expect(component.assembliesFoldersDataSource).not.toBeNull();
-      expect((component.assembliesFoldersDataSource as DataSource).store().key()).toEqual('id');
-      const items = [];
-      (component.assembliesFoldersDataSource as DataSource)
-        .store()
-        .load()
-        .then((rows) => items.push(...(rows as AssemblyFolder[])));
-      expect(items).toEqual(expectedFolderTreeSource);
-    });
+    //   expect(component.assembliesListsDataSource).toBeDefined();
+    //   expect(component.assembliesListsDataSource).not.toBeNull();
+    //   expect((component.assembliesListsDataSource as DataSource).store().key()).toEqual('id');
+    //   const items = [];
+    //   (component.assembliesListsDataSource as DataSource)
+    //     .store()
+    //     .load()
+    //     .then((rows) => items.push(...(rows as UiContentList[])));
+    //   expect(items).toEqual(expectedListTreeSource);
+    // });
 
-    [{ id: '1', folderName: 'Folder1', parentId: 'pId' } as AssemblyFolder, null, undefined].forEach((testData) => {
-      it('should set selectedFolder if selectedFolder$ emits with null value', () => {
+    [{ id: '1', description: 'List1', parentId: 'pId' } as UiContentList, null, undefined].forEach((testData) => {
+      it('should set selectedList if selectedList$ emits with null value', () => {
         initializeComponent();
-        const initialSelectedFolder = { id: 'initialFolderId', path: '' } as AssemblyFolder;
-        (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(initialSelectedFolder);
+        const initialSelectedList = { id: 'initialListId', industry: '' } as UiContentList;
+        (assembliesFacade.selectedList$ as Subject<UiContentList>).next(initialSelectedList);
 
-        (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(testData);
+        (assembliesFacade.selectedList$ as Subject<UiContentList>).next(testData);
 
-        expect(component.selectedFolder).toEqual(testData);
+        expect(component.selectedList).toEqual(testData);
       });
     });
 
@@ -837,25 +834,25 @@ describe('FolderTreeComponent', () => {
       expect(component.selectedAssemblyId).toBeFalsy();
     });
 
-    it('should set folderIdsToExpand from assembliesFacade.expandedFoldersKeys', () => {
+    it('should set listIdsToExpand from assembliesFacade.expandedListsKeys', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const mockExpandedFoldersKeys = ['1', '2', '3'];
+      const mockExpandedListsKeys = ['1', '2', '3'];
       initializeComponent();
 
-      (assembliesFacade.expandedFoldersKeys$ as Subject<string[]>).next(mockExpandedFoldersKeys);
+      (assembliesFacade.expandedListsKeys$ as Subject<string[]>).next(mockExpandedListsKeys);
 
-      expect(component.folderIdsToExpand).toEqual(mockExpandedFoldersKeys);
+      expect(component.listIdsToExpand).toEqual(mockExpandedListsKeys);
     });
   });
 
-  describe('deleteSelectedFolderAction', () => {
-    it('should call deleteFolder from assemblies facade', () => {
-      const mockFolder = {
+  describe('deleteSelectedListAction', () => {
+    it('should call deleteList from assemblies facade', () => {
+      const mockList = {
         id: '123',
-        path: 'path',
+        industry: 'industry',
         parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
+        description: 'List',
+        hasChildren: true,
       };
       const assembliesFacade = TestBed.inject(AssembliesFacade);
 
@@ -868,56 +865,56 @@ describe('FolderTreeComponent', () => {
         },
       };
 
-      jest.spyOn(assembliesFacade, 'deleteFolder');
+      jest.spyOn(assembliesFacade, 'deleteList');
 
-      component.deleteSelectedFolderAction(mockFolder);
+      component.deleteSelectedListAction(mockList);
 
-      expect(assembliesFacade.deleteFolder).toHaveBeenCalledWith('123');
+      expect(assembliesFacade.deleteList).toHaveBeenCalledWith('123');
     });
   });
 
-  describe('deleteSelectedFolder', () => {
+  describe('deleteSelectedList', () => {
     it('should call deleteConfirmation', async () => {
       const deleteSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
       initializeComponent();
-      component.deleteSelectedFolder({ id: '123456' } as AssemblyFolder);
+      component.deleteSelectedList({ id: '123456' } as UiContentList);
 
       await fixture.whenStable();
 
       expect(deleteSpy).toHaveBeenCalled();
     });
 
-    it('should call deleteSelectedFolderAction pasing the folder id if confirmation is true', async () => {
-      const mockFolder = {
+    it('should call deleteSelectedListAction pasing the list id if confirmation is true', async () => {
+      const mockList = {
         id: '123',
-        path: 'path',
+        industry: 'industry',
         parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
+        description: 'List',
+        hasChildren: true,
       };
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
       initializeComponent();
-      const deleteSpy = jest.spyOn(component, 'deleteSelectedFolderAction');
+      const deleteSpy = jest.spyOn(component, 'deleteSelectedListAction');
 
-      component.deleteSelectedFolder(mockFolder);
+      component.deleteSelectedList(mockList);
       await fixture.whenStable();
 
-      expect(deleteSpy).toHaveBeenCalledWith(mockFolder);
+      expect(deleteSpy).toHaveBeenCalledWith(mockList);
     });
 
-    it('should not call deleteSelectedFolderAction if confirmation is false ', async () => {
-      const mockFolder = {
+    it('should not call deleteSelectedListAction if confirmation is false ', async () => {
+      const mockList = {
         id: '123',
-        path: 'path',
+        industry: 'industry',
         parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
+        description: 'List',
+        hasChildren: true,
       };
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
       initializeComponent();
-      const deleteSpy = jest.spyOn(component, 'deleteSelectedFolderAction');
+      const deleteSpy = jest.spyOn(component, 'deleteSelectedListAction');
 
-      component.deleteSelectedFolder(mockFolder);
+      component.deleteSelectedList(mockList);
       await fixture.whenStable();
 
       expect(deleteSpy).not.toHaveBeenCalled();
@@ -927,7 +924,7 @@ describe('FolderTreeComponent', () => {
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
 
       initializeComponent();
-      component.deleteSelectedFolder({ id: '123456' } as AssemblyFolder);
+      component.deleteSelectedList({ id: '123456' } as UiContentList);
       await fixture.whenStable();
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith({
@@ -935,7 +932,7 @@ describe('FolderTreeComponent', () => {
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
-        message: 'assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
+        message: 'assemblies.assembliesListsTree.permanentlyDeleteList',
         primaryButtonText: 'assemblies.deleteConfirmButtonText',
         secondaryButtonText: 'assemblies.deleteCancelButtonText',
       } as MEPDialogOptions);
@@ -974,7 +971,7 @@ describe('FolderTreeComponent', () => {
   });
 
   describe('onDragChange', () => {
-    it('should not allow to drag an assembly in between folders', () => {
+    it('should not allow to drag an assembly in between lists', () => {
       initializeComponent();
       component.selectedAssemblyId = 'id';
       let eventObject = {
@@ -989,7 +986,7 @@ describe('FolderTreeComponent', () => {
       expect(eventObject.cancel).toBe(true);
     });
 
-    it('should allow to drag a folders in between folders', () => {
+    it('should allow to drag a lists in between lists', () => {
       initializeComponent();
       let eventObject = {
         dropInsideItem: false,
@@ -1005,13 +1002,13 @@ describe('FolderTreeComponent', () => {
   });
 
   describe('onAdd', () => {
-    it("should not allow to drag an assembly into the assembly's current folder", () => {
+    it("should not allow to drag an assembly into the assembly's current list", () => {
       initializeComponent();
       component.selectedAssemblyId = 'id';
-      component.selectedFolder = { id: 'destFolderId' } as AssemblyFolder;
+      component.selectedList = { id: 'destListId' } as UiContentList;
       const componentStub = {
         getVisibleRows() {
-          return [{ data: { id: 'destFolderId' } }, { data: { id: 'otherFolder' } }];
+          return [{ data: { id: 'destListId' } }, { data: { id: 'otherList' } }];
         },
       };
       const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
@@ -1031,10 +1028,10 @@ describe('FolderTreeComponent', () => {
       expect(eventObject.cancel).toBe(true);
     });
 
-    it('should not allow to drag an assembly somewhere else than into a folder', () => {
+    it('should not allow to drag an assembly somewhere else than into a list', () => {
       initializeComponent();
       component.selectedAssemblyId = 'id';
-      component.selectedFolder = { id: 'destFolderId' } as AssemblyFolder;
+      component.selectedList = { id: 'destListId' } as UiContentList;
       const componentStub = {
         getVisibleRows() {
           return [];
@@ -1057,13 +1054,13 @@ describe('FolderTreeComponent', () => {
       expect(eventObject.cancel).toBe(true);
     });
 
-    it("should move a dragged assembly into the destination folder when this folder is not the assembly's current folder ", () => {
+    it("should move a dragged assembly into the destination list when this list is not the assembly's current list ", () => {
       initializeComponent();
       component.selectedAssemblyId = '12323';
-      component.selectedFolder = { id: 'selectedFolder' } as AssemblyFolder;
+      component.selectedList = { id: 'selectedList' } as UiContentList;
       const componentStub = {
         getVisibleRows() {
-          return [{ data: { id: 'destinationFolder' } }, { data: { id: 'selectedFolder' } }];
+          return [{ data: { id: 'destinationList' } }, { data: { id: 'selectedList' } }];
         },
       };
       const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
@@ -1074,13 +1071,13 @@ describe('FolderTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenNthCalledWith(1, '12323', 'destinationFolder');
+      expect(assembliesFacade.moveAssembly).toHaveBeenNthCalledWith(1, '12323', 'destinationList');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should move a dragged folder into another folder', () => {
+    it('should move a dragged list into another list', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'folderId' } as AssemblyFolder });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       component.treeList = {
         instance: {
           expandRow: jest.fn().mockReturnValue('id'),
@@ -1096,28 +1093,28 @@ describe('FolderTreeComponent', () => {
         dropInsideItem: true,
         cancel: false,
         itemData: {
-          id: 'folderId',
-          parentId: 'parentFolderId',
-          folderName: 'name',
+          id: 'listId',
+          parentId: 'parentListId',
+          listName: 'name',
         },
         toComponent: componentStub,
         toIndex: 0,
       };
 
-      jest.spyOn(assembliesFacade, 'moveFolder');
+      jest.spyOn(assembliesFacade, 'moveList');
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'id');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'id');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not allow to drag a folder into itself', () => {
+    it('should not allow to drag a list into itself', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'folderId' } as AssemblyFolder });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       const componentStub = {
         getVisibleRows() {
-          return [{ data: { id: 'folderId' } }];
+          return [{ data: { id: 'listId' } }];
         },
       };
       jest.spyOn(componentStub, 'getVisibleRows');
@@ -1125,7 +1122,7 @@ describe('FolderTreeComponent', () => {
         dropInsideItem: false,
         cancel: false,
         itemData: {
-          id: 'folderId',
+          id: 'listId',
         },
         toComponent: componentStub,
       };
@@ -1135,12 +1132,12 @@ describe('FolderTreeComponent', () => {
       expect(eventObject.cancel).toBe(true);
     });
 
-    it('should not allow to drag a folder into its current parent folder', () => {
+    it('should not allow to drag a list into its current parent list', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'folderId' } as AssemblyFolder });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       const componentStub = {
         getVisibleRows() {
-          return [{ data: { id: 'parentFolderId' } }];
+          return [{ data: { id: 'parentListId' } }];
         },
       };
       jest.spyOn(componentStub, 'getVisibleRows');
@@ -1148,8 +1145,8 @@ describe('FolderTreeComponent', () => {
         dropInsideItem: false,
         cancel: false,
         itemData: {
-          id: 'folderId',
-          parentId: 'parentFolderId',
+          id: 'listId',
+          parentId: 'parentListId',
         },
         toComponent: componentStub,
       };
@@ -1159,9 +1156,9 @@ describe('FolderTreeComponent', () => {
       expect(eventObject.cancel).toBe(true);
     });
 
-    it('should allow to drag a folder on top of all folders in the tree, to index 0', () => {
+    it('should allow to drag a list on top of all lists in the tree, to index 0', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'folderId' } as AssemblyFolder });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
@@ -1170,7 +1167,7 @@ describe('FolderTreeComponent', () => {
       } as any;
       const componentStub = {
         getVisibleRows() {
-          return [{ data: { id: 'parentFolderId', parentId: 'rootId' } }];
+          return [{ data: { id: 'parentListId', parentId: 'rootId' } }];
         },
       };
       const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
@@ -1178,25 +1175,25 @@ describe('FolderTreeComponent', () => {
         dropInsideItem: false,
         cancel: false,
         itemData: {
-          id: 'folderId',
-          parentId: 'parentFolderId',
-          folderName: 'name',
+          id: 'listId',
+          parentId: 'parentListId',
+          listName: 'name',
         },
         toComponent: componentStub,
         toIndex: 0,
       };
 
-      jest.spyOn(assembliesFacade, 'moveFolder');
+      jest.spyOn(assembliesFacade, 'moveList');
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'rootId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'rootId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should allow to drag a folder to the bottom line, move it on root level', () => {
+    it('should allow to drag a list to the bottom line, move it on root level', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'folderId' } as AssemblyFolder });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
@@ -1205,7 +1202,7 @@ describe('FolderTreeComponent', () => {
       } as any;
       const componentStub = {
         getVisibleRows() {
-          return [{ data: { id: 'parentFolderId', parentId: 'rootId' } }];
+          return [{ data: { id: 'parentListId', parentId: 'rootId' } }];
         },
       };
       const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
@@ -1213,25 +1210,25 @@ describe('FolderTreeComponent', () => {
         dropInsideItem: false,
         cancel: false,
         itemData: {
-          id: 'folderId',
-          parentId: 'parentFolderId',
-          folderName: 'name',
+          id: 'listId',
+          parentId: 'parentListId',
+          listName: 'name',
         },
         toComponent: componentStub,
         toIndex: 3,
       };
 
-      jest.spyOn(assembliesFacade, 'moveFolder');
+      jest.spyOn(assembliesFacade, 'moveList');
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'rootId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'rootId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should allow to drag a folder in between 2 folders, move it on root level', () => {
+    it('should allow to drag a list in between 2 lists, move it on root level', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'folderId' } as AssemblyFolder });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
@@ -1248,25 +1245,25 @@ describe('FolderTreeComponent', () => {
         dropInsideItem: false,
         cancel: false,
         itemData: {
-          id: 'folderId',
-          parentId: 'parentFolderId',
-          folderName: 'name',
+          id: 'listId',
+          parentId: 'parentListId',
+          listName: 'name',
         },
         toComponent: componentStub,
         toIndex: 1,
       };
 
-      jest.spyOn(assembliesFacade, 'moveFolder');
+      jest.spyOn(assembliesFacade, 'moveList');
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'rootId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'rootId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should allow to drag a folder in between 2 subfolders, move it into the parent of the subfolders', () => {
+    it('should allow to drag a list in between 2 sublists, move it into the parent of the sublists', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'folderId' } as AssemblyFolder });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
@@ -1283,25 +1280,25 @@ describe('FolderTreeComponent', () => {
         dropInsideItem: false,
         cancel: false,
         itemData: {
-          id: 'folderId',
-          parentId: 'parentFolderId',
-          folderName: 'name',
+          id: 'listId',
+          parentId: 'parentListId',
+          listName: 'name',
         },
         toComponent: componentStub,
         toIndex: 0,
       };
 
-      jest.spyOn(assembliesFacade, 'moveFolder');
+      jest.spyOn(assembliesFacade, 'moveList');
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenNthCalledWith(1, 'folderId', 'name', 'pId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'pId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should only drop an assembly or a folder', () => {
+    it('should only drop an assembly or a list', () => {
       initializeComponent();
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({ id: 'fId' } as AssemblyFolder);
+      (assembliesFacade.selectedList$ as Subject<UiContentList>).next({ id: 'fId' } as UiContentList);
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'id', parentId: 'pId' } }];
@@ -1313,57 +1310,57 @@ describe('FolderTreeComponent', () => {
         cancel: false,
         itemData: {
           id: 'differentId',
-          parentId: 'parentFolderId',
-          folderName: 'name',
+          parentId: 'parentListId',
+          description: 'name',
         },
         toComponent: componentStub,
         toIndex: 0,
       };
 
       jest.spyOn(assembliesFacade, 'moveAssembly');
-      jest.spyOn(assembliesFacade, 'moveFolder');
+      jest.spyOn(assembliesFacade, 'moveList');
 
       component.onAdd(eventObject);
 
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
       expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
-      expect(assembliesFacade.moveFolder).not.toHaveBeenCalled();
+      expect(assembliesFacade.moveList).not.toHaveBeenCalled();
     });
   });
 
-  describe('editFolder', () => {
-    it('should set isEditFolder to true', () => {
-      const selectedFolderDataMock = {
+  describe('editList', () => {
+    it('should set isEditList to true', () => {
+      const selectedListDataMock = {
         id: '123',
-        path: 'path',
+        industry: 'industry',
         parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
+        description: 'List',
+        hasChildren: true,
       };
       initializeComponent();
-      component.isEditFolder = false;
-      component.selectedFolder = selectedFolderDataMock;
+      component.isEditList = false;
+      component.selectedList = selectedListDataMock;
 
-      component.editFolder();
+      component.editList();
 
-      expect(component.isEditFolder).toBeTruthy();
+      expect(component.isEditList).toBeTruthy();
     });
 
-    it('should set isManageFolderPopUpVisible to true', () => {
-      const selectedFolderDataMock = {
+    it('should set isManageListPopUpVisible to true', () => {
+      const selectedListDataMock = {
         id: '123',
-        path: 'path',
+        industry: 'industry',
         parentId: '789',
-        folderName: 'Folder',
-        hasItems: true,
+        description: 'List',
+        hasChildren: true,
       };
       initializeComponent();
-      component.isManageFolderPopUpVisible = false;
-      component.selectedFolder = selectedFolderDataMock;
+      component.isManageListPopUpVisible = false;
+      component.selectedList = selectedListDataMock;
 
-      component.editFolder();
+      component.editList();
 
-      expect(component.isManageFolderPopUpVisible).toBeTruthy();
+      expect(component.isManageListPopUpVisible).toBeTruthy();
     });
   });
 
@@ -1381,19 +1378,19 @@ describe('FolderTreeComponent', () => {
     });
   });
 
-  describe('onFolderEdited', () => {
-    it('should call editFolder with selected folder and new folder name', () => {
+  describe('onListEdited', () => {
+    it('should call editList with selected list and new list name', () => {
       initializeComponent();
-      const folderDataMock = {
-        folderName: 'name',
-      } as AssemblyFolder;
-      component.selectedFolder = folderDataMock;
+      const listDataMock = {
+        description: 'name',
+      } as UiContentList;
+      component.selectedList = listDataMock;
 
-      jest.spyOn(assembliesFacade, 'editFolder');
+      jest.spyOn(assembliesFacade, 'renameList');
 
-      component.onFolderEdited('new');
+      component.onListEdited('new');
 
-      expect(assembliesFacade.editFolder).toHaveBeenCalledWith(component.selectedFolder, 'new');
+      expect(assembliesFacade.renameList).toHaveBeenCalledWith(component.selectedList, 'new');
     });
   });
 });

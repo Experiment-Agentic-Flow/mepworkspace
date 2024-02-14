@@ -1,35 +1,38 @@
 import {
   Assembly,
-  AssemblyFolder,
   AssemblyItem,
-  FolderStatusMode,
+  ListCategories,
+  ListStatusMode,
   SplitterConfig,
   TopazItem,
+  UiContentList,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
 
-export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
+export const ASSEMBLIES_FEATURE_KEY = 'assemblies-new';
 
 export interface AssembliesState {
-  folders: AssemblyFolder[];
-  selectedRootFolderId: string;
+  lists: UiContentList[];
+  selectedCategories: ListCategories;
+  selectedIndustry: string;
   assemblyItems: AssemblyItem[];
   selectedAssembly: Assembly;
   error: any;
-  saveFolderStatus: string;
+  saveListStatus: string;
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
   isSavingAssembly: boolean;
   isCreatorInitialized: boolean;
-  isRootFoldersLoaded: boolean;
-  expandedFoldersKeys: string[];
+  isRootListsLoaded: boolean;
+  expandedListsKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
   splitterConfigurations: SplitterConfig[];
-  selectedFolders: { [key: string]: string };
+  selectedLists: { [key: string]: string }; //TODO - improve the type
+  selectedList: UiContentList;
 }
 
 export interface AssembliesPartialState {
@@ -37,23 +40,25 @@ export interface AssembliesPartialState {
 }
 
 export const initialState: AssembliesState = {
-  folders: [],
-  selectedRootFolderId: null,
+  lists: [],
+  selectedCategories: null,
+  selectedIndustry: null,
+  selectedList: null,
   assemblyItems: [],
   selectedAssembly: null,
   error: null,
-  saveFolderStatus: null,
+  saveListStatus: null,
   topazItems: [],
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
   isSavingAssembly: false,
   isCreatorInitialized: false,
-  isRootFoldersLoaded: false,
-  expandedFoldersKeys: [],
+  isRootListsLoaded: false,
+  expandedListsKeys: [],
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
-  selectedFolders: {},
+  selectedLists: {},
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -102,33 +107,22 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
   return defaultAssemblyBuilderConfig;
 }
 
-function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
-  const children = folders.filter((obj) => {
-    return obj.parentId === folderId;
+function getChildren(listId: string, lists: UiContentList[]): UiContentList[] {
+  const children = lists.filter((obj) => {
+    return obj.parentId === listId;
   });
   return children;
 }
 
-function updateFolderPathChildren(movedFolder: AssemblyFolder, folders: AssemblyFolder[]) {
-  const childrenFolders = getChildren(movedFolder.id, folders);
-  childrenFolders.forEach((childFolder) => {
-    let updatedChildFolder = { ...childFolder };
-    let index = folders.findIndex((item) => item.id === childFolder.id);
-    updatedChildFolder.path = movedFolder.path + '/' + childFolder.folderName;
-    folders.splice(index, 1, updatedChildFolder);
-    return updateFolderPathChildren(updatedChildFolder, folders);
-  });
-}
+function updateExpandedListsKeys(listId: string, lists: UiContentList[], oldExpandedListsKeys: string[]) {
+  const childrenLists = getChildren(listId, lists);
 
-function updateExpandedFoldersKeys(folderId: string, folders: AssemblyFolder[], oldExpandedFoldersKeys: string[]) {
-  const childrenFolders = getChildren(folderId, folders);
-
-  childrenFolders.forEach((childFolder) => {
-    let index = oldExpandedFoldersKeys.findIndex((item) => item === childFolder.id);
+  childrenLists.forEach((childList) => {
+    let index = oldExpandedListsKeys.findIndex((item) => item === childList.id);
     if (index > -1) {
-      oldExpandedFoldersKeys.splice(index, 1);
+      oldExpandedListsKeys.splice(index, 1);
     }
-    return updateExpandedFoldersKeys(childFolder.id, folders, oldExpandedFoldersKeys);
+    return updateExpandedListsKeys(childList.id, lists, oldExpandedListsKeys);
   });
 }
 
@@ -143,116 +137,123 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
-  on(AssembliesActions.createFolderStructureSuccess, (state, action) => {
+  on(AssembliesActions.setSelectedCategories, (state, action) => {
     return {
       ...state,
-      isRootFoldersLoaded: true,
-      folders: action.folders,
-    };
+      selectedCategories: action.categories,
+      selectedIndustry: action.industry,
+    }
   }),
-  on(AssembliesActions.getRootFoldersSuccess, (state, action) => {
+  on(AssembliesActions.getRootListsSuccess, (state, action) => {
     return {
       ...state,
-      isRootFoldersLoaded: action.folders.length > 0,
-      folders: action.folders,
+      isRootListsLoaded: action.lists.length > 0,
+      lists: action.lists,
     };
   }),
-  on(AssembliesActions.loadFolders, (state) => ({
+  on(AssembliesActions.loadLists, (state) => ({
     ...state,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.loadFoldersFailure, (state) => ({
+  on(AssembliesActions.loadListsFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.loadFoldersSuccess, (state, action) => {
-    //Take latest folders information from the service
+  on(AssembliesActions.loadListsSuccess, (state, action) => {
+    //Take latest lists information from the service
     //Concat new data (if any) to existing state data
     //If no new data, return the current state data
-    //Map based on id to exclude duplicate folders
-    //Set unique folders into state
-    if (action.folders.length === 0) {
+    //Map based on id to exclude duplicate lists
+    //Set unique lists into state
+    if (action.lists.length === 0) {
       return {
         ...state,
         isSpinnerVisible: false,
       };
     } else {
-      const allFolders = action.folders.concat(state.folders);
-      const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
+      const allLists = action.lists.concat(state.lists);
+      const uniqueLists = [...new Map(allLists.map((list) => [list.id, list])).values()];
       return {
         ...state,
         isSpinnerVisible: false,
-        folders: [...uniqueFolders],
+        lists: [...uniqueLists],
       };
     }
   }),
-  on(AssembliesActions.createFolder, (state) => ({
+  on(AssembliesActions.createList, (state) => ({
     ...state,
-    saveFolderStatus: FolderStatusMode.None,
+    saveListStatus: ListStatusMode.None,
     error: null,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.createFolderSuccess, (state, action) => ({
+  on(AssembliesActions.createListSuccess, (state, action) => ({
     ...state,
-    folders: [action.newFolder, ...state.folders],
+    lists: [action.newList, ...state.lists],
     error: null,
-    saveFolderStatus: FolderStatusMode.Done,
+    saveListStatus: ListStatusMode.Done,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.createFolderFailure, (state, action) => ({
+  on(AssembliesActions.createListFailure, (state, action) => ({
     ...state,
     error: action.error,
-    saveFolderStatus: FolderStatusMode.Pending,
+    saveListStatus: ListStatusMode.Pending,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.editFolder, (state) => ({
+  on(AssembliesActions.renameList, (state) => ({
     ...state,
-    saveFolderStatus: FolderStatusMode.None,
+    saveListStatus: ListStatusMode.None,
     error: null,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.editFolderSuccess, (state, action) => ({
+  on(AssembliesActions.renameListSuccess, (state, action) => ({
     ...state,
-    folders: state.folders.map((item) => (item.id === action.editedFolder.id ? action.editedFolder : item)),
+    lists: state.lists.map((list) => {
+      if (list.id === action.editedListId) {
+        return {
+          ...list,
+          description: action.newListDescription,
+        };
+      }
+      return list;
+    }),
     error: null,
-    saveFolderStatus: FolderStatusMode.Done,
+    saveListStatus: ListStatusMode.Done,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.editFolderFailure, (state, action) => ({
+  on(AssembliesActions.renameListFailure, (state, action) => ({
     ...state,
     error: action.error,
-    saveFolderStatus: FolderStatusMode.Pending,
+    saveListStatus: ListStatusMode.Pending,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.moveFolder, (state, action) => ({
+  on(AssembliesActions.moveList, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.moveFolderSuccess, (state, action) => {
-    const updatedFolders = state.folders.map((folder) =>
-      folder.id === action.movedFolder.id
-        ? { ...folder, parentId: action.movedFolder.parentId, path: action.movedFolder.path }
-        : folder
-    );
-    updateFolderPathChildren(action.movedFolder, updatedFolders);
-    let selectedFolders = { ...state.selectedFolders };
-    selectedFolders[state.selectedRootFolderId] = action.movedFolder.id;
-
+  on(AssembliesActions.moveListSuccess, (state, action) => {
+    // TODO - selected lists is not updated
     return {
       ...state,
-      folders: updatedFolders,
-      selectedFolders: selectedFolders,
+      lists: state.lists.map((list) => {
+        if (list.id === action.listId) {
+          return {
+            ...list,
+            parentId: action.newParentId,
+          };
+        }
+        return list;
+      }),
       isSpinnerVisible: false,
     };
   }),
-  on(AssembliesActions.moveFolderFailure, (state, action) => ({
+  on(AssembliesActions.moveListFailure, (state, action) => ({
     ...state,
     isSpinnerVisible: false,
   })),
   on(AssembliesActions.resetError, (state) => ({
     ...state,
     error: null,
-    saveFolderStatus: FolderStatusMode.None,
+    saveListStatus: ListStatusMode.None,
   })),
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
@@ -278,47 +279,48 @@ const assembliesReducer = createReducer(
     ...state,
     isCreatorInitialized: true,
   })),
-  on(AssembliesActions.deleteFolderSuccess, (state, action) => {
-    let deletedFolders = new Array<string>();
-    //stores delete folder from UI. in this list will also add all its children(they must be deleted too)
-    deletedFolders.push(action.folderId);
+  on(AssembliesActions.deleteListSuccess, (state, action) => {
+    let deletedLists = new Array<string>();
+    //stores delete list from UI. in this list will also add all its children(they must be deleted too)
+    deletedLists.push(action.listId);
 
-    const stateFolders = [...state.folders];
+    const stateLists = [...state.lists];
 
-    while (deletedFolders.length > 0) {
-      //temp list of folder that are children of any folder that must be deleted
+    while (deletedLists.length > 0) {
+      //temp list of list that are children of any list that must be deleted
       const toBeDeleted = new Array<string>();
-      for (let i = 0; i < stateFolders.length; i++) {
-        const item = stateFolders[i];
+      for (let i = 0; i < stateLists.length; i++) {
+        const item = stateLists[i];
 
-        if (deletedFolders.find((folderId) => folderId === item.id)) {
-          stateFolders.splice(i, 1);
+        if (deletedLists.find((listId) => listId === item.id)) {
+          stateLists.splice(i, 1);
           i--;
-        } else if (deletedFolders.find((folderId) => folderId === item.parentId)) {
+        } else if (deletedLists.find((listId) => listId === item.parentId)) {
           toBeDeleted.push(item.id);
-          stateFolders.splice(i, 1);
+          stateLists.splice(i, 1);
           i--;
         }
       }
-      deletedFolders = toBeDeleted;
+      deletedLists = toBeDeleted;
     }
-    let currentSelectedFolders = { ...state.selectedFolders };
-    delete currentSelectedFolders[state.selectedRootFolderId];
+    let currentSelectedLists = { ...state.selectedLists };
+    //delete currentSelectedLists[state.selectedRootListId]; TODO - not clear what is the purpose of this line
 
     return {
       ...state,
-      folders: [...stateFolders],
-      selectedFolders: currentSelectedFolders,
+      lists: [...stateLists],
+      selectedLists: currentSelectedLists,
       selectedAssembly: null,
     };
   }),
-  on(AssembliesActions.selectFolder, (state, action) => {
-    let selectedFolders = { ...state.selectedFolders };
-    selectedFolders[action.rootFolderId] = action.selectedFolder.id;
+  on(AssembliesActions.selectList, (state, action) => {
+    let selectedLists = { ...state.selectedLists };
+    selectedLists[state.selectedIndustry] = action.selectedList.id;
 
     return {
       ...state,
-      selectedFolders,
+      selectedLists,
+      selectedList: action.selectedList,
     };
   }),
   on(AssembliesActions.selectAssembly, (state, action) => ({
@@ -404,7 +406,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       isSpinnerVisible: false,
-      //destination folder for the selected dragged assembly will not be opened, selection is cancelled
+      //destination list for the selected dragged assembly will not be opened, selection is cancelled
       selectedAssembly: null,
       assemblies: currentAssemblies,
     };
@@ -418,23 +420,23 @@ const assembliesReducer = createReducer(
     isCreatorInitialized: false,
   })),
 
-  on(AssembliesActions.addExpandedFolderKey, (state, action) => {
+  on(AssembliesActions.addExpandedListKey, (state, action) => {
     return {
       ...state,
-      expandedFoldersKeys: [action.folderKey, ...state.expandedFoldersKeys],
+      expandedListsKeys: [action.listKey, ...state.expandedListsKeys],
       isSpinnerVisible: true,
     };
   }),
 
-  on(AssembliesActions.removeExpandedFolderKey, (state, action) => {
-    const index = state.expandedFoldersKeys.findIndex((key) => key === action.folderKey);
-    const oldExpandedFoldersKeys = [...state.expandedFoldersKeys];
-    oldExpandedFoldersKeys.splice(index, 1);
-    updateExpandedFoldersKeys(action.folderKey, state.folders, oldExpandedFoldersKeys);
+  on(AssembliesActions.removeExpandedListKey, (state, action) => {
+    const index = state.expandedListsKeys.findIndex((key) => key === action.listKey);
+    const oldExpandedListsKeys = [...state.expandedListsKeys];
+    oldExpandedListsKeys.splice(index, 1);
+    updateExpandedListsKeys(action.listKey, state.lists, oldExpandedListsKeys);
 
     return {
       ...state,
-      expandedFoldersKeys: oldExpandedFoldersKeys,
+      expandedListsKeys: oldExpandedListsKeys,
     };
   }),
   on(AssembliesActions.loadAssemblies, (state, action) => ({
@@ -476,9 +478,9 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.setRootFolderId, (state, action) => ({
+  on(AssembliesActions.setRootListId, (state, action) => ({
     ...state,
-    selectedRootFolderId: action.folderId,
+    selectedRootListId: action.listId,
   })),
   on(AssembliesActions.duplicateAssemblySuccess, (state, action) => {
     let currentAssemblies = [...state.assemblies];
