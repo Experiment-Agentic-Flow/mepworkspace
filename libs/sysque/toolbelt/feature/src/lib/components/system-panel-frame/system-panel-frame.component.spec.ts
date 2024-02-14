@@ -62,6 +62,15 @@ describe('SystemPanelFrameComponent', () => {
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
   });
 
+
+
+  it('should not handle category changes', () => {
+    const event = { value: undefined };
+    component.onCategoryChanged(event);
+    expect(component.dockedState.selectedCategory).toBe('');
+  });
+
+
   it('should handle context menu item for create', () => {
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
 
