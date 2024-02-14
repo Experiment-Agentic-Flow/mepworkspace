@@ -25,11 +25,11 @@
           <div>
             <label class="common-content-area-section-header-text">{{ getStringCalculatedTruePower() }}</label>
           </div>
-          <div class="input-container medium" [ngClass]="{'error' : !isValidTruePower}">
+          <div class="input-container medium" [ngClass]="{'error' : !isValidTruePower && hasVoltage()}">
             <input id="truePower" name="calculatedTruePower" placeholder="True Power" [(ngModel)]="calculatedTruePower"
               (change)="onUpdateTruePower()" [disabled]="!hasVoltage()" />
           </div>
-          <label *ngIf="!isValidTruePower" class="sub-text error">{{getStringCalculatedTruePowerError()}}</label>
+          <label *ngIf="!isValidTruePower && hasVoltage()" class="sub-text error">{{getStringCalculatedTruePowerError()}}</label>
         </div>
 
         <!--Power Factor-->
