@@ -35,12 +35,7 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     { label: 'Rename System', disabled: this.system === '' },
     { label: 'Remove System', disabled: this.system === '' },
   ];
-  destinationMenuItems: any[] = [
-    { text: 'Small Buttons' },
-    { text: 'Medium Buttons' },
-    { text: 'Large Buttons' },
-    { text: 'Paste' }
-  ];
+  destinationMenuItems: any[] = [ { text: 'Paste' } ];
   isContextMenuVisible: boolean = this.system != '';
   fittingsList: Item[];
   tooltipItems: TooltipItem[] = [];
