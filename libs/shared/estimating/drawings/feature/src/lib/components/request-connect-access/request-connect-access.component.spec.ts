@@ -5,15 +5,15 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 describe('RequestConnectAccessComponent', () => {
   let component: RequestConnectAccessComponent;
   let fixture: ComponentFixture<RequestConnectAccessComponent>;
-  let mockProjectsFacade;
+  let projectsFacade: ProjectsFacade;
 
   beforeEach(async () => {
-    mockProjectsFacade = jasmine.createSpyObj('ProjectsFacade', ['requestAccess']);
+    projectsFacade = jasmine.createSpyObj('ProjectsFacade', ['requestAccess']);
 
     await TestBed.configureTestingModule({
       declarations: [ RequestConnectAccessComponent ],
       providers: [
-        { provide: ProjectsFacade, useValue: mockProjectsFacade }
+        { provide: ProjectsFacade, useValue: projectsFacade }
       ]
     })
     .compileComponents();
@@ -35,7 +35,7 @@ describe('RequestConnectAccessComponent', () => {
 
     component.requestAccessConnectProject();
 
-    expect(mockProjectsFacade.requestAccess).toHaveBeenCalledWith('testProjectId');
+    expect(projectsFacade.requestAccess).toHaveBeenCalledWith('testProjectId');
     expect(component.close.emit).toHaveBeenCalled();
   });
 
