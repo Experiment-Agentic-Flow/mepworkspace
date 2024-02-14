@@ -74,7 +74,7 @@ describe('DataInitializerService', () => {
   it('should send request and return dockable variables', (done) => {
     const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.getDockVariables(systemName);
+    service.getHangerAndClearanceValues(systemName);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetHangerAndClearanceValues, [systemName]);
     done();
   });
@@ -114,7 +114,7 @@ describe('DataInitializerService', () => {
   it('should send request and return system type', (done) => {
     const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.getSystemType(systemName);
+    service.CheckPanelSystem(systemName);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.CheckPanelSystem, [systemName]);
     done();
   });
