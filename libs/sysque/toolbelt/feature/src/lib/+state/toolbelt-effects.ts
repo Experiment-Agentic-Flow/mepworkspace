@@ -1,28 +1,25 @@
 import { Injectable } from '@angular/core';
-import { Actions, act, createEffect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { concatMap, map, switchMap } from 'rxjs/operators';
-import {  InitializeHangerSpecifications,  InitializeHangerSpecificationsSuccess,  InitializeSystemInfo,  InitializeSystemInfoSuccess,  InitializeToolbeltAccordionGroups,
-  InitializeToolbeltAccordionGroupsSuccess,  UpdateSystemInfo,  UpdateSystemInfoSuccess,  getCategoryListAction,  getCategoryListActionSuccess,
-  getFittingsListAction,  getFittingsListActionSuccess,  sendClosePopupAction,  sendClosePopupActionSuccess,  sendPopupRoutingAction,  sendPopupRoutingActionSuccess,
-  InitializeRootPath,  InitializeRootPathSuccess,  initializeProjectListSuccess,  initializeProjectList,  initializeWireFillList,  initializeWireFillListSuccess,
-  getProcessFittingStatus,  getProcessFittingStatusSuccess,  getSystemType,  getSystemTypeSuccess,  InitializePanelList,  InitializePanelListSuccess,
-  getDockableCircuitListSuccess,  getDockableCircuitList,  InitializeDockableVariablesSuccess,  InitializeDockableVariables,  updateIsClearance,
-  updateIsClearanceSuccess,  updateOnlyFitting,  updateOnlyFittingSuccess,  updateIsHangerNeeded,  updateIsHangerNeededSuccess,} from './toolbelt.actions';
+import {
+  InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroups,
+  InitializeToolbeltAccordionGroupsSuccess, UpdateSystemInfo, UpdateSystemInfoSuccess, getCategoryListAction, getCategoryListActionSuccess,
+  getFittingsListAction, getFittingsListActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess,
+  InitializeRootPath, InitializeRootPathSuccess, initializeProjectListSuccess, initializeProjectList, initializeWireFillList, initializeWireFillListSuccess,
+  getProcessFittingStatus, getProcessFittingStatusSuccess, getSystemType, getSystemTypeSuccess, InitializePanelList, InitializePanelListSuccess,
+  getDockableCircuitListSuccess, getDockableCircuitList, InitializeDockableVariablesSuccess, InitializeDockableVariables, updateIsClearance,
+  updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess,
+} from './toolbelt.actions';
 
-import { BackendService, CurateSearchService, DataInitializerService } from '../../../../utils/src';
-import { of } from 'rxjs';
+import { BackendService, DataInitializerService } from '../../../../utils/src';
 import { BooleanObject } from '../models/boolean-object';
+import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 
 @Injectable()
 export class ToolbeltEffects {
-  constructor(
-    private readonly actions$: Actions,
-    private dataInitializerService: DataInitializerService,
-    private backendService: BackendService,
-    private curateSearchService: CurateSearchService
-  ) { }
+  constructor(private readonly actions$: Actions, private dataInitializerService: DataInitializerService, private backendService: BackendService) { }
 
-  InitializeToolbeltAccordionGroups = createEffect(() => {
+  InitializeToolbeltAccordionGroups$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializeToolbeltAccordionGroups),
       concatMap(() =>
@@ -145,7 +142,7 @@ export class ToolbeltEffects {
   ProcessFittingStatusAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(getProcessFittingStatus),
-      concatMap((action) =>
+      concatMap(() =>
         this.dataInitializerService
           .getProcessStatus()
           .pipe(map((data: BooleanObject) => data && getProcessFittingStatusSuccess({ status: data })))
@@ -167,7 +164,7 @@ export class ToolbeltEffects {
   GetPanelListAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializePanelList),
-      concatMap((action) =>
+      concatMap(() =>
         this.dataInitializerService
           .getDockPanelList()
           .pipe(map((data) => data && InitializePanelListSuccess({ dockPanelList: data })))
@@ -228,5 +225,15 @@ export class ToolbeltEffects {
           .pipe(map((data: BooleanObject) => data && updateOnlyFittingSuccess({ isOnlyFittingUpdated: data })))
       )
     );
+  });
+
+  CheckInvalidShortcut$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(CheckInvalidShortcuts),
+      concatMap(() =>
+        this.backendService
+          .checkInvalidShortcutsOnOpening()
+          .pipe(map((data: ElectricalSettingsReturnCodes) => CheckInvalidShortcutsSuccess({ invalidShortcut: data }))))
+    )
   });
 }

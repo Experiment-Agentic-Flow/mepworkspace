@@ -53,5 +53,14 @@
     "source": "Source de l'article",
     "beginYourSearchTextTitle": "Sélectionner une liste ",
     "beginYourSearchTextMessage": "Sélectionner une liste de favoris pour afficher les articles qui peuvent en être retirés rapidement"
+  },
+  "recommendedItems": {
+    "providerName": "Favoris",
+    "catalogNumber": "Référence catalogue",
+    "description": "Description de l'article",
+    "size": "Dimension",
+    "itemType": "Type d'article",
+    "manufacturer": "Fabricant",
+    "source": "Articles recommandés"
   }
 }

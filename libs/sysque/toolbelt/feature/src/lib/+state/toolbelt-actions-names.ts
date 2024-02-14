@@ -59,7 +59,7 @@ export class ToolbeltActionsNames {
   static InitializeDockableVariables = (): string => '[Toolbelt] InitializeDockableVariables';
 
   static InitializeDockableVariablesSuccess = (): string => '[Toolbelt] InitializeDockableVariablesSuccess Success';
-  
+
   static getProcessFittingStatus = (): string => '[Toolbelt] getProcessFittingStatus';
 
   static getProcessFittingStatusSuccess = (): string => '[Toolbelt] getProcessFittingStatusSuccess Success';
@@ -67,7 +67,7 @@ export class ToolbeltActionsNames {
   static InitializePanelList = (): string => '[Toolbelt] InitializePanelList';
 
   static InitializePanelListSuccess = (): string => '[Toolbelt] InitializePanelListSuccess Success';
-  
+
   static getSystemType = (): string => '[Toolbelt] getSystemType';
 
   static getSystemTypeSuccess = (): string => '[Toolbelt] getSystemTypeSuccess Success';
@@ -88,4 +88,7 @@ export class ToolbeltActionsNames {
 
   static updateOnlyFittingSuccess = (): string => '[Toolbelt] updateOnlyFittingSuccess Success';
 
-  }
+  static checkInvalidShortcuts = (): string => '[Toolbelt] Check for invalid shortcuts';
+
+  static checkInvalidShortcutsSuccess = (): string => '[Toolbelt] Check for invalid shortcuts success';
+}

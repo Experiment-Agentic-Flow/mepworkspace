@@ -2,21 +2,21 @@
  * Copyright © 2023 Trimble Inc. All rights reserved.
  */
 
-import { InitializeHangerSpecificationsSuccess, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction,
-  setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess,UpdateSystemInfoSuccess, getFittingsListActionSuccess,
-  UpdateRootPathSuccess,InitializeRootPathSuccess, updateOnlyFittingSuccess,initializeProjectListSuccess,initializeWireFillListSuccess,
+import {
+  InitializeHangerSpecificationsSuccess, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction,
+  setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
+  UpdateRootPathSuccess, InitializeRootPathSuccess, updateOnlyFittingSuccess, initializeProjectListSuccess, initializeWireFillListSuccess,
   getProcessFittingStatusSuccess, getSystemTypeSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, InitializeDockableVariablesSuccess,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess,} from './toolbelt.actions';
+  updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess,
+} from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
-import { CurateSearchVm } from '../models/curate-search-vm';
 import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../../data-access/src/lib/domain/tab-description';
 import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reducer';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { FittingTreeView } from '../models/fitting-tree-view-vm';
-import { ResultInformation } from '../models/result-information';
 import { BooleanObject } from '../models/boolean-object';
+import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -277,5 +277,12 @@ describe('ToolBelt Reducer', () => {
     const action = updateOnlyFittingSuccess({ isOnlyFittingUpdated });
     const result = toolbeltReducer(initialState, action);
     expect(result.updated).toEqual(isOnlyFittingUpdated);
+  });
+
+  it('should handle checkInvalidShortcutsSuccess', () => {
+    const invalidShortcut = ElectricalSettingsReturnCodes.Success
+    const action = CheckInvalidShortcutsSuccess({ invalidShortcut });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.invalidShortcut).toEqual(invalidShortcut);
   });
 });

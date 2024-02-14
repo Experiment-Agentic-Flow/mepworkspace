@@ -41,8 +41,10 @@ export class SummaryComponent implements CanComponentDeactivate {
   estimateName: string;
   pricingUpdateStatus$ = new BehaviorSubject({ progress: 0, progressText: '' });
   userId: string;
-  private unsubscribe$ = new Subject<void>();
   progressDialogRef: DialogRef;
+
+  private unsubscribe$ = new Subject<void>();
+  private featureTruEstDevTopazPriceUpdateMock = false;
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
 
@@ -63,6 +65,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       this.licenseFacade.featureProcurement$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
       this.licenseFacade.featureTruEstDevTopazPriceUpdate$,
+      this.licenseFacade.featureTruEstDevTopazPriceUpdateMock$
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(
@@ -72,12 +75,14 @@ export class SummaryComponent implements CanComponentDeactivate {
           cxProcurementStatus,
           devTopazDiscoveryNAMechStatus,
           devTopazDiscoveryPriceUpdate,
+          featureTruEstDevTopazPriceUpdateMock,
         ]) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
           const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
           this.estimateId = selectedEstimate.id;
           this.estimateName = selectedEstimate.name;
+          this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
 
           this.userId = userId;
 
@@ -86,7 +91,7 @@ export class SummaryComponent implements CanComponentDeactivate {
             selectedEstimateIndustry,
             selectedEstimateRegion,
             devTopazDiscoveryNAMechStatus,
-            devTopazDiscoveryPriceUpdate
+            devTopazDiscoveryPriceUpdate,
           );
         }
       );
@@ -203,7 +208,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
         id: 'uploadManufacturerPricesButton',
-        hideItem$: this.updatePricesHidden$,
+        hideItem$: this.updatePricesHidden$.pipe(map((hidden) => hidden || !this.featureTruEstDevTopazPriceUpdateMock)),
         tooltipText: 'Upload Manufacturer Updated prices file',
         templateCssClass: 'ticons ticons-file_upload',
         iconOnly: true,
@@ -239,7 +244,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    this.summaryFacade.manufacturerPricingUpdate(this.userId, this.estimateId);
+    this.summaryFacade.manufacturerPricingUpdate(this.userId, this.estimateId, this.featureTruEstDevTopazPriceUpdateMock);
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,

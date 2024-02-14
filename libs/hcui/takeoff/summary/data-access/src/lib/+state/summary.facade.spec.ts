@@ -51,15 +51,17 @@ describe('SummaryFacade', () => {
     expect(action).toEqual(new SummaryUnloaded('userId'));
   });
 
-  it('manufacturerPricingUpdate should dispatch a summary ManufacturerPricingUpdate action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+  [true, false].forEach((acceptMockPriceUpdates) => {
+    it('manufacturerPricingUpdate should dispatch a summary ManufacturerPricingUpdate action', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const subject = new SummaryFacade(<any>storeStub);
+      const subject = new SummaryFacade(<any>storeStub);
 
-    subject.manufacturerPricingUpdate('groupId', 'estimateId');
-    const action = dispatchSpy.calls.first().args[0];
+      subject.manufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates);
+      const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new ManufacturerPricingUpdate('groupId', 'estimateId'));
+      expect(action).toEqual(new ManufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates));
+    });
   });
 
   it('loadContacts should dispatch a summary LoadContacts action', () => {

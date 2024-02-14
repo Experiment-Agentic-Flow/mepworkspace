@@ -9,10 +9,9 @@ import {
   initialState,
   reducer,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
-import {
-  SharedEstimatingEstimatesFeatureModule,
-} from '@hcworkspace/shared/estimating/estimates/feature';
+import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -20,13 +19,13 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { DxPopupModule } from 'devextreme-angular';
+import { ChangeAssociatedProjectComponent } from './components/change-associated-project/change-associated-project.component';
 import { CopyJobComponent } from './components/copy-job/copy-job.component';
 import { ManageJobComponent } from './components/manage-job/manage-job.component';
 import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-selector.component';
 import { JobsComponent } from './containers/jobs/jobs.component';
 import { JobsResolverService } from './services/jobs-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
-import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 
 export const jobsRoutes: Route[] = [
   {
@@ -62,7 +61,13 @@ export const jobsRoutes: Route[] = [
     StoreModule.forFeature(ESTIMATES_FEATURE_KEY, reducer, { initialState: initialState }),
     EffectsModule.forFeature([EstimatesEffects]),
   ],
-  declarations: [JobsComponent, SubJobSelectorComponent, CopyJobComponent, ManageJobComponent],
+  declarations: [
+    JobsComponent,
+    SubJobSelectorComponent,
+    CopyJobComponent,
+    ManageJobComponent,
+    ChangeAssociatedProjectComponent,
+  ],
   exports: [RouterModule, JobsComponent, SubJobSelectorComponent],
   providers: [
     JobsResolverService,

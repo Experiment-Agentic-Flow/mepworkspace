@@ -14,6 +14,7 @@ import {
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   ItemLibraryContentProvider,
+  RecommendedItemsContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesMechanicalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
@@ -45,6 +46,7 @@ export class ContentProviderFactory {
   libraryContentProviders$: Observable<ContentProvider[]>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   libraryTakeoffProviders$: Observable<ContentProvider[]>;
+  recommendedItemsContentProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -67,9 +69,11 @@ export class ContentProviderFactory {
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    private recommendedItemsContentProvider: RecommendedItemsContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
+    this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
 
     this.hvacContentProviders$ = this.licenseFacade.featureHvacIndustry$.pipe(
       takeUntil(this.unsubscribe$),
