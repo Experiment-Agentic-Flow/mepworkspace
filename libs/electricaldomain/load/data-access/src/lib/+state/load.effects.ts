@@ -149,7 +149,7 @@ export class LoadEffects {
 
         return this.loadService$.calculateTruePower(calculateTruePowerRequest).pipe(
           map((response: number | undefined) => {
-            console.log('New true power will be ' + response);
+            //console.log('New true power will be ' + response);
             return LoadActions.calculateTruePowerSuccess({ calculatedTruePower: response! });
           }),
           catchError((error) => {
@@ -197,13 +197,13 @@ export class LoadEffects {
           nominalVoltage: truePowerOpts?.voltage!,
         };
 
-        console.log('calculate current voltage' + calculateCurrentRequest.nominalVoltage);
-        console.log('calculate current phase' + calculateCurrentRequest.phase);
-        console.log('calculate current power factor' + calculateCurrentRequest.powerFactor);
-        console.log('calculate current true power' + calculateCurrentRequest.truePower);
+        //console.log('calculate current voltage' + calculateCurrentRequest.nominalVoltage);
+        //console.log('calculate current phase' + calculateCurrentRequest.phase);
+        //console.log('calculate current power factor' + calculateCurrentRequest.powerFactor);
+        //console.log('calculate current true power' + calculateCurrentRequest.truePower);
         return this.loadService$.calculateCurrent(calculateCurrentRequest).pipe(
           map((response: number | undefined) => {
-            console.log('New current will be ' + response);
+            //console.log('New current will be ' + response);
             return LoadActions.calculateCurrentSuccess({ currentValue: response! });
           }),
           catchError((error) => {
