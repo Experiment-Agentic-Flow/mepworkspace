@@ -77,7 +77,7 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
     this.isValidThirdHarmonic = true;
-    this.isValidTruePower = this.hasVoltage();
+    this.isValidTruePower = true;
   }
 
   get designCurrent(): number {
@@ -134,6 +134,7 @@ export class LoadLoadingComponent implements OnInit {
       //console.log('%cIn truePowerOptions$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
       if (truePowerOpts!== null && truePowerOpts !== undefined) {
         this.truePowerOptions = truePowerOpts;
+        this.isValidTruePower = this.hasVoltage();
       }
     });
 
