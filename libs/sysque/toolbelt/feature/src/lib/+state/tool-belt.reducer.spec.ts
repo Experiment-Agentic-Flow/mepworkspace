@@ -6,7 +6,7 @@ import {
   InitializeHangerSpecificationsSuccess, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction,
   setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
   UpdateRootPathSuccess, InitializeRootPathSuccess, updateOnlyFittingSuccess, initializeProjectListSuccess, initializeWireFillListSuccess,
-  getProcessFittingStatusSuccess, getSystemTypeSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, InitializeDockableVariablesSuccess,
+  getProcessFittingStatusSuccess, checkPanelSystemSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, GetHangerAndClearanceValuesSuccess,
   updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
@@ -230,9 +230,9 @@ describe('ToolBelt Reducer', () => {
     expect(result.processStatus).toEqual(status);
   });
 
-  it('should handle getSystemTypeSuccess', () => {
+  it('should handle checkPanelSystemSuccess', () => {
     const isPanelType: BooleanObject = { value: false };
-    const action = getSystemTypeSuccess({ isPanelType });
+    const action = checkPanelSystemSuccess({ isPanelType });
     const result = toolbeltReducer(initialState, action);
     expect(result.isCableTaryType).toEqual(isPanelType);
   });
@@ -251,9 +251,9 @@ describe('ToolBelt Reducer', () => {
     expect(result.circuitList).toEqual(circuitList);
   });
 
-  it('should handle InitializeDockableVariablesSuccess', () => {
+  it('should handle GetHangerAndClearanceValuesSuccess', () => {
     const itemList = [];
-    const action = InitializeDockableVariablesSuccess({ itemList });
+    const action = GetHangerAndClearanceValuesSuccess({ itemList });
     const result = toolbeltReducer(initialState, action);
     expect(result.dockVariables).toEqual(itemList);
   });

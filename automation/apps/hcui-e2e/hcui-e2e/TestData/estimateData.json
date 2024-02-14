@@ -25,5 +25,25 @@
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
     "BidDateTime": ""
+  },
+  //Template Estimate
+  {
+    "EstimateName": "TemplateEstimate",
+    "EstimateId": "Template1",
+    "LaborUnits": "Trimble Labor",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "Industry": "Electrical",
+    "BidDateTime": ""
+  },
+  //Create Estimate Based On Existing Estimate
+  {
+    "EstimateName": "EstimateBasedOnExisting",
+    "EstimateId": "EstimateBasedOnExisting1",
+    "LaborUnits": "Trimble Labor",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "Status": "Draft",
+    "Industry": "Electrical",
+    "BidDateTime": ""
   }
 ]

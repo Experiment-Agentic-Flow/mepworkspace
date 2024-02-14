@@ -14,7 +14,12 @@ import { DistributorManagementFacade } from "@hcworkspace/shared/content/distrib
 }) class WrapperComponent {
   dataSource = [
     {
-      id: 'relationshipId'
+      id: 'relationshipId',
+      erpVendorCode: '123',
+      distributor: {
+        id: '1',
+        name: 'dstributor'
+      }
     }
   ];
 }
@@ -23,7 +28,7 @@ describe('DistributorActionsCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-        selectedRelationshipId() {}
+        selectedRelationship() {}
       });
 
       const distributorGridStub = MockComponent(DistributorsGridComponent);
@@ -73,7 +78,7 @@ describe('DistributorActionsCellTemplateComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const facade = TestBed.inject(DistributorManagementFacade);
 
-    spyOn(facade, 'selectedRelationshipId');
+    spyOn(facade, 'selectedRelationship');
     fixture.detectChanges();
 
     tick(100);
@@ -86,6 +91,10 @@ describe('DistributorActionsCellTemplateComponent', () => {
     tick(100);
 
     expect(editButton).toBeTruthy();
-    expect(facade.selectedRelationshipId).toHaveBeenCalledWith('relationshipId');
+    expect(facade.selectedRelationship).toHaveBeenCalledWith({
+      id: 'relationshipId',
+      erpVendorCode: '123',
+      distributor: { id: '1', name: 'dstributor' }
+    });
   }));
 });

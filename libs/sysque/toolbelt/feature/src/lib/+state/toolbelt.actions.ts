@@ -119,13 +119,13 @@ export const initializeWireFillListSuccess = createAction(
   props<{ wireFillList: string[] }>()
 );
 
-export const InitializeDockableVariables = createAction(
-  ToolbeltActionsNames.InitializeDockableVariables(),
+export const GetHangerAndClearanceValues = createAction(
+  ToolbeltActionsNames.GetHangerAndClearanceValues(),
   props<{ systemName: string }>()
 );
 
-export const InitializeDockableVariablesSuccess = createAction(
-  ToolbeltActionsNames.InitializeDockableVariablesSuccess(),
+export const GetHangerAndClearanceValuesSuccess = createAction(
+  ToolbeltActionsNames.GetHangerAndClearanceValuesSuccess(),
   props<{ itemList: boolean[] }>()
 );
 
@@ -136,10 +136,10 @@ export const getProcessFittingStatusSuccess = createAction(
   props<{ status: BooleanObject }>()
 );
 
-export const getSystemType = createAction(ToolbeltActionsNames.getSystemType(), props<{ systemName: string }>());
+export const checkPanelSystem = createAction(ToolbeltActionsNames.checkPanelSystem(), props<{ systemName: string }>());
 
-export const getSystemTypeSuccess = createAction(
-  ToolbeltActionsNames.getSystemTypeSuccess(),
+export const checkPanelSystemSuccess = createAction(
+  ToolbeltActionsNames.checkPanelSystemSuccess(),
   props<{ isPanelType: BooleanObject }>()
 );
 

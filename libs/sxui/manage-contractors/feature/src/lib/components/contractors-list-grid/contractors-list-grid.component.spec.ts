@@ -45,6 +45,7 @@ import { ContractorHeaderCustomCellTemplateComponent } from './templates/contrac
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { DxPromise } from 'devextreme/core/utils/deferred';
+import { By } from '@angular/platform-browser';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
@@ -303,6 +304,32 @@ describe('ContractorsListGridComponent', () => {
         const result = component.getTranslation(testData.count);
         expect(result).toEqual(testData.expected);
       });
+    });
+  });
+
+  describe('Grid Configuration', () => {
+    it('should update the contractorsCount text with the number of items in the grid', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const mockEvent = <any>{
+        component: {
+          getDataSource() {
+            return {
+              items() {
+                return [
+                  { id: 1, name: 'Contractor 1' },
+                  { id: 2, name: 'Contractor 2' },
+                  { id: 3, name: 'Contractor 3' }
+                ];
+              }
+            };
+          }
+        }
+      };
+
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      fixture.detectChanges();
+      const countOrdersElement = fixture.debugElement.query(By.css('.contractors-count')).nativeElement;
+      expect(countOrdersElement.innerText).toEqual('3 Contractors');
     });
   });
 

@@ -10,11 +10,15 @@ import { LocalStorageService } from '../../../../../../utils/src/lib/local-stora
 import { ConvertOptionReturnCodes } from '../../../models/placecoupling-return-codes';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
+import { PanelDetails } from '../../../models/panel-detail';
+import { ConvertOptionState } from '../../../models/convert-option-state';
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
   let fixture: ComponentFixture<ConvertOptionsComponent>;
   let convertSystemInfo: ConvertSystemInfo;
   let localStorageService: LocalStorageService;
+  let numberBoxItems: SysqueNumberBoxVM;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -28,13 +32,15 @@ describe('ConvertOptionsComponent', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     component = fixture.componentInstance;
     const data = new ConvertOptions();
-
+    component.dockedState == new SysqueElectricalState();
+    component.convertOptionState = new ConvertOptionState();
     data.systemName = 'My System';
     component.data = data;
     fixture.detectChanges();
   });
 
   it('should create the component', () => {
+    component.localStorageService.getStorage = jest.fn().mockReturnValue(GlobalConstants.DOCKED_SYSTEM_STATE);
     expect(component).toBeTruthy();
   });
 
@@ -46,7 +52,7 @@ describe('ConvertOptionsComponent', () => {
   it('should show alert window', () => {
     component.showAlert();
     expect(component.warningMessage).toBe(
-      '<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>'
+      '<span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>'
     );
   });
 
@@ -69,7 +75,7 @@ describe('ConvertOptionsComponent', () => {
     fixture.detectChanges();
     component.componentTitle = GlobalConstants.CONVERT_OPTION_TITLE;
     component.getButtonContent();
-    expect(component.btnContent).toBe( GlobalConstants.Place);
+    expect(component.btnContent).toBe(GlobalConstants.Place);
   });
 
   it('should initialize data', () => {
@@ -192,7 +198,6 @@ describe('ConvertOptionsComponent', () => {
     expect(component.msgcontent).toEqual('');
   });
 
-  
   it('should update response for other cases', () => {
     const response = {};
     jest.spyOn(component.service, 'onShowWindow');
@@ -208,22 +213,26 @@ describe('ConvertOptionsComponent', () => {
     const getItemSpy = jest.spyOn(component.localStorageService, 'getStorage');
     const setItemSpy = jest.spyOn(component.localStorageService, 'updateStorage');
     component.updateResponse(response);
-    expect(component.componentAlertTitle).toEqual(component.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE));
+    expect(component.componentAlertTitle).toEqual(
+      component.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE)
+    );
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, component.componentAlertTitle);
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Please Select at least one System.');
   });
-  
+
   it('should update response for IsWireMeshAndClearance', () => {
     const response = ConvertOptionReturnCodes.IsWireMeshAndClearance;
     component.localStorageService.getStorage = jest.fn().mockReturnValue(GlobalConstants.CONVERT_OPTION_TITLE);
     const getItemSpy = jest.spyOn(component.localStorageService, 'getStorage');
     const setItemSpy = jest.spyOn(component.localStorageService, 'updateStorage');
     component.updateResponse(response);
-    expect(component.componentAlertTitle).toEqual(component.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE));
-    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, component.componentAlertTitle);    
+    expect(component.componentAlertTitle).toEqual(
+      component.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE)
+    );
+    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, component.componentAlertTitle);
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
   });
-  
+
   it('should update response for other cases', () => {
     const response = 'other response';
     component.service.onShowWindow = jest.fn();
@@ -231,5 +240,49 @@ describe('ConvertOptionsComponent', () => {
     component.updateResponse(response);
     expect(component.service.onShowWindow).toHaveBeenCalled();
     expect(component.initializeData).toHaveBeenCalled();
+  });
+
+  it('should get dockable variables', () => {
+    const state = new SysqueElectricalState();
+    component.localStorageService.updateStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    component.localStorageService.getStorage = jest.fn().mockReturnValue(state);
+    component.dockedState = state;
+    (component.dockedState.selectedSystem = 'Test System'),
+      (component.dockedState.cableTrayNumberText = [
+        { value: 1, label: 'Left', isMetric: false },
+        { value: 2, label: 'Right', isMetric: false },
+      ]),
+      (component.dockedState.checkBoxConfigs = [
+        { label: 'C1', checked: true },
+        { label: 'C2', checked: false },
+      ]),
+      (component.dockedState.isCableTrayClearance = true),
+      (component.dockedState.isCableTrayClearanceNeeded = false),
+      (component.dockedState.isHangerNeeded = true),
+      (component.dockedState.onlyFittingProcess = false),
+      (component.dockedState.projectAndPanelName = ['Project 1', 'Panel 2']),
+      (component.dockedState.projectName = 'Project 1'),
+      (component.dockedState.wirefillSpec = 'Spec 1'),
+      (component.dockedState.selectedCategory = 'Category 1');
+
+    component.GetDockableVariables();
+
+    expect(component.convertOptionState.selectedSystem).toEqual('Test System');
+    expect(component.convertOptionState.cableTrayNumberText).toEqual([
+      { value: 1, label: 'Left', isMetric: false },
+      { value: 2, label: 'Right', isMetric: false },
+    ]);
+    expect(component.convertOptionState.checkBoxConfigs).toEqual([
+      { label: 'C1', checked: true },
+      { label: 'C2', checked: false },
+    ]);
+    expect(component.convertOptionState.isCableTrayClearance).toBe(true);
+    expect(component.convertOptionState.isCableTrayClearanceNeeded).toBe(false);
+    expect(component.convertOptionState.isHangerNeeded).toBe(true);
+    expect(component.convertOptionState.onlyFittingProcess).toBe(false);
+    expect(component.convertOptionState.projectAndPanelName).toEqual(['Project 1', 'Panel 2']);
+    expect(component.convertOptionState.projectName).toEqual('Project 1');
+    expect(component.convertOptionState.wirefillSpec).toEqual('Spec 1');
+    expect(component.convertOptionState.selectedCategory).toEqual('Category 1');
   });
 });
