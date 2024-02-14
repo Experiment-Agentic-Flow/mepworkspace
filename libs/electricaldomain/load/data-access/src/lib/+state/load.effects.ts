@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import * as LoadActions from './load.actions';
 
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
@@ -150,7 +150,7 @@ export class LoadEffects {
         return this.loadService$.calculateTruePower(calculateTruePowerRequest).pipe(
           map((response: number | undefined) => {
             //console.log('New true power will be ' + response);
-            return LoadActions.calculateTruePowerSuccess({ calculatedTruePower: response! });
+            return LoadActions.calculateTruePowerSuccess({ truePower: response! });
           }),
           catchError((error) => {
             console.log(error.error.errors);
@@ -165,20 +165,26 @@ export class LoadEffects {
   setCurrent$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(LoadActions.setCurrent),
-      switchMap(() => [LoadActions.calculateTruePower()])
+      withLatestFrom(this.loadFacade$.truePowerOptions$),
+      switchMap(([, truePowerOptions]) => {
+        return truePowerOptions?.voltage !== 0 ? of(LoadActions.calculateTruePower()) : EMPTY;
+      })
     );
   });
 
   setPowerFactor$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(LoadActions.setPowerFactor),
-      switchMap(() => [LoadActions.calculateTruePower()])
+      withLatestFrom(this.loadFacade$.truePowerOptions$),
+      switchMap(([, truePowerOptions]) => {
+        return truePowerOptions?.voltage !== 0 ? of(LoadActions.calculateTruePower()) : EMPTY;
+      })
     );
   });
 
-  calculateTruePowerSuccess$ = createEffect(() => {
+  setTruePowerSuccess$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(LoadActions.calculateTruePowerSuccess),
+      ofType(LoadActions.setTruePower),
       switchMap(() => [LoadActions.calculateCurrent()])
     );
   });
@@ -204,7 +210,7 @@ export class LoadEffects {
         return this.loadService$.calculateCurrent(calculateCurrentRequest).pipe(
           map((response: number | undefined) => {
             //console.log('New current will be ' + response);
-            return LoadActions.calculateCurrentSuccess({ currentValue: response! });
+            return LoadActions.calculateCurrentSuccess({ current: response! });
           }),
           catchError((error) => {
             console.log(error.error.errors);
