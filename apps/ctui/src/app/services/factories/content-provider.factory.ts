@@ -96,18 +96,18 @@ export class ContentProviderFactory {
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.appSettingsFacade.selectedIndustries$,
-      this.assembliesFacade.selectedRootFolderName$,
+      this.assembliesFacade.selectedIndustry$,
     ]).pipe(
       take(1),
       map(
-        ([isUKLicense, industries, selectedRootFolderName]: [
+        ([isUKLicense, industries, selectedIndustry]: [
           boolean,
           DiscriminatorIndustry[],
           DiscriminatorIndustry
         ]) => {
           const contentProviders: ContentProvider[] = [];
           if (isUKLicense) {
-            switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
+            switch (this.provideSelectedIndustry(industries, selectedIndustry)) {
               case DiscriminatorIndustry.Electrical: {
                 contentProviders.push(this.discoveryUKElectricalProvider);
                 break;
@@ -118,7 +118,7 @@ export class ContentProviderFactory {
               }
             }
           } else {
-            switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
+            switch (this.provideSelectedIndustry(industries, selectedIndustry)) {
               case DiscriminatorIndustry.Electrical: {
                 contentProviders.push(this.discoveryNAElectricalProvider);
                 break;

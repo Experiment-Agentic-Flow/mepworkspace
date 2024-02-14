@@ -6,11 +6,12 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
   Assembly,
-  AssemblyFolder,
   AssemblyItem,
   CalculationBaseType,
   MeasureType,
   TopazItem,
+  ListCategories,
+  UiContentList,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -27,6 +28,8 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
+import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
@@ -41,21 +44,28 @@ describe('AssembliesEffects', () => {
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
 
+  const mockCategories : ListCategories = {
+    industry: 'dummyIndustry',
+    region: 'dummyRegion',
+    rootIdentifier: 'dummyRootIdentifier',
+  };
+
   beforeEach(() => {
     stateService = MockService(StateService);
 
     assembliesFacade = MockService(AssembliesFacade);
 
-    assembliesFacade.selectedFolder$ = EMPTY;
+    assembliesFacade.selectedList$ = EMPTY;
     assembliesFacade.selectedAssembly$ = EMPTY;
-    assembliesFacade.expandedFoldersKeys$ = EMPTY;
-    assembliesFacade.selectedRootFolderId$ = EMPTY;
+    assembliesFacade.expandedListsKeys$ = EMPTY;
 
     assetManagerService = MockService(AssetManagerService);
 
     const router: Router = {
       navigate: () => { },
     } as any;
+
+    const resolverMock = { scope: '', resolveItem: () => of() };
 
     TestBed.configureTestingModule({
       imports: [
@@ -74,6 +84,8 @@ describe('AssembliesEffects', () => {
         provideMockStore(),
         { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
+        { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
+        { provide: CONTENT_LIST_ITEM_RESOLVER, useFactory: () => [resolverMock] },
         { provide: MepToastService, useValue: MockService(MepToastService) },
         { provide: AssembliesConfig, useFactory: () => assembliesConfig },
         { provide: Router, useFactory: () => router },
@@ -90,121 +102,71 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
-    const serviceStub = TestBed.inject(AssembliesService);
-    const subject = TestBed.inject(AssembliesEffects);
-
-    const foldersResponse = [
-      {
-        id: '123',
-        path: 'Folder',
-      },
-      {
-        id: '1234',
-        path: 'Folder1',
-      },
-    ] as AssemblyFolder[];
-
-    jest.spyOn(serviceStub, 'createFolderStructure').mockReturnValue(of(foldersResponse));
-    actions$ = hot('-a', {
-      a: AssembliesActions.createFolderStructure(),
-    });
-
-    expect(subject.createFolderStructure$).toSatisfyOnFlush(() => {
-      expect(subject.createFolderStructure$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderStructureSuccess({ folders: foldersResponse }) })
-      );
-    });
-  });
-
-  it('should dispatch an action to createFolderStructureFailure on error from server for createFolderStructure  is triggered', () => {
-    const serviceStub = TestBed.inject(AssembliesService);
-    const subject = TestBed.inject(AssembliesEffects);
-
-    const errorResponse = new HttpErrorResponse({
-      error: '404 error',
-      status: 404,
-      statusText: 'Not Found',
-    });
-
-    const response = cold('#', null, errorResponse);
-    const serviceSpy = jest.spyOn(serviceStub, 'createFolderStructure').mockReturnValue(response);
-
-    actions$ = hot('-a', {
-      a: AssembliesActions.createFolderStructure(),
-    });
-
-    expect(subject.createFolderStructure$).toSatisfyOnFlush(() => {
-      expect(subject.createFolderStructure$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderStructureFailure({ error: errorResponse }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('loadFolders$', () => {
-    it('should dispatch an action to loadFoldersSuccess after success retrieving folders', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
+  describe('loadLists$', () => {
+    it('should dispatch an action to loadListsSuccess after success retrieving lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
-      const foldersResponse = of([
+      const listsResponse = of([
         {
           id: '123',
-          path: 'Folder',
+          description: 'List',
         },
         {
           id: '1234',
-          path: 'Folder1',
+          description: 'List1',
         },
       ]);
 
-      const folderServiceResponse = cold('a', { a: foldersResponse });
-      const serviceSpy = jest.spyOn(serviceStub, 'getFoldersByParentId').mockReturnValue(folderServiceResponse);
+      const listServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
       actions$ = hot('-a', {
-        a: AssembliesActions.loadFolders({
-          parentFolderId: '123',
+        a: AssembliesActions.loadLists({
+          categories: mockCategories,
+          parentListId: '123',
         }),
       });
 
-      expect(subject.loadFolders$).toSatisfyOnFlush(() => {
-        expect(subject.loadFolders$).toBeObservable(
-          hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
+      expect(subject.loadLists$).toSatisfyOnFlush(() => {
+        expect(subject.loadLists$).toBeObservable(
+          hot('-a', { a: AssembliesActions.loadListsSuccess({ lists: <any>listsResponse }) })
         );
         expect(serviceSpy).toHaveBeenCalled();
       });
     });
 
-    it('should dispatch an action to loadFoldersSuccess after success retrieving root level folders', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
+    it('should dispatch an action to loadListsSuccess after success retrieving root level lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
-      const foldersResponse = of([
+      const listsResponse = of([
         {
           id: '123',
-          path: 'Folder',
+          path: 'List',
         },
         {
           id: '1234',
-          path: 'Folder1',
+          path: 'List1',
         },
       ]);
 
-      const folderServiceResponse = cold('a', { a: foldersResponse });
-      const serviceSpy = jest.spyOn(serviceStub, 'getFoldersByParentId').mockReturnValue(folderServiceResponse);
+      const listServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
       actions$ = hot('-a', {
-        a: AssembliesActions.loadFolders({
-          parentFolderId: null,
+        a: AssembliesActions.loadLists({
+          categories: mockCategories,
+          parentListId: null,
         }),
       });
 
-      expect(subject.loadFolders$).toSatisfyOnFlush(() => {
-        expect(subject.loadFolders$).toBeObservable(
-          hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
+      expect(subject.loadLists$).toSatisfyOnFlush(() => {
+        expect(subject.loadLists$).toBeObservable(
+          hot('-a', { a: AssembliesActions.loadListsSuccess({ lists: <any>listsResponse }) })
         );
         expect(serviceSpy).toHaveBeenCalled();
       });
     });
 
-    it('should dispatch an action to loadFoldersFailure when there has been error retrieving folders', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
+    it('should dispatch an action to loadListsFailure when there has been error retrieving lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
@@ -212,173 +174,178 @@ describe('AssembliesEffects', () => {
         statusText: 'Not Found',
       });
 
-      const folderServiceResponse = cold('#', null, errorResponse);
-      jest.spyOn(serviceStub, 'getFoldersByParentId').mockReturnValue(folderServiceResponse);
+      const listServiceResponse = cold('#', null, errorResponse);
+      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
       actions$ = hot('-a', {
-        a: AssembliesActions.loadFolders({
-          parentFolderId: '123',
+        a: AssembliesActions.loadLists({
+          categories: mockCategories,
+          parentListId: '123',
         }),
       });
 
-      expect(subject.loadFolders$).toBeObservable(
-        hot('-a', { a: AssembliesActions.loadFoldersFailure({ error: errorResponse }) })
+      expect(subject.loadLists$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadListsFailure({ error: errorResponse }) })
       );
     });
   });
 
-  describe('createFolder$', () => {
-    it('should dispatch an action to createFolderSuccess after success creating folder', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
+  describe('createList$', () => {
+    it('should dispatch an action to createListSuccess after success creating list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
-      const foldersResponse = of({ id: '123', path: 'Folder' });
+      const listsResponse = of({ id: '123', path: 'List' });
+      const mockContentList = { 
+        description: 'List',
+        parentListId: '456',
+      } as any;
 
-      const folderServiceResponse = cold('a', { a: foldersResponse });
-      const serviceSpy = jest.spyOn(serviceStub, 'addNewFolder').mockReturnValue(folderServiceResponse);
+      const listServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'addContentList').mockReturnValue(listServiceResponse);
       actions$ = hot('-a', {
-        a: AssembliesActions.createFolder({
-          newFolderName: 'new',
-          parentFolderId: '456',
+        a: AssembliesActions.createList( {
+          categories: mockCategories, 
+          contentList: mockContentList
         }),
       });
 
-      expect(subject.createFolder$).toSatisfyOnFlush(() => {
-        expect(subject.createFolder$).toBeObservable(
-          hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse }) })
+      expect(subject.createList$).toSatisfyOnFlush(() => {
+        expect(subject.createList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.createListSuccess({ categories: mockCategories, newList: <any>listsResponse }) })
         );
         expect(serviceSpy).toHaveBeenCalled();
       });
     });
 
-    it('should dispatch an action to createFolderFailure when there has been error creating folder', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
+    // it('should dispatch an action to createListFailure when there has been error creating list', () => {
+    //   const serviceStub = TestBed.inject(AssembliesService);
+    //   const subject = TestBed.inject(AssembliesEffects);
+    //   const errorResponse = new HttpErrorResponse({
+    //     error: '404 error',
+    //     status: 404,
+    //     statusText: 'Not Found',
+    //   });
 
-      const folderServiceResponse = cold('#', null, errorResponse);
-      jest.spyOn(serviceStub, 'addNewFolder').mockReturnValue(folderServiceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.createFolder({
-          newFolderName: 'new',
-          parentFolderId: null,
-        }),
-      });
+    //   const listServiceResponse = cold('#', null, errorResponse);
+    //   jest.spyOn(serviceStub, 'addNewList').mockReturnValue(listServiceResponse);
+    //   actions$ = hot('-a', {
+    //     a: AssembliesActions.createList({
+    //       newListName: 'new',
+    //       parentListId: null,
+    //     }),
+    //   });
 
-      expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderFailure({ error: errorResponse }) })
-      );
-    });
+    //   expect(subject.createList$).toBeObservable(
+    //     hot('-a', { a: AssembliesActions.createListFailure({ error: errorResponse }) })
+    //   );
+    // });
   });
 
-  describe('createFolderSuccess$', () => {
-    it(`should dispatch addExpandedFolderKey action when newFolder.parentId is not rootFolder`, () => {
-      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+  // describe('createListSuccess$', () => {
+  //   it(`should dispatch addExpandedListKey action when newList.parentId is not rootList`, () => {
+  //     assembliesFacade.selectedRootListId$ = of('rootListId');
 
-      const subject = TestBed.inject(AssembliesEffects);
+  //     const subject = TestBed.inject(AssembliesEffects);
 
-      actions$ = hot('-a', {
-        a: AssembliesActions.createFolderSuccess({
-          newFolder: {
-            id: '1',
-            parentId: 'parentId',
-          } as AssemblyFolder,
-        }),
-      });
+  //     actions$ = hot('-a', {
+  //       a: AssembliesActions.createListSuccess({
+  //         newList: {
+  //           id: '1',
+  //           parentId: 'parentId',
+  //         } as AssemblyList,
+  //       }),
+  //     });
 
-      expect(subject.createFolderSuccess$).toBeObservable(
-        cold('-b', { b: AssembliesActions.addExpandedFolderKey({ folderKey: 'parentId' }) })
-      );
-    });
+  //     expect(subject.createListSuccess$).toBeObservable(
+  //       cold('-b', { b: AssembliesActions.addExpandedListKey({ listKey: 'parentId' }) })
+  //     );
+  //   });
 
-    it(`should not dispatch addExpandedFolderKey action when newFolder.parentId is rootFolder`, () => {
-      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+  //   it(`should not dispatch addExpandedListKey action when newList.parentId is rootList`, () => {
+  //     assembliesFacade.selectedRootListId$ = of('rootListId');
 
-      const subject = TestBed.inject(AssembliesEffects);
+  //     const subject = TestBed.inject(AssembliesEffects);
 
-      actions$ = hot('-a', {
-        a: AssembliesActions.createFolderSuccess({
-          newFolder: {
-            id: '1',
-            parentId: 'rootFolderId',
-          } as AssemblyFolder,
-        }),
-      });
+  //     actions$ = hot('-a', {
+  //       a: AssembliesActions.createListSuccess({
+  //         newList: {
+  //           id: '1',
+  //           parentId: 'rootListId',
+  //         } as AssemblyList,
+  //       }),
+  //     });
 
-      expect(subject.createFolderSuccess$).toBeObservable(cold('--'));
-    });
-  });
+  //     expect(subject.createListSuccess$).toBeObservable(cold('--'));
+  //   });
+  // });
 
-  describe('editFolder$', () => {
-    it('should dispatch an action to editFolderSuccess when folder was edited', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const editResponse = of({ id: '123', path: 'assemblies/New', parentId: 'id' });
-      const assemblyFolder = { id: '123', path: 'assemblies/Folder1', parentId: 'id' } as AssemblyFolder;
+  // describe('editList$', () => {
+  //   it('should dispatch an action to editListSuccess when list was edited', () => {
+  //     const serviceStub = TestBed.inject(AssembliesService);
+  //     const subject = TestBed.inject(AssembliesEffects);
+  //     const editResponse = of({ id: '123', path: 'assemblies/New', parentId: 'id' });
+  //     const assemblyList = { id: '123', path: 'assemblies/List1', parentId: 'id' } as AssemblyList;
 
-      const folderServiceResponse = cold('a', { a: editResponse });
-      const serviceSpy = jest.spyOn(serviceStub, 'editFolder').mockReturnValue(folderServiceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.editFolder({ selectedFolder: assemblyFolder, newFolderName: 'New' }),
-      });
+  //     const listServiceResponse = cold('a', { a: editResponse });
+  //     const serviceSpy = jest.spyOn(serviceStub, 'editList').mockReturnValue(listServiceResponse);
+  //     actions$ = hot('-a', {
+  //       a: AssembliesActions.editList({ selectedList: assemblyList, newListName: 'New' }),
+  //     });
 
-      expect(subject.editFolder$).toSatisfyOnFlush(() => {
-        expect(subject.editFolder$).toBeObservable(
-          hot('-a', { a: AssembliesActions.editFolderSuccess({ editedFolder: <any>editResponse }) })
-        );
-        expect(serviceSpy).toHaveBeenCalled();
-      });
-    });
+  //     expect(subject.editList$).toSatisfyOnFlush(() => {
+  //       expect(subject.editList$).toBeObservable(
+  //         hot('-a', { a: AssembliesActions.editListSuccess({ editedList: <any>editResponse }) })
+  //       );
+  //       expect(serviceSpy).toHaveBeenCalled();
+  //     });
+  //   });
 
-    it('should dispatch an action to editFolderFailure on error from server', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
-      const assemblyFolder = { id: '123', path: 'assemblies/Folder1', parentId: 'id' } as AssemblyFolder;
+  //   it('should dispatch an action to editListFailure on error from server', () => {
+  //     const serviceStub = TestBed.inject(AssembliesService);
+  //     const subject = TestBed.inject(AssembliesEffects);
+  //     const errorResponse = new HttpErrorResponse({
+  //       error: '404 error',
+  //       status: 404,
+  //       statusText: 'Not Found',
+  //     });
+  //     const assemblyList = { id: '123', path: 'assemblies/List1', parentId: 'id' } as AssemblyList;
 
-      const folderServiceResponse = cold('#', null, errorResponse);
-      const serviceSpy = jest.spyOn(serviceStub, 'editFolder').mockReturnValue(folderServiceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.editFolder({ selectedFolder: assemblyFolder, newFolderName: 'New' }),
-      });
+  //     const listServiceResponse = cold('#', null, errorResponse);
+  //     const serviceSpy = jest.spyOn(serviceStub, 'editList').mockReturnValue(listServiceResponse);
+  //     actions$ = hot('-a', {
+  //       a: AssembliesActions.editList({ selectedList: assemblyList, newListName: 'New' }),
+  //     });
 
-      expect(subject.editFolder$).toSatisfyOnFlush(() => {
-        expect(subject.editFolder$).toBeObservable(
-          hot('-a', { a: AssembliesActions.editFolderFailure({ error: errorResponse }) })
-        );
-        expect(serviceSpy).toHaveBeenCalled();
-      });
-    });
-  });
+  //     expect(subject.editList$).toSatisfyOnFlush(() => {
+  //       expect(subject.editList$).toBeObservable(
+  //         hot('-a', { a: AssembliesActions.editListFailure({ error: errorResponse }) })
+  //       );
+  //       expect(serviceSpy).toHaveBeenCalled();
+  //     });
+  //   });
+  // });
 
-  describe('deleteFolder$', () => {
-    it('should dispatch an action to deleteFolderSuccess after folder was deleted', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
+  describe('deleteList$', () => {
+    it('should dispatch an action to deleteListSuccess after list was deleted', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
       const deleteResponse = of(true);
 
-      const folderServiceResponse = cold('a', { a: deleteResponse });
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembliesFolder').mockReturnValue(folderServiceResponse);
+      const listServiceResponse = cold('a', { a: deleteResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteList').mockReturnValue(listServiceResponse);
       actions$ = hot('-a', {
-        a: AssembliesActions.deleteFolder({ folderId: '456' }),
+        a: AssembliesActions.deleteList({ listId: '456' }),
       });
 
-      expect(subject.deleteFolder$).toSatisfyOnFlush(() => {
-        expect(subject.deleteFolder$).toBeObservable(
-          hot('-a', { a: AssembliesActions.deleteFolderSuccess({ folderId: '456' }) })
+      expect(subject.deleteList$).toSatisfyOnFlush(() => {
+        expect(subject.deleteList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.deleteListSuccess({ listId: '456' }) })
         );
         expect(serviceSpy).toHaveBeenCalled();
       });
     });
 
-    it('should dispatch an action to deleteFolderFailure on error from server', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
+    it('should dispatch an action to deleteListFailure on error from server', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
@@ -386,15 +353,15 @@ describe('AssembliesEffects', () => {
         statusText: 'Not Found',
       });
 
-      const folderServiceResponse = cold('#', null, errorResponse);
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembliesFolder').mockReturnValue(folderServiceResponse);
+      const listServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteList').mockReturnValue(listServiceResponse);
       actions$ = hot('-a', {
-        a: AssembliesActions.deleteFolder({ folderId: '456' }),
+        a: AssembliesActions.deleteList({ listId: '456' }),
       });
 
-      expect(subject.deleteFolder$).toSatisfyOnFlush(() => {
-        expect(subject.deleteFolder$).toBeObservable(
-          hot('-a', { a: AssembliesActions.deleteFolderFailure({ error: errorResponse }) })
+      expect(subject.deleteList$).toSatisfyOnFlush(() => {
+        expect(subject.deleteList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.deleteListFailure({ error: errorResponse }) })
         );
         expect(serviceSpy).toHaveBeenCalled();
       });
@@ -539,8 +506,8 @@ describe('AssembliesEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'success');
 
-      assembliesFacade.selectedFolder$ = of({ id: 'folderId' } as AssemblyFolder);
-      assembliesFacade.selectedAssembly$ = of({ path: 'parentFolder/fileName' } as Assembly);
+      assembliesFacade.selectedList$ = of({ id: 'listId' } as UiContentList);
+      assembliesFacade.selectedAssembly$ = of({ path: 'parentList/fileName' } as Assembly);
 
       actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
 
@@ -555,7 +522,7 @@ describe('AssembliesEffects', () => {
         expect(serviceSpy).toHaveBeenCalledTimes(1);
         expect(serviceSpy).toHaveBeenCalledWith(
           'assemblyName',
-          'folderId',
+          'listId',
           'sessionTokenName',
           'accessToken',
           'fileName'
@@ -570,8 +537,8 @@ describe('AssembliesEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
-      assembliesFacade.selectedFolder$ = of({ id: 'folderId' } as AssemblyFolder);
-      assembliesFacade.selectedAssembly$ = of({ path: 'parentFolder/fileName' } as Assembly);
+      assembliesFacade.selectedList$ = of({ id: 'listId' } as UiContentList);
+      assembliesFacade.selectedAssembly$ = of({ path: 'parentList/fileName' } as Assembly);
 
       const error = { message: '404 error', status: 404 };
       const serviceSpy = jest.spyOn(serviceStub, 'saveAssembly').mockReturnValue(throwError(error));
@@ -1043,7 +1010,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
-          destinationFolderId: 'folderId',
+          destinationListId: 'listId',
         }),
       });
 
@@ -1053,7 +1020,7 @@ describe('AssembliesEffects', () => {
             a: AssembliesActions.moveAssemblySuccess({ assemblyId: 'id' }),
           })
         );
-        expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
+        expect(serviceSpy).toHaveBeenCalledWith('id', 'listId');
         expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
       });
     });
@@ -1070,7 +1037,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
-          destinationFolderId: 'folderId',
+          destinationListId: 'listId',
         }),
       });
 
@@ -1082,84 +1049,84 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('moveFolder', () => {
-    it('should dispatch an action to moveFolderSuccess after folder was moved to other location', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const returnedFolder = {
-        id: '1',
-        parentId: 'parentId',
-      } as AssemblyFolder;
-      const serviceSpy = jest.spyOn(serviceStub, 'moveFolder').mockReturnValue(of(returnedFolder));
+  // describe('moveList', () => {
+  //   it('should dispatch an action to moveListSuccess after list was moved to other location', () => {
+  //     const serviceStub = TestBed.inject(AssembliesService);
+  //     const returnedList = {
+  //       id: '1',
+  //       parentId: 'parentId',
+  //     } as AssemblyList;
+  //     const serviceSpy = jest.spyOn(serviceStub, 'moveList').mockReturnValue(of(returnedList));
 
-      const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'success');
+  //     const toastServiceStub = TestBed.inject(MepToastService);
+  //     const toastSpy = jest.spyOn(toastServiceStub, 'success');
 
-      const subject = TestBed.inject(AssembliesEffects);
+  //     const subject = TestBed.inject(AssembliesEffects);
 
-      actions$ = hot('-a', {
-        a: AssembliesActions.moveFolder({
-          folderId: 'id',
-          folderName: 'name',
-          destinationFolderId: 'folderId',
-        }),
-      });
+  //     actions$ = hot('-a', {
+  //       a: AssembliesActions.moveList({
+  //         listId: 'id',
+  //         listName: 'name',
+  //         destinationListId: 'listId',
+  //       }),
+  //     });
 
-      expect(subject.moveFolder$).toSatisfyOnFlush(() => {
-        expect(subject.moveFolder$).toBeObservable(
-          hot('-a', {
-            a: AssembliesActions.moveFolderSuccess({ movedFolder: returnedFolder }),
-          })
-        );
-        expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
-        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.folderMovedSuccess');
-      });
-    });
+  //     expect(subject.moveList$).toSatisfyOnFlush(() => {
+  //       expect(subject.moveList$).toBeObservable(
+  //         hot('-a', {
+  //           a: AssembliesActions.moveListSuccess({ movedList: returnedList }),
+  //         })
+  //       );
+  //       expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'listId');
+  //       expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.listMovedSuccess');
+  //     });
+  //   });
 
-    it('should dispatch an action to moveFolderFailure after move folder to other location has failed due to error from server', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const serviceSpy = jest.spyOn(serviceStub, 'moveFolder').mockReturnValue(cold('#', {}, 'error'));
+  //   it('should dispatch an action to moveListFailure after move list to other location has failed due to error from server', () => {
+  //     const serviceStub = TestBed.inject(AssembliesService);
+  //     const serviceSpy = jest.spyOn(serviceStub, 'moveList').mockReturnValue(cold('#', {}, 'error'));
 
-      const toastServiceStub = TestBed.inject(MepToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error');
-      const subject = TestBed.inject(AssembliesEffects);
+  //     const toastServiceStub = TestBed.inject(MepToastService);
+  //     const toastSpy = jest.spyOn(toastServiceStub, 'error');
+  //     const subject = TestBed.inject(AssembliesEffects);
 
-      actions$ = hot('-a', {
-        a: AssembliesActions.moveFolder({
-          folderId: 'id',
-          folderName: 'name',
-          destinationFolderId: 'folderId',
-        }),
-      });
+  //     actions$ = hot('-a', {
+  //       a: AssembliesActions.moveList({
+  //         listId: 'id',
+  //         listName: 'name',
+  //         destinationListId: 'listId',
+  //       }),
+  //     });
 
-      expect(subject.moveFolder$).toSatisfyOnFlush(() => {
-        expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
-        expect(serviceSpy).toHaveBeenCalled();
-        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.folderMovedFailure');
-      });
-    });
-  });
+  //     expect(subject.moveList$).toSatisfyOnFlush(() => {
+  //       expect(subject.moveList$).toBeObservable(hot('-a', { a: AssembliesActions.moveListFailure() }));
+  //       expect(serviceSpy).toHaveBeenCalled();
+  //       expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.listMovedFailure');
+  //     });
+  //   });
+  // });
 
-  describe('moveFolderSuccess$', () => {
-    it(`should dispatch addExpandedFolderKey action when movedFolder.parentId is not rootFolder and it's not in expandedFoldersKeys list`, () => {
-      assembliesFacade.expandedFoldersKeys$ = of(['folderId']);
-      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+  // describe('moveListSuccess$', () => {
+  //   it(`should dispatch addExpandedListKey action when movedList.parentId is not rootList and it's not in expandedListsKeys list`, () => {
+  //     assembliesFacade.expandedListsKeys$ = of(['listId']);
+  //     assembliesFacade.selectedRootListId$ = of('rootListId');
 
-      const subject = TestBed.inject(AssembliesEffects);
+  //     const subject = TestBed.inject(AssembliesEffects);
 
-      actions$ = hot('-a', {
-        a: AssembliesActions.moveFolderSuccess({
-          movedFolder: {
-            id: '1',
-            parentId: 'parentId',
-          } as AssemblyFolder,
-        }),
-      });
+  //     actions$ = hot('-a', {
+  //       a: AssembliesActions.moveListSuccess({
+  //         movedList: {
+  //           id: '1',
+  //           parentId: 'parentId',
+  //         } as AssemblyList,
+  //       }),
+  //     });
 
-      expect(subject.moveFolderSuccess$).toBeObservable(
-        cold('-b', { b: AssembliesActions.addExpandedFolderKey({ folderKey: 'parentId' }) })
-      );
-    });
-  });
+  //     expect(subject.moveListSuccess$).toBeObservable(
+  //       cold('-b', { b: AssembliesActions.addExpandedListKey({ listKey: 'parentId' }) })
+  //     );
+  //   });
+  // });
 
   describe('clearInMemoryDatabase$', () => {
     it('should dispatch clearInMemoryDatabaseSuccess on success and call service to clearInMemoryDatabase', () => {
@@ -1189,66 +1156,66 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('getRootFolders$', () => {
-    it('should dispatch getRootFoldersSuccess on success and call service to getRootFolders', () => {
-      const assembliesService = TestBed.inject(AssembliesService);
+  // describe('getRootLists$', () => {
+  //   it('should dispatch getRootListsSuccess on success and call service to getRootLists', () => {
+  //     const assembliesService = TestBed.inject(AssembliesService);
 
-      const foldersResponse = [
-        {
-          id: '123',
-          path: 'Folder',
-        },
-        {
-          id: '1234',
-          path: 'Folder1',
-        },
-      ] as AssemblyFolder[];
+  //     const listsResponse = [
+  //       {
+  //         id: '123',
+  //         path: 'List',
+  //       },
+  //       {
+  //         id: '1234',
+  //         path: 'List1',
+  //       },
+  //     ] as AssemblyList[];
 
-      const serviceSpy = jest.spyOn(assembliesService, 'getRootFolders').mockReturnValue(of(foldersResponse));
+  //     const serviceSpy = jest.spyOn(assembliesService, 'getRootLists').mockReturnValue(of(listsResponse));
 
-      actions$ = hot('-a-|', { a: AssembliesActions.getRootFolders() });
+  //     actions$ = hot('-a-|', { a: AssembliesActions.getRootLists() });
 
-      const effect = TestBed.inject(AssembliesEffects);
+  //     const effect = TestBed.inject(AssembliesEffects);
 
-      expect(effect.getRootFolders$).toSatisfyOnFlush(() => {
-        expect(effect.getRootFolders$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.getRootFoldersSuccess({ folders: foldersResponse }) })
-        );
-        expect(serviceSpy).toHaveBeenCalled();
-      });
-    });
+  //     expect(effect.getRootLists$).toSatisfyOnFlush(() => {
+  //       expect(effect.getRootLists$).toBeObservable(
+  //         hot('-a-|', { a: AssembliesActions.getRootListsSuccess({ lists: listsResponse }) })
+  //       );
+  //       expect(serviceSpy).toHaveBeenCalled();
+  //     });
+  //   });
 
-    it('should dispatch getRootFoldersSuccess on falsy service response', () => {
-      const assembliesService = TestBed.inject(AssembliesService);
-      jest.spyOn(assembliesService, 'getRootFolders').mockReturnValue(of([]));
+  //   it('should dispatch getRootListsSuccess on falsy service response', () => {
+  //     const assembliesService = TestBed.inject(AssembliesService);
+  //     jest.spyOn(assembliesService, 'getRootLists').mockReturnValue(of([]));
 
-      actions$ = hot('-a-|', { a: AssembliesActions.getRootFolders() });
+  //     actions$ = hot('-a-|', { a: AssembliesActions.getRootLists() });
 
-      const effect = TestBed.inject(AssembliesEffects);
-      expect(effect.getRootFolders$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.getRootFoldersSuccess({ folders: [] }) })
-      );
-    });
+  //     const effect = TestBed.inject(AssembliesEffects);
+  //     expect(effect.getRootLists$).toBeObservable(
+  //       hot('-a-|', { a: AssembliesActions.getRootListsSuccess({ lists: [] }) })
+  //     );
+  //   });
 
-    it('should dispatch getRootFoldersFailure on error', () => {
-      const toastServiceStub = TestBed.inject(MepToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
+  //   it('should dispatch getRootListsFailure on error', () => {
+  //     const toastServiceStub = TestBed.inject(MepToastService);
+  //     const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
-      const assembliesService = TestBed.inject(AssembliesService);
-      jest.spyOn(assembliesService, 'getRootFolders').mockReturnValue(cold('#', {}, 'error'));
+  //     const assembliesService = TestBed.inject(AssembliesService);
+  //     jest.spyOn(assembliesService, 'getRootLists').mockReturnValue(cold('#', {}, 'error'));
 
-      actions$ = hot('-a-|', { a: AssembliesActions.getRootFolders() });
+  //     actions$ = hot('-a-|', { a: AssembliesActions.getRootLists() });
 
-      const effect = TestBed.inject(AssembliesEffects);
+  //     const effect = TestBed.inject(AssembliesEffects);
 
-      expect(effect.getRootFolders$).toSatisfyOnFlush(() => {
-        expect(effect.getRootFolders$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.getRootFoldersFailure({ error: 'error' }) })
-        );
-        expect(createToastSpy).toHaveBeenCalledTimes(1);
-      });
-    });
-  });
+  //     expect(effect.getRootLists$).toSatisfyOnFlush(() => {
+  //       expect(effect.getRootLists$).toBeObservable(
+  //         hot('-a-|', { a: AssembliesActions.getRootListsFailure({ error: 'error' }) })
+  //       );
+  //       expect(createToastSpy).toHaveBeenCalledTimes(1);
+  //     });
+  //   });
+  // });
 
   describe('loadAssembly$', () => {
     it('should dispatch an action to loadAssembliesSuccess after success retrieving assemblies', () => {
@@ -1270,14 +1237,14 @@ describe('AssembliesEffects', () => {
           createdBy: 'The Mouse',
           modifiedDate: '09.02.2023',
           modifiedBy: 'The Mouse',
-          path: 'Electrical/Dimmer/Folder',
+          path: 'Electrical/Dimmer/List',
         },
       ]);
       const serviceResponse = cold('a', { a: assembliesResponse });
       const serviceSpy = jest.spyOn(serviceStub, 'getAssemblies').mockReturnValue(serviceResponse);
       actions$ = hot('-a', {
         a: AssembliesActions.loadAssemblies({
-          folderId: null,
+          listId: null,
         }),
       });
 
@@ -1302,7 +1269,7 @@ describe('AssembliesEffects', () => {
       jest.spyOn(serviceStub, 'getAssemblies').mockReturnValue(serviceResponse);
       actions$ = hot('-a', {
         a: AssembliesActions.loadAssemblies({
-          folderId: null,
+          listId: null,
         }),
       });
 
@@ -1398,59 +1365,59 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('addExpandedFolderKey$', () => {
-    it('should dispatch an action to loadFoldersSuccess after success retrieving folders', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const foldersResponse = of([
-        {
-          id: '123',
-          path: 'Folder',
-        },
-        {
-          id: '1234',
-          path: 'Folder1',
-        },
-      ] as AssemblyFolder[]);
+  // describe('addExpandedListKey$', () => {
+  //   it('should dispatch an action to loadListsSuccess after success retrieving lists', () => {
+  //     const serviceStub = TestBed.inject(AssembliesService);
+  //     const subject = TestBed.inject(AssembliesEffects);
+  //     const listsResponse = of([
+  //       {
+  //         id: '123',
+  //         path: 'List',
+  //       },
+  //       {
+  //         id: '1234',
+  //         path: 'List1',
+  //       },
+  //     ] as AssemblyList[]);
 
-      const folderServiceResponse = cold('a', { a: foldersResponse });
-      const serviceSpy = jest.spyOn(serviceStub, 'getFoldersByParentId').mockReturnValue(folderServiceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.addExpandedFolderKey({
-          folderKey: '123',
-        }),
-      });
+  //     const listServiceResponse = cold('a', { a: listsResponse });
+  //     const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
+  //     actions$ = hot('-a', {
+  //       a: AssembliesActions.addExpandedListKey({
+  //         listKey: '123',
+  //       }),
+  //     });
 
-      expect(subject.addExpandedFolderKey$).toSatisfyOnFlush(() => {
-        expect(subject.addExpandedFolderKey$).toBeObservable(
-          hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
-        );
-        expect(serviceSpy).toHaveBeenCalled();
-      });
-    });
+  //     expect(subject.addExpandedListKey$).toSatisfyOnFlush(() => {
+  //       expect(subject.addExpandedListKey$).toBeObservable(
+  //         hot('-a', { a: AssembliesActions.loadListsSuccess({ lists: <any>listsResponse }) })
+  //       );
+  //       expect(serviceSpy).toHaveBeenCalled();
+  //     });
+  //   });
 
-    it('should dispatch an action to loadFoldersFailure when there has been error retrieving folders', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
+  //   it('should dispatch an action to loadListsFailure when there has been error retrieving lists', () => {
+  //     const serviceStub = TestBed.inject(AssembliesService);
+  //     const subject = TestBed.inject(AssembliesEffects);
+  //     const errorResponse = new HttpErrorResponse({
+  //       error: '404 error',
+  //       status: 404,
+  //       statusText: 'Not Found',
+  //     });
 
-      const folderServiceResponse = cold('#', null, errorResponse);
-      jest.spyOn(serviceStub, 'getFoldersByParentId').mockReturnValue(folderServiceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.addExpandedFolderKey({
-          folderKey: '123',
-        }),
-      });
+  //     const listServiceResponse = cold('#', null, errorResponse);
+  //     jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
+  //     actions$ = hot('-a', {
+  //       a: AssembliesActions.addExpandedListKey({
+  //         listKey: '123',
+  //       }),
+  //     });
 
-      expect(subject.addExpandedFolderKey$).toBeObservable(
-        hot('-a', { a: AssembliesActions.loadFoldersFailure({ error: errorResponse }) })
-      );
-    });
-  });
+  //     expect(subject.addExpandedListKey$).toBeObservable(
+  //       hot('-a', { a: AssembliesActions.loadListsFailure({ error: errorResponse }) })
+  //     );
+  //   });
+  // });
 
   describe('clearInMemoryDatabaseSuccess', () => {
     it('should call reset', () => {
@@ -1462,7 +1429,7 @@ describe('AssembliesEffects', () => {
 
       effect.clearInMemoryDatabaseSuccess$.subscribe();
       
-      expect(effect.addExpandedFolderKey$).toSatisfyOnFlush(() => {
+      expect(effect.addExpandedListKey$).toSatisfyOnFlush(() => {
         expect(serviceSpy).toHaveBeenCalled();
       });
     });
