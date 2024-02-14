@@ -116,8 +116,8 @@ export class RightClickMenuUpdater {
   dockableForOtherShapes(item: Item) {
     const isFittingTypeTee = (item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee');
     const isBendTypeValid = (item.bendType === null || item.bendType === '');
-    const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.includes('saddle'));
-    const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.includes('stub'));
+    const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.toLowerCase().includes('saddle'));
+    const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.toLowerCase().includes('stub'));
 
     switch (item.isEnabled) {
       case true:
@@ -199,8 +199,8 @@ export class RightClickMenuUpdater {
   addFittingsManageModeForOtherShapes(item: Item) {
     const isFittingTypeTee = (item.fittingType === 'LadderCableTrayTee' || item.fittingType === 'ChannelCableTrayTee');
     const isBendTypeValid = (item.bendType === null || item.bendType === '');
-    const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.includes('saddle'));
-    const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.includes('stub'));
+    const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.toLowerCase().includes('saddle'));
+    const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.toLowerCase().includes('stub'));
 
     switch (item.isEnabled) {
       case true:

@@ -64,7 +64,6 @@ export class CategoryScopeComponent {
 
   @HostListener('document:contextmenu', ['$event'])
   onDocumentRightClick(event: MouseEvent) {
-    event.preventDefault(); 
     this.isMenuUpdated = false;
   }
 
