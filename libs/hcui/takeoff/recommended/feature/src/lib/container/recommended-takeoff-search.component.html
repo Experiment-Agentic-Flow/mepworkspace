@@ -3,6 +3,9 @@
         id="recommendedTakeoffSearch" 
         data-test="favoritesTakeoffSearch"
         [providerConfigs]="providerConfigs$ | async" 
+        (takeoffClicked)="onTakeoffClicked($event)"
         >
     </mep-takeoff-search>
+
+    <mep-library-takeoff-panel *ngIf="showLibraryItemPanel"></mep-library-takeoff-panel>
 </div>

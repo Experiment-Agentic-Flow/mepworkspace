@@ -1,7 +1,10 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-services/state.service';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, take, takeUntil } from 'rxjs';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 
 
 @Component({
@@ -12,13 +15,42 @@ import { Observable, Subject, takeUntil } from 'rxjs';
 export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   destroyed$ = new Subject<void>();
+  showLibraryItemPanel = false;
   
   constructor(
+    private coreTakeoffFacade: CoreTakeoffFacade,
     private stateService: TakeoffRecommendedFeatureStateServiceInterface,
+    private libraryTakeoffFacade: LibraryTakeoffFacade,
   ) {}
 
   ngOnInit() {
     this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(takeUntil(this.destroyed$));
+
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {      
+      this.showLibraryItemPanel = false;
+    });
+  }
+
+  onTakeoffClicked(e) {
+    const selectedItem = e.item;
+    const itemId = selectedItem.sourceId;
+    const catalog = selectedItem.source;
+
+    this.stateService.annotationGroups$.pipe(take(1)).subscribe((annotationGroups) => {
+      const annotationGroup = annotationGroups.find((group) => group.id === selectedItem.annotationGroupId);
+      
+      switch (catalog) {
+        case Catalog.Assemblies:
+        case Catalog.AssemblyLibrary:
+          this.showLibraryItemPanel = false;
+          break;
+        default:
+          this.showLibraryItemPanel = true;
+          this.libraryTakeoffFacade.takeoffRecommendedLibraryContent(catalog, itemId, annotationGroup);
+      }
+    });
+
+   
   }
 
   ngOnDestroy() {

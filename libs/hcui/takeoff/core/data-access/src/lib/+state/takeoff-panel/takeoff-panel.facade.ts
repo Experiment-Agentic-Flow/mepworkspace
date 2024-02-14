@@ -17,6 +17,7 @@ export class TakeoffPanelFacade {
   isTakeoffPanelBusy$: Observable<boolean>;
   isTakeoffPanelOpen$: Observable<boolean>;
   isTakeoffPanelOpenForEdit$: Observable<boolean>;
+  isTakeoffPanelOpenForRecommendedItem$: Observable<boolean>;
 
   commitTakeoff$: Observable<void>;
   cancelTakeoff$: Observable<void>;
@@ -27,6 +28,7 @@ export class TakeoffPanelFacade {
     this.isTakeoffPanelBusy$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelBusy);
     this.isTakeoffPanelOpen$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpen);
     this.isTakeoffPanelOpenForEdit$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpenForEdit);
+    this.isTakeoffPanelOpenForRecommendedItem$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpenForRecommendedItem);
     this.commitTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.commitTakeoff));
     this.cancelTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.cancelTakeoff));
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
