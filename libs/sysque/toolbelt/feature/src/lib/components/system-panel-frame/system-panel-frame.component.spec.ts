@@ -12,6 +12,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SystemPanelFrameComponent', () => {
+  let event: StorageEvent;
   let component: SystemPanelFrameComponent;
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
   let facade: ISystemPanelFrameFacade;
@@ -23,8 +24,11 @@ describe('SystemPanelFrameComponent', () => {
   facade.updateLocalStorage = jest.fn();
   facade.sendPopupRoutingAction = jest.fn();
   facade.selectSystems = jest.fn().mockReturnValue(of([]));
+  facade.updateSystemList = jest.fn();
 
   beforeEach(async () => {
+    event = new StorageEvent('storage');
+
     await TestBed.configureTestingModule({
       declarations: [SystemPanelFrameComponent],
       imports: [RouterTestingModule],
@@ -62,14 +66,11 @@ describe('SystemPanelFrameComponent', () => {
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
   });
 
-
-
   it('should not handle category changes', () => {
     const event = { value: undefined };
     component.onCategoryChanged(event);
     expect(component.dockedState.selectedCategory).toBe('');
   });
-
 
   it('should handle context menu item for create', () => {
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
@@ -257,6 +258,17 @@ describe('SystemPanelFrameComponent', () => {
       expect(display).toEqual('block');
       const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
       expect(flexDirection).toEqual('');
+    });
+
+    it('should update dockedState when event key is DOCKED_SYSTEM_STATE', () => {
+      event = new StorageEvent('storage', {
+        key: GlobalConstants.DOCKED_SYSTEM_STATE,
+        newValue: JSON.stringify({ test: 'test' }),
+      });
+
+      component.storageEventListener(event);
+
+      expect(component.dockedState).toEqual({ test: 'test' });
     });
   });
 });
