@@ -91,9 +91,6 @@
     <None Update="TestData\AssemblyLibrary\AssemblyLibraryData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\copyEstimate.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="TestData\customAssembly\Assemblies.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
