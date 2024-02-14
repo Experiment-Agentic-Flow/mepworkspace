@@ -133,6 +133,18 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public bool IsLengthQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.THREE_SECONDS);
 
+    public void ReplaceDataInCountTextbox(string data)
+    {
+      ActionsHelper.Clear(_byCountTxtBox);
+      ActionsHelper.SendKeys(_byCountTxtBox, data, 0);
+    }
+
+    public void ReplaceDataInLengthTextbox(string data)
+    {
+      ActionsHelper.Clear(_byLengthTxtBox);
+      ActionsHelper.SendKeys(_byLengthTxtBox, data, 0);
+    }
+
     public string ReturnTextForAssemblyDescription() => ActionsHelper.ReturnAttributeValue(_byDescription, "title");
 
     public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byFirstDataRowAssembliesName);

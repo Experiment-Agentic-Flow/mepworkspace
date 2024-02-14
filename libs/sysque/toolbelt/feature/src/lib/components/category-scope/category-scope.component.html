@@ -29,7 +29,7 @@
           <modus-button button-style="borderless" id="modus-button-{{ i }}">
             <img
               id="s_{{ item.displayPosition }}"
-              [src]="'data:image/png;base64,' + item.image"
+              [src]="item.image === '' ? 'assets/img/unavailable-content.png' : 'data:image/png;base64,' + item.image"
               class="img-borderless"
               alt="logo"
               (mouseenter)="tooltipMouseEnter(i)"

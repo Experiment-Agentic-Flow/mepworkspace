@@ -1,0 +1,92 @@
+using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.Jobs;
+using liveCount_e2e.Pages.Toasts;
+using MEP.automation.core.Helpers;
+using MEP.automation.core;
+using MEP.automation.drawingUpload.Pages;
+using MEP.automation.quantityTakeoff.TestData.Toast;
+using Newtonsoft.Json;
+using System;
+using TechTalk.SpecFlow;
+using Xunit;
+using liveCount_e2e.TestData.Models;
+using System.IO;
+using liveCount_e2e.Pages.Models;
+using MEP.automation.documentManager.Pages;
+
+namespace liveCount_e2e.Steps.Models
+{
+  [Binding]
+  public class AddModelFromDocumentManagerStepDefinitions
+  {
+    private JobsPage _jobsPage;
+    private ModelFiles _modelFiles = JsonConvert.DeserializeObject<ModelFiles>(File.ReadAllText(@"TestData/Models/ModelFiles.json"));
+    private ModelsPage _modelsPage;
+    private ModelsSetupHelper _modelsSetupHelper;
+    private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"TestData/Toast/ToastMessages.json"));
+    private ToastsPage _toastsPage;
+    private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
+
+    public AddModelFromDocumentManagerStepDefinitions(
+      JobsPage jobsPage,
+      ModelsPage modelsPage,
+      ModelsSetupHelper modelsSetupHelper,
+      ToastsPage toastsPage,
+      WebDriverManager webDriverManager,
+      WaitHelper waitHelper)
+    {
+      _jobsPage = jobsPage;
+      _modelsPage = modelsPage;
+      _modelsSetupHelper = modelsSetupHelper;
+      _toastsPage = toastsPage;
+      _webDriverManager = webDriverManager;
+      _waitHelper = waitHelper;
+    }
+
+    [Given(@"created a Job within a newly created Project and uploaded a model file to the Document Manager")]
+    public void GivenCreatedAJobWithinANewlyCreatedProjectAndUploadedAModelFileToTheDocumentManager()
+    {
+      //_projectHelper.DeleteAllProjects();
+      _modelsSetupHelper.CreateJobWithinAProjectAndUploadAModelToTheDocumentManager(_modelFiles.ElementTest);
+    }
+
+    [Then(@"the model is added to the Job")]
+    public void ThenTheModelIsAddedToTheJob()
+    {
+      Assert.Equal(_modelFiles.ElementTest + "." + ModelFileExtension.ifc, _modelsPage.ReturnModelName(0));
+    }
+
+    [Then(@"the toast message is displayed")]
+    public void ThenTheToastMessageIsDisplayed()
+    {
+      Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
+    }
+
+    [When(@"selects the model file from the Document Manager, and clicks the Add Models button in the Add Models dialog")]
+    public void WhenSelectsTheModelFileFromTheDocumentManagerAndClicksTheAddModelsButtonInTheAddModelsDialog()
+    {
+      // Select the model file from the Document Manager
+      _waitHelper.PowerNap("medium");
+      _modelsPage.SelectRootFolderAddModelsDialog();
+      _modelsPage.SelectAModelFileFromAddModelsDialog(0);
+
+      // Click the Confirm button
+      _waitHelper.PowerNap("medium");
+      _modelsPage.ClickAddModelsConfirmButton();
+      _toastsPage.WaitForVisibilityOfToastMessage();
+    }
+
+    [When(@"the estimator opens the recently created Job, and clicks the Add Models button in the Models page")]
+    public void WhenTheEstimatorOpensTheRecentlyCreatedJobAndClicksTheAddModelsButtonInTheModelsPage()
+    {
+      // Navigate to Jobs page and open the first job
+      _webDriverManager.WebDriver.Navigate().Back();
+      _jobsPage.DoubleClickFirstJobDisplayed();
+
+      // Navigate to Models page and click the Add Models button
+      _modelsSetupHelper.ClickModelsLink();
+      _modelsPage.ClickAddModelsButton();
+    }
+  }
+}

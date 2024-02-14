@@ -689,8 +689,8 @@ describe('AssembliesEffects', () => {
             references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
-              { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
+              { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+              { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
             ],
           },
         ] as DiscoveryItemResponse[];
@@ -734,8 +734,8 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
-            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
+            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
             { provider: 'materia' },
           ],
         },
@@ -779,8 +779,8 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1' } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { uom: 'C', uomQuantity: 3 } },
-            { provider: 'traser', data: {}, pricing: { uom: '9BX9', uomQuantity: 2 } },
+            { provider: 'accubid', data: { uomQuantity: 3 } },
+            { provider: 'traser', data: {}, pricing: { uomQuantity: 2 } },
           ],
         },
       ] as DiscoveryItemResponse[];
@@ -807,7 +807,7 @@ describe('AssembliesEffects', () => {
       );
     });
 
-    it('should dispatch addTopazItem on success of Search For Topaz Items with laborUnit taken from priceQuantity if no laborQuantity in source ', () => {
+    it('should dispatch addTopazItem on success with laborUnit taken from priceQuantity if no labor and laborQuantity exist', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -823,8 +823,8 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
-            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
+            { provider: 'accubid', data: { } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
           ],
         },
       ] as DiscoveryItemResponse[];
@@ -834,7 +834,7 @@ describe('AssembliesEffects', () => {
         itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
         size: '3/8-16 x 2-1/4"',
         price: 20.2,
-        labor: 30,
+        labor: 0,
         priceUnit: 2,
         laborUnit: 2,
         measureType: MeasureType.Count,
@@ -851,7 +851,7 @@ describe('AssembliesEffects', () => {
       );
     });
 
-    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit taken from laborQuantity if no priceQuantity in source ', () => {
+    it('should dispatch addTopazItem on success with priceUnit taken from the laborQuantity when no price and priceQuantity exists', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -867,11 +867,11 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
+            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
             {
               provider: 'traser',
               data: {},
-              pricing: { list: 20.2, uom: 'C', currencyCode: 'USD' },
+              pricing: { currencyCode: 'USD' },
             },
           ],
         },
@@ -881,7 +881,7 @@ describe('AssembliesEffects', () => {
         id: '1',
         itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
         size: '3/8-16 x 2-1/4"',
-        price: 20.2,
+        price: 0,
         labor: 30,
         priceUnit: 3,
         laborUnit: 3,
@@ -915,8 +915,8 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
-            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', currencyCode: 'USD' } },
+            { provider: 'accubid', data: { accubidLabor: 30, } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, currencyCode: 'USD' } },
           ],
         },
       ] as DiscoveryItemResponse[];

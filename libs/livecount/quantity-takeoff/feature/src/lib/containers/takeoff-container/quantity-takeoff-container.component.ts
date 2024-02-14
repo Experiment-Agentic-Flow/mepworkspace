@@ -41,7 +41,6 @@ export class TakeoffContainerComponent implements OnInit {
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
   private activeQuantityTakeoffId: string;
   isAnnotationTypeChanged: boolean;
-  estimateLineItemId = null;
   activeQuantityChanged = false;
   quantitiesResolvedWithAnnotation = false;
   show3DViewer = false;
@@ -90,7 +89,6 @@ export class TakeoffContainerComponent implements OnInit {
       .subscribe((quantityTakeoff) => {
         this.isNewTakeoffInProgress = true;
         this.canvasManager.cancelRun(true);
-        this.estimateLineItemId = quantityTakeoff.id;
       });
   }
 
@@ -118,7 +116,6 @@ export class TakeoffContainerComponent implements OnInit {
       }
       this.isNewTakeoffInProgress = false;
       this.canvasManager.cancelRun(true);
-      this.estimateLineItemId = undefined;
       this.quantitiesResolvedWithAnnotation = false;
     });
 
@@ -215,7 +212,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data?: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack: {
         // Update area annotation quantity takeoff state

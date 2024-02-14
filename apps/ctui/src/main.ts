@@ -19,7 +19,9 @@ import { FeatureFlagsAuthService } from './app/module-services/feature-flags-aut
 import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './app/module-services/application-settings-data-access-state.service';
 import { TermsStateService } from './app/module-services/terms-state.service';
+import { CtuiAssembliesStateServiceOld } from './app/module-services/ctui-assemblies-state.service';
 import { CtuiAssembliesStateService } from './app/module-services/ctui-assemblies-state.service';
+import { AssembliesDataAccessStateServiceOld } from './app/module-services/assemblies-data-access-state.service';
 import { AssembliesDataAccessStateService } from './app/module-services/assemblies-data-access-state.service';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import { CtuiDiscoveryNAStateService } from './app/module-services/ctui-discovery-na-state.service';
@@ -47,6 +49,11 @@ import {
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import {
+  AssembliesConfigService as AssembliesConfigServiceOld,
+  AssetManagerConfig as AssetManagerConfigOld,
+  SharedAssembliesDataAccessModule as SharedAssembliesDataAccessModuleOld, 
+} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import {
   AssembliesConfigService,
   AssetManagerConfig,
   SharedAssembliesDataAccessModule,
@@ -66,18 +73,24 @@ import { applicationSettingsConfig } from './app/module-configs/application-sett
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
 import { loggerConfig } from './app/module-configs/logger.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
-import { assembliesConfig } from './app/module-configs/assemblies.config';
+import { assembliesConfig, assembliesConfigOld } from './app/module-configs/assemblies.config';
 import { discoveryDataAccessConfig } from './app/module-configs/discovery-data-access.config';
 import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { StateService as SharedAssembliesDataAccessStateServiceInterfaceOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import {
+  AssembliesGuard as AssembliesGuardOld,
+  AssemblyItemsUpdateMonitor as AssemblyItemsUpdateMonitorOld,
+  StateService as SharedAssembliesStateServiceInterfaceOld,
+} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import {
   AssembliesGuard,
   AssemblyItemsUpdateMonitor,
   StateService as SharedAssembliesStateServiceInterface,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { StateService as CtuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
@@ -88,6 +101,11 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
+import {
+  StateService as UtilsCommonStateServiceInterface,
+  SharedLegacyUtilsCommonModule,
+} from '@hcworkspace/shared/legacy/utils-common';
 
 if (environment.production) {
   enableProdMode();
@@ -96,6 +114,7 @@ if (environment.production) {
 bootstrapApplication(AppComponent, {
   providers: [
     AssembliesGuard,
+    AssembliesGuardOld,
     RedirectGuard, 
     DatePipe,
     importProvidersFrom(
@@ -135,18 +154,21 @@ bootstrapApplication(AppComponent, {
       SharedTermsOfServiceDataAccessModule,
       SharedApplicationLoginOrchestrationDataAccessModule,
       SharedLegacyLoggerModule.forRoot(loggerConfig),
+      AssemblyItemsUpdateMonitorOld,
       AssemblyItemsUpdateMonitor,
       SharedLegacyUiModule,
       SharedApplicationNavigationFeatureModule,
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedPlatformGainsightUtilModule,
+      SharedAssembliesDataAccessModuleOld.forRoot(assembliesConfigOld),
       SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
       EstimateModelsModule,
       SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
-      SharedEstimatingUtilitiesRegionsIndustriesModule
+      SharedEstimatingUtilitiesRegionsIndustriesModule,
+      SharedLegacyUtilsCommonModule
     ),
     {
       provide: ENVIRONMENT_TYPE,
@@ -180,16 +202,27 @@ bootstrapApplication(AppComponent, {
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
+      provide: AssembliesConfigServiceOld,
+      useValue: assembliesConfigOld,
+    },
+    {
       provide: AssembliesConfigService,
       useValue: assembliesConfig,
+    },
+    {
+      provide: AssetManagerConfigOld,
+      useFactory: () => new AssetManager(environment.assetURI, environment.topazDiscoveryURI),
     },
     {
       provide: AssetManagerConfig,
       useFactory: () => new AssetManager(environment.assetURI, environment.topazDiscoveryURI),
     },
+    { provide: SharedAssembliesStateServiceInterfaceOld, useExisting: CtuiAssembliesStateServiceOld },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
+    { provide: SharedAssembliesDataAccessStateServiceInterfaceOld, useExisting: AssembliesDataAccessStateServiceOld },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: CtuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: CtuiDiscoveryNAStateService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   ],
 }).catch((err) => console.error(err));

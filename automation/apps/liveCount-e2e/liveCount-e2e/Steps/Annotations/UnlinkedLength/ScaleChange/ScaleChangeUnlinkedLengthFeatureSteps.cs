@@ -1,6 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.Canvas;
+using liveCount_e2e.TestData.DefaultDrawingScales;
 using liveCount_e2e.TestData.UnlinkedLength.ScaleChange;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
@@ -14,19 +14,26 @@ using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
-
 namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
 {
   [Binding]
-  class ScaleChangeUnlinkedLengthFeatureSteps
+  internal class ScaleChangeUnlinkedLengthFeatureSteps
   {
-    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
-    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
-    ImperialLengthScaleChange imperialLengthScaleChange = JsonConvert.DeserializeObject<List<ImperialLengthScaleChange>>(File.ReadAllText(@"TestData/UnlinkedLength/ScaleChange/Imperial.json"))[0];
-    MetricLengthScaleChange metricLengthScaleChange = JsonConvert.DeserializeObject<List<MetricLengthScaleChange>>(File.ReadAllText(@"TestData/UnlinkedLength/ScaleChange/Metric.json"))[0];
-    CanvasCoordinates xy450CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[15];
-    CanvasCoordinates xy700CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[16];
-    CanvasCoordinates xy900CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[17];
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
+    private ImperialLengthScaleChange imperialLengthScaleChange = JsonConvert.DeserializeObject<List<ImperialLengthScaleChange>>(File.ReadAllText(@"TestData/UnlinkedLength/ScaleChange/Imperial.json"))[0];
+    private DefaultDrawingScales imperialScales = scales[2];
+    private MetricLengthScaleChange metricLengthScaleChange = JsonConvert.DeserializeObject<List<MetricLengthScaleChange>>(File.ReadAllText(@"TestData/UnlinkedLength/ScaleChange/Metric.json"))[0];
+    private DefaultDrawingScales metricScales = scales[3];
+    private CanvasCoordinates xy450CanvasCoordinates = coordinates[15];
+    private CanvasCoordinates xy700CanvasCoordinates = coordinates[16];
+    private CanvasCoordinates xy900CanvasCoordinates = coordinates[17];
+
+    #endregion Data
+
+    #region Private Variables
 
     private CanvasScaleHelper _canvasScaleHelper;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -34,6 +41,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
+
+    #endregion Private Variables
+
+    #region Constructor
 
     public ScaleChangeUnlinkedLengthFeatureSteps
       (
@@ -52,6 +63,32 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
+
+    [Then(@"the estimator validates the three segment length calibrated scale quantities via Annotation Properties Side Panel for '([^']*)'")]
+    public void ThenTheEstimatorValidatesTheThreeSegmentLengthCalibratedScaleQuantitiesViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(imperialLengthScaleChange.totalLengthCalibrated, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(imperialLengthScaleChange.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(imperialLengthScaleChange.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(metricLengthScaleChange.totalLengthCalibrated, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(metricLengthScaleChange.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(metricLengthScaleChange.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
     [Then(@"the estimator validates the three segment length updated quantities via canvas scale change for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheThreeSegmentLengthUpdatedQuantitiesViaCanvasScaleChangeFor(string unitOfMeasure)
     {
@@ -73,25 +110,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
-    }
-
-    [When(@"the estimator modifies the drawing scale via the drawings page for '([^']*)'")]
-    public void WhenTheEstimatorModifiesTheDrawingScaleViaTheDrawingsPageFor(string unitOfMeasure)
-    {
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          _drawingsHelper.ClickScaleDropdownUpdateScale(0, imperialScales.threeSixteenthToOne);
-          break;
-        case "Metric (centimeters, meters)":
-          _drawingsHelper.ClickScaleDropdownUpdateScale(0, metricScales.oneTo1000);
-          break;
-        default:
-          break;
-      }
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
     }
 
     [Then(@"the estimator validates the three segment length updated quantities via drawings page scale change for '([^']*)'")]
@@ -124,27 +142,25 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
       _canvasScaleHelper.CalibrateDrawingScale(xyCoords, "100");
     }
 
-    [Then(@"the estimator validates the three segment length calibrated scale quantities via Annotation Properties Side Panel for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheThreeSegmentLengthCalibratedScaleQuantitiesViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [When(@"the estimator modifies the drawing scale via the drawings page for '([^']*)'")]
+    public void WhenTheEstimatorModifiesTheDrawingScaleViaTheDrawingsPageFor(string unitOfMeasure)
     {
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(imperialLengthScaleChange.totalLengthCalibrated, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(imperialLengthScaleChange.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(imperialLengthScaleChange.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _drawingsHelper.ClickScaleDropdownUpdateScale(0, imperialScales.threeSixteenthToOne);
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricLengthScaleChange.totalLengthCalibrated, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(metricLengthScaleChange.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(metricLengthScaleChange.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _drawingsHelper.ClickScaleDropdownUpdateScale(0, metricScales.oneTo1000);
           break;
 
         default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
     }
   }
 }

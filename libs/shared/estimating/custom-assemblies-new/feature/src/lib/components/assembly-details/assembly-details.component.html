@@ -1,0 +1,23 @@
+<div  class="assembly-details-container fx-layout-column" *transloco="let t; read: 'assemblies.assemblyDetails'">
+  <div class="assembly-title-container">
+    <form class="form-group" [formGroup]="assemblyNameForm">
+      <label class="theme-input-label theme-input-required-asterisk">{{ t('nameLabel') }}</label>
+      <input
+        #assemblyName
+        id="assemblyName"
+        mepClearButton
+        formControlName="assemblyName"
+        class="theme-input input-with-clear"
+        (keyup)="onChangeAssemblyName(assemblyName.value)"
+        [placeholder]="t('namePlaceholder')"
+        (clearButtonClicked)="onChangeAssemblyName('')"
+      />
+    </form>
+  </div>
+
+  <div class="assembly-grid-container fx-flex">
+    <mep-assembly-details-grid #assemblyGrid (validateAssembly)="onValidateAssembly($event)">
+    </mep-assembly-details-grid>
+  </div>
+  <mep-assembly-price-labor></mep-assembly-price-labor>
+</div>

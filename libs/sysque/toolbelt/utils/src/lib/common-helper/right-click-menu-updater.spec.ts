@@ -17,7 +17,7 @@ describe('MenuUpdater', () => {
       id: '',
       isDefault: false,
       displayPosition: '',
-      image: '',
+      image: 'image',
       isEnabled: false,
       tooltipItems: [],
       name: '',
@@ -70,7 +70,7 @@ describe('MenuUpdater', () => {
       description: '',
       isDefault: false,
       displayPosition: '',
-      image: '',
+      image: 'image',
       isEnabled: false,
       tooltipItems: [],
       name: '',
@@ -125,7 +125,7 @@ describe('MenuUpdater', () => {
       id: '',
       isDefault: false,
       displayPosition: '',
-      image: '',
+      image: 'image',
       isEnabled: false,
       tooltipItems: [],
       name: '',
@@ -179,7 +179,7 @@ describe('MenuUpdater', () => {
       description: '',
       id: '',
       displayPosition: '',
-      image: '',
+      image: 'image',
       tooltipItems: [],
       name: '',
       connectors: '',
@@ -232,7 +232,7 @@ describe('MenuUpdater', () => {
       id: '',
       isDefault: false,
       displayPosition: '',
-      image: '',
+      image: 'image',
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -268,6 +268,59 @@ describe('MenuUpdater', () => {
         expect.objectContaining({ text: 'Take Off as MultiRack Hanger' }),
         expect.objectContaining({ text: 'Place Hanger' }),
         expect.objectContaining({ text: 'Delete' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete" and "Download Latest Fitting" to menu items', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "ElectricalTypeItems",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory);
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Download Latest Fitting' })
       ])
     );
   });
