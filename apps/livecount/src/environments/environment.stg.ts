@@ -15,7 +15,6 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  patternURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
@@ -62,7 +61,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isProjectAddressVisible: false
+    isProjectAddressVisible: false,
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -76,6 +75,6 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   trimbleConnectEnvironment: 'stage',
-  psetsURI:'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
+  psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
   quantityTakeoffURI: '', // TODO: Add URL once it is ready
 };

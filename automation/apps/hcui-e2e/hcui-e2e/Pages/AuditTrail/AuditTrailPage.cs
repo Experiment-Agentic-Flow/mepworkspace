@@ -22,6 +22,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
+    private By _byEditAssemblyIcon = By.Id("editAssembly");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
     private By _byFreeSpace = By.ClassName("dx-freespace-row");
     private By _byGreenToastMessage = By.Id("toastSuccess");
@@ -56,6 +57,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCustomItemLink);
 
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
+
+    public void ClickEditAssemblyIcon() => ActionsHelper.Click(_byEditAssemblyIcon);
 
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
 
@@ -147,6 +150,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
 
     public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);
+
+    public void WaitForEditAssemblyIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byEditAssemblyIcon);
 
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
 

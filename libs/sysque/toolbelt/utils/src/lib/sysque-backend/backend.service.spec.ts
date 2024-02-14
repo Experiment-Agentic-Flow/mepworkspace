@@ -8,6 +8,11 @@ import { BackendService } from './backend.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '@hcworkspace/sysque/toolbelt/feature';
 import { convertFileOrFolderItemToTreeView } from '../file-folder.utils';
+import { DownloadFamiliesReturnCodes } from '../../../../feature/src/lib/models/download-families-return-codes';
+import { ElectricalSettingsInformation } from '../../../../feature/src/lib/models/electrical-settings-information';
+import { ElectricalSettingsShortcuts } from '../../../../feature/src/lib/models/electrical-settings-shortcuts';
+import { ElectricalSettingsStatusChanges } from '../../../../feature/src/lib/models/electrical-settings-return';
+import { ElectricalSettingsReturnCodes } from '../../../../feature/src/lib/models/electrical-settings-return-codes';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -110,8 +115,8 @@ describe('BackendService', () => {
   });
 
   it('should call messageHandler.sendRequest with the correct arguments when downloadFitting is called', () => {
-    const itemId : string= ''; 
-    
+    const itemId: string = '';
+
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
 
     service.downloadFitting(itemId);
@@ -193,5 +198,193 @@ describe('BackendService', () => {
     } as FileOrFolder;
     service.updateTreeViewNodeOnExpansionChanged(convertFileOrFolderItemToTreeView(fileFolderItem));
     expect(spy).toHaveBeenCalledWith('UpdateNodeOnExpansionChanged', [fileFolderItem]);
+  });
+
+  it('should send DownloadMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(true);
+
+    const result = service.downloadMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('DownloadMissingFamilies');
+    expect(result).toEqual(true);
+  });
+
+  it('should send DownloadMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(false);
+
+    const result = service.downloadMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('DownloadMissingFamilies');
+    expect(result).toEqual(false);
+  });
+
+  it('should send CheckIfMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+
+    const result = service.checkIfMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
+    expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
+  });
+
+  it('should send CheckIfMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.NotDownload);
+
+    const result = service.checkIfMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
+    expect(result).toEqual(DownloadFamiliesReturnCodes.NotDownload);
+  });
+
+  it('should send CheckIfMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.Error);
+
+    const result = service.checkIfMissingFamilies();
+
+    expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
+    expect(result).toEqual(DownloadFamiliesReturnCodes.Error);
+  });
+
+  it('should send CheckIfUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+
+    const result = service.checkIfUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
+    expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
+  });
+
+  it('should send CheckIfUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.NotDownload);
+
+    const result = service.checkIfUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
+    expect(result).toEqual(DownloadFamiliesReturnCodes.NotDownload);
+  });
+
+  it('should send CheckIfUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(DownloadFamiliesReturnCodes.Error);
+
+    const result = service.checkIfUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
+    expect(result).toEqual(DownloadFamiliesReturnCodes.Error);
+  });
+
+  it('should send DownloadUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(true);
+
+    const result = service.downloadUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('DownloadUnreferencedFamilies', [system]);
+    expect(result).toEqual(true);
+  });
+
+  it('should send DownloadUnreferencedFamilies notification with the correct system', () => {
+    const system = 'TestSystem';
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(false);
+
+    const result = service.downloadUnreferencedFamilies(system);
+
+    expect(spy).toHaveBeenCalledWith('DownloadUnreferencedFamilies', [system]);
+    expect(result).toEqual(false);
+  });
+
+  it('should return an Observable of ElectricalSettingsInformation when getElectricalSystemsInformation is called', (done) => {
+    const result: ElectricalSettingsInformation = {
+      editDeleteAddFitting: false,
+      rotationAngle: '',
+      imageDescription: '',
+      alternateDescription: '',
+      tooltips: false,
+      worksharingNotification: false,
+      connectSize: '',
+      nominalSize: false,
+      menuInfo: []
+    }
+    const mockResult = { result };
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(mockResult);
+
+    service.getElectricalSystemsInformation().subscribe((info) => {
+      expect(info).toEqual(mockResult.result);
+      done();
+    });
+  });
+
+  it('should return an Observable of ElectricalSettingsShortcuts when getElectricalShortcutsModifiersInformation is called', (done) => {
+    const result: ElectricalSettingsShortcuts = {
+      shortcutsKeyOne: [],
+      shortcutsKeyTwo: [],
+      shortcutsKeyThree: [],
+    }
+    const mockResult = { result };
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(mockResult);
+
+    service.getElectricalShortcutsModifiersInformation().subscribe((info) => {
+      expect(info).toEqual(mockResult.result);
+      done();
+    });
+  });
+
+  it('should return an Observable of ElectricalSettingsStatusChanges array when onApplyClick is called', (done) => {
+    const mockElectricalSettings: ElectricalSettingsInformation = {
+      editDeleteAddFitting: false,
+      rotationAngle: '',
+      imageDescription: '',
+      alternateDescription: '',
+      tooltips: false,
+      worksharingNotification: false,
+      connectSize: '',
+      nominalSize: false,
+      menuInfo: []
+    };
+    const result: ElectricalSettingsStatusChanges = {
+      settingName: '',
+      returnCodes: ElectricalSettingsReturnCodes.Success,
+      applicationName: '',
+      settingNameDuplicate: ''
+    }
+    const mockResult = { result };
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(mockResult);
+
+    service.onApplyClick(mockElectricalSettings).subscribe((statusChanges) => {
+      expect(statusChanges).toEqual(mockResult.result);
+      done();
+    });
+  });
+
+  it('should call sendRequest with correct parameters when onApplyPreferencesClick is called', () => {
+    const mockElectricalSettings: ElectricalSettingsInformation = {
+      editDeleteAddFitting: false,
+      rotationAngle: '',
+      imageDescription: '',
+      alternateDescription: '',
+      tooltips: false,
+      worksharingNotification: false,
+      connectSize: '',
+      nominalSize: false,
+      menuInfo: []
+    };
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.onApplyPreferencesClick(mockElectricalSettings);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return an Observable of ElectricalSettingsReturnCodes when checkInvalidShortcutsOnOpening is called', (done) => {
+    const mockResult = ElectricalSettingsReturnCodes.InvalidShortcutsOpening;
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(mockResult);
+
+    service.checkInvalidShortcutsOnOpening().subscribe((code) => {
+      expect(code).toEqual(mockResult);
+      done();
+    });
+
+    expect(spy).toHaveBeenCalled();
   });
 });

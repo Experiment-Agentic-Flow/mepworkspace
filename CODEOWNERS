@@ -18,7 +18,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_teleanu@trimble.com andrew_rutter@trimble.com andrii_ovchar@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com taras_lukhymenko@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
 @@@BlackPanthers		   thyagarajan_nithyanandam@trimble.com gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com
-@@@SysQue                  bianca_brinzoi@trimble.com emanuela_fenechiu@trimble.com hicham_hassani@trimble.com
+@@@SysQue                  bianca_brinzoi@trimble.com emanuela_fenechiu@trimble.com hicham_hassani@trimble.com cristina_suliman@trimble.com mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com teodora_anton@trimble.com
 
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup

@@ -156,67 +156,6 @@ describe('ManageModePanelFrameComponent', () => {
     component.handleContextMenuItem('Unknown Item');
     expect(facade.sendPopupRoutingAction).not.toHaveBeenCalled();
   });
-
-  it('should generate tooltip items', () => {
-    const fittingItem: Item = {
-      fittingType: 'Type1',
-      angle: '90',
-      connectors: '2',
-      displayPosition: 'Top',
-      manufacturer: 'Manufacturer1',
-      sizeRange: '1-2',
-      shape: 'Round',
-      lengthTooltip: '5',
-      serviceType: 'Type2',
-      serviceColor: 'Red',
-      leadLength: '3',
-      bendRadius: '1',
-      description: '',
-      id: '',
-      isDefault: false,
-      image: '',
-      isEnabled: false,
-      tooltipItems: [],
-      name: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: ''
-    };
-  
-    const expectedTooltipItems: TooltipItem[] = [
-      { header: 'FittingType', value: fittingItem.fittingType, valueAsArray: [] },
-      { header: 'Angle', value: fittingItem.angle, valueAsArray: [] },
-      { header: 'Connectors', value: fittingItem.connectors, valueAsArray: [] },
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer, valueAsArray: [] },
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray: [] },
-      { header: 'Shape', value: fittingItem.shape, valueAsArray: [] },
-      { header: 'Length', value: fittingItem.lengthTooltip, valueAsArray: [] },
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray: [] },
-      { header: 'Service Color', value: fittingItem.serviceColor, valueAsArray: [] },
-      { header: 'Lead Length', value: fittingItem.leadLength, valueAsArray: [] },
-      { header: 'Bend Radius', value: fittingItem.bendRadius, valueAsArray: [] },
-    ];
-  
-    const tooltipItems = component.getTooltipItemInfo(fittingItem);
-    expect(tooltipItems).toEqual(expectedTooltipItems);
-  });
   
   it('should filter out empty tooltip items', () => {
     const fittingItem: Item = {

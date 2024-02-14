@@ -7,13 +7,16 @@
     "manufacturerName": "Manufacturer",
     "priceQuantity": "Price Unit",
     "size": "Size",
-    "unitPrice": "Price"
+    "unitPrice": "Price",
+    "installationType": "Installation Type"
   },
   "providers": {
     "topazElectricalNA": "Trade Service",
     "topazMechanicalNA": "Trade Service",
+    "topazNA": "Trade Service",
     "topazElectricalUK": "Luckins",
-    "topazMechanicalUK": "Luckins"
+    "topazMechanicalUK": "Luckins",
+    "topazUK": "Luckins"
   },
   "resultFilters": {
     "componentName": "Size",

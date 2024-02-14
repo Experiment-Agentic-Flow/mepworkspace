@@ -461,6 +461,18 @@ describe('GraphicalTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
+  it('should return featureRecommendedTakeoff$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevRecommendedTakeoff$ = of(true);
+
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.featureRecommendedTakeoff$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
   it('should call startDeleteTakeoff on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     spyOn(takeoffOrchestratorFacade, 'startDeleteTakeoff');

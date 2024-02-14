@@ -210,11 +210,17 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     this.estimatesFacade.selectedEstimateProjectId$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedEstimateProjectId) => {
-        if (selectedEstimateProjectId) {
-          this.projectsFacade.getProject(selectedEstimateProjectId);
-        } else {
-          this.projectsFacade.selectProject(NO_PROJECT);
+        if (!selectedEstimateProjectId) {
+          // nothing to select
+          return;
         }
+
+        if (selectedEstimateProjectId === NO_PROJECT) {
+          this.projectsFacade.selectProject(NO_PROJECT);
+          return;
+        }
+
+        this.projectsFacade.getProject(selectedEstimateProjectId);
       });
   }
 

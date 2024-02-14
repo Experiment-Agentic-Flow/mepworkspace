@@ -31,7 +31,7 @@ export const initialState: ContentListManagementState = {
 
 const contentListManagementReducer = createReducer(
   initialState,
-  on(ContentListManagementActions.categoriesUpdated, (state, action) => {
+  on(ContentListManagementActions.loadLists, (state, action) => {
     const contentListTreeState = {
       selectedListId: state.selectedList?.id,
       expandedListIds: state.expandedListIds,
@@ -173,6 +173,8 @@ const contentListManagementReducer = createReducer(
     isSpinnerVisible: false,
   })),
   on(ContentListManagementActions.listsReloadedSuccess, (state, action) => ({
+    // TODO: selectedList and expandedListIds should be cleared,
+    // otherwise when loadLists will be called again an inconsistent state of the lists will be stored in contentListTreeStatesByCategory
     ...state,
     lists: action.loadedLists,
     isSpinnerVisible: false,

@@ -41,6 +41,7 @@ public class QuoteHelper : BasePageModel
   private readonly Spinners _spinner;
   private readonly WebDriverManager _webDriverManager;
 
+  public static string QuoteNumber { get; set; }
 
   public QuoteHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, OrderHelper orderHelper, ProjectHelper projectHelper,
     QuoteDetailPage quoteDetailPage, Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
@@ -108,6 +109,7 @@ public class QuoteHelper : BasePageModel
     _quoteDetailPage.WaitUntilCreateQuoteButtonClickable();
     _quoteDetailPage.ClickCreateQuoteButton();
     _quoteDetailPage.WaitUntilSaveButtonClickable();
+    QuoteNumber = ActionsHelper.ReturnText(_quoteDetailPage._byQuoteNumber);
   }
   public void SubmitQuote()
   {
@@ -146,6 +148,5 @@ public class QuoteHelper : BasePageModel
       Assert.Equal(kvp.Key.Quantity, ActionsHelper.ReturnText(_quoteDetailPage._byQuantityValue, kvp.Value));
     }
   }
-
   #endregion
 }

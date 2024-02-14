@@ -15,10 +15,12 @@ namespace liveCount_e2e.Pages.LeftHandNavigationPanel
     #region By Locators
 
     private By _byDocumentManagerLink = By.Id("menuDocumentManager");
-    private By _drawingsLink = By.Id("menuDrawings");
-    private By _quantityTakeoffLink = By.Id("menuQuantityTakeoff");
-    private By _settingsLink = By.Id("menuSettings");
-    private By _takeoffLink = By.Id("menuGraphicalTakeoff");
+    private By _byDrawingsLink = By.Id("menuDrawings");
+    private By _byJobsLink = By.CssSelector("menuJobs");
+    private By _byModelsLink = By.Id("menuModels");
+    private By _byQuantityTakeoffLink = By.Id("menuQuantityTakeoff");
+    private By _bySettingsLink = By.Id("menuSettings");
+    private By _byTakeoffLink = By.Id("menuGraphicalTakeoff");
 
     #endregion By Locators
 
@@ -26,13 +28,17 @@ namespace liveCount_e2e.Pages.LeftHandNavigationPanel
 
     public void ClickDocumentManagerLink() => ActionsHelper.Click(_byDocumentManagerLink);
 
-    public void ClickDrawingsLink() => ActionsHelper.Click(_drawingsLink);
+    public void ClickDrawingsLink() => ActionsHelper.Click(_byDrawingsLink);
 
-    public void ClickQuantityTakeoffLink() => ActionsHelper.Click(_quantityTakeoffLink);
+    public void ClickJobsLink() => ActionsHelper.Click(_byJobsLink);
 
-    public void ClickSettingsLink() => ActionsHelper.Click(_settingsLink);
+    public void ClickModelsLink() => ActionsHelper.Click(_byModelsLink);
 
-    public void ClickTakeoffLink() => ActionsHelper.Click(_takeoffLink);
+    public void ClickQuantityTakeoffLink() => ActionsHelper.Click(_byQuantityTakeoffLink);
+
+    public void ClickSettingsLink() => ActionsHelper.Click(_bySettingsLink);
+
+    public void ClickTakeoffLink() => ActionsHelper.Click(_byTakeoffLink);
 
     #endregion Methods
   }

@@ -1,83 +1,88 @@
 <div class="contractors-container">
   <div class="contractors-list-grid-container">
-  <div
-    id='manageContractorsHeaderPanel'
-    class='fx-layout-row'
-    *transloco="let t; read: 'manageContractors.contractorsListGrid'"
-  >
-    <div class='fx-flex-80 fx-layout-align-start'>
-      <div class='header'>{{ t('manageContractors') }}</div>
-    </div>
-    <div class='fx-flex-20 fx-layout-align-end'>
-      <dx-button
-        id='downloadBtn'
-        class='download-btn'
-        stylingMode='outlined'
-        type='default'
-        text="{{ t('download') }}"
-        icon='/assets/images/download.svg'
-        height='32px'
-      >
-      </dx-button>
-    </div>
-  </div>
-  <div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
-    <dx-drawer
-      id='relationshipSideDrawer'
-      openedStateMode='overlap'
-      position='right'
-      revealMode='slide'
-      template='template'
-      [(opened)]='isDrawerOpen'
-      [closeOnOutsideClick]='true'
-      [shading]='false'
+    <div
+      id='manageContractorsHeaderPanel'
+      class='fx-layout-row'
+      *transloco="let t; read: 'manageContractors.contractorsListGrid'"
     >
-      <div *dxTemplate="let data of 'template'" class='side-drawer-template'>
-        <div *ngIf='isDrawerOpen'>
-          <div class='side-drawer-header fx-layout-row'>
-            <div class='fx-flex-85 margin-right-13 fx-layout-align-start'>
+      <div class='fx-flex-80 fx-layout-align-start'>
+        <div class='header'>{{ t('manageContractors') }}</div>
+      </div>
+      <div class='fx-flex-20 fx-layout-align-end'>
+        <dx-button
+          id='downloadBtn'
+          class='download-btn'
+          stylingMode='outlined'
+          type='default'
+          text="{{ t('download') }}"
+          icon='/assets/images/download.svg'
+          height='32px'
+        >
+        </dx-button>
+      </div>
+    </div>
+    <div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
+      <dx-drawer
+        id='relationshipSideDrawer'
+        openedStateMode='overlap'
+        position='right'
+        revealMode='slide'
+        template='template'
+        [(opened)]='isDrawerOpen'
+        [closeOnOutsideClick]='true'
+        [shading]='false'
+      >
+        <div *dxTemplate="let data of 'template'" class='side-drawer-template'>
+          <div *ngIf='isDrawerOpen'>
+            <div class='side-drawer-header fx-layout-row'>
+              <div class='fx-flex-85 margin-right-13 fx-layout-align-start'>
               <span id='relationshipDetailsHeader' class='header'>
                 <h4>{{ t('relationshipDetails') }}</h4>
               </span>
+              </div>
+              <div class='fx-flex-15 fx-layout-align-end'>
+                <a id='relationshipDetailsCloseIcon' class='close-icon' (click)='isDrawerOpen = false'
+                ><img src='/assets/images/close.svg'
+                /></a>
+              </div>
             </div>
-            <div class='fx-flex-15 fx-layout-align-end'>
-              <a id='relationshipDetailsCloseIcon' class='close-icon' (click)='isDrawerOpen = false'
-              ><img src='/assets/images/close.svg'
-              /></a>
-            </div>
+            <mep-sxui-contractors-relationship-details
+              [rowData]='clickedRowData'
+            ></mep-sxui-contractors-relationship-details>
           </div>
-          <mep-sxui-contractors-relationship-details
-            [rowData]='clickedRowData'
-          ></mep-sxui-contractors-relationship-details>
         </div>
-      </div>
-      <div id='contractorsListContainer' class='mep-grid mep-grid-list' *transloco="'manageContractors'">
-        <div id='contractorsListGrid' [mepSpinner]='isBusy' mepSpinnerSize='large' mepSpinnerPosition='centre'>
-          <mep-grid id="contractors-list-grid" [gridOptions]="gridOptions">
-
-            <dxo-toolbar>
-              <dxi-item
-                cssClass='custom-column-chooser-btn'
-                location='before'
-                name='columnChooserButton'
-                [options]="{
+        <div id='contractorsListContainer' class='mep-grid mep-grid-list' *transloco="'manageContractors'">
+          <div id='contractorsListGrid' [mepSpinner]='showLoader' mepSpinnerSize='large' mepSpinnerPosition='centre'>
+            <div class="contractors-count" id="contractorsCount">{{ contractorsCount.text }}</div>
+            <mep-applied-result-filter
+              id="manageContractorsAppliedFilters"
+              [gridOptions]="gridOptions"
+            ></mep-applied-result-filter>
+            <mep-grid id="contractors-list-grid" [gridOptions]="gridOptions">
+              <dxo-toolbar>
+                <dxi-item
+                  cssClass='custom-column-chooser-btn'
+                  location='before'
+                  name='columnChooserButton'
+                  [options]="{
                   icon: 'assets/shared/images/column-picker.svg',
                   hint: t('showHideColumns')
                 }"
-              ></dxi-item>
-              <dxi-item location='before' id='ContractorRelationshipsCount' cssClass='list-count' name='listCount'>
-                {{ contractors.length }} {{ t(getTranslation(contractors.length)) }}
-              </dxi-item>
-            </dxo-toolbar>
-          </mep-grid>
+                ></dxi-item>
+                <dxi-item location='before' id='ContractorRelationshipsCount' cssClass='list-count' name='listCount'>
+                  {{ contractors.length }} {{ t(getTranslation(contractors.length)) }}
+                </dxi-item>
+              </dxo-toolbar>
+            </mep-grid>
+          </div>
         </div>
-      </div>
-    </dx-drawer>
-  </div>
-  <mep-sxui-assign-point-of-contact *ngIf='isAssignPopupVisible$ | async' (changeRelationshipStatus)='onUpdate($event)'></mep-sxui-assign-point-of-contact>
+      </dx-drawer>
+    </div>
+    <mep-sxui-assign-point-of-contact *ngIf='isAssignPopupVisible$ | async'
+                                      (changeRelationshipStatus)='onUpdate($event)'></mep-sxui-assign-point-of-contact>
 
-  <mep-sxui-upload-price-file *ngIf='isUploadPopupVisible$ | async'></mep-sxui-upload-price-file>
-  <mep-sxui-edit-relationship *ngIf='isEditPopupVisible$ | async'
-                              (editRelationshipFormStatus)='onUpdate($event)'></mep-sxui-edit-relationship>
-</div>
+    <mep-sxui-upload-price-file *ngIf='isUploadPopupVisible$ | async'></mep-sxui-upload-price-file>
+    <mep-sxui-edit-relationship *ngIf='isEditPopupVisible$ | async'
+                                (editRelationshipFormStatus)='onUpdate($event)'></mep-sxui-edit-relationship>
+  </div>
 </div>
