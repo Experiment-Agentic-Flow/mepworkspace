@@ -1,4 +1,5 @@
 using liveCount_e2e.Pages.Jobs;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -14,11 +15,12 @@ namespace liveCount_e2e.Helper
     private CreateJobPopUpPage _createJobPopUpPage;
     private DeleteJobPopUpPage _deleteJobPopUpPage;
     private JobsPage _jobsPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private Spinners _spinners;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
-    public JobsHelper(WebDriverManager webDriverManager, Spinners spinners)
+    public JobsHelper(WebDriverManager webDriverManager, Spinners spinners, LeftHandNavigationPanelPage leftHandNavigationPanelPage)
     {
       _createJobPopUpPage = new CreateJobPopUpPage(webDriverManager);
       _deleteJobPopUpPage = new DeleteJobPopUpPage(webDriverManager);
@@ -26,6 +28,14 @@ namespace liveCount_e2e.Helper
       _spinners = spinners;
       _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+    }
+
+    public void ClickJobsLink()
+    {
+      _leftHandNavigationPanelPage.ClickJobsLink();
+      _spinners.WaitForBigBlueSpinnerToBeVisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void CreateJob(string unitOfMeasure)

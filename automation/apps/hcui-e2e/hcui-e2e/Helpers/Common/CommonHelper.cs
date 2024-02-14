@@ -824,5 +824,12 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
+    public void CommonStepsToCreateProject()
+    {
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+    }
   }
 }
