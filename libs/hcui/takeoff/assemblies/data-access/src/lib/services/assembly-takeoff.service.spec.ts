@@ -140,5 +140,41 @@ describe('AssemblyTakeoffService', () => {
       request.flush('true');
       expect(emittedResult).toBeTruthy();
     });
+    
+    it('should check for duplicate assembly item description', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+
+      let emittedResult = null;
+      subject.assemblyItemExists('estimate-id', 'item-description', 'original-item-id').subscribe((result) => (emittedResult = result));
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const expectedUrl =
+      estimateLineItemURI +
+        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description&originalItemId=original-item-id';
+
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('GET');
+      request.flush('true');
+      expect(emittedResult).toBeTruthy();
+    });
+
+    it('should check for duplicate assembly item description with no originalId parameter if none sent', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+
+      let emittedResult = null;
+      subject.assemblyItemExists('estimate-id', 'item-description').subscribe((result) => (emittedResult = result));
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const expectedUrl =
+      estimateLineItemURI +
+        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
+
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('GET');
+      request.flush('true');
+      expect(emittedResult).toBeTruthy();
+    });
   });
 });
