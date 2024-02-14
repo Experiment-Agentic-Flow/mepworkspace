@@ -5,13 +5,8 @@
         <sysque-select-box [data]="panels" [disabled]="'false'" [showClearButton]="'false'" placeholder="Panel"
           [width]="150" (valueChanged)="onPanelValueChanged($event)"></sysque-select-box>
       </div>
-      <div class="group-btn">
-        <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
-          <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-        </modus-button>
-      </div>
-      <sysque-context-menu #contextMenu target="#modus-button" (contextMenuItemSelected)="handleContextMenuItem($event)"
-        [menuItems]="menuItems" style="margin-left: 69px; margin-top: 57px; z-index: 9999;"></sysque-context-menu>
+      <button class="panel-gr-2" (click)="onAddPanel($event)">
+        <img src="assets/img/addPanel.png"/> New Panel</button>            
     </div>
     <div class="p-conatienr">
       <div class="p-c-1">
@@ -74,21 +69,21 @@
       <div class="panel-circuit-grid-header">
         <div class="panle-space-buttons">
           <div class="btn-s">
-            <Button class="add-c">Create Schedule</Button>
-            <Button class="add-c1">ImportData</Button>
+            <Button class="add-c"><img src="assets/img/addCircle.png"/> Create Schedule</Button>
+            <Button class="add-c1"><img src="assets/img/addCircle.png"/> ImportData</Button>
           </div>
         </div>
       </div>
       <div class="panel-circuit-grid-body">
         <dx-data-grid id="gridContainer" [dataSource]="customers" keyExpr="ID"
-          [columns]="['CompanyName', 'City', 'State', 'Phone', 'Fax']" [showBorders]="true" width="1050px"
+          [columns]="['CompanyName', 'City', 'State', 'Phone', 'Fax']" [showBorders]="true" width="1020px"
           height="470px"></dx-data-grid>
       </div>
       <div class="panel-circuit-grid-footer">
         <div class="panle-space-buttons">
           <div class="btn-s">
-            <Button class="add-c">Export Data</Button>
-            <Button class="add-c1">Save Changes</Button>
+            <Button class="add-c"><img src="assets/img/addCircle.png"/> Export Data</Button>
+            <Button class="add-c1"><img src="assets/img/addCircle.png"/> Save Changes</Button>
           </div>
         </div>
       </div>

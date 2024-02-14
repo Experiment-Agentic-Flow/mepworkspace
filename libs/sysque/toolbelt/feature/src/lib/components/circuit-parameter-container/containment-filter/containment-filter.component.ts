@@ -18,7 +18,7 @@ export class ContainmentFilterComponent {
         console.log(e);
     }
 
-    onAddContainment() {
-        
+    onAddContainment(e: any) {
+        console.log(e);
     }
 }

@@ -6,14 +6,8 @@
                     placeholder="Circuit#" [width]="150"
                     (valueChanged)="onCircuitValueChanged($event)"></sysque-select-box>
             </div>
-            <div class="group-btn">
-                <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
-                    <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-                </modus-button>
-            </div>
-            <sysque-context-menu #contextMenu target="#modus-button"
-                (contextMenuItemSelected)="handleContextMenuItem($event)" [menuItems]="menuItems"
-                style="margin-left: 69px; margin-top: 57px; z-index: 9999;"></sysque-context-menu>
+            <button class="circuit-gr-2" (click)="onAddCircuit($event)">
+                <img src="assets/img/addCircuit.png"/> Add Circuit Name</button>
         </div>
         <div class="p-conatienr">
             <div class="p-c-1">
@@ -79,12 +73,13 @@
             [dataSource]="customers"
             keyExpr="ID"
             [columns]="['CompanyName', 'City', 'State', 'Phone', 'Fax']"
-            [showBorders]="true" width="930px" height="530px"
+            [showBorders]="true" width="1000px" height="530px"
             ></dx-data-grid>
         </div>
         <div class="circuit-grid-footer">
             <div class="btn-g">
-                <Button class="add-g"> Remove Spec</Button>
+                <Button class="add-g"><img src="assets/img/addCircle.png"/>  Remove Spec</Button>
+                <Button class="add-g"> Remove Circuit</Button>
             </div>
         </div>
     </div>
