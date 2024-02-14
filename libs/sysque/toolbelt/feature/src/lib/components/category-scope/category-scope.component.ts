@@ -13,7 +13,7 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })
-export class CategoryScopeComponent implements AfterViewInit {
+export class CategoryScopeComponent {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
@@ -41,10 +41,7 @@ export class CategoryScopeComponent implements AfterViewInit {
   // because will be used in the clearTimeout-browser-function 
   tooltipTimeout: any; 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
-  ngAfterViewInit(): void {
-    this.adjustChildWidth();
 
-  }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
@@ -148,7 +145,7 @@ export class CategoryScopeComponent implements AfterViewInit {
         }
         this.tooltipTimeout = setTimeout(() => {
           this.fittingsList[i].tooltipVisible = true;
-        }, 600);
+        }, 500);
       }
     }
   }
@@ -160,38 +157,6 @@ export class CategoryScopeComponent implements AfterViewInit {
       } else {
         this.fittingsList[index].tooltipVisible = false;
       }
-    }
-  }
-
-  @HostListener('window:resize', ['$event'])
-  onResize(event) {
-    // Handle the resize event here
-    console.log('Window resized to:', event.target.innerWidth, 'x', event.target.innerHeight);
-
-    this.targetWidth =  event.target.innerWidth - 300;
-    console.log('Window real resized to :' , this.targetWidth, this.targetHeight);
-
-    this.adjustChildWidth();
-
-
-  }
-
-  private adjustChildWidth() {
-    // Calculate the child width based on the parent div's current width
-    // This example sets the child width to be 50% of the parent, but adjust as needed
-    this.imageContainerWidth = this.categoryContainer.nativeElement.offsetWidth * 0.5;
-  }
-
-
-  getWidth(){
-    if(this.manageMode){
-      return '480';
-    }
-    if(this.addFittingMode){
-      return '410';
-    }
-    else{
-      return this.targetWidth
     }
   }
 
@@ -213,9 +178,4 @@ export class CategoryScopeComponent implements AfterViewInit {
     return tooltipItems = tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
 }
 
-
-addFittingClickedNotification() {
- // this.localStorageService.updateStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, value);
-  //this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE,  this.dockedState);
-}
 }
