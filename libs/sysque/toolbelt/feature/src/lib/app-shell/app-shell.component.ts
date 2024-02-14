@@ -1,4 +1,4 @@
-import {  Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy, Inject } from '@angular/core';
+import {  Component, OnInit, ViewChild,OnDestroy, Inject, HostListener } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
@@ -36,15 +36,22 @@ export class AppShellComponent implements OnInit, OnDestroy {
   msgPopupTitle: string = '';
   msgPopupContent: string = '';
   selectSysquePopup$: any;
+  transformScale ='scale(1)';
+  targetWidth: number = window.innerWidth;
+  targetHeight: number = window.innerHeight;
+  minWidth: number = 610; 
+  minHeight: number = 820;
 
   constructor(
     @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
   ) {}
+
   ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   ngOnInit(): void {
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.facade.initializeData();
     this.toolBeltItems$ = this.facade.selectToolBeltItems();
     this.systemInfo$ = this.facade.selectSystemInfo();
@@ -56,9 +63,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.msgPopupContent = '';
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
   
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    // const scale = event.target.innerWidth / 1920;
+    // this.targetWidth = Math.max(this.minWidth, event.target.innerWidth) - 220;
+    // this.targetHeight = Math.max(this.minHeight, event.target.innerHeight)- 220;
+    console.log('Window real resized to :' , this.targetWidth, this.targetHeight);
+
+  }
 
   resolvePopupVisibility(config: SysquePopupConfig) {
     if (config) {

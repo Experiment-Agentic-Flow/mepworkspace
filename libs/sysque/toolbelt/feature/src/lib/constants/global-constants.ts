@@ -45,6 +45,10 @@ export class GlobalConstants {
     public static Fitting2Docked: string  = "FromAddFittingModeToDockedMode";
     public static Fitting2Manage: string    = "FromFittingModeToManageMode";
     public static Manage2Fitting: string    = "FromManageModeToAddFittingMode";
+    public static GetSystems: string    = "GetSystems";
+    public static HangerSpecification: string    = "hangerSpecifications";
+
+    
 
 }
 

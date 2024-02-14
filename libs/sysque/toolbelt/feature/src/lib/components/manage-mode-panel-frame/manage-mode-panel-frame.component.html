@@ -7,7 +7,12 @@
   }"
 >
   <div style="display: flex; height: 30px">
-    <sysque-select-system (valueChanged)="onValueChanged($event)" [systemInfo$]="systemInfo$" [selectedSystem]="state.selectedSystem"></sysque-select-system>
+    <sysque-select-system 
+      (valueChanged)="onValueChanged($event)" 
+      [systemInfo$]="systemInfo$" 
+      [selectedSystem]="state.selectedSystem"
+      [panelName]="'manageModePanel'" 
+      ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
         <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
@@ -27,11 +32,12 @@
     <sysque-select-category (valueChanged)="onCategoryChanged($event)" [categories$]="categoryList$" [selectedCategory]="state.selectedCategory"></sysque-select-category>
 
     <sysque-category-scope
-      [addFittingMode]="true"
+      [addFittingMode]="false"
       [manageMode]="true"
       [categoryList$]="categoryList$"
       [fittingsList]="fittingsList"
-      (categoryChanged)="onCategoryChanged($event)"
+      [key]="key"
+      (categoryChanged)="onCategoryChanged($event)"   
     >
     </sysque-category-scope>
   </ng-container>

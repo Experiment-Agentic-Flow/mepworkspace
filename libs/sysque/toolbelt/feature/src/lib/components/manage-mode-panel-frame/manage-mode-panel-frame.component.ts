@@ -23,6 +23,7 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
   @Input() showRootPath: boolean;
+  @Input() key: string;
 
   categoryList$: Observable<TabDescription[]>;
   fittingsList$: Observable<Item[]>;
@@ -55,6 +56,7 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
       { label: 'Rename System', disabled: this.system === '' },
       { label: 'Remove System', disabled: this.system === '' },
     ];
+    
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.state.fittingList;
