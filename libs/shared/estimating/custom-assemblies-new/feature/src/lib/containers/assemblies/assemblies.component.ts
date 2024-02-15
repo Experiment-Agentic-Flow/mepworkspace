@@ -66,14 +66,16 @@ export class AssembliesComponent {
         );
 
         this.selectedRegion = settings.region;
+        this.selectedIndustry = this.availableIndustries[0];
+
         const categories : ListCategories = {
           rootIdentifier: 'Assemblies',
-          industry: this.availableIndustries[0],
+          industry: this.selectedIndustry,
           region: settings.region
         }; // TODO - move in one place
 
         this.categories = categories;
-        this.setSelectedCategories(categories, this.availableIndustries[0]);
+        this.setSelectedCategories(categories, this.selectedIndustry);
     });
 
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
@@ -98,6 +100,6 @@ export class AssembliesComponent {
   }
 
   private setSelectedCategories(categories: ListCategories, selectedIndustry: DiscriminatorIndustry) {
-    this.assembliesFacade.setSelectedCategories(categories, selectedIndustry);
+    this.assembliesFacade.setSelectedCategories(categories);
   }
 }

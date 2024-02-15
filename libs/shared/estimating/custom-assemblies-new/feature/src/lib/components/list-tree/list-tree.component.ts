@@ -86,17 +86,15 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.noDataText = payload;
     });
 
-    this.assembliesFacade.selectedCategories$
+    combineLatest([this.assembliesFacade.selectedCategories$, this.assembliesFacade.lists$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((categories) => {
-        this.assembliesFacade.loadLists(categories, null);
+      .subscribe(([categories, lists]) => {
         this.categories = categories;
-      });
-
-    this.assembliesFacade.lists$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((lists) => {
-        this.lists = lists.filter((list) => list.industry === this.categories.industry); //TODO
+        if (!lists.find((list) => list.industry === categories.industry)) {
+          this.assembliesFacade.loadLists(categories, null);
+          
+        }
+        this.lists = [...lists.filter((list) => list.industry === this.categories.industry)];
         this.assembliesListsDataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
@@ -240,9 +238,9 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowExpanding(treeList) {
-    if (!this.lists.find((list) => list.id === treeList.key)) {
+    //if (!this.lists.find((list) => list.id === treeList.key)) { TODO
       this.assembliesFacade.addExpandedListKey(this.categories, treeList.key);
-    }
+    //}
   }
 
   onListAdded(newListData) {

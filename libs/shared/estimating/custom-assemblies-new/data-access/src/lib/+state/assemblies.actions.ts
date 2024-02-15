@@ -11,7 +11,7 @@ import { createAction, props } from '@ngrx/store';
 
 export const setSelectedCategories = createAction(
   '[Assemblies] Select Categories',
-  props<{ categories: ListCategories, industry: string }>()
+  props<{ categories: ListCategories }>()
 );
 
 export const loadLists = createAction(
@@ -34,17 +34,6 @@ export const createListSuccess = createAction(
   props<{ categories: ListCategories, newList: UiContentList }>()
 );
 export const createListFailure = createAction('[Assemblies] Create List Failure', props<{ error: any }>());
-
-export const getRootLists = createAction(
-  '[Assemblies] Get Root Lists', 
-  props<{ categories: ListCategories }>()
-);
-export const getRootListsSuccess = createAction(
-  '[Assemblies] Get Root Lists Success',
-  props<{ lists: UiContentList[] }>()
-);
-export const getRootListsEmpty = createAction('[Assemblies] Get Root Lists Empty');
-export const getRootListsFailure = createAction('[Assemblies] Get Root Lists Failure', props<{ error: any }>());
 
 export const addAssemblyItemIn3D = createAction('[Assemblies] Add Assembly Item In 3D', props<{ item: TopazItem }>());
 export const addAssemblyItemIn3DSuccess = createAction('[Assemblies] Add Assembly Item In 3D Success');

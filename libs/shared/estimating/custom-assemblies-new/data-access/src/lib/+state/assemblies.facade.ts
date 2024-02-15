@@ -21,9 +21,7 @@ export class AssembliesFacade {
 
   lists$ = this.store.select(assembliesQuery.getAllLists);
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
-  selectedIndustry$ = this.store.select(assembliesQuery.getSelectedIndustry);
   selectedList$ = this.store.select(assembliesQuery.getSelectedList);
-  isRootListsLoaded$ = this.store.select(assembliesQuery.getRootListsLoaded);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
   error$ = this.store.select(assembliesQuery.getError);
@@ -42,16 +40,12 @@ export class AssembliesFacade {
     assembliesQuery.getSplitterConfigurationForAssemblyBuilder
   );
 
-  setSelectedCategories(categories: ListCategories, industry: string) {
-    this.store.dispatch(AssembliesActions.setSelectedCategories({ categories, industry }));
+  setSelectedCategories(categories: ListCategories) {
+    this.store.dispatch(AssembliesActions.setSelectedCategories({ categories }));
   }
 
   loadLists(categories: ListCategories, parentListId: string) {
     this.store.dispatch(AssembliesActions.loadLists({ categories, parentListId }));
-  }
-
-  loadListsEmpty() {
-    this.store.dispatch(AssembliesActions.getRootListsEmpty());
   }
 
   createList(categories: ListCategories, contentList: UiContentList) {

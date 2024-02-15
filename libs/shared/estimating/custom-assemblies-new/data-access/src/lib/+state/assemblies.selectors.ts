@@ -5,9 +5,6 @@ const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEA
 
 const getAllLists = createSelector(getAssembliesState, (state) => state.lists);
 const getSelectedCategories = createSelector(getAssembliesState, (state) => state.selectedCategories);
-const getSelectedIndustry = createSelector(getAssembliesState, (state) => state.selectedIndustry);
-
-const getRootListsLoaded = createSelector(getAssembliesState, (state) => state.isRootListsLoaded);
 
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
 
@@ -36,7 +33,6 @@ const getSplitterConfigurationForAssemblyBuilder = createSelector(getSplitterCon
 export const assembliesQuery = {
   getAllLists,
   getSelectedCategories,
-  getSelectedIndustry,
   getSelectedList,
   getAssemblyItems,
   getSelectedAssembly,
@@ -45,7 +41,6 @@ export const assembliesQuery = {
   getTopazItems,
   getIsSpinnerVisible,
   getIsCreatorInitialized,
-  getRootListsLoaded,
   getExpandedListsKeys,
   getAllAssemblies,
   getAssembliesLoadedStatus,
