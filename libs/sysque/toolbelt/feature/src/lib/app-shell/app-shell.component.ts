@@ -28,6 +28,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
   msgPopupTitle: string = '';
   msgPopupContent: string = '';
   selectSysquePopup$: any;
+  targetWidth: number = window.innerWidth;
+  targetHeight: number = window.innerHeight;
+  minWidth: number = 610; 
+  minHeight: number = 820;
   isLoading = false;
   areMissing = false;
   isError = false;
@@ -48,6 +52,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.facade.initializeData();
     this.toolBeltItems$ = this.facade.selectToolBeltItems();
     this.systemInfo$ = this.facade.selectSystemInfo();
@@ -59,7 +64,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.msgPopupContent = '';
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   ngAfterViewInit() {
