@@ -294,7 +294,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
-      this.assembliesFacade.moveList(e.itemData.id, e.itemData.listName, destinationListId);
+      this.assembliesFacade.moveList(this.categories, e.itemData.id, destinationListId);
     } else {
       console.log('error on drop-onAdd: unknown dragged item type!');
     }

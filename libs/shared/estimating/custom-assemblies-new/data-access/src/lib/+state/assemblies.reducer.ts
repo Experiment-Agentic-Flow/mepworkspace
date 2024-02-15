@@ -242,6 +242,12 @@ const assembliesReducer = createReducer(
             parentId: action.newParentId,
           };
         }
+        if (list.id === action.newParentId) {
+          return {
+            ...list,
+            hasChildren: true,
+          };
+        }
         return list;
       }),
       isSpinnerVisible: false,

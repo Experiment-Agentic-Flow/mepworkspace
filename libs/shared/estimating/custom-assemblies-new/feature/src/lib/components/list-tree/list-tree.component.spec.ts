@@ -38,6 +38,12 @@ describe('ListTreeComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let mepDialogService: MepDialogService;
 
+  const mockCategories = {
+    industry: DiscriminatorIndustry.Electrical,
+    rootIdentifier: 'rootIdentifier',
+    region: 'region',
+  };
+
   beforeEach(() => {
     const config: AssembliesConfig = <any>{};
 
@@ -46,11 +52,7 @@ describe('ListTreeComponent', () => {
     assembliesFacade.selectedList$ = new Subject<UiContentList>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedListsKeys$ = new Subject<string[]>();
-    assembliesFacade.selectedCategories$ = of({
-      industry: DiscriminatorIndustry.Electrical,
-      rootIdentifier: 'rootIdentifier',
-      region: 'region',
-    });
+    assembliesFacade.selectedCategories$ = of(mockCategories);
 
     const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key: string, params: any, scope: ProviderScope) {
@@ -1079,6 +1081,7 @@ describe('ListTreeComponent', () => {
     it('should move a dragged list into another list', () => {
       initializeComponent();
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
+      component.categories = mockCategories;
       component.treeList = {
         instance: {
           expandRow: jest.fn().mockReturnValue('id'),
@@ -1106,7 +1109,7 @@ describe('ListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'id');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, mockCategories, 'listId', 'id');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1161,6 +1164,7 @@ describe('ListTreeComponent', () => {
       initializeComponent();
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       component.rootValue = 'rootId';
+      component.categories = mockCategories;
       component.treeList = {
         instance: {
           expandRow: jest.fn().mockReturnValue(Promise.resolve()),
@@ -1188,7 +1192,7 @@ describe('ListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'rootId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, mockCategories, 'listId', 'rootId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1196,6 +1200,7 @@ describe('ListTreeComponent', () => {
       initializeComponent();
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       component.rootValue = 'rootId';
+      component.categories = mockCategories;
       component.treeList = {
         instance: {
           expandRow: jest.fn().mockReturnValue(Promise.resolve()),
@@ -1223,14 +1228,16 @@ describe('ListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'rootId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, mockCategories, 'listId', 'rootId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should allow to drag a list in between 2 lists, move it on root level', () => {
       initializeComponent();
+
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       component.rootValue = 'rootId';
+      component.categories = mockCategories;
       component.treeList = {
         instance: {
           expandRow: jest.fn().mockReturnValue(Promise.resolve()),
@@ -1258,7 +1265,7 @@ describe('ListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'rootId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, mockCategories, 'listId', 'rootId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1266,6 +1273,7 @@ describe('ListTreeComponent', () => {
       initializeComponent();
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
       component.rootValue = 'rootId';
+      component.categories = mockCategories;
       component.treeList = {
         instance: {
           expandRow: jest.fn().mockReturnValue(Promise.resolve()),
@@ -1293,7 +1301,7 @@ describe('ListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, 'listId', 'name', 'pId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, mockCategories, 'listId', 'pId');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
