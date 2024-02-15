@@ -18,21 +18,12 @@ export class LibraryTakeoffEffects {
     private store: Store
   ) {}
 
-
-  contentSelected$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LibraryTakeoffAction.contentSelected),
-      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId}))
-    )
-  );
-
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LibraryTakeoffAction.takeoffLibraryContent),
+      ofType(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent),
       map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId}))
     )
   );
-
   recommendedContentLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.takeoffRecommendedLibraryContent),
