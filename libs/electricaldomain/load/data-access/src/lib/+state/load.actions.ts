@@ -28,6 +28,7 @@ export const setTruePower = createAction('[Set Load True Power]', props<{ truePo
 export const setCurrent = createAction('[Set Load Current]', props<{ current: number }>());
 export const setPowerFactor = createAction('[Set Load Power Factor]', props<{ powerFactor: number }>());
 export const setThirdHarmonic = createAction('[Set Load Third Harmonic]', props<{ thirdHarmonic: number }>());
+export const setLoading = createAction('[Set Loading settings]', props<{ loading: Loading }>());
 export const setLoadName = createAction('[Set Load name]', props<{ loadName: string }>());
 export const setLoadPhase = createAction('[Set Load phase]', props<{ phase: Phase }>());
 
