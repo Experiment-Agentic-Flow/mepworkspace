@@ -329,3 +329,7 @@
 ::ng-deep .mat-expansion-panel-body {
   padding: 0px !important;
 }
+
+:host ::ng-deep .ng-select .ng-clear-wrapper{
+  width: 17px !important;
+}
