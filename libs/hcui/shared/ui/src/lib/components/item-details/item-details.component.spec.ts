@@ -2,7 +2,7 @@ import { FormBuilder } from '@angular/forms';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemDetailsComponent } from './item-details.component';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 
@@ -15,11 +15,19 @@ describe('ItemDetailsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        NgSelectModule
+      ],
       declarations: [ItemDetailsComponent,
         FormGroupStubDirective
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 

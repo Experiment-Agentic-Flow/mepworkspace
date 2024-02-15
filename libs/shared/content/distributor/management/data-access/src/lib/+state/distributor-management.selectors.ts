@@ -4,13 +4,13 @@ import { DISTRIBUTOR_MANAGEMENT_FEATURE_KEY, MyDistributorsState } from './distr
 const getMyDistributorsState = createFeatureSelector<MyDistributorsState>(DISTRIBUTOR_MANAGEMENT_FEATURE_KEY);
 
 const getRelationships = createSelector(getMyDistributorsState, (state) => state.relationships);
-const getDistributor = createSelector(getMyDistributorsState, (state) => state.distributor);
 const getErpVendors = createSelector(getMyDistributorsState, (state) => state.erpVendors);
-const getSelectedRelationshipId = createSelector(getMyDistributorsState, (state) => state.selectedRelationshipId);
+const getContacts = createSelector(getMyDistributorsState, (state) => state.contacts);
+const getSelectedRelationship = createSelector(getMyDistributorsState, (state) => state.selectedRelationship);
 
 export const distributorManagementQuery = {
   getRelationships,
-  getDistributor,
   getErpVendors,
-  getSelectedRelationshipId
+  getContacts,
+  getSelectedRelationship
 };

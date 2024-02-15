@@ -2,7 +2,7 @@
   "name": "sysque-toolbelt-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/sysque/toolbelt/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "sysque",
   "tags": ["scope:sysque", "type:feature"],
   "projectType": "library",
   "targets": {

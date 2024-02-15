@@ -1,0 +1,22 @@
+{
+  "summary": "Summary",
+  "pickSuppliers": "Pick Suppliers",
+  "sendBomText": "Send To Supplier Xchange",
+  "sendBomTooltip": "To send to Supplier Xchange, the estimate must contain items",
+  "updatePricesText": "Update Prices",
+  "updatePricesTooltip": "To update prices, the estimate must contain items",
+  "grid": {
+    "originalItem": {
+      "title": "Original Item",
+      "catalogNumber": "Catalogue Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "manufacturer": "Manufacturer"
+    },
+    "alternateItemTooltip": "This is an alternative item"
+  },
+  "CheckingPrices": "Checking for updated prices",
+  "ApplyingPrices": "Applying updated prices",
+  "PricingUpdateCompleted": "Prices successfully updated",
+  "PricingUpdateFailed": "Price update failed"
+}

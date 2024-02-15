@@ -20,7 +20,7 @@ import { SelectDialogComponent } from '../../select-dialog/select-dialog.compone
 import { selectionInfo } from '../../select-dialog/selection-model';
 import { RepriceCostLibraryItem } from './RepriceCostLibraryItem';
 import { RepriceDetails } from './RepriceEstimateItem';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('RepriceCostLibraryItem', () => {
   let subject: RepriceCostLibraryItem;
@@ -72,10 +72,17 @@ describe('RepriceCostLibraryItem', () => {
       };
 
       await TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+        ],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
+            { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
           { provide: CosttypeService, useFactory: () => costTypesServiceStub },
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         ],

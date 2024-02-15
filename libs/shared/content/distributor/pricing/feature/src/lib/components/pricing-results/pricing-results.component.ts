@@ -26,7 +26,7 @@ import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { NumberStyles, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -92,7 +92,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
   private localizeNumber = (
     value: any,
-    type: NumberTypes,
+    type: NumberStyles,
     minimumFractionDigits: number,
     maximumFractionDigits: number
   ) => {

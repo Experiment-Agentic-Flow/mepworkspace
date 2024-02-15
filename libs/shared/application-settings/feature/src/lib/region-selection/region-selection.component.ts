@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, Inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   ApplicationSettings,
   DiscriminatorIndustry
@@ -41,6 +41,8 @@ export class RegionSelectionComponent implements OnInit {
   isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
   regions: { region: string; localisedRegion: string }[] = [];
+  regionKeys: string[] = [];
+
   private translationScope: ProviderScope | undefined;
 
   constructor(
@@ -50,10 +52,12 @@ export class RegionSelectionComponent implements OnInit {
     private translocoService: TranslocoService,
     private activatedRoute: ActivatedRoute,
     private location: Location,
-    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
+    @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+    this.regionKeys = this.env.regionKeys;
 
     const regionAndIndustriesRouteSnapshot = this.activatedRoute.snapshot.data['regionAndIndustries'];
     if (regionAndIndustriesRouteSnapshot) {
@@ -101,14 +105,13 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   initRegions() {
-    const regionKeys = ['UK', 'US', 'CA'];
-
-    regionKeys.map((region) => {
+    this.regionKeys.map((region) => {
       return this.translocoService.selectTranslate(`${region}`, {}, this.translationScope).pipe(
         map((localizedTranslation) => ({ region: region, localisedRegion: localizedTranslation } as { region: string; localisedRegion: string })),
         take(1),
       ).subscribe((translationMap) => {
         this.regions.push(translationMap);
+        this.regions.sort((a, b) => a.localisedRegion.localeCompare(b.localisedRegion));
       })
     })
   }

@@ -38,7 +38,16 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+              TranslocoLocaleModule
+            ],
         }).compileComponents();
     });
 

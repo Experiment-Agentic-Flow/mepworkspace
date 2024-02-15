@@ -59,10 +59,11 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
     [Then(@"the new Takeoff Item should be added to the Takeoff Manager Table")]
     public void ThenTheNewTakeoffItemShouldBeAddedToTheTakeoffManagerTable()
     {
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       TakeoffItemDto takeoffItemDataReturnedFromTakeoffManagerTable = new TakeoffItemDto();
 
       takeoffItemDataReturnedFromTakeoffManagerTable.Description = _takeoffManagerTablePage.ReturnTakeoffItemDescriptionByIndex(0);
-      takeoffItemDataReturnedFromTakeoffManagerTable.ItemType = Enum.Parse<ItemType>(_takeoffManagerTablePage.ReturnItemTypeSelectedByIndex(0));
+      takeoffItemDataReturnedFromTakeoffManagerTable.ItemType = Enum.Parse<ItemType>(_takeoffManagerTablePage.ReturnGroupHeaderDescription(0));
       takeoffItemDataReturnedFromTakeoffManagerTable.Quantities = new Dictionary<Quantity, decimal>();
 
       List<Quantity> quantitiesForTheGivenItemType = _itemTypeQuantitiesMapping.ItemTypeToQuantities[_takeoffItemDataProvided.ItemType];
@@ -92,6 +93,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.AddTakeoff
       _takeoffManagerHelper.AddTakeoffItemWithLinkedQuantity(TakeoffItemDescription, ItemType.Window, Quantity.count);
     }
 
+    [Given(@"performed a takeoff for a Window-based Item with the quantities linked to annotations on the drawing")]
     [When(@"the estimator performs a takeoff for a Window-based Item with the quantities linked to annotations on the drawing")]
     public void WhenTheEstimatorPerformsATakeoffForAWindow_BasedItemWithTheQuantitiesLinkedToAnnotationsOnTheDrawing()
     {

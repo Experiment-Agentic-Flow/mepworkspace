@@ -29,7 +29,6 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   enabledOpacity = { 'opacity': '1.0' };
   currentOpacity = { 'opacity': '1.0' };
   isUkLicense: boolean;
-  isChLicense: boolean;
 
   constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) { }
 
@@ -50,7 +49,6 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
 
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
       this.isUkLicense = featureFlagData.TruEst_UKLicense;
-      this.isChLicense = featureFlagData.TruEst_SwissLicense;
     });
   }
 

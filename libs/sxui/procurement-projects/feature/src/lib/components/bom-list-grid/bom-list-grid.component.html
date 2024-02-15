@@ -1,10 +1,13 @@
-<div class="h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid.name'"
-  [ngClass]="{ 'container-fluid': tableBuffering }"
-  [mepSpinner]="isLoading"
-	mepSpinnerPosition="centre"
-  mepSpinnerSize="large">
+<div class="container-fluid h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid'">
   <div id="bomGridContainer" class="mep-grid mep-grid-list">
-    <mep-grid id="bomGrid" (selectedRowEvent)="onRowSelect($event)" [gridOptions]="gridOptions"></mep-grid>
+    <mep-grid
+      id="bomGrid"
+      (selectedRowEvent)="onRowSelect($event)"
+      [gridOptions]="gridOptions"
+      [mepSpinner]="isLoading"
+      mepSpinnerPosition="centre"
+      mepSpinnerSize="large">
+    </mep-grid>
     <footer class="bom-footer" *ngIf="isBomImportLoading" id="bomGridFooter">
       <div
       [mepSpinner]="isBomImportLoading"
@@ -14,6 +17,43 @@
       </div>
     </footer>
   </div>
+
+  <dx-popup
+  [width]="480"
+  [height]="'auto'"
+  [dragEnabled]="false"
+  [hideOnOutsideClick]="false"
+  [visible]="displayDeleteDialog"
+  id="deleteBomDialog"
+  [showCloseButton]="true"
+  (onHidden)="closePopUp()"
+  [wrapperAttr]="{ class: 'delete-bom-line-dialog' }"
+  titleTemplate="deleteBomTitle"
+  >
+  <div  class="title-container" *dxTemplate="let data of 'deleteBomTitle'">
+    <img src="/assets/images/notification-warning.svg" *ngIf="!deleteBomDialogProperties.isBomDeleteAllowed" id="deleteBomWarning">
+    <label id="deleteBomDialogTitle" class="delete-bom-title">{{deleteBomDialogProperties.title}}</label>
+  </div>
+  <label id="deleteBomMessageLabel" class="theme-input-label" [innerHTML]="deleteBomDialogProperties.message"></label>
+  <hr>
+  <dxi-toolbar-item toolbar="bottom" location="before" *ngIf="deleteBomDialogProperties.isBomDeleteAllowed">
+    <a id="viewBomLink" href="javascript:void(0)" (click)="navigateToBOM(selectedBom.id)">
+      {{ t('viewBom')}}
+    </a>
+  </dxi-toolbar-item>
+  <dxi-toolbar-item toolbar="bottom" location="after" (click)="closePopUp()">
+    <button class="theme-button-outline" id="btnCancel" >
+      {{deleteBomDialogProperties.secondaryButtonTitle}}
+    </button>
+  </dxi-toolbar-item>
+
+  <dxi-toolbar-item toolbar="bottom" location="after">
+    <button [ngClass]="deleteBomDialogProperties.isMainButtonRed ? 'theme-button-danger' : 'theme-button-primary'" id="btnDeleteBom" (click)="onSubmit()">
+      {{deleteBomDialogProperties.buttonTitle}}
+    </button>
+  </dxi-toolbar-item>
+  </dx-popup>
+
 </div>
 
 <ng-template #dividerLine>

@@ -5,16 +5,18 @@ import {
   ContractorResponse,
   DistributorContactModel,
   DistributorResponse,
+  DistributorUserModel,
+  DistributorUserResponseModel,
   Relationship,
   RelationshipResponse
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { initialManageContractorsState, ManageContractorsPartialState } from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
+import { getPriceColumns } from './manage-contractors.selectors';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
-import { DistributorUserResponseModel } from '../../../../model/src/lib/models/distributor-user-response.model';
 
 describe('ManageContractors Selectors', () => {
   let state: ManageContractorsPartialState;
@@ -60,9 +62,10 @@ describe('ManageContractors Selectors', () => {
   let mockContactResponseItem: ContactResponseItem;
   let mockContractorDetails: BatchResponse<ContactResponseItem>;
   let mockPriceColumns: Paginated<string>;
-  let mockDistributorUser: DistributorUserResponseModel;
+  let mockDistributorUser: DistributorUserModel;
+  let mockDistributorContactUser: DistributorUserResponseModel;
   let mockDistributorContact: DistributorContactModel;
-  let mockDistributorUsersResponse: Paginated<DistributorContactModel>;
+  let mockDistributorUsersResponse: Paginated<DistributorUserModel>;
   let mockDistributorContactsResponse: Paginated<DistributorContactModel>;
 
   beforeEach(() => {
@@ -167,18 +170,25 @@ describe('ManageContractors Selectors', () => {
       pageSize: 100
     } as Paginated<string>;
 
-    mockDistributorUser = { id: 1, name: 'distributorUserTestName' };
+    mockDistributorContactUser = { id: 1, name: 'distributorUserTestName' };
 
-    mockDistributorContact = {
+    mockDistributorUser = {
+      userName: 'User Name 1',
+      notificationFlag: true,
       attachmentFlag: true,
       id: 1,
-      imageSrc: '/assets/images/profile.svg',
-      notificationFlag: true,
-      userName: 'User Name 1'
+      imageSrc: '/assets/images/profile.svg'
+    };
+
+    mockDistributorContact = {
+      attachAnalysisToNotification: true,
+      id: 'test1',
+      notifyOfRequests: true,
+      distributorUser: mockDistributorContactUser
     };
 
     mockDistributorUsersResponse = {
-      items: [mockDistributorContact],
+      items: [mockDistributorUser],
       itemCount: 1,
       totalPages: 1,
       totalItems: 1,

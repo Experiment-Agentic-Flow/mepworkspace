@@ -87,7 +87,16 @@ describe('ModelGridComponent', () => {
     mepDialogService = MockService(MepDialogService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         ModelGridComponent,
         MockComponent(MEPGridComponent),
@@ -476,14 +485,14 @@ describe('ModelGridComponent', () => {
     const mockModel3DTakeoffItemsAdded = true;
     modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
     createComponent();
-    expect(toastService.success).toHaveBeenCalledWith('en.modelsFeature.newModelList.addModelTakeoffItemsCompleted');
+    expect(toastService.success).toHaveBeenCalledWith('modelsFeature.newModelList.addModelTakeoffItemsCompleted');
   });
 
   it('should show error toast when 3D takeoff fails', () => {
     const mockModel3DTakeoffItemsAdded = false;
     modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
     createComponent();
-    expect(toastService.error).toHaveBeenCalledWith('en.modelsFeature.newModelList.addModelTakeoffItemsFailed');
+    expect(toastService.error).toHaveBeenCalledWith('modelsFeature.newModelList.addModelTakeoffItemsFailed');
   });
 
   it('should show spinner when 3D takeoff is in progress', () => {

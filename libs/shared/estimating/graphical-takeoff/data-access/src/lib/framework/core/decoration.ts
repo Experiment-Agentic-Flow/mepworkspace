@@ -10,7 +10,7 @@ import {
   MaybeDecorated
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Calculate from './calculate';

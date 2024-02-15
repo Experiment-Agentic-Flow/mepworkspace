@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ContractorsListGridColumnDefinition } from './contractors-list-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { ContractorsListGridConfig } from './contractors-list-grid-config';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ContractorsListGridConfig', () => {
   beforeEach(() => {
@@ -19,11 +19,18 @@ describe('ContractorsListGridConfig', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         ContractorsListGridConfig,
         { provide: ContractorsListGridColumnDefinition, useFactory: () => contractorsListGridColumnDefinition },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

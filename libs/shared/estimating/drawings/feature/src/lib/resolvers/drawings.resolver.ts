@@ -22,15 +22,7 @@ export class DrawingsResolver {
     private stateService: StateService
   ) {}
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-    if (this.stateService.shouldResolveProject) {
-      return this.resolveProject();
-    }
-
-    return this._resolve();
-  }
-
-  private _resolve(): Observable<boolean> {
+  resolve(): Observable<boolean> {
     let selectedEstimateId;
 
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
@@ -69,28 +61,5 @@ export class DrawingsResolver {
     );
 
     return merge(success$, error$).pipe(take(1));
-  }
-
-  private resolveProject(): Observable<boolean> {
-    return this.stateService.enableTrimbleConnectProjects$.pipe(
-      take(1),
-      switchMap((enableProjectsFeature) => {
-        if (enableProjectsFeature) {
-          let selectedEstimate: Estimate;
-          this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
-            selectedEstimate = estimate;
-          });
-
-          if (selectedEstimate?.projectId) {
-            this.stateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
-              if (selectedEstimate && selectedEstimate.projectId !== selectedProject?.id) {
-                this.stateService.getProject(selectedEstimate.projectId);
-              }
-            });
-          }
-        }
-        return this._resolve();
-      })
-    );
   }
 }

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { MockModule } from 'ng-mocks';
@@ -20,13 +20,20 @@ describe('DrawingGridColumnDefinition', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), TranslocoTestingModule],
+      imports: [MockModule(NgSelectModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DrawingGridColumnDefinition,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
@@ -144,7 +151,7 @@ describe('DrawingGridColumnDefinition', () => {
         const subject = TestBed.inject(DrawingGridColumnDefinition);
         const result = subject.scale.customizeText(cellInfo);
 
-        expect(result).toBe('en.drawingsFeature.newDrawingList.noScaleSelected');
+        expect(result).toBe('drawingsFeature.newDrawingList.noScaleSelected');
       });
     });
   });

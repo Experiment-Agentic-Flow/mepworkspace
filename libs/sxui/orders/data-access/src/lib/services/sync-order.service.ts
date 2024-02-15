@@ -62,6 +62,8 @@ export class SyncOrderService {
     syncOrder.delivery = new Delivery();
     syncOrder.delivery.dueDate = order.requiredByDate !== null ? order.requiredByDate.toLocaleString() : null;
     syncOrder.delivery.specialInstructions = order.internalNotes;
+    syncOrder.delivery.method = order.deliveryMethod;
+
     const shipTo = new CivicAddress();
     shipTo.address1 = order.delivery.address1;
     shipTo.address2 = order.delivery.address2;

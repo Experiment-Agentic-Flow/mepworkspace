@@ -10,8 +10,10 @@ import { ConfigurationLocationComponent } from '../components/workspace/configur
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { RemoveSystemComponent } from '../remove-system/remove-system.component';
 import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
-import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator, RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator } from './popup-dialog.creator';
+import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator, RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
+import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
+import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
 
 
 describe('PopupDialogCreator', () => {
@@ -29,6 +31,8 @@ describe('PopupDialogCreator', () => {
   let convertSystemDialogCreator: PopupDialogCreator;
   let addFittingsDialogCreator: PopupDialogCreator;
   let electricalSettingsDialogCreator: PopupDialogCreator;
+  let annotationSettingsDialogCreator: PopupDialogCreator;
+  let specificationSettingsDialogCreator: PopupDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -45,6 +49,8 @@ describe('PopupDialogCreator', () => {
     addFittingsDialogCreator = new ApplyEquipmentIdDialogCreator();
     sysquePopupConfig = {} as SysquePopupConfig;
     electricalSettingsDialogCreator = new ElectricalSettingsDialogCreator();
+    annotationSettingsDialogCreator = new AnnotationSettingsDialogCreator();
+    specificationSettingsDialogCreator = new SpecificationSettingsDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -112,12 +118,22 @@ describe('PopupDialogCreator', () => {
     expect(sysquePopupConfig.component).toEqual(ElectricalSettingsComponent);
   });
 
+  it('should create an instance of Annotation Settings Dialog', () => {
+    annotationSettingsDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(AnnotationSettingsComponent);
+  });
+
+  it('should create an instance of Specification Settings Dialog', () => {
+    specificationSettingsDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(CircuitParameterContainerComponent);
+  });
+
   it('should set the correct properties for SysquePopupConfig', () => {
     aboutDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.dragEnabled).toEqual(true);
     expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(700);
-    expect(sysquePopupConfig.height).toEqual(570);
+    expect(sysquePopupConfig.height).toEqual(515);
     expect(sysquePopupConfig.componentTitle).toEqual('');
     expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
     expect(sysquePopupConfig.showCloseButton).toEqual(true);

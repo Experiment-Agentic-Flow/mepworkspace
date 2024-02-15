@@ -4,5 +4,6 @@ export enum ImportScheduleReturnCodes
     ExcelNotFound = 1,
     DataNotFound = 2,
     DuplicateName = 3,
-    GeneralError = 4
+    GeneralError = 4,
+    NoFileSelected = 5
 }

@@ -18,7 +18,7 @@ import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail
     DxTemplateModule,
     SharedLegacyUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,

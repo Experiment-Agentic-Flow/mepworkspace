@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -9,11 +9,18 @@ describe('ColumnFactory', () => {
   beforeEach(() => {
     const scopes = [];
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
@@ -54,6 +61,10 @@ describe('ColumnFactory', () => {
       dataField: 'priceQuantity',
       caption: 'g'
     },
+    {
+      dataField: 'installationType',
+      caption: 'h'
+    }
   ].forEach((expectedColumn) => {
     it(`should provide the component column ${expectedColumn.dataField} definition including a translated caption`, () => {
       const validTranslationKey = `columns.${expectedColumn.dataField}`;

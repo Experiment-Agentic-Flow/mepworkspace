@@ -642,18 +642,18 @@
   // Summary Group by Supplier Graphical - Value as Supplier0
   {
     "Supplier": "Supplier0",
-    "TotalPrice": "209.83",
-    "TotalLabor": "0.172",
-    "TotalPriceInFooter": "$260.77",
-    "TotalLaborInFooter": "1.172"
+    "TotalPrice": "18.89",
+    "TotalLabor": "0.169",
+    "TotalPriceInFooter": "$69.83",
+    "TotalLaborInFooter": "1.169"
   },
   // Summary Group by Supplier Graphical - Value as Supplier1
   {
     "Supplier": "Supplier1",
     "TotalPrice": "50.94",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$260.77",
-    "TotalLaborInFooter": "1.172"
+    "TotalPriceInFooter": "$69.83",
+    "TotalLaborInFooter": "1.169"
   },
   // Summary Group by Supplier Assembly- Value as No Supplier
   {

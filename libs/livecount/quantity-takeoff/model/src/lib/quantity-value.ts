@@ -1,5 +1,5 @@
 export interface QuantityValue {
-    quantityTakeoffId: string;
-    value: number;
-    annotationId?: string;
+  quantityTakeoffId: string;
+  value: number;
+  annotationId?: string;
 }

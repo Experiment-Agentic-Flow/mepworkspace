@@ -58,16 +58,6 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
   }
 
-  showLinkLineItemSnackbar(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
-    this.store.dispatch(
-      TakeoffOrchestratorActions.showLinkLineItemSnackbar({
-        selectedLineItemId,
-        itemDescription,
-        lineItemType,
-      })
-    );
-  }
-
   linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
     annotationGroupId: string;
@@ -88,9 +78,5 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(
       TakeoffOrchestratorActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
     );
-  }
-
-  deleteLineItem(estimateLineItemId: string, estimateLineItemDescription: string) {
-    this.store.dispatch(TakeoffOrchestratorActions.deleteLineItem({ estimateLineItemId, estimateLineItemDescription }));
   }
 }

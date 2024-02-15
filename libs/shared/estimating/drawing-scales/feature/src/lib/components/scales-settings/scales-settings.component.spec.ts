@@ -63,7 +63,15 @@ describe('ScalesSettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [ScalesSettingsComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: ScalesFacade, useFactory: () => scalesFacadetub },

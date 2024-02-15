@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 
 import { PriceFileUploadComponent } from './price-file-upload.component';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { MockService } from 'ng-mocks';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -62,9 +62,16 @@ describe('PriceFileUploadComponent', () => {
     TestBed.configureTestingModule({
       declarations: [PriceFileUploadComponent, DxTemplateStubDirective],
       schemas:[CUSTOM_ELEMENTS_SCHEMA],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
       ],
     }).compileComponents();

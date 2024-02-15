@@ -308,7 +308,8 @@ describe('ManageDialogHandler', () => {
     const standardName = 'standardName';
     const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
     const projectId = "Dummy project id";
-    [
+    
+    test.each([
       {
         projectId: projectId,
         standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses, projectId },
@@ -320,23 +321,20 @@ describe('ManageDialogHandler', () => {
         request: { name: standardName, shopId: shopId }
       },
 
-    ].forEach((testCase) =>
-      it('should call createStandard on the facade with the standardId and a CreateStandardRequest', () => {
-        hvacFacade.selectedProjectId$ = of(testCase.projectId);
-        hvacFacade.selectedShopId$ = of(shopId);
-        jest.spyOn(hvacFacade, "createStandard").mockImplementation();
+    ]) 
+    ('should call createStandard on the facade with the standardId and a CreateStandardRequest', (testCase) => {
+      hvacFacade.selectedProjectId$ = of(testCase.projectId);
+      hvacFacade.selectedShopId$ = of(shopId);
+      jest.spyOn(hvacFacade, "createStandard").mockImplementation();
 
-        const request: CreateStandardRequest = testCase.request; // The pressure classes are not available when a standard is created
+      const request: CreateStandardRequest = testCase.request; // The pressure classes are not available when a standard is created
 
-        manageDialogHandler.standardsDataSource = [testCase.standardDataSource];
+      manageDialogHandler.standardsDataSource = [testCase.standardDataSource];
 
-        manageDialogHandler.createStandard(standardName);
+      manageDialogHandler.createStandard(standardName);
 
-        expect(hvacFacade.createStandard).toHaveBeenCalledWith(request);
-      }));
-
-
-
+      expect(hvacFacade.createStandard).toHaveBeenCalledWith(request);
+    });
   });
 
   describe('createPressure', () => {
@@ -358,11 +356,11 @@ describe('ManageDialogHandler', () => {
 
 
   describe('editStandard', () => {
-    [
+    test.each([
       { projectId: 'Dummy projectId' },
       { projectId: null },
-    ].forEach((testCase) =>
-    it('should call editStandard on the facade with the standardId and a UpdateStandard', () => {
+    ])
+    ('should call editStandard on the facade with the standardId and a UpdateStandard', (testCase) => {
       const standardId = 'standardId';
       const standardName = 'standardName';
       const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
@@ -375,7 +373,7 @@ describe('ManageDialogHandler', () => {
       manageDialogHandler.editStandard(standardName);
 
       expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, updateStandardModel);
-    }));
+    });
   });
 
   describe('editPressure', () => {

@@ -1,0 +1,110 @@
+@import '../../../../../.././../shared/ui/src/lib/libraries/sysque-themes.scss';
+
+.sysque-popup {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: $col_popup_background;
+  background-blend-mode: overlay;
+}
+
+::ng-deep .dx-popup-content {
+  padding: 0px;
+  overflow: hidden !important;
+  height: 100%;
+}
+
+::ng-deep #sysque-popup {
+  .component-title {
+    font-size: 20px;
+    line-height: 28px;
+    padding: 0px;
+    margin-top: 10px;
+    margin-left: 30px;
+  }
+}
+
+.content-container {
+  .tab-container {
+    width: 1500px;
+    height: 930px !important;
+    padding-top: 18px;
+    margin-bottom: -80px;
+  }
+
+  .bottom-container {
+    background-color: $col_background_bottom_gray;
+    display: flex;
+    height: 80px;
+    padding: 24px;
+    justify-content: end;
+    flex-shrink: 0;
+
+    .alert-container {
+      width: 820px;
+      padding-right: 28px;
+      margin-top: -10px;
+
+    }
+  }
+}
+
+.discard-button {
+  height: 32px;
+  width: 300px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  flex: 1 0 0;
+  border-radius: 4px;
+  border: 1px solid $col_border_gray;
+  background: $col_button_discard;
+}
+
+.discard-button ::content {
+  color: $col_black;
+  text-align: center;
+  font-feature-settings: 'rclt' off;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.disabled-discard-button {
+  border-radius: 3px;
+  border: 1px solid $col_border_gray;
+  color: $col_black;
+  background: $col_button_disabled;
+}
+
+.apply-button {
+  height: 32px;
+  width: 300px;
+  margin-left: 28px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  flex: 1 0 0;
+  border-radius: 4px;
+  border: 1px solid $col_border_gray;
+  background: $col_button_primary;
+}
+
+.apply-button ::content {
+  color: $col_white;
+  text-align: center;
+  font-feature-settings: 'rclt' off;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.apply-import-button {
+  border-radius: 3px;
+  border: 1px solid $col_border_gray;
+  color: $col_black;
+  background: $col_button_disabled;
+}

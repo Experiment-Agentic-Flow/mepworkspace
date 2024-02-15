@@ -4,14 +4,14 @@ import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-a
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EMPTY, of } from 'rxjs';
-import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('EstimateExportStateService', () => {
-  const closeoutFacadeStub = MockService(CloseoutFacade,{
+  const closeoutFacadeStub = MockService(CloseoutFacade, {
     closeoutState$: EMPTY,
   });
   const drawingsFacadeStub = <any>{
@@ -29,7 +29,7 @@ describe('EstimateExportStateService', () => {
   };
 
   const projectsFacadeStub = <any>{
-    selectedProject$: of(<any>{name: 'test project'}),
+    selectedProject$: of(<any>{ name: 'test project' }),
   };
 
   beforeEach(() =>
@@ -112,14 +112,14 @@ describe('EstimateExportStateService', () => {
 
   it('should return selectedProject$ from projects facade', () => {
     const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
-    projectsFacade.selectedProject$ = of(<any>{name: 'test project!'});
+    projectsFacade.selectedProject$ = of(<any>{ name: 'test project!' });
 
     const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
 
     const emit = [];
     subject.selectedProject$.subscribe((result) => emit.push(result));
 
-    expect(emit[0]).toEqual(<any>{name: 'test project!'});
+    expect(emit[0]).toEqual(<any>{ name: 'test project!' });
   });
 
   it('should getSummary on click', () => {

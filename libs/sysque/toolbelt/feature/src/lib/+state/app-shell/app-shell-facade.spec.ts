@@ -1,6 +1,6 @@
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
 import { AppShellFacade } from "./app-shell-facade";
-import { InitializeHangerSpecifications, InitializeRootPath, InitializeSystemInfo, InitializeToolbeltAccordionGroups, ShowSysquePopupAction, setAddFittingModeAction } from "../toolbelt.actions";
+import { InitializeHangerSpecifications, InitializeRootPath, InitializeSystemInfo, InitializeToolbeltAccordionGroups, setAddFittingModeAction } from "../toolbelt.actions";
 import { showAddFittingResultPanelAction } from "../curate-search/curate-search-actions";
 import { of } from "rxjs";
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
@@ -8,6 +8,9 @@ import { TestBed } from "@angular/core/testing";
 import { APP_SHELL_FACADE_TOKEN } from "../../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface";
 import { selectAddFittingMode, selectSysquePopup, selectSystemInfo, selectToolBeltItems } from "../tool-belt.selector";
 import { selectShowAddFittingResultPanel } from "../curate-search/curate-search-selector";
+import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
+import { jest } from '@jest/globals';
+import { DownloadFamiliesReturnCodes } from "../../models/download-families-return-codes";
 
 describe('AppShellFacade', () => {
     let store: MockStore;
@@ -17,7 +20,10 @@ describe('AppShellFacade', () => {
       getStorage: jest.fn().mockReturnValue('testValue'),
       updateStorage: jest.fn().mockReturnValue('testValue'),
     }
-  
+    let backendServiceMock = <BackendService><unknown>{
+      downloadMissingFamilies: jest.fn().mockReturnValue(true),
+      checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+    }
   
     let appShellFacade = {
       notifySelectorChange: {
@@ -33,9 +39,9 @@ describe('AppShellFacade', () => {
           provideMockStore(),
           { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
           { provide: LocalStorageService, useValue: localStorageService },
+          { provide: BackendService, useValue: backendServiceMock }
         ],
       });
-  
       store = TestBed.inject(MockStore);
       facade = TestBed.inject(AppShellFacade);
     });
@@ -82,7 +88,6 @@ it('should get storage value on getStorage call', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeHangerSpecifications());
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeRootPath());
   });
-
 
   it('should dispatch ShowSysquePopupAction on dispatchShowSysquePopupAction call', () => {
     const action = { type: 'TEST_ACTION' };
@@ -181,6 +186,24 @@ it('should get storage value on getStorage call', () => {
     facade.InitializeRootPath();
   
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeRootPath());
+  });
+
+  it('should call backendService.downloadMissingFamilies and return the result', () => {
+    const spy = jest.spyOn(facade, 'downloadMissingFamilies').mockReturnValue(true);
+
+    const result = facade.downloadMissingFamilies();
+
+    expect(spy).toHaveBeenCalled();
+    expect(result).toBe(true);
+  });
+
+  it('should call backendService.checkIfMissingFamilies and return the result', () => {
+    const spy = jest.spyOn(facade, 'checkIfMissingFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+
+    const result = facade.checkIfMissingFamilies();
+
+    expect(spy).toHaveBeenCalled();
+    expect(result).toBe(DownloadFamiliesReturnCodes.Download);
   });
 
 });

@@ -1,5 +1,6 @@
 {
   "cancel": "Cancel",
+  "save": "Save",
   "estimates": {
     "createEstimate": "Create Job",
     "filterEstimates": "Filter jobs",
@@ -44,8 +45,6 @@
       "MetricScale": "Metric (centimeters, meters)",
       "UsScale": "Imperial (feet, inches)"
     },
-    "mcaaLaborTranslationKey": "MCAA Labor",
-    "trimbleLaborTranslationKey": "Trimble Labor",
     "createEstimateButton": "Create job",
     "nameRequired": "Name is required",
     "saveEstimateButton": "Save job",
@@ -99,5 +98,7 @@
     "electrical": "Electrical"
   },
   "projectPlaceholder": "Select Project",
-  "createNewProject": "Create New Project"
+  "selectProject": "Select Project",
+  "createNewProject": "Create New Project",
+  "changeAssociatedProject": "Change Associated Project"
 }

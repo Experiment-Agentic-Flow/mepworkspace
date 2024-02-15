@@ -5,7 +5,7 @@ import { EditSubtotalComponent } from './edit-subtotal.component';
 import { SimpleChange } from '@angular/core';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { TotalsPageItem, TotalsPageItemType } from '../../../../data/totalspageitem';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ChangeMethod, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 
 describe('EditSubtotalComponent', () => {
@@ -14,10 +14,18 @@ describe('EditSubtotalComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, UiCommonModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        UiCommonModule
+      ],
       declarations: [EditSubtotalComponent],
       providers: [      
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
   });

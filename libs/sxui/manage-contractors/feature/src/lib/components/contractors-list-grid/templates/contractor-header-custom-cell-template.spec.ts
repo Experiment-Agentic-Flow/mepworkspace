@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxTemplateModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContractorHeaderCustomCellTemplateComponent } from './contractor-header-custom-cell-template';
 
 @Component({
@@ -101,7 +100,6 @@ describe('HeaderCustomTemplateComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [ContractorHeaderCustomCellTemplateComponent, WrapperComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 

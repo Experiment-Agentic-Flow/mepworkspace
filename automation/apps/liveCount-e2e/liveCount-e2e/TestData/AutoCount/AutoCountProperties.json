@@ -58,5 +58,29 @@
     "originalRotation": "104/104",
     "ninetyDegreeRotation": "104/104",
     "customRotation": "104/104"
+  },
+  {
+    "automatedTakeoffSearchName": "Duplex - GFCI",
+    "automatedTakeoffSearchCount": "21/21"
+  },
+  {
+    "automatedTakeoffSearchName": "Duplex - Standard",
+    "automatedTakeoffSearchCount": "57/57"
+  },
+  {
+    "automatedTakeoffSearchName": "Duplex - Weatherproof-GFCI",
+    "automatedTakeoffSearchCount": "4/4"
+  },
+  {
+    "automatedTakeoffSearchName": "Quadruplex - Standard",
+    "automatedTakeoffSearchCount": "2/2"
+  },
+  {
+    "automatedTakeoffSearchName": "Singleplex - Standard",
+    "automatedTakeoffSearchCount": "1/1"
+  },
+  {
+    // Validate auto count search result name from review panel for scenario: Create a new Primary AutoCount search with default layer, style and using 90° rotation with 70% confidence 
+    "autoCountSearchResultNameReviewPanel": "A1 90° Rotation 70%"
   }
 ]

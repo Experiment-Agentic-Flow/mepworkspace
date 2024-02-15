@@ -1,6 +1,6 @@
 import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MaterialDetailsComponent } from './material-details.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -11,14 +11,6 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { UnitConversionService } from '../../services/unit-conversion.service';
-
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => { }),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
 
 @Directive({
   selector: '[mepSpinner]',

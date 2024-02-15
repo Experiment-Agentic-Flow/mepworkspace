@@ -42,13 +42,13 @@ describe('TakeoffLibraryStateService', () => {
   describe('currency$', () => {
     it('should provide the estimates currency as a string', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.currency$ = of(Currency.CHF);
+      estimatesFacade.currency$ = of(Currency.USD);
       const subject = TestBed.inject(TakeoffLibraryStateService) as TakeoffLibraryStateService;
 
       let result;
       subject.currency$.subscribe((currency) => (result = currency));
 
-      expect(result).toEqual('CHF');
+      expect(result).toEqual('USD');
     });
   });
 });

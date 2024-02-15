@@ -1,47 +1,42 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { DistributorContactModel } from '@hcworkspace/sxui/manage-contractors/model';
-import isEqual from 'lodash/isEqual';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { DistributorUserModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
   selector: 'mep-sxui-point-of-contact-list',
   templateUrl: './point-of-contact-list.component.html',
   styleUrls: ['./point-of-contact-list.component.scss']
 })
-export class PointOfContactListComponent implements OnChanges {
+export class PointOfContactListComponent {
   basePath: string = '/assets/images/';
-  @Input() userList: DistributorContactModel[] = [];
+  @Input() userList: DistributorUserModel[];
   @Input() showDeleteIcon: boolean = false;
-  @Output() updatedUserList = new EventEmitter();
+  @Output() onUserDelete: EventEmitter<number> = new EventEmitter();
+  @Output() onUserSettingsChange: EventEmitter<DistributorUserModel> = new EventEmitter();
 
   constructor() {
   };
 
-  ngOnChanges(changes: SimpleChanges) {
-    const { userList } = changes;
-
-    if (!isEqual(userList.previousValue, userList.currentValue)) {
-      this.updatedUserList.emit(this.userList);
-    }
-  }
-
   deleteUser(id: number) {
-    this.userList = this.userList.filter(data => data.id != id);
-    this.updatedUserList.emit(this.userList);
+    this.onUserDelete.emit(id);
   }
 
-  onClickNotification(selectedUser: DistributorContactModel) {
-    selectedUser.notificationFlag = !selectedUser.notificationFlag;
+  onClickNotification(selectedUser: DistributorUserModel) {
+    const modifiedUser = { ...selectedUser };
 
-    if (!selectedUser.notificationFlag) {
-      selectedUser.attachmentFlag = false;
+    modifiedUser.notificationFlag = !modifiedUser.notificationFlag;
+
+    if (!modifiedUser.notificationFlag) {
+      modifiedUser.attachmentFlag = false;
     }
+
+    this.onUserSettingsChange.emit(modifiedUser);
   }
 
-  onClickAttachment(selectedUser: DistributorContactModel) {
+  onClickAttachment(selectedUser: DistributorUserModel) {
     selectedUser.attachmentFlag = !selectedUser.attachmentFlag;
   }
 
-  getNotificationImageUrl(selectedUser: DistributorContactModel) {
+  getNotificationImageUrl(selectedUser: DistributorUserModel) {
     if (selectedUser?.notificationFlag) {
       return this.basePath + 'active-notification.svg';
     } else {
@@ -49,7 +44,7 @@ export class PointOfContactListComponent implements OnChanges {
     }
   }
 
-  getAttachmentImageUrl(selectedUser: DistributorContactModel) {
+  getAttachmentImageUrl(selectedUser: DistributorUserModel) {
     if (selectedUser?.attachmentFlag) {
       return this.basePath + 'active-attachment.svg';
     } else {

@@ -7,7 +7,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { OrderListGridComponent } from './order-list-grid.component';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -122,10 +122,18 @@ describe('OrderListGridComponent', () => {
     } as ProcurementPage<OrderSummaryResponse>
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), MEPAppliedResultFilterComponent],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, MEPAppliedResultFilterComponent
+      ],
       declarations: [OrderListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrderListGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
         { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
@@ -163,9 +171,33 @@ describe('OrderListGridComponent', () => {
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     });
 
-    it('should set the "No Data" message when there is no data available', () => {
+    it('should set the "No Data" message when there is no data available and stop spinner', () => {
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      const component = fixture.componentInstance;
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
+      ordersFacade.orderSummaries$ = of(undefined);
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual('en.orders.orderListGrid.noData');
+
+      expect(mepGrid.gridOptions.noDataText).toEqual('orders.orderListGrid.noData');
+      expect(component.isLoading).toEqual(false);
+    });
+
+    it('should populate grid with data received from server and stop spinner', () => {
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      const component = fixture.componentInstance;
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
+      mockOrderSummaries.totalPages = 1;
+      ordersFacade.orderSummaries$ = of(mockOrderSummaries);
+
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.dataSource).toEqual(mockOrderSummaries.items);
+      expect(component.isLoading).toEqual(false);
     });
 
     it('should exclude projectName column from grid when it is configured not to show it', () => {

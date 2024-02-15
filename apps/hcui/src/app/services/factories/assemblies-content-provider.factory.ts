@@ -29,23 +29,18 @@ export class AssembliesContentProviderFactory {
   ) {
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureTopazDiscoveryUK$,
       this.appSettingsFacade.selectedIndustries$,
       this.assembliesFacade.selectedRootFolderName$,
     ]).pipe(
       take(1),
       map(
-        ([isUKLicense, isTopazDiscoveryUKEnabled, industries, selectedRootFolderName]: [
-          boolean,
+        ([isUKLicense, industries, selectedRootFolderName]: [
           boolean,
           DiscriminatorIndustry[],
           DiscriminatorIndustry
         ]) => {
           const contentProviders: ContentProvider[] = [];
           if (isUKLicense) {
-            if (!isTopazDiscoveryUKEnabled) {
-              return contentProviders;
-            }
             switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
               case DiscriminatorIndustry.Electrical: {
                 contentProviders.push(this.discoveryUKElectricalProvider);

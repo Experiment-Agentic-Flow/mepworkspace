@@ -7,7 +7,7 @@ import { ProjectModel, ProjectResponse, ProjectStatus } from '@hcworkspace/share
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
@@ -150,7 +150,15 @@ describe('ProjectsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       declarations: [
         ProjectsComponent,
         MepSpinnerDirectiveStub,
@@ -160,7 +168,6 @@ describe('ProjectsComponent', () => {
       ],
       providers: [
         { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ProjectSharedFeatureStateServiceInterface, useFactory: () => stateServiceStub },

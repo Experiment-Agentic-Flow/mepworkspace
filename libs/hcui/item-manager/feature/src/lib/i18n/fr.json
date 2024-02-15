@@ -14,10 +14,6 @@
       "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
       "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
     },
-    "languages": {
-      "languageGermanSwitzerland": "Allemand (Suisse)",
-      "languageFrenchSwitzerland": "Français (Suisse)"
-    },
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "loadFavoriteError": "loadFavoriteError",
     "saveFavoriteListItemError": "Erreur lors de l'ajout de l'article dans la liste ",

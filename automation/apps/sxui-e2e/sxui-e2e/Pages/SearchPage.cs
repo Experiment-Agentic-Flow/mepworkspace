@@ -73,6 +73,8 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilToastSuccessAddItemIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastSuccessAddItem);
 
+    public void WaitUntilToastSuccessAddItemIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessAddItem);
+
     #endregion Methods
   }
 }

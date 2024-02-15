@@ -1,7 +1,6 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   CreateOrdersRequest,
-  OrderEmailRequestModel,
   OrderSummaryResponse,
   ProcurementPage,
   ResolutionEnum,
@@ -55,7 +54,7 @@ export const refreshOrderSummaries = createAction('[Orders] Refresh Order Summar
 
 export const loadOrderSummaries = createAction(
   '[Orders] Load Order Summaries',
-  props<{ pageNumber: number; pageSize: number }>()
+  props<{ projectId: string; pageNumber: number; pageSize: number }>()
 );
 
 export const loadOrderSummariesSuccess = createAction(
@@ -82,24 +81,12 @@ export const saveOrderLinesFailure = createAction('[Orders] Save Order Lines Fai
 
 export const sendOrder = createAction(
   '[Orders] Send Order',
-  props<{ emailRequest: OrderEmailRequestModel }>()
+  props<{ contractorName: string }>()
 );
 
 export const refreshStatus = createAction('[Orders] Refresh Status');
 
 export const loadOrdersByOrderIds = createAction('[Orders] Load Orders By Order Ids', props<{ orderIds: string[] }>());
-
-export const loadOrderSummariesByProjectId = createAction(
-  '[Orders] Load Order Summaries By ProjectId',
-  props<{ projectId: string; pageNumber: number; pageSize: number }>()
-);
-
-export const loadOrderSummariesByProjectIdSuccess = createAction(
-  '[Orders] Load Order Summaries By ProjectId Success',
-  props<{ orderSummaries: ProcurementPage<OrderSummaryResponse> }>()
-);
-
-export const loadOrderSummariesByProjectIdFailure = createAction('[Orders] Load Order Summaries By ProjectId Failure');
 
 export const loadProjectInfo = createAction('[Orders] Load Project Info', (projectInfo: ProjectInfo) => ({ projectInfo }));
 
@@ -138,6 +125,10 @@ export const setOrdersBreadcrumbs = createAction(
   '[Orders] Set Orders BreadCrumbs',
   props<{ ordersBreadcrumbs: Breadcrumb[] }>()
 );
+
+export const addNewBreadcrumb = createAction('[Orders] Add New Breadcrumb', props<{ orderBreadcrumb: Breadcrumb }>());
+
+export const ordersBreadcrumbsChanged = createAction('[Orders] Orders Breadcrumbs Changed', props<{ index: number }>());
 
 export const confirmOrderSuccess = createAction('[Orders] Confirm Order Success');
 

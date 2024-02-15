@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 import { TakeoffOptionsComponent } from './takeoff-options.component';
@@ -22,9 +22,16 @@ describe('TakeoffOptionsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TakeoffOptionsComponent, DxButtonTestDoubleComponent],
-      imports: [HttpClientTestingModule, TranslocoTestingModule],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: DrawingsFacade,
           useFactory: () => drawingsFacadeStub,

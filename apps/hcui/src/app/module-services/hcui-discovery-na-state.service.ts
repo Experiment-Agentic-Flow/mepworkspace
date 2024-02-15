@@ -9,6 +9,6 @@ export class HcuiDiscoveryNAStateService extends StateService {
   access3DViewer$: Observable<boolean>;
   constructor(private licenseFacade: LicenseFacade) {
     super();
-    this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_Access3DViewer));
+    this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => false));
   }
 }

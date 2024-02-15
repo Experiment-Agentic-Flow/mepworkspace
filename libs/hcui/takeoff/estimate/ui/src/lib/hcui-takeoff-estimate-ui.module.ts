@@ -28,7 +28,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
     DxNumberBoxModule,
     RouterModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,

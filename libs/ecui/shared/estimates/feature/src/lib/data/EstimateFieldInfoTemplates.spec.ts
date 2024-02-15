@@ -6,7 +6,15 @@ import { TypeId } from './TypeId';
 describe('EstimateFieldInfoTemplates', () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+            ],
             providers: [
                 { provide: TranslocoService, useValue: <any>{translate() {}} }
             ]

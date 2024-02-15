@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 export class WindowWrapper {
     private _verticalScrollBarWidth: number;

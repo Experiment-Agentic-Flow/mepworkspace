@@ -9,7 +9,6 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
-import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 
 @Injectable()
@@ -21,7 +20,6 @@ export class TakeoffAuditTrailGridConfigFactory {
     private gridConfigNAMechancial: TakeoffAuditTrailGridNaMechanicalConfig,
     private gridConfigNAElectrical: TakeoffAuditTrailGridNaElectricalConfig,
     private gridConfigUK: TakeoffAuditTrailGridUkConfig,
-    private gridConfigSwiss: TakeoffAuditTrailGridSwissConfig,
     private translocoService: TranslocoService,
     private stateService: StateService
   ) {
@@ -41,8 +39,6 @@ export class TakeoffAuditTrailGridConfigFactory {
         return this.gridConfigNAElectrical.options;
       case ContentViewType.UK:
         return this.gridConfigUK.options;
-      case ContentViewType.Swiss:
-        return this.gridConfigSwiss.options;
     }
   };
 
@@ -54,8 +50,6 @@ export class TakeoffAuditTrailGridConfigFactory {
         return this.gridConfigNAElectrical.getSourceFilterValues();
       case ContentViewType.UK:
         return this.gridConfigUK.getSourceFilterValues();
-      case ContentViewType.Swiss:
-        return this.gridConfigSwiss.getSourceFilterValues();
     }
   };
 

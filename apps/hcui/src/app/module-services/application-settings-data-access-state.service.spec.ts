@@ -5,11 +5,6 @@ import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 
 describe('ApplicationSettingsDataAccessStateService', () => {
-  const luckinsSetupService = <any>{
-    createCustomer() {},
-    createContractManagementDb() {},
-  };
-
   const licenseFacade = <any>{
     featureFlagData$: of(),
   };

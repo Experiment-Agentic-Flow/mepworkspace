@@ -13,5 +13,7 @@ export const selectCircuitList = (projectName: string, panelName: string) =>
     state.circuitList);
 
     export const selectValidElementSelection = createSelector(selectApplyPanelDataState, (state) => state.validSelection);
+
+    export const applyPaneldataResult = createSelector(selectApplyPanelDataState, (state) => state.validSelection);
  
 

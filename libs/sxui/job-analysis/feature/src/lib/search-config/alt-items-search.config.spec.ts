@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AltItemsSearchConfig } from './alt-items-search.config';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
@@ -16,7 +16,15 @@ describe('AltItemsSearchConfig', () => {
 
     altItemsSearchConfig = new AltItemsSearchConfig('', '', null, mockColumns);
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AltItemsSearchConfig,
         {
@@ -26,7 +34,6 @@ describe('AltItemsSearchConfig', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

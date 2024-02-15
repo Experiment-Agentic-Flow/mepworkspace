@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -18,14 +18,19 @@ describe('ManageContentListComponent', () => {
     contentListManagementService.checkListExists = () => of(false);
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
-      providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
-        { provide: ContentListManagementService, useValue: contentListManagementService },
+      imports: [
+        DevExtremeModule,
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
+      providers: [{ provide: ContentListManagementService, useValue: contentListManagementService }],
       declarations: [ManageContentListComponent],
     }).compileComponents();
   });
@@ -46,7 +51,7 @@ describe('ManageContentListComponent', () => {
     it('should call closeEstimatePopUp', () => {
       initializeComponent();
 
-      spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.closePopup, 'emit');
 
       component.onClosedPopup();
 
@@ -84,8 +89,8 @@ describe('ManageContentListComponent', () => {
     it('should not close the dialog if the form is invalid', () => {
       initializeComponent();
 
-      spyOnProperty(component.manageListForm, 'valid').and.returnValue(false);
-      spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.manageListForm, 'valid', 'get').mockReturnValue(false);
+      jest.spyOn(component.closePopup, 'emit');
 
       component.onSubmit();
 
@@ -106,8 +111,8 @@ describe('ManageContentListComponent', () => {
 
         component.manageListForm.get('listDescription').setValue('listName');
         component.manageListForm.get('addTopLevelList').setValue(input.addTopLevelListCheckboxValue);
-        spyOn(component.closePopup, 'emit');
-        spyOn(component.addList, 'emit');
+        jest.spyOn(component.closePopup, 'emit');
+        jest.spyOn(component.addList, 'emit');
         component.onSubmit();
 
         expect(component.addList.emit).toHaveBeenCalledWith(mockListData);
@@ -126,8 +131,8 @@ describe('ManageContentListComponent', () => {
       component.selectedList = { id: '1', description: 'test', hasChildren: true } as ContentList;
       component.isEditModeEnabled = true;
       component.manageListForm.get('listDescription').setValue('listName');
-      spyOn(component.closePopup, 'emit');
-      spyOn(component.editList, 'emit');
+      jest.spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.editList, 'emit');
       component.onSubmit();
 
       expect(component.editList.emit).toHaveBeenCalledWith(mockListData);
@@ -139,8 +144,8 @@ describe('ManageContentListComponent', () => {
 
       component.selectedList = { id: '1', description: 'test', hasChildren: true } as ContentList;
       component.isEditModeEnabled = true;
-      spyOn(component.closePopup, 'emit');
-      spyOn(component.editList, 'emit');
+      jest.spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.editList, 'emit');
       component.onSubmit();
 
       expect(component.editList.emit).not.toHaveBeenCalled();
@@ -150,8 +155,8 @@ describe('ManageContentListComponent', () => {
     it('should not emit addList event if the form is invalid and edit mode is disabled', () => {
       initializeComponent();
 
-      spyOn(component.closePopup, 'emit');
-      spyOn(component.addList, 'emit');
+      jest.spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.addList, 'emit');
       component.onSubmit();
 
       expect(component.addList.emit).not.toHaveBeenCalled();

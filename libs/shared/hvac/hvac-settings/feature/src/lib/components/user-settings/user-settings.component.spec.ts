@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing";
 import { StateService } from '../../application-services/state.service';
 import { Router } from "@angular/router";
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { MockService } from "ng-mocks";
 import { UserSettingsComponent } from './user-settings.component';
@@ -27,6 +27,21 @@ describe('UserSettingsComponent', () => {
   let component: UserSettingsComponent;
   let fixture: ComponentFixture<UserSettingsComponent>;
 
+  const translocoServiceStub = MockService(TranslocoService, <any>{
+    selectTranslate(key) {
+      return of(key);
+    },
+    translate(key) {
+      return key;
+    },
+    config: {
+      availableLangs: ['en-en'],
+      defaultLang: 'en-en',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  });
+
   beforeEach(async(() => {
     mockStateService = MockService(StateService, {
       saveUserSettings: function () { },
@@ -36,11 +51,13 @@ describe('UserSettingsComponent', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: StateService, useFactory: () => mockStateService },
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, MepSpinnerDirectiveStub,UserSettingsComponent],
+      imports: [
+        TranslocoLocaleModule, MepSpinnerDirectiveStub, UserSettingsComponent
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
@@ -72,7 +89,7 @@ describe('UserSettingsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.isSpinnerVisible).toBeFalse();
+      expect(component.isSpinnerVisible).toBeFalsy();
     });
   });
 
@@ -82,7 +99,7 @@ describe('UserSettingsComponent', () => {
 
     beforeEach(() => {
       routerStub = <Router>TestBed.inject(Router);
-      routeSpy = spyOn(routerStub, 'navigateByUrl');
+      routeSpy = jest.spyOn(routerStub, 'navigateByUrl');
     });
 
     describe('onUserSettingsFormSubmit', () => {

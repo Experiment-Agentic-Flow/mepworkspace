@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -72,13 +72,18 @@ describe('CreateEstimateComponent', () => {
           FormsModule,
           HttpClientTestingModule,
           UiCommonModule,
-          TranslocoTestingModule,
-          TranslocoLocaleModule.forRoot(),
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          TranslocoLocaleModule,
         ],
         declarations: [CreateEstimateComponent],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+            { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
           { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
           { provide: UnitRepository, useFactory: () => unitRepositoryStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },

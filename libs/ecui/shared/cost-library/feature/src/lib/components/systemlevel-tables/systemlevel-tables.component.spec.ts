@@ -11,7 +11,7 @@ import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-a
 import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Router, ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UiCommonModule, BsConfirmModalComponent, ConfirmModalData, BaseModalData, BsSimpleModalComponent, SnackbarEntryActionType, SnackbarEntryMessageType, DropdownItem, BsDropdownComponent, MoreMenuComponent, TextInputErrorComponent, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
@@ -184,8 +184,14 @@ describe('SystemlevelTablesComponent', () => {
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         StoreModule.forRoot({}),
         RouterTestingModule.withRoutes([
           { path: 'libraries/wbs/wbsType', component: WbsComponent }
@@ -193,7 +199,6 @@ describe('SystemlevelTablesComponent', () => {
 
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },

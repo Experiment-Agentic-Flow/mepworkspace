@@ -34,7 +34,6 @@ export class LaborComponent implements OnInit, OnDestroy {
   showDirectLaborTotal: boolean;
   alive = true;
   isUKLicense: boolean;
-  isCHLicense: boolean;
   returnToLaborVisible: boolean;
   estimateId: string;
 
@@ -46,25 +45,22 @@ export class LaborComponent implements OnInit, OnDestroy {
   ) {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
       this.isUKLicense = featureFlagData.TruEst_UKLicense;
-      this.isCHLicense = featureFlagData.TruEst_SwissLicense;
     });
   }
 
   public get indirectLabourGridPaddingColumns_Css() {
     if (this.isUKLicense) {
       return 'col-2';
-    } else if (this.isCHLicense) {
-      return 'col-1';
-    }
+    } 
+
     return null;
   }
 
   public get indirectLabourGridMainContent_Css(): string {
     if (this.isUKLicense) {
       return 'col-8';
-    } else if (this.isCHLicense) {
-      return 'col-10';
-    }
+    } 
+    
     return 'col-12';
   }
 

@@ -3,7 +3,6 @@ import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devex
 import { ThumbnailCellTemplateComponent } from './thumbnail-cell-template.component';
 import { DxDataGridModule,DxTemplateModule } from 'devextreme-angular';
 import { Component, Pipe, PipeTransform } from '@angular/core';
-import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -35,7 +34,6 @@ describe('ThumbnailCellTemplateComponent', () => {
         DxTemplateTestDoubleDirective,
         WrapperComponent,
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 

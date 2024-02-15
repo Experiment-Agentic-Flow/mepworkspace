@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
 import { DimensionsGridConfig } from './dimensions-grid-config';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
@@ -22,11 +22,17 @@ describe('DimensionsGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         DimensionsGridConfig,
         DimensionsGridColumnDefinition, //Remove also transloco if this is mocked
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
@@ -36,9 +42,8 @@ describe('DimensionsGridConfig', () => {
   });
 
   describe('getGridOptions', () => {
-
-    ['Round', 'Rectangular'].forEach((shapeI) => {
-      it('should provide the right columns to the grid', () => {
+    test.each(['Round', 'Rectangular'])
+      ('should provide the right columns to the grid', (shapeI) => {
         const dataFields = ['longSideDimension', 'gauges'];
         const config = TestBed.inject(DimensionsGridConfig);
         const shape = shapeI;
@@ -48,6 +53,5 @@ describe('DimensionsGridConfig', () => {
           expect(config.getGridOptions(shape, undefined).columns[index].dataField).toEqual(dataField);
         });
       });
-    });
   });
 });

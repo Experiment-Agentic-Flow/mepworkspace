@@ -12,13 +12,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/spdui/projects/data-access/src/test.ts",
-        "tsConfig": "libs/spdui/projects/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/spdui/projects/data-access/karma.conf.js"
+        "jestConfig": "libs/spdui/projects/data-access/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/spdui-projects-data-access"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/spdui-projects-data-access"
+      ]
     }
   },
   "generators": {

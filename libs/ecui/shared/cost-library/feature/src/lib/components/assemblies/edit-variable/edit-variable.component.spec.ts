@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { EditVariableComponent } from './edit-variable.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
@@ -53,11 +53,19 @@ describe('EditVariableComponent', () => {
         InputLabelComponent,
         TextInputErrorComponent,
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule ],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, FormsModule 
+      ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
   });

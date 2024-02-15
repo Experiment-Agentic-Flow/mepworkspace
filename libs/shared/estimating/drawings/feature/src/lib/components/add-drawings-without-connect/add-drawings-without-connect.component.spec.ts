@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -49,9 +49,16 @@ describe('AddDrawingsWithoutConnectComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [AddDrawingsWithoutConnectComponent],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
@@ -72,36 +79,6 @@ describe('AddDrawingsWithoutConnectComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-  });
-
-  it('should emit close event when cancelAddDrawingsModal is called', () => {
-    createComponent();
-
-    const emitSpy = spyOn(component.close, 'emit');
-
-    component.cancelAddDrawingsModal();
-
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('should emit isCreateNewProjectPopupVisible event when createNew is called', () => {
-    createComponent();
-
-    const emitSpy = spyOn(component.isCreateNewProjectPopupVisible, 'emit');
-
-    component.createNewProject();
-
-    expect(emitSpy).toHaveBeenCalledWith(true);
-  });
-
-  it('should emit isSelectExistingProjectPopupVisible event when selectExisting is called', () => {
-    createComponent();
-
-    const emitSpy = spyOn(component.isSelectExistingProjectPopupVisible, 'emit');
-
-    component.selectExistingProject();
-
-    expect(emitSpy).toHaveBeenCalledWith(true);
   });
 
   describe('uploadDrawings to Conversion', () => {

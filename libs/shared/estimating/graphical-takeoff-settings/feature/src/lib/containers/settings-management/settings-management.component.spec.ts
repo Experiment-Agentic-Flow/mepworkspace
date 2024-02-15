@@ -10,10 +10,11 @@ import {
   PolarSettings,
   SegmentLengths,
   VerticalLengths,
-  verticalLength
+  verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -88,8 +89,14 @@ describe('SettingsManagementComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
         DevextremeTestDoublesModule,
       ],
       declarations: [
@@ -102,10 +109,10 @@ describe('SettingsManagementComponent', () => {
         MockComponent(SettingsToolbarComponent),
         MockComponent(ScalesSettingsComponent),
         MockComponent(MaximumZoomLevelComponent),
+        MockComponent(SymbolPointsOverviewComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Location, useValue: locationStub },
       ],
     }).compileComponents();

@@ -2,19 +2,12 @@ import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model'
 import { symbolPointsQuery } from './symbol-points.selectors';
 
 describe('SymbolPoints Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
-  const getSymbolPointsId = (it) => it['id'];
-
   let state;
   let stateNotLoaded;
   const symbolPoints: SymbolPoint[] = [
-    {
-      id: '1',
-      name: 'primary',
-      tags: [],
-      url: '',
-      fileType: '',
-    },
+    { id: '1', name: 'primary', tags: [], url: '', fileType: '', isDefault: false },
+    { id: '5', name: 'default symbol point', tags: [], url: '', fileType: '', isDefault: true },
+    { id: '4', name: 'company symbol point', tags: [], url: '', fileType: '', isDefault: false },
   ];
   beforeEach(() => {
     state = {
@@ -23,7 +16,12 @@ describe('SymbolPoints Selectors', () => {
         loaded: true,
         selectedSymbolPointIds: ['1', '2'],
         loadedSelectedSymbolPointIds: true,
-        loadedupdatedSymbolPointIds: true,
+        loadedUpdatedSymbolPointIds: true,
+
+        companySelectedSymbolPointIds: ['3', '4'],
+        companySelectedDefaultSymbolPointIds: ['5', '6'],
+        loadedCompanySelectedSymbolPointIds: false,
+        savedCompanySymbolPointIds: false,
       },
     };
     stateNotLoaded = {
@@ -32,7 +30,7 @@ describe('SymbolPoints Selectors', () => {
         loaded: false,
         selectedSymbolPointIds: null,
         loadedSelectedSymbolPointIds: false,
-        loadedupdatedSymbolPointIds: false,
+        loadedUpdatedSymbolPointIds: false,
       },
     };
   });
@@ -40,7 +38,11 @@ describe('SymbolPoints Selectors', () => {
   describe('SymbolPoints Selectors', () => {
     it('getSymbolPoints should return all symbolPoints', () => {
       const result = symbolPointsQuery.getSymbolPoints(state);
-      expect(result).toEqual([{ id: '1', name: 'primary', tags: [], url: '', fileType: '' }]);
+      expect(result).toEqual([
+        { id: '1', name: 'primary', tags: [], url: '', fileType: '', isDefault: false },
+        { id: '5', name: 'default symbol point', tags: [], url: '', fileType: '', isDefault: true },
+        { id: '4', name: 'company symbol point', tags: [], url: '', fileType: '', isDefault: false },
+      ]);
     });
 
     it('should call getSymbolPoints when all symbol points are null or undefined', () => {
@@ -87,14 +89,30 @@ describe('SymbolPoints Selectors', () => {
 
     it('getSelectedSymbolPoints should return selected symbol points ', () => {
       const result = symbolPointsQuery.getSelectedSymbolPoints(state);
+      const expected = [{ id: '1', name: 'primary', tags: [], url: '', fileType: '', isDefault: false }];
+      expect(result).toEqual(expected);
+    });
+
+    it('getCompanySelectedSymbolPointIds should return company selected symbol point IDs', () => {
+      const result = symbolPointsQuery.getCompanySelectedSymbolPointIds(state);
+      expect(result).toEqual(['3', '4']);
+    });
+
+    it('getCompanySelectedDefaultSymbolPointIds should return company selected default symbol point IDs', () => {
+      const result = symbolPointsQuery.getCompanySelectedDefaultSymbolPointIds(state);
+      expect(result).toEqual(['5', '6']);
+    });
+
+    it('getCompanyAllSelectedSymbolPointIds should return company all selected symbol point IDs', () => {
+      const result = symbolPointsQuery.getCompanyAllSelectedSymbolPointIds(state);
+      expect(result).toEqual(['5', '6', '3', '4']);
+    });
+
+    it('getCompanyAllSelectedSymbolPoints should return company all selected symbol points', () => {
+      const result = symbolPointsQuery.getCompanyAllSelectedSymbolPoints(state);
       const expected = [
-        {
-          id: '1',
-          name: 'primary',
-          tags: [],
-          url: '',
-          fileType: '',
-        },
+        { id: '5', name: 'default symbol point', tags: [], url: '', fileType: '', isDefault: true },
+        { id: '4', name: 'company symbol point', tags: [], url: '', fileType: '', isDefault: false },
       ];
       expect(result).toEqual(expected);
     });

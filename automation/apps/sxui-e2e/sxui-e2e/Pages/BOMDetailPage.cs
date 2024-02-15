@@ -33,6 +33,7 @@ namespace sxui_e2e.Pages
     private By _byGridFieldSupplierName = By.CssSelector("[data-test-field='supplierName']");
     private By _byGridFieldSupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
     private By _byItemsSelected = By.Id("showItemsSelected");
+    private By _byModalYesDeleteButton = By.Id("modalSubmit");
     private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _byStatusBackground = By.CssSelector(".status-background");
@@ -45,13 +46,10 @@ namespace sxui_e2e.Pages
     public void ClickAddNewItemsButton() => ActionsHelper.Click(_byButtonAddNewItems);
 
     public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_byBOMDeleteItem);
-
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
-
-    public void ClickCheckbox() => ActionsHelper.Click(_byCheckbox, index: 0);
-
+    public void ClickCheckbox(int index= 0) => ActionsHelper.Click(_byCheckbox, index);
     public void ClickGetPricesButton() => ActionsHelper.Click(_byButtonGetPricesButton);
-
+    public void ClickYesDeleteButton() => ActionsHelper.Click(_byModalYesDeleteButton);
     public void ClickOrderButton() => ActionsHelper.Click(_byButtonOrder);
 
     public void MoveScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
@@ -62,21 +60,19 @@ namespace sxui_e2e.Pages
 
     public string ReturnItemCount() => ActionsHelper.ReturnText(_byItemsSelected);
 
-    public string ReturnItemDescription() => ActionsHelper.ReturnText(_byGridFieldItemDescription);
-
+    public string ReturnItemDescription(int index) => ActionsHelper.ReturnText(_byGridFieldItemDescription, index: index);
     public string ReturnManufacturerName(int index) => ActionsHelper.ReturnText(_byGridFieldManufacturerName, index: index);
 
     public string ReturnNumberOfOrders() => ActionsHelper.ReturnText(_byNumberOfOrders);
 
-    public string ReturnOrderedQuantity() => ActionsHelper.ReturnText(_byGridFieldOrderedQuantity);
-
-    public string ReturnOutstandingQuantity() => ActionsHelper.ReturnText(_byGridFieldOutstandingQuantity);
+    public string ReturnOrderedQuantity(int index) => ActionsHelper.ReturnText(_byGridFieldOrderedQuantity, index: index);
+    public string ReturnOutstandingQuantity(int index) => ActionsHelper.ReturnText(_byGridFieldOutstandingQuantity, index: index);
 
     public string ReturnProjectName() => ActionsHelper.ReturnText(_byBreadcrumbProjectName);
 
     public string ReturnProjectNameFromDropdown() => ActionsHelper.ReturnText(_byBreadcrumbDropdownItem);
 
-    public string ReturnRequiredQuantity() => ActionsHelper.ReturnText(_byGridFieldRequiredQuantity);
+    public string ReturnRequiredQuantity(int index) => ActionsHelper.ReturnText(_byGridFieldRequiredQuantity, index: index);
 
     public string ReturnSupplierName() => ActionsHelper.ReturnText(_byGridFieldSupplierName);
 

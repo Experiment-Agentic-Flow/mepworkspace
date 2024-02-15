@@ -5,7 +5,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EstimateGridComponent } from './estimate-grid.component';
@@ -24,12 +24,19 @@ describe('EstimateGridComponent', () => {
     spyOnAllFunctions(estimatesFacade);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [EstimateGridComponent, MockComponent(MEPGridComponent), MockComponent(MepToolbarComponent)],
       providers: [
         { provide: MepDialogService, useValue: dialogService },
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
@@ -54,7 +61,7 @@ describe('EstimateGridComponent', () => {
           showPopupOnClick: false,
           template: 'createAction',
           location: 'after',
-          text: 'en.mepEstimates.estimates.createEstimate',
+          text: 'mepEstimates.estimates.createEstimate',
         } as MEPToolbarItem,
       ];
 
@@ -128,7 +135,7 @@ describe('EstimateGridComponent', () => {
           location: 'after',
           showPopupOnClick: false,
           template: 'createAction',
-          text: 'en.mepEstimates.estimates.createEstimate',
+          text: 'mepEstimates.estimates.createEstimate',
         })
       );
     });
@@ -366,7 +373,7 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged({ selectedRowsData: [estimate] } as any);
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('en.mepEstimates.estimates.copyButtonTooltip');
+        expect(tooltip).toEqual('mepEstimates.estimates.copyButtonTooltip');
       });
     });
 
@@ -384,7 +391,7 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged({} as any);
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltip) => {
-        expect(tooltip).toEqual('en.mepEstimates.estimates.disabledCopyButtonTooltip');
+        expect(tooltip).toEqual('mepEstimates.estimates.disabledCopyButtonTooltip');
       });
     });
   });

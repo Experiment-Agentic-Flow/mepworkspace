@@ -1,6 +1,6 @@
 Feature: Search
 
-Search feature tests
+Starting from the Search page, perform various tests that use the search feature
 
 @Search
 Scenario: Add Items to Existing BOM

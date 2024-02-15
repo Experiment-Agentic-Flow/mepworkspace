@@ -25,8 +25,14 @@ describe(`Filter ${ChipComponent.name}`, () => {
         FormsModule,
         HttpClientModule,
         UiCommonModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
       ]
     }).compileComponents();
   });

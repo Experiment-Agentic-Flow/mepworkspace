@@ -86,7 +86,7 @@ namespace hcui_e2e.Pages.SearchAndReplace
       WaitForCatalogNumberHeaderToBeVisible();
     }
 
-    public bool IsSelectSizeDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropDown, Times.THREE_SECONDS);
+    public bool IsSelectSizeDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropDown);
 
     public void ClickSelectSize() => ActionsHelper.Click(_bySelectSizeDropDown);
 

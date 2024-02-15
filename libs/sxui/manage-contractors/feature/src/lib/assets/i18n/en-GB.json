@@ -61,7 +61,7 @@
     "updateRelationsDetailsFailure": "Failed to update the relations details"
   },
   "assignPointOfContactsDialog": {
-    "assignPointOfContactsSuccess": "Contact(s) successfully assigned",
-    "assignPointOfContactsFailure": "Contact(s) was not successfully assigned"
+    "updateContactsInformationSuccess": "Contact(s) information successfully updated",
+    "updateContactsInformationFailure": "Contact(s) information was not successfully updated"
   }
 }

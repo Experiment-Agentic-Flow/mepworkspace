@@ -4,7 +4,7 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
@@ -34,7 +34,15 @@ describe('DrawingCompareSidePanelComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         DrawingCompareSidePanelComponent,
         MockComponent(MepInfographicComponent),
@@ -44,7 +52,6 @@ describe('DrawingCompareSidePanelComponent', () => {
         MockComponent(OverlaySettingsComponent)
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
         { provide: CanvasManager, useValue: canvasManager },
       ],
@@ -295,7 +302,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       component.onShowOverlayClicked({ show: true, overlayId: '456' });
     
       expect(component.activeDrawingName).toEqual("active-drawing");
-      expect(component.overlayDrawingName).toEqual('en.sharedAnnotations.drawingCompare.deletedDrawing');
+      expect(component.overlayDrawingName).toEqual('sharedAnnotations.drawingCompare.deletedDrawing');
     });
   })
 

@@ -12,7 +12,7 @@
       <input type="text" [(ngModel)]="id" placeholder="{{data.textId}}" [disabled]="invalidSelection" class="id-input" (input)="onUserInputChanged()" />
     </div>
     <div style="margin-top: 20px; width: 100%;">
-      <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false"
+      <sysque-alert [alertType]="alertType" [message]="warningMessage" [isDissmisible]="false" [showAlertName]="true"
         *ngIf="warningMessage"></sysque-alert>
     </div>
   </div>

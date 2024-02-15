@@ -1,6 +1,4 @@
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ItemManagerFacade } from './item-manager.facade';
-import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerService } from '../services/item-manager.service';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
@@ -8,6 +6,7 @@ import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { map, catchError, concatMap, withLatestFrom, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable()
 export class ItemManagerEffects {
@@ -16,8 +15,7 @@ export class ItemManagerEffects {
       private translocoService: TranslocoService,
       private itemManagerService: ItemManagerService,
       private itemManagerFacade: ItemManagerFacade,
-      private regionService: MepFeatureApi,
-      private toastService: ToastService
+      private toastService: MepToastService
   ) {}
 
   loadFolder$ = createEffect(() => this.actions$.pipe(

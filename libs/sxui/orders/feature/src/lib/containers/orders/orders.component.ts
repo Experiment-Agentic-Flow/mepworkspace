@@ -17,7 +17,6 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import {
-  OrderEmailRequestModel,
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
@@ -27,7 +26,6 @@ import {
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
-import { OrderTemplateService } from '../../services/order-template.service';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -49,10 +47,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private contractorName: string;
-  private requestorName: string;
-  private contractorContactDetails: string;
-  private numberOfItems: string;
-  private readonly ADDRESS: string = 'mep@buildings.trimble.com';
 
   order: OrderResponse;
   isOrdered: boolean;
@@ -86,16 +80,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
-    private orderTemplateService: OrderTemplateService,
     private navigationFacade: NavigationFacade,
     private actions$: Actions
-  ) {
-    const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
-
-    if (breadCrumbs?.length > 0) {
-      this.ordersFacade.setOrdersBreadcrumbs(breadCrumbs);
-    }
-  }
+  ) { }
 
   ngOnInit() {
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
@@ -128,18 +115,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.stateService.selectedCustomer$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedCustomer) => {
       this.contractorName = selectedCustomer.accountName;
     });
-
-    this.stateService.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
-      this.contractorContactDetails = sessionToken.email;
-      this.requestorName = sessionToken.name;
-    });
-
-    this.ordersFacade.activeOrderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeOrderLines) => {
-      if (activeOrderLines) {
-        this.numberOfItems = activeOrderLines.length.toString();
-      }
-    });
-
+    
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
         filter(([order, _]) => !!order),
@@ -293,6 +269,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     }
 
     return of(true);
+  }
+
+  onItemSelected($event: any) {
+    this.hasUnsavedChanges$.pipe(take(1), filter((hasChanges) => !hasChanges)).subscribe((_) => {
+        this.ordersFacade.ordersBreadcrumbsChanged($event);
+    });
   }
 
   private setupBreadCrumbs() {
@@ -600,7 +582,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.sendOrder();
+        this.saveOrder(false, true);
       });
   }
 
@@ -638,30 +620,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private sendOrder() {
     this.isBusy = true;
-    const language = this.translocoService.getActiveLang();
-    const emailRequest: OrderEmailRequestModel = {
-      htmlContent: this.orderTemplateService.generateTemplate(
-        this.translocoService.translate(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.emailTemplate`, {
-          contractorName: this.contractorName,
-          contractorContactDetails: this.contractorContactDetails,
-          projectName: this.order.projectName,
-          needByDate: new Date(this.order.requiredByDate).toLocaleDateString(language),
-          numberOfItems: this.numberOfItems,
-          purchaseOrderId: this.order.number,
-        })
-      ),
-      subject: this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.emailSubject`),
-      fromDetails: {
-        fromAddress: this.ADDRESS,
-        fromName: this.translocoService.translate('orders.sendOrder.emailFromName', {
-          name: this.ADDRESS,
-        }),
-        contractorName: this.contractorName,
-        requestorName: this.requestorName,
-      },
-    };
-
-    this.ordersFacade.sendOrder(emailRequest);
+    this.ordersFacade.sendOrder(this.contractorName);
 
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
@@ -681,7 +640,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  async saveOrder(isConvertedToOrder = false) {
+  async saveOrder(isConvertedToOrder = false, sendAfterSave = false) {
     const number = this.order.number;
     this.isBusy = true;
 
@@ -702,6 +661,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.toastService.success(this.translocoService.translateObject('orders.convertToOrderSuccess', { number }), null, 1000);
       } else {
         this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'saveQuoteSuccess': 'saveOrderSuccess'}`), null, 1000);
+      }
+      if (sendAfterSave) {
+        this.sendOrder();
       }
     });
 

@@ -20,7 +20,7 @@ public class QuoteHelper : BasePageModel
 
   private readonly BOMCreation _bOMCreation;
   private readonly BOMDetailPage _bOMDetailPage;
-  private readonly BOMHelper _bOMHelper;
+  private readonly BomHelper _bOMHelper;
   private readonly Dictionary<QuotesFields, int> _itemsInQuote = new();
   private readonly OrderHelper _orderHelper;
   private readonly ProjectFields _projectFields;
@@ -41,8 +41,9 @@ public class QuoteHelper : BasePageModel
   private readonly Spinners _spinner;
   private readonly WebDriverManager _webDriverManager;
 
+  public static string QuoteNumber { get; set; }
 
-  public QuoteHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, OrderHelper orderHelper, ProjectHelper projectHelper,
+  public QuoteHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, OrderHelper orderHelper, ProjectHelper projectHelper,
     QuoteDetailPage quoteDetailPage, Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
   {
     var orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
@@ -104,10 +105,11 @@ public class QuoteHelper : BasePageModel
     _bOMHelper.CreateBOM(_bOMCreation);
     _bOMDetailPage.WaitUntilBOMGroupingVisible();
     _bOMDetailPage.WaitUntilCheckBoxVisible();
-    _bOMDetailPage.ClickCheckbox();
+    _bOMDetailPage.ClickCheckbox(0);
     _quoteDetailPage.WaitUntilCreateQuoteButtonClickable();
     _quoteDetailPage.ClickCreateQuoteButton();
     _quoteDetailPage.WaitUntilSaveButtonClickable();
+    QuoteNumber = ActionsHelper.ReturnText(_quoteDetailPage._byQuoteNumber);
   }
   public void SubmitQuote()
   {
@@ -146,6 +148,5 @@ public class QuoteHelper : BasePageModel
       Assert.Equal(kvp.Key.Quantity, ActionsHelper.ReturnText(_quoteDetailPage._byQuantityValue, kvp.Value));
     }
   }
-
   #endregion
 }

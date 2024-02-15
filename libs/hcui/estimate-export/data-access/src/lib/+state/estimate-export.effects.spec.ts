@@ -8,7 +8,7 @@ import * as EstimateExportActions from './estimate-export.actions';
 import { EstimateExportService } from '../services/estimate-export.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../aplication-services/state.service';
 import { Bom } from '../models/bom.model';
 import { MockService } from 'ng-mocks';
@@ -37,10 +37,17 @@ describe('ExportEstimateEffects', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoLocaleModule.forRoot(), TranslocoTestingModule],
+      imports: [TranslocoLocaleModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         ExportEstimateEffects,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateExportService, useFactory: () => estimateExportService },

@@ -24,7 +24,16 @@ describe(ViewPopupComponent.name, () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
+      imports: [FormsModule, RouterTestingModule, UiCommonModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        HttpClientModule
+      ],
       declarations:[ViewPopupComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub }

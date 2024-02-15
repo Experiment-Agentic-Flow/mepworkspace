@@ -198,17 +198,20 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "apps/csui/src/test.ts",
-        "polyfills": "apps/csui/src/polyfills.ts",
-        "tsConfig": "apps/csui/tsconfig.spec.json",
-        "karmaConfig": "apps/csui/karma.conf.js",
-        "styles": [],
-        "scripts": [],
+        "jestConfig": "apps/csui/jest.config.ts",
         "assets": ["apps/csui/src/favicon.ico", "apps/csui/src/assets"]
       },
-      "outputs": ["{workspaceRoot}/testreports/csui"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/csui"
+      ]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

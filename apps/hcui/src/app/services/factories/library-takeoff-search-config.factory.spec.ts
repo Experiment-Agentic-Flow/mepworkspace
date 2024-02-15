@@ -2,8 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { BuildingDataSearchConfigFactory } from '@hcworkspace/hcui/content-provider/building-data/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/hcui/content-provider/item-library/feature';
-import { LuckinsSearchConfigFactory } from '@hcworkspace/hcui/content-provider/luckins/feature';
-import { LuckinsComponentProvider } from '@hcworkspace/hcui/content-provider/luckins/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
@@ -25,11 +23,8 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
       getSearchConfig: () => of(libraryConfig),
     });
-    const luckinsSearchConfigFactory = MockService(LuckinsSearchConfigFactory);
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-      isCHLicenseFlag$: new BehaviorSubject(false),
-      featureTopazDiscoveryUK$: new BehaviorSubject(false),
       featureDevTopazDiscoveryNAMech$: new BehaviorSubject(false),
     });
 
@@ -40,7 +35,6 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
         { provide: ItemLibrarySearchConfigFactory, useFactory: () => itemLibrarySearchConfigFactory },
-        { provide: LuckinsSearchConfigFactory, useFactory: () => luckinsSearchConfigFactory },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
@@ -51,7 +45,6 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const expectedConfigs = [componentConfig, libraryConfig];
 
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(true);
     licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
@@ -72,7 +65,6 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const expectedConfigs = [componentConfig, libraryConfig];
 
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(true);
     licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const estimateFacade = TestBed.inject(EstimatesFacade);
@@ -82,47 +74,6 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
       .withArgs(TopazComponentProvider.MechanicalUK)
       .and.returnValue(of(componentConfig));
-
-    const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
-    let actualConfigs: ContentSearchProviderConfig[];
-    subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
-
-    expect(actualConfigs.length).toEqual(2);
-    expect(actualConfigs).toEqual(expectedConfigs);
-  });
-
-  it('should provide Item Library and Luckins configuration when the license is UK and the UK Discovery flag is disabled', () => {
-    const luckinsConfig = { providerKey: 'Luckins' } as any;
-    const expectedConfigs = [luckinsConfig, libraryConfig];
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(false);
-    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
-
-    const luckinsSearchConfigFactory = TestBed.inject(LuckinsSearchConfigFactory);
-    spyOn(luckinsSearchConfigFactory, 'getSearchConfig')
-      .withArgs(LuckinsComponentProvider.Luckins)
-      .and.returnValue(of(luckinsConfig));
-
-    const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
-    let actualConfigs: ContentSearchProviderConfig[];
-    subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
-
-    expect(actualConfigs.length).toEqual(2);
-    expect(actualConfigs).toEqual(expectedConfigs);
-  });
-
-  it('should provide Item Library and Luckins IGH configuration when the license is CH', () => {
-    const luckinsIGHConfig = { providerKey: 'LuckinsIGH' } as any;
-    const expectedConfigs = [luckinsIGHConfig, libraryConfig];
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.isCHLicenseFlag$ = new BehaviorSubject(true);
-
-    const luckinsSearchConfigFactory = TestBed.inject(LuckinsSearchConfigFactory);
-    spyOn(luckinsSearchConfigFactory, 'getSearchConfig')
-      .withArgs(LuckinsComponentProvider.LuckinsIGH)
-      .and.returnValue(of(luckinsIGHConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
     let actualConfigs: ContentSearchProviderConfig[];

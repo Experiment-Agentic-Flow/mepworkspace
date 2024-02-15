@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { EquipmentSection } from './equipment-section';
@@ -8,10 +8,19 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 describe('EquipmentSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         EquipmentSection,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        provideTranslocoLocale(),
       ],
     });
   });
@@ -63,28 +72,28 @@ describe('EquipmentSection', () => {
 
       expect(equipmentData).toEqual(<any>{
         equipment: {
-          translatedHeader: 'en.estimateExport.finalPricing.equipment',
+          translatedHeader: 'estimateExport.finalPricing.equipment',
           childRows: [
             {
               cellValue: '247.50',
-              translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
+              translatedHeader: 'estimateExport.finalPricing.rentalEquipmentHeader',
             },
           ],
           deleteRow: false,
         },
         equipment_total: <any>{
           cellValue: '272.25',
-          translatedHeader: 'en.estimateExport.finalPricing.total ($):',
+          translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: false,
         },
         equipment_subtotal: {
           cellValue: '247.50',
-          translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: false,
         },
         equipment_adjustment: {
           cellValue: '10%',
-          translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):',
+          translatedHeader: 'estimateExport.finalPricing.adjustment (%):',
           deleteRow: false,
         },
       });
@@ -145,9 +154,9 @@ describe('EquipmentSection', () => {
 
       const equipmentData = equipmentSection.getData(closeOutState, estimate);
 
-      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Forklift', '1', 'en.estimateExport.finalPricing.rateTypeList.weeks');
-      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Portaloo', '7', 'en.estimateExport.finalPricing.rateTypeList.days');
-      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Fence', '5', 'en.estimateExport.finalPricing.rateTypeList.months');
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Forklift', '1', 'estimateExport.finalPricing.rateTypeList.weeks');
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Portaloo', '7', 'estimateExport.finalPricing.rateTypeList.days');
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Fence', '5', 'estimateExport.finalPricing.rateTypeList.months');
 
       expect(equipmentData.equipment.childRows.length).toEqual(3);
       expect(equipmentData.equipment.childRows[0].cellValue).toEqual('250.00');
@@ -181,23 +190,23 @@ describe('EquipmentSection', () => {
 
       expect(subContractorsData).toEqual(<any>{
         equipment: {
-          translatedHeader: 'en.estimateExport.finalPricing.equipment',
+          translatedHeader: 'estimateExport.finalPricing.equipment',
           childRows: [],
           deleteRow: true,
         },
         equipment_total: {
           cellValue: '0.00',
-          translatedHeader: 'en.estimateExport.finalPricing.total ($):',
+          translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: true,
         },
         equipment_subtotal: {
           cellValue: '0.00',
-          translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):',
+          translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: true,
         },
         equipment_adjustment: {
           cellValue: '0%',
-          translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):',
+          translatedHeader: 'estimateExport.finalPricing.adjustment (%):',
           deleteRow: true,
         },
       });

@@ -52,7 +52,13 @@ describe('EstimateItem', () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
             imports: [
-                TranslocoTestingModule,
+                TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
                 FormulasModule
             ],
             providers: [

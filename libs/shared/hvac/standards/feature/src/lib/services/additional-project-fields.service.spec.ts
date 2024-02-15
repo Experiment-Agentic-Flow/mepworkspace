@@ -373,30 +373,28 @@ describe('AdditionalProjectFieldsService', () => {
   });
 
   describe('whitespaceValidator()', () => {
-    [
+    test.each([
       { control: null, expected: { whitespace: true } },
       { control: { value: null }, expected: { whitespace: true } },
       { control: { value: '   ' }, expected: { whitespace: true } },
       { control: { value: '' }, expected: { whitespace: true } },
-    ].forEach(({ control, expected }) => {
-      it(`should return an error when control value is falsy or whitespace`, () => {
+    ])
+      (`should return an error when control value is falsy or whitespace`, ({ control, expected }) => {
         const service = TestBed.inject(AdditionalProjectFieldsService);
         const mockControl = control as any;
         const result = service.whitespaceValidator(mockControl);
         expect(result).toEqual(expected);
-      });
     });
 
-    [
+    test.each([
       { control: { value: 'asdf' }, expected: null },
       { control: { value: '   asdf    qwerty    ' }, expected: null },
-    ].forEach(({ control, expected }) => {
-      it(`should return null when control value is valid`, () => {
+    ])
+      (`should return null when control value is valid`, ({ control, expected }) => {
         const service = TestBed.inject(AdditionalProjectFieldsService);
         const mockControl = control as any;
         const result = service.whitespaceValidator(mockControl);
         expect(result).toBe(expected);
       });
-    });
   });
 });

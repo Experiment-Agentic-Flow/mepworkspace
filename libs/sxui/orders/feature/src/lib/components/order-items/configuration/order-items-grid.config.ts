@@ -17,9 +17,11 @@ export class OrderItemsGridConfig {
       this.columnDefinitions.componentName,
       this.columnDefinitions.size,
       this.columnDefinitions.costCode,
+      this.columnDefinitions.quantity,
+      this.columnDefinitions.uomQuantity,
+      this.columnDefinitions.unitPrice,
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.supplierPrice,
-      this.columnDefinitions.quantity,
       this.columnDefinitions.supplierQuantity,
       this.columnDefinitions.resolution
     ];

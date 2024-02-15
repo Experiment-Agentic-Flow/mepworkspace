@@ -25,6 +25,9 @@ export interface ViewLoad {
   loadType?: LoadType;
   loading?: Loading;
   disconnection?: EarthFaultDisconnectionTime;
+  diversity?: Diversity;
+  cableSizing?: CableSizing;
+  voltageDrop?: VoltageDrop;
 }
 
 export interface LoadOptions {
@@ -33,6 +36,9 @@ export interface LoadOptions {
   loading?: LoadingOptions;
   disconnection?: EarthFaultDisconnectionTimeOptions;
   regulation?: Regulation;
+  diversity?: DiversityOptions;
+  cableSizing?: CableSizingOptions;
+  voltageDrop?: VoltageDropOptions;
   nonEditableProperties: string[];
   unrestrictedProperties: string[];
 }
@@ -88,6 +94,20 @@ export interface Loading {
   current: number;
   powerFactor: number;
   thirdHarmonic: number;
+}
+
+export interface Diversity {
+  diversityFactor: number;
+  isDuty: boolean;
+}
+
+export interface CableSizing {
+  maxCableSize: number | null;
+}
+
+export interface VoltageDrop {
+  limitPercentage: number;
+  useGlobalLimit: boolean;
 }
 
 export interface LoadTypeOptions {
@@ -161,6 +181,24 @@ export interface LoadingOptions {
   current: NumberOptions;
   powerFactor: NumberOptions;
   thirdHarmonic: NumberOptions;
+}
+
+export interface DiversityOptions {
+  diversityFactor: NumberOptions;
+  isDuty: BooleanOptions;
+  calculatedDiversityFactor: number;
+}
+
+export interface CableSizingOptions {
+  maxCableSize: SelectionOptions<number | null>;
+  isConnectedToCable: boolean;
+  isAutoCableSize: boolean;
+  fixedCableSize: number | null;
+}
+
+export interface VoltageDropOptions {
+  limitPercentage: NumberOptions;
+  useGlobalLimit: BooleanOptions;
 }
 
 export interface CalculatedValues {

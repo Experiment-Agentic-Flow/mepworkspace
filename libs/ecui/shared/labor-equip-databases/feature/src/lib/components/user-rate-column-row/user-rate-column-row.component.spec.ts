@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { LabEqUserRateColumnRowComponent } from "./user-rate-column-row.component";
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoTestingModule } from "@ngneat/transloco";
 import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
@@ -26,11 +26,18 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
   beforeEach(async() => {
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), TranslocoTestingModule],
+      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [LabEqUserRateColumnRowComponent],
       providers: [
         { provide: Store },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub }
       ]
     }).compileComponents();

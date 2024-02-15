@@ -6,4 +6,5 @@ export interface ResultsToDraw {
   matches: MatchExtended[];
   style?: Style;
   layerId?: string;
+  sourceName?: string;
 }

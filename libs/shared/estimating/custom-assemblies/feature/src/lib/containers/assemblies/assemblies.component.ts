@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -27,7 +27,7 @@ import { featureScopeFactory } from '../../transloco.scope';
     AssembliesGridComponent,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
     AngularSplitModule,
-    TranslocoModule
+    TranslocoDirective
   ],
   providers: [
     {

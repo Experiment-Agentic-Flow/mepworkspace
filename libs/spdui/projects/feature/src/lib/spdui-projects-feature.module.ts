@@ -6,8 +6,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
 
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
@@ -28,8 +27,7 @@ export const projectRoutes: Route[] = [
   imports: [
     CommonModule,
     SharedPlatformProjectsFeatureModule,
-    TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoDirective,
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,

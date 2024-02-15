@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ConnectDrawingsDropdownFoldersComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EMPTY, of } from 'rxjs';
@@ -88,14 +88,19 @@ describe('DrawingsListPanelComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         FeatureToggleModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         RouterTestingModule,
         FormsModule,
         MockModule(ScrollingModule),
       ],
       declarations: [DrawingsListPanelComponent, MockComponent(ConnectDrawingsDropdownFoldersComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DetachedGraphicalTakeoffStore, useValue: detachedGraphicalTakeOffStore },
         { provide: StateService, useValue: stateService },
         { provide: Router, useValue: router },
@@ -125,9 +130,9 @@ describe('DrawingsListPanelComponent', () => {
       expect(component.drawingSearchText).toEqual('');
       expect(component.filteredDrawings).toEqual(currentDrawings);
       expect(component.statusItems).toEqual({
-        0: 'en.drawingsFeature.newDrawingList.drawingStatus.none',
-        1: 'en.drawingsFeature.newDrawingList.drawingStatus.inProgress',
-        2: 'en.drawingsFeature.newDrawingList.drawingStatus.complete',
+        0: 'drawingsFeature.newDrawingList.drawingStatus.none',
+        1: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
+        2: 'drawingsFeature.newDrawingList.drawingStatus.complete',
       });
     });
 

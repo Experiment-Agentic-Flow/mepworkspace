@@ -11,10 +11,10 @@ import { initialState } from './orders.reducer';
 
 import {
   CreateOrdersRequest,
-  OrderEmailRequestModel,
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
+  Paginated,
   ProjectInfo,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
@@ -270,6 +270,18 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('isLoadOrderSuccess$', () => {
+    it('should capture load order success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isLoadOrderSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.loadOrderSuccess({ orderResponse: mockOrder1, orderLineResponse: { items: [mockOrderLine] } as Paginated<OrderLineResponse> }));
+
+      expect(emits[0]).toEqual(OrdersActions.loadOrderSuccess({ orderResponse: mockOrder1, orderLineResponse: { items: [mockOrderLine] } as Paginated<OrderLineResponse> }));
+    });
+  });
+
   describe('isCreateOrdersSuccess$', () => {
     it('should capture create orders success action', () => {
       const subject = TestBed.inject(OrdersFacade);
@@ -412,11 +424,11 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
+      const contractorName = 'testContractorName';
 
-      subject.sendOrder(emailRequest);
+      subject.sendOrder(contractorName);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ emailRequest }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ contractorName }));
     });
   });
 
@@ -499,9 +511,9 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      subject.loadOrderSummaries(1, 1);
+      subject.loadOrderSummaries('1', 1, 1);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrderSummaries({ pageNumber: 1, pageSize: 1 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber: 1, pageSize: 1 }));
     });
 
     it('should dispatch an action to load order summaries with default pageNumber and pageSize', () => {
@@ -512,7 +524,7 @@ describe('OrdersFacade', () => {
       subject.loadOrderSummaries();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        OrdersActions.loadOrderSummaries({ pageNumber: 1, pageSize: 100 })
+        OrdersActions.loadOrderSummaries({ projectId: '', pageNumber: 1, pageSize: 100 })
       );
     });
   });
@@ -541,32 +553,6 @@ describe('OrdersFacade', () => {
     });
   });
 
-  describe('loadOrderSummariesByProjectId', () => {
-    it('should dispatch an action to load order summaries by projectId with provided projectId, pageNumber and pageSize', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(OrdersFacade);
-      subject.loadOrderSummariesByProjectId('1', 1, 1);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        OrdersActions.loadOrderSummariesByProjectId({ projectId: '1', pageNumber: 1, pageSize: 1 })
-      );
-    });
-
-    it('should dispatch an action to load order summaries by projectId with default projectId, pageNumber and pageSize', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(OrdersFacade);
-      subject.loadOrderSummariesByProjectId();
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        OrdersActions.loadOrderSummariesByProjectId({ projectId: '', pageNumber: 1, pageSize: 100 })
-      );
-    });
-  });
-
   describe('setOrdersBreadcrumbs', () => {
     it('should dispatch an action to set orders breadcrumbs', () => {
       const storeMock = TestBed.inject(Store);
@@ -577,6 +563,34 @@ describe('OrdersFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs: [{ name: 'orders', path: '/orders' }] })
+      );
+    });
+  });
+
+  describe('addNewBreadcrumb', () => {
+    it('should dispatch an action to add new breadcrumb', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.addNewBreadcrumb({ name: 'orders', path: '/orders' });
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.addNewBreadcrumb({ orderBreadcrumb: { name: 'orders', path: '/orders' } })
+      );
+    });
+  });
+
+  describe('ordersBreadcrumbsChanged', () => {
+    it('should dispatch an action to change breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.ordersBreadcrumbsChanged(2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.ordersBreadcrumbsChanged({ index: 2 })
       );
     });
   });

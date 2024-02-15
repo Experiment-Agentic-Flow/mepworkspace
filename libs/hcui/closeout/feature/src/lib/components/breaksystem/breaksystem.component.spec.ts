@@ -4,8 +4,8 @@ import { BreaksystemComponent } from './breaksystem.component';
 import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakdownPayloadModel, Breakdown } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 
 describe('BreaksystemComponent', () => {
   let component: BreaksystemComponent;
@@ -49,10 +49,19 @@ describe('BreaksystemComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [BreaksystemComponent, SignedDecimalPipe],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DevextremeTestDoublesModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade }
+        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+        provideTranslocoLocale(),
       ]
     })
       .compileComponents();

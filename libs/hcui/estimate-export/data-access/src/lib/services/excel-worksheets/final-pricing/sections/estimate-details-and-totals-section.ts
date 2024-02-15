@@ -70,12 +70,12 @@ export class EstimateDetailsAndTotalsSection {
       laborUnits: {
         cellValue: estimate.laborUnits,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.laborUnits'),
-        removableRowForRegion: ['UK', 'CH'],
+        removableRowForRegion: ['UK'],
       },
       measurementUnits: {
         cellValue: estimate.measurementSystem,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.measurementUnits'),
-        removableRowForRegion: ['UK', 'CH'],
+        removableRowForRegion: ['UK'],
       },
       globalFinalMarkupsAndTotal: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.globalFinalMarkupsAndTotal'),

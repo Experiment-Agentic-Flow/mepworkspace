@@ -1,10 +1,11 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
 import { StateService } from "../../../application-services/state.service";
 import { UnitEditorComponent, UnitCustomEditor } from './unit-editor.component';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UiCommonModule, UnitSearchProvider, SuggestionSelection, UnitSearchType, ViewSettingsDto } from '@hcworkspace/ecui/ui-common';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe(UnitEditorComponent.name, () => {
     let component: UnitEditorComponent;
@@ -19,7 +20,17 @@ describe(UnitEditorComponent.name, () => {
         };
 
         await TestBed.configureTestingModule({
-            imports: [UiCommonModule, StoreModule.forRoot({})],
+            imports: [
+                UiCommonModule,
+                StoreModule.forRoot({}),
+                TranslocoTestingModule.forRoot({
+                    langs: { en: {} },
+                    translocoConfig: {
+                      availableLangs: ['en'],
+                       defaultLang: 'en',
+                    }
+                  }),
+            ],
             declarations: [UnitEditorComponent],
             providers: [
                 { provide: Store },

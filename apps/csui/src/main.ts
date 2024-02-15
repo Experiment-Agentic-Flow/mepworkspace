@@ -10,11 +10,11 @@ import { navigationConfig } from './app/module-configs/navigation.config';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { TranslocoRootModule } from './app/transloco-root.module';
 import { loggerConfig } from './app/module-configs/logger.config';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
+import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { userSettingsConfig } from './app/module-configs/user-settings.config';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
@@ -150,9 +150,8 @@ bootstrapApplication(AppComponent, {
       SharedTermsOfServiceDataAccessModule,
       SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
       TranslocoModule,
-      TranslocoLocaleModule.forRoot(),
+      TranslocoLocaleModule,
       SharedLegacyLoggerModule.forRoot(loggerConfig),
-      TranslocoRootModule,
       SharedApplicationLoginOrchestrationDataAccessModule,
       SharedLegacyUiModule,
       SharedUserInterfaceMepNavigationBreadcrumbsModule,
@@ -176,6 +175,11 @@ bootstrapApplication(AppComponent, {
       provide: TERMS_CONFIG_COMMON_TAG,
       useFactory: () => environment.termsCommonTag,
     },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader
+    }),
+    provideTranslocoLocale(),
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,

@@ -17,7 +17,7 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot()
+    TranslocoLocaleModule
   ],
   declarations: [ KeyQuantityTypeTableComponent]
 })

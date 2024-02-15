@@ -1,15 +1,22 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemTypeComponent } from './item-type.component';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
 describe('ItemTypeComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [ItemTypeComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
@@ -31,7 +38,7 @@ describe('ItemTypeComponent', () => {
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemType']`))
       .nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemType.itemType');
+    expect(fieldLabel.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemType.itemType');
   });
 
   it('should display the inputted item type', () => {
@@ -64,7 +71,7 @@ describe('ItemTypeComponent', () => {
     const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemType']`))
       .nativeElement as HTMLTextAreaElement;
 
-    expect(inputElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemType.placeholder');
+    expect(inputElement.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemType.placeholder');
   });
 
   it('should ONLY display the item type as a label when isEditable is false', () => {

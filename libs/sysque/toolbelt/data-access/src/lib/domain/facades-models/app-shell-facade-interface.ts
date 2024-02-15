@@ -1,20 +1,25 @@
 import { InjectionToken } from "@angular/core";
 import { Observable } from "rxjs";
 import { SystemInfo } from "../system-info";
-import { ToolGroup } from "@hcworkspace/sysque/toolbelt/feature";
+import { SysquePopupConfig, ToolGroup } from "@hcworkspace/sysque/toolbelt/feature";
+import { DownloadFamiliesReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes";
+import { ElectricalSettingsReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes";
 
 export interface IAppShellFacade{
-  dispatchShowSysquePopupAction(action: any ): unknown;
-  selectSysquePopup(): any;
+  dispatchShowSysquePopupAction(action: { sysquePopupConfig: SysquePopupConfig; }) : void;
+  selectSysquePopup(): void;
   selectShowAddFittingResultPanel(): Observable<boolean>;
   selectAddFittingMode(): Observable<boolean>;
   selectSystemInfo(): Observable<SystemInfo[]>;
   selectToolBeltItems(): Observable<ToolGroup[]>;
   getStorage(key: string): string;
-  onDoneAction(): unknown;
-  updateStorage(key: string, value: string): unknown;
+  onDoneAction(): void;
+  updateStorage(key: string, value: string): void;
   initializeData(): void;
-
+  downloadMissingFamilies(): boolean;
+  checkIfMissingFamilies(): DownloadFamiliesReturnCodes;
+  checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes>;
+  sendPopupRoutingAction(itemName: any, width: number, height: number): void; 
 }
 
 export const APP_SHELL_FACADE_TOKEN = new InjectionToken<IAppShellFacade>('APP_SHELL_FACADE_TOKEN');

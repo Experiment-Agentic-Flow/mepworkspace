@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ContactSelectComponent } from './contact-select.component';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
@@ -76,8 +76,15 @@ describe('ContactSelectComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [ContactSelectComponent],
-        imports: [NgSelectModule, SharedUserInterfaceDirectivesModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+        imports: [NgSelectModule, SharedUserInterfaceDirectivesModule, FormsModule, ReactiveFormsModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          })
+        ],
       }).compileComponents();
     })
   );
@@ -566,7 +573,7 @@ describe('ContactSelectComponent', () => {
         tick();
 
         const inputError = fixture.debugElement.query(By.css('.theme-input-error-message'));
-        expect(inputError.nativeElement.outerText).toContain('.contacts.emailAddressRequired');
+        expect(inputError.nativeElement.outerText).toContain('contacts.emailAddressRequired');
       })
     );
   });

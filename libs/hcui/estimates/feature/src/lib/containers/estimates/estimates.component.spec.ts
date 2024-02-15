@@ -8,7 +8,7 @@ import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { EMPTY, of } from 'rxjs';
@@ -62,10 +62,17 @@ describe('EstimatesComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}), TranslocoTestingModule],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [EstimatesComponent, ViewEstimatesStubComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         Store,
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },

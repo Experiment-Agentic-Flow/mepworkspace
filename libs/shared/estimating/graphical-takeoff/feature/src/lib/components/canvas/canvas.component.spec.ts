@@ -22,7 +22,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
@@ -103,9 +103,16 @@ describe('CanvasComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [CanvasComponent, ContextMenuComponentStubComponent],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
@@ -349,9 +356,9 @@ describe('CanvasComponent', () => {
       expect(options.showAdderAndElevation).toBe(undefined);
       expect(options.canvasLock).toBe(false);
       expect(options.callback).toBe(component.callbackDelegate);
-      expect(options.perimeterText).toBe('en.canvas.perimeter');
-      expect(options.areaText).toBe('en.canvas.area');
-      expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
+      expect(options.perimeterText).toBe('canvas.perimeter');
+      expect(options.areaText).toBe('canvas.area');
+      expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
       expect(options.subJobId).toBe('test-sub-job-id');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('test-user-name');
@@ -377,9 +384,9 @@ describe('CanvasComponent', () => {
       expect(options.showAdderAndElevation).toBe(undefined);
       expect(options.canvasLock).toBe(false);
       expect(options.callback).toBe(component.callbackDelegate);
-      expect(options.perimeterText).toBe('en.canvas.perimeter');
-      expect(options.areaText).toBe('en.canvas.area');
-      expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
+      expect(options.perimeterText).toBe('canvas.perimeter');
+      expect(options.areaText).toBe('canvas.area');
+      expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
       expect(options.subJobId).toBe('');
       expect(options.maxZoomLevel).toBe(5);
       expect(options.activeUserName).toBe('');

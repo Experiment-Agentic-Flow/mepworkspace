@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -319,5 +319,47 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId })
     );
+  });
+
+  describe('linkAnnotation', () => {
+    it('should emit link annotation', () => {
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+      const emits = [];
+      const selectedLineItemId = '1';
+      const itemDescription = 'item';
+      const lineItemType = AnnotationGroupType.manualCountTakeoff;
+
+      const mockPayload = {
+        selectedLineItemId,
+        itemDescription,
+        lineItemType,
+      };
+
+      subject.linkAnnotation$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(EstimateTakeoffActions.linkAnnotation(mockPayload));
+
+      expect(emits[0]).toEqual({
+        selectedLineItemId: '1',
+        itemDescription: 'item',
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+        type: '[EstimateTakeoff] Link Annotation',
+      });
+    });
+
+    it('should dispatch an action to link annotation', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+      const selectedLineItemId = '1';
+      const itemDescription = 'item';
+      const lineItemType = AnnotationGroupType.manualCountTakeoff;
+
+      subject.linkAnnotation(selectedLineItemId, itemDescription, lineItemType);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        EstimateTakeoffActions.linkAnnotation({ selectedLineItemId, itemDescription, lineItemType })
+      );
+    });
   });
 });

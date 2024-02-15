@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { take } from 'rxjs/operators';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DesktopAccessTokenGuard } from './desktop-access-token.guard';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -40,7 +40,7 @@ describe('MepAuthGuard', () => {
     const validAuthMarbles = hot('a', { a: 'token' });
     const expected$ = hot('d', { d: true });
 
-    spyOnProperty(mepAuthenticateFacade, 'sessionToken$').and.returnValue(validAuthMarbles);
+    jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
 
     expect(guard.canActivate()).toBeObservable(expected$);
   });
@@ -49,7 +49,7 @@ describe('MepAuthGuard', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     const validAuthMarbles = hot('a', { a: null });
 
-    spyOnProperty(mepAuthenticateFacade, 'sessionToken$').and.returnValue(validAuthMarbles);
+    jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
     expect(guard.canActivate().pipe(take(1)).toPromise()).toBeTruthy();
   });
 });

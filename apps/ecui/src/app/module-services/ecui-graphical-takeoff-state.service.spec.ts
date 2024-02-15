@@ -34,7 +34,15 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         EcuiGraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useValue: annotationsFacadeStub },

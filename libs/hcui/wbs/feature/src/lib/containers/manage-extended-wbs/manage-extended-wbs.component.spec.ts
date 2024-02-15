@@ -8,7 +8,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { CustomRule, RequiredRule } from 'devextreme/ui/validation_rules';
 import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
@@ -50,7 +50,16 @@ describe('ManageExtendedWbsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DevextremeTestDoublesModule
+      ],
       declarations: [
         ManageExtendedWbsComponent,
         SliderPanelComponent,
@@ -61,7 +70,6 @@ describe('ManageExtendedWbsComponent', () => {
       ],
       providers: [
         ManageExtendedWbsGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: WbsStateService, useFactory: () => wbsStateService },
       ],
@@ -304,7 +312,7 @@ describe('ManageExtendedWbsComponent', () => {
         id: placeholderIdForTree2,
         treeId: wbsTree2.id,
         forestId: forestId,
-        nodeName: 'en.workBreakdownStructure.treeNames.emptyCategory',
+        nodeName: 'workBreakdownStructure.treeNames.emptyCategory',
         color: wbsTree2.color,
         isPlaceholderRow: true,
       };

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
@@ -25,11 +25,19 @@ describe('TakeoffPricingComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, FormsModule, ReactiveFormsModule
+      ],
       declarations: [TakeoffPricingComponent, MockComponent(MEPGridComponent)],
       providers: [
         TakeoffPricingGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffPricingFacade, useFactory: () => takeoffPricingFacade },
       ],
     })
@@ -80,19 +88,19 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.price  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.price  ($)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.priceUnit',
+          caption: 'coreTakeoffFeature.takeoffPricing.priceUnit',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
         })
       );
 
@@ -112,19 +120,19 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: true,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.price  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.price  ($)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: true,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.priceUnit',
+          caption: 'coreTakeoffFeature.takeoffPricing.priceUnit',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
         })
       );
     });
@@ -165,14 +173,14 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.columns[0]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.price  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.price  ($)',
           width: '50%',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
+          caption: 'coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
           width: '50%',
         })
       );

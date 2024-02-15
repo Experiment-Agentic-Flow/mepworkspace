@@ -3,7 +3,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateComponent } from './estimate.component';
 import { estCompBeforeEachAsync } from './estimate.component.spec';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 import { DataType } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem, StateService } from '../../..';

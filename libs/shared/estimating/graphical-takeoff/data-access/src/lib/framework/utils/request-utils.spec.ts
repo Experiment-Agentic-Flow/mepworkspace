@@ -1,4 +1,4 @@
-﻿import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RequestUtils } from './request-utils';
 
 describe('RequestUtils', () => {

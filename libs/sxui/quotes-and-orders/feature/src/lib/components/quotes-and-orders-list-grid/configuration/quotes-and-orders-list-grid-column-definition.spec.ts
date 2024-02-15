@@ -1,6 +1,6 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { QuotesAndOrdersListGridColumnDefinition } from './quotes-and-orders-list-grid-column-definition';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TestBed } from '@angular/core/testing';
 import { QuotesAndOrdersCustomCellTemplateComponent } from '../templates/quotes-and-orders-custom-cell-template.component';
 import { QuotesAndOrdersHeaderCustomCellTemplateComponent } from '../templates/quotes-and-orders-header-custom-cell-template';
@@ -11,10 +11,17 @@ import { QuotesAndOrdersActionsCellTemplateComponent } from '../templates/quotes
 describe('QuotesAndOrdersListGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         QuotesAndOrdersListGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

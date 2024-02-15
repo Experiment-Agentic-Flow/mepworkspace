@@ -11,7 +11,7 @@ import {
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -61,14 +61,22 @@ describe('AnnotationDetailsComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        NgSelectModule, FormsModule, ReactiveFormsModule
+      ],
       declarations: [AnnotationDetailsComponent],
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: StateService, useValue: stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 
@@ -216,7 +224,7 @@ describe('AnnotationDetailsComponent', () => {
       expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
         { id: 'noScale', scaleType: ScaleType.NoScale },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.sharedAnnotations.canvas.calibratedScaleName' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedAnnotations.canvas.calibratedScaleName' },
       ]);
       done();
     });
@@ -230,7 +238,7 @@ describe('AnnotationDetailsComponent', () => {
     component.scales$.subscribe((scales) => {
       expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.sharedAnnotations.canvas.calibratedScaleName' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedAnnotations.canvas.calibratedScaleName' },
       ]);
       done();
     });
