@@ -4,34 +4,33 @@
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium"
 >
-  <ng-container *ngIf="hasNoFolders; else selectedFolder">
-    <div id="noFoldersContainer">
-      <div id="noFoldersCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
-        <div id="noFoldersMessage">
-          {{ t('createInitialFolder') }}
+  <ng-container *ngIf="hasNoLists; else selectedList">
+    <div id="noListsContainer">
+      <div id="noListsCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div id="noListsMessage">
+          {{ t('createInitialList') }}
         </div>
-        <div id="noFoldersDescription">
-          {{ t('createInitialFolderDescription') }}
+        <div id="noListsDescription">
+          {{ t('createInitialListDescription') }}
         </div>
       </div>
     </div>
   </ng-container>
 
-  <ng-template #selectedFolder>
-    <ng-container *ngIf="selectedFolderId; else noSelectedFolder">
+  <ng-template #selectedList>
+    <ng-container *ngIf="selectedListId; else noSelectedList">
       <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
     </ng-container>
   </ng-template>
 
-  <ng-template #noSelectedFolder>
-    <div id="noSelectedFolderContainer">
-      <div id="Refactoring identifier">This is the replacement page</div>
-      <div id="noSelectedFolderCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
-        <div id="noSelectedFolderMessage">
-          {{ t('selectFolder') }}
+  <ng-template #noSelectedList>
+    <div id="noSelectedListContainer">
+      <div id="noSelectedListCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div id="noSelectedListMessage">
+          {{ t('selectList') }}
         </div>
-        <div id="noSelectedFolderDescription">
-          {{ t('selectFolderDescription') }}
+        <div id="noSelectedListDescription">
+          {{ t('selectListDescription') }}
         </div>
       </div>
     </div>

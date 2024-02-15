@@ -11,6 +11,7 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
+import { ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('ContentProviderFactory', () => {
   let licenseFacade;
@@ -32,7 +33,7 @@ describe('ContentProviderFactory', () => {
     } as ApplicationSettingsFacade;
 
     assembliesFacade = {
-      selectedRootFolderName$: of({}),
+      selectedCategories$: of({}),
     } as AssembliesFacade;
 
     TestBed.configureTestingModule({
@@ -61,7 +62,11 @@ describe('ContentProviderFactory', () => {
     licenseFacade.isUkLicenseFlag$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
-    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
+    assembliesFacade.selectedCategories$ = of({
+      industry: DiscriminatorIndustry.Electrical,
+      region: 'region',
+      rootIdentifier: 'rootIdentifier',
+    } as ListCategories);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -78,7 +83,11 @@ describe('ContentProviderFactory', () => {
     licenseFacade.isUkLicenseFlag$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
-    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
+    assembliesFacade.selectedCategories$ = of({
+      industry: DiscriminatorIndustry.Mechanical,
+      region: 'region',
+      rootIdentifier: 'rootIdentifier',
+    } as ListCategories);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -98,7 +107,11 @@ describe('ContentProviderFactory', () => {
     licenseFacade.isUkLicenseFlag$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
-    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
+    assembliesFacade.selectedCategories$ = of({
+      industry: DiscriminatorIndustry.Mechanical,
+      region: 'region',
+      rootIdentifier: 'rootIdentifier',
+    } as ListCategories);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -115,7 +128,11 @@ describe('ContentProviderFactory', () => {
     licenseFacade.isUkLicenseFlag$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
-    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
+    assembliesFacade.selectedCategories$ = of({
+      industry: DiscriminatorIndustry.Electrical,
+      region: 'region',
+      rootIdentifier: 'rootIdentifier',
+    } as ListCategories);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -135,7 +152,11 @@ describe('ContentProviderFactory', () => {
     licenseFacade.isUkLicenseFlag$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
-    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
+    assembliesFacade.selectedCategories$ = of({
+      industry: DiscriminatorIndustry.Electrical,
+      region: 'region',
+      rootIdentifier: 'rootIdentifier',
+    } as ListCategories);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -152,7 +173,11 @@ describe('ContentProviderFactory', () => {
     licenseFacade.isUkLicenseFlag$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
-    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
+    assembliesFacade.selectedCategories$ = of({
+      industry: DiscriminatorIndustry.Mechanical,
+      region: 'region',
+      rootIdentifier: 'rootIdentifier',
+    } as ListCategories);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -172,7 +197,11 @@ describe('ContentProviderFactory', () => {
     licenseFacade.isUkLicenseFlag$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
-    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
+    assembliesFacade.selectedCategories$ = of({
+      industry: DiscriminatorIndustry.Mechanical,
+      region: 'region',
+      rootIdentifier: 'rootIdentifier',
+    } as ListCategories);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -189,7 +218,11 @@ describe('ContentProviderFactory', () => {
     licenseFacade.isUkLicenseFlag$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
-    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
+    assembliesFacade.selectedCategories$ = of({
+      industry: DiscriminatorIndustry.Electrical,
+      region: 'region',
+      rootIdentifier: 'rootIdentifier',
+    } as ListCategories);
 
     const subject = TestBed.inject(ContentProviderFactory);
 

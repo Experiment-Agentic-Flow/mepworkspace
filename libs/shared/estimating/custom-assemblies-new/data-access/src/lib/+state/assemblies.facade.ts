@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import {
   Assembly,
-  AssemblyFolder,
   AssemblyItem,
+  ListCategories,
   MeasureType,
   SplitterConfig,
   TopazItem,
+  UiContentList,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
@@ -18,19 +19,17 @@ import { assembliesQuery } from './assemblies.selectors';
 export class AssembliesFacade {
   constructor(protected store: Store<AssembliesPartialState>) {}
 
-  folders$ = this.store.select(assembliesQuery.getAllFolders);
-  rootFolders$ = this.store.select(assembliesQuery.getRootFolders);
-  selectedRootFolderId$ = this.store.select(assembliesQuery.getSelectedRootFolderId);
-  isRootFoldersLoaded$ = this.store.select(assembliesQuery.getRootFoldersLoaded);
+  lists$ = this.store.select(assembliesQuery.getAllLists);
+  selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
+  selectedList$ = this.store.select(assembliesQuery.getSelectedList);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
-  selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
   error$ = this.store.select(assembliesQuery.getError);
-  saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
+  saveListStatus$ = this.store.select(assembliesQuery.getSaveListStatus);
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
   isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
-  expandedFoldersKeys$ = this.store.select(assembliesQuery.getExpandedFoldersKeys);
+  expandedListsKeys$ = this.store.select(assembliesQuery.getExpandedListsKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
   isEditingAssemblyItem$ = this.store.select(assembliesQuery.getIsEditingAssemblyItem);
@@ -40,26 +39,25 @@ export class AssembliesFacade {
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
     assembliesQuery.getSplitterConfigurationForAssemblyBuilder
   );
-  selectedRootFolderName$ = this.store.select(assembliesQuery.getSelectedRootFolderName);
 
-  loadFolders(parentFolderId: string) {
-    this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
+  setSelectedCategories(categories: ListCategories) {
+    this.store.dispatch(AssembliesActions.setSelectedCategories({ categories }));
   }
 
-  loadFoldersEmpty() {
-    this.store.dispatch(AssembliesActions.getRootFoldersEmpty());
+  loadLists(categories: ListCategories, parentListId: string) {
+    this.store.dispatch(AssembliesActions.loadLists({ categories, parentListId }));
   }
 
-  createFolder(newFolderName: string, parentFolderId: string) {
-    this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId }));
+  createList(categories: ListCategories, contentList: UiContentList) {
+    this.store.dispatch(AssembliesActions.tryCreateList({ categories, contentList }));
   }
 
-  editFolder(selectedFolder, newFolderName) {
-    this.store.dispatch(AssembliesActions.editFolder({ selectedFolder, newFolderName }));
+  renameList(selectedList : UiContentList, newListDescription: string) {
+    this.store.dispatch(AssembliesActions.renameList({ selectedList, newListDescription }));
   }
 
-  moveFolder(folderId: string, folderName: string, destinationFolderId: string) {
-    this.store.dispatch(AssembliesActions.moveFolder({ folderId, folderName, destinationFolderId }));
+  moveList(categories: ListCategories, listId: string, destinationListId: string) {
+    this.store.dispatch(AssembliesActions.moveList({ categories, listId, destinationListId }));
   }
 
   addAssemblyItemIn3D(item: TopazItem) {
@@ -78,12 +76,12 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.loadAssemblyItems({ selectedAssemblyId }));
   }
 
-  deleteFolder(folderId: string) {
-    this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
+  deleteList(listId: string) {
+    this.store.dispatch(AssembliesActions.deleteList({ listId }));
   }
 
-  selectedFolderChanged(selectedFolder: AssemblyFolder, rootFolderId: string) {
-    this.store.dispatch(AssembliesActions.selectFolder({ selectedFolder, rootFolderId }));
+  selectedListChanged(selectedList: UiContentList) {
+    this.store.dispatch(AssembliesActions.selectList({ selectedList }));
   }
 
   resetError() {
@@ -126,36 +124,28 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
   }
 
-  moveAssembly(assemblyId: string, destinationFolderId: string) {
-    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, destinationFolderId }));
+  moveAssembly(assemblyId: string, destinationListId: string) {
+    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, destinationListId }));
   }
 
   clearInMemoryDatabase() {
     this.store.dispatch(AssembliesActions.clearInMemoryDatabase());
   }
 
-  loadAssemblies(folderId: string) {
-    this.store.dispatch(AssembliesActions.loadAssemblies({ folderId }));
+  loadAssemblies(listId: string) {
+    this.store.dispatch(AssembliesActions.loadAssemblies({ listId }));
   }
 
-  getRootFolders() {
-    this.store.dispatch(AssembliesActions.getRootFolders());
+  addExpandedListKey(categories: ListCategories, listKey: string) {
+    this.store.dispatch(AssembliesActions.addExpandedListKey({ categories, listKey }));
   }
 
-  addExpandedFolderKey(folderKey: string) {
-    this.store.dispatch(AssembliesActions.addExpandedFolderKey({ folderKey: folderKey }));
-  }
-
-  removeExpandedFolderKey(folderKey: string) {
-    this.store.dispatch(AssembliesActions.removeExpandedFolderKey({ folderKey: folderKey }));
+  removeExpandedListKey(listKey: string) {
+    this.store.dispatch(AssembliesActions.removeExpandedListKey({ listKey: listKey }));
   }
 
   deleteAssembly(assemblyId: string) {
     this.store.dispatch(AssembliesActions.deleteAssembly({ assemblyId }));
-  }
-
-  setRootFolderId(folderId: string) {
-    this.store.dispatch(AssembliesActions.setRootFolderId({ folderId }));
   }
 
   duplicateAssembly(assemblyId: string) {
