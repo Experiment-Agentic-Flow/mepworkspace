@@ -147,10 +147,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit;
       });
 
-    this.takeoffPanelFacade.isTakeoffPanelOpenForRecommendedItem$
+    this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$
     .pipe(takeUntil(this.unsubscribe$))
-    .subscribe((isTakeoffPanelOpenForRecommendedItem) => {
-      this.disableGraphicalTakeoff = isTakeoffPanelOpenForRecommendedItem;
+    .subscribe((isTakeoffPanelOpenForLinking) => {
+      this.disableGraphicalTakeoff = isTakeoffPanelOpenForLinking;
     });
 
 

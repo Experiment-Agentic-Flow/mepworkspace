@@ -83,10 +83,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
       takeUntil(this.unsubscribe$)
     );
 
-    this.measureIsNotEditable$ = 
-    combineLatest([this.takeoffMeasureFacade.isInEditMode$, this.takeoffMeasureFacade.isTakeoffMeasureReadOnly$]).pipe(      
-      takeUntil(this.unsubscribe$),
-      map(([isInEditMode, isTakeoffMeasureReadOnly]) => isInEditMode === true && isTakeoffMeasureReadOnly === true));
+    this.measureIsNotEditable$ = this.takeoffMeasureFacade.measureIsNotEditable$;
   }
 
   ngOnChanges(changes: SimpleChanges) {

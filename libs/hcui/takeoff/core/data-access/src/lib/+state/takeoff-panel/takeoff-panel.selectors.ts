@@ -18,9 +18,9 @@ export const getIsTakeoffPanelOpenForEdit = createSelector(
   (state: TakeoffPanelState) => state.isInEditMode && state.isTakeoffPanelOpen
 );
 
-export const getIsTakeoffPanelOpenForRecommendedItem = createSelector(
+export const getIsTakeoffPanelOpenForLinking = createSelector(
   getTakeoffPanelState,
-  (state: TakeoffPanelState) => state.isRecommendedItem && state.isTakeoffPanelOpen
+  (state: TakeoffPanelState) => state.isInLinkingMode && state.isTakeoffPanelOpen
 );
 
 export const getIsTakeoffPanelBusy = createSelector(
