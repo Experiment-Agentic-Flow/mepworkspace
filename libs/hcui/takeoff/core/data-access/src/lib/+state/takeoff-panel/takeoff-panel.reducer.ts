@@ -23,6 +23,7 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     isTakeoffPanelOpen: false,
     isTakeoffPanelBusy: false,
     isInEditMode: false,
+    isInLinkingMode: false,
   })),
   on(TakeoffPanelAction.panelCommitted, (state) => ({
     ...state,
@@ -33,6 +34,7 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     isTakeoffPanelBusy: true,
     isTakeoffPanelOpen: true,
     isInEditMode: false,
+    isInLinkingMode: false,
   })),
   on(CoreTakeoffAction.contentLoadingForLinking, (state, action) => ({
     ...state,
@@ -46,12 +48,14 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: false,
     isInEditMode: false,
+    isInLinkingMode: false,
   })),
   on(CoreTakeoffAction.contentLoadingForEdit, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: true,
     isInEditMode: true,
+    isInLinkingMode: false,
   })),
   on(CoreTakeoffAction.takeoffCommitFailure, (state) => ({
     ...state,

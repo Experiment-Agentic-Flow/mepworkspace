@@ -10,8 +10,7 @@ export const contentSelected = createAction('[Library Takeoff] Content Selected'
 
 export const contentDetailsLoaded = createAction('[Library Takeoff] Content Details Loaded', props<{ content: ContentItem }>());
 
-export const takeoffLibraryContent = 
-    createAction('[Library Takeoff] Takeoff Library Content', props<{ catalog: string, itemId: string }>());
+export const takeoffLibraryContent = createAction('[Library Takeoff] Takeoff Library Content', props<{ catalog: string, itemId: string }>());
 
 export const takeoffRecommendedLibraryContent = 
     createAction('[Library Takeoff] Takeoff Recommended Library Content', props<{ catalog: string, itemId: string, annotationGroup: AnnotationGroup }>());

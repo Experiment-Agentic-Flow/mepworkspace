@@ -141,18 +141,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$
+
+    combineLatest([this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$, this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$])   
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isTakeoffPanelOpenForEdit) => {
-        this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit;
+      .subscribe(([isTakeoffPanelOpenForEdit,isTakeoffPanelOpenForLinking]) => {
+        this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
       });
-
-    this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe((isTakeoffPanelOpenForLinking) => {
-      this.disableGraphicalTakeoff = isTakeoffPanelOpenForLinking;
-    });
-
 
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
