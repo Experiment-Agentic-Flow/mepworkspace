@@ -35,7 +35,6 @@ describe('AssembliesFacade', () => {
     assemblies: [],
     assembliesLoaded: false,
     splitterConfigurations: [],
-    selectedLists: {},
     isEditingAssemblyItem: false,
     isSavingAssembly: false,
   };

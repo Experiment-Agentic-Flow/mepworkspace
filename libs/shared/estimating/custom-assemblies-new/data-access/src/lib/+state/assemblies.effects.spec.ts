@@ -10,8 +10,7 @@ import {
   CalculationBaseType,
   MeasureType,
   TopazItem,
-  ListCategories,
-  ContentList,
+  ListCategories
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -29,7 +28,7 @@ import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
-import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
+import { CONTENT_LIST_ITEM_RESOLVER, ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesEffects', () => {
@@ -46,7 +45,6 @@ describe('AssembliesEffects', () => {
   };
 
   const mockCategories : ListCategories = {
-    industry: DiscriminatorIndustry.Electrical,
     region: 'dummyRegion',
     rootIdentifier: 'dummyRootIdentifier',
   };

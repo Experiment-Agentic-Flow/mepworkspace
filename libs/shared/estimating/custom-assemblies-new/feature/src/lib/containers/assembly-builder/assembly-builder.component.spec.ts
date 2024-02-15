@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   Assembly,
-  ContentList,
   AssemblyItem,
   CalculationBaseType,
   MeasureType,
@@ -28,6 +27,7 @@ import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StoreModule } from '@ngrx/store';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 jest.mock('@technology/web3d', () => {
   return {
@@ -75,7 +75,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.assemblyItems$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
-    assembliesFacade.selectedList$ = of({ id: '', industry: '' } as ContentList);
+    assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
     assembliesFacade.isEditingAssemblyItem$ = of();

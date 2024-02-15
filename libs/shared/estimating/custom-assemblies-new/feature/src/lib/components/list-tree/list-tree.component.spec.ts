@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { Assembly, ContentList, ListStatusMode, ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, ListStatusMode, ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -14,6 +14,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { ListTreeComponent } from './list-tree.component';
 import { FormsModule } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -532,7 +533,7 @@ describe('ListTreeComponent', () => {
     //   };
     //   const selectedListDataMock = {
     //     id: '123',
-    //     industry: 'industry',
+    //     isSeeded: false,
     //     parentId: '789',
     //     description: 'List',
     //     hasChildren: true,
@@ -594,7 +595,7 @@ describe('ListTreeComponent', () => {
       it('should set disabledItem$ to true when list selected', () => {
         const mockList = {
           id: '123',
-          industry: 'industry',
+          isSeeded: false,
           parentId: '789',
           description: 'List',
           hasChildren: true,
@@ -622,7 +623,7 @@ describe('ListTreeComponent', () => {
     it('should call translate for delete enabled tooltip text', () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -651,7 +652,7 @@ describe('ListTreeComponent', () => {
     it('should call translate for edit enabled tooltip text', () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -809,7 +810,7 @@ describe('ListTreeComponent', () => {
     [{ id: '1', description: 'List1', parentId: 'pId' } as ContentList, null, undefined].forEach((testData) => {
       it('should set selectedList if selectedList$ emits with null value', () => {
         initializeComponent();
-        const initialSelectedList = { id: 'initialListId', industry: '' } as ContentList;
+        const initialSelectedList = { id: 'initialListId',isSeeded: false, } as ContentList;
         (assembliesFacade.selectedList$ as Subject<ContentList>).next(initialSelectedList);
 
         (assembliesFacade.selectedList$ as Subject<ContentList>).next(testData);
@@ -852,7 +853,7 @@ describe('ListTreeComponent', () => {
     it('should call deleteList from assemblies facade', () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -890,7 +891,7 @@ describe('ListTreeComponent', () => {
     it('should call deleteSelectedListAction pasing the list id if confirmation is true', async () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -908,7 +909,7 @@ describe('ListTreeComponent', () => {
     it('should not call deleteSelectedListAction if confirmation is false ', async () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -1341,7 +1342,7 @@ describe('ListTreeComponent', () => {
     it('should set isEditList to true', () => {
       const selectedListDataMock = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -1358,14 +1359,13 @@ describe('ListTreeComponent', () => {
     it('should set isManageListPopUpVisible to true', () => {
       const selectedListDataMock = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
       };
       initializeComponent();
       component.isManageListPopUpVisible = false;
-      component.selectedList = selectedListDataMock;
 
       component.editList();
 
