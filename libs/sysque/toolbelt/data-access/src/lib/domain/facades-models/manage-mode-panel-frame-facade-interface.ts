@@ -31,7 +31,6 @@ export interface IManageModePanelFrameFacade {
 
   notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]>;
 
-
   updateLocalStorage(key: string, value: any): any;
 
   sendPopupRoutingAction(route: string, width: number, height: number): any;

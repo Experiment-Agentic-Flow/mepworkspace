@@ -26,9 +26,9 @@
           [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
           *ngFor="let item of fittingsList; let i = index"
         >
-          <modus-button button-style="borderless" id="modus-button-{{ i }}">
+          <modus-button button-style="borderless" id="modus-button-{{key}}-{{ i }}">
             <img
-              id="s_{{ item.displayPosition }}"
+              id="s_{{ item.displayPosition }}-{{key}}"
               [src]="item.image === '' ? 'assets/img/unavailable-content.png' : 'data:image/png;base64,' + item.image"
               class="img-borderless"
               alt="logo"
@@ -38,7 +38,7 @@
           </modus-button>
           <div class="image-label">{{ item.description }}</div>
           <sysque-tooltip
-            target="#s_{{ item.displayPosition }}"
+            target="#s_{{ item.displayPosition }}-{{key}}"
             [tooltipItems]="item.tooltipItems"
             [fittingName]="item.description"
             [hide]="item.tooltipVisible"
@@ -48,7 +48,7 @@
           <dx-context-menu
             class="context-menu"
             [dataSource]="defaultItems"
-            target="#modus-button-{{ i }}"
+            target="#modus-button-{{key}}-{{ i }}"
             (onShowing)="onContextMenuShowing($event)"
             (onShown)="updateMenuItems(item)"
             (onItemClick)="onContextMenuItemClick($event, item, i)"
