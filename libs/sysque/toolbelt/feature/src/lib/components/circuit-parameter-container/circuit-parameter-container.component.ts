@@ -114,3 +114,9 @@ export class Customer {
 
   Fax: string;
 }
+
+export class Conduit {
+ConduitFrom:string;
+ConduitTo:string;
+CircuitName:string;
+}
