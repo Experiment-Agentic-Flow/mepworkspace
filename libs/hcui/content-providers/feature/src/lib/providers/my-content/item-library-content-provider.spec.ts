@@ -4,7 +4,7 @@ import {
   ItemLibrarySearchAdapter,
   ItemLibrarySearchService,
 } from '@hcworkspace/hcui/content-provider/item-library/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemLibraryContentProvider } from './item-library-content-provider';
@@ -30,15 +30,21 @@ describe('Item Library Provider Config', () => {
       isLicenseLoaded$: of(true),
       featureFlagData$: of({
         TruEst_UKLicense: false,
-        TruEst_SwissLicense: false,
       }),
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         ItemLibraryContentProvider,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ItemLibrarySearchAdapter, useFactory: () => itemLibrarySearchAdapterStub },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -94,23 +100,9 @@ describe('Item Library Provider Config', () => {
           mockStateService = TestBed.inject(StateService);
         });
 
-        it("should not return 'material', 'itemType' and 'size' columns if licence is Swiss", () => {
-          mockStateService.featureFlagData$ = of({
-            TruEst_UKLicense: false,
-            TruEst_SwissLicense: true,
-          });
-
-          const subject = TestBed.inject(ItemLibraryContentProvider);
-          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns;
-
-          const columns = columnDefs.filter((col) => ['material', 'itemType', 'size'].includes(col.dataField));
-          expect(columns.length).toEqual(0);
-        });
-
         it("should not return 'material' and 'itemType' if licence is UK", () => {
           mockStateService.featureFlagData$ = of({
             TruEst_UKLicense: true,
-            TruEst_SwissLicense: false,
           });
 
           const subject = TestBed.inject(ItemLibraryContentProvider);

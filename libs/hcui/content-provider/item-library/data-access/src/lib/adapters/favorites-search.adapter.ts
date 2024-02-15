@@ -48,8 +48,7 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
         const filtered = favoriteLists.filter(
           (favoriteList) =>
             favoriteList.industry === estimate.industry &&
-            (!favoriteList.region || favoriteList.region === estimate.region) &&
-            (!(estimate.region == 'CH') || estimate.contentLanguage == favoriteList.language)
+            (!favoriteList.region || favoriteList.region === estimate.region)
         );
         filtered.sort(
           (a, b) => this.compareValues(a.isSeedData, b.isSeedData) || this.compareValues(a.sortOrder, b.sortOrder)
@@ -61,8 +60,8 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterSubCategories(filterKey: string, filterValue: any): Observable<SearchFilterCategory[]> {
-      // Do not show favorite items as subcategories
-      return of([]);
+    // Do not show favorite items as subcategories
+    return of([]);
   }
 
   private compareValues(a, b) {

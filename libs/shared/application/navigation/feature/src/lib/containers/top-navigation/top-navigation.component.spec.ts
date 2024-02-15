@@ -7,7 +7,7 @@ import {
   UserSettingsMenuComponent,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockProvider, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -41,7 +41,15 @@ describe('TopNavigationComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         TopNavigationComponent,
         MockComponent(DxTooltipComponent),
@@ -49,7 +57,6 @@ describe('TopNavigationComponent', () => {
         MockDirective(DxTemplateDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: NAVIGATION_STATE_SERVICE,
           useFactory: () =>

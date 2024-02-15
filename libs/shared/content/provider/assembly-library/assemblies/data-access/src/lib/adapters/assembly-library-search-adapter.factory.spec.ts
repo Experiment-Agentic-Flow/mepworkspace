@@ -5,7 +5,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-adapter.factory';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
   beforeEach(() => {
@@ -13,12 +13,19 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const toastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AssemblyLibrarySearchAdapterFactory,
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

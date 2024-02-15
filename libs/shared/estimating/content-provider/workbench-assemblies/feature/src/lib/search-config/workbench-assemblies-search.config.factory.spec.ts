@@ -3,7 +3,6 @@ import {
   ProviderScope,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -22,7 +21,15 @@ import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/
 describe('WorkbenchAssembliesSearchConfigFactory', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         WorkbenchAssembliesSearchConfigFactory,
         {
@@ -36,7 +43,6 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

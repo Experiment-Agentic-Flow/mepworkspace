@@ -125,7 +125,7 @@ describe('LibraryTakeoffEffects', () => {
         itemDescription: 'description',
         itemType: 'item-type',
         measureType: ItemMeasureType.Count,
-        manufacturerName: 'Trimble',
+        manufacturerName: 'Trimble',       
       };
       actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
       const effect = TestBed.inject(LibraryTakeoffEffects);
@@ -142,7 +142,7 @@ describe('LibraryTakeoffEffects', () => {
             description: 'description',
             itemType: 'item-type',
             measureType: ItemMeasureType.Count,
-            manufacturer: 'Trimble',
+            manufacturer: 'Trimble',            
           } as any,
         })
       );
@@ -175,6 +175,11 @@ describe('LibraryTakeoffEffects', () => {
       const contentDetails = {
         laborHours: 1.123,
         laborQuantity: 100,
+        laborValues: {
+          NECANormal: 5.0,
+          NECADifficult: 6.0,
+          NECAVeryDifficult: 7.0,
+        },
       };
       actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
       const effect = TestBed.inject(LibraryTakeoffEffects);
@@ -186,6 +191,11 @@ describe('LibraryTakeoffEffects', () => {
         CoreTakeoffAction.laborLoaded({
           labor: 1.123,
           laborQuantity: 100,
+          laborValues: {
+            NECANormal: 5.0,
+            NECADifficult: 6.0,
+            NECAVeryDifficult: 7.0,
+          },
         })
       );
     });

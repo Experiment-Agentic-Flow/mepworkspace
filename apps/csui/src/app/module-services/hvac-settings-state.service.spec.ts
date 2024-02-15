@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
 import { HvacSettingsStateService } from './hvac-settings-state.service';
 
@@ -92,7 +92,7 @@ describe('HvacSettingsStateService', () => {
       });
 
       it('should set the measurementUnit based on the existing measurementUnit if it exists', () => {
-        applicationSettingsFacade.region$ = hot('a', { a: Discriminator.CH });
+        applicationSettingsFacade.region$ = hot('a', { a: Discriminator.UK });
         sharedUserSettingsFacadeStub.userSettings$ = hot('a', { a: { measurementUnit: 'UsScale' } });
 
         const subject = TestBed.inject(HvacSettingsStateService);
@@ -107,7 +107,7 @@ describe('HvacSettingsStateService', () => {
   describe('saveUserSettings', () => {
     it('should call sharedUserSettingsFacade.saveUserSettings', () => {
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
-      spyOn(sharedUserSettingsFacadeStub, 'saveUserSettings').and.callThrough();
+      jest.spyOn(sharedUserSettingsFacadeStub, 'saveUserSettings').mockReturnValue();
 
       const subject = TestBed.inject(HvacSettingsStateService);
       subject.saveUserSettings(<any>{});

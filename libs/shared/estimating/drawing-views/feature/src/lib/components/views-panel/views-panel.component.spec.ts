@@ -7,7 +7,7 @@ import { ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-
 import { ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
 
@@ -121,9 +121,16 @@ describe('ViewsPanelComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ViewsFacade, useValue: viewsFacadeStub },
         { provide: ViewsService, useValue: viewsService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
-      imports: [ReactiveFormsModule, TranslocoTestingModule],
+      imports: [ReactiveFormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
     }).compileComponents();
   });
 

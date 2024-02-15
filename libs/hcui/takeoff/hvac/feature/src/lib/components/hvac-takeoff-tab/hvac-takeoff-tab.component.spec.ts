@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { HvacTakeoffTabComponent } from './hvac-takeoff-tab.component';
@@ -13,14 +13,22 @@ describe('HvacTakeoffTabComponent', () => {
 
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        StoreModule.forRoot({}), FormsModule, ReactiveFormsModule
+      ],
       declarations: [
         HvacTakeoffTabComponent,
         MockComponent(TakeoffMeasureComponent),
         MockComponent(WbsExtendedSelectionComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));

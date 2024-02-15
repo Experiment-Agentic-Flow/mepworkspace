@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileListComponent } from './file-list.component';
 import { MockComponent } from 'ng-mocks';
 import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxScrollViewComponent } from 'devextreme-angular';
 
 describe('FileListComponent', () => {
@@ -16,8 +16,14 @@ describe('FileListComponent', () => {
         MockComponent(DxScrollViewComponent),
         MockComponent(MepInfographicCompactComponent),
       ],
-      imports: [TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      imports: [TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FileListComponent);

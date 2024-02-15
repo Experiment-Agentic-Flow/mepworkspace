@@ -4,19 +4,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FavoritesService } from './favorites.service';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
-import { StateService } from '../application-services/state.service';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 
 describe('FavoritesService', () => {
   beforeEach(() => {
     const itemManagerFacade = {
       addFavoriteListItem(favoriteId: string, favoriteListItem: any) { },
-    };
-
-    const stateServiceSub = {
-      getLuckinsItemDetails() { },
-      region$: of('US'),
-      isTopazDiscoveryEnabled$: of(false),
     };
 
     TestBed.configureTestingModule({
@@ -25,7 +18,6 @@ describe('FavoritesService', () => {
         FavoritesService,
         { provide: ItemManagerConfig, useValue: {} },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
-        { provide: StateService, useFactory: () => stateServiceSub },
       ],
     });
   });
@@ -61,85 +53,6 @@ describe('FavoritesService', () => {
         manufacturer: 'test manufacturer name',
         catalogNumber: 'cat_78932',
         itemType: 'test product',
-        size: 'test size',
-      };
-
-      service.addFavoriteListItemFromContentSearch('123456', searchItem, 1);
-
-      expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith(
-        '123456',
-        jasmine.objectContaining(mappedFavoriteItem)
-      );
-    });
-
-    it('should create a Favorite item mapping the fields from a luckins search item calling the luckins service for more details when the providerkey is luckins-uk and then call the facade', () => {
-      const service: FavoritesService = TestBed.inject(FavoritesService);
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      const stateService: StateService = TestBed.inject(StateService);
-      itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
-      const stateServiceSpy = spyOn(stateService, 'getLuckinsItemDetails').and.returnValue(
-        of({
-          basicDetails: {
-            product: 'test product',
-          },
-        })
-      );
-
-      const searchItem = {
-        providerKey: Catalog.Luckins,
-        data: [{
-          tsiItemCode: 'fit_45684',
-          description: 'Test long description',
-          manufacturer: 'test manufacturer name',
-          catalogueNumber: 'cat_78932',
-          size: 'test size',
-        }],
-      };
-
-      const mappedFavoriteItem = {
-        sourceId: 'fit_45684',
-        source: Catalog.Luckins,
-        sortOrder: 1,
-        description: 'Test long description',
-        manufacturer: 'test manufacturer name',
-        catalogNumber: 'cat_78932',
-        itemType: 'test product',
-        size: 'test size',
-      };
-
-      service.addFavoriteListItemFromContentSearch('123456', searchItem, 1);
-
-      expect(stateServiceSpy).toHaveBeenCalledWith('fit_45684');
-      expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith(
-        '123456',
-        jasmine.objectContaining(mappedFavoriteItem)
-      );
-    });
-
-    it('should create a Favorite item mapping the fields from a luckins search item when the providerkey is luckins-igh and call the facade', () => {
-      const service: FavoritesService = TestBed.inject(FavoritesService);
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
-
-      const searchItem = {
-        providerKey: Catalog.LuckinsIGH,
-        data: [{
-          tsiItemCode: 'fit_45684',
-          description: 'Test long description',
-          manufacturer: 'test manufacturer name',
-          catalogueNumber: 'cat_78932',
-          size: 'test size',
-        }],
-      };
-
-      const mappedFavoriteItem = {
-        sourceId: 'fit_45684',
-        source: Catalog.LuckinsIGH,
-        sortOrder: 1,
-        description: 'Test long description',
-        manufacturer: 'test manufacturer name',
-        catalogNumber: 'cat_78932',
-        itemType: '',
         size: 'test size',
       };
 
@@ -254,8 +167,6 @@ describe('FavoritesService', () => {
     });
 
     it('should create a Favorite item mapping the fields from a discovery search item', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');

@@ -7,7 +7,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
 //import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
 import { WbsCreateHierarchyLevel, WbsTypeClients, WbsHierarchyDto, WbsTypeDto, WbsTypeService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -59,8 +59,14 @@ describe('WbsCreateComponent', () => {
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         StoreModule.forRoot({}),
         RouterTestingModule.withRoutes([
           { path: 'wbs/123', component: WbsComponent }
@@ -77,7 +83,6 @@ describe('WbsCreateComponent', () => {
         SecondaryButtonComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         //{ provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }

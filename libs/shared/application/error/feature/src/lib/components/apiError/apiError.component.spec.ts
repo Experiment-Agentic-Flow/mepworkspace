@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApiErrorComponent } from './apiError.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { Routes } from '@angular/router';
@@ -18,12 +18,18 @@ describe('ApierrorComponent', () => {
     const routes: Routes = [{ path: 'estimates', component: FakeComponent }];
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule],
+      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       declarations: [ApiErrorComponent, FakeComponent],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => {} }) },
         { provide: MepAuthenticateFacade, useFactory: () => ({ logout: () => {} }) },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));

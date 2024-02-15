@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxTemplateModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { QuotesAndOrdersDetailsCustomCellTemplateComponent } from './quotes-and-orders-details-custom-cell-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
@@ -120,14 +120,22 @@ describe('CustomTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxDataGridModule, DxTemplateModule
+      ],
       declarations: [QuotesAndOrdersDetailsCustomCellTemplateComponent, WrapperComponent],
       providers: [
         {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));

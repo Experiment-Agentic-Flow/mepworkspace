@@ -1,0 +1,81 @@
+<div class="set-project-container">
+  <div *ngIf="projectMode === 'create'">
+    <mep-manage-project
+      id="create-new-popup-id"
+      [isNewProject]="true"
+      [isPopUpVisible]="true"
+      [newProjectName]="selectedEstimate?.name"
+      (close)="onCloseCreateProjectModal()"
+    >
+    </mep-manage-project>
+  </div>
+
+  <div *ngIf="projectMode === 'select'">
+    <dx-popup
+      id="select-existing-project-popup-id"
+      *transloco="let t; read: 'drawingsFeature'"
+      [height]="auto"
+      [width]="400"
+      [showTitle]="true"
+      title="{{ t('newDrawingList.selectExistingProject') }}"
+      [dragEnabled]="false"
+      [closeOnOutsideClick]="false"
+      [showCloseButton]="false"
+      (onContentReady)="onContentReady($event)"
+      [visible]="true"
+    >
+      <div id="select-existing-project-popup-description">
+        {{ t('newDrawingList.selectExistingProjectsDescription') }}
+        <div>
+          <i class="ticons ticons-info_outline"></i>
+          <span>
+            {{ t('newDrawingList.beAwareOnlyProjectsSharedAreVisible') }}
+          </span>
+        </div>
+      </div>
+      <div class="existing-projects-filter">
+        <div class="theme-input-icon ticons ticons-search"></div>
+        <input
+          id="txtSearch"
+          class="theme-input input-with-icon"
+          type="text"
+          placeholder="{{ t('newDrawingList.searchTextForExistingProjects') }}"
+          [ngModel]="filterProjectsText"
+          (ngModelChange)="handleProjectSearch($event)"
+        />
+      </div>
+      <div id="projects-list-virtual-scroll">
+        <cdk-virtual-scroll-viewport itemSize="25" class="projects-list">
+          <div
+            *cdkVirtualFor="let project of filteredProjects"
+            [ngClass]="{ 'active-project': project.id === selectedExistingProjectId }"
+            class="projects-one-by-one"
+          >
+            <div (click)="selectProjectFromList(project.id)">
+              {{ project.name }}
+            </div>
+          </div>
+        </cdk-virtual-scroll-viewport>
+      </div>
+      <div class="dialog-buttons-existing-projects">
+        <button
+          id="selectExistingProjectPopupCancelButton"
+          type="button"
+          class="theme-button-secondary"
+          (click)="cancel()"
+        >
+          {{ t('newDrawingList.cancel') }}
+        </button>
+        <button
+          id="selectExistingProjectPopupSelectPropjectButton"
+          type="button"
+          class="theme-button-primary"
+          [disabled]="!isSelectProjectButtonEnabled"
+          (click)="selectProject()"
+        >
+          {{ t('newDrawingList.selectProject') }}
+        </button>
+      </div>
+    </dx-popup>
+  </div>
+</div>

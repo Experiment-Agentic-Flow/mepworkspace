@@ -6,7 +6,7 @@ import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto, LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -98,13 +98,18 @@ describe(LabEqDatabaseTablesContainer.name, () => {
                 UiCommonModule,
                 FormsModule,
                 HttpClientModule,
-                TranslocoTestingModule,
-                TranslocoLocaleModule.forRoot(),
+                TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+                TranslocoLocaleModule,
                 StoreModule.forRoot({})
             ],
             providers: [
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-                { provide: Store },
+                        { provide: Store },
                 { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
                 { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
                 { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },

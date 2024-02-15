@@ -1,16 +1,17 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CheckBoxConfig } from '../../models/check-box-config';
 
 @Component({
-  selector: 'hcworkspace-check-box-container',
+  selector: 'sysque-check-box-container',
   templateUrl: './check-box-container.component.html',
   styleUrls: ['./check-box-container.component.scss'],
 })
-export class SysqueCheckBoxContainerComponent{
-
+export class SysqueCheckBoxContainerComponent {
   @Input() data: CheckBoxConfig[];
 
+  @Output() circuitListUpdated: EventEmitter<any> = new EventEmitter<string[]>();
   onCheckBoxClicked(config: CheckBoxConfig) {
     config.checked = !config.checked;
+    this.circuitListUpdated.emit(config);
   }
 }

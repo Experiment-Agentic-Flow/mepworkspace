@@ -15,7 +15,7 @@ import { featureScopeFactory } from './transloco.scope';
     DxTooltipModule,
     TranslocoModule,
     DxPopupModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     RouterModule
   ],
   declarations:[

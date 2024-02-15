@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom-editor';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { CodeAndNameSearchType, FormulaSearchType, NameSearchProvider, NameSearchType, SuggestionSelection, TextInputLogic } from '@hcworkspace/ecui/ui-common';
@@ -15,10 +15,17 @@ describe('EstimateAutoCompleteCustomEditor', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+            ],
             providers: [
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-            ]
+                    ]
         });
     });
 

@@ -11,7 +11,15 @@ describe('VariableUtilities', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: []
     }).compileComponents();
   });
@@ -30,7 +38,7 @@ describe('VariableUtilities', () => {
 
   it('should create defaultName', () => {
     let defaultName = subject.createDefaultName([]);
-    expect(defaultName).toBe("en.costLibrary.variables.defaultNameFormat1");
+    expect(defaultName).toBe("costLibrary.variables.defaultNameFormat1");
 
     let translation = TestBed.inject(TranslocoService);
     spyOn(translation, "translate").and.returnValue(undefined);

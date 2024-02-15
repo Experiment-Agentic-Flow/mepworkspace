@@ -11,16 +11,10 @@ export class ContentViewTypeService {
   viewType$: Observable<ContentViewType>;
 
   constructor(licenseFacade: LicenseFacade, estimatesFacade: EstimatesFacade) {
-    this.viewType$ = combineLatest([
-      licenseFacade.isUkLicenseFlag$,
-      licenseFacade.isCHLicenseFlag$,
-      estimatesFacade.selectedEstimateIndustry$,
-    ]).pipe(
-      map(([isUkLicense, isCHLicense, estimateIndustry]) => {
+    this.viewType$ = combineLatest([licenseFacade.isUkLicenseFlag$, estimatesFacade.selectedEstimateIndustry$]).pipe(
+      map(([isUkLicense, estimateIndustry]) => {
         if (isUkLicense) {
           return ContentViewType.UK;
-        } else if (isCHLicense) {
-          return ContentViewType.Swiss;
         } else {
           if (estimateIndustry === DiscriminatorIndustry.Electrical) {
             return ContentViewType.NAElectrical;

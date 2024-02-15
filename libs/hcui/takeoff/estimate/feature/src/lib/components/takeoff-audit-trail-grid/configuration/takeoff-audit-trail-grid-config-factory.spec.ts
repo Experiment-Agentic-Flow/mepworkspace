@@ -2,11 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
-import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridConfigFactory } from './takeoff-audit-trail-grid-config-factory';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
@@ -30,12 +29,6 @@ describe('TakeoffAuditTrailGridConfig', () => {
       translation: 'Luckins',
     },
   ];
-  const catalogSwiss: CatalogTranslated[] = [
-    {
-      key: 'LuckinsIGH',
-      translation: 'IGH',
-    },
-  ];
 
   const stateServiceStub = {
     get selectedEstimate$() {
@@ -48,7 +41,15 @@ describe('TakeoffAuditTrailGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         TakeoffAuditTrailGridConfigFactory,
         {
@@ -78,19 +79,6 @@ describe('TakeoffAuditTrailGridConfig', () => {
             },
           }),
         },
-        {
-          provide: TakeoffAuditTrailGridSwissConfig,
-          useFactory: () => ({
-            options: { currencySymbol: 'CHF' },
-            getSourceFilterValues() {
-              return catalogSwiss;
-            },
-          }),
-        },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
@@ -109,11 +97,6 @@ describe('TakeoffAuditTrailGridConfig', () => {
   it('should show the UK grid config options when UK Content', () => {
     const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
     expect(gridConfigFactory.getGridOptions(ContentViewType.UK)).toEqual(<any>{ currencySymbol: '£' });
-  });
-
-  it('should show the Swiss grid config options when Swiss Content', () => {
-    const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
-    expect(gridConfigFactory.getGridOptions(ContentViewType.Swiss)).toEqual(<any>{ currencySymbol: 'CHF' });
   });
 
   it('should show the NA Mechanical source filter when NA Mechanical Content', () => {
@@ -135,13 +118,6 @@ describe('TakeoffAuditTrailGridConfig', () => {
     const result = gridConfigFactory.getSourceFilterValues(ContentViewType.UK);
 
     expect(result).toEqual(catalogUk);
-  });
-
-  it('should show the Swiss source filter when Swiss Content', () => {
-    const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
-    const result = gridConfigFactory.getSourceFilterValues(ContentViewType.Swiss);
-
-    expect(result).toEqual(catalogSwiss);
   });
 
   [

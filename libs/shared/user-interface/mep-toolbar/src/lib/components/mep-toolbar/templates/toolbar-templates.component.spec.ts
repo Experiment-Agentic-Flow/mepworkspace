@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { ToolbarTemplatesComponent } from './toolbar-templates.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
@@ -29,7 +30,14 @@ describe('ToolbarTemplatesComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxToolbarModule, DevextremeTestDoublesModule, RouterTestingModule.withRoutes([])],
+        imports: [DxToolbarModule, DevextremeTestDoublesModule, RouterTestingModule.withRoutes([]), 
+          TranslocoTestingModule.forRoot({
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          })
+        ],
         declarations: [ToolbarTemplatesComponent, WrapperComponent],
       }).compileComponents();
     })

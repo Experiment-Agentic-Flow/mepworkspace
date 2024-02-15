@@ -4,7 +4,7 @@ import { Observable } from "rxjs";
 import { Translation, } from "@ngneat/transloco";
 import { httpClientStub } from './../../stubs/angularStubs'
 import { TranslocoHttpLoader } from './transloco.loader'
-import { defaultsTranslocoConfig } from './module-configs/transloco.config'
+import { getTranslocoConfig } from './module-configs/transloco.config'
 
 describe('TRANSLOCO LOADER', () => {
 	let httpLoader: TranslocoHttpLoader
@@ -25,16 +25,15 @@ describe('TRANSLOCO LOADER', () => {
 	});
 
 	it('should have defined options for transloco service', () => {
-		expect(defaultsTranslocoConfig.availableLangs).toEqual(['en-US', 'en-GB']);
-		expect(defaultsTranslocoConfig.defaultLang).toBeDefined();
-		expect(defaultsTranslocoConfig.fallbackLang).toBeDefined();
-		expect(defaultsTranslocoConfig.missingHandler.useFallbackTranslation).toBe(true);
-		expect(defaultsTranslocoConfig.missingHandler.logMissingKey).toBe(true);
-		expect(defaultsTranslocoConfig.prodMode).toBe(false);
-		expect(defaultsTranslocoConfig.scopeStrategy).toBe('shared');
+		expect(getTranslocoConfig().availableLangs).toEqual(['en-US', 'en-GB']);
+		expect(getTranslocoConfig().defaultLang).toBeDefined();
+		expect(getTranslocoConfig().fallbackLang).toBeDefined();
+		expect(getTranslocoConfig().missingHandler.useFallbackTranslation).toBe(true);
+		expect(getTranslocoConfig().missingHandler.logMissingKey).toBe(true);
+		expect(getTranslocoConfig().prodMode).toBe(false);
 	})
 
-	defaultsTranslocoConfig.availableLangs.forEach(language => {
+	getTranslocoConfig().availableLangs.forEach(language => {
 		it(`getTranslation for language = '${language}'`, (done) => {
 			let translation: Translation = {
 				key: 'value_' + language,

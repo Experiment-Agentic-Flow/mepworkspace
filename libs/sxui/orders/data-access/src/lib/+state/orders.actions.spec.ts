@@ -77,18 +77,6 @@ describe('Orders Actions', () => {
     expect(OrdersActions.loadOrdersByOrderIds.type).toEqual('[Orders] Load Orders By Order Ids');
   });
 
-  it('should return load order summaries by projectId action', () => {
-    expect(OrdersActions.loadOrderSummariesByProjectId.type).toEqual('[Orders] Load Order Summaries By ProjectId');
-  });
-
-  it('should return load order summaries by projectId success action', () => {
-    expect(OrdersActions.loadOrderSummariesByProjectIdSuccess.type).toEqual('[Orders] Load Order Summaries By ProjectId Success');
-  });
-
-  it('should return load order summaries by projectId failure action', () => {
-    expect(OrdersActions.loadOrderSummariesByProjectIdFailure.type).toEqual('[Orders] Load Order Summaries By ProjectId Failure');
-  });
-
   it('should return load project info action', () => {
     expect(OrdersActions.loadProjectInfo.type).toEqual('[Orders] Load Project Info');
   });
@@ -99,6 +87,14 @@ describe('Orders Actions', () => {
 
   it('should return set orders breadcrumbs action', () => {
     expect(OrdersActions.setOrdersBreadcrumbs.type).toEqual('[Orders] Set Orders BreadCrumbs');
+  });
+
+  it('should return add new breadcrumb action', () => {
+    expect(OrdersActions.addNewBreadcrumb.type).toEqual('[Orders] Add New Breadcrumb');
+  });
+
+  it('should return orders breadcrumbs changed action', () => {
+    expect(OrdersActions.ordersBreadcrumbsChanged.type).toEqual('[Orders] Orders Breadcrumbs Changed');
   });
 
   it('should return delete orderline action', () => {

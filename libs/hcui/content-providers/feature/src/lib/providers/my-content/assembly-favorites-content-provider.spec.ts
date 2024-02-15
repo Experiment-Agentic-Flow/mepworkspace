@@ -4,7 +4,7 @@ import {
   AssemblyFavoritesSearchAdapter,
   FavoritesSearchService,
 } from '@hcworkspace/hcui/content-provider/item-library/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyFavoritesContentProvider } from './assembly-favorites-content-provider';
@@ -26,15 +26,21 @@ describe('AssemblyFavoritesContentProvider', () => {
       selectedEstimate$: of(<any>{ industry: DiscriminatorIndustry.Mechanical }),
       featureFlagData$: of({
         TruEst_UKLicense: false,
-        TruEst_SwissLicense: false,
       }),
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AssemblyFavoritesContentProvider,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyFavoritesSearchAdapter, useFactory: () => assemblyFavoritesSearchAdapterStub },
         { provide: StateService, useFactory: () => stateServiceStub },

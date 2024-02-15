@@ -4,7 +4,7 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -63,11 +63,18 @@ describe('LayerTemplatesComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [LayerTemplatesComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: LayerTemplatesGridConfig, useFactory: () => layerTemplatesGridConfigMock },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: MepDialogService, useValue: dialogService },
@@ -264,7 +271,7 @@ describe('LayerTemplatesComponent', () => {
       createButton.itemClicked(undefined);
 
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
-      expect(component.createEditPopupTitle).toEqual('en.layersFeature.layerTemplates.newLayerTemplate');
+      expect(component.createEditPopupTitle).toEqual('layersFeature.layerTemplates.newLayerTemplate');
     });
   });
 
@@ -288,7 +295,7 @@ describe('LayerTemplatesComponent', () => {
       editButton.itemClicked(undefined);
 
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
-      expect(component.createEditPopupTitle).toEqual('en.layersFeature.layerTemplates.editLayerTemplate');
+      expect(component.createEditPopupTitle).toEqual('layersFeature.layerTemplates.editLayerTemplate');
     });
 
     it('should load layer nodes for selected layer template if it does not have any', () => {

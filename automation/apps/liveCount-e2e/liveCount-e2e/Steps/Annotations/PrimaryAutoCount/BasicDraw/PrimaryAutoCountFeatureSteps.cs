@@ -1,11 +1,14 @@
 using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.AutoCount;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -16,22 +19,32 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
   {
     #region TestData
 
-    private AutoCountProperties autoCountCustomRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[4];
-    private AutoCountProperties autoCountCustomRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[5];
-    private AutoCountProperties autoCountNinetyRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[2];
-    private AutoCountProperties autoCountNinetyRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[3];
-    private AutoCountProperties autoCountOriginalRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[0];
-    private AutoCountProperties autoCountOriginalRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"))[1];
-    private ValuesSliderAutoCount endSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"))[2];
-    private ValuesSliderAutoCount sliderConfidence = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"))[0];
-    private ValuesSliderAutoCount sliderInterval = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"))[3];
-    private ToasterSnackBarMessaging snackBarMessaging = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"))[0];
-    private ValuesSliderAutoCount startSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"))[1];
-    private ToasterSnackBarMessaging toasterMessaging = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"))[1];
-    private CanvasCoordinates xy462CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[20];
-    private CanvasCoordinates xy513CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[19];
-    private CanvasCoordinates xy543CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[22];
-    private CanvasCoordinates xy555CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[21];
+    private static List<AutoCountProperties> autoCount = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"));
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private static List<ToasterSnackBarMessaging> message = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"));
+    private static List<ValuesSliderAutoCount> slider = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/AutoCount/ValuesSliderAutoCount.json"));
+    private AutoCountProperties autoCountCustomRotationPropertiesImperial = autoCount[4];
+    private AutoCountProperties autoCountCustomRotationPropertiesMetric = autoCount[5];
+    private AutoCountProperties autoCountNinetyRotationPropertiesImperial = autoCount[2];
+    private AutoCountProperties autoCountNinetyRotationPropertiesMetric = autoCount[3];
+    private AutoCountProperties autoCountOriginalRotationPropertiesImperial = autoCount[0];
+    private AutoCountProperties autoCountOriginalRotationPropertiesMetric = autoCount[1];
+    private AutoCountProperties DuplexGFCI = autoCount[11];
+    private AutoCountProperties DuplexStandard = autoCount[12];
+    private AutoCountProperties DuplexWeatherproofGFCI = autoCount[13];
+    private ValuesSliderAutoCount endSliderHandle = slider[2];
+    private AutoCountProperties QuadruplexStandard = autoCount[14];
+    private AutoCountProperties SingleplexStandard = autoCount[15];
+    private ValuesSliderAutoCount sliderConfidence = slider[0];
+    private ValuesSliderAutoCount sliderInterval = slider[3];
+    private ToasterSnackBarMessaging snackBarMessaging = message[0];
+    private ValuesSliderAutoCount startSliderHandle = slider[1];
+    private ToasterSnackBarMessaging toasterMessaging = message[1];
+    private CanvasCoordinates xy462CanvasCoordinates = coordinates[20];
+    private CanvasCoordinates xy513CanvasCoordinates = coordinates[19];
+    private CanvasCoordinates xy543CanvasCoordinates = coordinates[22];
+    private CanvasCoordinates xy555CanvasCoordinates = coordinates[21];
+
     #endregion TestData
 
     #region Constructor Variables
@@ -43,6 +56,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private WaitHelper _waitHelper;
 
     #endregion Constructor Variables
 
@@ -56,7 +71,9 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       CanvasToasterPage canvasToasterPage,
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAutoCountHelper graphicalTakeoffAutoCountHelper,
-      GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage
+      GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      WaitHelper waitHelper
       )
     {
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
@@ -67,6 +84,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _graphicalTakeoffAutoCountHelper = graphicalTakeoffAutoCountHelper;
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -76,6 +95,30 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(toasterMessaging.initiateNewAutoCountSearchToaster, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [Then(@"the estimator validates the returned automated takeoff search results")]
+    public void ThenTheEstimatorValidatesTheReturnedAutomatedTakeoffSearchResults()
+    {
+      // Duplex - GFCI
+      Assert.Equal(DuplexGFCI.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+      Assert.Equal(DuplexGFCI.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(0));
+
+      //Duplex - Standard
+      Assert.Equal(DuplexStandard.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(1));
+      Assert.Equal(DuplexStandard.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(1));
+
+      // Duplex - Weatherproof-GFCI
+      Assert.Equal(DuplexWeatherproofGFCI.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(2));
+      Assert.Equal(DuplexWeatherproofGFCI.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(2));
+
+      // Quadruplex - Standard
+      Assert.Equal(QuadruplexStandard.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(3));
+      Assert.Equal(QuadruplexStandard.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(3));
+
+      // Singleplex - Standard
+      Assert.Equal(SingleplexStandard.automatedTakeoffSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(4));
+      Assert.Equal(SingleplexStandard.automatedTakeoffSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchCount(4));
     }
 
     [Then(@"the estimator validates the search name and count on AutoCount Properties Side Panel for custom rotation and (.*)")]
@@ -217,6 +260,20 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       CreatePrimaryAutoCountSearchOriginalRotation50PercentConfidence();
     }
+
+    [When(@"the estimator views auto count side panel")]
+    public void WhenTheEstimatorViewsAutoCountSidePanel()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("AutomatedTakeoff");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      // a sleep of this size is necessary to allow the automated takeoff process to scan drawing and return results - this will be refactored when progress indicator is implemented
+      Thread.Sleep(150000);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _canvasSnackbarPage.IsReviewSnackbarButtonVisible();
+      _canvasSnackbarPage.ClickReviewSnackbarButton();
+      _waitHelper.PowerNap("large");
+    }
+
     private void CreatePrimaryAutoCountSearch90Rotation70PercentConfidence()
     {
       int[] xyCoords = {

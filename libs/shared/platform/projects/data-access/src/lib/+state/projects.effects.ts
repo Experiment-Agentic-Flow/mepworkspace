@@ -369,31 +369,4 @@ export class ProjectsEffects implements OnInitEffects {
       })
     )
   );
-
-  clearSelectedProjectOnCreateSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.createProjectSuccess),
-      mergeMap(() => {
-        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.selectProject(undefined)];
-      })
-    )
-  );
-
-  clearSelectedProjectOnEditSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.editProjectSuccess),
-      mergeMap(() => {
-        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.selectProject(undefined)];
-      })
-    )
-  );
-
-  clearSelectedProjectOnDeleteSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.deleteProjectSuccess),
-      mergeMap(() => {
-        return [ProjectsActions.clearSelectedProjectUsers(), ProjectsActions.selectProject(undefined)];
-      })
-    )
-  );
 }

@@ -4,7 +4,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of, ReplaySubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
@@ -19,7 +19,6 @@ describe('IndirectlaborComponent', () => {
 
       const featureToggleData: any = {
         TruEst_UKLicense: false,
-        TruEst_SwissLicense: false,
       };
 
       const stateServiceStub = {
@@ -39,11 +38,19 @@ describe('IndirectlaborComponent', () => {
       TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
       TestBed.configureTestingModule({
         declarations: [IndirectlaborComponent],
-        imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+        imports: [DevextremeTestDoublesModule, 
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          TranslocoLocaleModule
+        ],
         providers: [
           IndirectlaborComponent,
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+            { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
           { provide: CloseoutStateService, useFactory: () => stateServiceStub },
           { provide: GridRowManagerService, useFactory: () => gridServiceStub },
         ],
@@ -292,7 +299,7 @@ describe('IndirectlaborComponent', () => {
   describe('licensing', () => {
     it('should hide "Burden" column for UK license', () => {
       const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -309,7 +316,7 @@ describe('IndirectlaborComponent', () => {
 
     it('should hide "Fringe" column for UK license', () => {
       const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -324,7 +331,7 @@ describe('IndirectlaborComponent', () => {
 
     it('should hide "Hourly Cost" column for UK license', () => {
       const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -350,22 +357,6 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
-    });
-
-    it('should hide "Fringe" column for CH license', () => {
-      const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false, TruEst_SwissLicense: true });
-
-      const fixture = TestBed.createComponent(IndirectlaborComponent);
-      const subject = fixture.componentInstance;
-
-      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
-      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
-      fixture.detectChanges();
-
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("fringe", "visible", false);
     });
   });
 

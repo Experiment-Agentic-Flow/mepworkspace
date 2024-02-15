@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { EMPTY, of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -21,14 +21,21 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
       sheetNumberSnapshotImageUrl$: EMPTY,
     });
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         AutoRenameSnapshotSelectionPanelComponent,
         SliderPanelTestDoubleComponent,
         MockComponent(AutoRenameSelectionPreviewComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: AutoRenameSnapshotSelectionPanelFacade,
           useFactory: () => autoRenameSnapshotSelectionPanelFacadeStub,

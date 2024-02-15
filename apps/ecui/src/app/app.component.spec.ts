@@ -8,7 +8,7 @@ import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from '@grapecity/wijmo';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NavigationEnd, Router, Routes, UrlTree } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -57,7 +57,7 @@ const featureToggleData: any = {
 const menuItems: any = [];
 const featureMenuItems: any = [
   {
-    text: 'en.libraries.costLibraries.title',
+    text: 'libraries.costLibraries.title',
     link: '/libraries',
     icon: 'monetization_on',
     selected: false,
@@ -65,7 +65,7 @@ const featureMenuItems: any = [
     id: 'left-nav-menu-item-cost-library',
   },
   {
-    text: 'en.estimates.title',
+    text: 'estimates.title',
     link: '/estimates',
     icon: 'folder_project',
     selected: false,
@@ -73,7 +73,7 @@ const featureMenuItems: any = [
     id: 'left-nav-menu-item-estimate',
   },
   {
-    text: 'en.projects.title',
+    text: 'projects.title',
     link: '/projects',
     icon: 'projects',
     selected: false,
@@ -81,7 +81,7 @@ const featureMenuItems: any = [
     id: 'left-nav-menu-item-project',
   },
   {
-    text: 'en.drawings.title',
+    text: 'drawings.title',
     link: '/drawings',
     icon: 'icon-drawings.svg',
     isMatIcon: true,
@@ -235,8 +235,14 @@ describe('AppComponent', () => {
         UiCommonModule,
         HttpClientModule,
         FeatureToggleModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         StoreModule.forRoot(reducers, { metaReducers }),
         StoreRouterConnectingModule.forRoot(),
         StoreDevtoolsModule.instrument(),
@@ -256,7 +262,6 @@ describe('AppComponent', () => {
       ],
       providers: [
         Store,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
@@ -334,7 +339,7 @@ describe('AppComponent', () => {
   });
 
   it('menu onKey press using enter key', () => {
-    let menuText = 'en.estimates.title';
+    let menuText = 'estimates.title';
     let menuLink = 'estimates';
     fixture.detectChanges();
     const router = TestBed.inject(Router);
@@ -352,7 +357,7 @@ describe('AppComponent', () => {
 
     component.menuItems = [
       {
-        text: 'en.libraries.costLibraries.title',
+        text: 'libraries.costLibraries.title',
         selected: false,
       },
     ];
@@ -360,7 +365,7 @@ describe('AppComponent', () => {
     const dataModel = {} as UserDataModelValue;
     dataModel.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
 
-    component.clickMenu('en.libraries.costLibraries.title', menuLink);
+    component.clickMenu('libraries.costLibraries.title', menuLink);
     expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
   });
 
@@ -368,7 +373,7 @@ describe('AppComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
-    component.clickMenu('en.libraries.costLibraries.title', undefined);
+    component.clickMenu('libraries.costLibraries.title', undefined);
     expect(routerSpy).not.toHaveBeenCalled();
   });
 
@@ -402,7 +407,7 @@ describe('AppComponent', () => {
   });
 
   it('should not click menu with invalid key()', () => {
-    let menuText = 'en.estimates.title';
+    let menuText = 'estimates.title';
     let menuLink = 'estimates';
     const clickMenuNavSpy = spyOn(component, 'clickMenu');
     const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
@@ -516,7 +521,7 @@ describe('AppComponent', () => {
 
     component.graphicalTakeoffMenuItems = [
       {
-        text: 'en.drawings.title',
+        text: 'drawings.title',
         link: '/settings',
         icon: 'icon-settings.svg',
         selected: false,
@@ -527,7 +532,7 @@ describe('AppComponent', () => {
     ];
     component.featureMenuItems = [
       {
-        text: 'en.estimates.title',
+        text: 'estimates.title',
         link: '/estimates',
         icon: 'folder_project',
         isSvgIcon: true,
@@ -820,7 +825,7 @@ describe('AppComponent', () => {
     spyOn(component.knownWindowsList, 'filter').and.returnValue([]);
     component.featureMenuItems = [
       {
-        text: 'en.drawings.title',
+        text: 'drawings.title',
         link: '/drawings',
         icon: 'icon-drawings.svg',
         isSvgIcon: true,

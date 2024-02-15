@@ -11,9 +11,15 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemState } from '../../../models/system-state';
 import { Router } from '@angular/router';
 import { BackendService } from '../../../../../../utils/src/lib/sysque-backend/backend.service';
+import { BaseReceiveController } from '../../../receive-controllers/base-receive-controller';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
+import { CheckBoxConfig } from '@hcworkspace/sysque/shared/ui';
+import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
+import { PanelDetails } from '../../../models/panel-detail';
+import { ConvertOptionState } from '../../../models/convert-option-state';
 
 @Component({
-  selector: 'hcworkspace-convert-options',
+  selector: 'sysque-convert-options',
   templateUrl: './convert-options.component.html',
   styleUrls: ['./convert-options.component.scss'],
 })
@@ -36,7 +42,8 @@ export class ConvertOptionsComponent implements OnInit {
   btnContent: string = '';
   systemName: string = '';
   convertSystemInfo: ConvertSystemInfo;
-  systemState: SystemState = new SystemState();
+  dockedState = new SysqueElectricalState();
+  convertOptionState = new ConvertOptionState();
   alertVisible: boolean = false;
   componentAlertTitle: string = '';
   msgcontent: string = '';
@@ -50,19 +57,19 @@ export class ConvertOptionsComponent implements OnInit {
   constructor(
     public messageHandler: DotNetRequestMessageService,
     public localStorageService: LocalStorageService,
+
     private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private router: Router,
-    private service: BackendService
+    public service: BackendService
   ) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
   }
   ngOnInit(): void {
-    this.service.onShowWindow();
     this.getButtonContent();
-    this.systemState = this.localStorageService.getStorage(GlobalConstants.SYSTEM_STATE);
-    this.systemName = this.systemState?.selectedSystem ?? '';
-    this.initializeData();
+    this.dockedState = this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.systemName = this.dockedState?.selectedSystem ?? '';
+    this.ValidateSelection();
+    this.showAlert();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
@@ -71,47 +78,45 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'PlaceCouplingResponse' || event.key === 'ConvertSystemResponse') {
-      if (JSON.parse(event.newValue) === '') {
-        return;
-      } else {
-        this.showAlertForConvertSystem(event);
-      }
-      this.componentAlertTitle = this.localStorageService.getStorage('convertOptionTitle');
-      this.localStorageService.updateStorage('msgTitle', this.componentAlertTitle);
-      this.localStorageService.updateStorage('msgContent', this.msgcontent);
-     }
-  }
-
+    const isMatchedKey =event.key=== GlobalConstants.PLACECOUPLING_RESPONSE || event.key === GlobalConstants.CONVERTSYSTEM_RESPONSE
+    const newEventValue=JSON.parse(event.newValue) === ''
+    if(!isMatchedKey|| newEventValue)
+    {
+      return;
+    }
+    this.showAlertForConvertSystem(event)
+      this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, this.msgcontent);
+    }
+  
   showAlertForConvertSystem(event: StorageEvent) {
-    const response: keyof typeof ConvertOptionReturnCodes = JSON.parse(event.newValue);
+    const response:  ConvertOptionReturnCodes = JSON.parse(event.newValue);
     switch (response) {
-      case ConvertOptionReturnCodes.Success.toString():
+    
+      case ConvertOptionReturnCodes.Success:
         this.componentAlertTitle = '';
         this.msgcontent = '';
         break;
-      case ConvertOptionReturnCodes.NoFittingSupport.toString():
+      case ConvertOptionReturnCodes.NoFittingSupport:
         this.msgcontent = 'Some Fittings do not support Convert System functionality.';
         break;
-      case ConvertOptionReturnCodes.NoSelection.toString():
+      case ConvertOptionReturnCodes.NoSelection:
         this.msgcontent = 'Please Select at least one FabConduit.';
         break;
-      case ConvertOptionReturnCodes.ConduitTypeRequired.toString():
+      case ConvertOptionReturnCodes.ConduitTypeRequired:
         this.componentAlertTitle = 'FabConduit Type Required.';
         this.msgcontent = 'This Fab Conduit Type is not Available.';
         break;
-      case ConvertOptionReturnCodes.NoSelectionCt.toString():
+      case ConvertOptionReturnCodes.NoSelectionCt:
         this.msgcontent = 'Please select at least one CableTray.';
         break;
-      case ConvertOptionReturnCodes.IsWireMeshAndClearance.toString():
-        this.msgcontent = 'Selected structure does not support.';
-        break;
-      case ConvertOptionReturnCodes.CableTrayTypeRequired.toString():
+     case ConvertOptionReturnCodes.CableTrayTypeRequired:
         this.componentAlertTitle = 'CableTray Type Required.';
         this.msgcontent = 'This CableTray Type is not Available.';
         break;
-      case ConvertOptionReturnCodes.CableTraySizeMismatch.toString():
-        this.componentAlertTitle = 'Convert System';
+      case ConvertOptionReturnCodes.CableTraySizeMismatch:
+        this.componentAlertTitle = GlobalConstants.ConvertSystem;
         this.msgcontent = 'CableTray Size not found for the Selected System.';
         break;
       default:
@@ -121,52 +126,101 @@ export class ConvertOptionsComponent implements OnInit {
 
   closeWindow() {
     this.visible = false;
-    const response = this.messageHandler.sendRequest('CloseBtnClick');
+    const response = this.messageHandler.sendRequest(GlobalConstants.CloseBtnClick);
     this.ngOnDestroy();
     this.close.emit();
   }
+
   savedata(event) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.convertSystemInfo.SystemName = this.systemName;
     this.convertSystemInfo.IsIgnoreChecked = this.isIgnore;
     this.convertSystemInfo.IsRetainChecked = this.isRetain;
-    this.messageHandler.sendRequest('ApplyBtnClick', [this.convertSystemInfo]);
+    this.messageHandler.sendRequest(GlobalConstants.ApplyBtnClick, [this.convertSystemInfo]);
     this.closeWindow();
   }
+
   showAlert() {
     this.warningMessage =
-      '<div><strong>Caution</strong><br/><div><span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
-    this.alertType = AlertType.WarningNextLine;
+      '<span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>';
+    this.alertType = AlertType.Warning;
     this.showOrNotShow = true;
     this.showClose = false;
   }
 
   getButtonContent(): void {
-    if (this.componentTitle === 'Convert System') {
-      this.btnContent = 'Convert';
-      this.componentTitle = 'Convert System';
+    if (this.componentTitle === GlobalConstants.ConvertSystem) {
+      this.btnContent = GlobalConstants.Convert;
+      this.componentTitle = GlobalConstants.ConvertSystem;
     } else {
-      this.btnContent = 'Place';
-      this.componentTitle = 'Place Couplings';
+      this.btnContent = GlobalConstants.Place;
+      this.componentTitle = GlobalConstants.PlaceCouplings;
     }
-    this.localStorageService.updateStorage('convertOptionTitle', this.componentTitle);
+    this.localStorageService.updateStorage(GlobalConstants.CONVERT_OPTION_TITLE, this.componentTitle);
+  }
+
+  showSysQuseAlert() {
+    this.warningMessage = 'Please Select at least One System.';
+    this.alertType = AlertType.Warning;
+    this.showOrNotShow = true;
+    this.showClose = false;
   }
 
   onRetainValueChanged(event: any) {
     this.isRetain = event.detail;
-    const response = this.messageHandler.sendRequest('UpdateRetainValue', [this.isRetain]);
+    const response = this.messageHandler.sendRequest(GlobalConstants.UpdateRetainValue, [this.isRetain]);
   }
   onIgonreValueChanged(event: any) {
     this.isIgnore = event.detail;
-    const response = this.messageHandler.sendRequest('UpdateIsIgnoreValue', [this.isIgnore]);
+    const response = this.messageHandler.sendRequest(GlobalConstants.UpdateRetainValue, [this.isIgnore]);
+  }
+
+  ValidateSelection() {
+    this.GetDockableVariables();    
+    this.localStorageService.updateStorage(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
+    this.localStorageService.updateStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
+    this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, '');
+    this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, '');
+    const response = this.messageHandler.sendRequest(GlobalConstants.ValidateSelection, [this.convertOptionState]);
+    if (response != null) {
+      this.updateResponse(response );
+    }
+  }
+
+   GetDockableVariables() {
+    this.convertOptionState.selectedSystem = this.dockedState?.selectedSystem;
+    this.convertOptionState.cableTrayNumberText = this.dockedState?.cableTrayNumberText as SysqueNumberBoxVM[];
+    this.convertOptionState.checkBoxConfigs = this.dockedState?.checkBoxConfigs as CheckBoxConfig[];
+    this.convertOptionState.isCableTrayClearance = this.dockedState?.isCableTrayClearance;
+    this.convertOptionState.isCableTrayClearanceNeeded = this.dockedState?.isCableTrayClearanceNeeded;
+    this.convertOptionState.isHangerNeeded = this.dockedState?.isHangerNeeded;
+    this.convertOptionState.onlyFittingProcess = this.dockedState?.onlyFittingProcess;
+    this.convertOptionState.projectAndPanelName = this.dockedState?.projectAndPanelName as string[];
+    this.convertOptionState.projectName = this.dockedState?.projectName;
+    this.convertOptionState.wirefillSpec = this.dockedState?.wirefillSpec;
+    this.convertOptionState.selectedCategory=this.dockedState?.selectedCategory;
+  }
+
+  updateResponse(response) {
+    switch (response) {
+      case ConvertOptionReturnCodes.NoSelection:
+        this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Please Select at least one System.');
+      break;
+      case ConvertOptionReturnCodes.IsWireMeshAndClearance:
+        this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+      this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
+      break;
+      default:
+        this.service.onShowWindow();
+      this.initializeData();
+    }   
   }
 
   initializeData() {
-    this.localStorageService.updateStorage('ConvertSystemResponse', '');
-    this.localStorageService.updateStorage('PlaceCouplingResponse', '');
-    this.localStorageService.updateStorage('msgTitle', '');
-    this.localStorageService.updateStorage('msgContent', '');
-    const response = this.messageHandler.sendRequest('InitializeData', [this.systemState]);
+    const response = this.messageHandler.sendRequest(GlobalConstants.InitializeData);
     if (response != null) {
       this.convertSystemInfo.SystemName = response.systemName;
       this.convertSystemInfo.IsIgnoreChecked = response.isIgnoreChecked;
@@ -175,7 +229,7 @@ export class ConvertOptionsComponent implements OnInit {
     }
     if (!this.convertSystemInfo.ShowLabel) {
       this.itemList = this.itemList.filter((x) => x != 'Conduit ID, Conduit Number, and Conduit Filter');
-      this.messageHandler.sendRequest('ChangeDialogDimensions', [this.height+10]);
+      this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [this.height + 10]);
       this.height = this.height - 45;
     }
   }

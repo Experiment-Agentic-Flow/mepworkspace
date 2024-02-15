@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { LoadDiversityComponent } from '../load-diversity/load-diversity.component';
 import { LoadEarthFaultDisconnectionLimitComponent } from '../load-earth-fault-disconnection-limit/load-earth-fault-disconnection-limit.component';
 import { LoadLoadingComponent } from '../load-loading/load-loading.component';
 import { LoadPhaseComponent } from "../load-phase/load-phase.component";
@@ -12,10 +13,11 @@ import { LoadTypeComponent } from "../load-type/load-type.component";
     styleUrls: ['./load-details.component.scss', '../../../../../../common/styles/common.styles.scss'],
     imports: [
         CommonModule,
-        LoadTypeComponent,
+        LoadDiversityComponent,
+        LoadEarthFaultDisconnectionLimitComponent,
         LoadLoadingComponent,
         LoadPhaseComponent,
-        LoadEarthFaultDisconnectionLimitComponent,
+        LoadTypeComponent,
     ]
 })
 export class LoadDetailsComponent implements OnInit {

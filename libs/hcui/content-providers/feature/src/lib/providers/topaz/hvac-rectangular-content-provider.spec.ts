@@ -2,7 +2,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryHvacRectangularProvider } from './hvac-rectangular-content-provider';
 import {
@@ -43,10 +43,17 @@ describe('HvacRectangularContentProvider', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DiscoveryHvacRectangularProvider,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
           provide: DiscoverySearchRectangularAdapter,

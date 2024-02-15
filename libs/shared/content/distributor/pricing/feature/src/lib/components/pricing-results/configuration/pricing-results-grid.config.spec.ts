@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { PricingResultsGridConfig } from './pricing-results-grid.config';
 import { PricingResultsGridColumnDefinition } from './pricing-results-grid-column-definition';
 import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
@@ -22,12 +22,19 @@ const stateServiceStub = MockService(StateService, {
 describe('PricingResultsGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         PricingResultsGridConfig,
         PricingResultsGridColumnDefinition,
         PricingResultsGridDistributorColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });

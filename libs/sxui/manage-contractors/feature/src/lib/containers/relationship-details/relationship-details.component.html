@@ -1,5 +1,6 @@
 <dx-scroll-view direction="vertical" class="scroll-view-wrapper">
-  <div id="relationshipDetailsWrapper" *transloco="let t; read: translationBaseSelector">
+  <div id="relationshipDetailsWrapper" *transloco="let t; read: translationBaseSelector" [mepSpinner]="showSpinner"
+       mepSpinnerSize="medium">
     <div>
       <div class="company-details fx-layout-column">
         <div class="fx-layout-row">
@@ -129,7 +130,7 @@
             <div class="username-outer-wrapper fx-layout-row">
               <div class="fx-flex-15 fx-layout-align-center margin-right-10"></div>
               <div class="fx-flex-85">
-                <mep-sxui-point-of-contact-list [userList]="rowData?.users"></mep-sxui-point-of-contact-list>
+                <mep-sxui-point-of-contact-list [userList]="assignedContacts"></mep-sxui-point-of-contact-list>
               </div>
             </div>
           </div>

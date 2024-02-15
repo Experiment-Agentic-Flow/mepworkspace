@@ -1,5 +1,5 @@
-import { Action, createAction, props } from '@ngrx/store';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { createAction, props } from '@ngrx/store';
 
 export enum SymbolPointsActionTypes {
   loadSymbolPoints = '[Symbol Points] Load Symbol Points',
@@ -10,16 +10,20 @@ export enum SymbolPointsActionTypes {
   loadSelectedSymbolPointIdsSuccess = '[Symbol Points] Load User Selected Symbol Points Success',
   loadSelectedSymbolPointIdsFailure = '[Symbol Points] Load User Selected Symbol Points Failure',
 
+  loadCompanySelectedSymbolPointIds = '[Symbol Points] Load Company Selected Symbol Points',
+  loadCompanySelectedSymbolPointIdsSuccess = '[Symbol Points] Load Company Selected Symbol Points Success',
+  loadCompanySelectedSymbolPointIdsFailure = '[Symbol Points] Load Company Selected Symbol Points Failure',
+
   loadUpdatedSymbolPointIds = '[Symbol Points] Load User Updated Symbol Points',
   loadUpdatedSymbolPointIdsSuccess = '[Symbol Points] Load User Updated Symbol Points Success',
   loadUpdatedSymbolPointIdsFailure = '[Symbol Points] Load User Updated Symbol Points Failure',
+
+  saveCompanySelectedSymbolPointIds = '[Symbol Points] Save Company Selected Symbol Points Ids',
+  saveCompanySelectedSymbolPointIdsSuccess = '[Symbol Points] Save Company Selected Symbol Points Ids Success',
+  saveCompanySelectedSymbolPointIdsFailure = '[Symbol Points] Save Company Selected Symbol Points Ids Failure',
 }
 
 export const loadSymbolPoints = createAction(SymbolPointsActionTypes.loadSymbolPoints);
-
-export class RequestSymbolPoints implements Action {
-  readonly type = SymbolPointsActionTypes.loadSymbolPoints;
-}
 
 export const loadSymbolPointsSuccess = createAction(
   SymbolPointsActionTypes.loadSymbolPointsSuccess,
@@ -29,9 +33,7 @@ export const loadSymbolPointsSuccess = createAction(
 export const loadSymbolPointsFailure = createAction(SymbolPointsActionTypes.loadSymbolPointsFailure);
 
 export const loadSelectedSymbolPointIds = createAction(SymbolPointsActionTypes.loadSelectedSymbolPointIds);
-export class RequestSelectedSymbolPointIDs implements Action {
-  readonly type = SymbolPointsActionTypes.loadSelectedSymbolPointIds;
-}
+
 export const loadSelectedSymbolPointIdsSuccess = createAction(
   SymbolPointsActionTypes.loadSelectedSymbolPointIdsSuccess,
   props<{ payload: string[] }>()
@@ -39,6 +41,19 @@ export const loadSelectedSymbolPointIdsSuccess = createAction(
 
 export const loadSelectedSymbolPointIdsFailure = createAction(
   SymbolPointsActionTypes.loadSelectedSymbolPointIdsFailure
+);
+
+export const loadCompanySelectedSymbolPointIds = createAction(
+  SymbolPointsActionTypes.loadCompanySelectedSymbolPointIds
+);
+
+export const loadCompanySelectedSymbolPointIdsSuccess = createAction(
+  SymbolPointsActionTypes.loadCompanySelectedSymbolPointIdsSuccess,
+  props<{ chosenSymbolPointIds: string[]; chosenDefaultSymbolPointIds: string[] }>()
+);
+
+export const loadCompanySelectedSymbolPointIdsFailure = createAction(
+  SymbolPointsActionTypes.loadCompanySelectedSymbolPointIdsFailure
 );
 
 export const loadUpdatedSymbolPointIds = createAction(
@@ -52,3 +67,17 @@ export const loadUpdatedSymbolPointIdsSuccess = createAction(
 );
 
 export const loadUpdatedSymbolPointIdsFailure = createAction(SymbolPointsActionTypes.loadUpdatedSymbolPointIdsFailure);
+
+export const saveCompanySelectedSymbolPointIds = createAction(
+  SymbolPointsActionTypes.saveCompanySelectedSymbolPointIds,
+  props<{ chosenSymbolPointIds: string[]; areDefaultSymbolPointIds: boolean }>()
+);
+
+export const saveCompanySelectedSymbolPointIdsSuccess = createAction(
+  SymbolPointsActionTypes.saveCompanySelectedSymbolPointIdsSuccess,
+  props<{ chosenSymbolPointIds: string[]; chosenDefaultSymbolPointIds: string[] }>()
+);
+
+export const saveCompanySelectedSymbolPointIdsFailure = createAction(
+  SymbolPointsActionTypes.saveCompanySelectedSymbolPointIdsFailure
+);

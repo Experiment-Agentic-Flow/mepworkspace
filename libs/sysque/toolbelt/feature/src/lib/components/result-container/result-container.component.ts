@@ -9,7 +9,7 @@ import {
 import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
-  selector: 'hcworkspace-result-container',
+  selector: 'sysque-result-container',
   templateUrl: './result-container.component.html',
   styleUrls: ['./result-container.component.scss'],
 })

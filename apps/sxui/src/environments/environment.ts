@@ -39,7 +39,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
@@ -56,7 +56,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: true,
     showDistributorStock: true,
     showCurrencySymbol: true,
-    showVendorCode: true,
+    showRelationsAdditionalColumns: true,
   },
   topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz',
 };

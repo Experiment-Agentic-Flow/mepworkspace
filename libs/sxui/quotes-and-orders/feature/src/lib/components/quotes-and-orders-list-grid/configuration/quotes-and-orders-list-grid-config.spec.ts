@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { QuotesAndOrdersListGridColumnDefinition } from './quotes-and-orders-list-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { QuotesAndOrdersListGridConfig } from './quotes-and-orders-list-grid-config';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 describe('QuotesAndOrdersListGridConfig', () => {
   beforeEach(() => {
     const quotesAndOrdersListGridColumnDefinition = MockService(QuotesAndOrdersListGridColumnDefinition, {
@@ -45,11 +45,18 @@ describe('QuotesAndOrdersListGridConfig', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         QuotesAndOrdersListGridConfig,
         { provide: QuotesAndOrdersListGridColumnDefinition, useFactory: () => quotesAndOrdersListGridColumnDefinition },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

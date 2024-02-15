@@ -1,7 +1,7 @@
 import { Component, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 import { MockComponent } from 'ng-mocks';
@@ -38,7 +38,16 @@ describe('CountLengthEditCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule, DxTooltipModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxDataGridModule, DxTooltipModule
+      ],
       declarations: [
         CountLengthEditCellTemplateComponent,
         DxTemplateTestDoubleDirective,
@@ -47,7 +56,6 @@ describe('CountLengthEditCellTemplateComponent', () => {
         SvgIconComponentStub,
         MockComponent(DxNumberBoxComponent),
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 

@@ -33,7 +33,8 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   warningMessage: string;
   defaultLocation: string = "C:\\ProgramData\\BuildingData\\Support";
   alertType: string;
-  alertHeight = 350;
+  alertName: string;
+  alertHeight = 330;
   nonAlertHeight = 282;
   showOrNotShow: boolean = false;
   folderChange: string = "";
@@ -66,20 +67,19 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     const response = this.configurationLocationFacade.folderSelection();
     response.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.responseCode = response.statusCode;
+      this.alertName = "Failure";
       if (this.responseCode == ConfigurationLocationReturnCodes.XmlFileNotFound) {
-        this.showAlert("<b>Failure</b>&nbsp Specified path doesn't contain configuration files. Please select another path.", AlertType.WarningNextLine);
+        this.showAlert("Specified path doesn't contain configuration files. Please select another path.", AlertType.Warning);
       }
       else if (this.responseCode == ConfigurationLocationReturnCodes.DirectoryNotFound) {
-        this.showAlert("<b>Failure</b>&nbsp Directory does not exist.", AlertType.Warning);
+        this.showAlert("Directory does not exist.", AlertType.Warning);
       }
       else if (this.responseCode == ConfigurationLocationReturnCodes.DirectoryNoPermission) {
-        this.showAlert("<b>Failure</b>&nbsp Directory requires administrative privileges", AlertType.Warning);
+        this.showAlert("Directory requires administrative privileges", AlertType.Warning);
       }
-      else if (this.responseCode == ConfigurationLocationReturnCodes.Success) {
+      else if (this.responseCode == ConfigurationLocationReturnCodes.Success && response.folderPath != '') {
         this.folderChange = response.folderPath;
         this.folderName = this.folderChange;
-        this.configurationLocationFacade.setFolderPath(this.folderChange);
-        this.defaultLocation = this.configurationLocationFacade.getFolderPath();
         this.isDisabledPath = false;
         this.isDisabledButton = false;
       }
@@ -95,12 +95,18 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   onRevertClick() {
     this.configurationLocationFacade.setFolderPath("");
-    this.folderName = this.defaultLocation;
+    if(this.folderChange.trim() == ''){
+      this.folderName = this.defaultLocation;
+    }
+    this.isDisabledButton = true;
+    this.isDisabledPath = true;
   }
 
   onApplyClick() {
+    this.defaultLocation = this.folderChange;
+    this.configurationLocationFacade.setFolderPath(this.folderChange);
     this.configurationLocationFacade.updateSystemInfo();
-    this.folderName = this.folderChange;
+    this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
     this.closeWindow();
   }
 

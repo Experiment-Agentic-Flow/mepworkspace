@@ -6,6 +6,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { BehaviorSubject } from 'rxjs';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -14,6 +15,10 @@ describe('CategoryScopeComponent', () => {
   const mockCategoryScopeFacade = {
     tooltipMouseEnter: jest.fn(),
     getLocalStorageUpdate: jest.fn().mockReturnValue(new BehaviorSubject<string>('test')),
+    updateMenuItems: jest.fn(),
+    menuItemsUpdate: jest.fn().mockReturnValue([{ text: 'Copy' }, { text: 'Duplicate' }]),
+    onContextMenuItemClick: jest.fn(),
+    downloadFitting: jest.fn(),
   };
 
   const fittingItem1: Item = {
@@ -49,7 +54,13 @@ describe('CategoryScopeComponent', () => {
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
-    tooltipVisible: true
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: ''
   };
 
   const fittingItem2: Item = {
@@ -85,7 +96,13 @@ describe('CategoryScopeComponent', () => {
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
-    tooltipVisible: false
+    tooltipVisible: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: ''
   };
 
   beforeEach(async () => {
@@ -203,6 +220,88 @@ describe('CategoryScopeComponent', () => {
   
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(false);
+  });
+
+  it('should add "Copy" and "Duplicate" to defaultItems', () => {
+    component.isMenuUpdated = false;
+    const item = {
+      itemType: "ElectricalTypeItems",
+      isSysQueConnectOn: false,
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Duplicate' })
+      ])
+    );
+  });
+
+  it('should add "Copy" to defaultItems', () => {
+    component.isMenuUpdated = false;
+    const item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      Shape: "Conduit"
+    };
+    component.updateMenuItems(item);
+
+    expect(component.defaultItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' })
+      ])
+    );
+  });
+
+  it('should call onContextMenuItemClick method for Download latest fitting case', () => {
+    const item : Item = {
+      description: 'test description',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    }; 
+    const i: number = 1;
+    const $event = { itemData: { text: 'Download Latest Fitting' } };
+
+    component.onContextMenuItemClick($event, item, i);
+
+    expect(component.alertType).toBe(AlertType.Info);
+    expect(component.loadingMessage).toBe(item.description);
   });
 
   //#region manage mode styling tests

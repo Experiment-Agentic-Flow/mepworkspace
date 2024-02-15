@@ -14,6 +14,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
+    private By _byReviewSnackbarButton = By.Id("featureSnackbarOkButton");
     private By _bySnackbarCancelButton = By.Id("snackbarCancelButton");
     private By _bySnackBarNextButton = By.Id("snackbarOkButton");
     private By _bySnackBarTextContent = By.ClassName("snackbar-content");
@@ -21,6 +22,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #endregion By Locators
 
     #region Methods
+
+    public void ClickReviewSnackbarButton() => ActionsHelper.Click(_byReviewSnackbarButton);
 
     public void ClickSnackbarCancelButton()
     {
@@ -35,6 +38,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public void ClickSnackbarNextButton() => ActionsHelper.Click(_bySnackBarNextButton);
+
+    public void IsReviewSnackbarButtonVisible() => ActionsHelper.IsElementVisible(_byReviewSnackbarButton, 60000);
 
     public void IsSnackbarCancelButtonVisible() => ActionsHelper.IsElementVisible(_bySnackbarCancelButton);
 

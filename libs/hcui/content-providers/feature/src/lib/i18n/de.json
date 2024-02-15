@@ -13,27 +13,6 @@
     "itemType": "Elementtyp",
     "manufacturer": "Hersteller"
   },
-  "luckins": {
-    "providerName": "Luckins",
-    "catalogNumber": "Katalognummer",
-    "description": "Artikel Bezeichnung",
-    "size": "Abmessung",
-    "material": "Material",
-    "manufacturer": "Hersteller",
-    "price": "Preis (£)",
-    "pricePer": "Preis / Arbeitseinheit",
-    "priceUnit": "Preis Einheit"
-  },
-  "luckinsIgh": {
-    "providerName": "IGH",
-    "catalogNumber": "Katalognummer",
-    "description": "Artikel Bezeichnung",
-    "material": "Material",
-    "manufacturer": "Hersteller",
-    "price": "Preis (CHF)",
-    "pricePer": "Preis / Arbeitseinheit",
-    "priceUnit": "Preis Einheit"
-  },
   "itemLibrary": {
     "providerName": "Artikelbibliothek",
     "catalogNumber": "Katalognummer",
@@ -74,5 +53,14 @@
     "source": "Quelle",
     "beginYourSearchTextTitle": "Wählen Sie eine Liste aus ",
     "beginYourSearchTextMessage": "Wählen Sie eine Favoritenliste aus, um die Artikel anzuzeigen, die schnell aus der Liste entfernt werden können"
+  },
+  "recommendedItems": {
+    "providerName": "[Recommended Items]",
+    "catalogNumber": "[Catalogue Number]",
+    "description": "[Item Description]",
+    "size": "[Size]",
+    "itemType": "[Item Type]",
+    "manufacturer": "[Manufacturer]",
+    "source": "[Source]"
   }
 }

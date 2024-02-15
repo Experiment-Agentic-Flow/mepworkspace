@@ -13,7 +13,6 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
@@ -27,6 +26,7 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
@@ -58,7 +58,16 @@ describe('AssembliesEffects', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, HttpClientTestingModule],
+      imports: [
+          HttpClientTestingModule,         
+          TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AssembliesEffects,
         provideMockActions(() => actions$),
@@ -67,10 +76,6 @@ describe('AssembliesEffects', () => {
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: MepToastService, useValue: MockService(MepToastService) },
         { provide: AssembliesConfig, useFactory: () => assembliesConfig },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: Router, useFactory: () => router },
         {
           provide: MepAuthenticateFacade,
@@ -643,7 +648,7 @@ describe('AssembliesEffects', () => {
         expect(effect.deleteAssemblyItem$).toBeObservable(
           hot('-a-|', { a: AssembliesActions.deleteAssemblyItemIn3DSuccess({ id: 'idToDelete' }) })
         );
-        expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.successDeleteItem');
+        expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.successDeleteItem');
       });
     });
 
@@ -656,11 +661,12 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
 
       const effect = TestBed.inject(AssembliesEffects);
+      
       expect(effect.deleteAssemblyItem$).toSatisfyOnFlush(() => {
         expect(effect.deleteAssemblyItem$).toBeObservable(
           hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'error' }) })
         );
-        expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.failureDeleteItem');
+        expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.failureDeleteItem');
       });
     });
   });
@@ -683,8 +689,8 @@ describe('AssembliesEffects', () => {
             references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
-              { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
+              { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+              { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
             ],
           },
         ] as DiscoveryItemResponse[];
@@ -728,8 +734,8 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
-            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
+            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
             { provider: 'materia' },
           ],
         },
@@ -773,8 +779,8 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1' } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { uom: 'C', uomQuantity: 3 } },
-            { provider: 'traser', data: {}, pricing: { uom: '9BX9', uomQuantity: 2 } },
+            { provider: 'accubid', data: { uomQuantity: 3 } },
+            { provider: 'traser', data: {}, pricing: { uomQuantity: 2 } },
           ],
         },
       ] as DiscoveryItemResponse[];
@@ -801,7 +807,7 @@ describe('AssembliesEffects', () => {
       );
     });
 
-    it('should dispatch addTopazItem on success of Search For Topaz Items with laborUnit taken from priceQuantity if no laborQuantity in source ', () => {
+    it('should dispatch addTopazItem on success with laborUnit taken from priceQuantity if no labor and laborQuantity exist', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -817,8 +823,8 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
-            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
+            { provider: 'accubid', data: { } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
           ],
         },
       ] as DiscoveryItemResponse[];
@@ -828,7 +834,7 @@ describe('AssembliesEffects', () => {
         itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
         size: '3/8-16 x 2-1/4"',
         price: 20.2,
-        labor: 30,
+        labor: 0,
         priceUnit: 2,
         laborUnit: 2,
         measureType: MeasureType.Count,
@@ -845,7 +851,7 @@ describe('AssembliesEffects', () => {
       );
     });
 
-    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit taken from laborQuantity if no priceQuantity in source ', () => {
+    it('should dispatch addTopazItem on success with priceUnit taken from the laborQuantity when no price and priceQuantity exists', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -861,11 +867,11 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
+            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
             {
               provider: 'traser',
               data: {},
-              pricing: { list: 20.2, uom: 'C', currencyCode: 'USD' },
+              pricing: { currencyCode: 'USD' },
             },
           ],
         },
@@ -875,7 +881,7 @@ describe('AssembliesEffects', () => {
         id: '1',
         itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
         size: '3/8-16 x 2-1/4"',
-        price: 20.2,
+        price: 0,
         labor: 30,
         priceUnit: 3,
         laborUnit: 3,
@@ -909,8 +915,8 @@ describe('AssembliesEffects', () => {
           references: { catalogNumber: '7410SD1', internalSources: [] } as any,
           componentGroup: 'Hardware',
           contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
-            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', currencyCode: 'USD' } },
+            { provider: 'accubid', data: { accubidLabor: 30, } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, currencyCode: 'USD' } },
           ],
         },
       ] as DiscoveryItemResponse[];
@@ -1048,7 +1054,7 @@ describe('AssembliesEffects', () => {
           })
         );
         expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
-        expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedSuccess');
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
       });
     });
 
@@ -1071,7 +1077,7 @@ describe('AssembliesEffects', () => {
       expect(subject.moveAssembly$).toSatisfyOnFlush(() => {
         expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
         expect(serviceSpy).toHaveBeenCalled();
-        expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedFailure');
       });
     });
   });
@@ -1105,7 +1111,7 @@ describe('AssembliesEffects', () => {
           })
         );
         expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
-        expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.folderMovedSuccess');
       });
     });
 
@@ -1128,7 +1134,7 @@ describe('AssembliesEffects', () => {
       expect(subject.moveFolder$).toSatisfyOnFlush(() => {
         expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
         expect(serviceSpy).toHaveBeenCalled();
-        expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedFailure');
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.folderMovedFailure');
       });
     });
   });

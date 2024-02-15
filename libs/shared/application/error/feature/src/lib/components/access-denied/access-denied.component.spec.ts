@@ -1,7 +1,7 @@
 import { MockService } from 'ng-mocks';
 import { AccessDeniedComponent } from './access-denied.component';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { Routes } from '@angular/router';
@@ -25,7 +25,14 @@ describe('AccessDeniedComponent', () => {
     spyOnProperty(activatedRoute, 'paramMap', 'get').and.returnValue(activatedRoute_paramMap);
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule],
+      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       declarations: [AccessDeniedComponent, FakeComponent],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => {} }) },
@@ -33,7 +40,6 @@ describe('AccessDeniedComponent', () => {
           provide: ActivatedRoute,
           useValue: activatedRoute,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));

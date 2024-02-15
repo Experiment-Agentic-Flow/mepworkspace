@@ -25,7 +25,6 @@ describe('AssembliesContentProviderFactory', () => {
 
     licenseFacade = {
       isUkLicenseFlag$: EMPTY,
-      featureTopazDiscoveryUK$: EMPTY,
     };
 
     applicationSettingsFacade = {
@@ -60,7 +59,6 @@ describe('AssembliesContentProviderFactory', () => {
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
     licenseFacade.isUkLicenseFlag$ = of(true);
-    licenseFacade.featureTopazDiscoveryUK$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
@@ -78,8 +76,6 @@ describe('AssembliesContentProviderFactory', () => {
 
   it('should not return the UK Discovery Electrical provider when UK license, selected industries contains Electrical and selected root folder name is not Electrical', (done) => {
     licenseFacade.isUkLicenseFlag$ = of(true);
-    licenseFacade.featureTopazDiscoveryUK$ = of(true);
-
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
 
@@ -99,7 +95,6 @@ describe('AssembliesContentProviderFactory', () => {
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
     licenseFacade.isUkLicenseFlag$ = of(true);
-    licenseFacade.featureTopazDiscoveryUK$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
@@ -117,8 +112,6 @@ describe('AssembliesContentProviderFactory', () => {
 
   it('should not return the UK Discovery Mechanical provider when UK license, selected industries contains Mechanical and selected root folder name is not Mechanical', (done) => {
     licenseFacade.isUkLicenseFlag$ = of(true);
-    licenseFacade.featureTopazDiscoveryUK$ = of(true);
-
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
 
@@ -138,7 +131,6 @@ describe('AssembliesContentProviderFactory', () => {
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
 
     licenseFacade.isUkLicenseFlag$ = of(false);
-    licenseFacade.featureTopazDiscoveryUK$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
@@ -156,7 +148,6 @@ describe('AssembliesContentProviderFactory', () => {
 
   it('should not return the NA Discovery Electrical provider when license is not UK and Electrical industry is selected and root folder industry is not Electrical', (done) => {
     licenseFacade.isUkLicenseFlag$ = of(false);
-    licenseFacade.featureTopazDiscoveryUK$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
@@ -177,7 +168,6 @@ describe('AssembliesContentProviderFactory', () => {
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazComponent;
 
     licenseFacade.isUkLicenseFlag$ = of(false);
-    licenseFacade.featureTopazDiscoveryUK$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
@@ -195,27 +185,8 @@ describe('AssembliesContentProviderFactory', () => {
 
   it('should not return the NA Discovery Mechanical provider when license is not UK and Mechanical industry is selected and root folder industry is not Mechanical', (done) => {
     licenseFacade.isUkLicenseFlag$ = of(false);
-    licenseFacade.featureTopazDiscoveryUK$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
-    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
-
-    const subject = TestBed.inject(AssembliesContentProviderFactory);
-
-    let provider;
-    subject.contentProviders$.subscribe((p) => {
-      provider = p;
-      done();
-    });
-
-    expect(provider).toEqual([]);
-  });
-
-  it('should return no provider if Uk license is true but featureTopazDiscoveryUK is false', (done) => {
-    licenseFacade.isUkLicenseFlag$ = of(true);
-    licenseFacade.featureTopazDiscoveryUK$ = of(false);
-
-    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);

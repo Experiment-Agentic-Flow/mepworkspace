@@ -292,6 +292,71 @@ const reducer = createReducer(
       }
     });
   }),
+
+  on(LoadActions.setDiversityFactor, (state, { diversityFactor }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        diversity: {
+          ...state.loadEntity?.currentState?.diversity!, diversityFactor: diversityFactor
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setIsDuty, (state, { isDuty }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        diversity: {
+          ...state.loadEntity?.currentState?.diversity!, isDuty: isDuty
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setMaxCableSize, (state, { maxCableSize }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        cableSizing: {
+          ...state.loadEntity?.currentState?.cableSizing!, maxCableSize: maxCableSize
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setLimitPercentage, (state, { limitPercentage }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        voltageDrop: {
+          ...state.loadEntity?.currentState?.voltageDrop!, limitPercentage: limitPercentage
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setUseGlobalLimit, (state, { useGlobalLimit }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        voltageDrop: {
+          ...state.loadEntity?.currentState?.voltageDrop!, useGlobalLimit: useGlobalLimit
+        }
+      }
+    }
+  })),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

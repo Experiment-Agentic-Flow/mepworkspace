@@ -1,0 +1,19 @@
+{
+  "name": "electricaldomain-distributionboard-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/distributionboard/model/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:electricaldomain", "type:model"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/distributionboard/model/src/test.ts",
+        "tsConfig": "libs/electricaldomain/distributionboard/model/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/distributionboard/model/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-distributionboard-model"]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
+.location-container {
+    display: flex;
+    padding: 7px 47px;
+    flex-direction: row;
+    align-items: center;
+    align-self: stretch;
+    gap: 12px;
+    //margin-bottom: -20px;
+
+    .location-label {
+        font-family: $primary-font;
+        font-size: $font-size-14;
+        font-style: normal;
+        font-weight: $font-weight-regular;
+        line-height: 20px;
+        width: -webkit-fill-available;
+        padding-top: 7px;
+    }
+
+    .location-right-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: flex-end;
+        width: -webkit-fill-available;
+        min-width: 350px;
+
+        .dx-field {
+            align-items: center;
+            gap: 12px;
+            justify-content: center;
+            width: -webkit-fill-available;
+        }
+
+        .group-btn-container {
+            width: 26px;
+            height: 28.93px;
+            transform: rotate(-90deg);
+            overflow: hidden;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            display: inline-flex;
+            padding-left: 7px;
+        }
+    }
+}

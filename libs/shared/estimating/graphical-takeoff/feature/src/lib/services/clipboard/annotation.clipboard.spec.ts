@@ -65,7 +65,15 @@ describe('AnnotationClipboard', () => {
     spyOnAllFunctions(workspaceUtil);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: annotationObjectStyler, useFactory: () => annotationObjectStyler },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
@@ -839,12 +847,12 @@ describe('AnnotationClipboard', () => {
             annotationClipboard.paste();
 
             expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
-              `en.canvas.${workspaceGroupType}Label`,
+              `canvas.${workspaceGroupType}Label`,
               workspace.groupType,
               workspace.id
             );
 
-            expect(workspace.label).toEqual(`en.canvas.${workspaceGroupType}Label 1`);
+            expect(workspace.label).toEqual(`canvas.${workspaceGroupType}Label 1`);
           });
         }
       );

@@ -15,7 +15,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -88,7 +88,19 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, TranslocoTestingModule, RouterTestingModule, MultiWindowModule],
+      imports: [
+        FeatureToggleModule,
+        
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule,
+        MultiWindowModule
+      ],
       declarations: [
         DetachedGraphicalTakeoffComponent,
         MockComponent(CanvasComponent),
@@ -98,7 +110,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         MockComponent(DrawingTabComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
@@ -306,7 +317,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           .args[1] as NotifyHandlerOptions;
         options.cannotDeleteMultiDrawingLinkCallback();
 
-        expect(toastService.warning).toHaveBeenCalledWith('en.sharedAnnotations.multiPageRun.toast.deleteWarning');
+        expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
       });
     });
   });
@@ -397,7 +408,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       expect(component.isFilterAndViewsPanelOpen).toBe(true);
       expect(component.showViewsPanel).toBe(true);
       expect(component.showDrawingsPanel).toBe(false);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.views.views');
     });
   });
 
@@ -415,7 +426,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       expect(component.isFilterAndViewsPanelOpen).toBe(true);
       expect(component.showViewsPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(true);
-      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.drawingsPanel.drawings');
+      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
     });
   });
 

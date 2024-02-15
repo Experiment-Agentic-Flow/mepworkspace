@@ -1,0 +1,38 @@
+<div
+  class="summary-grid-container mep-grid mep-grid-compact"
+  [mepSpinner]="isBusy"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
+  <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled"></mep-grid>
+
+  <mep-pricing-status
+    *ngIf="supplierPricingEnabled$ | async"
+    data-test="pricing-status"
+    (hidden)="onPricingStatusHidden($event)"
+  >
+  </mep-pricing-status>
+
+  <mep-send-quote
+    *ngIf="isQuotePanelVisible"
+    [showSendQuotePanel]="isQuotePanelVisible"
+    [sendQuoteModel]="newQuoteModel"
+    [numSelected]="(selectedRows$ | async).length"
+    (closeSendQuotePanel)="onQuotePanelCloseClicked()"
+    (sendQuotePanel)="onQuotePanelSendQuoteClicked($event)"
+    (contactsPanelFormChanged)="onContactsPanelFormChanged($event)"
+  ></mep-send-quote>
+
+  <ng-template #notificationsTemplate>
+    <mep-summary-notifications></mep-summary-notifications>
+  </ng-template>
+
+  <ng-template #notificationsFilterApplied>
+    <span class="notifications-filter-applied">
+      {{ 'newSummary.notifications.itemsFilteredOn' | transloco }} '{{ notificationFilteredLabel$ | async }}'
+      <a id="clearFilteredNotification" href="javascript:;" (click)="clearNotificationsFilter()">{{
+        'newSummary.notifications.clear' | transloco
+      }}</a>
+    </span>
+  </ng-template>
+</div>

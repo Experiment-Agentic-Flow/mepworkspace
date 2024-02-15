@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { RotationDirection } from '../models/rotation-direction';
 
 @Component({
-  selector: 'hcworkspace-rotate-segment',
+  selector: 'sysque-rotate-segment',
   templateUrl: './rotate-segment.component.html',
   styleUrls: ['./rotate-segment.component.scss'],
 

@@ -9,7 +9,7 @@ import { hangersReducer, HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences } from '../../+state/hangers.selectors';
 import { OptionsComponent } from './options.component';
 import * as initializeActions from './../../+state/hangers-initialize.actions';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 const mockedState = {
@@ -57,21 +57,21 @@ describe('OptionsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [Store, provideMockStore({ initialState: mockedState }),
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: {
-            prodMode: true,
-            missingHandler: { logMissingKey: false },
-          },
-        }],
+      providers: [Store, provideMockStore({ initialState: mockedState })],
       declarations: [OptionsComponent],
       imports: [
         DevextremeTestDoublesModule,
         StoreModule.forRoot({
           reducer: hangersReducer
         }),
-        TranslocoTestingModule
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      
       ]
     }).compileComponents();
   }));

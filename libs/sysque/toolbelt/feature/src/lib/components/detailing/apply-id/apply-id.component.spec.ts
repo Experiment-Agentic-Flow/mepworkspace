@@ -105,7 +105,7 @@ describe('ApplyIdComponent', () => {
 
   it('should show alert when showAlert is called', () => {
     createComponent()
-    const message = '<b>Hint</b>&nbsp Please enter a valid ID';
+    const message = 'Please enter a valid ID';
     const alertType = 'Info';
     component.showAlert(message, alertType);
     expect(component.warningMessage).toEqual(message);
@@ -142,7 +142,7 @@ describe('ApplyIdComponent', () => {
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select something.');
+    expect(component.warningMessage).toEqual('Selection invalid, please select something.');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoSelection', () => {
@@ -151,7 +151,7 @@ describe('ApplyIdComponent', () => {
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select something.');
+    expect(component.warningMessage).toEqual('Selection invalid, please select something.');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.NoConduitSelection', () => {
@@ -160,7 +160,7 @@ describe('ApplyIdComponent', () => {
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select conduit selection.');
+    expect(component.warningMessage).toEqual('Selection invalid, please select conduit selection.');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection', () => {
@@ -170,7 +170,7 @@ describe('ApplyIdComponent', () => {
     component.verifySelection();
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Selection invalid, please select equipment or device selection.');
+    expect(component.warningMessage).toEqual('Selection invalid, please select equipment or device selection.');
   });
 
   it('should apply id vewy if it was called ', () => {
@@ -188,7 +188,7 @@ describe('ApplyIdComponent', () => {
       newValue: JSON.stringify(ApplyConduitIdReturnCodes.Success)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Success</b>&nbsp Conduit ID successfully applied.');
+    expect(component.warningMessage).toEqual('Conduit ID successfully applied.');
   });
 
   it('should handle storage event correctly for ApplyEquipmentDeviceIdReturnCodes', () => {
@@ -198,6 +198,6 @@ describe('ApplyIdComponent', () => {
       newValue: JSON.stringify(ApplyEquipmentDeviceIdReturnCodes.Success)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Success</b>&nbsp Equipment/Device ID successfully applied.');
+    expect(component.warningMessage).toEqual('Equipment/Device ID successfully applied.');
   });
 });

@@ -19,7 +19,7 @@ namespace sxui_e2e.Steps
     private static List<BOMResults> _bOMResultsDataAll;
     private BOMDetailPage _bomDetailPage;
     private BOMCreation _bOMFieldsAccubidClassic;
-    private BOMHelper _bOMHelper;
+    private BomHelper _bOMHelper;
     private BOMResults _bOMResultsExistingBOM;
     private BOMResults _bOMResultsNewBOM;
     private NavigationPanelPage _navigationPanelPage;
@@ -30,9 +30,10 @@ namespace sxui_e2e.Steps
     private SearchHelper _searchHelper;
     private SearchPage _searchPage;
     private Spinners _spinner;
+    private TearDownHelper _tearDownHelper;
 
-    public SearchSteps(BOMHelper bOMHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage, NavigationPanelPage navigationPanelPage,
-                    ScenarioContext scenarioContext, SearchPage searchPage, Spinners spinner, SearchHelper searchHelper)
+    public SearchSteps(BomHelper bOMHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage, NavigationPanelPage navigationPanelPage,
+                    ScenarioContext scenarioContext, SearchPage searchPage, Spinners spinner, SearchHelper searchHelper, TearDownHelper tearDownHelper)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -49,6 +50,7 @@ namespace sxui_e2e.Steps
       _spinner = spinner;
       _navigationPanelPage = navigationPanelPage;
       _searchHelper = searchHelper;
+      _tearDownHelper = tearDownHelper;
     }
 
     [Then(@"the BOM is created using selected items")]
@@ -57,11 +59,11 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bOMResultsNewBOM.ExpectedNumberOfItems, _bomDetailPage.ReturnItemCount());
       Assert.Equal(_bOMResultsNewBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(0));
       Assert.Equal(_bOMResultsNewBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(0));
-      Assert.Equal(_bOMResultsNewBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedRequiredQuantity, _bomDetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedOrderedQuantity, _bomDetailPage.ReturnOrderedQuantity());
-      Assert.Equal(_bOMResultsNewBOM.ExpectedOutstandingQuantity, _bomDetailPage.ReturnOutstandingQuantity());
-      _projectHelper.DeleteAllProjects();
+      Assert.Equal(_bOMResultsNewBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription(0));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedRequiredQuantity, _bomDetailPage.ReturnRequiredQuantity(0));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedOrderedQuantity, _bomDetailPage.ReturnOrderedQuantity(0));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedOutstandingQuantity, _bomDetailPage.ReturnOutstandingQuantity(0));
+      _tearDownHelper.DeleteBomDeleteAllProjects();
     }
 
     [Then(@"the BOM is updated with selected items")]
@@ -73,8 +75,8 @@ namespace sxui_e2e.Steps
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectNameFromDropdown());
       Assert.Equal(_bOMResultsExistingBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(0));
       Assert.Equal(_bOMResultsExistingBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(0));
-      Assert.Equal(_bOMResultsExistingBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription());
-      _projectHelper.DeleteAllProjects();
+      Assert.Equal(_bOMResultsExistingBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription(0));
+      _tearDownHelper.DeleteBomDeleteAllProjects();
     }
 
     [When(@"the user adds items to a new BOM")]

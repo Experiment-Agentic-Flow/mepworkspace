@@ -8,7 +8,7 @@ import { BreadcrumbRoutingResolver } from './breadcrumb-routing.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateNameBreadcrumbResolver, ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 describe('BreadcrumbRoutingResolver', () => {
@@ -20,7 +20,15 @@ describe('BreadcrumbRoutingResolver', () => {
     actions$ = new Subject();
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         BreadcrumbRoutingResolver,
         provideMockStore({}),
@@ -49,7 +57,6 @@ describe('BreadcrumbRoutingResolver', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });

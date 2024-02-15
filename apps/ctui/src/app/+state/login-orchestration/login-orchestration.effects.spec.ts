@@ -7,14 +7,14 @@ import {
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
-import { of } from 'rxjs';
+import { hot } from 'jest-marbles';
+import { EMPTY, of } from 'rxjs';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesActions as AssembliesActionsOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
@@ -22,9 +22,11 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { MockService } from 'ng-mocks';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
+  let licenseFacadeMock: LicenseFacade;
 
   beforeEach(() => {
     const router: Router = {
@@ -55,6 +57,11 @@ describe('LoginOrchestrationEffects', () => {
       decodeJwtClaims: () => {},
     };
 
+    licenseFacadeMock = MockService(LicenseFacade);
+    licenseFacadeMock.featureFlagData$ = of ({
+      CT_TrimbleCreatorReplacement: false,
+    } as FeatureFlagsData.FeatureToggleData);
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
@@ -64,6 +71,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: TokenParserService, useFactory: () => tokenParserService },
+        { provide: LicenseFacade, useValue: licenseFacadeMock },
 
         provideMockActions(() => actions$),
       ],
@@ -78,20 +86,22 @@ describe('LoginOrchestrationEffects', () => {
   describe('sameCustomerSelection$', () => {
     it('should navigate to assemblies page', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+      expect(subject.sameCustomerSelection$).toSatisfyOnFlush(() => {
+        expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+      });
     });
   });
 
   it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
     const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -156,7 +166,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should redirect to region page on selectRegionForApplicationSettings action', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
@@ -165,7 +175,9 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['region']);
+    expect(subject.selectRegion$).toSatisfyOnFlush(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['region']);
+    });
   });
 
   it('should dispatch updateApplicationSettingsLoading, loadFeatureFlagsByGroup and AssembliesActions.createFolderStructure on saveApplicationSettingsSuccess action', () => {
@@ -181,7 +193,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(ab)', {
         a: LicenseActions.loadFeatureFlagsByGroup({ region: 'UK' }),
-        b: AssembliesActions.createFolderStructure(),
+        b: AssembliesActionsOld.createFolderStructure(),
       })
     );
   });
@@ -218,19 +230,49 @@ describe('LoginOrchestrationEffects', () => {
     ] as AssemblyFolder[];
 
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: AssembliesActions.createFolderStructureSuccess({ folders: foldersResponse }) });
+    actions$ = hot('a', { a: AssembliesActionsOld.createFolderStructureSuccess({ folders: foldersResponse }) });
 
     expect(subject.navigateToHome$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+    expect(subject.navigateToHome$).toSatisfyOnFlush(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+    });
+  });
+
+  it('should navigate to assemblies-new page on createFolderStructureSuccess action', () => {
+    const foldersResponse = [
+      {
+        id: '123',
+        path: 'Folder',
+      },
+      {
+        id: '1234',
+        path: 'Folder1',
+      },
+    ] as AssemblyFolder[];
+
+    const router = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(router, 'navigate');
+    const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+    licenseFacadeStub.featureFlagData$ = of ({
+        CT_TrimbleCreatorReplacement: true,
+      } as FeatureFlagsData.FeatureToggleData);
+    const subject = TestBed.inject(LoginOrchestrationEffects);    
+
+    actions$ = hot('a', { a: AssembliesActionsOld.createFolderStructureSuccess({ folders: foldersResponse }) });
+
+    expect(subject.navigateToHome$).toBeObservable(actions$);
+    expect(subject.navigateToHome$).toSatisfyOnFlush(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['assemblies-new']);
+    });
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
     const customer = { id: '1234', sku: 'sku22' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const trimbleLicense: TrimbleLicense = {
@@ -251,8 +293,6 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     const payload = {

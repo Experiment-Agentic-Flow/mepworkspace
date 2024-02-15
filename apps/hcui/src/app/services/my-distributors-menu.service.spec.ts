@@ -205,23 +205,7 @@ describe('MyDistributorsMenuService', () => {
       featureDistributorManagementUK: false,
       featureDistributorManagementNAMech: true,
       expected: false,
-    },
-    {
-      region: 'CH',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: false,
-      featureDistributorManagementUK: false,
-      featureDistributorManagementNAMech: false,
-      expected: false,
-    },
-    {
-      region: 'CH',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: true,
-      featureDistributorManagementUK: true,
-      featureDistributorManagementNAMech: true,
-      expected: false,
-    },
+    }
   ].forEach((testCase) =>
     it(`should ${
       testCase.expected ? 'show' : 'hide'

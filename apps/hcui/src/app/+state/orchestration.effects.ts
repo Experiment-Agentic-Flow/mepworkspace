@@ -25,7 +25,7 @@ import {
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   SummaryActionTypes,
-} from '@hcworkspace/hcui/summary/data-access';
+} from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -276,28 +276,13 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(HcuiEstimateActions.duplicateEstimateSuccess),
       withLatestFrom(this.licenseFacade.featureDuplicateEstimate$),
-      filter(([action, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
-      mergeMap(([action]) => {
+      filter(([_, featureDuplicateEstimate]) => featureDuplicateEstimate === true),
+      mergeMap(() => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-        const projectId = action.duplicateEstimateInformation.estimate.projectId;
-
-        if (action.isNewProject) {
-          return [
-            LayersActions.initializeEstimateTree(),
-            AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-            ItemManagerActions.clearSelectedFavorite(),
-            ProjectsActions.selectProjectOnDuplicate({
-              id: projectId,
-              name: action.duplicateEstimateInformation.estimate.name,
-            }),
-          ];
-        }
-
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-          ItemManagerActions.clearSelectedFavorite(),
-          ProjectsActions.selectProject( projectId ),
+          ItemManagerActions.clearSelectedFavorite()
         ];
       })
     )

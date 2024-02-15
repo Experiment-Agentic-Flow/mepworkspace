@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormBuilder, FormGroupDirective } from '@angular/forms';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockDirective } from 'ng-mocks';
 import { AddressComponent } from './address.component';
 
@@ -20,11 +20,17 @@ describe('AddressComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [AddressComponent, CountrySelectStubComponent, MockDirective(FormGroupDirective)],
-        imports: [TranslocoTestingModule],
+        imports: [TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+        ],
         providers: [
           FormBuilder,
           { provide: FormBuilder, useFactory: () => formBuilder },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         ],
       }).compileComponents();
     })

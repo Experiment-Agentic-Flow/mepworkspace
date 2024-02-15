@@ -16,7 +16,6 @@ import {
 import { NgSelectModule } from '@ng-select/ng-select';
 import {
   ProviderScope,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
   TranslocoConfig,
   TranslocoService,
@@ -56,7 +55,16 @@ describe('AutocountSearchPopupComponent', () => {
     spyOn(translocoService, 'translate').and.callFake((key) => `${key}` as any);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        NgSelectModule, FormsModule
+      ],
       declarations: [
         DxPopupTestDoubleComponent,
         DxSliderTestDoubleComponent,
@@ -65,7 +73,6 @@ describe('AutocountSearchPopupComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useValue: translocoService },
         {
           provide: AutocountFacade,
@@ -307,7 +314,7 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('search()', () => {
-    it('should emit close event without parent search id', () => {
+    it('should reset search data after creating search', () => {
       createComponent();
 
       component.init(
@@ -317,11 +324,12 @@ describe('AutocountSearchPopupComponent', () => {
         } as PatternSearchArea,
         0
       );
-      const closedSpy = spyOn(component.close, 'emit');
 
       component.search();
 
-      expect(closedSpy).toHaveBeenCalledWith(undefined);
+      expect(component.autoSelectNameInput).toEqual(false);
+      expect(component.searchName).toEqual('');
+      expect(component.imgDataURL).toEqual('');
     });
 
     it('should create primary pattern search', () => {
@@ -517,71 +525,30 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(autocountFacade.rerunSearch).toHaveBeenCalledWith(repeatSearchSource, '_url_', options);
     });
-
-    it('should set shouldSelectNameInput to false', () => {
-      createComponent();
-
-      component.init('', {} as PatternSearchArea, 0);
-      component.search();
-
-      expect(component.shouldSelectNameInput).toEqual(false);
-    });
   });
 
   describe('cancel()', () => {
-    it('if primary, should emit close event with no id', () => {
+    it('should reset search data and emit close event', () => {
       createComponent();
 
       const closedSpy = spyOn(component.close, 'emit');
 
       component.cancel();
 
-      expect(closedSpy).toHaveBeenCalledWith(undefined);
-    });
-
-    it('if secondary, it should emit close event with parent search id', () => {
-      createComponent();
-
-      const closedSpy = spyOn(component.close, 'emit');
-
-      component.init(
-        '',
-        {
-          secondarySearchArea: { searchId: 'parent-search-id' },
-        } as PatternSearchArea,
-        0
-      );
-      component.cancel();
-
-      expect(closedSpy).toHaveBeenCalledWith('parent-search-id');
-    });
-
-    it('should reset name', () => {
-      createComponent();
-
-      component.searchName = 'My Fixture';
-
-      component.cancel();
-
+      expect(closedSpy).toHaveBeenCalled();
+      expect(component.autoSelectNameInput).toEqual(false);
       expect(component.searchName).toEqual('');
-    });
-
-    it('should reset image data url', () => {
-      createComponent();
-
-      component.imgDataURL = '_Test_Image_URL_';
-
-      component.cancel();
-
       expect(component.imgDataURL).toEqual('');
     });
+  });
 
-    it('should set shouldSelectNameInput to false', () => {
+  describe('selectNameInput()', () => {
+    it('should set autoSelectNameInput to true', () => {
       createComponent();
 
-      component.cancel();
+      component.selectNameInput();
 
-      expect(component.shouldSelectNameInput).toEqual(false);
+      expect(component.autoSelectNameInput).toBeTrue();
     });
   });
 
@@ -631,7 +598,7 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('editSelection()', () => {
-    it('should emit close event without parent search id', () => {
+    it('should reset search data', () => {
       createComponent();
 
       component.init(
@@ -641,11 +608,12 @@ describe('AutocountSearchPopupComponent', () => {
         } as PatternSearchArea,
         0
       );
-      const closedSpy = spyOn(component.close, 'emit');
 
       component.editSelection();
 
-      expect(closedSpy).toHaveBeenCalledWith(undefined);
+      expect(component.autoSelectNameInput).toEqual(false);
+      expect(component.searchName).toEqual('');
+      expect(component.imgDataURL).toEqual('');
     });
 
     it('if primary, should emit editSearchArea event without secondary area', () => {

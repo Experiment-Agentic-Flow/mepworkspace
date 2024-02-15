@@ -6,7 +6,7 @@ import { KeyboardEventKey } from '../../common/keyboard';
 
 import { BsHierarchicalComboBoxComponent } from './bs-hierarchical-combobox.component';
 import { EventEmitter } from '@angular/core';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { InputLabelComponent } from '../../input-label/input-label.component';
 import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
@@ -22,7 +22,16 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, FormsModule],
+      imports: [RouterTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        FormsModule
+      ],
       declarations: [
         BsHierarchicalComboBoxComponent,
         InputLabelComponent,

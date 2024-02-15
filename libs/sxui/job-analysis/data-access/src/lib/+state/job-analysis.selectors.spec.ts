@@ -39,6 +39,47 @@ describe('JobAnalysis Selectors', () => {
     noMatchPercentage: 0
   } as JobDetails;
 
+  const jobsResponseMockData = {
+    groupCount: 0,
+    summary: null,
+    totalCount: 0,
+    data: [
+      {
+        id: 'id',
+        priceRequestId: 'priceRequestId',
+        request: {
+          source: 'source',
+          identifier: 'identifier',
+          manufacturerName: 'manufacturerName',
+          manufacturerCatalogCode: 'manufacturerCatalogCode',
+          quantity: '80'
+        },
+        response: {
+          source: 'source',
+          identifier: 'identifier',
+          manufacturerName: 'manufacturerName',
+          manufacturerCatalogCode: 'manufacturerCatalogCode',
+          itemDescription: 'itemDescription',
+          price: '124',
+          uom: 'uom'
+        },
+        matchStatus: 'Main Price',
+        responseStatus: 'responseStatus',
+        altItems: [
+          {
+            source: 'source',
+            identifier: 'identifier',
+            manufacturerName: 'manufacturerName',
+            manufacturerCatalogCode: 'manufacturerCatalogCode',
+            itemDescription: 'itemDescription',
+            price: '156',
+            uom: 'uom'
+          }
+        ]
+      }
+    ]
+  };
+
   describe('isEditPopupVisible', () => {
     it('should return popup visibleflag', () => {
       state = {
@@ -88,6 +129,41 @@ describe('JobAnalysis Selectors', () => {
       };
       const result = JobAnalysisSelectors.getImportCrossReferenceData(state);
       expect(result).toEqual(importCrossReferenceMockupData);
+    });
+  });
+
+  describe('jobsByPriceRequestId', () => {
+    it('should return jobs by price request id', () => {
+      state = {
+        jobAnalysis: {
+          ...initialJobAnalysisState,
+          jobs: jobsResponseMockData
+        }
+      };
+      const result = JobAnalysisSelectors.getJobsByPriceRequestId(state);
+      expect(result).toEqual(jobsResponseMockData);
+    });
+    it('should return jobs by price request id error message', () => {
+      const errorMessage = 'Failed to load jobs';
+      state = {
+        jobAnalysis: {
+          ...initialJobAnalysisState,
+          errorMessage
+        }
+      };
+      const result = JobAnalysisSelectors.getJobsByPriceRequestIdErrorMessage(state);
+      expect(result).toEqual(errorMessage);
+    });
+    it('should return selected priceRequestId', () => {
+      const priceRequestId = 'priceRequestId';
+      state = {
+        jobAnalysis: {
+          ...initialJobAnalysisState,
+          selectedPriceRequestId: priceRequestId
+        }
+      };
+      const result = JobAnalysisSelectors.getSelectedPriceRequestId(state);
+      expect(result).toEqual(priceRequestId);
     });
   });
 });

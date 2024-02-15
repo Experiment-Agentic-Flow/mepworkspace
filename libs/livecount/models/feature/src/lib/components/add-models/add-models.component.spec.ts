@@ -8,7 +8,7 @@ import { EMPTY, of } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
 import { FOLDER_TYPE, FILE_TYPE, ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { take } from 'rxjs/operators';
@@ -51,9 +51,17 @@ describe('AddModelsComponent', () => {
         MockComponent(DxScrollViewComponent),
         MockComponent(MepInfographicCompactComponent),
       ],
-      imports: [TranslocoTestingModule, DxPopupModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxPopupModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: ModelsService, useValue: modelsService },
         { provide: StateService, useValue: stateService },

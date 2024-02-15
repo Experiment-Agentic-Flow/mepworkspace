@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 import { of, EMPTY } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Directive, Input } from '@angular/core';
 import { DxPopupModule } from 'devextreme-angular';
@@ -66,12 +66,17 @@ describe('UploadPriceFileComponent', () => {
       declarations: [ UploadPriceFileComponent, DxTemplateStubDirective ],
       imports: [
         DxPopupModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
       ],
       providers:[
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
 

@@ -4,7 +4,7 @@ import { CommandState } from "../../ui-commands/services/command-router";
 //import { SnackbarService } from "../../snackbar/snackbar.service";
 import { ViewState } from "../view/view-state";
 import { FindState, FindCommandNames, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-//import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+//import { TranslocoTestingModule } from '@ngneat/transloco';
 //import { TranslocoService } from '@ngneat/transloco';
 //import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
@@ -35,11 +35,17 @@ describe('FindCommandExecuter', () => {
 
    TestBed.configureTestingModule({
     imports: [
-      // TranslocoTestingModule,
-      // TranslocoLocaleModule.forRoot(), 
+      // 
+      // TranslocoTestingModule.forRoot({
+      //   langs: { en: {} },
+      //   translocoConfig: {
+      //     availableLangs: ['en'],
+      //      defaultLang: 'en',
+      //   }
+      // }),
+      // TranslocoLocaleModule, 
     ],
     providers: [
-    // { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
     // { provide: TranslocoService, useFactory: () => translocoServiceStub },
     //     { provide: SnackbarService, useFactory: () => snackBarServiceStub }
     ]

@@ -23,14 +23,10 @@ export class ItemLibrarySearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(
-    isUKLicence: boolean,
-    isCHLicence: boolean,
-    industry: DiscriminatorIndustry
-  ): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(isUKLicence: boolean, industry: DiscriminatorIndustry): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
-      this.columnFactory.getColumns(isUKLicence, isCHLicence, industry),
+      this.columnFactory.getColumns(isUKLicence, industry),
     ]).pipe(
       map(([providerName, columns]) => {
         const config = {

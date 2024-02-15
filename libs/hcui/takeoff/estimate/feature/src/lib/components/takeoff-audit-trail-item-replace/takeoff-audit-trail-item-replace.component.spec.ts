@@ -13,7 +13,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
@@ -62,7 +62,6 @@ describe('TakeoffReplaceItemComponent', () => {
       ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
       selectedDrawing$: of(<Drawing>{}),
-      featureTopazDiscoveryUK$: of(false),
       featureSaveEditedAssembly$: of(false),
       isFavoritesNewUXEnabled$: of(false),
     });
@@ -95,7 +94,15 @@ describe('TakeoffReplaceItemComponent', () => {
     const mepToastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         TakeoffReplaceItemComponent,
         SliderPanelTestDoubleComponent,
@@ -109,7 +116,6 @@ describe('TakeoffReplaceItemComponent', () => {
         MockDirective(DxTemplateDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -463,8 +469,6 @@ describe('TakeoffReplaceItemComponent', () => {
       { sourceCatalog: Catalog.Assemblies },
       { sourceCatalog: Catalog.BuildingData },
       { sourceCatalog: Catalog.ItemLibrary },
-      { sourceCatalog: Catalog.Luckins },
-      { sourceCatalog: Catalog.LuckinsIGH },
       { sourceCatalog: Catalog.TopazNaElectrical },
     ].forEach((element) => {
       it('should call prepareContentForTakeoff with the selected item sourceId and provider key when a search result item is defined and the current provider key is Favorites', () => {
@@ -472,8 +476,6 @@ describe('TakeoffReplaceItemComponent', () => {
           <any>{ providerKey: Catalog.Assemblies },
           <any>{ providerKey: Catalog.BuildingData },
           <any>{ providerKey: Catalog.ItemLibrary },
-          <any>{ providerKey: Catalog.Luckins },
-          <any>{ providerKey: Catalog.LuckinsIGH },
           <any>{ providerKey: Catalog.TopazNaElectrical },
         ];
         const stateService: StateService = TestBed.inject(StateService);
@@ -510,8 +512,6 @@ describe('TakeoffReplaceItemComponent', () => {
         { sourceCatalog: Catalog.Assemblies },
         { sourceCatalog: Catalog.BuildingData },
         { sourceCatalog: Catalog.ItemLibrary },
-        { sourceCatalog: Catalog.Luckins },
-        { sourceCatalog: Catalog.LuckinsIGH },
         { sourceCatalog: Catalog.TopazNaElectrical },
       ].forEach((element) => {
         it('should call prepareContentForTakeoff with the selected item sourceId and provider key when a search result item is defined and the current provider key is Favorites with new UX Favorites Enabled', () => {
@@ -519,8 +519,6 @@ describe('TakeoffReplaceItemComponent', () => {
             <any>{ providerKey: Catalog.Assemblies },
             <any>{ providerKey: Catalog.BuildingData },
             <any>{ providerKey: Catalog.ItemLibrary },
-            <any>{ providerKey: Catalog.Luckins },
-            <any>{ providerKey: Catalog.LuckinsIGH },
             <any>{ providerKey: Catalog.TopazNaElectrical },
           ];
           const stateService: StateService = TestBed.inject(StateService);
@@ -561,13 +559,10 @@ describe('TakeoffReplaceItemComponent', () => {
         <any>{ providerKey: Catalog.Assemblies },
         <any>{ providerKey: Catalog.BuildingData },
         <any>{ providerKey: Catalog.ItemLibrary },
-        <any>{ providerKey: Catalog.Luckins },
-        <any>{ providerKey: Catalog.LuckinsIGH },
         <any>{ providerKey: Catalog.TopazNaElectrical },
       ];
       const stateService: StateService = TestBed.inject(StateService);
       stateService.contentProviders$ = of(contentProviders);
-      stateService.featureTopazDiscoveryUK$ = of(true);
 
       const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
       contentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
@@ -636,7 +631,7 @@ describe('TakeoffReplaceItemComponent', () => {
     it('should set selectedItemData', () => {
       const selectedLineItem = <any>{
         id: '345667',
-        catalog: Catalog.Luckins,
+        catalog: Catalog.TopazComponent,
         catalogNumber: '12345',
         discountMultiplier: 1,
         estimateId: '1',
@@ -662,7 +657,7 @@ describe('TakeoffReplaceItemComponent', () => {
     it('should set the itemToReplace, isOpen and isReplaceOnCustomItem when the customItemFacades repalceItem emits', () => {
       const selectedLineItem = <any>{
         id: '345667',
-        catalog: Catalog.Luckins,
+        catalog: Catalog.TopazComponent,
         catalogNumber: '12345',
         discountMultiplier: 1,
         estimateId: '1',
@@ -822,7 +817,7 @@ describe('TakeoffReplaceItemComponent', () => {
       };
       const selectedReplacementItem = <any>{
         id: '345667',
-        catalog: Catalog.Luckins,
+        catalog: Catalog.TopazComponent,
         catalogNumber: '12345',
         discountMultiplier: 1,
         estimateId: 'testSelectedEstimateId',
@@ -862,7 +857,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       component.selectedReplacementItem = <any>{
         id: '345667',
-        catalog: Catalog.Luckins,
+        catalog: Catalog.TopazComponent,
         catalogNumber: '12345',
         discountMultiplier: 1,
         estimateId: '1',
@@ -903,7 +898,7 @@ describe('TakeoffReplaceItemComponent', () => {
       };
       component.selectedReplacementItem = <any>{
         id: '345667',
-        catalog: Catalog.Luckins,
+        catalog: Catalog.TopazComponent,
         catalogNumber: '12345',
         discountMultiplier: 1,
         estimateId: '1',

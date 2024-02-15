@@ -11,7 +11,7 @@ import {
   MEPToolbarItem,
   SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { map, mergeMap, takeUntil } from 'rxjs/operators';
 
@@ -27,7 +27,7 @@ import { featureScopeName } from '../../transloco.scope';
   standalone: true,
   imports: [
     CommonModule,
-    TranslocoModule,
+    TranslocoDirective,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule

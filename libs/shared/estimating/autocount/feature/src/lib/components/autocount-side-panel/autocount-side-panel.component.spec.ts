@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
@@ -149,7 +149,15 @@ describe('AutocountSidePanelComponent', () => {
     spyOnAllFunctions(searchResultService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         AutoCountSidePanelComponent,
         SliderPanelTestDoubleComponent,
@@ -159,10 +167,6 @@ describe('AutocountSidePanelComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         {
           provide: AutocountFacade,
           useValue: autocountFacade,

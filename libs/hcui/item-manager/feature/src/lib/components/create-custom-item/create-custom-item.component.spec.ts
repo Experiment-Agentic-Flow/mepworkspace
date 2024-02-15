@@ -7,7 +7,7 @@ import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 import { ItemCatalogDescriptionComponent, ItemDetailsComponent } from '@hcworkspace/hcui/shared/ui';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
@@ -22,14 +22,23 @@ describe('CreateCustomItemComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, MockModule(NgSelectModule), FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MockModule(NgSelectModule), FormsModule, ReactiveFormsModule
+      ],
       declarations: [
         CreateCustomItemComponent,
         MockComponent(ItemCatalogDescriptionComponent),
         MockComponent(ItemDetailsComponent),
         SliderPanelTestDoubleComponent,
       ],
-      providers: [DecimalPipe, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [DecimalPipe],
     }).compileComponents();
   });
 

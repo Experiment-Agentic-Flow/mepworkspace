@@ -12,7 +12,6 @@ import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.compone
   styleUrls: ['./autocount-review-on-drawing-bottom-panel.component.scss'],
 })
 export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
-  @Output() close = new EventEmitter();
   @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
   selectedSearch: SearchResult;
   remainingSelectionCount: number;
@@ -35,8 +34,7 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   }
 
   onClose() {
-    this.close.emit();
-    this.autocountFacade.closeBottomPanel();
+    this.autocountFacade.closeContext();
   }
 
   onReviewSymbolsInGrid() {
@@ -48,7 +46,7 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.autocountFacade.closeBottomPanel();
+    this.autocountFacade.closeContext();
     this.unsubscribe$.next();
   }
 }

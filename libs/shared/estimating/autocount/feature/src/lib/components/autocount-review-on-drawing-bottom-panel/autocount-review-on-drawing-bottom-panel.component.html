@@ -2,8 +2,8 @@
   <div id="reviewOnDrawingBottomPanelUpperSide">
     <div id="reviewOnDrawingSearchResultAndSelectionCount">
       <div id="autoCountSearchResultName">
-        <span class="automated-search-icon">
-          <i class="modus-icons" aria-hidden="true" *ngIf="selectedSearch?.isAutomated">stars</i>
+        <span class="automated-search-icon" *ngIf="selectedSearch?.isAutomated">
+          <i class="modus-icons" aria-hidden="true">stars</i>
         </span>
         {{ getSearchTitle(selectedSearch) }}
       </div>

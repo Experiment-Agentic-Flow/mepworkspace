@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.RectangularWorkspace.CustomScaledWorkspaceWithAnnotations;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData.WorkspaceData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -16,67 +15,57 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
   [Binding]
   internal class CustomScaledPolygonRectangularWorkspaceWithAnnotationsFeatureSteps
   {
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
-
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
     private WaitHelper _waitHelper;
 
-    private Metric imperialCalibratedScaleWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Imperial.json"))[1];
+    #endregion Private Variables
 
-    //Annotation Properties Data - Imperial
-    private Imperial imperialCustomScaledWorkspace = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Imperial.json"))[0];
+    #region Test Data
 
-    private Metric imperialUpdatedScaleWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Imperial.json"))[2];
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private static List<WorkspaceData> workspace = JsonConvert.DeserializeObject<List<WorkspaceData>>(File.ReadAllText(@"TestData/WorkspaceData/WorkspaceData.json"));
+    private WorkspaceData dimensionCalibratedScaleImperial = workspace[6];
+    private WorkspaceData dimensionCalibratedScaleMetric = workspace[9];
+    private WorkspaceData dimensionCustomScaleImperial = workspace[5];
+    private WorkspaceData dimensionCustomScaleMetric = workspace[8];
+    private WorkspaceData dimensionLengthCustomScaleImperial = workspace[7];
+    private WorkspaceData dimensionLengthCustomScaleMetric = workspace[10];
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy450CanvasCoordinates = coordinates[15];
+    private CanvasCoordinates xy700CanvasCoordinates = coordinates[16];
+    private CanvasCoordinates xy900CanvasCoordinates = coordinates[17];
 
-    private Metric metricCalibratedScaleWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Metric.json"))[1];
+    #endregion Test Data
 
-    //Annotation Properties Data - Metric
-    private Metric metricCustomScaledWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Metric.json"))[0];
-
-    private Metric metricUpdatedScaleWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Metric.json"))[2];
-
-    //Coordinate Data
-    private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    private CanvasCoordinates xy350CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[8];
-    private CanvasCoordinates xy450CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[15];
-    private CanvasCoordinates xy700CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[16];
-    private CanvasCoordinates xy900CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[17];
+    #region Constructor
 
     public CustomScaledPolygonRectangularWorkspaceWithAnnotationsFeatureSteps
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       WaitHelper waitHelper,
       GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator selects and validates the existing dimension annotation properties after custom ""([^""]*)"" scale applied")]
     public void ThenTheEstimatorSelectsAndValidatesTheExistingDimensionAnnotationPropertiesAfterCustomScaleApplied(string unitOfMeasure)
@@ -91,11 +80,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(imperialUpdatedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+          Assert.Equal(dimensionLengthCustomScaleImperial.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricUpdatedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+          Assert.Equal(dimensionLengthCustomScaleMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
           break;
 
         default:
@@ -118,11 +107,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(imperialUpdatedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(dimensionLengthCustomScaleImperial.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricUpdatedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(dimensionLengthCustomScaleMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           break;
 
         default:
@@ -142,11 +131,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
       {
         case "Imperial (feet, inches)":
 
-          Assert.Equal(imperialCalibratedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+          Assert.Equal(dimensionCalibratedScaleImperial.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricCalibratedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+          Assert.Equal(dimensionCalibratedScaleMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
           break;
 
         default:
@@ -166,11 +155,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
       {
         case "Imperial (feet, inches)":
 
-          Assert.Equal(imperialCustomScaledWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+          Assert.Equal(dimensionCustomScaleImperial.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricCustomScaledWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+          Assert.Equal(dimensionCustomScaleMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
           break;
 
         default:
@@ -192,11 +181,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
       {
         case "Imperial (feet, inches)":
 
-          Assert.Equal(imperialCalibratedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(dimensionCalibratedScaleImperial.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricCalibratedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(dimensionCalibratedScaleMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           break;
 
         default:
@@ -218,11 +207,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
       {
         case "Imperial (feet, inches)":
 
-          Assert.Equal(imperialCustomScaledWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(dimensionCustomScaleImperial.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricCustomScaledWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(dimensionCustomScaleMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           break;
 
         default:

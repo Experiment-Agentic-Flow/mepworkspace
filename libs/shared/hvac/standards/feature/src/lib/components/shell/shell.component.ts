@@ -64,8 +64,6 @@ export class ShellComponent implements OnInit, OnDestroy {
         return "GBP";
       case "CA":
         return "CAD";
-      case "CH":
-        return "CHF"
       default:
         return "USD";
     }

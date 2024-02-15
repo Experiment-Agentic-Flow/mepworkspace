@@ -1,16 +1,14 @@
 import { Injectable } from '@angular/core';
-import { Catalog, Region } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteItemViewModel } from '@hcworkspace/hcui/item-manager/model';
-import { take } from 'rxjs/operators';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
-import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FavoritesService {
 
-  constructor(private itemManagerFacade: ItemManagerFacade, private stateService: StateService) {
+  constructor(private itemManagerFacade: ItemManagerFacade) {
 
   }
 
@@ -25,12 +23,6 @@ export class FavoritesService {
         break;
       case Catalog.ItemLibrary:
         this.createItemLibraryFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
-        break;
-      case Catalog.Luckins:
-        this.createLuckinsUkFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
-        break;
-      case Catalog.LuckinsIGH:
-        this.createLuckinsIGHFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
         break;
       case Catalog.Assemblies:
         this.createAssembliesFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
@@ -53,37 +45,6 @@ export class FavoritesService {
       manufacturer: searchItemData.manufacturerName,
       catalogNumber: searchItemData.catalogNumber,
       itemType: searchItemData.product,
-      size: searchItemData.size,
-    };
-
-    this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
-  }
-
-  private createLuckinsUkFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
-    this.stateService.getLuckinsItemDetails(searchItemData.tsiItemCode).subscribe((luckinsFitting: any) => {
-      const favoriteListItem: FavoriteItemViewModel = <any>{
-        sourceId: searchItemData.tsiItemCode,
-        source: Catalog.Luckins,
-        sortOrder: sortOrder,
-        description: searchItemData.description,
-        manufacturer: searchItemData.manufacturer,
-        catalogNumber: searchItemData.catalogueNumber,
-        itemType: luckinsFitting.basicDetails.product,
-        size: searchItemData.size,
-      };
-      this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
-    });
-  }
-
-  private createLuckinsIGHFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
-    const favoriteListItem: FavoriteItemViewModel = <any>{
-      sourceId: searchItemData.tsiItemCode,
-      source: Catalog.LuckinsIGH,
-      sortOrder: sortOrder,
-      description: searchItemData.description,
-      manufacturer: searchItemData.manufacturer,
-      catalogNumber: searchItemData.catalogueNumber,
-      itemType: '',
       size: searchItemData.size,
     };
 

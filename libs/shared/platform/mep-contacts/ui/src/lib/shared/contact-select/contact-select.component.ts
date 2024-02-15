@@ -42,6 +42,7 @@ export class ContactSelectComponent implements OnInit {
   @Input() selectedContacts: Contact[] = [];
   @Input() hideDropdown = false;
   @Input() isRequired = true;
+  @Input() showCreateContactButton = true;
 
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();

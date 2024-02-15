@@ -1,14 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './hcui-split-primary-drawing-feature-state.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   let licenseFacade: LicenseFacade;
@@ -24,6 +25,8 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
 
     annotationFacade = MockService(AnnotationsFacade, {
       selectedAnnotationGroups$: of([]),
+      currentAnnotation$: EMPTY,
+      currentAnnotationLinkedQty$: EMPTY,
     });
 
     estimateFacade = MockService(EstimatesFacade, {
@@ -100,5 +103,38 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
     service.selectedDrawing$.subscribe((selectedDrawing) => emits.push(selectedDrawing));
 
     expect(emits[0]).toEqual(selectedDrawing);
+  });
+
+  it('should set currentAnnotation$ with the currentAnnotation$ from AnnotationsFacade', () => {
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    annotationFacade.currentAnnotation$ = of(annotation);
+
+    const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
+    const emits = [];
+    service.currentAnnotation$.subscribe((emit) => emits.push(emit));
+
+    expect(emits[0]).toEqual(annotation);
+  });
+
+  it('should set currentAnnotationLinkedQty$ with the currentAnnotationLinkedQty$ from AnnotationsFacade', () => {
+    const quantities = {
+      totalCount: 0,
+      countedCount: 0,
+      totalLength: 0,
+      countedLength: 0,
+    } as Quantities;
+
+    annotationFacade.currentAnnotationLinkedQty$ = of(quantities);
+
+    const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
+    const emits = [];
+    service.currentAnnotationLinkedQty$.subscribe((emit) => emits.push(emit));
+
+    expect(emits[0]).toEqual(quantities);
   });
 });

@@ -49,23 +49,6 @@
                 </ng-select>
             </div>
 
-            <div *ngIf="showLanguageSelection"
-                id="languageContainer" [class.duplicate-error]="itemName.errors?.duplicateName">
-                <label id="favouriteLanguageLabel" class="modal-label" for="favouriteContentLanguageSelect">
-                    {{ formData.language.label }}
-                </label>
-
-                <ng-select
-                    [items]="contentLanguages"
-                    bindLabel="localisedLanguage"
-                    [(ngModel)]="formData.language.value"
-                    name="favouriteContentLanguageSelect"
-                    [clearable]="false"
-                    [disabled]="formData.action === 'edit'"
-                    id="favouriteContentLanguageSelect">
-                </ng-select>
-            </div>
-
             <div id="modalFooter">
                 <button id="modalCancel" type="button" class="btn btn-secondary modal-button"
                     (click)="formData.secondaryCallback(formData)">

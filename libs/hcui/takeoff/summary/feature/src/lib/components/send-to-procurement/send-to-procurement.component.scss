@@ -1,0 +1,59 @@
+@import 'trimbleThemes/theme.scss';
+
+#modalContainer {
+  padding: 16px;
+}
+
+#modalHeaderContainer {
+  display: flex;
+  justify-content: space-between;
+}
+
+#modalHeader {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 3px;
+}
+
+#modalTitle,
+#modalDescription {
+  width: 100%;
+  float: left;
+}
+
+#modalDescription {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+#modalFooter {
+  float: right;
+  margin-top: 6px;
+  margin-bottom: 16px;
+}
+
+#cancelButton {
+  margin-right: 8px;
+}
+
+.theme-radio-label {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+
+.form-group {
+  position: relative;
+  padding-top: 0;
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+}
+
+.close-icon-holder {
+  height: 21px;
+  font-size: 21px;
+  padding: 0;
+  color: $col_gray_8;
+  background-color: $col_white;
+  margin-top: 2px;
+}

@@ -40,7 +40,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private showMepBusyForSelection = new BehaviorSubject<boolean>(false);
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
-  private featureTopazDiscoveryUK: boolean;
   isSaveEditedAssembliesEnabled: boolean;
   isFavoritesNewUXEnabled: boolean;
 
@@ -91,10 +90,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         map((numberOfLineItems) => numberOfLineItems - 1),
         filter((numberOfLineItems) => numberOfLineItems > 0)
       );
-
-    this.stateService.featureTopazDiscoveryUK$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));
 
     this.stateService.featureSaveEditedAssembly$
       .pipe(take(1))
@@ -158,7 +153,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         catalog = selectedItemEvent.providerKey as Catalog;
       }
 
-      if (this.featureTopazDiscoveryUK && catalog === Catalog.Luckins) {
+      if (catalog === Catalog.Luckins) {
         this.toastService.error(
           this.translocoService.translate('estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError')
         );

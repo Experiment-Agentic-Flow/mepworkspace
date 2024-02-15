@@ -1,12 +1,10 @@
-import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
-import { provideMockStore } from '@ngrx/store/testing';
 import { ResultContainerComponent } from './result-container.component';
 import { CommonModule } from '@angular/common';
 import { CurateSearchVm } from '../../models/curate-search-vm';
-import { Store } from '@ngrx/store';
 import { BehaviorSubject, of } from 'rxjs';
 import { ResultContainerFacade } from '../../+state/result-container/result-container-facade';
 import { RESULT_CONTAINER_FACADE_TOKEN } from '../../../../../../../../libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/result-container-facade-interface';

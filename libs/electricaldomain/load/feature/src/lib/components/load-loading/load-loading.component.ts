@@ -1,13 +1,13 @@
-import { Component, OnInit } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { LoadEntity, LoadFacade, Loading, LoadingOptions, setLoading } from '@hcworkspace/electricaldomain/load/data-access';
-import { decimalPlaceFormatter, isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { MatInputModule } from '@angular/material/input';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { LoadEntity, LoadFacade, Loading, LoadingOptions, setLoading } from '@hcworkspace/electricaldomain/load/data-access';
+import { Store } from '@ngrx/store';
+import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-load-loading',
@@ -17,9 +17,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
   imports: [
     CommonModule,
     FormsModule,
-    MatInputModule,
     MatFormFieldModule,
-    ReactiveFormsModule
+    MatInputModule,
+    MatTooltipModule,
+    ReactiveFormsModule,
   ],
 })
 
@@ -121,6 +122,11 @@ export class LoadLoadingComponent implements OnInit {
     return this.loading !== undefined &&
       this.loadingOptions !== undefined && this.loading?.current !== undefined
       && this.loading?.powerFactor !== undefined && this.loading?.thirdHarmonic !== undefined;
+  }
+
+  showDesignCurrentAdditionalInfo(): boolean {
+    var additionalInfo = this.loadingOptions!.current.additionalInfo;
+    return additionalInfo !== undefined && additionalInfo !== null;
   }
 
   isLoadingValid(voltage: number, options: NumberOptions): boolean {

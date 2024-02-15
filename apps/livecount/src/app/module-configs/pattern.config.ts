@@ -1,6 +1,0 @@
-import { PatternConfig } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { environment } from '../../environments/environment';
-
-export const patternConfig: PatternConfig = {
-  patternURI: environment.patternURI,
-};

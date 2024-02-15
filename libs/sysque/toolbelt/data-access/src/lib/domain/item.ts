@@ -38,4 +38,12 @@ export interface Item {
     errorHangerColor: string
     rodDiameter: string
     noOverride: boolean
+
+    //right click context menu properties
+    itemType : string
+    isEditViewSettings : boolean
+    isHanger : string
+    isSysQueConnectOn: boolean
+    offSetType: string
+    bendType: string
 }

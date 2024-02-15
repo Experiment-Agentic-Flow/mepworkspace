@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FavoriteItemsGridColumnDefinition } from './favorite-list-items-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
@@ -12,13 +12,17 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         FavoriteItemsGridColumnDefinition,
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
         { provide: StateService, useValue: stateService },
       ],
     });
@@ -51,7 +55,7 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
       const subject = TestBed.inject(FavoriteItemsGridColumnDefinition);
       const columns = subject.getColumns();
       const itemSourceColumn = columns.find((c) => c.dataField === 'source');
-      expect(itemSourceColumn.calculateCellValue({ source: 'TopazComponent' })).toEqual('en.favoriteLists.source.Luckins');
+      expect(itemSourceColumn.calculateCellValue({ source: 'TopazComponent' })).toEqual('favoriteLists.source.Luckins');
     });
 
     it('should return TopazComponent when source is TopazComponent and isUkLicense is false', () => {
@@ -60,7 +64,7 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
       const subject = TestBed.inject(FavoriteItemsGridColumnDefinition);
       const columns = subject.getColumns();
       const itemSourceColumn = columns.find((c) => c.dataField === 'source');
-      expect(itemSourceColumn.calculateCellValue({ source: 'TopazComponent' })).toEqual('en.favoriteLists.source.TopazComponent');
+      expect(itemSourceColumn.calculateCellValue({ source: 'TopazComponent' })).toEqual('favoriteLists.source.TopazComponent');
     });
   });
 });

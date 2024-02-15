@@ -32,7 +32,7 @@ import { DxTreeViewModule } from 'devextreme-angular';
     DxListModule,
     DxSelectBoxModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedUserInterfaceMepToolbarModule,
     DxContextMenuModule,
     DxCheckBoxModule,

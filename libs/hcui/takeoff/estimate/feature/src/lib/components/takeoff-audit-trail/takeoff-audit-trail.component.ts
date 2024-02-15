@@ -44,11 +44,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() selectedItemId = new EventEmitter<string>();
-  @Output() onLinkAnnotationClicked = new EventEmitter<{
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-  }>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
@@ -136,14 +131,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onReplacementSuccess() {
     this.auditTrailGrid.clearRowSelection();
     this.refreshAuditTrail();
-  }
-
-  onAnnotationLinkClicked(linkSnackBarDetails: {
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-  }) {
-    this.onLinkAnnotationClicked.emit(linkSnackBarDetails);
   }
 
   refreshAuditTrail() {

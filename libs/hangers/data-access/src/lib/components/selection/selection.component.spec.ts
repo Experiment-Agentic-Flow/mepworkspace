@@ -22,7 +22,13 @@ describe('SelectionComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         RouterTestingModule,
         HttpClientTestingModule,
         StoreModule.forRoot({

@@ -94,6 +94,26 @@ describe('EstimatesFacade', () => {
     });
   });
 
+  describe('selectedEstimateProjectId$', () => {
+    it('should provide the selected estimate project id id from state', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === estimatesQuery.getSelectedEstimateProjectId) {
+          return of('selected-project-id');
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.selectedEstimateProjectId$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toBe('selected-project-id');
+    });
+  });
+
   describe('selectedEstimateLabor$', () => {
     it('should provide the labor units for the selected estimate from state', () => {
       spyOn(store, 'select').and.callFake((selector) => {

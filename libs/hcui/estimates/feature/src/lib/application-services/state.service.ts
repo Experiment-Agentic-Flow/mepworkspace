@@ -8,8 +8,8 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract isUkLicense$: Observable<boolean>;
-  abstract isCHLicense$: Observable<boolean>;
   abstract featureMCAALabor$: Observable<boolean>;
+  abstract featureNECALabor$: Observable<boolean>;  
   abstract isEUContent$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract region$: Observable<Region>;

@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { SYMBOL_POINTS_FEATURE_KEY, SymbolPointsState, SymbolPointsPartialState } from './symbol-points.reducer';
+import { SYMBOL_POINTS_FEATURE_KEY, SymbolPointsPartialState, SymbolPointsState } from './symbol-points.reducer';
 
 export const getSymbolPointsState = createFeatureSelector<SymbolPointsPartialState, SymbolPointsState>(
   SYMBOL_POINTS_FEATURE_KEY
@@ -17,7 +17,7 @@ export const getSelectedSymbolPointIdsStatus = createSelector(
 export const updatedSymbolPointIds = createSelector(getSymbolPointsState, (state) => state.selectedSymbolPointIds);
 export const updatedSymbolPointIdsStatus = createSelector(
   getSymbolPointsState,
-  (state) => state.loadedupdatedSymbolPointIds
+  (state) => state.loadedUpdatedSymbolPointIds
 );
 
 export const getSelectedSymbolPoints = createSelector(
@@ -28,12 +28,35 @@ export const getSelectedSymbolPoints = createSelector(
   }
 );
 
+export const getCompanySelectedSymbolPointIds = createSelector(getSymbolPointsState, (state) => {
+  return state.companySelectedSymbolPointIds;
+});
+
+export const getCompanySelectedDefaultSymbolPointIds = createSelector(getSymbolPointsState, (state) => {
+  return state.companySelectedDefaultSymbolPointIds;
+});
+
+export const getCompanyAllSelectedSymbolPointIds = createSelector(getSymbolPointsState, (state) => {
+  return state.companySelectedDefaultSymbolPointIds.concat(state.companySelectedSymbolPointIds);
+});
+export const getCompanyAllSelectedSymbolPoints = createSelector(
+  getSymbolPointsState,
+  getCompanyAllSelectedSymbolPointIds,
+  (state, companyAllSelectedSymbolPointIds) => {
+    return state.symbolPoints.filter((symbolPoint) => companyAllSelectedSymbolPointIds.includes(symbolPoint.id));
+  }
+);
+
 export const symbolPointsQuery = {
   getSymbolPoints,
   getSymbolPointsLoaded,
   getSelectedSymbolPointIds,
+  getSelectedSymbolPoints,
   getSelectedSymbolPointIdsStatus,
   updatedSymbolPointIds,
   updatedSymbolPointIdsStatus,
-  getSelectedSymbolPoints,
+  getCompanySelectedSymbolPointIds,
+  getCompanySelectedDefaultSymbolPointIds,
+  getCompanyAllSelectedSymbolPointIds,
+  getCompanyAllSelectedSymbolPoints,
 };
