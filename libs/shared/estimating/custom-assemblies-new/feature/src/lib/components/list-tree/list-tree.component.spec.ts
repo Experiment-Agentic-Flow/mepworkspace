@@ -13,6 +13,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { ListTreeComponent } from './list-tree.component';
 import { FormsModule } from '@angular/forms';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -46,7 +47,7 @@ describe('ListTreeComponent', () => {
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedListsKeys$ = new Subject<string[]>();
     assembliesFacade.selectedCategories$ = of({
-      industry: 'industry',
+      industry: DiscriminatorIndustry.Electrical,
       rootIdentifier: 'rootIdentifier',
       region: 'region',
     });

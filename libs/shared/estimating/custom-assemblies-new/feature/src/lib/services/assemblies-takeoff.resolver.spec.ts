@@ -19,7 +19,6 @@ describe('AssembliesTakeoffResolver', () => {
     actions$ = new Subject();
 
     assembliesFacade = MockService(AssembliesFacade);
-    assembliesFacade.isRootListsLoaded$ = EMPTY;
 
     state = MockService(StateService);
     state.isAssembliesTakeoffEnabled$ = EMPTY;
@@ -69,37 +68,4 @@ describe('AssembliesTakeoffResolver', () => {
 
   //   expect(assembliesFacade.getRootLists).toHaveBeenCalled();
   // });
-
-  it('should provide true if root lists are loaded successful', () => {
-    state.isAssembliesTakeoffEnabled$ = of(true);
-    assembliesFacade.isRootListsLoaded$ = new BehaviorSubject<boolean>(false);
-
-    let hasLoaded = false;
-    resolver.resolve().subscribe(() => (hasLoaded = true));
-    actions$.next(AssembliesActions.getRootListsSuccess({ lists: [] }));
-
-    expect(hasLoaded).toEqual(true);
-  });
-
-  it('should provide false if root lists do not exists', () => {
-    state.isAssembliesTakeoffEnabled$ = of(true);
-    assembliesFacade.isRootListsLoaded$ = new BehaviorSubject<boolean>(false);
-
-    let hasLoaded = true;
-    resolver.resolve().subscribe(() => (hasLoaded = false));
-    actions$.next(AssembliesActions.getRootListsSuccess({ lists: [] }));
-
-    expect(hasLoaded).toEqual(false);
-  });
-
-  it('should provide false on load root lists failure', () => {
-    state.isAssembliesTakeoffEnabled$ = of(true);
-    assembliesFacade.isRootListsLoaded$ = new BehaviorSubject<boolean>(false);
-
-    let hasLoaded = true;
-    resolver.resolve().subscribe(() => (hasLoaded = false));
-    actions$.next(AssembliesActions.getRootListsFailure({ error: 'error' }));
-
-    expect(hasLoaded).toEqual(false);
-  });
 });

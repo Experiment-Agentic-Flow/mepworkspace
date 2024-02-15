@@ -19,7 +19,6 @@ describe('AssembliesResolver', () => {
     actions$ = new Subject();
 
     assembliesFacade = MockService(AssembliesFacade);
-    assembliesFacade.isRootListsLoaded$ = EMPTY;
 
     state = MockService(StateService);
     state.accessCraftTableEnabled$ = EMPTY;
