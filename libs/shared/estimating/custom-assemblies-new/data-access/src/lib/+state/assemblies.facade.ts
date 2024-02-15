@@ -49,7 +49,7 @@ export class AssembliesFacade {
   }
 
   createList(categories: ListCategories, contentList: UiContentList) {
-    this.store.dispatch(AssembliesActions.createList({ categories, contentList }));
+    this.store.dispatch(AssembliesActions.tryCreateList({ categories, contentList }));
   }
 
   renameList(selectedList : UiContentList, newListDescription: string) {

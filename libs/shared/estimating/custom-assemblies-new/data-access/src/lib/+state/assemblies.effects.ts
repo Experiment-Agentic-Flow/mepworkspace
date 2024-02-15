@@ -78,6 +78,33 @@ export class AssembliesEffects {
     )
   );
 
+  tryCreateList$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.tryCreateList),
+      exhaustMap((action) => {
+        const contentList = {
+          description: action.contentList.description,
+          hasChildren: false,
+          parentId: action.contentList.parentId,
+          isSeeded: false,
+        } as ContentList;
+        return this.contentListManagementService.checkListExists(contentList.description, contentList.parentId).pipe( //TODO - this doesn't allow the creation of the same root folder
+          map((exists) => {
+            if (exists) {
+              throw new Error('List already exists'); // TODO - check if this works properly
+            } else {
+              return AssembliesActions.createList({ categories: action.categories, contentList : action.contentList });
+            }
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('assemblies.manageList.createNewListFailure'));
+            return of(AssembliesActions.createListFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   createList$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.createList),
