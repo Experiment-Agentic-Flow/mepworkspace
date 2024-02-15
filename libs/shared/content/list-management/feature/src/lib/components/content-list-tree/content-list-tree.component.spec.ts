@@ -379,7 +379,7 @@ describe('ContentListTreeComponent', () => {
   describe('ngOnChanges', () => {
     it('should update categories and set expanded row keys to empty', () => {
       const contentListTreeFacade = TestBed.inject(ContentListTreeFacade);
-      jest.spyOn(contentListTreeFacade, 'categoriesUpdated');
+      jest.spyOn(contentListTreeFacade, 'loadLists');
 
       initComponent();
 
