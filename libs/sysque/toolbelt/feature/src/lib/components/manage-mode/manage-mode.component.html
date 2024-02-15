@@ -8,6 +8,7 @@
           <label class="label">Source System</label>
         </div>
         <sysque-manage-mode-panel-frame
+          [key]="'src'"
           [isSystemSource]="true"
           [showRootPath]="true"
         ></sysque-manage-mode-panel-frame>
@@ -20,6 +21,7 @@
           <label class="label">Destination System</label>
         </div>
         <sysque-manage-mode-panel-frame
+          [key]="'dest'"
           [isSystemSource]="false"
           [showRootPath]="false"
         ></sysque-manage-mode-panel-frame>

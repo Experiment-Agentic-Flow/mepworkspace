@@ -3,6 +3,6 @@ import { Type } from "@angular/core";
 export interface SysqueOptionLineVM{
     title: string;
     content: Type<any>;
-    expended: boolean;
+    expanded: boolean;
     enabled: boolean;
   }

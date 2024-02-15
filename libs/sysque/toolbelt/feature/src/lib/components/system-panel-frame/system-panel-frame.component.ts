@@ -301,9 +301,9 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   private InitializeSystemTypeInfo(selectedSystem: any) {
-    this.facade.getDockableVars(selectedSystem);
+    this.facade.GetHangerAndClearanceValues(selectedSystem);
     this.facade.checkPanelType(selectedSystem);
-    this.dockVars$ = this.facade.selectDockableVars();
+    this.dockVars$ = this.facade.selectHangerAndClearanceValues();
     this.dockVars$.subscribe((data) => {
       this.isHangerNeed = data[1];
       this.dockedState.isHangerNeeded = this.isHangerNeed;

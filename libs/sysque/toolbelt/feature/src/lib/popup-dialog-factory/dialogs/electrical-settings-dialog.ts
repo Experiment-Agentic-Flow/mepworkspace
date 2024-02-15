@@ -19,7 +19,7 @@ export class ElectricalSettingsDialog implements PopupDialog {
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 770;
-    sysquePopupConfig.height = 828;
+    sysquePopupConfig.height = 650;
     sysquePopupConfig.componentTitle = "SysQue Settings";
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;

@@ -74,7 +74,7 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
   }
 
   onNavigateToHome() {
-    this.router.navigate(["projects"]);
+    this.router.navigate([""]);
   }
 
   onTryAgain() {
