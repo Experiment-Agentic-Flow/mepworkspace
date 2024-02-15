@@ -2,9 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RecommendedItemsSearchService } from './recommended-items-search.service';
 import { MyContentDataAccessConfig } from '../config/my-content-access.config';
-import { Mock, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 const config: MyContentDataAccessConfig = <any>{};
 
@@ -19,6 +21,7 @@ describe('RecommendedItemsSearchService', () => {
       providers: [
         RecommendedItemsSearchService,
         { provide: StateService, useFactory: () => stateService },
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' }
       ],
     });
   });
@@ -30,14 +33,14 @@ describe('RecommendedItemsSearchService', () => {
 
   describe('getAnnotationSourceNames()', () => {
     it('should return a sorted array of annotations by sourcename a- z and then count from state', () => {
-      const mockAnotation1 = <any>{ id: 'abc123', sourceName: 'Duplex 456', annotations: [{item: 1},{item: 2}] };
-      const mockAnotation2 = <any>{ id: 'abc456', sourceName: null, annotations: [{item: 1}] };
-      const mockAnotation3 = <any>{ id: 'abc789', sourceName: undefined, annotations: [{item: 1}] };
-      const mockAnotation4 = <any>{ id: 'abc1011', sourceName: "", annotations: [{item: 1},{item: 2}, {item: 3},{item: 4}] };
-      const mockAnotation5 = <any>{ id: 'abc1213', sourceName: 'Triplex 789', annotations: [{item: 1},{item: 2}, {item: 3},{item: 4}] };
-      const mockAnotation6 = <any>{ id: 'abc1415', sourceName: 'Triplex 789', annotations: [{item: 1},{item: 2}, {item: 4}] };
+      const mockAnotation1 = <any>{ id: 'abc123', sourceName: 'Duplex 456', annotations: [{ item: 1 }, { item: 2 }] };
+      const mockAnotation2 = <any>{ id: 'abc456', sourceName: null, annotations: [{ item: 1 }] };
+      const mockAnotation3 = <any>{ id: 'abc789', sourceName: undefined, annotations: [{ item: 1 }] };
+      const mockAnotation4 = <any>{ id: 'abc1011', sourceName: "", annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }] };
+      const mockAnotation5 = <any>{ id: 'abc1213', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }] };
+      const mockAnotation6 = <any>{ id: 'abc1415', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }] };
 
-      const mockAnnotationList = [mockAnotation5, mockAnotation2, mockAnotation3,mockAnotation6, mockAnotation4, mockAnotation1];
+      const mockAnnotationList = [mockAnotation5, mockAnotation2, mockAnotation3, mockAnotation6, mockAnotation4, mockAnotation1];
 
       const stateService = TestBed.inject(StateService);
       stateService.annotationGroups$ = of(mockAnnotationList);
@@ -51,19 +54,62 @@ describe('RecommendedItemsSearchService', () => {
         {
           annotationGroupId: 'abc123',
           sourceName: 'Duplex 456',
-          count: 2,          
+          count: 2,
         },
         {
           annotationGroupId: 'abc1415',
           sourceName: 'Triplex 789',
-          count: 3,      
+          count: 3,
         },
         {
           annotationGroupId: 'abc1213',
           sourceName: 'Triplex 789',
-          count: 4,      
+          count: 4,
         },
       ]);
+    });
+  });
+
+  describe('getRecommendedTakeoffItems', () => {
+    it('should return a list of recommended estimate line items', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(RecommendedItemsSearchService);
+      let emittedResult = null;
+
+      subject.getRecommendedTakeoffItems('Test source').subscribe((result) => (emittedResult = result));
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const expectedUrl = `${estimateLineItemURI}/v2/estimatelineitem/records/items-by-annotationsourcename/Test source`;
+      
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('GET');
+      request.flush([
+        {
+          id: "123456",
+          itemId: "654321",
+          catalog: Catalog.ItemLibrary,
+          itemDescription: "Recommended Item description",
+          manufacturer: "ELEC Ltd",
+          catalogNumber: "CAT_123",
+          itemType: "test type",
+          sizeString: "3x4x5",
+        }
+      ]);
+      expect(emittedResult).toEqual(
+        [
+          {
+            id: "123456",
+            sourceId: "654321",
+            source: Catalog.ItemLibrary,
+            sortOrder: 1,
+            description: "Recommended Item description",
+            manufacturer: "ELEC Ltd",
+            catalogNumber: "CAT_123",
+            itemType: "test type",
+            size: "3x4x5",
+          }
+        ]
+      )
     });
   });
 

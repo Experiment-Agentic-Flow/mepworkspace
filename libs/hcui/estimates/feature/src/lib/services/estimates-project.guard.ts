@@ -26,12 +26,12 @@ export class EstimatesProjectGuard  {
 
         // Cannot access projects if user hasn't loaded projects
         if (!allProjects) {
-          return this.buildTree('projects');
+          return this.buildTree('');
         }
 
         const selectedProject = projectId ? allProjects.find((x) => x.id && x.id === projectId) : undefined;
 
-        return selectedProject === undefined ? this.buildTree('projects') : of(true);
+        return selectedProject === undefined ? this.buildTree('') : of(true);
       })
     );
   }

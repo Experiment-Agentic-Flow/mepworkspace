@@ -213,7 +213,7 @@ namespace hcui_e2e.Helpers.Common
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.CreateItem(naElecItem);
-      NavigateToAppropriateFavoritesPage(naElecItem);
+      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem);
     }
 
     public void CommonStepsToAddALengthBasedItemLibraryItemToFavorite()
@@ -222,7 +222,7 @@ namespace hcui_e2e.Helpers.Common
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.CreateItem(naElecItem_lengthBased, true);
-      NavigateToAppropriateFavoritesPage(naElecItem_lengthBased);
+      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem_lengthBased);
     }
 
     public void CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff()
@@ -385,7 +385,7 @@ namespace hcui_e2e.Helpers.Common
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.CreateItem(naElecItem);
-      NavigateToAppropriateFavoritesPage(naElecItem);
+      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem);
       CommonStepsTillTakeOffWithoutDrawings();
       _favoritesHelper.SearchForFavorites();
       Takeoff(naElecItem, quantity);
@@ -397,7 +397,7 @@ namespace hcui_e2e.Helpers.Common
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.CreateItem(naElecItem);
-      NavigateToAppropriateFavoritesPage(naElecItem);
+      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
@@ -551,7 +551,7 @@ namespace hcui_e2e.Helpers.Common
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.CreateItem(naElecItem_lengthBased, true);
-      NavigateToAppropriateFavoritesPage(naElecItem_lengthBased);
+      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem_lengthBased);
       CommonStepsTillTakeOffWithoutDrawings();
       _favoritesHelper.SearchForFavorites();
       Takeoff(naElecItem_lengthBased, quantity);
@@ -563,7 +563,7 @@ namespace hcui_e2e.Helpers.Common
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.CreateItem(naElecItem_lengthBased, true);
-      NavigateToAppropriateFavoritesPage(naElecItem_lengthBased);
+      NavigateToAppropriateFavoritesPageAndAddAnItem(naElecItem_lengthBased);
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _canvasSetupHelper.LaunchCanvasSetActualSize();
@@ -779,8 +779,26 @@ namespace hcui_e2e.Helpers.Common
       }
       else
       {
-        _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
-        _newFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem, toastMessageDataList[5]);
+        _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
+        _newFavoritesListsHelper.AddItemsToAFavoritesList(searchItem, toastMessageDataList[5]);
+      }
+    }
+
+    public void NavigateToAppropriateFavoritesPageAndAddAnItem(EstimateLineItemData searchItem)
+    {
+      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
+      {
+        _favoritesListsPage.ClickMenuMyContent();
+      }
+      if (_favoritesListsPage.CheckForFavoritesLists())
+      {
+        _favoritesHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
+        _favoritesHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, searchItem);
+      }
+      else
+      {
+        _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
+        _newFavoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem, toastMessageDataList[5]);
       }
     }
 

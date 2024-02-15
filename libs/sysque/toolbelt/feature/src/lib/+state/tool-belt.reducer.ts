@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import {  InitializeHangerSpecificationsSuccess,  InitializeRootPathSuccess,  InitializeSystemInfoSuccess,  InitializeToolbeltAccordionGroupsSuccess,
   ShowSysquePopupAction,  UpdateSystemInfoSuccess,  UpdateRootPathSuccess,  getCategoryListActionSuccess,  getFittingsListActionSuccess,
   setAddFittingModeAction,  setManageModeAction,  initializeProjectListSuccess,  initializeWireFillListSuccess,  getProcessFittingStatusSuccess,
-  getSystemTypeSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  InitializeDockableVariablesSuccess,  updateIsClearanceSuccess,
+  checkPanelSystemSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  GetHangerAndClearanceValuesSuccess,  updateIsClearanceSuccess,
   updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess,} from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -159,7 +159,7 @@ export const toolbeltReducer = createReducer(
     processStatus: action.status,
   })),
 
-  on(getSystemTypeSuccess, (state, action) => ({
+  on(checkPanelSystemSuccess, (state, action) => ({
     ...state,
     isCableTaryType: action.isPanelType,
   })),
@@ -174,7 +174,7 @@ export const toolbeltReducer = createReducer(
     circuitList: action.circuitList,
   })),
 
-  on(InitializeDockableVariablesSuccess, (state, action) => ({
+  on(GetHangerAndClearanceValuesSuccess, (state, action) => ({
     ...state,
     dockVariables: action.itemList,
   })),
