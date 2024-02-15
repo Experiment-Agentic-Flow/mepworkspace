@@ -11,7 +11,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
-export const ASSEMBLIES_FEATURE_KEY = 'assemblies-new'; // TODO replace with assemblies after flag removal
+export const ASSEMBLIES_FEATURE_KEY = 'assemblies_new'; // TODO replace with assemblies after flag removal
 
 export interface AssembliesState {
   lists: ContentList[];
