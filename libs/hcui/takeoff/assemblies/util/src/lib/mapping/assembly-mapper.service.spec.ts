@@ -41,7 +41,8 @@ describe('AssemblyMapperService', () => {
       priceQuantity: 1,
       quantity: 10,
       size: 'item-size',
-      unitPrice: 123
+      unitPrice: 123,
+      laborValues: {}
     } as ContentItem;
     
     return assemblyItemContent;
@@ -77,7 +78,8 @@ describe('AssemblyMapperService', () => {
       priceQuantity: 1,
       quantity: 10,
       size: 'item-size',      
-      unitPrice: 123
+      unitPrice: 123,
+      laborValues: {},
     } as EstimateLineItem;
     
     return item;
@@ -103,6 +105,7 @@ describe('AssemblyMapperService', () => {
         itemQuantity: 4,
       },
       quantity: 9,
+      laborValues: {},
     };
     
     return componentLineItem;
@@ -171,7 +174,8 @@ describe('AssemblyMapperService', () => {
       quantity: assemblyItemContent.quantity,
       size: assemblyItemContent.size,
       totalQuantity: 0,
-      unitPrice: assemblyItemContent.unitPrice
+      unitPrice: assemblyItemContent.unitPrice,
+      laborValues: {}
     });
   });
 
@@ -202,6 +206,7 @@ describe('AssemblyMapperService', () => {
       size: componentLine.sizeString,
       totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
+      laborValues: {}
     });
   });
 
@@ -268,7 +273,8 @@ describe('AssemblyMapperService', () => {
           quantityManuallyChanged: false,
           size: assembly.sizeString,
           totalQuantity: 14,
-          unitPrice: assembly.unitPrice
+          unitPrice: assembly.unitPrice,
+          laborValues: {}
         } as AssemblyItem,
         {
           assemblyItemId: result.items[1].assemblyItemId,
@@ -289,7 +295,8 @@ describe('AssemblyMapperService', () => {
           quantityManuallyChanged: false,
           size: assembly.sizeString,
           totalQuantity: 19,
-          unitPrice: assembly.unitPrice
+          unitPrice: assembly.unitPrice,
+          laborValues: {}
         } as AssemblyItem
       ]
     } as Assembly);
@@ -325,6 +332,7 @@ describe('AssemblyMapperService', () => {
       size: componentLine.sizeString,
       totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
+      laborValues: {}
     });
   });
   
@@ -350,7 +358,8 @@ describe('AssemblyMapperService', () => {
       priceQuantity: 100,
       size: 'item-size',
       unitPrice: 123,
-      totalQuantity: 5
+      totalQuantity: 5,
+      laborValues: {}
     }
 
     // Act
@@ -376,7 +385,7 @@ describe('AssemblyMapperService', () => {
       priceQuantity: assemblyItem.priceQuantity,
       quantity: assemblyItem.totalQuantity,
       sizeString: assemblyItem.size,
-      unitPrice: assemblyItem.unitPrice,
+      unitPrice: assemblyItem.unitPrice,      
     }));
   });
 });

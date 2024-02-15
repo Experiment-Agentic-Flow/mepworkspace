@@ -54,7 +54,6 @@ export const environment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
-  patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   // local URIs
   //projectURI: "http://localhost:2016/projects",
   // costLibraryURI: 'http://localhost:38035/costlibraries',

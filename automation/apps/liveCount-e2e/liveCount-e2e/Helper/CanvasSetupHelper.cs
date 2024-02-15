@@ -1,8 +1,8 @@
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData;
-using liveCount_e2e.TestData.Canvas;
+using liveCount_e2e.TestData.DefaultDrawingScales;
+using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
@@ -23,11 +23,11 @@ namespace liveCount_e2e.Helper
   {
     #region Data
 
-    private static List<CanvasDrawings> canvasDrawingsPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"));
-    private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
-    private DrawingScale _imperialScales = scales[0];
-    private DrawingScale _metricScales = scales[1];
-    private CanvasDrawings canvasDrawings = canvasDrawingsPages[0];
+    private static List<DrawingData> drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"));
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
+    private DefaultDrawingScales _imperialScales = scales[2];
+    private DefaultDrawingScales _metricScales = scales[3];
+    private DrawingData multiPageDrawings = drawings[0];
 
     #endregion Data
 
@@ -156,10 +156,10 @@ namespace liveCount_e2e.Helper
       _jobsPage.ClickFirstJobDisplayed();
       _jobsPage.DoubleClickFirstJobDisplayed();
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
-        (canvasDrawings.multiPageDrawing1, FileExtension.Png),
-        (canvasDrawings.multiPageDrawing2, FileExtension.Png),
-        (canvasDrawings.multiPageDrawing3, FileExtension.Png),
-        (canvasDrawings.multiPageDrawing4, FileExtension.Png)
+        (multiPageDrawings.multiPageDrawing1, FileExtension.Png),
+        (multiPageDrawings.multiPageDrawing2, FileExtension.Png),
+        (multiPageDrawings.multiPageDrawing3, FileExtension.Png),
+        (multiPageDrawings.multiPageDrawing4, FileExtension.Png)
       });
       _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
       LaunchCanvasSetActualSize();

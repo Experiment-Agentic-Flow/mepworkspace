@@ -96,7 +96,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       _canvasSetupHelper.CreateJobWithTrimbleConnect();
       _documentManagerHelper.UploadDrawingToDocumentManager("SinglePage");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _documentManagerHelper.UploadFromDocumentManagerToJob("SinglePage");
+      _drawingsHelper.UploadFromDocumentManagerToJob("SinglePage");
     }
   }
 }

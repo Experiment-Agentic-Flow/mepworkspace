@@ -43,7 +43,8 @@ describe('EstimateTakeoffEffects', () => {
       sizes: [],
       unitPrice: 1,
       wbsMetadata: undefined,
-      annotationGroupId: 'id'
+      annotationGroupId: 'id',
+      laborValues: {},
     };
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       updateEstimateLineItemQuantity() {

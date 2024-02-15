@@ -11,6 +11,7 @@ import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/anno
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
   let actions$;
@@ -89,26 +90,26 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
     });
   });
 
-  describe('showDrawingSnackbarInPrimaryDrawingWindow$', () => {
-    it('should publish broadcastShowSnackbarToLinkAnnotation via broadcastService when isPrimaryDrawingDetached', () => {
+  describe('linkAnnotation$', () => {
+    it('should publish broadcastLinkAnnotation via broadcastService when isPrimaryDrawingDetached', () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const selectedLineItemId = '1';
       const itemDescription = 'item';
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.showLinkLineItemSnackbar({
+        a: EstimateTakeoffActions.linkAnnotation({
           selectedLineItemId,
           itemDescription,
           lineItemType: AnnotationGroupType.manualCountTakeoff,
         }),
       });
 
-      effects.showDrawingSnackbarInPrimaryDrawingWindow$.subscribe();
+      effects.linkAnnotation$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastShowSnackbarToLinkAnnotation({
+        SplitPrimaryDrawingBroadcastActions.broadcastLinkAnnotation({
           selectedLineItemId,
           itemDescription,
           lineItemType: AnnotationGroupType.manualCountTakeoff,
@@ -116,21 +117,21 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
       );
     });
 
-    it(`should NOT publish broadcastShowSnackbarToLinkAnnotation via broadcastService when isPrimaryDrawingDetached is false`, () => {
+    it(`should NOT publish broadcastLinkAnnotation via broadcastService when isPrimaryDrawingDetached is false`, () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const selectedLineItemId = '1';
       const itemDescription = 'item';
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.showLinkLineItemSnackbar({
+        a: EstimateTakeoffActions.linkAnnotation({
           selectedLineItemId,
           itemDescription,
           lineItemType: AnnotationGroupType.manualCountTakeoff,
         }),
       });
 
-      effects.showDrawingSnackbarInPrimaryDrawingWindow$.subscribe();
+      effects.linkAnnotation$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();
@@ -169,7 +170,7 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
     });
   });
 
-  describe('linkAnnotationSuccess$', () => {
+  describe('linkLineItemAnnotationSuccess$', () => {
     it('should publish broadcastLinkAnnotationSuccess via broadcastService when isPrimaryDrawingDetached', () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
@@ -184,7 +185,7 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
         a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation }),
       });
 
-      effects.linkAnnotationSuccess$.subscribe();
+      effects.linkLineItemAnnotationSuccess$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
@@ -210,7 +211,7 @@ describe('SplitWindowLinkUnlinkOrchestratorEffects', () => {
         a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation }),
       });
 
-      effects.linkAnnotationSuccess$.subscribe();
+      effects.linkLineItemAnnotationSuccess$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();

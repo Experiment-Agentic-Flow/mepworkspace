@@ -1,0 +1,14 @@
+@import 'trimbleThemes/theme.scss';
+
+#recommendedTakeoffContainer {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  #recommendedTakeoffSearch {
+    flex: 1;
+    overflow: hidden;
+  }
+}

@@ -1,5 +1,16 @@
 #explorerIframe {
- border:0;
+  border: 0;
 }
 
+.link-estimate-without-project {
+  display: flex;
+  flex-direction: column;
+  height: 85%;
+  justify-content: center;
+  align-items: center;
+}
 
+mep-link-estimate-without-project {
+  gap: 24px;
+  max-width: 385px;
+}

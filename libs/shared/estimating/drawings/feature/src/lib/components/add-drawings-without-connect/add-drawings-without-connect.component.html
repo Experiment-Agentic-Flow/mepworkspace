@@ -10,35 +10,14 @@
     </div>
   </div>
   <div class="drawing-upload-modal-content">
-    <div class="connect-project-management">
-      <div class="connect-logo">
-        <img class="logo" src="/assets/estimation/images/connect-logo.svg" alt="Trimble Connect Logo" />
-      </div>
-      <div class="connect-link-description">
-        {{ t('newDrawingList.addDrawingsProjectMessageLeft')
-        }}<b>{{ t('newDrawingList.addDrawingsProjectMessageMiddle') }}</b
-        >{{ t('newDrawingList.addDrawingsProjectMessageRight') }}
-      </div>
-
-      <div class="project-buttons-container">
-        <button class="project-action-button" id="create-new-connect-project" (click)="createNewProject()">
-          {{ t('newDrawingList.addDrawingsCreateProject') }}
-        </button>
-        <button class="project-action-button" id="select-existing-connect-project" (click)="selectExistingProject()">
-          {{ t('newDrawingList.addDrawingsSelectProject') }}
-        </button>
-      </div>
-    </div>
+    <mep-link-estimate-without-project> </mep-link-estimate-without-project>
     <div class="vertical-separator"></div>
     <div class="drawing-file-upload">
       <div class="upload-area-description">
         <p>Upload Manually</p>
       </div>
       <div class="upload-area">
-        <mep-drawing-file-uploader
-          class="drawing-uploade-area-without-connect"
-          (fileUploaded)="onFileUploaded($event)"
-        >
+        <mep-drawing-file-uploader class="drawing-uploade-area-without-connect" (fileUploaded)="onFileUploaded($event)">
           <span>{{ t('newDrawingList.uploadAreaMessageTop') }}</span>
           <span>
             {{ t('newDrawingList.uploadAreaMessageSplit') }}

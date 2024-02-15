@@ -43,4 +43,11 @@ describe('ConduitFilterComponent', () => {
     component.onCircuitValueChanged(event);
     expect(console.log).toHaveBeenCalledWith(event);
   });
+
+  it('should log the event when onAddConduit is called', () => {
+    const event = 'test event';
+    jest.spyOn(console, 'log');
+    component.onAddConduit(event);
+    expect(console.log).toHaveBeenCalledWith(event);
+  });
 });

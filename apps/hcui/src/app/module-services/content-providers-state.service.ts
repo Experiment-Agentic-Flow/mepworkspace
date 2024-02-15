@@ -14,6 +14,7 @@ export class ContentProvidersStateService extends StateService {
   isEUContent$: Observable<boolean>;
   isLicenseLoaded$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
+  featureNECALabor$: Observable<boolean>;
   isFlagsLoaded$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
@@ -23,6 +24,7 @@ export class ContentProvidersStateService extends StateService {
     this.selectedEstimate$ = estimateFacade.selectedEstimate$;
     this.isLicenseLoaded$ = licenseFacade.loaded$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
+    this.featureNECALabor$ = licenseFacade.featureNECALabor$;
     this.isFlagsLoaded$ = licenseFacade.flagsLoaded$;
   }
 }

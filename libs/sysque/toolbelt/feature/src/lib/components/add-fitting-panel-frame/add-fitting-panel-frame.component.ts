@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -10,6 +10,7 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',
@@ -32,10 +33,10 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   systemInfo$: Observable<SystemInfo[]>;
   fittingsList: Item[]=[];
 
-
   constructor(
             @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) private facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
   }
+
   ngAfterViewInit(): void {
    this.addFittingState = this.facade.getAddFittingState();
     this.system = this.addFittingState.selectedSystem;
@@ -48,12 +49,9 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
     this.fittingsList = this.addFittingState.fittingList;
-
   }
 
-
   ngOnInit(): void {
-
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.system = this.addFittingState.selectedSystem;
     this.menuItems = [
@@ -66,9 +64,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.categoryList$ = of(this.addFittingState.categoryList)
     this.fittingsList = this.addFittingState.fittingList;
   }
-
-
-
+ 
   onValueChanged(e: any) {
     if(e.value === undefined) return;
       this.addFittingState.selectedSystem = e.value;
@@ -80,7 +76,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       this.addFittingState.categoryList = categories;
     });
     this.setDefaultCategoryAndFittingList();
-
   }
 
   setDefaultCategoryAndFittingList(){
@@ -92,25 +87,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     });
   }
 
-  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
-    this.tooltipItems = [
-      { header: 'FittingType', value: fittingItem.fittingType , valueAsArray:[]},
-      { header: 'Angle', value: fittingItem.angle , valueAsArray:[]},
-      { header: 'Connectors', value: fittingItem.connectors , valueAsArray:[]},
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray:[] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer , valueAsArray:[]},
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray:[] },
-      { header: 'Shape', value: fittingItem.shape , valueAsArray:[]},
-      { header: 'Length', value: fittingItem.lengthTooltip , valueAsArray:[]},
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray:[]},
-      { header: 'Service Color', value: fittingItem.serviceColor , valueAsArray:[]},
-      { header: 'Lead Length', value: fittingItem.leadLength , valueAsArray:[]},
-      { header: 'Bend Radius', value: fittingItem.bendRadius , valueAsArray:[]}
-    ];
-
-    return this.tooltipItems = this.tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
-  }
-
   onCategoryChanged(e: any) {
     if(e.value === undefined) return;
     this.addFittingState.selectedCategory = e.value;
@@ -120,11 +96,11 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.addFittingState.fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.getTooltipItemInfo(item);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item);
         this.addFittingState.fittingList.push(item);
       });
-  });
-this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
+    });
+    this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
   }
 
   handleContextMenuItem(item: string) {
@@ -170,26 +146,22 @@ this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.ad
   }
 
   storageEventListener(event: StorageEvent) {
-   const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
+    const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
 
-   if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
-    const data = JSON.parse(event.newValue);
-    this.addFittingState = data;
+    if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
+      const data = JSON.parse(event.newValue);
+      this.addFittingState = data;
+    }
+
+    if (event &&  systemActions.includes(event.key)) {
+      this.facade.updateSystemList();
+      this.systemInfo$ = this.facade.selectSystems();
+    }
+
+    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
+      this.categoryList$ = of([]); 
+      this.fittingsList$ = of([]);
+      this.fittingsList = []; 
+    }
   }
-
-  if (event &&  systemActions.includes(event.key)) {
-    this.facade.updateSystemList();
-    this.systemInfo$ = this.facade.selectSystems();
-
-  }
-
-  if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
-    this.categoryList$ = of([]); 
-    this.fittingsList$ = of([]);
-    this.fittingsList = []; 
-    
-  }
-
-  }
-
 }

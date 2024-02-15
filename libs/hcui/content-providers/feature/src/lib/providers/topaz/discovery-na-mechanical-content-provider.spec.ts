@@ -18,6 +18,7 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Mechanical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
+  
   beforeEach(() => {
     componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
     spyOnAllFunctions(componentSearchConfigFactory);

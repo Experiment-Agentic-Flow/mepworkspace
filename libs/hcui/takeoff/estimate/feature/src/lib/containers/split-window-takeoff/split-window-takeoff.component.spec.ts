@@ -2,11 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -22,7 +21,7 @@ describe('SplitWindowTakeoffComponent', () => {
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     stateService = jasmine.createSpyObj<StateService>('StateService', [
       'selectedEstimate$',
       'hvacIndustryEnabled$',
@@ -33,14 +32,26 @@ describe('SplitWindowTakeoffComponent', () => {
       'isPrimaryDrawingDetachable$',
       'disconnectTakeoffHub',
       'createTakeoffHubConnection',
-      'showLinkLineItemSnackbar',
+      'combinePrimaryDrawing',
     ]);
+    stateService.selectedEstimate$ = EMPTY;
+    stateService.hvacIndustryEnabled$ = EMPTY;
+    stateService.isAssembliesTakeoffEnabled$ = EMPTY;
+    stateService.featureSaveEditedAssembly$ = EMPTY;
+    stateService.userId$ = EMPTY;
+    stateService.isPrimaryDrawingDetached$ = EMPTY;
+    stateService.isPrimaryDrawingDetachable$ = EMPTY;
+    stateService.selectedEstimateId$ = EMPTY;
+    stateService.disconnectTakeoffHub.and.callFake(() => {});
+    stateService.currentAnnotationLinkedQty$ = EMPTY;
+    stateService.combinePrimaryDrawing.and.callFake(() => {});
+
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [
         SplitWindowTakeoffComponent,
         MockComponent(TakeoffBottomPanelComponent),
@@ -55,18 +66,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
     component = fixture.componentInstance;
-
-    stateService.selectedEstimate$ = EMPTY;
-    stateService.hvacIndustryEnabled$ = EMPTY;
-    stateService.isAssembliesTakeoffEnabled$ = EMPTY;
-    stateService.featureSaveEditedAssembly$ = EMPTY;
-    stateService.userId$ = EMPTY;
-    stateService.isPrimaryDrawingDetached$ = EMPTY;
-    stateService.isPrimaryDrawingDetachable$ = EMPTY;
-    stateService.selectedEstimateId$ = EMPTY;
-    stateService.disconnectTakeoffHub.and.callFake(() => {});
-    stateService.currentAnnotationLinkedQty$ = EMPTY;
-
     fixture.detectChanges();
   });
 
@@ -287,38 +286,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-  describe('onLinkChange', () => {
-    it('should not open snack bar', () => {
-      const input = {
-        isOpen: false,
-        lineItem: { id: 'test_id', itemDescription: 'test_description' } as EstimateLineItem,
-        isAnnotationDetailsPanelVisible: false,
-        lineItemType: AnnotationGroupType.lengthTakeoff,
-      };
-
-      component.onLinkChange(input);
-
-      expect(stateService.showLinkLineItemSnackbar).not.toHaveBeenCalled();
-    });
-
-    it('should open snack bar', () => {
-      const input = {
-        isOpen: true,
-        lineItem: <EstimateLineItem>{ id: 'test_id', itemDescription: 'test_description' },
-        isAnnotationDetailsPanelVisible: false,
-        lineItemType: AnnotationGroupType.lengthTakeoff,
-      };
-
-      component.onLinkChange(input);
-
-      expect(stateService.showLinkLineItemSnackbar).toHaveBeenCalledOnceWith(
-        'test_id',
-        'test_description',
-        AnnotationGroupType.lengthTakeoff
-      );
-    });
-  });
-
   describe('onSelectItemIdFromAuditTrail', () => {
     it('should call selectAnnotationByEstimateLineItemId method in order to select annotation corresponding to selected audit trail item', () => {
       const selectedLineItemId = 'test_id';
@@ -331,10 +298,16 @@ describe('SplitWindowTakeoffComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should disconnect takeoff hub on destroy', () => {
+    it('should disconnect takeoff hub', () => {
       component.ngOnDestroy();
 
       expect(stateService.disconnectTakeoffHub).toHaveBeenCalled();
+    });
+
+    it('should call combine primary drawing', () => {
+      component.ngOnDestroy();
+
+      expect(stateService.combinePrimaryDrawing).toHaveBeenCalled();
     });
   });
 });

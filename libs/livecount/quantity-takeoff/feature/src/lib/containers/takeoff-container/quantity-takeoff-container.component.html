@@ -4,7 +4,6 @@
       <div *ngIf="!show3DViewer">
         <mep-main-graphical-takeoff
           [hasBottomPanel]="true"
-          [selectedItemId]="estimateLineItemId"
           [takeoffIdToSelect]="selectedTakeoffId$"
           (canvasCallback)="onCanvasCallback($event)"
         >

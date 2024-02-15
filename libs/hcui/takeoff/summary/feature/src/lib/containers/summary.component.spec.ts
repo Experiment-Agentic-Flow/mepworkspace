@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
@@ -21,7 +21,6 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
-import { ValueChangedEvent } from 'devextreme/ui/file_uploader';
 
 describe('SummaryComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -33,6 +32,7 @@ describe('SummaryComponent', () => {
     const licenseFacadeStub = MockService(LicenseFacade, {
       featureProcurement$: EMPTY,
       featureDevTopazDiscoveryNAMech$: EMPTY,
+      featureTruEstDevTopazPriceUpdateMock$: of(false),
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -143,6 +143,27 @@ describe('SummaryComponent', () => {
         iconOnly: true,
       })
     );
+  });
+
+  [true, false].forEach((acceptMockUpdatePrices) => {
+    it(`should ${acceptMockUpdatePrices ? 'show' : 'hide'} upload manufacturer prices button`, () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of({ region: 'US', industry: 'Electrical', id: 'id-1', name: 'name-1' } as any);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureProcurement$ = of(true);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+      licenseFacade.featureTruEstDevTopazPriceUpdate$ = of(true);
+      licenseFacade.featureTruEstDevTopazPriceUpdateMock$ = of(acceptMockUpdatePrices);
+      const fixture = TestBed.createComponent(SummaryComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let emit: boolean;
+      component.toolbarItems[2].hideItem$.subscribe((hidden) => emit = hidden);
+
+      expect(emit).toEqual(!acceptMockUpdatePrices);
+    });
   });
 
   describe('send bom button', () => {

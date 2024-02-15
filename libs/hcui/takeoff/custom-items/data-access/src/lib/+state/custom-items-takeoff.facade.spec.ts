@@ -47,6 +47,7 @@ describe('CustomItemsTakeoffFacade', () => {
     unitPrice: 1,
     wbsMetadata: undefined,
     annotationGroupId: 'id',
+    laborValues: {},
   };
 
   let store: MockStore<CustomItemsTakeoffPartialState>;
