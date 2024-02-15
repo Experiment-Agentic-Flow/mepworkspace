@@ -4,7 +4,7 @@ import { DxSwitchModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 
 @Component({ selector: 'modus-switch', template: '' })
-  export class ModusTabsComponentStub {
+export class ModusTabsComponentStub {
   @Input() label: string;
 }
 describe('SwitchWithLabelVComponent', () => {
@@ -16,7 +16,6 @@ describe('SwitchWithLabelVComponent', () => {
       declarations: [SwitchWithLabelVComponent],
       imports: [DxSwitchModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-
     }).compileComponents();
 
     fixture = TestBed.createComponent(SwitchWithLabelVComponent);
@@ -29,7 +28,16 @@ describe('SwitchWithLabelVComponent', () => {
   });
 
   it('should switch and change the value', () => {
-    component.switchClick({ detail: true });
-    expect(component.value).toBeTruthy();
+    const emitSpy = jest.spyOn(component.onProcessToggleChange, 'emit');
+    component.label = 'Test Label';
+    const detail = true;
+    component.label = '';
+    component.items = [];
+    component.switchClick({ detail });
+
+    expect(component.items.length).toBe(2);
+    expect(component.items[0]).toBe(component.label);
+    expect(component.items[1]).toBe(detail);
+    expect(emitSpy).toHaveBeenCalledWith(component.items);
   });
 });

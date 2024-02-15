@@ -51,6 +51,7 @@ describe('Discovery Item Mapper', () => {
       },
       product: {
         type: 'type-1',
+        installationType: 'installation-type-1',
         description: 'description-1',
         name: 'name-1',
         manufacturerName: 'manufacturer-name-1',
@@ -86,6 +87,7 @@ describe('Discovery Item Mapper', () => {
         id: 'component-id-1',
         itemDescription: 'name-1',
         itemType: 'type-1',
+        installationType: 'installation-type-1',
         laborHours: 100,
         laborQuantity: 10,
         manufacturerName: 'manufacturer-name-1',

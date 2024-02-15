@@ -160,6 +160,9 @@ describe('AutomaticFittingsSolverService', () => {
     const expectedResult = {
       annotationGroupId: 'annotationGroupId',
       annotationId: 'annotationId',
+      annotationProperties: {
+        annotationSourceName: null
+      },
       catalog: Catalog.Custom,
       discountMultiplier: 1,
       isAutomaticFitting: true,

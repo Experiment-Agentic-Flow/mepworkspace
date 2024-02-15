@@ -30,6 +30,7 @@ export * from './lib/components/detailing/apply-id/apply-id.component';
 export * from './lib/components/add-fitting-popup/add-fitting-popup.component';
 export * from './lib/components/add-fitting-panel-frame/add-fitting-panel-frame.component';
 export * from './lib/components/manage-mode-panel-frame/manage-mode-panel-frame.component';
+export * from './lib/models/boolean-object';
 
 
 
@@ -71,6 +72,15 @@ export * from './lib/+state/app-shell/app-shell-facade';
 export * from './lib/+state/add-fitting-popup/add-fitting-popup-facade';
 export * from './lib/+state/add-fitting-panel-frame/add-fitting-panel-frame-facade';
 export * from './lib/+state/manage-mode-panel-frame/manage-mode-panel-frame-facade';
+
+export * from './lib/+state/annotation-settings/annotation-settings-reducer';
+export * from './lib/+state/annotation-settings/annotation-settings-selector';
+export * from './lib/+state/annotation-settings/annotation-settings-effects';
+export * from './lib/+state/annotation-settings/annotation-settings-actions';
+export * from './lib/+state/annotation-settings/annotation-settings-facade';
+export * from './lib/models/annotation-settings';
+export * from './lib/constants/global-constants';
+
 
 
 

@@ -1,0 +1,54 @@
+<div
+  id="assembliesGridContainer"
+  class="mep-grid mep-grid-list"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="medium"
+>
+  <ng-container *ngIf="hasNoLists; else selectedList">
+    <div id="noListsContainer">
+      <div id="noListsCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div id="noListsMessage">
+          {{ t('createInitialList') }}
+        </div>
+        <div id="noListsDescription">
+          {{ t('createInitialListDescription') }}
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #selectedList>
+    <ng-container *ngIf="selectedListId; else noSelectedList">
+      <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #noSelectedList>
+    <div id="noSelectedListContainer">
+      <div id="noSelectedListCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div id="noSelectedListMessage">
+          {{ t('selectList') }}
+        </div>
+        <div id="noSelectedListDescription">
+          {{ t('selectListDescription') }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #noAssemblies>
+    <mep-toolbar [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+    <div *ngIf="assembliesLoaded$ | async" id="noAssembliesContainer">
+      <div id="noAssembliesCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div class="no-assemblies-content">
+          <div id="noAssembliesMessage">
+            {{ t('noAssemblies') }}
+          </div>
+          <div id="noAssembliesDescription">
+            {{ t('noAssembliesDescription') }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>

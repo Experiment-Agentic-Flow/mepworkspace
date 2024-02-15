@@ -1,11 +1,12 @@
-import { Component, OnInit } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Store } from '@ngrx/store';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { Loading, LoadingOptions, TruePowerOptions, LoadFacade, LoadEntity, setCurrent, setPowerFactor, setThirdHarmonic, calculateTruePowerSuccess, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
+import { Loading, LoadingOptions, TruePowerOptions, LoadFacade, LoadEntity, setLoading, setCurrent, setPowerFactor, setThirdHarmonic, calculateTruePowerSuccess, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
 import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
@@ -16,9 +17,10 @@ import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from
   imports: [
     CommonModule,
     FormsModule,
-    MatInputModule,
     MatFormFieldModule,
-    ReactiveFormsModule
+    MatInputModule,
+    MatTooltipModule,
+    ReactiveFormsModule,
   ],
 })
 
@@ -159,6 +161,11 @@ export class LoadLoadingComponent implements OnInit {
       this.loadingOptions !== undefined && this.loading?.current !== undefined
       && this.loading?.powerFactor !== undefined && this.loading?.thirdHarmonic !== undefined
       && this.truePowerOptions !== undefined && this.truePowerOptions.calculatedTruePower !== null;
+  }
+
+  showDesignCurrentAdditionalInfo(): boolean {
+    var additionalInfo = this.loadingOptions!.current.additionalInfo;
+    return additionalInfo !== undefined && additionalInfo !== null;
   }
 
   isLoadingValid(voltage: number, options: NumberOptions): boolean {

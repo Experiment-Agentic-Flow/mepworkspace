@@ -130,9 +130,9 @@ describe('FeatureFlagGuard', () => {
     });
 
     [
-      { projectsFlag: true, redirect: '', useDefaultRedirect: true, expected: 'projects' },
-      { projectsFlag: true, redirect: '', useDefaultRedirect: false, expected: 'projects' },
-      { projectsFlag: true, redirect: 'my-route', useDefaultRedirect: true, expected: 'projects' },
+      { projectsFlag: true, redirect: '', useDefaultRedirect: true, expected: '' },
+      { projectsFlag: true, redirect: '', useDefaultRedirect: false, expected: '' },
+      { projectsFlag: true, redirect: 'my-route', useDefaultRedirect: true, expected: '' },
       { projectsFlag: true, redirect: 'my-route', useDefaultRedirect: false, expected: 'my-route' },
       { projectsFlag: false, redirect: 'my-route', useDefaultRedirect: false, expected: 'my-route' },
     ].forEach(({ projectsFlag, redirect, useDefaultRedirect, expected }) => {
@@ -165,15 +165,15 @@ describe('FeatureFlagGuard', () => {
     });
 
     [
-      { projectsFlag: true, nextData: { data: undefined }, expected: 'projects' },
-      { projectsFlag: true, nextData: { data: { featureFlagGuard: undefined } }, expected: 'projects' },
-      { projectsFlag: true, nextData: { data: { featureFlagGuard: { name: undefined } } }, expected: 'projects' },
+      { projectsFlag: true, nextData: { data: undefined }, expected: '' },
+      { projectsFlag: true, nextData: { data: { featureFlagGuard: undefined } }, expected: '' },
+      { projectsFlag: true, nextData: { data: { featureFlagGuard: { name: undefined } } }, expected: '' },
       {
         projectsFlag: true,
         nextData: { data: { featureFlagGuard: { useDefaultRedirect: undefined } } },
-        expected: 'projects',
+        expected: '',
       },
-      { projectsFlag: true, nextData: { data: { featureFlagGuard: { redirectTo: undefined } } }, expected: 'projects' },
+      { projectsFlag: true, nextData: { data: { featureFlagGuard: { redirectTo: undefined } } }, expected: '' },
     ].forEach(({ projectsFlag, nextData, expected }) => {
       it(`should redirect to /${expected} if projects feature flag is ${projectsFlag} and the next data is missing, and provided feature flag is false`, () => {
         const stateService = TestBed.inject(StateService);

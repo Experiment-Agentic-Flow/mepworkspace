@@ -10,6 +10,10 @@ import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
 import { convertFileForlderItemsToTreeViewItems, convertFileOrFolderItemToTreeView, convertTreeViewItemToFileOrFolder } from '../file-folder.utils';
 import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-tree-view-vm';
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
+import { ElectricalSettingsInformation } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
+import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
+import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
+import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +21,7 @@ import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/li
 export class BackendService {
   popupRoutingValue = '';
 
-  constructor(public messageHandler: DotNetRequestMessageService) {}
+  constructor(public messageHandler: DotNetRequestMessageService) { }
 
   sendPopupRouting(route: string, width: number, height: number) {
     const values = Array.from(dialogMap.values());
@@ -26,15 +30,18 @@ export class BackendService {
       const routingKey = keys.find((key) => dialogMap.get(key) === route);
       this.popupRoutingValue = `dialog/${routingKey}`;
       this.messageHandler.sendRequest('OnToolBeltItemClick', [this.popupRoutingValue, width, height]);
-      console.log(this.popupRoutingValue);
     }
     return of('OK');
   }
 
-  onShowWindow(){
+  onShowWindow() {
     this.messageHandler.sendRequest('ShowWindow');
     return of(true);
-}
+  }
+
+  onCloseWindow() {
+    this.messageHandler.sendRequest('OnCloseWindow');
+  }
 
   sendClosePopupAction() {
     this.messageHandler.sendRequest('OnClosePopupAction');
@@ -144,4 +151,28 @@ export class BackendService {
     return of('OK');
   }
 
+  //Electrical settings
+  getElectricalSystemsInformation(): Observable<ElectricalSettingsInformation> {
+    const result = this.messageHandler.sendRequest('LoadSystem');
+    return of(result.result as ElectricalSettingsInformation);
+  }
+
+  getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsShortcuts> {
+    const result = this.messageHandler.sendRequest('LoadSystemModifiersKeys');
+    return of(result.result as ElectricalSettingsShortcuts);
+  }
+
+  onApplyClick(electricalSettings: ElectricalSettingsInformation): Observable<ElectricalSettingsStatusChanges[]> {
+    const result = this.messageHandler.sendRequest('OnApplyShortcutsClick', [electricalSettings]);
+    return of(result.result as ElectricalSettingsStatusChanges[]);
+  }
+
+  onApplyPreferencesClick(electricalSettings: ElectricalSettingsInformation): void {
+    this.messageHandler.sendRequest('OnApplyPreferencesClick', [electricalSettings]);
+  }
+
+  checkInvalidShortcutsOnOpening(): Observable<ElectricalSettingsReturnCodes>{
+    const result = this.messageHandler.sendRequest('CheckInvalidShortcuts');
+    return of(result as ElectricalSettingsReturnCodes);
+  }
 }
