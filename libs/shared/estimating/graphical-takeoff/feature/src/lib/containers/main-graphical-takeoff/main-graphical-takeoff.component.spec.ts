@@ -83,6 +83,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { UploadImageToConnectComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -409,6 +410,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SnackbarComponent),
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
+        MockComponent(UploadImageToConnectComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
