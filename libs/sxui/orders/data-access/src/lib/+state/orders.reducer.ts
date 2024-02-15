@@ -82,16 +82,6 @@ const ordersReducer = createReducer(
       ]
     }
   })),
-  on(OrdersActions.loadOrderSummariesByProjectIdSuccess, (state, action) => ({
-    ...state,
-    orderSummaries: {
-      ...action.orderSummaries,
-      items: [
-        ...(state.orderSummaries?.items || []),
-        ...(action.orderSummaries?.items || [])
-      ]
-    }
-  })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalCost }) => {
     const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
     const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
@@ -167,6 +157,20 @@ const ordersReducer = createReducer(
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
     ordersBreadcrumbs,
+  })),
+  on(OrdersActions.addNewBreadcrumb, (state, { orderBreadcrumb }) => {
+    const isAlreadyLast = state.ordersBreadcrumbs[state.ordersBreadcrumbs.length - 1].id === orderBreadcrumb.id;
+    return {
+      ...state,
+      ordersBreadcrumbs: isAlreadyLast ? state.ordersBreadcrumbs :
+    [
+      ...state.ordersBreadcrumbs,
+      orderBreadcrumb
+    ]}
+  }),
+  on(OrdersActions.ordersBreadcrumbsChanged, (state, { index }) => ({    
+      ...state,
+      ordersBreadcrumbs: state.ordersBreadcrumbs.slice(0, index + 1)
   })),
   on(OrdersActions.confirmOrderSuccess, (state) => {
     return {

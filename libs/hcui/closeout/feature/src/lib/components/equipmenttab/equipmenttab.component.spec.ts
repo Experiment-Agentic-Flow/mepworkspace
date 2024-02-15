@@ -5,8 +5,8 @@ import { of, ReplaySubject, BehaviorSubject } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('EquipmenttabComponent', () => {
@@ -37,12 +37,21 @@ describe('EquipmenttabComponent', () => {
       TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub });
       TestBed.configureTestingModule({
         declarations: [EquipmenttabComponent],
-        imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+        imports: [DevextremeTestDoublesModule, 
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          TranslocoLocaleModule
+        ],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+            { provide: CloseoutFacade, useFactory: () => closeoutFacade },
           { provide: CloseoutStateService, useFactory: () => stateServiceStub },
           { provide: GridRowManagerService, useFactory: () => gridServiceStub },
+          provideTranslocoLocale(),
         ],
       }).compileComponents();
     })

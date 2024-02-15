@@ -4,7 +4,7 @@ import {
   GrandCostItem, ItemRow, ItemRowCollections
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { /*SystemwbsesFacade, */CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitsFacade, UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -97,7 +97,14 @@ describe('ItemExplorerComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
         UiCommonModule,
-        TranslocoTestingModule
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      
       ],
       declarations: [
         ItemExplorerComponent,
@@ -107,7 +114,6 @@ describe('ItemExplorerComponent', () => {
         WbsRowComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },

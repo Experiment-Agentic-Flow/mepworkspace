@@ -11,7 +11,7 @@ import { APPLY_ID_FACADE_TOKEN, IApplyIdFacade } from '../../../../../../data-ac
 import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 @Component({
-  selector: 'apply-id',
+  selector: 'sysque-apply-id',
   templateUrl: './apply-id.component.html',
   styleUrls: ['./apply-id.component.scss'],
 })
@@ -66,9 +66,9 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
       }
       const response = JSON.parse(event.newValue);
       if (response == ApplyConduitIdReturnCodes.Success) {
-        this.showAlert('<b>Success</b>&nbsp Conduit ID successfully applied.', AlertType.Success);
+        this.showAlert('Conduit ID successfully applied.', AlertType.Success);
       } else if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
-        this.showAlert('<b>Success</b>&nbsp Equipment/Device ID successfully applied.', AlertType.Success);
+        this.showAlert('Equipment/Device ID successfully applied.', AlertType.Success);
       }
     }
   }
@@ -76,7 +76,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   validateApplyButton() {
     this.isApplyButtonDisabled = !this.id || (this.id && this.id.length < 1) || (this.id && this.id.trim() === '');
     if (this.isApplyButtonDisabled) {
-      this.showAlert('<b>Hint</b>&nbsp Please enter a valid ID', AlertType.Info);
+      this.showAlert('Please enter a valid ID', AlertType.Info);
     } else {
       this.hideAlert();
     }
@@ -104,13 +104,13 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
         this.hideAlert();
         this.invalidSelection = false;
       } else if (response == ApplyConduitIdReturnCodes.NoSelection || response == ApplyEquipmentDeviceIdReturnCodes.NoSelection) {
-        this.showAlert('<b>Alert</b>&nbsp Selection invalid, please select something.', AlertType.Warning);
+        this.showAlert('Selection invalid, please select something.', AlertType.Warning);
         this.invalidSelection = true;
       } else if (response == ApplyConduitIdReturnCodes.NoConduitSelection) {
-        this.showAlert('<b>Alert</b>&nbsp Selection invalid, please select conduit selection.', AlertType.Warning);
+        this.showAlert('Selection invalid, please select conduit selection.', AlertType.Warning);
         this.invalidSelection = true;
       } else if (response == ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection) {
-        this.showAlert('<b>Alert</b>&nbsp Selection invalid, please select equipment or device selection.', AlertType.Warning);
+        this.showAlert('Selection invalid, please select equipment or device selection.', AlertType.Warning);
         this.invalidSelection = true;
       }
     });

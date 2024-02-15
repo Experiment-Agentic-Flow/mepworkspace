@@ -3,14 +3,6 @@ import { WeightCellTemplateComponent } from './weight-cell-template.component';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
 describe('WeightCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,

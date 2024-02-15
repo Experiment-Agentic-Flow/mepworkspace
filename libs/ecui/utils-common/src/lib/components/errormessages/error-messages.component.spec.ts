@@ -12,7 +12,16 @@ describe(ErrorMessagesComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [RouterTestingModule, FormsModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [ErrorMessagesComponent]
     }).compileComponents();
   });

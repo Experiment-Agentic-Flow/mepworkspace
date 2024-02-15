@@ -31,19 +31,19 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace multiple instance NA Mech Trade service item with count based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceNAMechTradeServiceItemWithCountBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naMechCountBasedTradeServiceItem1, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naMechCountBasedTradeServiceItem1, true);
     }
 
     [When(@"the estimator choose to replace multiple instance NA Mech Trade service item with length based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceNAMechTradeServiceItemWithLengthBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naMechLengthBasedTradeServiceItem1, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naMechLengthBasedTradeServiceItem1, true);
     }
 
     [When(@"the estimator choose to replace multiple instance Trade service item with same Trade Service item of different size")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithSameTradeServiceItemOfDifferentSize()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, _naMechSameItemWithDifferentSize, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, _naMechSameItemWithDifferentSize, true);
     }
 
     // Then steps to verify multiple instance of trade service item replaced with another trade service item
@@ -88,7 +88,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace empty size Item Library item with Trade service item of multiple size")]
     public void WhenTheEstimatorChooseToReplaceEmptySizeCustomItemWithTradeServiceItemOfMultipleSize()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naMechLengthBasedTradeServiceItem1, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(_scenarioRegionIndustry, 0, naMechLengthBasedTradeServiceItem1, true);
     }
 
     // Then steps to verify multiple instance of empty size custom items and item library items replaced with trade service item of different size

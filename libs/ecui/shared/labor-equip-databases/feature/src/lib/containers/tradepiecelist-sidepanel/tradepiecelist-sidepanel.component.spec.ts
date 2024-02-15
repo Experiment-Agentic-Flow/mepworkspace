@@ -3,7 +3,7 @@ import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
 
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TradePieceListCheckBox, TradePieceListSidePanelComponent } from "./tradepiecelist-sidepanel.component";
 import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 
@@ -23,11 +23,17 @@ describe(TradePieceListSidePanelComponent.name, () => {
         RouterTestingModule,
         HttpClientTestingModule,
         UiCommonModule,
-        TranslocoTestingModule
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      
       ],
       declarations: [TradePieceListSidePanelComponent, CustomCheckBoxComponent, TextInputComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
   });

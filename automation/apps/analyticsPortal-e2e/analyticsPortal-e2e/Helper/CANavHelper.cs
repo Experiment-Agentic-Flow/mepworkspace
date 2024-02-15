@@ -320,6 +320,10 @@ namespace analyticsPortal_e2e.Helper
           _reportsPage.ClickReportTab("reportsTabSellerMap");
           _waitHelper.WaitUntilUrlContains("sellerMap");
           break;
+        case "Contractor Prioritization":
+          _reportsPage.ClickReportTab("contractorPrioritization");
+          _waitHelper.WaitUntilUrlContains("contractorPrioritization");
+          break;
         case "Mepcontent":                                                // start of Contractor report tab
           _reportsPage.ClickReportTab("reportsTabMepContent");
           _waitHelper.WaitUntilUrlContains(reportUrl);

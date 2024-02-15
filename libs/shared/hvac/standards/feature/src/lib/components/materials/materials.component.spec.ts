@@ -12,15 +12,6 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
-
 @Directive({
   selector: '[mepSpinner]',
   standalone: true
@@ -62,7 +53,20 @@ describe('MaterialsComponent', () => {
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule, MaterialsComponent, MepSpinnerDirectiveStub],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
+        SharedUserInterfaceMepCardModule,
+        DxTemplateModule,
+        MaterialsComponent,
+        MepSpinnerDirectiveStub
+      ],
       declarations: [DxPopupTestDoubleComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

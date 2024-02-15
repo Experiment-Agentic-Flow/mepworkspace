@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
 
@@ -25,11 +25,19 @@ describe('FilterRowComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({}), UiCommonModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        StoreModule.forRoot({}), UiCommonModule
+      ],
       declarations: [FilterRowComponent],
       providers: [
         { provide: Store },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();

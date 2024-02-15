@@ -8,7 +8,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -136,7 +136,15 @@ describe('ContactsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule, FeatureToggleModule],
+      imports: [UiCommonTestDoublesModule, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }), 
+        RouterTestingModule, FeatureToggleModule
+      ],
       declarations: [
         ContactsComponent,
         ContactsPanelComponentStub,
@@ -144,7 +152,6 @@ describe('ContactsComponent', () => {
         MockComponent(MepToolbarComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CONTACTS_CONFIG_BASE_URI, useFactory: () => contactsConfigStub },
         { provide: ContactsFacade, useValue: contactsFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },

@@ -64,9 +64,9 @@ export class ProcurementProjectsStateService extends StateService {
     this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
   }
 
-  loadOrderSummariesByProjectId(projectId: string, pageNumber: number, pageSize: number) {
+  loadOrderSummaries(projectId: string, pageNumber: number, pageSize: number) {
     this.ordersFacade.refreshOrderSummaries();
-    this.ordersFacade.loadOrderSummariesByProjectId(projectId, pageNumber, pageSize);
+    this.ordersFacade.loadOrderSummaries(projectId, pageNumber, pageSize);
   }
 
   loadRelationships(pageNumber: number, pageSize: number, status: string) {

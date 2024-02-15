@@ -202,7 +202,7 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadPressureClasses({ standardId }));
   });
 
-  [
+  test.each([
     {
       request: { name: 'New dummy standard', shopId: "Dummy shop id", projectId: "Dummy project id" }
     },
@@ -210,16 +210,16 @@ describe('HvacStandardsFacade', () => {
       request: { name: 'New dummy standard', shopId: "Dummy shop id" }
     }
 
-  ].forEach((testCase) =>
-    it('should dispatch an action to create the standard', () => {
-      const mockStore = TestBed.inject(Store);
-      jest.spyOn(mockStore, 'dispatch');
-      const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+  ])
+  ('should dispatch an action to create the standard', (testCase) => {
+    const mockStore = TestBed.inject(Store);
+    jest.spyOn(mockStore, 'dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
 
-      subject.createStandard(testCase.request);
+    subject.createStandard(testCase.request);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createStandard({ createStandardRequest: testCase.request }));
-    }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createStandard({ createStandardRequest: testCase.request }));
+  });
 
   it('should dispatch an action to delete the standard', () => {
     const mockStore = TestBed.inject(Store);

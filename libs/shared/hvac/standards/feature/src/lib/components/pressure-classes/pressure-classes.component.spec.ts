@@ -6,14 +6,6 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
 describe('PressureClassesComponent', () => {
   let component: PressureClassesComponent;
   let fixture: ComponentFixture<PressureClassesComponent>;
@@ -39,8 +31,7 @@ describe('PressureClassesComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
       ],
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

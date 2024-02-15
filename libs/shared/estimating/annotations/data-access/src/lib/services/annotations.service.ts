@@ -8,64 +8,56 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { AnnotationsConfig } from '../config/annotations.config';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationsService {
-  constructor(
-    @Inject(AnnotationsConfig) private annotationsConfig: AnnotationsConfig,
-    private httpClient: HttpClient
-  ) {}
+  constructor(@Inject(ANNOTATIONS_BASE_URI) private annotationsBaseUri, private httpClient: HttpClient) {}
 
   saveAnnotationGroup(annotationGroup: AnnotationGroup) {
-    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
+    return this.httpClient.post(this.annotationsBaseUri + '/annotations', annotationGroup);
   }
 
   updateLinkedViewAnnotation(
     annotationGroup: AnnotationGroup,
     viewport: TransformMatrix
   ): Observable<AnnotationGroup[]> {
-    return this.httpClient.post<AnnotationGroup[]>(
-      this.annotationsConfig.annotationsURI + '/annotations/linkedviews/update',
-      { annotationGroup, viewport }
-    );
+    return this.httpClient.post<AnnotationGroup[]>(this.annotationsBaseUri + '/annotations/linkedviews/update', {
+      annotationGroup,
+      viewport,
+    });
   }
 
   saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
-    return this.httpClient.post(
-      this.annotationsConfig.annotationsURI + '/annotations/nontakeoffannotations',
-      annotationGroup
-    );
+    return this.httpClient.post(this.annotationsBaseUri + '/annotations/nontakeoffannotations', annotationGroup);
   }
 
   saveAnnotationGroups(annotationGroupSaveObjectRequests: AnnotationGroupSaveObjectRequest[]) {
     return this.httpClient.post(
-      this.annotationsConfig.annotationsURI + '/annotations/annotationgroups',
+      this.annotationsBaseUri + '/annotations/annotationgroups',
       annotationGroupSaveObjectRequests
     );
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
-    return this.httpClient
-      .get<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId)
-      .pipe(
-        tap((groups) => {
-          // Drawing id should be consistent for annotations in a group.
-          // see HON-24127, HON-24130
-          groups.forEach((group: AnnotationGroup) => {
-            group.annotations.forEach((annotation) => {
-              annotation.drawingId = group.drawingId;
-            });
+    return this.httpClient.get<AnnotationGroup[]>(this.annotationsBaseUri + '/annotations/drawing/' + drawingId).pipe(
+      tap((groups) => {
+        // Drawing id should be consistent for annotations in a group.
+        // see HON-24127, HON-24130
+        groups.forEach((group: AnnotationGroup) => {
+          group.annotations.forEach((annotation) => {
+            annotation.drawingId = group.drawingId;
           });
-        })
-      );
+        });
+      })
+    );
   }
 
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
@@ -74,18 +66,18 @@ export class AnnotationsService {
       body: formData,
     };
     return this.httpClient.delete(
-      this.annotationsConfig.annotationsURI + '/annotations/line-item/' + estimateLineItemId,
+      this.annotationsBaseUri + '/annotations/line-item/' + estimateLineItemId,
       httpOptions
     );
   }
 
   deleteAnnotationGroupById(id: string) {
-    return this.httpClient.delete(this.annotationsConfig.annotationsURI + '/annotations/' + id);
+    return this.httpClient.delete(this.annotationsBaseUri + '/annotations/' + id);
   }
 
   updateAnnotationsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
     return this.httpClient.post(
-      `${this.annotationsConfig.annotationsURI}/annotations/change-scale/${drawingId}`,
+      `${this.annotationsBaseUri}/annotations/change-scale/${drawingId}`,
       scaleMultiplierRatio
     );
   }
@@ -99,7 +91,7 @@ export class AnnotationsService {
       isVisible,
     };
     return this.httpClient.post<TakeOffIdsByDrawingId[]>(
-      `${this.annotationsConfig.annotationsURI}/annotations/visibility-by-takeoffids`,
+      `${this.annotationsBaseUri}/annotations/visibility-by-takeoffids`,
       body
     );
   }
@@ -109,23 +101,17 @@ export class AnnotationsService {
       groupIds,
       isVisible,
     };
-    return this.httpClient.post<string[]>(
-      `${this.annotationsConfig.annotationsURI}/annotations/visibility-by-groupids`,
-      body
-    );
+    return this.httpClient.post<string[]>(`${this.annotationsBaseUri}/annotations/visibility-by-groupids`, body);
   }
 
   cloneAndUnlinkAnnotations(newDrawingId: string, oldDrawingId: string) {
     const body = { newDrawingId, oldDrawingId };
-    return this.httpClient.post(
-      `${this.annotationsConfig.annotationsURI}/annotations/cloned-unlinked-annotations`,
-      body
-    );
+    return this.httpClient.post(`${this.annotationsBaseUri}/annotations/cloned-unlinked-annotations`, body);
   }
 
   unlinkTakeoffs(unlinkTakeoffs: UnlinkTakeoffId[]) {
     const body = { unlinkTakeoffs };
-    return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/unlink-takeoffs`, body);
+    return this.httpClient.post(`${this.annotationsBaseUri}/annotations/unlink-takeoffs`, body);
   }
 
   updateDescriptionByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]) {
@@ -133,10 +119,7 @@ export class AnnotationsService {
       descriptionByTakeoffIdsList: descriptionsByTakeoffIds,
     };
 
-    return this.httpClient.post(
-      `${this.annotationsConfig.annotationsURI}/annotations/updatedescriptionsbytakeoffids`,
-      body
-    );
+    return this.httpClient.post(`${this.annotationsBaseUri}/annotations/updatedescriptionsbytakeoffids`, body);
   }
 
   updateAnnotationStyles(jobId: string, stylesMap: any) {
@@ -145,7 +128,7 @@ export class AnnotationsService {
       stylesMap: stylesMap,
     };
 
-    return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/updateAnnotationsStyles`, body);
+    return this.httpClient.post(`${this.annotationsBaseUri}/annotations/updateAnnotationsStyles`, body);
   }
 
   getWorkspacesByEstimateId(estimateId: string) {
@@ -160,15 +143,14 @@ export class AnnotationsService {
       params = params.append('GroupTypes', groupType);
     });
 
-    return this.httpClient.get<AnnotationGroup[]>(
-      `${this.annotationsConfig.annotationsURI}/annotations/group-type/${estimateId}`,
-      {
-        params,
-      }
-    );
+    return this.httpClient.get<AnnotationGroup[]>(`${this.annotationsBaseUri}/annotations/group-type/${estimateId}`, {
+      params,
+    });
   }
 
   deleteAnnotationGroupsByItemIds(itemIds: string[]) {
-    return this.httpClient.delete(`${this.annotationsConfig.annotationsURI}/annotations/line-items`, { body: itemIds });
+    return this.httpClient.delete(`${this.annotationsBaseUri}/annotations/line-items`, {
+      body: itemIds,
+    });
   }
 }

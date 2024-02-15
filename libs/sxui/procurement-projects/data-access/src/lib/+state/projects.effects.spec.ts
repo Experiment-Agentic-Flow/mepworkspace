@@ -1,10 +1,10 @@
 import { HttpErrorResponse, HttpEventType, HttpResponse } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ProfilesService, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of, ReplaySubject, throwError } from 'rxjs';
+import { BehaviorSubject, of, ReplaySubject, throwError, TimeoutError } from 'rxjs';
 import { BomService } from '../services/bom.service';
 import { DistributorIntegrationService } from '../services/distributor-integration.service';
 import * as SxuiProjectsActions from './projects.actions';
@@ -521,6 +521,39 @@ describe('ProjectsEffects', () => {
       expect(bomService.uploadBomFile).toHaveBeenCalledTimes(0);
       expect(result).toEqual(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: 'Internal Server Error' }));
     });
+
+    it('should retry to GET bomFileUploadData when first attempt failed', fakeAsync(() => {
+      const bomService = TestBed.inject(BomService);
+      const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
+
+      bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(throwError(new TimeoutError()));
+      signalRService.createBomRequest = new BehaviorSubject<string>('');
+      signalRService.createBomRequest.next = jasmine.createSpy('next');
+      signalRService.signalRConnected$ = of(true);
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition');
+      bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
+
+      let result;
+      effects.createBomDefinition$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.createBomDefinition(
+        {
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
+          name: '',
+          costCode: ''
+        },
+        new File([], ''),
+        JobContentsSource.Estimation));
+
+      tick(15001);
+      expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
+      expect(bomService.createBomDefinition).toHaveBeenCalledTimes(0);
+      expect(bomService.uploadBomFile).toHaveBeenCalledTimes(0);
+    }));
 
     describe('loadBomLines', () => {
       it('should fetch all bomLines and dispatch loadBonLinesSuccess', () => {

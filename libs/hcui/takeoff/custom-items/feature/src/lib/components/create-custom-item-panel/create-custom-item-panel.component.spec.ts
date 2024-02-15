@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -29,7 +29,15 @@ describe('CreateCustomItemPanelComponent', () => {
       featureDevEditAssemblyAfterTO$: of(false)
     };
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [
         CreateCustomItemPanelComponent,
@@ -42,7 +50,6 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(TakeoffPricingAndLaborComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
@@ -64,7 +71,7 @@ describe('CreateCustomItemPanelComponent', () => {
   it('should set the translated panel title', () => {
     initComponent();
     const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.customItemTitle');
+    expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.customItemTitle');
   });
 
   it('should return set the translated panel title with featureDevEditAssemblyAfterTO true', () => {
@@ -73,7 +80,16 @@ describe('CreateCustomItemPanelComponent', () => {
     initComponent();
 
     const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
+    expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
+  });
+
+  it('should return set the translated panel title with featureDevEditAssemblyAfterTO true', () => {
+    let stateService = TestBed.inject(StateService);
+    stateService.featureDevEditAssemblyAfterTO$ = of(true);
+    initComponent();
+
+    const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
+    expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
   });
 
   it('should set currency value from stateService', (done) => {

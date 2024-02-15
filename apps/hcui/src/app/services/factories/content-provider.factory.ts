@@ -14,8 +14,7 @@ import {
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   ItemLibraryContentProvider,
-  LuckinsContentProvider,
-  LuckinsIghContentProvider,
+  RecommendedItemsContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesMechanicalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
@@ -47,14 +46,13 @@ export class ContentProviderFactory {
   libraryContentProviders$: Observable<ContentProvider[]>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   libraryTakeoffProviders$: Observable<ContentProvider[]>;
+  recommendedItemsContentProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private buildingDataProvider: BuildingDataContentProvider,
-    private luckinsProvider: LuckinsContentProvider,
-    private luckinsIghProvider: LuckinsIghContentProvider,
     private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
     private discoveryNAMechanicalProvider: DiscoveryNAMechanicalContentProvider,
     private dicoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
@@ -71,9 +69,11 @@ export class ContentProviderFactory {
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    private recommendedItemsContentProvider: RecommendedItemsContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
+    this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
 
     this.hvacContentProviders$ = this.licenseFacade.featureHvacIndustry$.pipe(
       takeUntil(this.unsubscribe$),
@@ -84,25 +84,19 @@ export class ContentProviderFactory {
 
     this.libraryTakeoffProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
-        ([isUKLicense, isTopazDiscoveryUKEnabled, isTopazDiscoveryNAMechEnabled, isCHLicense, selectedEstimate]: [
-          boolean,
-          boolean,
+        ([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [
           boolean,
           boolean,
           Estimate
         ]) => {
           return this.getContentProviders(
             isUKLicense,
-            isTopazDiscoveryUKEnabled,
             isTopazDiscoveryNAMechEnabled,
-            isCHLicense,
             selectedEstimate.industry,
             false
           );
@@ -117,11 +111,7 @@ export class ContentProviderFactory {
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(([customerRegion, isRootFoldersLoaded, selectedEstimate]) => {
-        return this.getAssembliesContentProviders(
-          customerRegion,
-          isRootFoldersLoaded,
-          selectedEstimate.industry,
-        );
+        return this.getAssembliesContentProviders(customerRegion, isRootFoldersLoaded, selectedEstimate.industry);
       })
     );
 
@@ -129,28 +119,22 @@ export class ContentProviderFactory {
 
     this.favoriteItemsContentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.isCHLicenseFlag$,
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
       this.licenseFacade.featureImproveFavorites$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       //anything over 6 observables in a combine latest needs to be typed
       map(
-        ([
-          isUKLicense,
-          isTopazDiscoveryUkEnabled,
-          isTopazDiscoveryNAMechEnabled,
-          isCHLicense,
-          selectedFavorite,
-          isImproveFavoritesEnabled,
-        ]: [boolean, boolean, boolean, boolean, FavoriteViewModel, boolean]) => {
+        ([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedFavorite, isImproveFavoritesEnabled]: [
+          boolean,
+          boolean,
+          FavoriteViewModel,
+          boolean
+        ]) => {
           return this.getContentProviders(
             isUKLicense,
-            isTopazDiscoveryUkEnabled,
             isTopazDiscoveryNAMechEnabled,
-            isCHLicense,
             selectedFavorite.industry,
             !isImproveFavoritesEnabled
           );
@@ -160,25 +144,19 @@ export class ContentProviderFactory {
 
     this.libraryContentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
-        ([isUKLicense, isTopazDiscoveryUKEnabled, isTopazDiscoveryNAMechEnabled, isCHLicense, selectedEstimate]: [
-          boolean,
-          boolean,
+        ([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [
           boolean,
           boolean,
           Estimate
         ]) => {
           return this.getContentProviders(
             isUKLicense,
-            isTopazDiscoveryUKEnabled,
             isTopazDiscoveryNAMechEnabled,
-            isCHLicense,
             selectedEstimate.industry,
             false
           );
@@ -188,25 +166,19 @@ export class ContentProviderFactory {
 
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
-        ([isUKLicense, isTopazDiscoveryUKEnabled, isTopazDiscoveryNAMechEnabled, isCHLicense, selectedEstimate]: [
-          boolean,
-          boolean,
+        ([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [
           boolean,
           boolean,
           Estimate
         ]) => {
           return this.getContentProviders(
             isUKLicense,
-            isTopazDiscoveryUKEnabled,
             isTopazDiscoveryNAMechEnabled,
-            isCHLicense,
             selectedEstimate.industry
           );
         }
@@ -216,24 +188,19 @@ export class ContentProviderFactory {
 
   private getContentProviders(
     isUKLicense: boolean,
-    isTopazDiscoveryUKEnabled: boolean,
     isTopazDiscoveryNAMechEnabled: boolean,
-    isCHLicense: boolean,
     industry: DiscriminatorIndustry,
     includeAssemblies = true
   ) {
     const contentProviders: ContentProvider[] = [];
     if (isUKLicense) {
-      if (isTopazDiscoveryUKEnabled) {
-        if (industry === DiscriminatorIndustry.Electrical) {
-          contentProviders.push(this.dicoveryUKElectricalProvider);
-        }
-        if (industry === DiscriminatorIndustry.Mechanical) {
-          contentProviders.push(this.discoveryUKMechanicalProvider);
-        }
-      } else {
-        contentProviders.push(this.luckinsProvider);
+      if (industry === DiscriminatorIndustry.Electrical) {
+        contentProviders.push(this.dicoveryUKElectricalProvider);
       }
+      if (industry === DiscriminatorIndustry.Mechanical) {
+        contentProviders.push(this.discoveryUKMechanicalProvider);
+      }
+
       if (includeAssemblies) {
         if (industry === DiscriminatorIndustry.Electrical) {
           contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
@@ -244,8 +211,6 @@ export class ContentProviderFactory {
           contentProviders.push(this.assembliesUKMechanicalProvider);
         }
       }
-    } else if (isCHLicense) {
-      contentProviders.push(this.luckinsIghProvider);
     } else if (industry === DiscriminatorIndustry.Electrical) {
       contentProviders.push(this.discoveryNAElectricalProvider);
 

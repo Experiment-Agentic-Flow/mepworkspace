@@ -2,7 +2,7 @@ import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projec
 import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, Subject } from 'rxjs';
-import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
+import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderResponse, OrderStatusEnum, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
@@ -16,6 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { of } from 'rxjs';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -33,6 +34,8 @@ export class OrderDetailsComponent implements OnInit {
   @Output() deleteOrder = new EventEmitter();
 
   orderContacts$: Observable<Partial<Contact>[]>;
+  allContacts$: Observable<Partial<Contact>[]>;
+
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
   order = <OrderResponse>{};
@@ -51,6 +54,9 @@ export class OrderDetailsComponent implements OnInit {
   tooltipText: string;
   relationships: RelationshipResponse[] = [];
   billingPanelExpanded = true;
+  isStatusDisabled: boolean;
+  tabs = [];
+  isDeliveryActive: boolean = false;
 
   private unsubscribe$ = new Subject<void>();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -87,6 +93,9 @@ export class OrderDetailsComponent implements OnInit {
   }
   get supplierControl() {
     return this.orderForm?.get('supplier');
+  }
+  get deliveryMethodControl() {
+    return this.orderForm?.get('deliveryMethod');
   }
 
   isSendSubmitted = false;
@@ -126,9 +135,16 @@ export class OrderDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupOrderForm();
+    this.setupTabs();
+
     this.orderContacts$ = this.ordersFacade.order$.pipe(
       filter((order) => !!order),
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
+    );
+
+    this.allContacts$ = this.stateService.contacts$.pipe(
+      map(response => response?.items.filter(contact => !this.contactEmailsControl.value?.includes(contact.email))),
+      map(filteredContacts => filteredContacts ? filteredContacts.map(contact => ({ id: contact.id, email: contact.email })) : [])
     );
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
@@ -139,8 +155,6 @@ export class OrderDetailsComponent implements OnInit {
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
-
-        this.getErpJobCode(order);
 
         this.addressesAreValid();
         this.addressesAreEqual();
@@ -168,7 +182,8 @@ export class OrderDetailsComponent implements OnInit {
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
             erpJobCode:  this.erpJobCode,
-            supplier: this.order.supplierName
+            supplier: this.order.supplierName,
+            deliveryMethod: this.order.deliveryMethod
           },
           { emitEvent: false }
         );
@@ -177,11 +192,7 @@ export class OrderDetailsComponent implements OnInit {
         this.deliveryMethods=[
             this.translocoService.translate('orders.delivery'),
             this.translocoService.translate('orders.pickup')
-          ]
-
-        if(this.order.phaseType === PhaseTypeEnum.Quote) {
-          this.loadApprovedRelationships();
-        }
+          ];
       });
 
     const changeOrder$ = this.ordersFacade.order$.pipe(
@@ -196,6 +207,22 @@ export class OrderDetailsComponent implements OnInit {
         this.isSendSubmitted = false;
         this.orderForm.markAsPristine();
       });
+
+    this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((_) => {
+      this.getErpJobCode(this.order);
+
+      switch(true) {
+        case this.order.phaseType === PhaseTypeEnum.Quote:
+          this.loadApprovedRelationships();
+
+        case !this.supplierControl.value && this.isQuote && this.isDraft:
+          this.statusControl.disable();
+          this.isStatusDisabled = true;
+
+        case this.order.supplierName !== undefined:
+          this.stateService.loadContacts(1, 100, this.order.supplierId);
+      }
+    });
   }
 
   async loadApprovedRelationships() {
@@ -221,6 +248,25 @@ export class OrderDetailsComponent implements OnInit {
         }
       });
     });
+  }
+
+  setupTabs() {
+    this.tabs = [
+      {
+        active: true,
+        id: this.isQuote ? 'quoteDetailsTab' : 'orderDetailsTab',
+        label: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
+      },
+      {
+        active: false,
+        id: 'deliveryDetailsTab',
+        label: this.translocoService.translate('orders.deliveryDetailsTab'),
+      },
+    ];
+  }
+
+  isDeliveryTabActive(): boolean {
+    return this.tabs.find(x => x.active).id === 'deliveryDetailsTab';
   }
 
   ngAfterContentChecked() {
@@ -266,6 +312,13 @@ export class OrderDetailsComponent implements OnInit {
     this.deleteOrder.emit();
   }
 
+  onTabChange(event: any) {
+    this.tabs.forEach(x => x.active = false);
+    this.tabs.find(x => x.id === event.detail).active = true;
+
+    this.isDeliveryActive = this.isDeliveryTabActive();
+  }
+
   onCivicAddressChanged(event: any, child: CivicAddressComponent) {
     if(this.sameAddressIsCheck) {
       this.order.billing = this.order.delivery = this.billingComponent.civicAddress;
@@ -290,11 +343,29 @@ export class OrderDetailsComponent implements OnInit {
     this.validate();
   }
 
+  onSupplierChanged(event: any) {
+    this.contactEmailsControl.reset();
+    this.stateService.loadContacts(1, 100, this.order.supplierId);
+
+    let isDraftQuote = this.isDraft && this.isQuote;
+
+    switch(true) {
+      case event.value && isDraftQuote:
+        this.statusControl.enable();
+        this.isStatusDisabled = false;
+        break;
+      case !event.value && isDraftQuote:
+        this.statusControl.disable();
+        this.isStatusDisabled = true;
+        break;
+    }
+  }
+
   onSelectedContactsChange(contacts) {
     const contactEmails = contacts.map((contact) => contact.email);
-    this.order.contactEmails = contactEmails;
     this.contactEmailsControl.markAsDirty();
     this.contactEmailsControl.setValue(contactEmails);
+    this.orderContacts$ = of(contacts);
   }
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
@@ -398,7 +469,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private getErpJobCode(order: OrderResponse) {
-    let erpJobCode = order.erpSync.erpJobCode;
+    let erpJobCode = order?.erpSync?.erpJobCode;
 
     if(erpJobCode) {
       this.erpJobCode = erpJobCode;
@@ -432,6 +503,7 @@ export class OrderDetailsComponent implements OnInit {
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
       supplier: [[], [this.requiredValidator.bind(this)]],
+      deliveryMethod: null
     });
 
     this.orderForm.valueChanges
@@ -449,8 +521,9 @@ export class OrderDetailsComponent implements OnInit {
         this.order.erpSync.erpJobCode = this.erpJobCodeControl.value;
         this.order.erpSync.glCode = this.glCodeControl.value;
         this.order.erpSync.vendorCode = this.vendorCodeControl.value;
-        this.order.supplierId = supplierId;
+        this.order.supplierId = supplierId ?? this.order.supplierId;
         this.order.supplierName = this.supplierControl.value;
+        this.order.deliveryMethod = this.deliveryMethodControl.value;
         if(!this.order.isDigital) {
           this.order.status.value = this.statusControl.value;
         }
@@ -543,6 +616,7 @@ export class OrderDetailsComponent implements OnInit {
       this.vendorCodeControl.disable();
       this.internalNotesControl.disable();
       this.supplierControl.disable();
+      this.deliveryMethodControl.disable();
     }
   }
 

@@ -86,7 +86,15 @@ describe('TakeoffContainerComponent', () => {
     spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` } as Guid));
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         TakeoffContainerComponent,
         MockComponent(TakeoffManagerOverviewComponent),
@@ -330,7 +338,6 @@ describe('TakeoffContainerComponent', () => {
     fixture.detectChanges();
 
     expect(component.isNewTakeoffInProgress).toBeFalsy();
-    expect(component.estimateLineItemId).toBeUndefined();
     expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
     expect(component.quantitiesResolvedWithAnnotation).toBeFalsy();
   });

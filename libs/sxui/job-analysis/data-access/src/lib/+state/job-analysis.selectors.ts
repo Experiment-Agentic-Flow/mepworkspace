@@ -11,3 +11,9 @@ export const getCrossReferenceData = createSelector(getJobAnalysisState, (state)
 export const isImportCrossReferencePopUpVisible = createSelector(getJobAnalysisState, (state) => state.importCrossReferencePopUpVisible);
 
 export const getImportCrossReferenceData = createSelector(getJobAnalysisState, (state) => state.importCrossReferencePopUpData);
+
+export const getJobsByPriceRequestId = createSelector(getJobAnalysisState, (state) => state.jobs);
+
+export const getJobsByPriceRequestIdErrorMessage = createSelector(getJobAnalysisState, (state) => state.errorMessage);
+
+export const getSelectedPriceRequestId = createSelector(getJobAnalysisState, (state) => state.selectedPriceRequestId);

@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AddListItemComponent } from './add-list-item.component';
 import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, Subject, of } from 'rxjs';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { EMPTY, Subject } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   ContentSearchComponent,
@@ -19,16 +19,17 @@ describe('AddListItemComponent', () => {
   beforeEach(waitForAsync(() => {
     const addListItemFacade = MockService(AddListItemFacade, { addItemSuccess$: EMPTY, addItemFailure$: EMPTY });
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [AddListItemComponent, SliderPanelTestDoubleComponent, MockComponent(ContentSearchComponent)],
-      providers: [
-        AddListItemFacade,
-        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
-        },
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
+      declarations: [AddListItemComponent, SliderPanelTestDoubleComponent, MockComponent(ContentSearchComponent)],
+      providers: [AddListItemFacade, { provide: MepToastService, useFactory: () => MockService(MepToastService) }],
     }).compileComponents();
 
     TestBed.overrideProvider(AddListItemFacade, { useFactory: () => addListItemFacade });
@@ -68,7 +69,7 @@ describe('AddListItemComponent', () => {
   describe('onSliderPanelClose', () => {
     it('should emit isOpen as false', () => {
       setupFixture().detectChanges();
-      spyOn(component.isOpenChange, 'emit');
+      jest.spyOn(component.isOpenChange, 'emit');
       // Act
       component.onSliderPanelClose();
 
@@ -99,7 +100,7 @@ describe('AddListItemComponent', () => {
     });
     it('should emit isOpen as false when the current target is equal to the target', () => {
       setupFixture();
-      spyOn(component.isOpenChange, 'emit');
+      jest.spyOn(component.isOpenChange, 'emit');
       // Act
       component.onClickOutsideOfSliderPanel(new MouseEvent('click'));
 
@@ -109,7 +110,7 @@ describe('AddListItemComponent', () => {
 
     it('should NOT emit isOpen as false when the current target is not equal to the target', () => {
       setupFixture();
-      spyOn(component.isOpenChange, 'emit');
+      jest.spyOn(component.isOpenChange, 'emit');
       // Act
       const args = { currentTarget: 1, target: 2 } as any;
       component.onClickOutsideOfSliderPanel(args);
@@ -121,7 +122,7 @@ describe('AddListItemComponent', () => {
 
   it('should call the facade with the item that was selected to be added to the list', () => {
     const addItemFacade = TestBed.inject(AddListItemFacade);
-    spyOn(addItemFacade, 'itemSelectedToAdd');
+    jest.spyOn(addItemFacade, 'itemSelectedToAdd');
 
     const itemAddedSubject = new Subject();
     setupFixture().detectChanges();
@@ -136,21 +137,21 @@ describe('AddListItemComponent', () => {
   });
 
   describe('Status Toasts', () => {
-    it('should show a success message when the item was added succesfully', () => {
+    it('should show a success message when the item was added successfully', () => {
       const itemAddedSuccessSubject = new Subject<void>();
 
       const addItemFacade = TestBed.inject(AddListItemFacade);
       addItemFacade.addItemSuccess$ = itemAddedSuccessSubject.asObservable();
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
       setupFixture().detectChanges();
 
       // Act
       itemAddedSuccessSubject.next();
 
       // Assert
-      expect(toastService.success).toHaveBeenCalledWith('en.listManagement.addListItem.addItemSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('listManagement.addListItem.addItemSuccess');
     });
 
     it('should show an error message when the item failed to be added', () => {
@@ -160,14 +161,14 @@ describe('AddListItemComponent', () => {
       addItemFacade.addItemFailure$ = itemAddedFailedSubject.asObservable();
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       setupFixture().detectChanges();
 
       // Act
       itemAddedFailedSubject.next();
 
       // Assert
-      expect(toastService.error).toHaveBeenCalledWith('en.listManagement.addListItem.addItemFailure');
+      expect(toastService.error).toHaveBeenCalledWith('listManagement.addListItem.addItemFailure');
     });
   });
 });

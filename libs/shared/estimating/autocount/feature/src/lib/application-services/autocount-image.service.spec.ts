@@ -55,6 +55,29 @@ describe('AutocountImageService', () => {
       expect(patternDataURL).toEqual(undefined);
     });
 
+    it('should not generate pattern data URL for empty subsearch matches array ', async () => {
+      searchResult.subSearches = [
+        {
+          searchId: 'subSearchId:1',
+          url: 'test-Url-subsearch1',
+          width: 20,
+          height: 31,
+          matches: [],
+        },
+        {
+          searchId: 'subSearchId:2',
+          url: 'test-Url-subsearch2',
+          width: 30,
+          height: 41,
+          matches: [],
+        },
+      ];
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult, 'subSearchId:1');
+      expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
+      expect(patternDataURL).toBe(undefined);
+    });
+
     it('should not generate pattern data URL for undefined matches ', async () => {
       searchResult.matches = undefined;
 

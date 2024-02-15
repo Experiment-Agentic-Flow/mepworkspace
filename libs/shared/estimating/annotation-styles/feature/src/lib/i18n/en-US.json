@@ -11,8 +11,8 @@
     "search": "Search"
   },
   "style": {
-    "company":"Company",
-    "job":"Job",
+    "company": "Company",
+    "job": "Job",
     "createStyle": "Create Style",
     "editStyle": "Edit Style",
     "duplicate": "Duplicate",

@@ -9,7 +9,7 @@ import {
   MEPGridOptions,
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -41,6 +41,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       this.mepGrid?.dxGrid.instance.refresh();
     }
   }
+  @Input() isAddItemToListEnabled: boolean;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   constructor(
@@ -68,6 +69,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -96,6 +98,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
         disableItem$: this.isReadonlyContentList$,
+        hideItem$: of(!this.isAddItemToListEnabled),
         tooltipText$: this.isReadonlyContentList$.pipe(
           map((isReadonly) => {
             if(isReadonly) {

@@ -3,7 +3,7 @@ import { BsComponentModalComponent, CommandState, ModalAdapter, SnackbarService,
 import { DataType, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
 import { EstimateItemCommandExecuter } from './estimateitem-commandexecuter';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { CostLibraryItemService, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -77,7 +77,16 @@ describe('EstimateItemCommandExecuter', () => {
   
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: CosttypeService, useFactory: () => costTypeServiceStub },

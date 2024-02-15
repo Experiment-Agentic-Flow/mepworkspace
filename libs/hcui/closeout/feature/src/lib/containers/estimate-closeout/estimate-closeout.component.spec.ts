@@ -7,7 +7,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import cloneDeep from 'lodash/cloneDeep';
 
 import { EstimateCloseoutComponent } from './estimate-closeout.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective } from 'ng-mocks';
@@ -81,13 +81,21 @@ describe('EstimateCloseoutComponent', () => {
     routes = [{ path: 'estimate-closeout/final-pricing', component: StubComponent }];
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [RouterTestingModule.withRoutes(routes), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective)],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

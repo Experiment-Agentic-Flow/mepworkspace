@@ -1,5 +1,6 @@
 import { ApplyPanelDataReducer, ApplyPanelDataState, InitialPanelDataState } from './panel-data-reducer';
 import {
+  ApplyPanelDataSuccess,
   ChangeApplyPanelDialogSize,
   InitializeCircuitDataSuccess,
   InitializePanelDataSuccess,
@@ -67,6 +68,7 @@ describe('ApplyPanelDataState', () => {
       panelList: [],
       circuitList: [],
       validSelection: PanelCircuitDataReturnCodes.ValidSelection,
+      height: 0,
     };
     expect(state.projectList).toBeDefined();
   });
@@ -77,6 +79,7 @@ describe('ApplyPanelDataState', () => {
       panelList: [],
       circuitList: [],
       validSelection: PanelCircuitDataReturnCodes.ValidSelection,
+      height: 0,
     };
     expect(state.panelList).toBeDefined();
   });
@@ -87,6 +90,7 @@ describe('ApplyPanelDataState', () => {
       panelList: [],
       circuitList: [],
       validSelection: PanelCircuitDataReturnCodes.ValidSelection,
+      height: 0,
     };
     expect(state.circuitList).toBeDefined();
   });
@@ -97,6 +101,7 @@ describe('ApplyPanelDataState', () => {
       panelList: [],
       circuitList: [],
       validSelection: PanelCircuitDataReturnCodes.ValidSelection,
+      height: 0,
     };
     expect(state.validSelection).toBeDefined();
   });
@@ -112,7 +117,14 @@ describe('ApplyPanelDataState', () => {
     const height = 100;
     const action = ChangeApplyPanelDialogSize({ height });
     const result = ApplyPanelDataReducer(state, action);
-    expect(result.validSelection).toEqual(height);
+    expect(result.height).toEqual(height);
+  });
+
+  it('should handle ApplyPanelDataSuccess', () => {
+    const response: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.ValidSelection;
+    const action = ApplyPanelDataSuccess({ response });
+    const result = ApplyPanelDataReducer(state, action);
+    expect(result.validSelection).toEqual(response);
   });
 });
 

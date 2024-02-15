@@ -63,7 +63,7 @@ import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all
     SharedLegacyUtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     NgSelectModule,
     DxDateBoxModule,
     SharedLegacyUiModule,

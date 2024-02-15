@@ -19,11 +19,9 @@ describe('AssembliesResolver', () => {
     actions$ = new Subject();
 
     assembliesFacade = MockService(AssembliesFacade);
-    spyOnAllFunctions(assembliesFacade);
     assembliesFacade.isRootFoldersLoaded$ = EMPTY;
 
     state = MockService(StateService);
-    spyOnAllFunctions(state);
     state.accessCraftTableEnabled$ = EMPTY;
 
     TestBed.configureTestingModule({
@@ -65,10 +63,11 @@ describe('AssembliesResolver', () => {
   it('should call get root folders when have access to Craft Table and root folders are not loaded', () => {
     state.accessCraftTableEnabled$ = of(true);
     assembliesFacade.isRootFoldersLoaded$ = of(false);
+    jest.spyOn(assembliesFacade, 'getRootFolders');
 
     resolver.resolve();
 
-    expect(assembliesFacade.getRootFolders as jasmine.Spy).toHaveBeenCalled();
+    expect(assembliesFacade.getRootFolders).toHaveBeenCalled();
   });
 
   it('should provide true on load root folders successful', () => {
@@ -105,6 +104,7 @@ describe('AssembliesResolver', () => {
   it('should provide error on folders empty', () => {
     state.accessCraftTableEnabled$ = of(true);
     assembliesFacade.isRootFoldersLoaded$ = new BehaviorSubject<boolean>(false);
+    jest.spyOn(assembliesFacade, 'loadFoldersEmpty');
       
     let hasError = false;
     resolver.resolve().subscribe(

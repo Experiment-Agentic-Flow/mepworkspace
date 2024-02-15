@@ -8,7 +8,7 @@ import {
   MEPFormTemplateDirective,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -21,11 +21,20 @@ describe('LibraryTakeoffPanelComponent', () => {
   beforeEach(async () => {
     const libraryTakeoffPanelFacade = MockService(LibraryTakeoffPanelFacade);
     const stateService = MockService(HcuiTakeoffLibraryFeatureStateService, {
-      currency$: of('CHF'),
+      currency$: of('USD'),
     });
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({})],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        StoreModule.forRoot({})
+      ],
       declarations: [
         LibraryTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
@@ -37,7 +46,6 @@ describe('LibraryTakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 
@@ -70,7 +78,7 @@ describe('LibraryTakeoffPanelComponent', () => {
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.coreTakeoffFeature.takeoffPanel.takeoffItem');
+    expect(panel.title).toEqual('coreTakeoffFeature.takeoffPanel.takeoffItem');
   });
 
   describe('Takeoff Details', () => {

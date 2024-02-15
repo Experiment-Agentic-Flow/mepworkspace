@@ -53,13 +53,10 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getColumns(isUK: boolean, isCH: boolean, industry: string): Observable<Array<MEPColumnOptions>> {
+  getColumns(isUK: boolean, industry: string): Observable<Array<MEPColumnOptions>> {
     let providerColumns = [];
-    if (isCH) {
-      providerColumns = ColumnFactory.columns.filter(
-        (col: any) => !['material', 'itemType', 'sizeString'].includes(col.dataField)
-      );
-    } else if (isUK) {
+
+    if (isUK) {
       providerColumns = ColumnFactory.columns.filter((col: any) => !['material', 'itemType'].includes(col.dataField));
     } else if (industry === DiscriminatorIndustry.Electrical) {
       providerColumns = ColumnFactory.columns.filter((col: any) => col.dataField !== 'material');

@@ -1,15 +1,22 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemManufacturerComponent } from './item-manufacturer.component';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
 describe('ItemManufacturerComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [ItemManufacturerComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
@@ -31,7 +38,7 @@ describe('ItemManufacturerComponent', () => {
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemManufacturer']`))
       .nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemManufacturer.itemManufacturer');
+    expect(fieldLabel.textContent).toEqual('sharedEstimatingUserInterfaceContent.itemManufacturer.itemManufacturer');
   });
 
   it('should display the inputted item manufacturer', () => {
@@ -64,7 +71,7 @@ describe('ItemManufacturerComponent', () => {
     const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemManufacturer']`))
       .nativeElement as HTMLTextAreaElement;
 
-    expect(inputElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemManufacturer.placeholder');
+    expect(inputElement.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemManufacturer.placeholder');
   });
 
   it('should ONLY display the manufacturer as a label when isEditable is false', () => {

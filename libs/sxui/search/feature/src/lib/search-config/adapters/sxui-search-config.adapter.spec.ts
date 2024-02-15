@@ -8,7 +8,6 @@ import {
   ProviderScope,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -40,7 +39,15 @@ describe('SxuiSearchConfigFactoryAdapter', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         SxSearchConfigFactoryAdapter,
         { provide: SxuiColumnFactory, useFactory: () => columnFactory },
@@ -48,7 +55,6 @@ describe('SxuiSearchConfigFactoryAdapter', () => {
         { provide: SourceFilterFactory, useFactory: () => sourceFilterFactory },
         { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactory },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

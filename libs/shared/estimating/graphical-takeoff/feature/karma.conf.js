@@ -12,8 +12,7 @@ module.exports = function (config) {
       check: {
         global: {
           statements: 98,
-          // lowered the coverage for branches until HON-24699 is implemented
-          branches: 95,
+          branches: 96,
           functions: 98,
           lines: 98,
         },

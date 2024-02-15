@@ -6,6 +6,8 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Injectable({ providedIn: 'root' })
 export class ConnectViewerFeatureStateService extends ConnectViewerStateService {
@@ -14,11 +16,13 @@ export class ConnectViewerFeatureStateService extends ConnectViewerStateService 
   selectedConnectFileId$: Observable<string> = this.modelsFacade.selectedConnectFileId$;
   allModels$: Observable<Model3D[]> = this.modelsFacade.models$;
   selectedEstimateId$: Observable<string> = this.estimatesFacade.selectedEstimateId$;
+  selectedRowItem$: Observable<QuantityTakeoffItem> = this.quantityTakeoffManagerFacade.selectedRowItem$;
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade,
     private modelsFacade: ModelsFacade,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;

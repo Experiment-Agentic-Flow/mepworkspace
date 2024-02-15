@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
 import { FormulaService, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
 import { MoreKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
@@ -38,14 +38,19 @@ describe('FormulaRowComponent', () => {
         FormsModule,
         HttpClientModule,
         UiCommonModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot()
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
       ],
       declarations: [
         FormulaRowComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/formulas' } },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub }

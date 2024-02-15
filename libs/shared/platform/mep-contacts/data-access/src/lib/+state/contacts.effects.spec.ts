@@ -33,7 +33,14 @@ describe('Contacts effects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule],
+      imports: [RouterTestingModule, TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         ContactsEffects,
         { provide: ToastService, useFactory: () => toastServiceStub },

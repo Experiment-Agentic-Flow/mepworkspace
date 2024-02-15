@@ -25,6 +25,9 @@ export class AutomaticFittingsSolverService {
     return {
       annotationGroupId: annotationGroupId,
       annotationId: annotationId,
+      annotationProperties: {
+        annotationSourceName: null
+      },
       catalog: Catalog.Custom,
       discountMultiplier: 1,
       id: Guid.create().toString(),

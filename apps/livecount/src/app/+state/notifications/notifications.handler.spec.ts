@@ -98,7 +98,15 @@ describe('NotificationsHandler', () => {
     licenseFacade = MockService(LicenseFacade);
 
     notificationsHandler = TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         {
           provide: ActiveCanvasService,

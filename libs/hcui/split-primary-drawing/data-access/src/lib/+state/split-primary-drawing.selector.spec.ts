@@ -16,12 +16,13 @@ describe('PrimaryDrawing Selectors', () => {
   it('getActiveTakeoff should return the activeTakeoff property', () => {
     const result = primaryDrawingQuery.getActiveTakeoff.projector({
       ...initialState,
-      activeTakeoff: { estimateLineItemId: '1', measureType: ItemMeasureType.Count, itemDescription: 'description' },
+      activeTakeoff: { estimateLineItemId: '1', measureType: ItemMeasureType.Count, itemDescription: 'description', takeoffIdValue: '2' },
     });
     expect(result).toEqual({
       estimateLineItemId: '1',
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
+      takeoffIdValue: '2',
     });
   });
 });

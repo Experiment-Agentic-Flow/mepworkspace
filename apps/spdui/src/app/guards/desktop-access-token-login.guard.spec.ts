@@ -11,8 +11,8 @@ describe('DesktopAccessTokenLoginGuard', () => {
 
   beforeEach(() => {
     mepAuthenticateFacade = {
-      setToken: jasmine.createSpy('MepAuthenticateFacade.setToken'),
-      login: jasmine.createSpy('MepAuthenticateFacade.login'),
+      setToken: jest.fn().mockReturnValue('setToken'),
+      login: jest.fn().mockReturnValue('login'),
     };
 
     TestBed.configureTestingModule({

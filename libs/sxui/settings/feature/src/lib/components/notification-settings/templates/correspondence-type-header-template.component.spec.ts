@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angul
 
 import { CorrespondenceTypeHeaderTemplateComponent } from './correspondence-type-header-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { Component, Directive, Input } from '@angular/core';
 import { of } from 'rxjs';
@@ -55,7 +55,6 @@ describe('correspondenceTypeHeaderTemplate', () => {
         MockComponent(CorrespondenceTypeTemplateComponent)
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ]
     })

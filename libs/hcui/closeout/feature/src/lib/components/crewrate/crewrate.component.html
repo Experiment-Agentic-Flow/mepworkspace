@@ -39,7 +39,7 @@
 
       <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell"
         [allowEditing]="true" [cssClass]="'editable-cell'"
-        [setCellValue]="ensureValidFringe"  [visible]="!isUkLicense && !isChLicense">
+        [setCellValue]="ensureValidFringe"  [visible]="!isUkLicense">
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
         message="{{t('laborTab.fringeMessage')}}"></dxi-validation-rule>
       </dxi-column>

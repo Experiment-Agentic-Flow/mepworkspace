@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule, FormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { NewScaleComponent } from './new-scale.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule } from 'devextreme-angular';
@@ -25,7 +25,13 @@ describe('NewScaleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         NgSelectModule,
         DxButtonModule,
         ReactiveFormsModule,
@@ -36,7 +42,6 @@ describe('NewScaleComponent', () => {
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],

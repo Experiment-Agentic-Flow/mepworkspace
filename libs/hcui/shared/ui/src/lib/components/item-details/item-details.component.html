@@ -3,7 +3,7 @@
     <div class="panel-heading">{{ t('itemDetails.detailsSectionHeader') }}</div>
     <div class="panel-body-container">
       <!-- Sizes -->
-      <div class="row pl-3 mb-3 form-group" *ngIf="!isSwissRegion">
+      <div class="row pl-3 mb-3 form-group">
         <div class="size-container">
           <label for="txtSizeOne">{{ t('itemDetails.sizeOneLabel') }}</label>
           <div class="search-container">
@@ -101,7 +101,7 @@
       </div>
 
       <!--Item Type: Show only when region is not EU-->
-      <div class="form-group" *ngIf="!isSwissRegion">
+      <div class="form-group">
         <label for="txtItemType">{{ t('itemDetails.itemTypeLabel') }}</label>
 
         <ng-select

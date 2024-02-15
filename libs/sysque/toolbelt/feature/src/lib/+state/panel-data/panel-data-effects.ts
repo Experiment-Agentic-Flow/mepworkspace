@@ -13,11 +13,14 @@ import {
   InitializeProjectData,
   InitializeProjectDataSuccess,
   ValidatePanelCircuitData,
-  ValidatePanelCircuitDataSuccess
+  ValidatePanelCircuitDataSuccess,
+  ApplyPanelDataSuccess,
+  ApplyPanelData
 } from './panel-data-actions';
 
 @Injectable()
 export class ApplyPanelDataEffects {
+ 
   constructor(private readonly actions$: Actions, private panelService: PanelDataService) { }
 
   initializeProject$ = createEffect(() => {
@@ -64,4 +67,13 @@ export class ApplyPanelDataEffects {
       )
     );
   });
+
+  applyPanelData$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(this.applyPanelData$),
+      concatMap((action) =>
+        this.panelService.ApplyPanelData(action.item).pipe(map((data) => ApplyPanelDataSuccess({response:data})))
+      )
+    );
+   });
 }

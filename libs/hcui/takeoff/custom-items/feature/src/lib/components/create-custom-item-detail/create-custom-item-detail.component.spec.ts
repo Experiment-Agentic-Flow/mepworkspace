@@ -15,7 +15,7 @@ import {
   ItemManufacturerComponent,
   ItemTypeComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -45,7 +45,16 @@ describe('CreateCustomItemDetailComponent', () => {
       },
     };
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        StoreModule.forRoot({}), FormsModule, ReactiveFormsModule
+      ],
       declarations: [
         CreateCustomItemDetailComponent,
         MockComponent(ItemDescriptionComponent),
@@ -62,7 +71,6 @@ describe('CreateCustomItemDetailComponent', () => {
         { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
         Store,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
     
@@ -290,7 +298,7 @@ describe('CreateCustomItemDetailComponent', () => {
 
         const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`))
           .nativeElement as HTMLDivElement;
-        expect(errorElement.innerText).toEqual('en.takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUniqueShort');
+        expect(errorElement.innerText).toEqual('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUniqueShort');
       });
 
       it('should NOT display a message when the assembly description is unique ', () => {

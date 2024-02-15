@@ -17,5 +17,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**\\*.ts", "../utils/src/lib/panel-data.service.spec.ts", "../utils/src/lib/panel-data.service.ts"]
+  "include": ["**\\*.ts", "../utils/src/lib/panel-data.service.spec.ts", "../utils/src/lib/panel-data.service.ts", "../utils/src/lib/common-helper/right-click-menu-updater.spec.ts", "../utils/src/lib/common-helper/right-click-menu-updater.ts"]
 }

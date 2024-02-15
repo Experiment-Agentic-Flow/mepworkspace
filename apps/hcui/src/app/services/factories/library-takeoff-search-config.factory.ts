@@ -9,8 +9,6 @@ import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-p
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { combineLatest, forkJoin, Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
-import { LuckinsSearchConfigFactory } from '@hcworkspace/hcui/content-provider/luckins/feature';
-import { LuckinsComponentProvider } from '@hcworkspace/hcui/content-provider/luckins/model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,8 +21,7 @@ export class LibraryTakeoffSearchConfigFactory {
     private licenseFacade: LicenseFacade,
     private buildingDataSearchConfigFactory: BuildingDataSearchConfigFactory,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
-    private luckinsSearchConfigFactory: LuckinsSearchConfigFactory
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory
   ) {}
 
   getSearchConfigs() {
@@ -34,25 +31,17 @@ export class LibraryTakeoffSearchConfigFactory {
         map((estimate) => estimate.industry)
       ),
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.isCHLicenseFlag$,
-      this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
     ]).pipe(
-      switchMap(([industry, isUKLicense, isCHLicense, isTopazUKEnabled, isTopazDiscoveryNAMechEnabled]) => {
+      switchMap(([industry, isUKLicense, isTopazDiscoveryNAMechEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
-          if (isTopazUKEnabled) {
-            if (industry === DiscriminatorIndustry.Electrical) {
-              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
-            }
-            if (industry === DiscriminatorIndustry.Mechanical) {
-              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
-            }
-          } else {
-            configs.push(this.luckinsSearchConfigFactory.getSearchConfig(LuckinsComponentProvider.Luckins));
+          if (industry === DiscriminatorIndustry.Electrical) {
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
           }
-        } else if (isCHLicense) {
-          configs.push(this.luckinsSearchConfigFactory.getSearchConfig(LuckinsComponentProvider.LuckinsIGH));
+          if (industry === DiscriminatorIndustry.Mechanical) {
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
+          }
         } else {
           if (industry === DiscriminatorIndustry.Electrical) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
@@ -65,7 +54,7 @@ export class LibraryTakeoffSearchConfigFactory {
           }
         }
 
-        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(isUKLicense, isCHLicense, industry));
+        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(isUKLicense, industry));
 
         return forkJoin(configs);
       })

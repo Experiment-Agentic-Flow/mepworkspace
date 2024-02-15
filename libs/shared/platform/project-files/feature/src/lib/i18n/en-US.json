@@ -1,10 +1,16 @@
 {
-  "newFileList":{
+  "newFileList": {
     "projectIsEmpty": {
       "title": "There's nothing here",
       "messageBeforeLink": "You can use the upload tab or go to the ",
       "messageLink": "Document Manager",
       "messageAfterLink": " to add files and folders."
+    }
+  },
+  "uploadImagesToConnect": {
+    "acceptedImageTypes": "Only PNG, JPG or JPEG files can be uploaded.",
+    "toast": {
+      "getOrCreateImageFolderError": "Image(s) could not be uploaded to the LiveCount Images folder in the current Trimble Connect project. Please try again."
     }
   }
 }

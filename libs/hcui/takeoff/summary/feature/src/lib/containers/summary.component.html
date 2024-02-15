@@ -1,0 +1,22 @@
+<div class="summary-container hasBreadcrumbs">
+  <mep-summary-grid
+    (emptyValueChanged)="onEmptyValueChanged($event)"
+    (quoteContactFormChanged)="onQuoteContactFormChanged($event)"
+    (emptyGridStatus)="onGridEmptyStatusCheck($event)"
+  >
+  </mep-summary-grid>
+
+  <mep-toolbar id="summaryToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+
+  <dx-file-uploader
+    #fileUploader
+    id="uploadManufacturerPrices"
+    dialogTrigger="#uploadManufacturerPricesButton"
+    [multiple]="false"
+    [allowedFileExtensions]="['.json']"
+    [accept]="'.json'"
+    (onValueChanged)="uploadFile($event)"
+    [visible]="false"
+  >
+  </dx-file-uploader>
+</div>

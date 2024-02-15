@@ -1,18 +1,19 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DrawingRotationComponent } from './drawing-rotation.component';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { of } from 'rxjs';
+import { Directive, Input } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DevextremeTestDoublesModule,
   DxButtonTestDoubleComponent,
   DxCheckBoxTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { Input, Directive } from '@angular/core';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { By } from '@angular/platform-browser';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockModule } from 'ng-mocks';
+import { of } from 'rxjs';
+import { DrawingRotationComponent } from './drawing-rotation.component';
 
 describe('DrawingRotationComponent', () => {
   let component: DrawingRotationComponent;
@@ -38,21 +39,30 @@ describe('DrawingRotationComponent', () => {
     saveCalibratedDrawingScale() {},
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        MockModule(NgSelectModule),
+        MockModule(AngularSvgIconModule),
+        FormsModule,
+        DevextremeTestDoublesModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       declarations: [
         DrawingRotationComponent,
         DxTemplateStubDirective,
         DxCheckBoxTestDoubleComponent,
         DxButtonTestDoubleComponent,
       ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-      ],
+      providers: [{ provide: DrawingsFacade, useFactory: () => drawingFacadeStub }],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingRotationComponent);

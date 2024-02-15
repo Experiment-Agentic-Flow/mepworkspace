@@ -3,7 +3,7 @@ import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effect
 import { MockService } from 'ng-mocks';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { TestBed } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Action, Store } from '@ngrx/store';
@@ -35,11 +35,18 @@ describe('QuantityTakeoffManagerEffects', () => {
          });
 
         TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+            ],
             providers: [
                 QuantityTakeoffManagerEffects,
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-                provideMockActions(() => actions$),
+                        provideMockActions(() => actions$),
                 provideMockStore({
                     initialState: {
                         [QUANTITY_TAKEOFF_FEATURE_KEY]: featureState,

@@ -2,8 +2,8 @@
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { StateService } from '../../application-services/state.service';
-import { of, Subject } from 'rxjs';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { EMPTY, of, Subject } from 'rxjs';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeFactory }from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
@@ -12,6 +12,8 @@ import { MockService } from 'ng-mocks';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BomLineInterface } from '@hcworkspace/sxui/search/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -50,13 +52,25 @@ describe('SearchComponent', () => {
     error: () => {}
   });
 
+  const ordersFacadeStub = MockService(OrdersFacade, {
+    ordersBreadcrumbs$: EMPTY,
+  });
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [SearchComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => routerStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         {
@@ -64,6 +78,8 @@ describe('SearchComponent', () => {
           useFactory: featureScopeFactory,
           multi: true,
         },
+        { provide: SxuiProjectsFacade, useFactory: () => MockService(SxuiProjectsFacade, { bom$: EMPTY,}) },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -185,45 +201,93 @@ describe('SearchComponent', () => {
       ],
     } as BomLineInterface;
 
-    it('should call addNewBomLines when a search item is added from a BOM page', () => {
-      const fixture = TestBed.createComponent(SearchComponent);
-      const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
+    describe('onContentSearchReady', () => {
+      it('should add breadcrumbs and set openSearchPageFromBomItem to false when a search item is added from BOM page', () => {
+        const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+        spyOn(projectsFacade, 'openSearchPageFromBomItem');
 
-      const addItemSubject = new Subject();
-      const options = new ContentSearchOptions();
-      options.api = <any>{
-        events: {
-          searchItemsAdded$: addItemSubject.asObservable(),
-        },
-      };
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        spyOn(ordersFacade, 'addNewBreadcrumb');
 
-      fixture.componentInstance.onContentSearchReady(options);
-      fixture.componentInstance.searchOpenedFromBomPage = true;
+        const addItemSubject = new Subject();
+        const options = new ContentSearchOptions();
+        options.api = <any>{
+          events: {
+            searchItemsAdded$: addItemSubject.asObservable(),
+          },
+        };
+  
+        fixture.componentInstance.onContentSearchReady(options);
+        fixture.componentInstance.searchOpenedFromBomPage = true;
+  
+        addItemSubject.next(searchItemAdded);
 
-      addItemSubject.next(searchItemAdded);
+        expect(ordersFacade.addNewBreadcrumb).toHaveBeenCalledTimes(2);
+        expect(projectsFacade.openSearchPageFromBomItem).toHaveBeenCalledWith(false);
+      });
 
-      expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
-    });
+      it('should set breadcrumbs when a search item is added from a search page', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        spyOn(ordersFacade, 'setOrdersBreadcrumbs');
 
-    it('should call addNewBomLines when a search item is added directly from a search page', () => {
-      const fixture = TestBed.createComponent(SearchComponent);
-      const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
-      const openDialogSpy = spyOn(fixture.componentInstance, 'openAddItemsPopup');
+        const openDialogSpy = spyOn(fixture.componentInstance, 'openAddItemsPopup');
 
-      const addItemSubject = new Subject();
-      const options = new ContentSearchOptions();
-      options.api = <any>{
-        events: {
-          searchItemsAdded$: addItemSubject.asObservable(),
-        },
-      };
+        const addItemSubject = new Subject();
+        const options = new ContentSearchOptions();
+        options.api = <any>{
+          events: {
+            searchItemsAdded$: addItemSubject.asObservable(),
+          },
+        };
+  
+        fixture.componentInstance.onContentSearchReady(options);
+  
+        addItemSubject.next(searchItemAdded);
 
-      fixture.componentInstance.onContentSearchReady(options);
+        expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalled();
+        expect(openDialogSpy).toHaveBeenCalled();
+      });
 
-      addItemSubject.next(searchItemAdded);
+      it('should call addNewBomLines when a search item is added from a BOM page', () => {
+        const fixture = TestBed.createComponent(SearchComponent);
+        const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
+  
+        const addItemSubject = new Subject();
+        const options = new ContentSearchOptions();
+        options.api = <any>{
+          events: {
+            searchItemsAdded$: addItemSubject.asObservable(),
+          },
+        };
+  
+        fixture.componentInstance.onContentSearchReady(options);
+        fixture.componentInstance.searchOpenedFromBomPage = true;
+  
+        addItemSubject.next(searchItemAdded);
+  
+        expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
+      });
 
-      expect(addNewBomLines).not.toHaveBeenCalled();
-      expect(openDialogSpy).toHaveBeenCalled();
+      it('should call addNewBomLines when a search item is added directly from a search page', () => {
+        const fixture = TestBed.createComponent(SearchComponent);
+        const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
+        const openDialogSpy = spyOn(fixture.componentInstance, 'openAddItemsPopup');
+  
+        const addItemSubject = new Subject();
+        const options = new ContentSearchOptions();
+        options.api = <any>{
+          events: {
+            searchItemsAdded$: addItemSubject.asObservable(),
+          },
+        };
+  
+        fixture.componentInstance.onContentSearchReady(options);
+  
+        addItemSubject.next(searchItemAdded);
+  
+        expect(addNewBomLines).not.toHaveBeenCalled();
+        expect(openDialogSpy).toHaveBeenCalled();
+      });
     });
   });
 
@@ -311,7 +375,7 @@ describe('SearchComponent', () => {
       component.addNewBomLines('1', []);
       isAddNewBomLinesSuccess$.next({});
       tick()
-      expect(toastServiceStub.success).toHaveBeenCalledWith(`en.${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
+      expect(toastServiceStub.success).toHaveBeenCalledWith(`${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
     }));
   });
 
@@ -356,9 +420,9 @@ describe('SearchComponent', () => {
 
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.isTooltipVisible).toBeTruthy()
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipDisabledText)
-        .toEqual(`en.${component.translationScopeSelector}.search.addTooltipDisabledText`)
+        .toEqual(`${component.translationScopeSelector}.search.addTooltipDisabledText`)
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipEnabledText)
-        .toEqual(`en.${component.translationScopeSelector}.search.addTooltipEnabledText`)
+        .toEqual(`${component.translationScopeSelector}.search.addTooltipEnabledText`)
     });
   });
 });

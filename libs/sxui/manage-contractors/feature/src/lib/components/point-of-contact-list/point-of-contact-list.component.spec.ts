@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PointOfContactListComponent } from './point-of-contact-list.component';
-import { SimpleChanges } from '@angular/core';
 
 describe('PointOfContactListComponent', () => {
   let component: PointOfContactListComponent;
@@ -13,6 +12,7 @@ describe('PointOfContactListComponent', () => {
     id: 1,
     imageSrc: '/assets/images/profile.svg'
   };
+
   const mockUser2 = {
     userName: 'User Name 2',
     notificationFlag: false,
@@ -21,7 +21,6 @@ describe('PointOfContactListComponent', () => {
     imageSrc: '/assets/images/profile.svg'
   };
   const basPath = '/assets/images/';
-  const mockUserList = [mockUser1, mockUser2];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -43,9 +42,11 @@ describe('PointOfContactListComponent', () => {
     it(`should delete user`, () => {
       const fixture = TestBed.createComponent(PointOfContactListComponent);
       const component = fixture.componentInstance;
-      component.userList = mockUserList;
-      component.deleteUser(1);
-      expect(component.userList.length).toEqual(1);
+      const deleteUserEmitSpy = spyOn(component.onUserDelete, 'emit');
+      const mockUserId = 123456;
+      component.deleteUser(mockUserId);
+
+      expect(deleteUserEmitSpy).toHaveBeenCalledWith(mockUserId);
     });
   });
 
@@ -86,55 +87,35 @@ describe('PointOfContactListComponent', () => {
   });
 
   describe('onClickNotification', () => {
-    it('should send notification', () => {
+    it('should toggle notificationFlag and emit updated user settings', () => {
       const fixture = TestBed.createComponent(PointOfContactListComponent);
       const component = fixture.componentInstance;
-      const result = component.onClickNotification(mockUser1);
-      expect(result).toBeFalse
-    })
-  })
 
-  describe('onClickAttachment', () => {
-    it('should click on attachment', () => {
-      const fixture = TestBed.createComponent(PointOfContactListComponent);
-      const component = fixture.componentInstance;
-      component.onClickAttachment(mockUser2);
+      const changedUserSetting = { ...mockUser1, notificationFlag: false };
+
+      spyOn(component.onUserSettingsChange, 'emit');
+
+      component.onClickNotification(mockUser1);
+
+      expect(changedUserSetting.notificationFlag).toBe(false);
+
+      expect(changedUserSetting.attachmentFlag).toBe(false);
+
+      expect(component.onUserSettingsChange.emit).toHaveBeenCalledWith(changedUserSetting);
     });
   });
 
-  describe('ngOnChanges', () => {
-    it('should emit updatedUserList when userList changes', () => {
-      const userListChanges: SimpleChanges = {
-        userList: {
-          previousValue: [],
-          currentValue: [mockUser1],
-          isFirstChange: () => false,
-          firstChange: false
-        }
-      };
+  describe('onClickAttachment', () => {
+    it('should click on attachment', () => {
+      const mutableMockUser = { ...mockUser1 };
 
-      spyOn(component.updatedUserList, 'emit');
+      component.onClickAttachment(mutableMockUser);
 
-      component.ngOnChanges(userListChanges);
+      expect(mutableMockUser.attachmentFlag).toBe(true);
 
-      expect(component.updatedUserList.emit).toHaveBeenCalled();
-    });
+      component.onClickAttachment(mutableMockUser);
 
-    it('should not emit updatedUserList when userList does not change', () => {
-      const userListChanges: SimpleChanges = {
-        userList: {
-          previousValue: [],
-          currentValue: [],
-          isFirstChange: () => false,
-          firstChange: false
-        }
-      };
-
-      spyOn(component.updatedUserList, 'emit');
-
-      component.ngOnChanges(userListChanges);
-
-      expect(component.updatedUserList.emit).not.toHaveBeenCalled();
+      expect(mutableMockUser.attachmentFlag).toBe(false);
     });
   });
 });

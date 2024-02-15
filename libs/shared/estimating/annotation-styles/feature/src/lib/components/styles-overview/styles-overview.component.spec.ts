@@ -8,7 +8,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -102,7 +102,15 @@ describe('StylesOverviewComponent', () => {
     spyOnAllFunctions(stylesFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         StylesOverviewComponent,
         ModusTabsComponentStub,
@@ -113,7 +121,6 @@ describe('StylesOverviewComponent', () => {
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: StateService, useFactory: () => stateService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useValue: dialogService },
       ],
     }).compileComponents();
@@ -399,7 +406,7 @@ describe('StylesOverviewComponent', () => {
 
       expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
       expect(component.isDuplicateStyle).toBeFalse();
-      expect(component.styleTitle).toEqual('en.stylesFeature.style.createStyle');
+      expect(component.styleTitle).toEqual('stylesFeature.style.createStyle');
     });
   });
 
@@ -421,7 +428,7 @@ describe('StylesOverviewComponent', () => {
 
       expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
       expect(component.isDuplicateStyle).toBeFalse();
-      expect(component.styleTitle).toEqual('en.stylesFeature.style.editStyle');
+      expect(component.styleTitle).toEqual('stylesFeature.style.editStyle');
     });
   });
 
@@ -449,7 +456,7 @@ describe('StylesOverviewComponent', () => {
         afterClosed$: of(true),
       });
       component.activeTab = StyleLevel.Company;
-      const expectedMessage = 'en.stylesFeature.style.deleteCompanyStyleDescription';
+      const expectedMessage = 'stylesFeature.style.deleteCompanyStyleDescription';
       fixture.detectChanges();
 
       component.deleteStyle();
@@ -458,7 +465,7 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should present user with delete job style confirmation message when job style is deleted', () => {
-      const DELETE_JOB_STYLE_DESCRIPTION_TRANSLATION = 'en.stylesFeature.style.deleteJobStyleDescription';
+      const DELETE_JOB_STYLE_DESCRIPTION_TRANSLATION = 'stylesFeature.style.deleteJobStyleDescription';
       const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
         afterClosed$: of(true),
       });
@@ -543,7 +550,7 @@ describe('StylesOverviewComponent', () => {
       expect(component.style.name).toEqual('');
       expect(component.style.fillColor).toEqual('fill-color');
       expect(component.isDuplicateStyle).toBeTrue();
-      expect(component.styleTitle).toEqual('en.stylesFeature.style.duplicateStyle');
+      expect(component.styleTitle).toEqual('stylesFeature.style.duplicateStyle');
       expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledOnceWith();
     });
   });
@@ -558,7 +565,7 @@ describe('StylesOverviewComponent', () => {
       fixture.detectChanges();
 
       expect(stylesFacade.toggleAddCompanyStylesDialog).toHaveBeenCalled();
-      expect(component.styleTitle).toEqual('en.stylesFeature.style.addCompanyStyles');
+      expect(component.styleTitle).toEqual('stylesFeature.style.addCompanyStyles');
     });
   });
 

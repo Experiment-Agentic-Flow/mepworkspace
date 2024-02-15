@@ -15,7 +15,15 @@ describe('IsometricScalesService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],
     });
     isometricScalesService = TestBed.inject(IsometricScalesService);

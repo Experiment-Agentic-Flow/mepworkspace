@@ -1,7 +1,7 @@
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { EMPTY, Subject, of } from 'rxjs';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -9,26 +9,12 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/content/distrib
 import { DistributorsSelectComponent } from './distributors-select.component';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DistributorResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('DistributorsSelectComponent', () => {
   let component: DistributorsSelectComponent;
   let fixture: ComponentFixture<DistributorsSelectComponent>;
-
-  const mockDistributor = {
-    id: '1',
-    name: 'Distributor test',
-    branchName: 'Branch name',
-    phone: '123456789',
-    address: {
-      address1: 'address1',
-      address2: 'address2',
-      city: 'city',
-      stateProvince: 'state',
-      postalCode: 'postalCode',
-      country: 'country'
-    }
-  } as DistributorResponse;
 
   const mockApprovedRelationships = [
     {
@@ -90,19 +76,32 @@ describe('DistributorsSelectComponent', () => {
       const distributorManagementFacade = MockService(DistributorManagementFacade, {
         loadRelationships: () => EMPTY,
         relationships$: EMPTY,
+        isLoadedRelationshipFailure$: EMPTY
+      });
+
+      const toastServiceStub = MockService(ToastService, {
+        error: () => {},
       });
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          }),
+        ],
         declarations: [
           DistributorsSelectComponent,
           MockComponent(MEPGridComponent),
           MockDirective(SpinnerDirective),
         ],
         providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorsSelectGridConfig, useFactory: () => gridConfigStub },
-          { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacade }
+          { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacade },
+          { provide: ToastService, useFactory: () => toastServiceStub }
         ],
       }).compileComponents();
 
@@ -147,14 +146,11 @@ describe('DistributorsSelectComponent', () => {
       spyOn(distributorManagementFacade, 'loadRelationships').withArgs(1, 100, RelationshipStatus.Approved).and.returnValue();
       distributorManagementFacade.relationships$ = of(mockResponse);
 
-      spyOn(distributorManagementFacade, 'loadDistributor');
-      distributorManagementFacade.distributor$ = of(mockDistributor);
-
       const response = <any>[
-        { id: '1', distributor: { id: 'distributor-1', name: 'example1', status: RelationshipStatus.Approved, address: mockDistributor.address }},
-        { id: '2', distributor: { id: 'distributor-2', name: 'example2', status: RelationshipStatus.Approved, address: mockDistributor.address }},
-        { id: '3', distributor: { id: 'distributor-3', name: 'example3', status: RelationshipStatus.Approved, address: mockDistributor.address }},
-        { id: '4', distributor: { id: 'distributor-4', name: 'example4', status: RelationshipStatus.Approved, address: mockDistributor.address }},
+        { id: '1', distributor: { id: 'distributor-1', name: 'example1', status: RelationshipStatus.Approved }},
+        { id: '2', distributor: { id: 'distributor-2', name: 'example2', status: RelationshipStatus.Approved }},
+        { id: '3', distributor: { id: 'distributor-3', name: 'example3', status: RelationshipStatus.Approved }},
+        { id: '4', distributor: { id: 'distributor-4', name: 'example4', status: RelationshipStatus.Approved }},
       ];
 
       component.loadApprovedRelationships();
@@ -163,6 +159,32 @@ describe('DistributorsSelectComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual(response);
     }));
+
+    it('should stop the spinner and display a tost error message when the GET relationship operation failed', () => {
+      const fixture = TestBed.createComponent(DistributorsSelectComponent);
+      const component = fixture.componentInstance;
+      let isLoadedRelationshipFailureSubject: Subject<any>;
+
+      fixture.detectChanges();
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+
+      isLoadedRelationshipFailureSubject = new Subject();
+      distributorManagementFacade.isLoadedRelationshipFailure$ = isLoadedRelationshipFailureSubject.asObservable();
+
+      spyOn(distributorManagementFacade, 'loadRelationships');
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.distributorsGrid.loadDistributorsFailure' as any)
+        .and.returnValue(<any>'Failed to load distributors');
+      spyOn(toastService, 'error');
+
+      component.loadApprovedRelationships();
+      isLoadedRelationshipFailureSubject.next(true);
+
+      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors');
+    });
 
     it('should empty list and set total count to 0 on error', () => {
       const fixture = TestBed.createComponent(DistributorsSelectComponent);

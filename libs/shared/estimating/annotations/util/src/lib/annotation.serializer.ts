@@ -86,6 +86,7 @@ export class AnnotationSerializer {
       pointText: obj.pointText,
       multiPageId: obj.multiPageId,
       subJobId: obj.subJobId,
+      sourceName: obj.sourceName
     };
   }
 
@@ -113,6 +114,8 @@ export class AnnotationSerializer {
       if (!annotation) {
         return null;
       }
+
+      group.sourceName = annotation.sourceName;
 
       if (annotation.angle && !isNaN(annotation.angle)) {
         annotation.angle %= 360;

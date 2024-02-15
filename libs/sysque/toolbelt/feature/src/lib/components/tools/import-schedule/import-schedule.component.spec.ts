@@ -125,7 +125,7 @@ describe('ImportScheduleComponent', () => {
     });
     component.scheduleName = 'Test Schedule';
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Success</b>&nbsp <b>"' + component.scheduleName + '"</b> was imported successfully');
+    expect(component.warningMessage).toEqual('<b>"' + component.scheduleName + '"</b> was imported successfully');
   });
 
   it('should show the alert Error message when OnImportClick returns ExcelNotFound', () => {
@@ -134,7 +134,7 @@ describe('ImportScheduleComponent', () => {
       newValue: JSON.stringify(ImportScheduleReturnCodes.ExcelNotFound)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Failure</b>&nbsp Microsoft Excel application not found');
+    expect(component.warningMessage).toEqual('Microsoft Excel application not found');
   });
 
   it('should show the alert Warning message when OnImportClick returns DataNotFound', () => {
@@ -143,7 +143,7 @@ describe('ImportScheduleComponent', () => {
       newValue: JSON.stringify(ImportScheduleReturnCodes.DataNotFound)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp File does not contain importable data');
+    expect(component.warningMessage).toEqual('File does not contain importable data');
   });
 
   it('should show the alert Warning message when OnImportClick returns DuplicateName', () => {
@@ -153,7 +153,7 @@ describe('ImportScheduleComponent', () => {
     });
     component.scheduleName = 'Test Schedule';
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp <b>"' + component.scheduleName + '"</b> is already in use, please input a unique unused name');
+    expect(component.warningMessage).toEqual('<b>"' + component.scheduleName + '"</b> is already in use, please input a unique unused name');
   });
 
   it('should show the alert Warning message when OnImportClick returns GeneralError', () => {
@@ -162,6 +162,6 @@ describe('ImportScheduleComponent', () => {
       newValue: JSON.stringify(ImportScheduleReturnCodes.GeneralError)
     });
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>Alert</b>&nbsp Something went wrong, please try again');    
+    expect(component.warningMessage).toEqual('Something went wrong, please try again');    
   });
 });

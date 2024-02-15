@@ -33,7 +33,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://supplierxchange.trimble.com/login',
   region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_sxui_prod&response_type=code&redirect_uri=',
@@ -49,7 +49,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: true,
     showDistributorStock: true,
     showCurrencySymbol: true,
-    showVendorCode: true,
+    showRelationsAdditionalColumns: true,
   },
   relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { QuotesAndOrdersListGridComponent } from './quotes-and-orders-list-grid.component';
 import { Router } from '@angular/router';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
@@ -15,10 +15,17 @@ describe('QuotesAndOrdersListGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ QuotesAndOrdersListGridComponent, MockComponent(MEPGridComponent) ],
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
     .compileComponents();
@@ -202,13 +209,13 @@ describe('QuotesAndOrdersListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
       expect(component.gridOptions.headerFilter.texts.ok).toEqual(
-        `${'en.quotesAndOrders.quotesAndOrdersListGrid.apply'}`
+        `${'quotesAndOrders.quotesAndOrdersListGrid.apply'}`
       );
     });
 
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual(`${'en.quotesAndOrders.quotesAndOrdersListGrid.noData'}`);
+      expect(mepGrid.gridOptions.noDataText).toEqual(`${'quotesAndOrders.quotesAndOrdersListGrid.noData'}`);
     });
 
     it('should update the countOrders text with the number of items in the grid', () => {

@@ -11,14 +11,15 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { hot } from 'jasmine-marbles';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 
 describe('SharedGraphicalTakeoffSettingsStateService', () => {
   let licenseFacadeStub;
-  let symbolpointsFacadeStub;
+  let symbolPointsFacade;
   let sharedUserSettingsFacadeStub;
   let sharedUserSettingsDataAccessStateServiceStub;
 
@@ -27,13 +28,12 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       featureFlagData$: of(),
       isEUContent$: of(),
     };
-    symbolpointsFacadeStub = {
-      allSymbolPoints$: of(),
-      loadSymbolPoints() {},
-      selectedSymbolPointIds$: of(),
-      loadSelectedSymbolPointIds() {},
-      saveSelectedSymbolPointIds() {},
-    };
+
+    symbolPointsFacade = MockService(SymbolPointsFacade, {
+      allSymbolPoints$: EMPTY,
+      selectedSymbolPointIds$: EMPTY,
+    });
+    spyOnAllFunctions(symbolPointsFacade);
 
     sharedUserSettingsFacadeStub = {
       userSettings$: of(),
@@ -49,7 +49,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedGraphicalTakeoffSettingsStateService,
-        { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
+        { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacadeStub },
         {
@@ -271,7 +271,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
   describe('allSymbolPoints$', () => {
     it('should provide allSymbolPoints$ value based on symbol points load', () => {
       const symbolPoints = [{ id: '1', name: 'primary', tags: '', url: '', fileType: 'svg' }];
-      const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
+      const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade);
       symbolPointsFacadeStub.allSymbolPoints$ = hot('a', { a: symbolPoints });
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       expect(subject.allSymbolPoints$).toBeObservable(hot('a', { a: symbolPoints }));
@@ -281,7 +281,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
   describe('selectedSymbolPointIds$', () => {
     it('should provide selectedSymbolPointIds$ value based on symbol points load', () => {
       const selectedSymbolPointIDs = ['1', '2'];
-      const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
+      const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade);
       symbolPointsFacadeStub.selectedSymbolPointIds$ = hot('a', { a: selectedSymbolPointIDs });
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       expect(subject.selectedSymbolPointIds$).toBeObservable(hot('a', { a: selectedSymbolPointIDs }));
@@ -289,31 +289,28 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
   });
 
   it('should call loadSymbolPoints on loadAllSymbolPoints()', () => {
-    const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
+    const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade);
     const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
       SharedGraphicalTakeoffSettingsStateService
     );
-    spyOn(symbolPointsFacadeStub, 'loadSymbolPoints').and.callThrough();
     service.loadAllSymbolPoints();
     expect(symbolPointsFacadeStub.loadSymbolPoints).toHaveBeenCalled();
   });
 
   it('should call loadSelectedSymbolPointIds on loadSelectedSymbolPointIds()', () => {
-    const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
+    const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade);
     const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
       SharedGraphicalTakeoffSettingsStateService
     );
-    spyOn(symbolPointsFacadeStub, 'loadSelectedSymbolPointIds').and.callThrough();
     service.loadSelectedSymbolPointIds();
     expect(symbolPointsFacadeStub.loadSelectedSymbolPointIds).toHaveBeenCalled();
   });
 
   it('should call saveSelectedSymbolPointIds on updateSelectedSymbolPointIds()', () => {
-    const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
+    const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade);
     const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
       SharedGraphicalTakeoffSettingsStateService
     );
-    spyOn(symbolPointsFacadeStub, 'saveSelectedSymbolPointIds').and.callThrough();
     const selectedIDs = ['1', '2'];
     service.updateSelectedSymbolPointIds(selectedIDs);
     expect(symbolPointsFacadeStub.saveSelectedSymbolPointIds).toHaveBeenCalled();
@@ -375,16 +372,5 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     subject.defaultKeyboardShortcuts$.subscribe((res) => result.push(res));
     expect(result[0]).toEqual(defaultKeyboardShortcuts);
-  });
-
-  describe('isEUContent$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_SwissLicense: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.isEUContent$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 });

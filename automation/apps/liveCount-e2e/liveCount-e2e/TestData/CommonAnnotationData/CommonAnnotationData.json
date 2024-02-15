@@ -1,0 +1,84 @@
+[
+  {
+    // 0
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  },
+  {
+    //1
+    "annotationType": "Area"
+  },
+  {
+    //2
+    "annotationType": "Arrow"
+  },
+  {
+    //3
+    "annotationType": "Circle"
+  },
+  {
+    //4
+    "annotationType": "Count"
+  },
+  {
+    //5
+    "annotationType": "Dimension"
+  },
+  {
+    //6
+    "annotationType": "Freehand Highlighter"
+  },
+  {
+    //7
+    "annotationType": "Line Highlighter"
+  },
+  {
+    //8
+    "annotationType": "Note"
+  },
+  {
+    //9
+    "annotationType": "Polygon"
+  },
+  {
+    //10
+    "annotationType": "Polygon Workspace"
+  },
+  {
+    //11
+    "annotationType": "Rectangle"
+  },
+  {
+    //12
+    "annotationType": "Rectangular Workspace"
+  },
+  {
+    //13
+    "linkedState": "Linked"
+  },
+  {
+    //14
+    "linkedState": "Unlinked"
+  },
+  {
+    //15
+    // Annotation Draw - Default Layer and Style
+    "fillColor": "#084a91",
+    "layer": "Default",
+    "lineStyle": "Solid",
+    "outlineColor": "#084a91",
+    "strokeWidth": "3",
+    "style": "Default",
+    "transparency": "0%"
+  },
+  {
+    //16
+    // Scenario : Annotation Draw - Custom Layer and Style
+    "fillColor": "#0000ff",
+    "layer": "LCN Auto Layer",
+    "lineStyle": "Dashed",
+    "outlineColor": "#ff9900",
+    "strokeWidth": "10",
+    "style": "_LCN AUTO STYLE",
+    "transparency": "20%"
+  }
+]

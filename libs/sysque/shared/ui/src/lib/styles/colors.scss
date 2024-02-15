@@ -5,13 +5,21 @@ $col_black: #000000;
 $col_warning_orange: #9D5D00;
 $col_valid_blue: #0078d4;
 
+// Alert colors
+$col_warning_light_orange: #FFF4CE;
+$col_success_light_green: #E6F4EA;
+$col_error_light_red: #FDECEC;
+$col_info: #F6F6F680;
+
 $col_text_disabled: rgba(0, 0, 0, 0.36);
 $col_background_disabled: rgba(249, 249, 249, 0.30);
+$col_background_bottom_gray: #f3f3f3;
 $col_background_gray: #f6f6f6;
 $col_border_gray: rgba(0, 0, 0, 0.06);
 $col_label_gray: rgba(0, 0, 0, 0.61);
 $col_button_primary: #005FB8;
 $col_button_disabled: #f9f9f9;
+$col_button_discard: #fbfbfb;
 
 // Primary
 $col_sysque_blue_dark: #004f83;

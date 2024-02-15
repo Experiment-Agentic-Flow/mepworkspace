@@ -6,7 +6,7 @@ import { TakeoffPricingAndLaborComponent } from './takeoff-pricing-and-labor.com
 import { TakeoffLaborComponent } from '../takeoff-labor/takeoff-labor.component';
 import { TakeoffPricingComponent } from '../takeoff-pricing/takeoff-pricing.component';
 import { By } from '@angular/platform-browser';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('TakeoffPricingAndLaborComponent', () => {
   
@@ -15,7 +15,14 @@ describe('TakeoffPricingAndLaborComponent', () => {
       imports: [
         FormsModule, 
         ReactiveFormsModule,
-        TranslocoTestingModule
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      
       ],
       declarations: [
         TakeoffPricingAndLaborComponent, 
@@ -23,7 +30,6 @@ describe('TakeoffPricingAndLaborComponent', () => {
         MockComponent(TakeoffPricingComponent)
       ],
       providers: [ 
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));

@@ -16,6 +16,7 @@ import { UiCommonModule } from '../../ui-common.module';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { SnackbarService } from '../snackbar/snackbar.service';
 import { KeyboardEventKey } from '../common/keyboard';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe(WbsRowComponent.name, () => {
   const itemServiceStub = <any>{
@@ -43,7 +44,18 @@ describe(WbsRowComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [WbsRowComponent],
-      imports: [FormsModule, HttpClientModule, UiCommonModule],
+      imports: [
+        FormsModule,
+        HttpClientModule,
+        UiCommonModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => itemServiceStub },

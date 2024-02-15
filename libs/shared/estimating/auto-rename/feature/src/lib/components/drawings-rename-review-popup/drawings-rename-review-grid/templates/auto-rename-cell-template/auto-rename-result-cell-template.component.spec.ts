@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AutoRenameResultCellTemplateComponent } from './auto-rename-result-cell-template.component';
 
@@ -34,9 +34,16 @@ describe('AutoRenameResultWrapperComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, DxTooltipModule, TranslocoTestingModule],
+      imports: [DxDataGridModule, DxTemplateModule, DxTooltipModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [WrapperComponent, AutoRenameResultCellTemplateComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 

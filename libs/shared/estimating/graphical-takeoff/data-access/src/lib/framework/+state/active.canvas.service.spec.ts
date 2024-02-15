@@ -15,6 +15,14 @@ describe('ActiveCanvasService', () => {
     activeCanvasService = TestBed.inject(ActiveCanvasService);
   });
 
+  describe('activeTool()', () => {
+    it('should return the active tool', () => {
+      activeCanvasService.activeTool$.next({ name: '__TEST__' } as CanvasTool);
+
+      expect(activeCanvasService.activeTool).toEqual({ name: '__TEST__' } as CanvasTool);
+    });
+  });
+
   describe('setPolarMode()', () => {
     [true, false].forEach((value) => {
       it(`should set the polar mode state to ${value}`, () => {
@@ -71,16 +79,6 @@ describe('ActiveCanvasService', () => {
         activeCanvasService.setActiveTool(value);
 
         expect(activeCanvasService.activeTool$.next).toHaveBeenCalledWith(value);
-      });
-    });
-  });
-
-  describe('setSecondarySearchAreaInProgress()', () => {
-    [true, false].forEach((value) => {
-      it(`should set secondary search area in progress to ${value}`, () => {
-        activeCanvasService.setSecondarySearchAreaInProgress(value);
-
-        expect(activeCanvasService.isSecondarySearchAreaInProgress).toEqual(value);
       });
     });
   });

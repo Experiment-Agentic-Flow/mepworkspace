@@ -87,7 +87,19 @@ describe('createDialog', () => {
   });
 
   it('should create an instance of ElectricalSettingsDialog', () => {
-    const dialogName = GlobalConstants.ELECTRIC_SETTINGS_DIALOG;
+    const dialogName = GlobalConstants.ELECTRICAL_SETTINGS_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of AnnotationSettingsDialog', () => {
+    const dialogName = GlobalConstants.ANNOTATION_SETTINGS_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of SpecificationSettingsDialog', () => {
+    const dialogName = GlobalConstants.SPECIFICATION_SETTINGS_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).not.toBeNull();
   });

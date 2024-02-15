@@ -5,7 +5,7 @@ import { filter, map, take } from 'rxjs/operators';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService } from '@hcworkspace/hcui/summary/data-access';
+import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';

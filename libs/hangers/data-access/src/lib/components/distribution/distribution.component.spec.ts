@@ -14,7 +14,7 @@ import { getDistributionPreferences, getTablePreferences, getTables } from '../.
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpResponse } from '@angular/common/http';
 import * as initializeActions from './../../+state/hangers-initialize.actions';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 export const mockTable: Table = {
@@ -111,15 +111,17 @@ describe('DistributionComponent', () => {
   beforeEach((() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
-      providers: [Store, provideMockStore({ initialState: mockedState }),
-        {
-          provide: TRANSLOCO_CONFIG,
-          useValue: {
-            prodMode: true,
-            missingHandler: { logMissingKey: false },
-          },
-        }],
-      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule, DevextremeTestDoublesModule],
+      providers: [Store, provideMockStore({ initialState: mockedState })],
+      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DevextremeTestDoublesModule
+      ],
     }).compileComponents();
   }));
 
@@ -335,8 +337,8 @@ describe('DistributionComponent', () => {
     component.table.distributionDimensionsList.length = component.MaxTableSize;
     component.menuItems(event);
     expect(event.items.length).toBe(2);
-    expect(event.items[0].text).toBe('en.distribution.edit');
-    expect(event.items[1].text).toBe('en.distribution.delete');
+    expect(event.items[0].text).toBe('distribution.edit');
+    expect(event.items[1].text).toBe('distribution.delete');
   });
 
   it('should create edit/insert menu', () => {
@@ -352,7 +354,7 @@ describe('DistributionComponent', () => {
     component.table.distributionDimensionsList.length = component.MinTableSize;
     component.menuItems(event);
     expect(event.items.length).toBe(2);
-    expect(event.items[0].text).toBe('en.distribution.edit');
-    expect(event.items[1].text).toBe('en.distribution.insert');
+    expect(event.items[0].text).toBe('distribution.edit');
+    expect(event.items[1].text).toBe('distribution.insert');
   });
 });

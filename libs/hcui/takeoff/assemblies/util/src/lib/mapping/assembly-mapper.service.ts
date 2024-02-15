@@ -34,6 +34,7 @@ export class AssemblyMapperService {
       itemType: assemblyItemContent.itemType,
       laborHours: assemblyItemContent.laborHours,
       laborQuantity: assemblyItemContent.laborQuantity,
+      laborValues: {},
       manufacturer: assemblyItemContent.manufacturerName,
       material: assemblyItemContent.materialName,
       measureType: assemblyItemContent.measureType,
@@ -62,6 +63,7 @@ export class AssemblyMapperService {
       itemType: lineItem.itemType,
       laborHours: lineItem.labor,
       laborQuantity: lineItem.laborQuantity,
+      laborValues: lineItem.laborValues,
       manufacturer: lineItem.manufacturer,
       material: lineItem.material,
       measureType: lineItem.measureType,
@@ -130,6 +132,7 @@ export class AssemblyMapperService {
       itemType: item.itemType,
       laborHours: item.labor, //labor hours per labor quantity, not labor total hours
       laborQuantity: item.laborQuantity,
+      laborValues: item.laborValues,
       manufacturer: item.manufacturer,
       material: item.material,
       measureType: item.measureType,

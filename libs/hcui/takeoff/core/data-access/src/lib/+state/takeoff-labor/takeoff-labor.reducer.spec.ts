@@ -62,17 +62,25 @@ describe('TakeoffLaborReducer', () => {
     it('should set the loaded labor details and initialize the total as 0', () => {
       const result = takeoffLaborReducer(
         state,
-        CoreTakeoffAction.laborLoaded({ labor: 1, laborQuantity: 100 })
+        CoreTakeoffAction.laborLoaded({ labor: 1, laborQuantity: 100, laborValues: {
+          NECANormal: 5.0,
+          NECADifficult: 6.0,
+          NECAVeryDifficult: 7.0
+        }})
       );
 
-      expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 0 });
+      expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 0, laborValues: {
+        NECANormal: 5.0,
+        NECADifficult: 6.0,
+        NECAVeryDifficult: 7.0
+      } });
 
       const result2 = takeoffLaborReducer(
         state,
         CoreTakeoffAction.laborLoaded({ labor: undefined, laborQuantity: undefined })
       );
 
-      expect(result2).toEqual({ labor: 0, laborQuantity: 1, laborTotal: 0 });
+      expect(result2).toEqual({ labor: 0, laborQuantity: 1, laborTotal: 0, laborValues: {} });
     });
   });
 
@@ -98,7 +106,7 @@ describe('TakeoffLaborReducer', () => {
         })
       );
 
-      expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 10 });
+      expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 10, laborValues: {}});
 
       const result2 = takeoffLaborReducer(
         state,
@@ -112,7 +120,7 @@ describe('TakeoffLaborReducer', () => {
         })
       );
 
-      expect(result2).toEqual({ labor: 1, laborQuantity: 1, laborTotal: 10 });
+      expect(result2).toEqual({ labor: 1, laborQuantity: 1, laborTotal: 10, laborValues: {} });
     });
   });
 

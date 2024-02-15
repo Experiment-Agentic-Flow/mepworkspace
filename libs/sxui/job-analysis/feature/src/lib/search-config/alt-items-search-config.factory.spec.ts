@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
@@ -14,7 +14,15 @@ describe('AltItemsSearchConfigFactory', () => {
     const mockColumnFactory = MockService(ColumnFactory, { getColumns: () => of([{} as any]) });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         AltItemsSearchConfigFactory,
         { provide: AltItemsAdapter, useFactory: () => mockAltItemsAdapter },
@@ -26,7 +34,6 @@ describe('AltItemsSearchConfigFactory', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

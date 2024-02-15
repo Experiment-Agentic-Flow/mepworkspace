@@ -1,13 +1,16 @@
 import { Injectable } from '@angular/core';
 import {
+  AutocountContextType,
   Count,
   MatchSelection,
+  PatternSearchArea,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
   SearchPatchOption,
   SearchTemplate,
+  SecondarySearchArea,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -20,6 +23,7 @@ import * as AutocountSelectors from './autocount.selectors';
   providedIn: 'root',
 })
 export class AutocountFacade {
+  activeContext$ = this.store.select(AutocountSelectors.getActiveContext);
   activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
   areAllUncountedMatchesSelected$ = this.store.select(AutocountSelectors.areAllUncountedMatchesSelected);
@@ -39,6 +43,38 @@ export class AutocountFacade {
   reviewSymbolsInGrid$ = this.actions$.pipe(ofType(AutocountActions.reviewSymbolsInGrid));
 
   constructor(private store: Store<AutocountPartialState>, private actions$: Actions) {}
+
+  toggleListingResults() {
+    this.store.dispatch(AutocountActions.toggleListingResults());
+  }
+
+  closeContext() {
+    this.store.dispatch(AutocountActions.closeContext());
+  }
+
+  drawPrimarySearch() {
+    this.store.dispatch(AutocountActions.drawPrimarySearch());
+  }
+
+  definePrimarySearch(area: PatternSearchArea) {
+    this.store.dispatch(AutocountActions.definePrimarySearch(area));
+  }
+
+  drawSecondarySearch(secondarySearchArea: SecondarySearchArea) {
+    this.store.dispatch(AutocountActions.drawSecondarySearch(secondarySearchArea));
+  }
+
+  defineSecondarySearch(area: PatternSearchArea) {
+    this.store.dispatch(AutocountActions.defineSecondarySearch(area));
+  }
+
+  defineRepeatSearch() {
+    this.store.dispatch(AutocountActions.defineRepeatSearch());
+  }
+
+  editSearch() {
+    this.store.dispatch(AutocountActions.editSearch());
+  }
 
   loadSearchResults(drawingUrl: string) {
     this.store.dispatch(AutocountActions.loadSearches(drawingUrl));
@@ -102,10 +138,6 @@ export class AutocountFacade {
 
   drawResults(resultsToDraw: ResultsToDraw) {
     this.store.dispatch(AutocountActions.drawResults({ resultsToDraw }));
-  }
-
-  closeBottomPanel() {
-    this.store.dispatch(AutocountActions.closeBottomPanel());
   }
 
   reviewSymbolsInGrid() {

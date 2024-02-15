@@ -68,6 +68,9 @@
         },
         "dev": {
           "browserTarget": "electricaldomain:build:dev"
+        },
+        "local":{
+          "browserTarget": "electricaldomain:build:local"
         }
       }
     },

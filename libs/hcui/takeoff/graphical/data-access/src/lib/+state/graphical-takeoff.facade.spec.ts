@@ -52,6 +52,29 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('updateLineItemByChangingAnnotationGroup', () => {
+    it('should dispatch an action that updates or deletes line item after annotation is changed or deleted', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+      const annotationDetails = {
+        annotationGroup: <any>{},
+        countedCount: 5,
+        countedLength: 2,
+      };
+
+      subject.updateLineItemByChangingAnnotationGroup(['id1', 'id2'], annotationDetails);
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
+          itemIds: ['id1', 'id2'],
+          annotationDetails: annotationDetails,
+        })
+      );
+    });
+  });
+
   describe('deleteTakeoff', () => {
     it('should dispatch an action to delete a takeoff', () => {
       const storeStub = TestBed.inject(Store);

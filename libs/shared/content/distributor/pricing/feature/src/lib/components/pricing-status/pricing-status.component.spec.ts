@@ -5,7 +5,7 @@ import { PricingStatusComponent } from './pricing-status.component';
 import { PricingStatusService } from '../../services/pricing-status.service';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 
 describe('PricingStatusComponent', () => {
@@ -22,10 +22,17 @@ describe('PricingStatusComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [PricingStatusComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: PricingStatusService,
           useFactory: () => pricingStatusServiceStub,

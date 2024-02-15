@@ -118,7 +118,7 @@ namespace MEP.automation.settings.Pages
 
     public void ClickSelectAllCompanyStylesCheckBox() => ActionsHelper.Click(_bySelectAllCompanyStylesCheckBox, index: 0);
 
-    public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab, index: 4);
+    public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab, index: 5);
 
     public void ClickSpecificRecordIndustryDropdown(string industry) => ActionsHelper.ClickOnEqualText(_byIndustryComboBox, industry);
 

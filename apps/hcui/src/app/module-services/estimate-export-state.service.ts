@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { Observable } from 'rxjs';
-import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -17,7 +17,6 @@ export class EstimateExportStateService extends StateService {
   loadedEquipment$: Observable<boolean>;
   loadedGeneralExpense$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
-
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -41,12 +40,12 @@ export class EstimateExportStateService extends StateService {
   loadSubcontractors() {
     this.closeoutFacade.loadSubcontractors();
   }
-  
-  loadEquipment(){
+
+  loadEquipment() {
     this.closeoutFacade.loadEquipment();
   }
 
-  loadGeneralExpense(){
+  loadGeneralExpense() {
     this.closeoutFacade.loadGeneralExpense();
   }
 }

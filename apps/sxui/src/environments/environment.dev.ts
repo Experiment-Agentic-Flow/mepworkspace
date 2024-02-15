@@ -33,7 +33,7 @@ export const environment: IEnvironment = {
   production: false,
   redirectUrl: 'https://dev-sxui.trimbleplatform.ninja/login',
   region: 'NA',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
@@ -50,7 +50,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: true,
     showDistributorStock: true,
     showCurrencySymbol: true,
-    showVendorCode: true,
+    showRelationsAdditionalColumns: true,
   },
   relationshipManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',

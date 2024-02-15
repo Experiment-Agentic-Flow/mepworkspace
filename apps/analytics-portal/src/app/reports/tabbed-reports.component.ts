@@ -483,6 +483,15 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         tooltip: 'Click to go to TC1 Seller Map',
         dormant: null,
       },
+      {
+        title: 'Contractor Prioritization',
+        name: 'contractorPrioritization',
+        disabled: null,
+        report: null,
+        element: null,
+        tooltip: 'Click to go to Contractor Prioritization',
+        dormant: null,
+      },
     ];
   }
 

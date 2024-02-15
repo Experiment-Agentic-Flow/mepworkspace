@@ -5,7 +5,14 @@ import { ProjectsGridColumnDefinition } from './projects-grid-column-definition'
 describe('ProjectsGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [ProjectsGridColumnDefinition],
     });
   });
@@ -48,9 +55,9 @@ describe('ProjectsGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'modificationDate',
+        propertyName: 'modifiedOn',
         expected: {
-          dataField: 'modificationDate',
+          dataField: 'modifiedOn',
           alignment: 'left',
           cssClass: 'read-only-cell',
           minWidth: 100,

@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -8,11 +8,20 @@ import { MaterialSection } from './material-section';
 describe('MaterialSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         MaterialSection,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         TranslocoService,
+        provideTranslocoLocale(),
       ],
     });
   });
@@ -55,12 +64,12 @@ describe('MaterialSection', () => {
       const materialData = materialSection.getData(closeOutState, estimate);
 
       expect(materialData).toEqual(<any>{
-        material: { translatedHeader: 'en.estimateExport.finalPricing.material' },
-        materialPricing_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):' },
-        materialPricing_tax: { cellValue: '20.01%', translatedHeader: 'en.estimateExport.finalPricing.tax (%):', removableRowForRegion: [ 'UK' ] },
-        materialPricing_overhead: { cellValue: '23.79%', translatedHeader: 'en.estimateExport.finalPricing.overhead (%):', removableRowForRegion: [ 'UK' ] },
-        materialPricing_markup: { cellValue: '19.87%', translatedHeader: 'en.estimateExport.finalPricing.markup (%):' },
-        materialPricing_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' }
+        material: { translatedHeader: 'estimateExport.finalPricing.material' },
+        materialPricing_subtotal: { cellValue: '15.00', translatedHeader: 'estimateExport.finalPricing.subtotal ($):' },
+        materialPricing_tax: { cellValue: '20.01%', translatedHeader: 'estimateExport.finalPricing.tax (%):', removableRowForRegion: [ 'UK' ] },
+        materialPricing_overhead: { cellValue: '23.79%', translatedHeader: 'estimateExport.finalPricing.overhead (%):', removableRowForRegion: [ 'UK' ] },
+        materialPricing_markup: { cellValue: '19.87%', translatedHeader: 'estimateExport.finalPricing.markup (%):' },
+        materialPricing_total: { cellValue: '20.15', translatedHeader: 'estimateExport.finalPricing.total ($):' }
       });
     });
   });
