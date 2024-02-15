@@ -25,7 +25,7 @@ export class FeatureGuard  {
         }
 
         // Else: redirect to default home path or a custom path
-        let redirect = 'projects';
+        let redirect = '';
         const redirectTo = next.data?.featureGuard?.redirectTo;
         const useDefaultRedirect = next.data?.featureGuard?.useDefaultRedirect;
         if (useDefaultRedirect === false && redirectTo !== '') {

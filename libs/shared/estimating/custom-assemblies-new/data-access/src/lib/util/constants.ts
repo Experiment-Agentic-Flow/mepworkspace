@@ -1,5 +1,5 @@
 export const ROUTE_PATHS = {
-  ASSEMBLIES: 'assemblies',  
+  ASSEMBLIES: 'assemblies',
   ASSEMBLIES_NEW: 'assemblies-new',
   ASSEMBLY_BUILDER: 'assembly-builder',
 };

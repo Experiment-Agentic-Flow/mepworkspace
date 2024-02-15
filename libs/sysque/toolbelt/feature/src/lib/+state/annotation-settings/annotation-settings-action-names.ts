@@ -1,0 +1,10 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+export class AnnotationSettingsActionsNames {
+    static GetAnnotationSettingsFromXMLFile = (): string => '[AnnotationSettings] GetAnnotationSettingsFromXMLFile';
+    static GetAnnotationSettingsFromXMLFileSuccess = (): string => '[AnnotationSettings] GetAnnotationSettingsFromXMLFile Success';
+    static SaveAnnotationSettingsToXmlFile = (): string => '[Annotationsettings] SaveAnnotationSettingsToXmlFile'
+    static SaveAnnotationSettingsToXmlFileSuccess = (): string => '[Annotationsettings] SaveAnnotationSettingsToXmlFile Success'
+}
