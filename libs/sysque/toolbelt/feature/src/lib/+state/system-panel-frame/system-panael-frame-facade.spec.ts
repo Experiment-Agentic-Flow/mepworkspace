@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
 import {  getFittingsListAction,  getCategoryListAction,  sendPopupRoutingAction,  initializeWireFillList,  initializeProjectList,
-  InitializePanelList,  getSystemType,  getDockableCircuitList,  InitializeDockableVariables,  updateIsHangerNeeded,  updateIsClearance,} from '../toolbelt.actions';
+  InitializePanelList,  checkPanelSystem,  getDockableCircuitList,  GetHangerAndClearanceValues,  updateIsHangerNeeded,  updateIsClearance,} from '../toolbelt.actions';
 import { of } from 'rxjs';
 import {  selectCategories,  selectDockableCircuitList,  selectDockablePanelList,  selectDockableProjectList,  selectDockableWireSpecList,
   selectFittings,  selectSystemType,  selectDockableVariables,  selectHangerNeeded,  selectIsClearance,} from '../tool-belt.selector';
@@ -243,13 +243,13 @@ describe('SystemPanelFrameFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(InitializePanelList());
   });
 
-  it('should dispatch getSystemType action when checkPanelType is called', () => {
+  it('should dispatch checkPanelSystem action when checkPanelType is called', () => {
     const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     facade.checkPanelType(systemName);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(getSystemType({ systemName }));
+    expect(dispatchSpy).toHaveBeenCalledWith(checkPanelSystem({ systemName }));
   });
 
   it('should select panel type when selectPanelType is called', (done) => {
@@ -284,20 +284,20 @@ describe('SystemPanelFrameFacade', () => {
     });
   });
 
-  it('should dispatch InitializeDockableVariables action when getDockableVars is called', () => {
+  it('should dispatch GetHangerAndClearanceValues action when getDockableVars is called', () => {
     const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.getDockableVars(systemName);
+    facade.GetHangerAndClearanceValues(systemName);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(InitializeDockableVariables({ systemName }));
+    expect(dispatchSpy).toHaveBeenCalledWith(GetHangerAndClearanceValues({ systemName }));
   });
 
   it('should select dockable variables when selectDockableVars is called', (done) => {
     const dockableVars = [true, false];
     store.select = jest.fn().mockReturnValue(of(dockableVars));
 
-    facade.selectDockableVars().subscribe((result) => {
+    facade.selectHangerAndClearanceValues().subscribe((result) => {
       expect(store.select).toHaveBeenCalledWith(selectDockableVariables);
       expect(result).toEqual(dockableVars);
       done();
