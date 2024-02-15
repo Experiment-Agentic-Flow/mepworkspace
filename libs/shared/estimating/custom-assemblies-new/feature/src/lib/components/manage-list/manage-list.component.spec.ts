@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { UiContentList, ListStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList, ListStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
@@ -17,7 +17,7 @@ describe('ManageListComponent', () => {
 
   beforeEach(async () => {
     const assembliesFacadeStub = <AssembliesFacade> {
-      selectedList$: of({} as UiContentList),
+      selectedList$: of({} as ContentList),
       saveListStatus$: of(ListStatusMode.Done),
       error$: of({}),
       resetError() {},

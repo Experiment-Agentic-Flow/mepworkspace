@@ -18,7 +18,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { ManageListComponent } from '../manage-list/manage-list.component';
-import { ListCategories, UiContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -58,13 +59,13 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   isSpinnerVisible = false;
   noDataText = '';
   listIdsToExpand: string[] = [];
-  selectedList: UiContentList;
+  selectedList: ContentList;
   isEditList = false;
   rootValue = '';
   categories: ListCategories;
   selectedAssemblyId: string;
   private draggedListId: string;
-  lists: UiContentList[];
+  lists: ContentList[];
   translationScope: ProviderScope;
 
   constructor(
@@ -86,15 +87,17 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.noDataText = payload;
     });
 
-    combineLatest([this.assembliesFacade.selectedCategories$, this.assembliesFacade.lists$])
+    this.assembliesFacade.selectedCategories$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([categories, lists]) => {
+      .subscribe((categories) => {
         this.categories = categories;
-        if (!lists.find((list) => list.industry === categories.industry)) {
-          this.assembliesFacade.loadLists(categories, null);
-          
-        }
-        this.lists = [...lists.filter((list) => list.industry === this.categories.industry)];
+        this.assembliesFacade.loadLists(categories, null);
+      });
+
+    this.assembliesFacade.lists$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((lists) => {
+        this.lists = [...lists]; // TODO is cloneDeep needed?
         this.assembliesListsDataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
@@ -244,12 +247,12 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onListAdded(newListData) {
-    const newList: UiContentList = {
+    const newList: ContentList = {
       id: null,
       parentId: newListData.topLevelList ? null : this.selectedList.id,
       description: newListData.listName,
       hasChildren: false,
-      industry: this.categories.industry,
+      isSeeded: false,
     };
 
     this.assembliesFacade.createList(this.categories, newList);
@@ -262,12 +265,12 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onDragEnd(e) {
-    this.draggedListId = (e.itemData as UiContentList).id;
+    this.draggedListId = (e.itemData as ContentList).id;
   }
 
   onAdd(e) {
     const visibleRows = e.toComponent.getVisibleRows();
-    const destinationList = visibleRows[e.toIndex]?.data as UiContentList;
+    const destinationList = visibleRows[e.toIndex]?.data as ContentList;
 
     if (e.itemData.id === this.selectedAssemblyId) {
       if (!Boolean(destinationList) || destinationList.id === this.selectedList?.id) {
@@ -309,7 +312,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isManageListPopUpVisible = true;
   }
 
-  deleteSelectedList(assemblyListToDelete: UiContentList) {
+  deleteSelectedList(assemblyListToDelete: ContentList) {
     const dialogOptions = createDialogOptions({
       message: this.translocoService.translate('assemblies.assembliesListsTree.permanentlyDeleteList'),
       primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
@@ -324,7 +327,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  deleteSelectedListAction(assemblyListToDelete: UiContentList) {
+  deleteSelectedListAction(assemblyListToDelete: ContentList) {
     this.treeList.instance.deselectAll();
     this.assembliesFacade.deleteList(assemblyListToDelete.id);
   }

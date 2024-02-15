@@ -7,10 +7,10 @@ import {
   MeasureType,
   SplitterConfig,
   TopazItem,
-  UiContentList,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer, initialState as defaultInitialState } from './assemblies.reducer';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -32,7 +32,6 @@ describe('Assemblies Reducer', () => {
       assemblies: [],
       assembliesLoaded: false,
       splitterConfigurations: [],
-      selectedLists: {} as { [key: string]: string },
       isEditingAssemblyItem: false,
       isSavingAssembly: false,
     };
@@ -56,7 +55,7 @@ describe('Assemblies Reducer', () => {
       const expectedLists = [
         { id: '123', description: 'List1' },
         { id: '1234', description: 'List2' },
-      ] as UiContentList[];
+      ] as ContentList[];
       const loadListsAction = AssembliesActions.loadListsSuccess({
         lists: expectedLists,
       });
@@ -66,11 +65,11 @@ describe('Assemblies Reducer', () => {
     });
 
     it('should remove duplicate lists', () => {
-      const initialLists = [{ id: '123', description: 'List1' }] as UiContentList[];
+      const initialLists = [{ id: '123', description: 'List1' }] as ContentList[];
       const expectedLists = [
         { id: '123', description: 'List1' },
         { id: '1234', description: 'List2' },
-      ] as UiContentList[];
+      ] as ContentList[];
       initialState.lists = initialLists;
       const state = Object.freeze({ ...initialState });
 
@@ -110,13 +109,13 @@ describe('Assemblies Reducer', () => {
   });
 
   // it('createListSuccess - should add list', () => {
-  //   const initialLists = [{ id: '123', description: 'List1' }] as UiContentList[];
+  //   const initialLists = [{ id: '123', description: 'List1' }] as ContentList[];
   //   const expectedLists = [
   //     { id: '1234', description: 'List2' },
   //     { id: '123', description: 'List1' },
-  //   ] as UiContentList[];
+  //   ] as ContentList[];
   //   const createListAction = AssembliesActions.createListSuccess({
-  //     newList: { id: '1234', description: 'List2' } as UiContentList,
+  //     newList: { id: '1234', description: 'List2' } as ContentList,
   //   });
   //   initialState.lists = initialLists;
 
@@ -131,7 +130,7 @@ describe('Assemblies Reducer', () => {
   // });
 
   // it('editList - should  set error null, saveListStatus : ListStatusMode.None and start spinner', () => {
-  //   const list: UiContentList = {
+  //   const list: ContentList = {
   //     id: '123',
   //     description: 'List1',
   //     parentId: '25',
@@ -153,7 +152,7 @@ describe('Assemblies Reducer', () => {
   // });
 
   // it('editListSuccess - should  set the edited list', () => {
-  //   const editedList: UiContentList = {
+  //   const editedList: ContentList = {
   //     id: '123',
   //     description: 'List1',
   //     parentId: '25',
@@ -163,7 +162,7 @@ describe('Assemblies Reducer', () => {
   //   const editListSuccessAction = AssembliesActions.editListSuccess({
   //     editedList: editedList,
   //   });
-  //   const lists: UiContentList[] = [
+  //   const lists: ContentList[] = [
   //     {
   //       id: '123',
   //       description: 'List1',
@@ -179,7 +178,7 @@ describe('Assemblies Reducer', () => {
   //       hasItems: true,
   //     },
   //   ];
-  //   const expectedLists: UiContentList[] = [
+  //   const expectedLists: ContentList[] = [
   //     {
   //       id: '123',
   //       description: 'List1',
@@ -233,12 +232,12 @@ describe('Assemblies Reducer', () => {
   //     { id: '456', description: 'ChildList1', parentId: '12345' },
   //     { id: '2587', description: 'ChildList2', parentId: '123' },
   //     { id: '75321', description: 'ChildList4', parentId: '2587' },
-  //   ] as UiContentList[];
+  //   ] as ContentList[];
   //   const expectedLists = [
   //     { id: '1234', description: 'ParentList2', parentId: '0' },
   //     { id: '12345', description: 'ParentList3', parentId: '0' },
   //     { id: '456', description: 'ChildList1', parentId: '12345' },
-  //   ] as UiContentList[];
+  //   ] as ContentList[];
   //   const expectedSelectedLists = { rootId2: '75321' } as { [key: string]: string };
   //   initialState.lists = initialLists;
   //   initialState.selectedLists = { rootId2: '75321', rootId1: '123' } as { [key: string]: string };
@@ -296,7 +295,7 @@ describe('Assemblies Reducer', () => {
   });
 
   // it('selectList - should add the selected list to selectedLists with a new key', () => {
-  //   const selectedList = { id: '123456', description: 'List1' } as UiContentList;
+  //   const selectedList = { id: '123456', description: 'List1' } as ContentList;
   //   const expectedSelectedLists = { '0': '123456', '2587': '75321' } as { [key: string]: string };
   //   initialState.selectedLists = { '2587': '75321' } as { [key: string]: string };
   //   const state = Object.freeze({ ...initialState });
@@ -310,7 +309,7 @@ describe('Assemblies Reducer', () => {
   // });
 
   // it('selectList - should add the selected list to selectedLists when the key already exists', () => {
-  //   const selectedList = { id: '11', description: 'List1' } as UiContentList;
+  //   const selectedList = { id: '11', description: 'List1' } as ContentList;
   //   const expectedSelectedLists = { '0': '11', '2587': '75321' } as { [key: string]: string };
   //   initialState.selectedLists = { '0': '123456', '2587': '75321' } as { [key: string]: string };
   //   const state = Object.freeze({ ...initialState });
@@ -970,7 +969,7 @@ describe('Assemblies Reducer', () => {
   //     const expectedLists = [
   //       { id: '123', description: 'List1' },
   //       { id: '1234', description: 'List2' },
-  //     ] as UiContentList[];
+  //     ] as ContentList[];
   //     const loadListsAction = AssembliesActions.createListStructureSuccess({
   //       lists: expectedLists,
   //     });
@@ -982,7 +981,7 @@ describe('Assemblies Reducer', () => {
 
   // describe('moveListSuccess', () => {
   //   it('should update list list after a list is moved', () => {
-  //     const lists: UiContentList[] = [
+  //     const lists: ContentList[] = [
   //       {
   //         id: '1',
   //         description: 'description/parent/name',
@@ -1012,7 +1011,7 @@ describe('Assemblies Reducer', () => {
   //         hasItems: true,
   //       },
   //     ];
-  //     const expectedLists: UiContentList[] = [
+  //     const expectedLists: ContentList[] = [
   //       {
   //         id: '1',
   //         description: 'description/parent/name',
@@ -1042,7 +1041,7 @@ describe('Assemblies Reducer', () => {
   //         hasItems: true,
   //       },
   //     ];
-  //     const movedList: UiContentList = {
+  //     const movedList: ContentList = {
   //       id: '2',
   //       description: 'description/parent2/name2',
   //       parentId: 'pId2',
@@ -1059,7 +1058,7 @@ describe('Assemblies Reducer', () => {
   //   });
 
   //   it('should update the descriptions of both the moved list and its hierarchy of children', () => {
-  //     const lists: UiContentList[] = [
+  //     const lists: ContentList[] = [
   //       {
   //         id: '1',
   //         description: 'description/parent/list',
@@ -1124,7 +1123,7 @@ describe('Assemblies Reducer', () => {
   //         hasItems: true,
   //       },
   //     ];
-  //     const expectedLists: UiContentList[] = [
+  //     const expectedLists: ContentList[] = [
   //       {
   //         id: '1',
   //         description: 'description/parent/list',
@@ -1189,7 +1188,7 @@ describe('Assemblies Reducer', () => {
   //         hasItems: true,
   //       },
   //     ];
-  //     const movedList: UiContentList = {
+  //     const movedList: ContentList = {
   //       id: '11',
   //       description: 'description/parent/list2/destination/f2',
   //       parentId: '3',
@@ -1211,7 +1210,7 @@ describe('Assemblies Reducer', () => {
   //     initialState.selectedLists = { rootId2: '75321', rootId1: '123' } as { [key: string]: string };
   //     const expectedSelectedLists = { rootId2: '2', rootId1: '123' } as { [key: string]: string };
   //     const state = Object.freeze({ ...initialState });
-  //     const movedList: UiContentList = {
+  //     const movedList: ContentList = {
   //       id: '2',
   //       description: 'description/parent2/name2',
   //       parentId: 'pId2',
@@ -1392,7 +1391,7 @@ describe('Assemblies Reducer', () => {
         { id: '2', description: 'List2', parentId: '1' },
         { id: '3', description: 'List3', parentId: '1' },
         { id: '4', description: 'List4', parentId: '2' },
-      ] as UiContentList[];
+      ] as ContentList[];
       initialState.lists = initialLists;
       const state = Object.freeze({ ...initialState });
 
