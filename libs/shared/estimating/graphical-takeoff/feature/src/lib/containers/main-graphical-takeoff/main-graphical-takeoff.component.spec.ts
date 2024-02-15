@@ -863,7 +863,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         label: 'automateTakeoff.toast.label',
       };
 
-      createComponent();
+      createComponent(); 
 
       // happy: automated found and drawing has no annotations
       activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
