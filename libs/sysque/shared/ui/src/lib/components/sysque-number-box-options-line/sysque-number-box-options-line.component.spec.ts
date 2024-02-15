@@ -38,8 +38,8 @@ describe('SysqueNumberBoxOptionsLineComponent', () => {
       {label: 'title2', value: 200, isMetric: true}
     ] as SysqueNumberBoxVM[];
     jest.spyOn(component.valueChanged, 'emit');
-    component.onValueChanged({value: true}, 'title1');
-    expect(component.valueChanged.emit).toHaveBeenCalledWith({value: true, label: 'title1'});
+    component.onValueChanged(1, 'title1');
+    expect(component.valueChanged.emit).toHaveBeenCalledWith({value: 1, label: 'title1'});
   });
 
 });

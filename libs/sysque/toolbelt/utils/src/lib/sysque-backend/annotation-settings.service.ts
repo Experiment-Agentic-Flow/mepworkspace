@@ -20,7 +20,7 @@ export class AnnotationSettingsService {
     // Get all the data from the xml file
     getAnnotationSettings(): Observable<AnnotationSettings> {
         const result = this.messageHandler.sendRequest(GlobalConstants.GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME) as AnnotationSettings;
-        return of(result as any);
+        return of(result);
     }
 
     saveAnnotationSettings(annotationSettings: AnnotationSettings) {

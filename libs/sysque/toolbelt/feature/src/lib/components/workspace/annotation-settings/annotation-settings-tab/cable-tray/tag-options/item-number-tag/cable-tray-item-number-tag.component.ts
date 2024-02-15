@@ -84,19 +84,19 @@ export class CableTrayItemNumberTagComponent implements OnInit {
 
   }
 
-  onPlacementValueChanged(event: any) {
-    this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, event.value);
+  onPlacementValueChanged(item: string) {
+    this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
   }
 
-  onPropertiesValueChanged(event: { label: string, value: boolean }) {
-    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, event.label, event.value);
+  onPropertiesValueChanged(item: SysqueCheckBoxVM) {
+    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item.label, item.isChecked);
   }
 
-  onLocationValueChanged(event: any) {
-    this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, event.value);
+  onLocationValueChanged(item: string) {
+    this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
   }
 
-  onFittingsLocationValueChanged(event: any) {
-    this.annotationSettingsFacade.setFittingTagPathValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, event.value);
+  onFittingsLocationValueChanged(item: string) {
+    this.annotationSettingsFacade.setFittingTagPathValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
   }
 }

@@ -70,32 +70,31 @@ export class ConduitSettingsComponent implements OnInit {
     this.options = [{
       title: GlobalConstants.SIZE_TAG_NAME,
       content: ConduitSettingsSizeTagComponent,
-      expended: true,
+      expanded: true,
       enabled: this.tagsState.sizeTag
     },
     {
       title: GlobalConstants.ELEVATION_TAG_NAME,
       content: ConduitSettingsElevationTagComponent,
-      expended: false,
+      expanded: false,
       enabled: this.tagsState.elevationTag
     },
     {
       title: GlobalConstants.ITEM_NUMBER_TAG_NAME,
       content: ConduitSettingsItemNumberTagComponent,
-      expended: false,
+      expanded: false,
       enabled: this.tagsState.itemNumberTag
     },
     {
       title: GlobalConstants.SPOOL_TAG_NAME,
       content: ConduitSettingsSpoolTagComponent,
-      expended: false,
+      expanded: false,
       enabled: this.tagsState.spoolTag
     }
     ];
   }
 
-  onSwitchClicked(event: any) {
-    const item = event as SysqueOptionLineVM;
+  onSwitchClicked(item: SysqueOptionLineVM) {
     switch (item.title) {
       case GlobalConstants.SIZE_TAG_NAME:
         this.tagsState.sizeTag = !item.enabled;

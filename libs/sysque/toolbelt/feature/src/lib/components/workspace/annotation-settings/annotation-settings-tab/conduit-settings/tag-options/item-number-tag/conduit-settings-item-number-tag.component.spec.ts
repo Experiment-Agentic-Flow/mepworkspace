@@ -148,25 +148,25 @@ describe('ConduitSettingsItemNumberTagComponent', () => {
 
   it('should call setPlacementValueToStorage', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setPlacementValueToStorage');
-    component.onPlacementValueChanged({ value: 'test' });
+    component.onPlacementValueChanged('test');
     expect(mockAnnotationSettingsFacade.setPlacementValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setPropertiesValueToStorage', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setPropertiesValueToStorage');
-    component.onPropertiesValueChanged({ label: 'test', value: true });
+    component.onPropertiesValueChanged({ label: 'test', isChecked: true });
     expect(mockAnnotationSettingsFacade.setPropertiesValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setTagDataToStorageByTagName', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setTagPathValueToStorage');
-    component.onLocationValueChanged({ value: 'test' });
+    component.onLocationValueChanged('test');
     expect(mockAnnotationSettingsFacade.setTagPathValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setFittingTagPathValueToStorage', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setFittingTagPathValueToStorage');
-    component.onFittingsLocationValueChanged({ value: 'test' });
+    component.onFittingsLocationValueChanged('test');
     expect(mockAnnotationSettingsFacade.setFittingTagPathValueToStorage).toHaveBeenCalled();
   });
 });
