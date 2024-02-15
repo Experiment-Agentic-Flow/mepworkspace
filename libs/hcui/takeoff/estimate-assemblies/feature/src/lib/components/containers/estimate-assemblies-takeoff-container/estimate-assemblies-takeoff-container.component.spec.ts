@@ -19,7 +19,6 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
       isDisplayTakeoffEstimateAssemblyPanel: false,
     };
     estimateAssembliesTakeoffContainerFacade = MockService(EstimateAssembliesTakeoffContainerFacade);
-    spyOnAllFunctions(estimateAssembliesTakeoffContainerFacade);
     estimateAssembliesTakeoffContainerFacade.isDisplayTakeoffEstimateAssemblyPanel$ = of(false);
 
     TestBed.configureTestingModule({
@@ -43,6 +42,7 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
 
   describe('onTakeoffContentSelected', () => {
     it('should call takeoffContentSelected from estimateAssembliesTakeoffFacade with selected estimate line item', () => {
+      jest.spyOn(estimateAssembliesTakeoffContainerFacade, 'takeoffContentSelected');
       const estimateLineItem = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       component.onTakeoffContentSelected(estimateLineItem);
       expect(estimateAssembliesTakeoffContainerFacade.takeoffContentSelected).toHaveBeenCalledWith(estimateLineItem);
