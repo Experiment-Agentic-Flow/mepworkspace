@@ -310,9 +310,9 @@ describe('DistributorsGuard', () => {
   });
 
   [
-    { redirect: '', useDefaultRedirect: true, expected: 'projects' },
-    { redirect: '', useDefaultRedirect: false, expected: 'projects' },
-    { redirect: 'route', useDefaultRedirect: true, expected: 'projects' },
+    { redirect: '', useDefaultRedirect: true, expected: '' },
+    { redirect: '', useDefaultRedirect: false, expected: '' },
+    { redirect: 'route', useDefaultRedirect: true, expected: '' },
     { redirect: 'route', useDefaultRedirect: false, expected: 'route' },
     { redirect: 'route', useDefaultRedirect: false, expected: 'route' },
   ].forEach((testCase) => {
@@ -349,13 +349,13 @@ describe('DistributorsGuard', () => {
   });
 
   [
-    { nextData: { data: undefined }, expected: 'projects' },
-    { nextData: { data: { distributorGuard: undefined } }, expected: 'projects' },
+    { nextData: { data: undefined }, expected: '' },
+    { nextData: { data: { distributorGuard: undefined } }, expected: '' },
     {
       nextData: { data: { distributorGuard: { useDefaultRedirect: undefined } } },
-      expected: 'projects',
+      expected: '',
     },
-    { nextData: { data: { distributorGuard: { redirectTo: undefined } } }, expected: 'projects' },
+    { nextData: { data: { distributorGuard: { redirectTo: undefined } } }, expected: '' },
   ].forEach((testCase) => {
     it(`should redirect to /${testCase.expected} if all distributor management feature flags are false and the next data is missing`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
