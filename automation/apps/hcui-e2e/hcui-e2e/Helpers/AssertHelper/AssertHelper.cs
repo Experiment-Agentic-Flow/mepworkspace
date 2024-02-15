@@ -5,6 +5,7 @@ using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
+using System;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -14,11 +15,12 @@ namespace hcui_e2e.Helpers.AssertHelper
   {
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
+    private EstimatesPage _estimatesPage;
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
-    private EstimatesPage _estimatesPage;
-    public AssertHelper(AuditTrailPage auditTrailPage,ProjectHelper projectHelper,SummaryPage summaryPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+
+    public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
@@ -98,6 +100,17 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
     }
 
+    public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)
+    {
+      Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemTypeFilter(index));
+
+      int totalPriceIndex = index + index;
+      int laborIndex = totalPriceIndex + 1;
+
+      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+    }
+
     public void AssertSummaryGridWithManufacturerGrouping(EstimateLineItemData summaryGridData, int index)
     {
       Assert.Equal(summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturerFilter(index));
@@ -128,24 +141,13 @@ namespace hcui_e2e.Helpers.AssertHelper
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
+    public void AssertEstimateGrid(string estimateName,string estimateId,CreateEstimateDataModel estimateGridData, int estimateIndex)
     {
-      Assert.Equal(estimateGridData.EstimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
-      Assert.Equal(estimateGridData.EstimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
+      Assert.NotEqual(estimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      Assert.NotEqual(estimateId, _estimatesPage.ReturnTextForEstimateId(estimateIndex));
       Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
-    }
-
-    public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)
-    {
-      Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemTypeFilter(index));
-
-      int totalPriceIndex = index + index;
-      int laborIndex = totalPriceIndex + 1;
-
-      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
-      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
-
+      Assert.Equal(estimateGridData.Industry, _estimatesPage.ReturnTextForEstimateIndustry(estimateIndex));
+      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
     }
   }
 }
-

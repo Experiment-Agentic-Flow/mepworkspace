@@ -60,21 +60,19 @@ namespace sxui_e2e.Pages
 
     public string ReturnItemCount() => ActionsHelper.ReturnText(_byItemsSelected);
 
-    public string ReturnItemDescription() => ActionsHelper.ReturnText(_byGridFieldItemDescription);
-
+    public string ReturnItemDescription(int index) => ActionsHelper.ReturnText(_byGridFieldItemDescription, index: index);
     public string ReturnManufacturerName(int index) => ActionsHelper.ReturnText(_byGridFieldManufacturerName, index: index);
 
     public string ReturnNumberOfOrders() => ActionsHelper.ReturnText(_byNumberOfOrders);
 
-    public string ReturnOrderedQuantity() => ActionsHelper.ReturnText(_byGridFieldOrderedQuantity);
-
-    public string ReturnOutstandingQuantity() => ActionsHelper.ReturnText(_byGridFieldOutstandingQuantity);
+    public string ReturnOrderedQuantity(int index) => ActionsHelper.ReturnText(_byGridFieldOrderedQuantity, index: index);
+    public string ReturnOutstandingQuantity(int index) => ActionsHelper.ReturnText(_byGridFieldOutstandingQuantity, index: index);
 
     public string ReturnProjectName() => ActionsHelper.ReturnText(_byBreadcrumbProjectName);
 
     public string ReturnProjectNameFromDropdown() => ActionsHelper.ReturnText(_byBreadcrumbDropdownItem);
 
-    public string ReturnRequiredQuantity() => ActionsHelper.ReturnText(_byGridFieldRequiredQuantity);
+    public string ReturnRequiredQuantity(int index) => ActionsHelper.ReturnText(_byGridFieldRequiredQuantity, index: index);
 
     public string ReturnSupplierName() => ActionsHelper.ReturnText(_byGridFieldSupplierName);
 

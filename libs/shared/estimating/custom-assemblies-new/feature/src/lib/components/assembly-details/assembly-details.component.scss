@@ -1,0 +1,21 @@
+@import 'trimbleThemes/theme.scss';
+
+.assembly-details-container {
+  position: relative;
+  height: 100%;
+
+  .assembly-title-container {
+    padding: 0 16px;
+
+    .form-group {
+      position: relative;
+    }
+  }
+
+  .assembly-grid-container {
+    padding: 0 16px;
+    height: 100%;
+    overflow-y: auto;
+    padding-bottom: 8px;
+  }
+}

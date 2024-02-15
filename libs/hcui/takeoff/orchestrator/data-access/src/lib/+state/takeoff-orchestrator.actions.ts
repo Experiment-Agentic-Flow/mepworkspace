@@ -76,10 +76,6 @@ export const deleteTakeoffFailed = createAction(
 );
 
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
-export const showLinkLineItemSnackbar = createAction(
-  '[TakeoffOrchestrator] Show Link Line Item Snackbar',
-  props<{ selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }>()
-);
 
 export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',
@@ -133,11 +129,6 @@ export const updateScaleFailure = createAction(
 
 export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
 
-export const deleteLineItem = createAction(
-  '[TakeoffOrchestrator] Delete LineItem',
-  props<{ estimateLineItemId: string; estimateLineItemDescription: string }>()
-);
-
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
@@ -157,7 +148,6 @@ const takeoffOrchestratorActions = union({
   updateScaleSuccess,
   updateScaleFailure,
   updateScaleCompleted,
-  deleteLineItem,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

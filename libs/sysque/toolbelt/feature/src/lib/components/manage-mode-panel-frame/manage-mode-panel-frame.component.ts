@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -13,6 +13,7 @@ import {
   IManageModePanelFrameFacade,
   MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 
 @Component({
   selector: 'sysque-manage-mode-panel-frame',
@@ -22,9 +23,8 @@ import {
 export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
-  @Input() showRootPath: boolean;
   @Input() key: string;
-
+  @Input() showRootPath: boolean;
   categoryList$: Observable<TabDescription[]>;
   fittingsList$: Observable<Item[]>;
   systemInfo$: Observable<SystemInfo[]>;
@@ -35,7 +35,7 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     { label: 'Rename System', disabled: this.system === '' },
     { label: 'Remove System', disabled: this.system === '' },
   ];
-
+  destinationMenuItems: any[] = [ { text: 'Paste' } ];
   isContextMenuVisible: boolean = this.system != '';
   fittingsList: Item[];
   tooltipItems: TooltipItem[] = [];
@@ -67,6 +67,20 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
       { label: 'Rename System', disabled: this.system === '' },
       { label: 'Remove System', disabled: this.system === '' },
     ];
+  }
+
+
+  @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
+  onContextMenuShowing(event) {
+    this.contextMenus.forEach((contextMenu) => {
+      if (contextMenu !== event.component) {
+        contextMenu.visible = false;
+      }
+    });
+  }
+
+  onRightClick(e: MouseEvent) {
+    e.preventDefault();
   }
 
   onValueChanged(e: any) {
@@ -122,27 +136,6 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
       this.state.fittingList = result;
     }
     this.updateState();
-  }
-
-  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
-    this.tooltipItems = [
-      { header: 'FittingType', value: fittingItem.fittingType, valueAsArray: [] },
-      { header: 'Angle', value: fittingItem.angle, valueAsArray: [] },
-      { header: 'Connectors', value: fittingItem.connectors, valueAsArray: [] },
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer, valueAsArray: [] },
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray: [] },
-      { header: 'Shape', value: fittingItem.shape, valueAsArray: [] },
-      { header: 'Length', value: fittingItem.lengthTooltip, valueAsArray: [] },
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray: [] },
-      { header: 'Service Color', value: fittingItem.serviceColor, valueAsArray: [] },
-      { header: 'Lead Length', value: fittingItem.leadLength, valueAsArray: [] },
-      { header: 'Bend Radius', value: fittingItem.bendRadius, valueAsArray: [] },
-    ];
-
-    return (this.tooltipItems = this.tooltipItems.filter(
-      (x) => x.value !== '' && x.value !== null && x.value !== undefined
-    ));
   }
 
   onCategoryChanged(e: any) {

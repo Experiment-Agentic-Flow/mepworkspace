@@ -23,6 +23,8 @@ import { StateService } from '../../application-services/state.service';
 import { NavigationStart, Router } from '@angular/router';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { Url } from '../../assets/constants/create-bom-constants';
 
 @Component({
   selector: 'mep-sxui-bom-list-grid',
@@ -61,13 +63,25 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     public projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
     private router: Router,
-    private signalRService: CreateBomSignalRReceiverService
+    private signalRService: CreateBomSignalRReceiverService,
+    private ordersFacade: OrdersFacade
   ) { }
 
   ngOnInit(): void {
     this.setupGridOptions();
     this.setupDatasource();
     this.setupToolbarOptions();
+
+    this.router.url === Url.bomList ? this.ordersFacade.addNewBreadcrumb({
+      id: 'bomList',
+      name: this.translocoService.translateObject('procurementProjects.bomList'),
+      path: Url.bomList,
+    }) :
+    this.ordersFacade.setOrdersBreadcrumbs([{
+      id: 'myBoms',
+      name: this.translocoService.translateObject('procurementProjects.myBoms'),
+      path: Url.myBoms
+    },]);
 
     if (!this.defaultConfiguration) {
       this.router.events.pipe(takeUntil(this.unsubscribe$)).subscribe(

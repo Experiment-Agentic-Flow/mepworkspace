@@ -43,3 +43,6 @@ export const setDiversityFactor = createAction('[Set Load Diversity Factor]', pr
 export const setIsDuty = createAction('[Set Load Is Duty]', props<{ isDuty: boolean }>());
 
 export const setMaxCableSize = createAction('[Set Load Max Cable Size]', props<{ maxCableSize: number | null }>());
+
+export const setLimitPercentage = createAction('[Set Load Voltage Drop Limit Percentage]', props<{ limitPercentage: number }>());
+export const setUseGlobalLimit  = createAction('[Set Load Voltage Drop Use Global Limit]', props<{ useGlobalLimit : boolean }>());

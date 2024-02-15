@@ -9,47 +9,9 @@
 }
 
 .connect-project-management,
-.drawing-file-upload {
+.drawing-file-upload,
+mep-link-estimate-without-project {
   flex: 1;
-}
-
-.connect-project-management {
-  display: flex;
-  justify-content: space-evenly;
-  flex-direction: column;
-
-  .project-action-button {
-    font-size: $font-size-12;
-    font-weight: $font-weight-semi-bold;
-    padding: $spacing-01 $spacing-02;
-  }
-}
-
-.connect-logo {
-  display: flex;
-  justify-content: space-around;
-  .logo {
-    width: 207px;
-    height: 27px;
-  }
-}
-
-#create-new-connect-project {
-  border: $col_trimble_blue solid 1px;
-  color: $col_trimble_blue;
-  background: $col_white;
-}
-
-#select-existing-connect-project {
-  border: $col_trimble_blue solid 1px;
-  color: $col_white;
-  background: $col_trimble_blue;
-}
-
-.connect-link-description {
-  font-size: $font-size-14;
-  font-weight: $font-weight-regular;
-  text-align: center;
 }
 
 .upload-area-description {
@@ -72,13 +34,6 @@
     margin-left: $space;
     margin-right: $space;
   }
-}
-
-.project-buttons-container {
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-  margin: 0 $spacing-06;
 }
 
 .vertical-separator {

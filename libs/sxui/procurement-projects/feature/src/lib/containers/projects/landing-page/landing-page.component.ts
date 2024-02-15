@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
@@ -6,17 +6,19 @@ import {
   ProcurementProjectResponse,
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Observable, Subject, of } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
-import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { BomsService, Url } from '@hcworkspace/sxui/procurement-projects/feature';
+import { TranslocoService } from '@ngneat/transloco';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   selector: 'mep-landing-page',
   templateUrl: './landing-page.component.html',
   styleUrls: ['./landing-page.component.scss'],
 })
-export class LandingPageComponent implements OnInit, OnDestroy {
+export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
   loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   private readonly unsubscribe$ = new Subject<void>();
@@ -29,7 +31,9 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   constructor(
     private projectsFacade: SxuiProjectsFacade,
     private stateService: StateService,
-    private bomsService: BomsService
+    private bomsService: BomsService,
+    private translocoService: TranslocoService,
+    private ordersFacade: OrdersFacade,
   ) {}
 
   ngOnInit() {
@@ -56,6 +60,23 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       this.stateService.address$.pipe(filter((address) => !!address), takeUntil(this.unsubscribe$)).subscribe((addressResponse) => {
         this.addressResponse = addressResponse;
       });
+  }
+
+  ngAfterViewInit(): void {
+    this.projectsFacade.selectedProject$.pipe(take(1)).subscribe(selectedProject => {        
+      this.ordersFacade.setOrdersBreadcrumbs([
+        {
+        id: 'projects',
+        name: this.translocoService.translateObject('procurementProjects.projects'),
+        path: Url.projects,
+      },
+      {
+        id: 'projectName',
+        name: selectedProject.name,
+        path: `${Url.projects}/${selectedProject.id}`,
+      },
+    ]);
+  });
   }
 
   mapToProjectDetails(currentProjectDetails: ProcurementProjectResponse) {

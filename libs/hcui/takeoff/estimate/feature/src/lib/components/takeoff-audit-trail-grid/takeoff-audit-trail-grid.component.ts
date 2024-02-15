@@ -81,12 +81,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() linkAnnotationClicked = new EventEmitter<{
-    isOpen: boolean;
-    lineItem: EstimateLineItem;
-    isAnnotationDetailsPanelVisible: boolean;
-    lineItemType: AnnotationGroupType;
-  }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -223,14 +217,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         disableItem$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].origin != 'Automatic'))
+            map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].isAutomaticFitting != true))
           ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
               rows?.length > 0 && rows[0].annotationGroupId != null
-                ? rows[0].origin === 'Automatic'
+                ? rows[0].isAutomaticFitting == true
                   ? this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
                   : this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
@@ -405,14 +399,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             annotationGroupId: linkSuccessResult.annotationGroupId,
           };
           this.selectedRows.next([linkedLineItem]);
-          const lineItemType = this.getLineItemType(linkedLineItem);
-          var linkSnackBarDetails = {
-            isOpen: false,
-            lineItem: linkedLineItem,
-            isAnnotationDetailsPanelVisible: true,
-            lineItemType,
-          };
-          this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
       });
 
@@ -515,10 +501,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
     if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      this.stateService.deleteLineItem(estimateLineItem.id, estimateLineItem.itemDescription);
+      //set annotationGroupId to null to delete automatic fittings using saga. 
+      //there is no implementation for updating annotation after estimateLineItem is deleted, so the annotation will keep the estimateLineItemId that was deleted
+      estimateLineItem.annotationGroupId = null;
       // added deselect to resolve a possible broken state if the audit fails to delete with only one item
       dxGridInstance.deselectAll();
-      return;
     }
 
     this.stateService.startDeleteTakeoff({
@@ -550,13 +537,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   linkAnnotation() {
     const lineItem = this.selectedRows.value[0];
     const lineItemType = this.getLineItemType(lineItem);
-    const linkSnackBarDetails = {
-      isOpen: true,
-      lineItem,
-      isAnnotationDetailsPanelVisible: false,
-      lineItemType,
-    };
-    this.linkAnnotationClicked.emit(linkSnackBarDetails);
+    this.estimateTakeoffFacade.linkAnnotation(lineItem.id, lineItem.itemDescription, lineItemType);
   }
 
   private getLineItemType(lineItem: EstimateLineItem): AnnotationGroupType {

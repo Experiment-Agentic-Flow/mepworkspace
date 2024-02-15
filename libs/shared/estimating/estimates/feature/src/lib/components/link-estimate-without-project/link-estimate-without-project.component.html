@@ -1,0 +1,21 @@
+<ng-container *transloco="let t; read: 'sharedEstimatesFeature'">
+  <div class="connect-logo">
+    <img class="logo" src="/assets/estimation/images/connect-logo.svg" alt="Trimble Connect Logo" />
+  </div>
+  <div class="connect-link-description">
+    {{ t('linkEstimate.messageLeft')
+    }}<b>{{ t('linkEstimate.messageMiddle') }}</b
+    >{{ t('linkEstimate.messageRight') }}
+  </div>
+
+  <div class="project-buttons-container">
+    <button class="project-action-button" id="create-new-connect-project" (click)="createNewProject()">
+      {{ t('linkEstimate.createProject') }}
+    </button>
+    <button class="project-action-button" id="select-existing-connect-project" (click)="selectExistingProject()">
+      {{ t('linkEstimate.selectProject') }}
+    </button>
+  </div>
+</ng-container>
+
+<mep-set-project [projectMode]="setProjectMode" (onClose)="onCloseSetProject()"></mep-set-project>

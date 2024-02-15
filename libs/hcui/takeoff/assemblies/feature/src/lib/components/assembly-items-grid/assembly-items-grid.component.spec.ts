@@ -40,7 +40,8 @@ describe('AssemblyItemsGridComponent', () => {
       size: 'M',
       unitPrice: 1,
       frequency: 1,
-      totalQuantity: 0
+      totalQuantity: 0,
+      laborValues: {},
     },
   ]);
 
@@ -423,7 +424,8 @@ describe('AssemblyItemsGridComponent', () => {
         unitPrice: 1,
         frequency: 1,
         totalQuantity: 1,
-        itemType: 'item-type'
+        itemType: 'item-type',
+        laborValues: {},
       },
     ]);
 
@@ -446,6 +448,7 @@ describe('AssemblyItemsGridComponent', () => {
         size: 'M',
         unitPrice: 1,
         totalQuantity: 1,
+        laborValues: {},
       },
     ]);
   });

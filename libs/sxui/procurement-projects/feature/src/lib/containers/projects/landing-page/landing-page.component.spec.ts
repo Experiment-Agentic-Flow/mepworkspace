@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProcurementProject, BomModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService, MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
@@ -14,6 +14,8 @@ import { StateService } from '../../../application-services/state.service';
 import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
@@ -131,7 +133,21 @@ describe('LandingPageComponent', () => {
         loadOrderSummaries() {}
       });
 
+      const ordersFacadeStub = MockService(OrdersFacade, {
+        ordersBreadcrumbs$: EMPTY,
+      });
+
       TestBed.configureTestingModule({
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          TranslocoLocaleModule
+        ],
         declarations: [
           LandingPageComponent,
           MockComponent(ProjectDetailsComponent),
@@ -144,12 +160,24 @@ describe('LandingPageComponent', () => {
             useFactory: () => projectsFacadeStub,
           },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: StateService, useFactory: () => stateServiceStub }
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       }).compileComponents();
     })
   );
+
+  const mockTranslateObject = (translationKey, translationValue) => {
+    const transloco = TestBed.inject(TranslocoService);
+
+    transloco.translateObject = jasmine
+      .createSpy('translateObject')
+      .withArgs(jasmine.any(String))
+      .and.returnValue(undefined)
+      .withArgs(translationKey)
+      .and.returnValue(translationValue);
+  };
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LandingPageComponent);
@@ -242,6 +270,21 @@ describe('LandingPageComponent', () => {
         expect(component.projectDetails).not.toBeNull();
         expect(functionSpy).not.toHaveBeenCalled();
       });
+  });
+
+  describe('afterViewInit', () => {
+    it('should set breadcrumbs', () => {
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'setOrdersBreadcrumbs');
+      mockTranslateObject('procurementProjects.projects', 'Projects');
+
+      component.ngAfterViewInit();
+
+      expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalled();
+    });
   });
 
   describe('mapToProjectDetails', () => {

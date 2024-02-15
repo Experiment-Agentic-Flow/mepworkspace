@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -22,6 +22,7 @@ export class CategoryScopeComponent {
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
   @Input() key: string;
+  windowName: string;
   fittings: Item[];
   defaultItems: any;
   isSelectBoxVisible = false;
@@ -68,11 +69,30 @@ export class CategoryScopeComponent {
     }
   }
 
+  @HostListener('document:contextmenu', ['$event'])
+  onDocumentRightClick(event: MouseEvent) {
+    this.isMenuUpdated = false;
+  }
 
-  updateMenuItems(item){
-    if(!this.isMenuUpdated){
-      this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory);
+  updateMenuItems(item: Item){
+    if(this.isMenuUpdated || !item){
+      return;
     }
+    switch (this.key) {
+      case 'src': {
+        this.windowName = 'ManageMode';
+        break;
+      }
+      case 'adf': {
+        this.windowName = 'AddFittings';
+        break;
+      }
+      case 'sp': {
+        this.windowName = 'Dockable';
+        break;
+      }
+    }
+    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName);
     this.isMenuUpdated = true;
   }
 

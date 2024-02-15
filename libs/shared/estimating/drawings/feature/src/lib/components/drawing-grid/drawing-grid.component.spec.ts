@@ -27,7 +27,6 @@ import { ScalesService } from '../../services/scales.service';
 import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
-import { SetProjectComponent } from '../set-project/set-project.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { DrawingGridComponent } from './drawing-grid.component';
 
@@ -176,7 +175,6 @@ describe('DrawingGridComponent', () => {
         MockComponent(AddDrawingsComponent),
         MockComponent(ConnectDrawingsDropdownFoldersComponent),
         MockComponent(AddDrawingsWithoutConnectComponent),
-        MockComponent(SetProjectComponent),
         DxPopupTestDoubleComponent,
         DevExtremeFileUploaderStubComponent,
         DxContextMenuDoubleComponent,
@@ -1591,44 +1589,6 @@ describe('DrawingGridComponent', () => {
       component.toggleAddDrawingModal();
 
       expect(component.isAddDrawingsModalVisible).toEqual(false);
-    });
-  });
-
-  describe('createNewProject', () => {
-    it('should call createNewProject when createNewProject is called', () => {
-      createComponent();
-      component.isAddDrawingsModalVisible = true;
-      spyOn(component, 'toggleAddDrawingModal').and.callThrough();
-
-      component.createNewProject();
-
-      expect(component.setProjectMode).toEqual('create');
-      expect(component.toggleAddDrawingModal).toHaveBeenCalled();
-      expect(component.isAddDrawingsModalVisible).toBeFalse();
-    });
-  });
-
-  describe('selectExistingProject', () => {
-    it('should call selectExistingProject when selectExistingProject is called', () => {
-      createComponent();
-      component.isAddDrawingsModalVisible = true;
-      spyOn(component, 'toggleAddDrawingModal').and.callThrough();
-
-      component.selectExistingProject();
-
-      expect(component.setProjectMode).toEqual('select');
-      expect(component.toggleAddDrawingModal).toHaveBeenCalled();
-      expect(component.isAddDrawingsModalVisible).toBeFalse();
-    });
-  });
-
-  describe('onCloseSetProject', () => {
-    it('should call onCloseSetProject when onCloseSetProject is called', () => {
-      createComponent();
-
-      component.onCloseSetProject();
-
-      expect(component.setProjectMode).toBeUndefined();
     });
   });
 
