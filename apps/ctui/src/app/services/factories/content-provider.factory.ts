@@ -12,6 +12,7 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
+import { ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Injectable({
   providedIn: 'root',
@@ -96,18 +97,18 @@ export class ContentProviderFactory {
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.appSettingsFacade.selectedIndustries$,
-      this.assembliesFacade.selectedIndustry$,
+      this.assembliesFacade.selectedCategories$,
     ]).pipe(
       take(1),
       map(
-        ([isUKLicense, industries, selectedIndustry]: [
+        ([isUKLicense, industries, selectedCategories]: [
           boolean,
           DiscriminatorIndustry[],
-          DiscriminatorIndustry
+          ListCategories
         ]) => {
           const contentProviders: ContentProvider[] = [];
           if (isUKLicense) {
-            switch (this.provideSelectedIndustry(industries, selectedIndustry)) {
+            switch (this.provideSelectedIndustry(industries, selectedCategories.industry)) {
               case DiscriminatorIndustry.Electrical: {
                 contentProviders.push(this.discoveryUKElectricalProvider);
                 break;
@@ -118,7 +119,7 @@ export class ContentProviderFactory {
               }
             }
           } else {
-            switch (this.provideSelectedIndustry(industries, selectedIndustry)) {
+            switch (this.provideSelectedIndustry(industries, selectedCategories.industry)) {
               case DiscriminatorIndustry.Electrical: {
                 contentProviders.push(this.discoveryNAElectricalProvider);
                 break;

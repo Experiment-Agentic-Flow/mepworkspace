@@ -16,7 +16,6 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies-new';
 export interface AssembliesState {
   lists: UiContentList[];
   selectedCategories: ListCategories;
-  selectedIndustry: string;
   assemblyItems: AssemblyItem[];
   selectedAssembly: Assembly;
   error: any;
@@ -42,7 +41,6 @@ export interface AssembliesPartialState {
 export const initialState: AssembliesState = {
   lists: [],
   selectedCategories: null,
-  selectedIndustry: null,
   selectedList: null,
   assemblyItems: [],
   selectedAssembly: null,
@@ -140,16 +138,8 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.setSelectedCategories, (state, action) => {
     return {
       ...state,
-      selectedCategories: action.categories,
-      selectedIndustry: action.industry,
+      selectedCategories: action.categories
     }
-  }),
-  on(AssembliesActions.getRootListsSuccess, (state, action) => {
-    return {
-      ...state,
-      isRootListsLoaded: action.lists.length > 0,
-      lists: action.lists,
-    };
   }),
   on(AssembliesActions.loadLists, (state) => ({
     ...state,
@@ -186,13 +176,24 @@ const assembliesReducer = createReducer(
     error: null,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.createListSuccess, (state, action) => ({
-    ...state,
-    lists: [action.newList, ...state.lists],
-    error: null,
-    saveListStatus: ListStatusMode.Done,
-    isSpinnerVisible: false,
-  })),
+  on(AssembliesActions.createListSuccess, (state, action) => {
+    const existingLists = state.lists.map((list) => {
+      if (list.id === action.newList.parentId) {
+        return {
+          ...list,
+          hasChildren: true,
+        };
+      }
+      return list;
+    });
+    return {
+      ...state,
+      lists: [action.newList, ...existingLists],
+      error: null,
+      saveListStatus: ListStatusMode.Done,
+      isSpinnerVisible: false,
+    };
+  }),
   on(AssembliesActions.createListFailure, (state, action) => ({
     ...state,
     error: action.error,
@@ -315,7 +316,7 @@ const assembliesReducer = createReducer(
   }),
   on(AssembliesActions.selectList, (state, action) => {
     let selectedLists = { ...state.selectedLists };
-    selectedLists[state.selectedIndustry] = action.selectedList.id;
+    selectedLists[state.selectedCategories.industry] = action.selectedList.id;
 
     return {
       ...state,
