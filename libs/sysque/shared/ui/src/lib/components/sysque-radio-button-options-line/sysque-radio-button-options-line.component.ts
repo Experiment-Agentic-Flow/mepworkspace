@@ -14,9 +14,9 @@ import { SysqueRadioButtonVM } from '../../models/sysque-radio-button-vm';
 export class SysqueRadioButtonOptionsLineComponent implements OnInit{
   @Input() label: string;
   @Input() radioGroupItems: SysqueRadioButtonVM[]; 
-  @Output() valueChanged = new EventEmitter<any>();
+  @Output() valueChanged = new EventEmitter<string>();
 
-  items: any[] = [];
+  items: string[] = [];
   value: string = "";
   
   ngOnInit(): void {
@@ -26,8 +26,8 @@ export class SysqueRadioButtonOptionsLineComponent implements OnInit{
     this.value = this.radioGroupItems.find(x => x.isChecked)?.label;
   }
 
-  onValueChanged($event: any) {
-    this.value = $event.value;
+  onValueChanged($event: string) {
+    this.value = $event;
     this.valueChanged.emit($event);
   }
 }

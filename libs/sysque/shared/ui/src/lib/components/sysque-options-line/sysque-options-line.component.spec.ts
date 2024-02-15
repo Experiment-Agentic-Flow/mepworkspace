@@ -25,8 +25,8 @@ describe('SysqueOptionsLineComponent', () => {
 
   it('should create items from sysqueOption array', () => {
     component.sysqueOption = [
-      { title: 'title1', content: CableTrayComponent, expended:false, enabled: true},
-      { title: 'title2', content: CableTrayComponent, expended:true, enabled: false }
+      { title: 'title1', content: CableTrayComponent, expanded:false, enabled: true},
+      { title: 'title2', content: CableTrayComponent, expanded:true, enabled: false }
     ];
     component.ngOnInit();
     expect(component.items.length).toBe(2);
@@ -35,15 +35,15 @@ describe('SysqueOptionsLineComponent', () => {
   });
 
   it('should not expand a disabled item', () => {
-    const item = { enabled: false, expanded: true };
+    const item = { title: 'test', content: SysqueOptionsLineComponent, enabled: false, expanded: true };
     component.expandedItem = item;
     component.toggleItem(item);
     expect(item.expanded).toBeFalsy();
   });
 
   it('should collapse the currently expanded item', () => {
-    const item1 = { enabled: true, expanded: true };
-    const item2 = { enabled: true, expanded: false };
+    const item1 = { title: 'test1', content: SysqueOptionsLineComponent, enabled: true, expanded: true };
+    const item2 = { title: 'test2', content: SysqueOptionsLineComponent, enabled: true, expanded: false };
     component.expandedItem = item1;
     component.toggleItem(item2);
     expect(item1.expanded).toBeFalsy();
@@ -52,7 +52,7 @@ describe('SysqueOptionsLineComponent', () => {
   });
 
   it('should collapse the item if it is the currently expanded item', () => {
-    const item = { enabled: true, expanded: true };
+    const item = { title: 'test', content: SysqueOptionsLineComponent, enabled: true, expanded: true };
     component.expandedItem = item;
     component.toggleItem(item);
     expect(item.expanded).toBeFalsy();
@@ -60,7 +60,7 @@ describe('SysqueOptionsLineComponent', () => {
   });
 
   it('should expand the item if it is not the currently expanded item', () => {
-    const item = { enabled: true, expanded: false };
+    const item = { title: 'test', content: SysqueOptionsLineComponent, enabled: true, expanded: false };
     component.expandedItem = null;
     component.toggleItem(item);
     expect(item.expanded).toBeTruthy();
@@ -69,19 +69,19 @@ describe('SysqueOptionsLineComponent', () => {
 
   it('should emit itemToggled event when an item is toggled', () => {
     jest.spyOn(component.itemToggled, 'emit');
-    const item = { enabled: true, expanded: false };
+    const item = { title: 'test', content: SysqueOptionsLineComponent, enabled: true, expanded: false };
     component.toggleItem(item);
     expect(component.itemToggled.emit).toHaveBeenCalledWith(item);
   });
 
   it('should update value and emit event when onValueChanged is called', () => {
     component.sysqueOption = [
-      { title: 'title1', content: CableTrayComponent, expended:false, enabled: true},
-      { title: 'title2', content: CableTrayComponent, expended:true, enabled: false }
+      { title: 'title1', content: CableTrayComponent, expanded:false, enabled: true},
+      { title: 'title2', content: CableTrayComponent, expanded:true, enabled: false }
     ] as SysqueOptionLineVM[];
     jest.spyOn(component.switchClicked, 'emit');
     component.onSwitchClick(component.sysqueOption[0]);
-    expect(component.switchClicked.emit).toHaveBeenCalledWith({ title: 'title1', content: CableTrayComponent, expended:false, enabled: true});
+    expect(component.switchClicked.emit).toHaveBeenCalledWith({ title: 'title1', content: CableTrayComponent, expanded:false, enabled: true});
   });
 
 });

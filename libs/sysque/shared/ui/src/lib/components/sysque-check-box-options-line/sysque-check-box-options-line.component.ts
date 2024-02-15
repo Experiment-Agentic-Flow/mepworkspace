@@ -13,8 +13,8 @@ import { SysqueCheckBoxVM } from '../../models/sysque-check-box-vm';
 export class SysqueCheckboxOptionsLineComponent implements OnInit{
   @Input() label: string;
   @Input() checkboxItems: SysqueCheckBoxVM[];
-  @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
-  items: any[] = [];
+  @Output() valueChanged: EventEmitter<SysqueCheckBoxVM> = new EventEmitter<SysqueCheckBoxVM>();
+  items: SysqueCheckBoxVM[] = [];
 
   ngOnInit(): void {
       for(let value of this.checkboxItems){
@@ -22,7 +22,7 @@ export class SysqueCheckboxOptionsLineComponent implements OnInit{
       }
   }
 
-  onValueChanged($event: any, label: string) {
-    this.valueChanged.emit({value: $event.value, label: label});
+  onValueChanged(value: boolean, label: string) {
+    this.valueChanged.emit({isChecked: value, label: label});
   }
 }

@@ -14,16 +14,16 @@ export class SysqueNumberBoxOptionsLineComponent implements OnInit{
   @Input() label: string;
   @Input() numberBoxItems: SysqueNumberBoxVM[];
   @Input() showSpinButtons: boolean;
-  @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() valueChanged: EventEmitter<{value: number, label: string}> = new EventEmitter<{value: number, label: string}>();
 
-  items: any[] = [];
+  items: unknown[] = [];
   ngOnInit(): void {
     for(let value of this.numberBoxItems){
       this.items.push({label: value.label, value: value.value, isMetric: value.isMetric, unit: value.isMetric? '0#mm' : '0#"'});
     }
   }
 
-  onValueChanged($event: any, label: string) {
-    this.valueChanged.emit({value: $event.value, label: label});
+  onValueChanged($event: number, label: string) {
+    this.valueChanged.emit({value: $event, label: label});
   }
 }

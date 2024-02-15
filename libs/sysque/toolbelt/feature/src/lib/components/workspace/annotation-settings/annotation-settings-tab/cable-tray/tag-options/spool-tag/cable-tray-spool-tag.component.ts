@@ -110,28 +110,28 @@ export class CableTraySpoolTagComponent implements OnInit{
 
   }
 
-  onPlacementValueChanged(event: any) {
-    this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, event.value);
+  onPlacementValueChanged(item: string) {
+    this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item);
   }
 
-  onOffsetValueChanged(event: { label: string, value: number }) {
-    this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, event.label, event.value);
+  onOffsetValueChanged(item: {label: string, value: number}) {
+    this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item.label, item.value);
   }
 
-  onOccurrenceValueChanged(event: any) {
-    this.propertiesSelectedValue = event.value;
-    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, event.label, event.value);
+  onOccurrenceValueChanged(item: SysqueCheckBoxVM) {
+    this.propertiesSelectedValue = item.label;
+    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item.label, item.isChecked);
   }
 
-  onPropertiesValueChanged(event: { label: string, value: boolean }) {
-    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, event.label, event.value);
+  onPropertiesValueChanged(item: SysqueCheckBoxVM) {
+    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item.label, item.isChecked);
   }
 
-  onIgnoreStraightValueChanged(event: { label: string, value: number }) {
-    this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, event.value);
+  onIgnoreStraightValueChanged(item: {label: string, value: number}) {
+    this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item.value);
   }
 
-  onLocationValueChanged(event: any) {
-    this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, event.value);
+  onLocationValueChanged(item: string) {
+    this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item);
   }
 }

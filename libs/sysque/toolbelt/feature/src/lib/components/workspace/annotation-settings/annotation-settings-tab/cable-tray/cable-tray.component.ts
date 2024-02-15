@@ -71,25 +71,25 @@ export class CableTrayComponent implements OnInit {
     this.options = [{
       title: GlobalConstants.SIZE_TAG_NAME,
       content: CableTraySizeTagComponent,
-      expended: true,
+      expanded: true,
       enabled: this.tagsState.sizeTag
     },
     {
       title: GlobalConstants.ELEVATION_TAG_NAME,
       content: CableTrayElevationTagComponent,
-      expended: false,
+      expanded: false,
       enabled: this.tagsState.elevationTag
     },
     {
       title: GlobalConstants.ITEM_NUMBER_TAG_NAME,
       content: CableTrayItemNumberTagComponent,
-      expended: false,
+      expanded: false,
       enabled: this.tagsState.itemNumberTag
     },
     {
       title: GlobalConstants.SPOOL_TAG_NAME,
       content: CableTraySpoolTagComponent,
-      expended: false,
+      expanded: false,
       enabled: this.tagsState.spoolTag
     }
     ];
@@ -98,8 +98,7 @@ export class CableTrayComponent implements OnInit {
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE, this.tagsState);
   }
 
-  onSwitchClicked(event: any) {
-    const item = event as SysqueOptionLineVM;
+  onSwitchClicked(item: SysqueOptionLineVM) {
     switch (item.title) {
       case GlobalConstants.SIZE_TAG_NAME:
         this.tagsState.sizeTag = !item.enabled;

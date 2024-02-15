@@ -111,28 +111,28 @@ export class CableTraySizeTagComponent implements OnInit{
 
   }
 
-  onPlacementValueChanged(event: any) {
-    this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, event.value);
+  onPlacementValueChanged(item: string) {
+    this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item);
   }
 
-  onOffsetValueChanged(event: { label: string, value: number }) {
-    this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, event.label, event.value);
+  onOffsetValueChanged(item: {label: string, value: number}) {
+    this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item.label, item.value);
   }
 
-  onOccurrenceValueChanged(event: any) {
-    this.propertiesSelectedValue = event.value;
-    this.annotationSettingsFacade.setOccurrenceValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, event.value);
+  onOccurrenceValueChanged(label: string) {
+    this.propertiesSelectedValue = label;
+    this.annotationSettingsFacade.setOccurrenceValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, label);
   }
 
-  onPropertiesValueChanged(event: { label: string, value: boolean }) {
-    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, event.label, event.value);
+  onPropertiesValueChanged(item: SysqueCheckBoxVM) {
+    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item.label, item.isChecked);
   }
 
-  onIgnoreStraightValueChanged(event: { label: string, value: number }) {
-    this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, event.value);
+  onIgnoreStraightValueChanged(item: {label: string, value: number}) {
+    this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item.value);
   }
 
-  onLocationValueChanged(event: any) {
-    this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, event.value);
+  onLocationValueChanged(item: string) {
+    this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item);
   }
 }

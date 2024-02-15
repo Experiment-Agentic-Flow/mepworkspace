@@ -39,7 +39,7 @@ describe('SysqueCheckboxOptionsLineComponent', () => {
       {label: 'title2', isChecked: true}
     ] as SysqueCheckBoxVM[];
     jest.spyOn(component.valueChanged, 'emit');
-    component.onValueChanged({value: true}, 'title1');
-    expect(component.valueChanged.emit).toHaveBeenCalledWith({value: true, label: 'title1'});
+    component.onValueChanged(true, 'title1');
+    expect(component.valueChanged.emit).toHaveBeenCalledWith({isChecked: true, label: 'title1'});
   });
 });

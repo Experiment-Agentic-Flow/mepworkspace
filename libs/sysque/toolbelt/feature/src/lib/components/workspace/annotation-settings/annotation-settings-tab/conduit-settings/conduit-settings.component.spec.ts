@@ -11,6 +11,7 @@ import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { Guid } from 'guid-typescript';
 import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
+import { SysqueOptionLineVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-option-line-vm';
 
 
 
@@ -176,10 +177,10 @@ describe('ConduitSettingsComponent', () => {
   it('should set active state for the selected tag in the local storage', () => {
     const item = {
       title: GlobalConstants.SIZE_TAG_NAME,
-      content: 'test',
-      expended: true,
+      content: ConduitSettingsComponent,
+      expanded: true,
       enabled: true
-    };
+    } as SysqueOptionLineVM;
     component.onSwitchClicked(item);
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
@@ -187,10 +188,10 @@ describe('ConduitSettingsComponent', () => {
   it('should set active state for the selected tag in the local storage', () => {
     const item = {
       title: GlobalConstants.ELEVATION_TAG_NAME,
-      content: 'test',  
-      expended: true,
+      content: ConduitSettingsComponent,
+      expanded: true,
       enabled: true
-    };
+    } as SysqueOptionLineVM;
     component.onSwitchClicked(item);
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   }
@@ -199,10 +200,10 @@ describe('ConduitSettingsComponent', () => {
   it('should set active state for the selected tag in the local storage', () => {
     const item = {
       title: GlobalConstants.ITEM_NUMBER_TAG_NAME,
-      content: 'test',
-      expended: true,
+      content: ConduitSettingsComponent,
+      expanded: true,
       enabled: true
-    };
+    } as SysqueOptionLineVM;
     component.onSwitchClicked(item);
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
@@ -210,10 +211,10 @@ describe('ConduitSettingsComponent', () => {
   it('should set active state for the selected tag in the local storage', () => {
     const item = {
       title: GlobalConstants.SPOOL_TAG_NAME,
-      content: 'test',    
-      expended: true,
+      content: ConduitSettingsComponent,
+      expanded: true,
       enabled: true
-    };
+    } as SysqueOptionLineVM;
     component.onSwitchClicked(item);
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
@@ -221,10 +222,10 @@ describe('ConduitSettingsComponent', () => {
   it('should set active state for the selected tag in the local storage', () => {
     const item = {
       title: GlobalConstants.SIZE_TAG_NAME,
-      content: 'test',
-      expended: true,
-      enabled: false  
-    };
+      content: ConduitSettingsComponent,
+      expanded: true,
+      enabled: false
+    } as SysqueOptionLineVM;
     component.onSwitchClicked(item);
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
@@ -232,10 +233,10 @@ describe('ConduitSettingsComponent', () => {
   it('should set active state for the selected tag in the local storage', () => {
     const item = {
       title: GlobalConstants.ELEVATION_TAG_NAME,
-      content: 'test',
-      expended: true,
+      content: ConduitSettingsComponent,
+      expanded: true,
       enabled: false
-    };
+    } as SysqueOptionLineVM;
     component.onSwitchClicked(item);
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
@@ -243,10 +244,10 @@ describe('ConduitSettingsComponent', () => {
   it('should set active state for the selected tag in the local storage', () => {
     const item = {
       title: GlobalConstants.ITEM_NUMBER_TAG_NAME,
-      content: 'test',
-      expended: true,
+      content: ConduitSettingsComponent,
+      expanded: true,
       enabled: false
-    };
+    } as SysqueOptionLineVM;
     component.onSwitchClicked(item);
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
@@ -254,10 +255,10 @@ describe('ConduitSettingsComponent', () => {
   it('should set active state for the selected tag in the local storage', () => {
     const item = {
       title: GlobalConstants.SPOOL_TAG_NAME,
-      content: 'test',
-      expended: true,
+      content: ConduitSettingsComponent,
+      expanded: true,
       enabled: false
-    };
+    } as SysqueOptionLineVM;
     component.onSwitchClicked(item);
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });

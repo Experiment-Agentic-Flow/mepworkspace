@@ -7,7 +7,7 @@
             [placeholder]="placeholder" 
             [width]="width" 
             [height]="height" 
-            (valueChanged)="onValueChanged($event)"
+            (valueChanged)="onValueChanged($event.value)"
             [value]="selectedValue">
             [ngClass]="cssClass"
         </sysque-select-box>

@@ -208,37 +208,37 @@ describe('CableTraySpoolTagComponent', () => {
 
   it('should call setPlacementValueToStorage', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setPlacementValueToStorage');
-    component.onPlacementValueChanged({ value: 'test' });
+    component.onPlacementValueChanged('test');
     expect(mockAnnotationSettingsFacade.setPlacementValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setOffsetValueToStorage', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setOffsetValueToStorage');
-    component.onOffsetValueChanged({ label: 'test', value: 1 });
+    component.onOffsetValueChanged({label:'test', value: 1});
     expect(mockAnnotationSettingsFacade.setOffsetValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setOccurrenceValueToStorage', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setOccurrenceValueToStorage');
-    component.onOccurrenceValueChanged({ value: 'test' });
+    component.onOccurrenceValueChanged({ label: 'test', isChecked: true});
     expect(mockAnnotationSettingsFacade.setPropertiesValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setPropertiesValueToStorage', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setPropertiesValueToStorage');
-    component.onPropertiesValueChanged({ label: 'test', value: true });
+    component.onPropertiesValueChanged({ label: 'test', isChecked: true });
     expect(mockAnnotationSettingsFacade.setPropertiesValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setIgnoreStraightsValueToStorage', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setIgnoreStraightsValueToStorage');
-    component.onIgnoreStraightValueChanged({ label: 'test', value: 1 });
+    component.onIgnoreStraightValueChanged({label:'test', value: 1});
     expect(mockAnnotationSettingsFacade.setIgnoreStraightsValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setTagDataToStorageByTagName', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setTagPathValueToStorage');
-    component.onLocationValueChanged({ value: 'test' });
+    component.onLocationValueChanged('test');
     expect(mockAnnotationSettingsFacade.setTagPathValueToStorage).toHaveBeenCalled();
   });
 });

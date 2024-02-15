@@ -42,7 +42,7 @@ describe('SysqueRadiobuttonOptionsLineComponent', () => {
       {label: 'title2', isChecked: true}
     ] as SysqueRadioButtonVM[];
     jest.spyOn(component.valueChanged, 'emit');
-    component.onValueChanged(component.radioGroupItems[0]);
-    expect(component.valueChanged.emit).toHaveBeenCalledWith({label: 'title1', isChecked: false});
+    component.onValueChanged(component.radioGroupItems[0].label);
+    expect(component.valueChanged.emit).toHaveBeenCalledWith('title1');
   });
 });
