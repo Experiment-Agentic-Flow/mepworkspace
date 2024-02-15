@@ -15,7 +15,7 @@ describe('Assemblies Selectors', () => {
 
   beforeEach(() => {
     storeState = {
-      assemblies: { ...initialState },
+      'assemblies-new': { ...initialState }, // TODO replace with assemblies after flag removal
     };
   });
 

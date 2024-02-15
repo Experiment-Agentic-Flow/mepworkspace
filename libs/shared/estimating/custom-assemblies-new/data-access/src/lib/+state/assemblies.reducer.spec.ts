@@ -20,7 +20,6 @@ describe('Assemblies Reducer', () => {
       lists: [],
       assemblyItems: [],
       selectedCategories: {} as ListCategories,
-      selectedIndustry: null,
       selectedList: null,
       selectedAssembly: {} as Assembly,
       error: {},
@@ -980,34 +979,6 @@ describe('Assemblies Reducer', () => {
   //     expect(newState).toEqual({ ...initialState, lists: expectedLists, isRootListsLoaded: true });
   //   });
   // });
-
-  describe('getRootListsSuccess', () => {
-    it('should add the root lists in state and set is root lists loaded on true', () => {
-      const state = Object.freeze({ ...initialState });
-      const expectedLists = [
-        { id: '123', description: 'List1' },
-        { id: '1234', description: 'List2' },
-      ] as UiContentList[];
-      const loadListsAction = AssembliesActions.getRootListsSuccess({
-        lists: expectedLists,
-      });
-
-      const newState = reducer(state, loadListsAction);
-      expect(newState).toEqual({ ...initialState, lists: expectedLists, isRootListsLoaded: true });
-    });
-
-    it('should set is root lists loaded on false if no root lists are loaded', () => {
-      initialState.isRootListsLoaded = true;
-      const state = Object.freeze({ ...initialState });
-      const expectedLists = [] as UiContentList[];
-      const loadListsAction = AssembliesActions.getRootListsSuccess({
-        lists: expectedLists,
-      });
-
-      const newState = reducer(state, loadListsAction);
-      expect(newState).toEqual({ ...initialState, lists: expectedLists, isRootListsLoaded: false });
-    });
-  });
 
   // describe('moveListSuccess', () => {
   //   it('should update list list after a list is moved', () => {

@@ -23,7 +23,6 @@ describe('AssembliesFacade', () => {
     lists: [],
     assemblyItems: [],
     selectedCategories: {} as ListCategories,
-    selectedIndustry: null,
     selectedList: null,
     selectedAssembly: undefined,
     error: null,
@@ -86,14 +85,6 @@ describe('AssembliesFacade', () => {
 
   //   expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadLists({ parentListId: expectedParentId }));
   // });
-
-  it('loadListsEmpty should dispatch a getRootListsEmpty action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.loadListsEmpty();
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getRootListsEmpty());
-  });
 
   // describe('createList', () => {
   //   it(`should dispatch a createList action`, () => {

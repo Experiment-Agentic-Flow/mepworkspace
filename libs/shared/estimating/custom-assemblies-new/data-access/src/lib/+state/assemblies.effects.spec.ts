@@ -30,6 +30,7 @@ import { AssembliesFacade } from './assemblies.facade';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
@@ -45,7 +46,7 @@ describe('AssembliesEffects', () => {
   };
 
   const mockCategories : ListCategories = {
-    industry: 'dummyIndustry',
+    industry: DiscriminatorIndustry.Electrical,
     region: 'dummyRegion',
     rootIdentifier: 'dummyRootIdentifier',
   };
