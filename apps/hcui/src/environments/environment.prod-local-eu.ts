@@ -6,7 +6,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   ...prodEuEnvironment,
-  applicationHome: 'projects',
+  applicationHome: 'all-estimates',
   applicationId: 'mep',
   production: true,
   region: 'EU',

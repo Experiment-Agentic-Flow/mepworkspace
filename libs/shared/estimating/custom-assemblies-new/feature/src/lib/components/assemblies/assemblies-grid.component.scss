@@ -5,8 +5,8 @@
   background: $col_white;
 }
 
-#noFoldersContainer,
-#noSelectedFolderContainer,
+#noListsContainer,
+#noSelectedListContainer,
 #noAssembliesContainer {
   display: flex;
   align-items: center;
@@ -15,8 +15,8 @@
   width: 100%;
 }
 
-#noFoldersCard,
-#noSelectedFolderCard,
+#noListsCard,
+#noSelectedListCard,
 #noAssembliesCard {
   display: flex;
   flex-direction: column;
@@ -31,7 +31,7 @@
   background-position: 50% 16%;
 }
 
-#noSelectedFolderCard {
+#noSelectedListCard {
   background-image: url('/assets/estimation/images/no-selected-folder.svg');
 }
 
@@ -39,7 +39,7 @@
   background-image: url('/assets/estimation/images/sad-faces.svg');
 }
 
-#noFoldersCard {
+#noListsCard {
   background-image: url('/assets/estimation/images/no-selected-folder.svg');
 }
 
@@ -47,13 +47,13 @@
   margin-top: 23%;
 }
 
-#noFoldersMessage,
-#noSelectedFolderMessage {
+#noListsMessage,
+#noSelectedListMessage {
   margin-top: 23%;
 }
 
-#noFoldersMessage,
-#noSelectedFolderMessage,
+#noListsMessage,
+#noSelectedListMessage,
 #noAssembliesMessage {
   display: inline-block;
   width: 100%;
@@ -64,8 +64,8 @@
   user-select: none;
 }
 
-#noFoldersDescription,
-#noSelectedFolderDescription,
+#noListsDescription,
+#noSelectedListDescription,
 #noAssembliesDescription {
   width: 390px;
   text-align: center;
@@ -82,7 +82,7 @@
   }
 }
 
-:host ::ng-deep .dx-item.dx-toolbar-item.dx-toolbar-label.displayFolderName {
+:host ::ng-deep .dx-item.dx-toolbar-item.dx-toolbar-label.displayListName {
   font-size: small;
   font-style: italic;
   .dx-item-content.dx-toolbar-item-content {
