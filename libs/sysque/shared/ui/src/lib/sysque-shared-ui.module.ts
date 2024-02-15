@@ -6,11 +6,15 @@ import {
   DxSelectBoxModule,
   DxTabPanelModule,
   DxTabsModule,
-  DxTemplateModule, 
+  DxTemplateModule,
   DxProgressBarModule,
   DxTooltipModule,
   DxScrollViewModule,
   DxButtonModule,
+  DxNumberBoxModule,
+  DxRadioGroupModule,
+  DxCheckBoxModule,
+  DxTextBoxModule,
 } from 'devextreme-angular';
 
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
@@ -24,6 +28,11 @@ import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
 import { SysqueProgressBarComponent } from './components/sysque-progress-bar/sysque-progress-bar.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
+import { SysqueDropdownOptionsLineComponent } from './components/sysque-dropdown-options-line/sysque-dropdown-options-line.component';
+import { SysqueRadioButtonOptionsLineComponent } from './components/sysque-radio-button-options-line/sysque-radio-button-options-line.component';
+import { SysqueLocationOptionsLineComponent } from './components/sysque-location-options-line/sysque-location-options-line.component';
+import { SysqueCheckboxOptionsLineComponent } from './components/sysque-check-box-options-line/sysque-check-box-options-line.component';
+import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-box-options-line/sysque-number-box-options-line.component';
 
 @NgModule({
   imports: [
@@ -38,6 +47,10 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     DxScrollViewModule,
     DxProgressBarModule,
     DxButtonModule,
+    DxNumberBoxModule,
+    DxRadioGroupModule,
+    DxCheckBoxModule,
+    DxTextBoxModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -52,7 +65,12 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     SysqueMsgPopupComponent,
     SysqueProgressBarComponent,
     ContextMenuComponent,
-    SysqueOptionsLineComponent
+    SysqueOptionsLineComponent,
+    SysqueDropdownOptionsLineComponent,
+    SysqueNumberBoxOptionsLineComponent,
+    SysqueRadioButtonOptionsLineComponent,
+    SysqueCheckboxOptionsLineComponent,
+    SysqueLocationOptionsLineComponent,
   ],
   exports: [
     SysQuePopupComponent,
@@ -68,7 +86,12 @@ import { ContextMenuComponent } from './components/context-menu/context-menu.com
     DxButtonModule,
     SysqueProgressBarComponent,
     ContextMenuComponent,
-    SysqueOptionsLineComponent
+    SysqueOptionsLineComponent,
+    SysqueDropdownOptionsLineComponent,
+    SysqueNumberBoxOptionsLineComponent,
+    SysqueRadioButtonOptionsLineComponent,
+    SysqueCheckboxOptionsLineComponent,
+    SysqueLocationOptionsLineComponent
   ],
 })
 export class SysQueSharedUiModule {}

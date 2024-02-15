@@ -44,7 +44,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   itemTypesList$: Observable<string[]>;
   manufacturersList$: Observable<string[]>;
   selectCachedCreateCustomItemFormData$: Observable<CustomItemFormModel>;
-  isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   selectedPartId: string;

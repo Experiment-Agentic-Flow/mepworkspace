@@ -148,6 +148,11 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.UploadDrawings(drawings);
     }
 
+    public void UploadAnyDrawingToDocumentManager(string drawingFileName, FileExtension fileExtension)
+    {
+      _drawingsPage.UploadDrawingToDocumentManager(drawingFileName, fileExtension);
+    }
+
     public void UploadDrawingsAndWaitToBeUploaded(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
     {
       UploadAnyDrawings(drawings);
@@ -155,6 +160,18 @@ namespace MEP.automation.drawingUpload.Helper
       {
         WaitForDrawingToBeUploaded(drawing.fileName);
       }
+    }
+
+    public void UploadFromDocumentManagerToJob(string drawingName)
+    {
+      _drawingsPage.ClickAddDrawingsButton();
+      _waitHelper.PowerNap("large");
+      _drawingsPage.ClickRootFolder(0);
+      _waitHelper.PowerNap("large");
+      _drawingsPage.ClickFileItemLabel(0);
+      _waitHelper.PowerNap("large");
+      _drawingsPage.ClickAddDrawingsConfirmButton();
+      WaitForDrawingToBeUploaded(drawingName);
     }
 
     public void WaitForDrawingToBeUploaded(string drawingName)

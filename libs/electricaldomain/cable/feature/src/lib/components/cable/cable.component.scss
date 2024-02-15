@@ -1,0 +1,13 @@
+@import '../../../../../../common/styles/common.styles.scss';
+
+.cable-label-text {
+    color: var(--Neutral-Gray-8, #464B52);
+
+    /* Standard/Small Body */
+    font-family: "Open Sans";
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 18px; /* 150% */
+    letter-spacing: 0.018px;
+}

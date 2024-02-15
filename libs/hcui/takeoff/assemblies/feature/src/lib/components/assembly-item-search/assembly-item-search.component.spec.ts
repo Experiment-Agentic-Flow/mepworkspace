@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
@@ -39,7 +39,15 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     takeoffAssembliesFeatureStateServiceInterfaceStub.featureSaveEditedAssembly$ = of(true);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         AssemblyItemSearchComponent,
         SliderPanelTestDoubleComponent,
@@ -48,7 +56,6 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
         MockComponent(CustomItemGridComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: TakeoffAssembliesFeatureStateServiceInterface,
           useFactory: () => takeoffAssembliesFeatureStateServiceInterfaceStub,
@@ -85,7 +92,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       fixture.detectChanges();
 
       expect(component.libraryContentSearchOptions.actions.addSearchItem.text).toEqual(
-        'en.assembliesTakeoffFeature.assemblyItemSearch.add'
+        'assembliesTakeoffFeature.assemblyItemSearch.add'
       );
     });
 

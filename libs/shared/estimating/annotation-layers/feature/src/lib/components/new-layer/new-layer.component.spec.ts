@@ -2,7 +2,7 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { TRANSLOCO_CONFIG, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxSelectBoxModule } from 'devextreme-angular';
 import { MockModule, MockService } from 'ng-mocks';
@@ -44,14 +44,22 @@ describe('NewLayerComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxSelectBoxModule), TranslocoTestingModule, MockModule(AngularSvgIconModule.forRoot())],
+      imports: [MockModule(DxSelectBoxModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        MockModule(AngularSvgIconModule.forRoot())
+      ],
       declarations: [NewLayerComponent, FormGroupStubDirective, UniqueItemNameStubDirective],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
         TranslocoModule,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

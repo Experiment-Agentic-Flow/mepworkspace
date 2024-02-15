@@ -1,0 +1,20 @@
+.conduit-settings-container {
+    display: flex;
+    padding: 30px;
+}
+
+.image-container {
+    width: 707px;
+    height: 720px;
+    margin-left: 40px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    border: 1px solid var(--Light-Stroke-Color-Card-Stroke-Default, rgba(0, 0, 0, 0.06));
+}
+
+.image {
+    width: 654px;
+    height: 502px;
+    padding-left: 40px;
+    margin-top: 90px;
+}

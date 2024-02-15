@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { OrderListGridColumnDefinition } from './order-list-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { OrderListGridConfig } from './order-list-grid-config';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 describe('OrderListGridConfig', () => {
   beforeEach(() => {
     const orderListGridColumnDefinition = MockService(OrderListGridColumnDefinition, {
@@ -42,11 +42,18 @@ describe('OrderListGridConfig', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         OrderListGridConfig,
         { provide: OrderListGridColumnDefinition, useFactory: () => orderListGridColumnDefinition },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     });
   });
@@ -85,6 +92,6 @@ describe('OrderListGridConfig', () => {
 
     expect(options.searchPanel.visible).toEqual(true);
     expect(options.searchPanel.width).toEqual(265);
-    expect(options.searchPanel.placeholder).toEqual('en.orders.search');
+    expect(options.searchPanel.placeholder).toEqual('orders.search');
   });
 });

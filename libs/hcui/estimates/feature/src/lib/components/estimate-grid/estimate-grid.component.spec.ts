@@ -10,7 +10,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -118,7 +118,16 @@ describe('HcuiEstimateGridComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule
+      ],
       declarations: [
         HcuiEstimateGridComponent,
         MockComponent(EstimateGridComponent),
@@ -126,7 +135,6 @@ describe('HcuiEstimateGridComponent', () => {
         MockComponent(MepToolbarComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },

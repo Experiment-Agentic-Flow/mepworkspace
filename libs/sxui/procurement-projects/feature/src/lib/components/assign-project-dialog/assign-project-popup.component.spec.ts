@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormBuilder } from '@angular/forms';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
@@ -30,9 +30,17 @@ describe('AssignProjectPopupComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [AssignProjectPopupComponent],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
       ],

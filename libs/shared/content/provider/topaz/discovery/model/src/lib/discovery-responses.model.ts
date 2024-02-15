@@ -16,6 +16,7 @@ export class DiscoveryProduct {
   line: string;
   class: string;
   type: string;
+  installationType: string;
   manufacturerName: string;
   parentManufacturer: string;
   description: string;
@@ -36,6 +37,7 @@ export class DiscoveryContributor {
   provider: string;
   version: string;
   data: AccubidData | TraserData | LuckinsData;
+  labor?: DiscoveryLabor;
   pricing?: DiscoveryPricing;
   files: any[];
 }
@@ -79,6 +81,21 @@ export class LuckinsData {
   uomQuantity: number;
 }
 
+export class NECAData {
+  ratePik?: number;
+  divisionClass?: string;
+  sectionClass?: string;
+  subSectionClass?: string;
+  classHeader?: string;
+  rateDescription?: string;
+  normalRate?: number;
+  difficultRate?: number;
+  veryDifficultRate?: number;
+  uom?: string;
+  uomQuantity?: number;
+  notes?: string;
+}
+
 export class TopazMultipleItemResponse {
   requestCount: number;
   missingCount: number;
@@ -91,4 +108,10 @@ export class DiscoveryPricing {
   uomQuantity?: number;
   uom?: string;
   currencyCode?: string;
+}
+
+
+export class DiscoveryLabor {
+  rates?: { type: 'com' | 'wam', value: number}[]
+  uomQuantity?: number;
 }

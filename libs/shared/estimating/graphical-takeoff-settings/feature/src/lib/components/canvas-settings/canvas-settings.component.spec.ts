@@ -53,7 +53,13 @@ describe('CanvasSettingsComponent', () => {
         MockModule(ColorPickerModule),
         FormsModule,
         ReactiveFormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
       ],
       declarations: [CanvasSettingsComponent, MockComponent(ToggleButtonComponent)],
       providers: [

@@ -3,7 +3,7 @@ import { SimpleChange } from '@angular/core';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
 import { EditSpacerComponent } from './edit-spacer.component';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ChangeMethod, ChangeModel, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 
 describe('EditSpacerComponent', () => {
@@ -12,10 +12,18 @@ describe('EditSpacerComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, UiCommonModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        UiCommonModule
+      ],
       declarations: [EditSpacerComponent],
       providers: [      
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
   });

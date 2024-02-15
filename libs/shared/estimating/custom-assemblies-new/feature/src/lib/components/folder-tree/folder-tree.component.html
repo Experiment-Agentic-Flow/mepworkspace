@@ -1,0 +1,72 @@
+<div [mepSpinner]="isSpinnerVisible" mepSpinnerSize="medium" mepSpinnerPosition="centre" id="folder-tree-container">
+  <mep-toolbar id="assembliesFoldersActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+
+  <div class="separator"></div>
+  <div id="createFolderControl">
+    <mep-manage-folder
+      (closeManageFolderPopUp)="onClosePopup()"
+      (folderAdded)="onFolderAdded($event)"
+      [isPopUpVisible]="isManageFolderPopUpVisible"
+      (folderEdited)="onFolderEdited($event)"
+      [isEditFolder]="isEditFolder"
+    >
+    </mep-manage-folder>
+  </div>
+  <dx-tree-list
+    #treeList
+    id="assembliesTreeList"
+    [dataSource]="assembliesFoldersDataSource"
+    [noDataText]="noDataText"
+    keyExpr="id"
+    parentIdExpr="parentId"
+    hasItemsExpr="hasItems"
+    [showColumnHeaders]="false"
+    (onSelectionChanged)="onSelectionChanged($event)"
+    (onRowCollapsed)="onRowCollapsed($event)"
+    (onRowExpanding)="onRowExpanding($event)"
+    (onContentReady)="onContentReady()"
+    [expandedRowKeys]="folderIdsToExpand"
+    [selectedRowKeys]="[selectedFolder?.id]"
+    (onCellClick)="onCellClick($event)"
+    [rootValue]="rootValue"
+    [autoNavigateToFocusedRow]="true"
+    focusedRowEnabled="true"
+    [focusedRowKey]="selectedFolder?.id"
+  >
+    <dxo-row-dragging [allowDropInsideItem]="true" [allowReordering]="false" [showDragIcons]="false"></dxo-row-dragging>
+    <dxo-selection mode="single"></dxo-selection>
+    <dxi-column dataField="id" [visible]="false"></dxi-column>
+    <dxi-column dataField="parentId" [visible]="false"></dxi-column>
+    <dxi-column dataField="folderName" [visible]="true" cellTemplate="defaultCell"></dxi-column>
+    <dxi-column
+      dataField="_"
+      [visible]="true"
+      fixed="true"
+      fixedPosition="right"
+      width="20"
+      cellTemplate="selectedFolderCheckMarkCellTemplate"
+    ></dxi-column>
+    <dxo-load-panel [enabled]="false"> </dxo-load-panel>
+
+    <div *dxTemplate="let cell of 'selectedFolderCheckMarkCellTemplate'">
+      <i
+        *ngIf="isRowSelected(cell.key, cell.component)"
+        class="ticons ticons-check"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-id]="cell.data.id"
+        [attr.data-test-parentId]="cell.data.parentId"
+        [attr.data-test-name]="cell.data.folderName"
+      ></i>
+    </div>
+
+    <div
+      *dxTemplate="let cell of 'defaultCell'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-id]="cell.data.id"
+      [attr.data-test-parentId]="cell.data.parentId"
+      [attr.data-test-field]="cell.column.dataField"
+    >
+      {{ cell.text }}
+    </div>
+  </dx-tree-list>
+</div>

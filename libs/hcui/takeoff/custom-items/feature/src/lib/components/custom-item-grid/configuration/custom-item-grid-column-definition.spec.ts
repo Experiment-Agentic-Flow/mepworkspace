@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
@@ -11,11 +11,18 @@ describe('CustomItemGridColumnDefinition', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         CustomItemGridColumnDefinition,
         { provide: CustomItemValidationService, useFactory: () => customItemValidationService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

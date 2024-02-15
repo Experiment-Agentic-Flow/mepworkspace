@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
@@ -20,10 +20,18 @@ describe('OverlaySettingsComponent', () => {
     canvasManager = MockService(CanvasManager);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), MockModule(ColorPickerModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, MockModule(ColorPickerModule)
+      ],
       declarations: [OverlaySettingsComponent, MockComponent(ToggleButtonComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: StateService, useFactory: () => stateServiceMock },
       ],

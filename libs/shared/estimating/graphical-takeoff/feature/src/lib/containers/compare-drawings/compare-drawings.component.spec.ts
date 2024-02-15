@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -78,7 +78,16 @@ describe('CompareDrawingsComponent', () => {
     dialogService = MockService(MepDialogService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DevextremeTestDoublesModule
+      ],
       declarations: [
         CompareDrawingsComponent,
         MockComponent(CompareDrawingsToolbarComponent),
@@ -88,7 +97,6 @@ describe('CompareDrawingsComponent', () => {
       ],
       providers: [
         DrawingCompareSnackbarService,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: AnnotationsConfig, useFactory: () => annotationsConfig },
         { provide: CanvasManager, useValue: canvasManager },
@@ -429,7 +437,7 @@ describe('CompareDrawingsComponent', () => {
 
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: true,
-        message: 'en.sharedAnnotations.drawingCompare.completeMsg',
+        message: 'sharedAnnotations.drawingCompare.completeMsg',
       });
     });
 
@@ -440,7 +448,7 @@ describe('CompareDrawingsComponent', () => {
 
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: false,
-        message: 'en.sharedAnnotations.drawingCompare.failedMsg',
+        message: 'sharedAnnotations.drawingCompare.failedMsg',
       });
     });
   });
@@ -928,17 +936,17 @@ describe('CompareDrawingsComponent', () => {
               dialogMinHeight: '120px',
               dialogWidth: '400px',
               message:
-                'en.sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1 ' +
-                '"Revised_drawing" en.sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2',
-              primaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
-              secondaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
+                'sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1 ' +
+                '"Revised_drawing" sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2',
+              primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
+              secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
             });
 
             expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(expectedOverlay, true);
             expect(stateService.swapDrawings).toHaveBeenCalledWith(
               'orig_1234',
               'rev_5678',
-              'Original_Drawing_en.sharedAnnotations.drawingCompare.old',
+              'Original_Drawing_sharedAnnotations.drawingCompare.old',
               { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }
             );
             expect(annotationsFacade.cloneAndUnlinkAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678');
@@ -1060,7 +1068,7 @@ describe('CompareDrawingsComponent', () => {
       expect(swapDrawingsSpy).toHaveBeenCalledWith(
         'orig_1234',
         'rev_5678',
-        'Original_Drawing_en.sharedAnnotations.drawingCompare.old',
+        'Original_Drawing_sharedAnnotations.drawingCompare.old',
         returnedMatrix
       );
     });
@@ -1385,9 +1393,9 @@ describe('CompareDrawingsComponent', () => {
             dialogHeight: 'auto',
             dialogMinHeight: '120px',
             dialogWidth: 'auto',
-            message: 'en.sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
-            primaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
-            secondaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
+            message: 'sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
+            primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
+            secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
           });
           expect(stateService.replaceDrawingOverlay).toHaveBeenCalledWith(overlayResult);
           expect(component.modal.instance.hide).toHaveBeenCalled();
@@ -1446,9 +1454,9 @@ describe('CompareDrawingsComponent', () => {
             dialogHeight: 'auto',
             dialogMinHeight: '120px',
             dialogWidth: 'auto',
-            message: 'en.sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
-            primaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
-            secondaryButtonText: 'en.sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
+            message: 'sharedAnnotations.drawingCompare.deleteExistingOverlayMessage',
+            primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
+            secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
           });
           expect(stateService.replaceDrawingOverlay).not.toHaveBeenCalledWith(overlayResult);
           expect(component.modal.instance.hide).toHaveBeenCalled();

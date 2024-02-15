@@ -4,7 +4,7 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -31,7 +31,13 @@ describe('CreateEditLayerTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
@@ -39,7 +45,6 @@ describe('CreateEditLayerTemplateComponent', () => {
       providers: [
         { provide: LayersFacade, useValue: layersFacade },
         { provide: TranslocoService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
@@ -67,10 +72,10 @@ describe('CreateEditLayerTemplateComponent', () => {
 
       expect(component.industriesDataSource.store().key()).toEqual('key');
       expect(industries).toEqual([
-        { key: 'Electrical', value: 'en.layersFeature.layerTemplates.electrical' },
-        { key: 'Mechanical', value: 'en.layersFeature.layerTemplates.mechanical' },
-        { key: 'HVAC', value: 'en.layersFeature.layerTemplates.hvac' },
-        { key: 'ICT', value: 'en.layersFeature.layerTemplates.ict' },
+        { key: 'Electrical', value: 'layersFeature.layerTemplates.electrical' },
+        { key: 'Mechanical', value: 'layersFeature.layerTemplates.mechanical' },
+        { key: 'HVAC', value: 'layersFeature.layerTemplates.hvac' },
+        { key: 'ICT', value: 'layersFeature.layerTemplates.ict' },
       ]);
     });
 
@@ -275,7 +280,7 @@ describe('CreateEditLayerTemplateComponent', () => {
         },
         layers: [
           { nodeName: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
-          { nodeName: 'en.layersFeature.layerTemplates.layer 2', metadata: { styleReferenceId: 'layerStyle2' } },
+          { nodeName: 'layersFeature.layerTemplates.layer 2', metadata: { styleReferenceId: 'layerStyle2' } },
           { nodeName: 'insertName2', metadata: { styleReferenceId: 'layerStyle3' } },
         ],
       });
@@ -323,7 +328,7 @@ describe('CreateEditLayerTemplateComponent', () => {
           { id: 'layerId1', nodeName: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
           {
             id: 'layerId2',
-            nodeName: 'en.layersFeature.layerTemplates.layer 2',
+            nodeName: 'layersFeature.layerTemplates.layer 2',
             metadata: { styleReferenceId: 'layerStyle2' },
           },
           { nodeName: 'insertName2', metadata: { styleReferenceId: null } },

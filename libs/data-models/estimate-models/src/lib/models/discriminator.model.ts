@@ -1,7 +1,6 @@
 export enum Discriminator {
   US = 'US',
   UK = 'UK',
-  CH = 'CH',
   CA = 'CA',
 }
 

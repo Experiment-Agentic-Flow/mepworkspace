@@ -1,14 +1,15 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { PriceRequestDetailsListGridComponent } from './price-request-details-list-grid.component';
 import { DxTreeListComponent } from 'devextreme-angular';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { using } from 'jasmine-test-cases';
 import { AltCellTemplateComponent } from './templates/alt-cell-template.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 describe('PriceRequestDetailsListGridComponent', () => {
   let component: PriceRequestDetailsListGridComponent;
@@ -41,12 +42,21 @@ describe('PriceRequestDetailsListGridComponent', () => {
   beforeEach(waitForAsync(() => {
     const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
       isCrossReferencePopUpVisible$: of(false),
+      jobs$: of(null),
+      getJobsByPriceRequestIdErrorMessage$: EMPTY,
     });
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [PriceRequestDetailsListGridComponent, DxTemplateStubDirective, MockComponent(AltCellTemplateComponent), MockComponent(MepBreadcrumbComponent) ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -129,5 +139,168 @@ describe('PriceRequestDetailsListGridComponent', () => {
       tick(500);
       expect(onContentReadySpy).toHaveBeenCalled();
     }));
+  });
+
+  describe('getJobsByPriceRequestId', () => {
+      let jobAnalysisFacade: JobAnalysisFacade;
+      const jobsResponseMockData = {
+          groupCount: 0,
+          summary: null,
+          totalCount: 0,
+          data: [
+              {
+                  id: 'id-0',
+                  priceRequestId: 'priceRequestId',
+                  request: {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      quantity: '80'
+                  },
+                  response: {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      itemDescription: 'itemDescription',
+                      price: '124',
+                      uom: 'uom'
+                  },
+                  matchStatus: 'Main Price',
+                  responseStatus: 'responseStatus',
+                  altItems: [
+                      {
+                          source: 'source',
+                          identifier: 'identifier',
+                          manufacturerName: 'manufacturerName',
+                          manufacturerCatalogCode: 'manufacturerCatalogCode',
+                          itemDescription: 'itemDescription',
+                          price: '156',
+                          uom: 'uom'
+                      }
+                  ]
+              },
+              {
+                  id: 'id-1',
+                  priceRequestId: 'priceRequestId',
+                  request: {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      quantity: '80'
+                  },
+                  response: {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      itemDescription: 'itemDescription',
+                      price: '124',
+                      uom: 'uom'
+                  },
+                  matchStatus: 'Main Price',
+                  responseStatus: 'responseStatus',
+                  altItems: [
+                      {
+                          source: 'source',
+                          identifier: 'identifier',
+                          manufacturerName: 'manufacturerName',
+                          manufacturerCatalogCode: 'manufacturerCatalogCode',
+                          itemDescription: 'itemDescription',
+                          price: '156',
+                          uom: 'uom'
+                      }
+                  ]
+              }
+          ]
+      };
+      const expected = [
+          {
+              jobId: 'id-0',
+              id: 'id-0',
+              qty: '80',
+              reqManufacturer: 'manufacturerName',
+              reqManufacturerCatalogCode: 'manufacturerCatalogCode',
+              description: 'itemDescription',
+              resManufacturer: 'manufacturerName',
+              resManufacturerCatalogCode: 'manufacturerCatalogCode',
+              price: '124',
+              uom: 'uom',
+              matchStatus: 'Main Price',
+              responseStatus: 'responseStatus',
+              altItems: [
+                  {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      itemDescription: 'itemDescription',
+                      price: '156',
+                      uom: 'uom'
+                  }
+              ],
+              alt: 1,
+          },
+          {
+              jobId: 'id-1',
+              id: 'id-1',
+              qty: '80',
+              reqManufacturer: 'manufacturerName',
+              reqManufacturerCatalogCode: 'manufacturerCatalogCode',
+              description: 'itemDescription',
+              resManufacturer: 'manufacturerName',
+              resManufacturerCatalogCode: 'manufacturerCatalogCode',
+              price: '124',
+              uom: 'uom',
+              matchStatus: 'Main Price',
+              responseStatus: 'responseStatus',
+              altItems: [
+                  {
+                      source: 'source',
+                      identifier: 'identifier',
+                      manufacturerName: 'manufacturerName',
+                      manufacturerCatalogCode: 'manufacturerCatalogCode',
+                      itemDescription: 'itemDescription',
+                      price: '156',
+                      uom: 'uom'
+                  }
+              ],
+              alt: 1,
+          }
+      ];
+
+      beforeEach(() => {
+          jobAnalysisFacade = TestBed.inject(JobAnalysisFacade);
+          jobAnalysisFacade.jobs$ = of(jobsResponseMockData);
+      })
+
+      it('should loadJobs', () => {
+          component.loadJobs();
+
+          expect(component.priceRequestDetailsDataSource).not.toBeNull();
+      });
+
+      it('should map jobs response data', () => {
+          const result = component.mapJobsResponseData(jobsResponseMockData.data);
+          expect(result).toEqual(expected);
+      });
+
+      it('should display error message', () => {
+          const translocoService = TestBed.inject(TranslocoService);
+          const toastService = TestBed.inject(MepToastService);
+          spyOn(translocoService, 'translateObject')
+              .withArgs('jobAnalysis.jobAnalysisListGrid.loadJobsError' as any)
+              .and.returnValue(<any>'Failed to load jobs');
+          spyOn(toastService, 'error');
+          spyOn(jobAnalysisFacade, 'getJobsByPriceRequestId');
+          jobAnalysisFacade.getJobsByPriceRequestIdErrorMessage$ = of('Error');
+
+          component.loadJobs();
+
+          expect(component.isBusy).toBeFalse();
+          expect(toastService.error).toHaveBeenCalledWith('jobAnalysis.jobAnalysisListGrid.loadJobsError');
+      });
   });
 });

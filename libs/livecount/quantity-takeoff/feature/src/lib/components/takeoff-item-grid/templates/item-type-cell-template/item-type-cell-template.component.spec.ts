@@ -1,11 +1,11 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
-import { MockDirective, MockService } from 'ng-mocks';
-import { DxTemplateDirective } from 'devextreme-angular';
-import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { of } from 'rxjs';
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DxTemplateDirective } from 'devextreme-angular';
+import { MockDirective, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
 
 describe('ItemTypeCellTemplateComponent', () => {
   let component: ItemTypeCellTemplateComponent;
@@ -13,15 +13,21 @@ describe('ItemTypeCellTemplateComponent', () => {
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: of(QuantityTakeoffItemType.other),
-    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: OriginType.manual, estimateId: '1' }),
+    selectedRowItem$: of({
+      id: '1',
+      itemDescription: 'item',
+      itemType: QuantityTakeoffItemType.other,
+      origin: OriginType.manual,
+      estimateId: '1',
+    }),
   });
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective)],
       providers: [{ provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade }],
     }).compileComponents();
-  }));
+  });
 
   function createComponent() {
     fixture = TestBed.createComponent(ItemTypeCellTemplateComponent);

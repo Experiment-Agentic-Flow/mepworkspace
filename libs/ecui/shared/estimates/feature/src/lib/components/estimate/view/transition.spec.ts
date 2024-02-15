@@ -57,7 +57,16 @@ describe('transition', () => {
 
     beforeEach(async() => {
         await TestBed.configureTestingModule({
-            imports: [RouterTestingModule, TranslocoTestingModule, FormulasModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+            imports: [RouterTestingModule, 
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+              FormulasModule, StoreModule.forRoot({}), EffectsModule.forRoot([])
+            ],
             providers: [
                 TranslocoHelper.provide(),
                 { provide: FormulaService, useFactory: () => formulaServiceStub },

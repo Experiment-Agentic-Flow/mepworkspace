@@ -42,11 +42,6 @@ Returns **{ drawingId: string, isScaleSet: boolean, isDigitalDrawing : boolean}*
 Emits when a Run as ended to indicate that you finished drawing an annotation
 E.g. When you plot multiple dots/lines and press Enter.
 
-###afterCalibrationComplete
-
-Emits when the calibration is complete for a custom scale. E.g. When you click 'Calibrate Scale' from the scale dropdown and calibrate a scale.
-Returns **{ currentScale: Scale, calculatedScale: Scale, activeDrawing: Drawing }**
-
 ###canvasAnnotationsUpdated
 
 Emits when the existing annotations are updated by either moving the position of the count base items (dots) or making the lines longer or shorter.

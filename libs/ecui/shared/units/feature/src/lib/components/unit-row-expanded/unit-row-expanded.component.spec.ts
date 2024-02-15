@@ -4,7 +4,7 @@ import { Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EditingUnitRow } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComboBoxComponent, MoreMenuComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
@@ -20,11 +20,14 @@ describe('UnitsRowExpandedComponent', () => {
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
       ],
       declarations: [UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent]
     }).compileComponents();

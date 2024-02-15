@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { ToolbarOptions } from '../models/toolbar-options';
@@ -13,13 +13,18 @@ describe('TakeoffToolbarComponent', () => {
     TestBed.configureTestingModule({
       declarations: [TakeoffToolbarComponent],
       imports: [
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
         DxToolbarModule,
         AngularSvgIconModule.forRoot(),
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
@@ -248,6 +253,17 @@ describe('TakeoffToolbarComponent', () => {
         .nativeElement as HTMLAnchorElement;
       expect(estimateTakeoffAuditTrail.classList).toContain('disabled');
     });
+
+    it('should disable recommended takeoff toolbar item if isAddTakeoffDisabled is true', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showRecommendedTakeoff = true;
+      fixture.componentInstance.isAddTakeoffDisabled = true;
+      fixture.detectChanges();
+
+      const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#recommendedTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+      expect(estimateTakeoffAuditTrail.classList).toContain('disabled');
+    });
   });
 
   describe('onTakeoffToolbarItemClick', () => {
@@ -338,6 +354,22 @@ describe('TakeoffToolbarComponent', () => {
 
       expect(fixture.componentInstance.estimateAssembliesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.EstimateAssemblies);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.EstimateAssemblies);
+    });
+
+    it('should emit recommendedTakeoffClicked when assemblies tab clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      fixture.componentInstance.showRecommendedTakeoff = true;
+
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.recommendedTakeoffClicked, 'emit');
+      spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
+
+      const recommendedTakeoff = fixture.debugElement.query(By.css('#recommendedTakeoff'))
+        .nativeElement as HTMLAnchorElement;
+        recommendedTakeoff.click();
+
+      expect(fixture.componentInstance.recommendedTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Recommended);
+      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Recommended);
     });
 
     it('should emit hvacTakeoffClicked when Ductwork tab clicked', () => {

@@ -1,6 +1,6 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { ContractorsListGridColumnDefinition } from './contractors-list-grid-column-definition';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TestBed } from '@angular/core/testing';
 import { ContractorActionsCellTemplateComponent } from '../templates/contractor-actions-cell-template.component';
 import { ContractorHeaderCustomCellTemplateComponent } from '../templates/contractor-header-custom-cell-template';
@@ -12,10 +12,17 @@ import { ContractorGroupHeaderCustomCellTemplateComponent } from '../templates/c
 describe('ContractorsListGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        })
+      ],
       providers: [
         ContractorsListGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

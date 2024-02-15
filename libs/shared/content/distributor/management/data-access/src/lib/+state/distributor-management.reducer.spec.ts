@@ -1,6 +1,6 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { DistributorResponse, ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { ContactResponse, ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
@@ -23,27 +23,27 @@ describe('DistributorManagement Reducer', () => {
     totalPages: 1
   } as Paginated<ErpVendorResponse>;
 
-  const mockDistributor = {
-    id: '1',
-    name: 'Distributor test',
-    branchName: 'Branch name',
-    phone: '123456789',
-    address: {
-      address1: 'address1',
-      address2: 'address2',
-      city: 'city',
-      stateProvince: 'state',
-      postalCode: 'postalCode',
-      country: 'country'
-    }
-  } as DistributorResponse;
+  const mockContacts = {
+    itemCount: 1,
+    items: [
+      {
+        id: 'contact-1',
+        relationshipId: 'relationshipId-1',
+        email: 'email-1',
+      },
+    ] as ContactResponse[],
+    pageNumber: 1,
+    pageSize: 1,
+    totalItems: 1,
+    totalPages: 1,
+  } as Paginated<ContactResponse>;
 
   beforeEach(() => {
     initialState = {
       relationships: undefined,
-      distributor: undefined,
       erpVendors: undefined,
-      selectedRelationshipId: undefined
+      selectedRelationship: undefined,
+      contacts: undefined
     };
   });
 
@@ -146,33 +146,6 @@ describe('DistributorManagement Reducer', () => {
     });
   });
 
-  describe('loadDistributor', () => {
-    it('should clear the distributor object on loadDistributor action', () => {
-      const action = DistributorManagementActions.loadDistributor({ distributorId: '1' });
-
-      const result = distributorManagementReducer(
-        {
-          ...initialState,
-          distributor: mockDistributor,
-        },
-        action
-      );
-
-      expect(result.distributor).toEqual(undefined);
-    });
-
-    it('Should set distributor object on loadDistributorSuccess acction', () => {
-      const initialState = {
-        distributor: undefined,
-      };
-
-      const action = DistributorManagementActions.loadDistributorSuccess({ distributor: mockDistributor });
-      const result = distributorManagementReducer(initialState as any, action);
-
-      expect(result.distributor).toEqual(mockDistributor);
-    });
-  });
-
   describe('loadErpVendors', () => {
     it('should clear the erpVendors object on loadErpVendors action', () => {
       const action = DistributorManagementActions.loadErpVendors({ pageNumber: 1, pageSize: 1 });
@@ -208,30 +181,72 @@ describe('DistributorManagement Reducer', () => {
     });
   });
 
-  describe('selectedRelationshipId', () => {
-    it('should get selectedRelationshipId from state', () => {
-      const selectedRelationshipId: string = 'id-1';
+  describe('selectedRelationship', () => {
+    it('should get selectedRelationship from state', () => {
+      const selectedRelationship = {id: 'id-1', erpVendorCode: '1234'};
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          selectedRelationshipId: selectedRelationshipId
+          selectedRelationship: selectedRelationship
         },
-        DistributorManagementActions.selectedRelationshipId({ selectedRelationshipId: 'id-1' })
+        DistributorManagementActions.selectedRelationship({ selectedRelationship: selectedRelationship })
       );
 
-      expect(newState.selectedRelationshipId).toEqual('id-1');
+      expect(newState.selectedRelationship).toEqual(selectedRelationship);
     });
 
-    it('should set selectedRelationshipId to undefined when relationship was updated', () => {
+    it('should set selectedRelationship to undefined when relationship was updated', () => {
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          selectedRelationshipId: 'id-1'
+          selectedRelationship: { id: 'id-1', erpVendorCode: '1234' }
         },
         DistributorManagementActions.updateRelationshipSuccess()
       );
 
-      expect(newState.selectedRelationshipId).toEqual(undefined);
+      expect(newState.selectedRelationship).toEqual(undefined);
+    });
+  });
+
+  describe('loadContacts', () => {
+    it('should reset to initial state when starting to load contacts', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          contacts: mockContacts
+        },
+        DistributorManagementActions.loadContacts({pageNumber: 1, pageSize: 1, distributorId: ''})
+      );
+
+      expect(newState).toEqual(initialState);
+      expect(newState.contacts).toEqual(undefined);
+    });
+  });
+
+  describe('loadContactsSuccess', () => {
+    it('should load contacts successfully', () => {
+      const newState = distributorManagementReducer(
+        initialState,
+        DistributorManagementActions.loadContactsSuccess({ contacts: mockContacts })
+      );
+
+      expect(newState.contacts).toEqual(mockContacts);
+    });
+  });
+
+  describe('deleteContact', () => {
+    it('should remove contact', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          contacts: mockContacts,
+        },
+        DistributorManagementActions.deleteContactSuccess({ contactId: 'contact-1' })
+      );
+
+      expect(newState.contacts.items).toEqual([]);
+      expect(newState.contacts.itemCount).toEqual(0);
+      expect(newState.contacts.totalItems).toEqual(0);
     });
   });
 });

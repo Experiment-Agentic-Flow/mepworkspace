@@ -10,7 +10,7 @@ export class CompanySettings {
   selectedIndustries: DiscriminatorIndustry[];
 }
 
-export type Region = 'UK' | 'US' | 'CA' | 'CH';
+export type Region = 'UK' | 'US' | 'CA';
 
 export class EstimationSettings {
   wbsForestId: string;
@@ -27,7 +27,5 @@ export class RegionalSettings {}
 export class USSettings extends RegionalSettings {}
 
 export class UKSettings extends RegionalSettings {}
-
-export class LCCHSettings extends RegionalSettings {}
 
 export class CASettings extends RegionalSettings {}

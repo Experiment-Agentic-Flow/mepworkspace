@@ -149,7 +149,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should call setProjectToolbarItems', () => {
-      const setSpy = spyOn(component, 'setProjectToolbarItems');
+      const setSpy = jest.spyOn(component, 'setProjectToolbarItems');
       fixture.detectChanges();
 
       expect(setSpy).toHaveBeenCalledTimes(1);
@@ -160,14 +160,14 @@ describe('ProjectsComponent', () => {
         toolbarItemDisabled$: of(true),
       };
       component.projectsGrid = projectsGridStub;
-      const setSpy = spyOn(component, 'setTooltips');
+      const setSpy = jest.spyOn(component, 'setTooltips');
       fixture.detectChanges();
 
       expect(setSpy).toHaveBeenCalled();
     });
 
     it('should overwrite projectsGrid.setToolbarOrder', () => {
-      const setSpy = spyOn(component, 'setToolbarOrder');
+      const setSpy = jest.spyOn(component, 'setToolbarOrder');
       fixture.detectChanges();
 
       component.projectsGrid.setToolbarOrder();
@@ -177,7 +177,7 @@ describe('ProjectsComponent', () => {
 
     it('should call setEmptyGridToolbarItems if there are no projects', () => {
       projectsFacade.allUserProjects$ = <any>of([]);
-      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
+      const setSpy = jest.spyOn(component, 'setEmptyGridToolbarItems');
       fixture.detectChanges();
 
       expect(setSpy).toHaveBeenCalledTimes(1);
@@ -185,7 +185,7 @@ describe('ProjectsComponent', () => {
 
     it('should not call setEmptyGridToolbarItems if there are projects', () => {
       projectsFacade.allUserProjects$ = <any>of(['test']);
-      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
+      const setSpy = jest.spyOn(component, 'setEmptyGridToolbarItems');
       fixture.detectChanges();
 
       expect(setSpy).not.toHaveBeenCalled();
@@ -210,7 +210,7 @@ describe('ProjectsComponent', () => {
     it('should call editProject when edit button clicked', () => {
       component.projectsGrid = projectsGridStub;
 
-      const editSpy = spyOn(projectsGridStub, 'editProject');
+      const editSpy = jest.spyOn(projectsGridStub, 'editProject');
 
       component.setProjectToolbarItems();
       component.setToolbarOrder();
@@ -224,7 +224,7 @@ describe('ProjectsComponent', () => {
     it('should call selectProject when select project button is clicked', () => {
       fixture.detectChanges();
 
-      const selectSpy = spyOn(component, 'selectProject').and.callThrough();
+      const selectSpy = jest.spyOn(component, 'selectProject');
 
       component.setProjectToolbarItems();
       component.setToolbarOrder();
@@ -238,7 +238,7 @@ describe('ProjectsComponent', () => {
     it('should call create when create project is clicked', () => {
       component.projectsGrid = projectsGridStub;
 
-      const createSpy = spyOn(projectsGridStub, 'createProject');
+      const createSpy = jest.spyOn(projectsGridStub, 'createProject');
 
       component.setProjectToolbarItems();
       component.setToolbarOrder();
@@ -252,7 +252,7 @@ describe('ProjectsComponent', () => {
     it('should call create when create project is clicked on empty projects grid', () => {
       component.projectsGrid = projectsGridStub;
 
-      const createSpy = spyOn(component, 'createProject');
+      const createSpy = jest.spyOn(component, 'createProject');
 
       component.setProjectToolbarItems();
       component.setEmptyGridToolbarItems();
@@ -301,7 +301,7 @@ describe('ProjectsComponent', () => {
     it('should call selectProject on the component', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
-      const selectSpy = spyOn(component, 'selectProject');
+      const selectSpy = jest.spyOn(component, 'selectProject');
 
       component.onChildGridRowDblClick(null);
 
@@ -312,7 +312,7 @@ describe('ProjectsComponent', () => {
   describe('onCloseManageProjectPopup', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
       const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-      const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => {});
+      const clearSelectedProjectUsersSpy = jest.spyOn(projectsFacade, 'clearSelectedProjectUsers').mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
@@ -328,7 +328,7 @@ describe('ProjectsComponent', () => {
   describe('onEditClick', () => {
     it('should dispatch an action from the facade to get the project', () => {
       const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-      const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => {});
+      const getProjectSpy = jest.spyOn(projectsFacade, 'getProject').mockImplementation(() => {});
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
 
@@ -342,7 +342,7 @@ describe('ProjectsComponent', () => {
     it('should send the OnStartProjectEdit message and set the token', () => {
       const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
       const messageHandler = TestBed.inject(DotNetRequestMessageService);
-      const onEditSpy = spyOn(messageHandler, 'sendRequest').and.returnValue('test');
+      const onEditSpy = jest.spyOn(messageHandler, 'sendRequest').mockReturnValue('test');
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
 
@@ -357,7 +357,7 @@ describe('ProjectsComponent', () => {
   describe('createProject', () => {
     it('should dispatch an action from the grid to create the project', () => {
       const projectsGrid = TestBed.inject(SharedProjectsComponent);
-      const createProjectSpy = spyOn(projectsGrid, 'createProject');
+      const createProjectSpy = jest.spyOn(projectsGrid, 'createProject');
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
       component.projectsGrid = projectsGrid;
@@ -370,8 +370,8 @@ describe('ProjectsComponent', () => {
     it('should send the OnStartProjectCreate message and set the token', () => {
       const projectsGrid = TestBed.inject(SharedProjectsComponent);
       const messageHandler = TestBed.inject(DotNetRequestMessageService);
-      const createProjectSpy = spyOn(projectsGrid, 'createProject').and.callFake(() => {});
-      const onCreateSpy = spyOn(messageHandler, 'sendRequest').and.returnValue('test');
+      const createProjectSpy = jest.spyOn(projectsGrid, 'createProject').mockImplementation(() => {});
+      const onCreateSpy = jest.spyOn(messageHandler, 'sendRequest').mockReturnValue('test');
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
 
@@ -385,7 +385,7 @@ describe('ProjectsComponent', () => {
   describe('selectProject', () => {
     it('should send the OnProjectSelected message with the selectedProjectId', () => {
       const messageHandler = TestBed.inject(DotNetRequestMessageService);
-      const selectSpy = spyOn(messageHandler, 'sendRequest');
+      const selectSpy = jest.spyOn(messageHandler, 'sendRequest');
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
       component.selectedProjectId = 'test';
@@ -402,7 +402,7 @@ describe('ProjectsComponent', () => {
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
-      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+      const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation(() => {
         return `call ${counter++}` as any;
       });
 
@@ -411,8 +411,8 @@ describe('ProjectsComponent', () => {
 
       component.setTooltips();
 
-      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectDisabledTooltip');
-      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProjectTooltip');
+      expect(translateSpy.mock.calls[0][0]).toEqual('procurementProjects.editProjectDisabledTooltip');
+      expect(translateSpy.mock.calls[1][0]).toEqual('procurementProjects.selectProjectTooltip');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');
@@ -423,7 +423,7 @@ describe('ProjectsComponent', () => {
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
-      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+      const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation(() => {
         return `call ${counter++}` as any;
       });
 
@@ -432,8 +432,8 @@ describe('ProjectsComponent', () => {
 
       component.setTooltips();
 
-      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectTooltip');
-      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProject');
+      expect(translateSpy.mock.calls[0][0]).toEqual('procurementProjects.editProjectTooltip');
+      expect(translateSpy.mock.calls[1][0]).toEqual('procurementProjects.selectProject');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');
@@ -444,7 +444,7 @@ describe('ProjectsComponent', () => {
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
-      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+      const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation(() => {
         return `call ${counter++}` as any;
       });
 
@@ -453,8 +453,8 @@ describe('ProjectsComponent', () => {
 
       component.setTooltips();
 
-      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectDisabledTooltip');
-      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProject');
+      expect(translateSpy.mock.calls[0][0]).toEqual('procurementProjects.editProjectDisabledTooltip');
+      expect(translateSpy.mock.calls[1][0]).toEqual('procurementProjects.selectProject');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');
@@ -465,7 +465,7 @@ describe('ProjectsComponent', () => {
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
-      const translateSpy = spyOn(translateService, 'translate').and.callFake(() => {
+      const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation(() => {
         return `call ${counter++}` as any;
       });
 
@@ -474,8 +474,8 @@ describe('ProjectsComponent', () => {
 
       component.setTooltips();
 
-      expect(translateSpy.calls.argsFor(0)[0]).toEqual('procurementProjects.editProjectTooltip');
-      expect(translateSpy.calls.argsFor(1)[0]).toEqual('procurementProjects.selectProjectTooltip');
+      expect(translateSpy.mock.calls[0][0]).toEqual('procurementProjects.editProjectTooltip');
+      expect(translateSpy.mock.calls[1][0]).toEqual('procurementProjects.selectProjectTooltip');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');

@@ -9,7 +9,7 @@ import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/gr
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { EMPTY, NEVER, of } from 'rxjs';
@@ -92,7 +92,15 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         EcuiGraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
@@ -101,7 +109,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         MockComponent(BsSimpleModalComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },

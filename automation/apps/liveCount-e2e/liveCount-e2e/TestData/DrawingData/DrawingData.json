@@ -1,0 +1,23 @@
+[
+  {
+    // 0 - Drawing Names
+    "renamedDrawing": "RenamedDrawing",
+    "autoRenamedDrawing1": "E1 - Floor Plan",
+    "autoRenamedDrawing2": "E1.1 - First Floor Plan Lighting",
+    "autoRenamedDrawing3": "E11 - First Floor",
+    "autoRenamedDrawing4": "E111 - Plan Lighting",
+    "oldDrawingName": "MultiPageDrawing1_OLD",
+    "singlePageDrawing": "SinglePage",
+    "multiPageDrawing1": "MultiPageDrawing1",
+    "multiPageDrawing2": "MultiPageDrawing2",
+    "multiPageDrawing3": "MultiPageDrawing3",
+    "multiPageDrawing4": "MultiPageDrawing4",
+    "autoCountDrawing1": "AutoCountDrawing1",
+    "autoCountDrawing2": "AutoCountDrawing2"
+  },
+  {
+    // 1 - Drawing Status
+    "inProgress": "Status: In Progress",
+    "completed": "Status: Complete"
+  }
+]

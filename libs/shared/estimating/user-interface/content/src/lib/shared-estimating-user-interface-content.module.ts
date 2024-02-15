@@ -18,7 +18,7 @@ import { ItemManufacturerComponent } from './components/item-manufacturer/item-m
     ReactiveFormsModule,
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     NgSelectModule,
     SharedLegacyUiModule,
   ],

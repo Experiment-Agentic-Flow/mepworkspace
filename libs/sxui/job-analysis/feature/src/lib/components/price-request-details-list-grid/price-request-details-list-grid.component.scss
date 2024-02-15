@@ -8,23 +8,29 @@
       margin-left: 10px;
     }
   }
+
   .dx-treelist-headers {
     border-bottom: 0px solid #ddd;
   }
+
   .dx-column-lines .alt-column {
     .dx-template-wrapper .label {
       padding-left: 8px;
     }
   }
+
   .dx-column-lines[aria-expanded='true'] {
     background-color: $col_neutral_gray_light;
+
     .alt-column {
       border-bottom: 1px solid $col_neutral_gray_light !important;
     }
+
     td {
       border: 1px solid #ddd !important;
     }
   }
+
   .dx-column-lines[aria-level='2'] {
     .qty-column,
     .req-upc-column,
@@ -35,28 +41,34 @@
     .match-status-column {
       border: 0px solid #ddd;
     }
+
     .alt-column {
       border: none;
       border-left: 1px solid #ddd;
       background-color: $col_neutral_gray_light;
       border-top: 1px solid $col_neutral_gray_light;
+
       .expand-collapse-btn {
         display: none;
       }
     }
+
     .alt-column .expand-collapse-btn {
       display: none;
     }
+
     .actions-column {
       .dx-template-wrapper {
         display: none;
       }
     }
   }
+
   .dx-column-lines[aria-level='1'] td {
     border-top: 1px solid #ddd !important;
     border-bottom: 1px solid #ddd;
   }
+
   .dx-treelist-icon-container {
     display: none !important;
   }
@@ -126,18 +138,22 @@
     background-color: #fbd4d7 !important;
     border-color: #fbd4d7 !important;
   }
+
   .expand-collapse-btn {
     .dx-button-content {
       padding: 0px;
     }
+
     background-color: transparent !important;
     border: none !important;
     height: 24px !important;
+
     .dx-icon-spinright,
     .dx-icon-spindown {
       font-size: 24px;
     }
   }
+
   .alt-label {
     padding: 0px 10px;
   }
@@ -155,6 +171,11 @@
   padding: 16px;
   background-color: $col_white;
   height: calc(100vh - 60px);
+
+  .dx-treelist {
+    height: 88vh;
+  }
+
   .list-count {
     padding: 16px 24px;
     background-color: $col-white;
@@ -182,6 +203,7 @@
   .dx-datagrid .dx-datagrid-headers {
     border-bottom: none;
     border-top: none;
+
     tr:nth-child(1).dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
     }
@@ -234,7 +256,7 @@
     padding: 0px;
   }
 
-  .dx-treelist-header-panel{
+  .dx-treelist-header-panel {
     border-left: 1px solid $col_gray_11;
     border-right: 1px solid $col_gray_11;
   }
@@ -276,6 +298,7 @@
   padding: 12px 24px;
   font-size: 16px;
   background-color: $col-white;
+
   .breadcrumb .breadcrumb-inactive {
     color: #0063a3;
     cursor: pointer;
@@ -287,6 +310,7 @@
     cursor: pointer;
   }
 }
+
 ::ng-deep #priceRequestDetailView {
   .dx-datagrid .dx-datagrid-rowsview {
     border: none;

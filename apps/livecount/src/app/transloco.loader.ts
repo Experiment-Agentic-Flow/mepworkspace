@@ -1,12 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Translation, TranslocoLoader } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
+import { EMPTY, Observable, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class TranslocoHttpLoader implements TranslocoLoader {
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
-  getTranslation(langPath: string) {
-    return this.http.get<Translation>(`/assets/i18n/${langPath}.json`);
+  getTranslation(lang: string) : Observable<Translation> {
+    try {
+      return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
+    } catch (error) {
+      return of(EMPTY);
+    }
   }
 }

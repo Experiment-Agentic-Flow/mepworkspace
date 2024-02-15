@@ -13,7 +13,7 @@ import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-acce
 import { UnitSystem as UnitSystemVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SnackbarService, SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType, MoreKeys, KeyboardEventKey, MoreMenuComponent, BsComboBoxComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { of } from 'rxjs';
@@ -148,13 +148,18 @@ describe('UnitsRowContainerComponent', () => {
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
       declarations: [UnitRowContainerComponent, UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         SnackbarService, { provide: Store },
         //{ provide: UnitService, useFactory: () => unitServiceStub },        
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub }

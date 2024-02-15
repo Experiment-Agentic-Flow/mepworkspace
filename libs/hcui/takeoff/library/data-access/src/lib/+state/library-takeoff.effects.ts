@@ -73,6 +73,7 @@ export class LibraryTakeoffEffects {
         CoreTakeoffAction.laborLoaded({
           labor: action.content.laborHours,
           laborQuantity: action.content.laborQuantity,
+          laborValues: action.content.laborValues,
         })
       )
     )

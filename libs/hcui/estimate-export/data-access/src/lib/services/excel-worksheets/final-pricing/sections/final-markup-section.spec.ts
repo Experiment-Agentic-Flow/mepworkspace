@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -8,11 +8,20 @@ import { FinalMarkupSection } from './final-markup-section';
 describe('FinalMarkupSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [HttpClientTestingModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       providers: [
         FinalMarkupSection,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         TranslocoService,
+        provideTranslocoLocale(),
       ],
     });
   });
@@ -51,10 +60,10 @@ describe('FinalMarkupSection', () => {
       const finalMarkupData = finalMarkupSection.getData(closeOutState, estimate);
 
       expect(finalMarkupData).toEqual(<any>{
-        finalTotalMarkup: { translatedHeader: 'en.estimateExport.finalPricing.finalTotalMarkup' },
-        footerTax: { cellValue: '15%', translatedHeader: 'en.estimateExport.finalPricing.tax (%):' },
-        footerOverhead: { cellValue: '23.57%', translatedHeader: 'en.estimateExport.finalPricing.overhead (%):' },
-        footerMarkup: { cellValue: '58.97%', translatedHeader: 'en.estimateExport.finalPricing.markup (%):' }
+        finalTotalMarkup: { translatedHeader: 'estimateExport.finalPricing.finalTotalMarkup' },
+        footerTax: { cellValue: '15%', translatedHeader: 'estimateExport.finalPricing.tax (%):' },
+        footerOverhead: { cellValue: '23.57%', translatedHeader: 'estimateExport.finalPricing.overhead (%):' },
+        footerMarkup: { cellValue: '58.97%', translatedHeader: 'estimateExport.finalPricing.markup (%):' }
       });
     });
   });

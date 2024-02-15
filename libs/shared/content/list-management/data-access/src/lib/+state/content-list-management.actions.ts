@@ -29,8 +29,8 @@ export const itemDeletedSuccess = createAction('[Content List Management] Item D
 
 export const itemDeletedFailure = createAction('[Content List Management] Item Deleted Failure');
 
-export const categoriesUpdated = createAction(
-  '[Content List Management] Categories Updated',
+export const loadLists = createAction(
+  '[Content List Management] Load Lists By Categories',
   props<{ categories: string[] }>()
 );
 

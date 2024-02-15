@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LoadPhaseComponent } from '../load-phase/load-phase.component';
 
@@ -10,8 +10,4 @@ import { LoadPhaseComponent } from '../load-phase/load-phase.component';
   templateUrl: './load-connection.component.html',
   styleUrls: ['./load-connection.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
-export class LoadConnectionComponent {
-  ngOnInit(): void {
-  }
-}
-
+export class LoadConnectionComponent {}

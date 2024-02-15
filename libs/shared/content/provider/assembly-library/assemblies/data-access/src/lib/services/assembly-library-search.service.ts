@@ -150,7 +150,6 @@ export class AssemblyLibrarySearchService {
     mappedData.pricing = <any>{
       provider: 'traser',
       list: Number(priceLaborDetail.unitPrice),
-      uom: priceLaborDetail.priceUnit,
       uomQuantity: Number(priceLaborDetail.priceQuantity),
       currency: priceLaborDetail.currency,
     };
@@ -158,7 +157,6 @@ export class AssemblyLibrarySearchService {
     mappedData.labor = <any>{
       provider: 'accubid',
       value: Number(priceLaborDetail.laborHours),
-      uom: priceLaborDetail.laborUnit,
       uomQuantity: Number(priceLaborDetail.laborQuantity),
     };
 

@@ -20,8 +20,9 @@ import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-sty
 import { AssembliesActions, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
   CustomerFacade,
@@ -38,7 +39,6 @@ import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -301,6 +301,16 @@ export class LoginOrchestrationEffects {
       ofType(
         SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
         SymbolPointsActions.loadSelectedSymbolPointIdsFailure
+      ),
+      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+    )
+  );
+
+  loadCompanySelectedSymbolPointIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
+        SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure
       ),
       map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
     )

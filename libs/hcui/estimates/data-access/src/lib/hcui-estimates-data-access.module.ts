@@ -8,7 +8,6 @@ import { HcuiEstimatesEffects } from './+state/estimates.effects';
 import { HcuiEstimatesFacade } from './+state/estimates.facade';
 import { ESTIMATES_FEATURE_KEY, hcuiInitialState, reducer } from './+state/estimates.reducer';
 import { SignalREffects } from 'ngrx-signalr-core';
-import { CopyJobOrchestratorConfig } from './config/copyjob-orchestrator.config';
 
 @NgModule({
   imports: [
@@ -22,10 +21,5 @@ import { CopyJobOrchestratorConfig } from './config/copyjob-orchestrator.config'
   exports: [SharedEstimatesModelModule, SharedEstimatesDataAccessModule],
 })
 export class HcuiEstimatesDataAccessModule {
-  static forRoot(config: CopyJobOrchestratorConfig): ModuleWithProviders<HcuiEstimatesDataAccessModule> {
-    return {
-      ngModule: HcuiEstimatesDataAccessModule,
-      providers: [{ provide: CopyJobOrchestratorConfig, useValue: config }],
-    };
-  }
+
 }

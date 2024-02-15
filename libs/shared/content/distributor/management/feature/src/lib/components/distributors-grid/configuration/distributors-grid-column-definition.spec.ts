@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { StateService } from '../../../application-services/state.service';
@@ -11,13 +11,20 @@ import { RelationshipStatusCellTemplateComponent } from '../templates/relationsh
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
-      isVendorCodeVisible$: EMPTY,
+      showRelationsAdditionalColumns$: EMPTY,
     });
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DistributorsGridColumnDefinition,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
@@ -41,6 +48,13 @@ describe('DistributorsGridColumnDefinition', () => {
             templateName: 'addressTemplate',
             component: DistributorAddressCellTemplateComponent,
           },
+        },
+      },
+      {
+        propertyName: 'emailAddresses',
+        expected: {
+          dataField: 'emailAddresses',
+          visible: true
         },
       },
       {
@@ -81,7 +95,7 @@ describe('DistributorsGridColumnDefinition', () => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
         const stateService = TestBed.inject(StateService);
-        stateService.isVendorCodeVisible$ = of(true);
+        stateService.showRelationsAdditionalColumns$ = of(true);
         transloco.translate = <T>() => {
           return <any>'caption';
         };

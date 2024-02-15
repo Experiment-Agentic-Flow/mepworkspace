@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { AssembliesFacade, Assembly, LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -64,15 +64,20 @@ describe('AssembliesContainerComponent', () => {
         HttpClientTestingModule,
         RouterTestingModule,
         FormsModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         UiCommonModule
       ],
       declarations: [
         AssembliesContainerComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: Router, useFactory: () => routerStub },
       ]

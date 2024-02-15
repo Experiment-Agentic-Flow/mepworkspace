@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -26,7 +26,15 @@ describe('AnnotationLayerComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), TranslocoTestingModule],
+      imports: [MockModule(NgSelectModule), 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         AnnotationLayerComponent,
         MockComponent(ManageAnnotationLayerComponent),
@@ -35,7 +43,6 @@ describe('AnnotationLayerComponent', () => {
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 import { PriceRequestListGridComponent } from './price-request-list-grid.component';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { DxDataGridModule } from 'devextreme-angular';
+import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
 
 describe('PriceRequestListGridComponent', () => {
   let component: PriceRequestListGridComponent;
@@ -38,14 +39,29 @@ describe('PriceRequestListGridComponent', () => {
     langChanges$: of(),
   };
 
+  const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
+    isCrossReferencePopUpVisible$: of(false),
+    jobs$: of(null),
+    getJobsByPriceRequestIdErrorMessage$: EMPTY,
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxDataGridModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        DxDataGridModule
+      ],
       declarations: [PriceRequestListGridComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Router, useFactory: () => routerStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
       ],
     }).compileComponents();
 

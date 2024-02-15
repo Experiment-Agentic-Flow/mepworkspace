@@ -42,6 +42,33 @@ export class OrderItemsGridColumnDefinitions {
     });
   }
 
+  get unitPrice() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.unitPrice`),
+      dataField: 'requestPricing.unitPrice',
+      alignment: 'right',
+      name: 'unitPrice',
+      customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
+      customCellTemplate: {
+        templateName: 'orderItemsNotificationCellTemplate',
+        component: OrderItemsCellTemplateComponent
+      },
+    })
+  }
+
+  get uomQuantity(){
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.uom`),
+      dataField: 'requestPricing.uomQuantity',
+      alignment: 'right',
+      name: 'uomQuantity',
+      customCellTemplate: {
+        templateName: 'orderItemsNotificationCellTemplate',
+        component: OrderItemsCellTemplateComponent
+      }
+    });
+  }
+
   get totalPrice() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),

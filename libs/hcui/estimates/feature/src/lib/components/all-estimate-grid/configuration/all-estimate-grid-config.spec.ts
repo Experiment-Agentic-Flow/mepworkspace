@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AllEstimateGridConfig } from './all-estimate-grid-config';
 
 describe('AllEstimateGridConfig', () => {
@@ -7,8 +7,15 @@ describe('AllEstimateGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
     });
     service = TestBed.inject(AllEstimateGridConfig);
   });
@@ -26,7 +33,16 @@ describe('AllEstimateGridConfig', () => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
       expect(config.options.columns[index].allowResizing).toBeTruthy();
       expect(config.options.columns[index].allowReordering).toBeTruthy();
+      expect(config.options.columns[index].allowSorting).toBeTruthy();
     });
+  });
+
+  it('should sort the createdDate column of All Estimates grid in descending order ', () => {
+    const config = TestBed.inject(AllEstimateGridConfig);
+
+    const createdDateColumn = config.options.columns.find((col) => col.dataField === 'createdDate');
+
+    expect(createdDateColumn.sortOrder).toEqual('desc');
   });
 
   it('should provide the default toolbar options for Estimate grid', () => {
@@ -35,4 +51,5 @@ describe('AllEstimateGridConfig', () => {
     expect(config.options.toolbarOptions.items.length).toEqual(0);
     expect(config.options.toolbarOptions.visible).toBeFalsy();
   });
+
 });

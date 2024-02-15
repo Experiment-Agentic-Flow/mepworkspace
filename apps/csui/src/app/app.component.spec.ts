@@ -5,7 +5,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -25,9 +25,17 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule, RouterTestingModule
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
@@ -71,7 +79,7 @@ describe('AppComponent', () => {
     router.initialNavigation();
 
     const linkElement = document.createElement('link');
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
+    jest.spyOn(document, 'getElementById').mockReturnValue(linkElement);
   });
 
   it('should create the app', () => {
@@ -90,7 +98,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = jest.spyOn(mepAuthenticateFacade, 'logout').mockImplementation(() => {});
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
@@ -99,7 +107,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket').mockImplementation(() => {});
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
@@ -109,7 +117,7 @@ describe('AppComponent', () => {
     mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+    const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -126,7 +134,7 @@ describe('AppComponent', () => {
     } as SessionToken);
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+    const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -143,7 +151,7 @@ describe('AppComponent', () => {
     } as SessionToken);
 
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+    const initializeGainsightSpy = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -158,7 +166,7 @@ describe('AppComponent', () => {
     translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
     const navigationFacade = TestBed.inject(NavigationFacade);
-    const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
+    const navigationFacadeSpy = jest.spyOn(navigationFacade, 'setUserSettings');
     fixture.detectChanges();
 
     expect(navigationFacadeSpy).toHaveBeenCalled();

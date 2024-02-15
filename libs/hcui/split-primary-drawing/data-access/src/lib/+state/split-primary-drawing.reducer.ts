@@ -11,6 +11,7 @@ export interface PrimaryDrawingState {
     estimateLineItemId: string;
     measureType: ItemMeasureType;
     itemDescription: string;
+    takeoffIdValue: string;
   };
 }
 

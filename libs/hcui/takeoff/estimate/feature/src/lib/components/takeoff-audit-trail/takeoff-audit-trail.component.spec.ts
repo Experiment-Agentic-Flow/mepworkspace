@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { StateService } from '@hcworkspace/takeoff/estimate/feature';
@@ -45,7 +45,15 @@ describe('TakeoffAuditTrailComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         TakeoffAuditTrailComponent,
         MockComponent(TakeoffAuditTrailGridComponent),
@@ -56,7 +64,6 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(EditAssemblyPanelComponent),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
       ],
@@ -438,38 +445,6 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(selectedItemId).toHaveBeenCalledWith(eventMock);
   });
 
-  describe('onAnnotationLinkClicked', () => {
-    [
-      { isOpen: false, lineItem: <EstimateLineItem>{ id: '12384' }, isAnnotationDetailsPanelVisible: false },
-      { isOpen: true, lineItem: <EstimateLineItem>{ id: '987634' }, isAnnotationDetailsPanelVisible: false },
-    ].forEach((testCase) => {
-      it('should emit onLinkAnnotationClicked event with the isOpen value', () => {
-        const annotationLinkIconClickedSpy = spyOn(component.onLinkAnnotationClicked, 'emit');
-        component.onAnnotationLinkClicked(testCase);
-
-        fixture.detectChanges();
-
-        expect(annotationLinkIconClickedSpy).toHaveBeenCalledOnceWith(testCase);
-      });
-    });
-  });
-
-  describe('onAnnotationLinkClicked', () => {
-    it('should emit onLinkAnnotationClicked event with the linkSnackBarDetails', () => {
-      const linkSnackBarDetailsMock = <any>{
-        isOpen: true,
-        lineItemId: '1235678',
-        isAnnotationDetailsPanelVisible: false,
-      };
-
-      const linkAnnotationClickSpy = spyOn(component.onLinkAnnotationClicked, 'emit');
-      component.onAnnotationLinkClicked(linkSnackBarDetailsMock);
-
-      fixture.detectChanges();
-
-      expect(linkAnnotationClickSpy).toHaveBeenCalledWith(linkSnackBarDetailsMock);
-    });
-  });
 
   it('should call createTakeoffHubConnection with the selectedEstimateId and userId when is not a graphical takeoff', () => {
     const stateService: StateService = TestBed.inject(StateService);

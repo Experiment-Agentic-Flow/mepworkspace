@@ -1,12 +1,14 @@
-<div id="allEstimatesContainer" *transloco="let t">
-  <h2 class="title">{{ t('mepEstimates.allEstimates') }}</h2>
+<div id="allEstimatesPage" *transloco="let t">
+  <div class="allEstimatesContainer">
+    <h2 class="title">{{ t('mepEstimates.allEstimates') }}</h2>
 
-  <mep-hcui-all-estimate-grid *ngIf="isAuthenticated$ | async"></mep-hcui-all-estimate-grid>
+    <mep-hcui-all-estimate-grid *ngIf="isAuthenticated$ | async"></mep-hcui-all-estimate-grid>
 
-  <div class="logout-container" *ngIf="!(isAuthenticated$ | async)">
-    <div class="logout-message" *transloco="let t;">
-      {{ t('mepEstimates.estimates.loggingOut') }}
-      <img id="logoutSpinner" src="assets/shared/images/blueSpinner.gif" />
+    <div class="logout-container" *ngIf="!(isAuthenticated$ | async)">
+      <div class="logout-message" *transloco="let t">
+        {{ t('mepEstimates.estimates.loggingOut') }}
+        <img id="logoutSpinner" src="assets/shared/images/blueSpinner.gif" />
+      </div>
     </div>
   </div>
 </div>

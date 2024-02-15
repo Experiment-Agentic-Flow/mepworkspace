@@ -7,7 +7,7 @@ import { Observable, Subscription, of } from 'rxjs';
 import { ROOT_PATH_FACADE_TOKEN, IRootPathSelectorFacade } from '../../../../../data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
 
 @Component({
-  selector: 'hcworkspace-root-path-selector',
+  selector: 'sysque-root-path-selector',
   templateUrl: './root-path-selector.component.html',
   styleUrls: ['./root-path-selector.component.scss'],
 })
@@ -17,6 +17,7 @@ export class RootPathSelectorComponent implements OnInit, OnDestroy {
   public rootPath$: Observable<string>;
   @Input() manageMode: boolean;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() rootPathChanged: EventEmitter<any> = new EventEmitter<any>();
 
   constructor(@Inject(ROOT_PATH_FACADE_TOKEN) private rootPathFacade: IRootPathSelectorFacade, public cdr: ChangeDetectorRef) { }
 
@@ -45,6 +46,7 @@ export class RootPathSelectorComponent implements OnInit, OnDestroy {
       this.rootPathValue = response;
       this.rootPath$ = of(this.rootPathValue);
       this.rootPathFacade.setRootPath(this.rootPathValue);
+      this.rootPathChanged.emit(true);
       this.cdr.detectChanges();
     }
   }

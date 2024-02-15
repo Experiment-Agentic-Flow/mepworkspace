@@ -15,6 +15,7 @@ import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -81,7 +82,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepSnackbarModule,
     SharedViewsFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,
@@ -95,6 +96,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceDirectivesModule,
     SharedEstimatingAutoRenameFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedPlatformProjectFilesFeatureModule,
   ],
   declarations: [
     CanvasComponent,

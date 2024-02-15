@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HvacDimensionsTabComponent } from './hvac-dimensions-tab.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { HvacTakeoffDimensionsRowComponent } from '../hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
@@ -6,7 +6,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { MepDynamicFormComponent } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
 import { FieldsService } from '../../services/fields.service';
 
@@ -59,10 +59,18 @@ describe('HvacTakeoffDimensionsComponent', () => {
 
   const formBuilder = new FormBuilder();
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
 
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+    await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       declarations: [
         HvacDimensionsTabComponent,
         MockComponent(HvacTakeoffDimensionsRowComponent),
@@ -70,11 +78,10 @@ describe('HvacTakeoffDimensionsComponent', () => {
       ],
       providers: [
         { provide: TakeoffHvacFeatureStateServiceInterface, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FieldsService, useFactory: () => fieldsServiceStub },
       ],
     }).compileComponents();
-  }));
+  });
   
 
   it('should create', () => {

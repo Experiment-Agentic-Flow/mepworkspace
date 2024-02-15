@@ -102,21 +102,13 @@
       },
       "configurations": {
         "local": {
-          "optimization": {
-            "scripts": false,
-            "styles": {
-              "minify": false,
-              "inlineCritical": false
-            },
-            "fonts": false
-          },
-          "outputHashing": "all",
+          "optimization": false,
           "sourceMap": false,
           "namedChunks": false,
-          "aot": true,
+          "aot": false,
           "extractLicenses": true,
           "vendorChunk": false,
-          "buildOptimizer": true
+          "buildOptimizer": false
         },
         "dev": {
           "fileReplacements": [
@@ -274,106 +266,6 @@
           "extractLicenses": true,
           "vendorChunk": false,
           "buildOptimizer": true
-        },
-        "qa-bizet": {
-          "fileReplacements": [
-            {
-              "replace": "apps/hcui/src/environments/environment.ts",
-              "with": "apps/hcui/src/environments/environment.qa-bizet.ts"
-            }
-          ],
-          "index": {
-            "input": "apps/hcui/src/index/dev/index.dev.html",
-            "output": "index.html"
-          },
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "aot": true,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
-        },
-        "qa-beethoven": {
-          "fileReplacements": [
-            {
-              "replace": "apps/hcui/src/environments/environment.ts",
-              "with": "apps/hcui/src/environments/environment.qa-beethoven.ts"
-            }
-          ],
-          "index": {
-            "input": "apps/hcui/src/index/dev/index.dev.html",
-            "output": "index.html"
-          },
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "aot": true,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
-        },
-        "qa-phoenix": {
-          "fileReplacements": [
-            {
-              "replace": "apps/hcui/src/environments/environment.ts",
-              "with": "apps/hcui/src/environments/environment.qa-phoenix.ts"
-            }
-          ],
-          "index": {
-            "input": "apps/hcui/src/index/dev/index.dev.html",
-            "output": "index.html"
-          },
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "aot": true,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
-        },
-        "qa-quantum": {
-          "fileReplacements": [
-            {
-              "replace": "apps/hcui/src/environments/environment.ts",
-              "with": "apps/hcui/src/environments/environment.qa-quantum.ts"
-            }
-          ],
-          "index": {
-            "input": "apps/hcui/src/index/dev/index.dev.html",
-            "output": "index.html"
-          },
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "aot": true,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
-        },
-        "qa-willow": {
-          "fileReplacements": [
-            {
-              "replace": "apps/hcui/src/environments/environment.ts",
-              "with": "apps/hcui/src/environments/environment.qa-willow.ts"
-            }
-          ],
-          "index": {
-            "input": "apps/hcui/src/index/dev/index.dev.html",
-            "output": "index.html"
-          },
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "aot": true,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
         }
       },
       "outputs": ["{options.outputPath}"],
@@ -385,6 +277,9 @@
         "browserTarget": "hcui:build"
       },
       "configurations": {
+        "local": {
+          "browserTarget": "hcui:build:local"
+        },
         "dev": {
           "browserTarget": "hcui:build:dev"
         },

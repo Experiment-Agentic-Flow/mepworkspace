@@ -57,7 +57,7 @@ describe('AddListItemFacade', () => {
   describe('itemSelectedToAdd', () => {
     it('should dispatch an action containing the item provider and item id ', () => {
       const store = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       const subject = TestBed.inject(AddListItemFacade);
 

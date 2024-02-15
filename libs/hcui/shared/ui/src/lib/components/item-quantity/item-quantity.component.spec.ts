@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { ItemQuantityComponent } from './item-quantity.component';
 import { By } from '@angular/platform-browser';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { MeasureTypeComponent } from '../measure-type/measure-type.component';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
@@ -29,7 +29,16 @@ describe('ItemQuantityComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+               defaultLang: 'en',
+            }
+          }),
+          DevextremeTestDoublesModule
+        ],
         declarations: [
           ItemQuantityComponent,
           MockComponent(MeasureTypeComponent),
@@ -38,8 +47,7 @@ describe('ItemQuantityComponent', () => {
         ],
         providers: [
           { provide: FormBuilder, useFactory: () => formBuilder },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
+          ],
       }).compileComponents();
     })
   );

@@ -16,14 +16,6 @@ import { ActivatedRoute } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
-
 @Directive({
   selector: '[mepSpinner]',
   standalone: true
@@ -259,8 +251,8 @@ describe('StandardsComponent', () => {
         expect(component.standardsDataSource).toEqual(testValue);
       });
 
-      [null, []].forEach(standards =>
-        it('should set dataSource to empty array if hvacStandardsFacade.standards$ is empty', () => {
+      test.each([<any>null, []])
+        ('should set dataSource to empty array if hvacStandardsFacade.standards$ is empty', (standards) => {
           hvacFacade.selectedStandardId$ = of(null);
           hvacFacade.standards$ = of(standards);
 
@@ -269,7 +261,7 @@ describe('StandardsComponent', () => {
           expect(component.standardsDataSource).toEqual([]);
           expect(component.selectedPressureClassItem).toBe(undefined);
           expect(component.selectedStandardItem).toBe(undefined);
-        }));;
+        });
 
       it('should sort pressureClasses and set selected to false if pressureClasses is defined and is NOT equal to the dataSource pressureClasses', () => {
         const testValue = [{ id: 'testId', name: 'testName' }] as UiStandard[];
@@ -1283,10 +1275,10 @@ describe('StandardsComponent', () => {
       ];
     });
 
-    [{ projectId: null, breadCrumbIndex: 1 },
+    test.each([{ projectId: null, breadCrumbIndex: 1 },
     { projectId: 'DummyProjectId', breadCrumbIndex: 1 }
-    ].forEach((scenario) => {
-      it('should handle selection of standards root breadcrumb', () => {
+    ])
+      ('should handle selection of standards root breadcrumb', (scenario) => {
         jest.spyOn(component.mepTree.treeView.instance, 'unselectAll').mockImplementation();
         jest.spyOn(hvacFacade, "setSelectedStandard").mockImplementation();
         component.isPressureClassSelected$.next(true)
@@ -1304,13 +1296,12 @@ describe('StandardsComponent', () => {
         expect(component.selectedPressureClassItem).toBeNull();
         expect(component.selectedStandardItem).toBeNull();
         expect(component.breadcrumbs.length).toEqual(2);
-      });
     });
 
-    [{ projectId: null, breadCrumbIndex: 2 },
+    test.each([{ projectId: null, breadCrumbIndex: 2 },
     { projectId: 'DummyProjectId', breadCrumbIndex: 3 }
-    ].forEach((scenario) => {
-      it('should handle selection of standard breadcrumb', () => {
+    ])
+      ('should handle selection of standard breadcrumb', (scenario) => {
         component.standardsDataSource = [{ id: 'id', name: 'standardName', pressureClasses: [] }];
         jest.spyOn(component, 'onItemClick').mockImplementation();
         component.selectedProjectId = scenario.projectId;
@@ -1318,13 +1309,13 @@ describe('StandardsComponent', () => {
         component.onBreadcrumbSelected(scenario.breadCrumbIndex);
 
         expect(component.onItemClick).toHaveBeenCalled();
-      });
     });
 
-    [{ projectId: null, breadCrumbIndex: 3 },
-    { projectId: 'DummyProjectId', breadCrumbIndex: 4 }
-    ].forEach((scenario) => {
-      it('should not handle selection of pressure class breadcrumb', () => {
+    test.each([
+      { projectId: null, breadCrumbIndex: 3 },
+      { projectId: 'DummyProjectId', breadCrumbIndex: 4 }
+    ])
+      ('should not handle selection of pressure class breadcrumb', (scenario) => {
         jest.spyOn(document, 'querySelector').mockClear();
         component.selectedProjectId = scenario.projectId;
 
@@ -1332,7 +1323,6 @@ describe('StandardsComponent', () => {
 
         expect(document.querySelector).not.toHaveBeenCalled();
         expect(component.breadcrumbs.length).toEqual(4);
-      });
     });
   });
 

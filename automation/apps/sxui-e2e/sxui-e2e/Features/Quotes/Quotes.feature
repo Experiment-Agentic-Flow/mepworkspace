@@ -20,3 +20,13 @@ Scenario: Send Quote
 Examples:
   | user         |
   | ProjectOwner |
+
+  @Quotes
+  Scenario: Verify Quote on Project Detail Page
+    Given the <user> has logged in
+    When the user creates a quote and navigates to the Project Detail page
+    Then the quote is visible on the Project Detail page
+
+  Examples:
+    | user         |
+    | ProjectOwner |

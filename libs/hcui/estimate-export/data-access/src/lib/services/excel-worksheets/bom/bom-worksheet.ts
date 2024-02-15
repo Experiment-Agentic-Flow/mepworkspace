@@ -21,11 +21,6 @@ export class BomWorksheet {
     const columnsToDelete = [];
     let columnWidth = 10;
     const additionalWidth = 5;
-
-    if (bomData.itemType.removableColumnForRegion.includes(estimate.region)) {
-      //Using the "itemType" column index in order to add it to the delete array.
-      columnsToDelete.push(1);
-    }
     
     const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
     worksheet.getColumn('A').values = itemDescriptionValues;
@@ -69,7 +64,6 @@ export class BomWorksheet {
       itemType: {
         values: bomList.map((bomElement) => bomElement.itemType),
         translatedHeader: this.translocoService.translate('estimateExport.bom.itemType'),
-        removableColumnForRegion: ['CH'],
       },
       catalogNumber: {
         values: bomList.map((bomElement) => bomElement.catalogNumber),
@@ -82,7 +76,6 @@ export class BomWorksheet {
       size: {
         values: bomList.map((bomElement) => bomElement.size),
         translatedHeader: this.translocoService.translate('estimateExport.bom.size'),
-        removableColumnForRegion: ['CH'],
       },
       manufacturer: {
         values: bomList.map((bomElement) => bomElement.manufacturer),

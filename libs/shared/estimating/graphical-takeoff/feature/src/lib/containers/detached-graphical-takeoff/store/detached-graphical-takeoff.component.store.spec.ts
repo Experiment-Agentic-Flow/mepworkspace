@@ -20,7 +20,15 @@ describe('DrawingViewerStore', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         DetachedGraphicalTakeoffStore,
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },

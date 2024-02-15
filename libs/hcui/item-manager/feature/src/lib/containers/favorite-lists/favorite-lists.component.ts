@@ -35,7 +35,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
   disableToolbarItem$: Observable<boolean>;
   companyIndustry = '';
-  contentLanguages = [];
   modalHeight = 232;
   favouriteLists$: Observable<FavoriteViewModel[]>;
   favouriteListsLoaded$: Observable<boolean>;
@@ -167,20 +166,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   }
 
   ngOnInit() {
-    this.contentLanguages = [
-      {
-        language: ContentLanguage.FRCH,
-        localisedLanguage: this.translocoService.translate(
-          'itemManagerFeature.favorites.languages.languageFrenchSwitzerland'
-        ),
-      },
-      {
-        language: ContentLanguage.DECH,
-        localisedLanguage: this.translocoService.translate(
-          'itemManagerFeature.favorites.languages.languageGermanSwitzerland'
-        ),
-      },
-    ];
 
     this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.companyRegion = companySettings.region;
@@ -277,7 +262,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
           ),
         },
       },
-      language: this.setupContentLanguageSelection(null),
+      language: null,
       cancel: this.translocoService.translate('cancel'),
       submit: this.translocoService.translate('create'),
       submitButtonIsEnabled: this.submitButtonIsEnabled,
@@ -314,7 +299,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
           industry: industryLookup.industry,
         },
       },
-      language: this.setupContentLanguageSelection(this.selectedFavoriteList),
+      language: null,
       cancel: this.translocoService.translate('cancel'),
       submit: this.translocoService.translate('save'),
       submitButtonIsEnabled: this.submitButtonIsEnabled,
@@ -323,28 +308,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       sender: this,
       list$: this.favouriteLists$,
       duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.favorites.duplicateNameMessage'),
-    };
-  }
-
-  setupContentLanguageSelection(selectedFavorite: FavoriteViewModel) {
-    if (this.companyRegion !== 'CH') {
-      return null;
-    }
-
-    this.modalHeight = 302;
-    const language = !!selectedFavorite?.language
-      ? selectedFavorite.language.toString().substring(0, 2)
-      : this.translocoService.getActiveLang().substring(0, 2);
-
-    // HON-10525: Select german as default, whether it is german or not french
-    let preselected = this.contentLanguages[1];
-    if (language === 'fr') {
-      preselected = this.contentLanguages[0];
-    }
-
-    return {
-      label: this.translocoService.translate('itemManagerFeature.itemManager.contentLanguage'),
-      value: !!preselected ? { ...preselected } : undefined,
     };
   }
 

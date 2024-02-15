@@ -6,7 +6,7 @@ import {
   MEPFormTemplateDirective,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { FormGroup } from '@angular/forms';
@@ -24,7 +24,16 @@ describe('EditAssemblyPanelComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({})],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        StoreModule.forRoot({})
+      ],
       declarations: [
         EditAssemblyPanelComponent,
         MockComponent(TakeoffPanelComponent),
@@ -37,7 +46,6 @@ describe('EditAssemblyPanelComponent', () => {
       ],
       providers: [
         Store,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: TakeoffAssembliesFeatureStateServiceInterface,
           useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface),
@@ -68,7 +76,7 @@ describe('EditAssemblyPanelComponent', () => {
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.assembliesTakeoffFeature.editAssemblyPanel.editAssembly');
+    expect(panel.title).toEqual('assembliesTakeoffFeature.editAssemblyPanel.editAssembly');
   });
 
   describe('onTakeoffCommitted', () => {
@@ -208,10 +216,10 @@ describe('EditAssemblyPanelComponent', () => {
       expect(pricingAndLaborComponent.showLaborQuantity).toBe(false);
       expect(pricingAndLaborComponent.showPriceQuantity).toBe(false);
       expect(pricingAndLaborComponent.priceColumnCaption).toBe(
-        'en.assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
+        'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
       );
       expect(pricingAndLaborComponent.laborColumnCaption).toBe(
-        'en.assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
+        'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
       );
     });
   });
@@ -237,10 +245,10 @@ describe('EditAssemblyPanelComponent', () => {
       expect(pricingAndLaborComponent.showLaborQuantity).toBe(false);
       expect(pricingAndLaborComponent.showPriceQuantity).toBe(false);
       expect(pricingAndLaborComponent.priceColumnCaption).toBe(
-        'en.assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
+        'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
       );
       expect(pricingAndLaborComponent.laborColumnCaption).toBe(
-        'en.assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
+        'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
       );
     });
   });

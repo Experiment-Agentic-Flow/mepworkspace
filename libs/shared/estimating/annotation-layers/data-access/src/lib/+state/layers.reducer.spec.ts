@@ -15,13 +15,26 @@ describe('Layers Reducer', () => {
     });
   });
 
-  it('should set the isSaveTemplateDialogOpen on init', () => {
+  it('should reset progress and popups on init', () => {
     const action = LayersActions.layersEffectsInit();
-    const state = { isSaveTemplateDialogOpen: true };
+    const state = {
+      isCreateOrEditLayerPopupVisible: true,
+      manageLayersVisible: true,
+      isLayerSaveInProgress: true,
+      isLayerDeleteInProgress: true,
+      isSaveTemplateDialogOpen: true,
+      isImportLayerTemplatePopupVisible: true,
+    } as LayersState;
+
     const result: LayersState = reducer(<any>state, action);
 
     expect(result).toBeDefined();
     expect(result.isSaveTemplateDialogOpen).toBeFalse();
+    expect(result.manageLayersVisible).toBeFalse();
+    expect(result.isLayerSaveInProgress).toBeFalse();
+    expect(result.isLayerDeleteInProgress).toBeFalse();
+    expect(result.isSaveTemplateDialogOpen).toBeFalse();
+    expect(result.isImportLayerTemplatePopupVisible).toBeFalse();
   });
 
   describe('Layer Actions to Verify', () => {

@@ -1,6 +1,6 @@
 import { of } from 'rxjs';
 import { TestBed, waitForAsync } from "@angular/core/testing";
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ChangeHelper, ChangeHistoryGroup, ChangeModel, HistoryFieldChange } from "./change-history";
 import { ChangeType } from "./change-type";
 import { DataType } from '../field/datatype';
@@ -54,11 +54,17 @@ describe(ChangeHelper.name, () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
             imports: [
-              TranslocoTestingModule
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+            
             ],
             providers: [
-              { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-              { provide: TranslocoService, useFactory: () => translocoServiceStub }
+                    { provide: TranslocoService, useFactory: () => translocoServiceStub }
             ]
           }).compileComponents();
     });

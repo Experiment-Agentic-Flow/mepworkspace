@@ -33,7 +33,7 @@ import {
   Cost as CostVM,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   WbsService,
@@ -370,8 +370,14 @@ describe(CostLibraryComponent.name, () => {
         ScrollingModule,
         HttpClientTestingModule,
         FormsModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
         UiCommonModule,
         UtilsCommonModule,
       ],
@@ -388,7 +394,6 @@ describe(CostLibraryComponent.name, () => {
         EditAssembliesContainerComponent,
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: CostLibraryConfig,
           useValue: {

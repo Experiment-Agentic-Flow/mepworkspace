@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EMPTY, of, throwError } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
@@ -55,7 +55,16 @@ describe('AddDistributorComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, MockModule(NgSelectModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        MockModule(NgSelectModule)
+      ],
       declarations: [
         FormGroupStubDirective,
         AddDistributorComponent,
@@ -63,7 +72,6 @@ describe('AddDistributorComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
         { provide: DialogService, useFactory: () => dialogServiceStub },

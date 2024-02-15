@@ -3,7 +3,7 @@ import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { AreaType, ItemManagerFacade, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -112,7 +112,6 @@ describe('ItemManagerListComponent', () => {
   };
 
   const itemManagerStateServiceStub = <any>{
-    isSwissRegion$: of(),
     isEUContent$: of(),
     companyIndustry$: of(),
   };
@@ -160,8 +159,14 @@ describe('ItemManagerListComponent', () => {
         DxPopupModule,
         DxListModule,
         DxTreeViewModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
         RouterModule.forRoot([], {}),
       ],
       declarations: [
@@ -181,7 +186,6 @@ describe('ItemManagerListComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: StateService, useValue: itemManagerStateServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));

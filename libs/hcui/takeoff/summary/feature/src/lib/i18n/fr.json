@@ -1,0 +1,22 @@
+{
+  "summary": "Aperçu",
+  "pickSuppliers": "Sélectionner les fournisseurs",
+  "sendBomText": "Envoyer à Supplier Xchange",
+  "sendBomTooltip": "Pour envoyer au Fournisseur Xchange, le devis doit contenir des éléments",
+  "updatePricesText": "Mettre à jour les prix",
+  "updatePricesTooltip": "Pour mettre à jour les prix, le devis doit contenir des articles",
+  "grid": {
+    "originalItem": {
+      "title": "Article original",
+      "catalogNumber": "Référence catalogue",
+      "itemDescription": "Description de l'article",
+      "size": "Dimension",
+      "manufacturer": "Fabricant"
+    },
+    "alternateItemTooltip": "Il s'agit d'un article alternatif"
+  },
+  "CheckingPrices": "Vérification des prix mis à jour",
+  "ApplyingPrices": "Application des prix mis à jour",
+  "PricingUpdateCompleted": "Prix ​​mis à jour avec succès",
+  "PricingUpdateFailed": "Échec de la mise à jour du prix"
+}

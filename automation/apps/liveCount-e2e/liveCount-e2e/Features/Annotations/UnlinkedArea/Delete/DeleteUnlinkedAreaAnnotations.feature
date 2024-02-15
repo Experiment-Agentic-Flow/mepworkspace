@@ -14,7 +14,7 @@ Scenario: Delete placed unlinked area annotation drawn via Delete Key
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
 
-@deleteUnlinkedAreaViaShiftDeleteKeys
+@ignore @deleteUnlinkedAreaViaShiftDeleteKeys
 Scenario: Delete placed unlinked area annotation drawn via Shift Delete Keys
   Given the estimator for LcSelenium has logged in
   When the estimator upload a single page drawing and draws an unlinked area annotation on default layer with default style

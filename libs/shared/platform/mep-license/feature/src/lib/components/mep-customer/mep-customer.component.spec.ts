@@ -4,7 +4,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { FormsModule } from '@angular/forms';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
@@ -38,7 +38,13 @@ describe('MepCustomerComponent', () => {
       declarations: [MepCustomerComponent, MockDirective(SpinnerDirective)],
       imports: [
         DevextremeTestDoublesModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
         CommonModule,
         NgSelectModule,
         FormsModule,
@@ -47,7 +53,6 @@ describe('MepCustomerComponent', () => {
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });

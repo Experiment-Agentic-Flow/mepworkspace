@@ -5,9 +5,13 @@
 
     <div class="common-nav-list-item" style="padding: 16px 0px 0px 0px;">
         <!--Design Current-->
-        <div class="modus-text-input" style="width:160px;">
+        <div class="modus-text-input" style="width:170px;">
             <div>
                 <label class="common-content-area-section-header-text">{{ getStringDesignCurrent() }}</label>
+                <mat-icon *ngIf="showDesignCurrentAdditionalInfo()" id="designCurrentAdditionalInfo" class="modus-icons help-icon"
+                    style="padding-left:8px;" matTooltip="{{loadingOptions!.current.additionalInfo}}"
+                    matTooltipClass="large-tooltip">help
+                </mat-icon>
             </div>
             <div class="input-container medium" [ngClass]="{'error' : isValidDesignCurrent === false }">
                 <input id="designCurrentA" inputmode="numeric" type="number" maxlength="10" placeholder="Design Current"
@@ -16,12 +20,12 @@
             <label *ngIf="!isValidDesignCurrent" class="sub-text error">Design Current must be a number with
                 a maximum of
                 {{loadingOptions!.current.decimalPlaces}} decimal places, such that
-                {{loadingOptions!.current.minValue | number: '1.2-2'}} A &le; Design Current &ge;
-                {{loadingOptions!.current.maxValue| number: '1.2-2'}} A.</label>
+                {{loadingOptions!.current.minValue | number: '1.2-2'}} A &le; Design Current &le;
+                {{loadingOptions!.current.maxValue | number: '1.2-2'}} A.</label>
         </div>
 
         <!--Power Factor-->
-        <div class="modus-text-input" style="width:160px;">
+        <div class="modus-text-input" style="width:170px;">
             <div>
                 <label class="common-content-area-section-header-text">{{ getStringPowerFactor() }}</label>
             </div>
@@ -32,12 +36,12 @@
             <label *ngIf="!isValidPowerFactor" class="sub-text error">Power Factor must be a number with
                 a maximum of
                 {{loadingOptions!.powerFactor.decimalPlaces}} decimal places, such that
-                {{loadingOptions!.powerFactor.minValue | number: '1.2-2'}} &le; Power Factor &ge;
-                {{loadingOptions!.powerFactor.maxValue| number: '1.2-2'}}.</label>
+                {{loadingOptions!.powerFactor.minValue | number: '1.2-2'}} &le; Power Factor &le;
+                {{loadingOptions!.powerFactor.maxValue | number: '1.2-2'}}.</label>
         </div>
 
         <!--Third Harmonic-->
-        <div class="modus-text-input" style="width:160px;">
+        <div class="modus-text-input" style="width:170px;">
             <div>
                 <label class="common-content-area-section-header-text">{{ getStringThirdHarmonic() }}</label>
             </div>
@@ -48,8 +52,8 @@
             <label *ngIf="!isValidThirdHarmonic" class="sub-text error">Third Harmonic must be a number with
                 a maximum of
                 {{loadingOptions!.thirdHarmonic.decimalPlaces}} decimal places, such that
-                {{loadingOptions!.thirdHarmonic.minValue | number: '1.2-2'}} % &le; Third Harmonic &ge;
-                {{loadingOptions!.thirdHarmonic.maxValue| number: '1.2-2'}} %.</label>
+                {{loadingOptions!.thirdHarmonic.minValue | number: '1.2-2'}} % &le; Third Harmonic &le;
+                {{loadingOptions!.thirdHarmonic.maxValue | number: '1.2-2'}} %.</label>
         </div>
     </div>
 </div>

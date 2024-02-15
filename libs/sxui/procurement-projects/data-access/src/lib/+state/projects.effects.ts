@@ -3,8 +3,8 @@ import { ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { combineLatest, forkJoin, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, tap} from 'rxjs/operators';
+import { combineLatest, forkJoin, of, throwError } from 'rxjs';
+import { catchError, concatMap, filter, map, mergeMap, retryWhen, switchMap, tap, timeout} from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
@@ -265,6 +265,18 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     return this.bomService
       .getBomFileUploadUri(action.createBomDefinitionRequest.applicationName, action.source)
       .pipe(
+        timeout(15000),
+        retryWhen(errors =>
+          errors.pipe(
+            mergeMap((error, index) => {
+              if (error.name === 'TimeoutError' && index < 1) {
+                return of(error);
+              } else {
+                return throwError(error);
+              }
+            })
+          )
+        ),
         tap((uploadResponse) => {
           this.signalRService.createBomRequest.next(uploadResponse.metadata.sourceId);
         })

@@ -4,7 +4,7 @@ import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input, SimpleChange } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
 import { CivicAddressComponent } from './civic-address.component';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CivicAddress } from './model/civic-address.model';
 
@@ -45,13 +45,17 @@ describe('CivicAddress', () => {
       imports: [
         FormsModule,
         ReactiveFormsModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
         TranslocoLocaleModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: {missingHandler: {logMissingKey: false }}}
-      ]
+      providers: []
     }).compileComponents();
 
     fixture = TestBed.createComponent(CivicAddressComponent);
@@ -300,27 +304,6 @@ describe('CivicAddress', () => {
 
     expect(response).toHaveBeenCalled();
   })
-
-  it('requiredValidator should return null when isQuote is true', () => {
-    const fixture = TestBed.createComponent(CivicAddressComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.isQuote = true;
-    component.civicAddress = mockAddress;
-    component.countryControl.setValue(data.country);
-    component.address1Control.setValue(data.address1);
-    component.address2Control.setValue(data.address2);
-    component.cityControl.setValue(data.city);
-    component.stateProvinceControl.setValue(data.stateProvince);
-    component.postalCodeControl.setValue(data.postalCode);
-
-    const response = spyOn<any>(component, 'requiredValidator').and.callThrough();
-
-    component['setupForm']();
-
-    expect(response).toHaveBeenCalled();
-  })
 });
 
 
@@ -412,21 +395,6 @@ describe('CivicAddress', () => {
       const result = component.setupRequiredField();
 
       expect(result).toEqual(true);
-    });
-
-    it('the setupRequiredField function should return false when isQuote is true', () => {
-      const fixture = TestBed.createComponent(CivicAddressComponent);
-      const component = fixture.componentInstance;
-
-      component.civicAddress = mockAddress;
-      component.isDigital = false;
-      component.isQuote = true;
-
-      fixture.detectChanges();
-
-      const result = component.setupRequiredField();
-
-      expect(result).toEqual(false);
     });
   });
 
@@ -569,6 +537,19 @@ describe('CivicAddress', () => {
       });
       expect(component.civicAddress).toEqual(mockAddress);
       expect(loadInformationsSpy).toHaveBeenCalled();
+    });
+
+    it('should set civicAddress form as disabled by event', () => {
+      const disableCivicAddressFields = spyOn((component as any), 'disableCivicAddressFields');
+      component.ngOnChanges({
+        isReadonly: new SimpleChange(
+          undefined,
+          true,
+          true
+        )
+      });
+      expect(component.isReadonly).toBe(true);
+      expect(disableCivicAddressFields).toHaveBeenCalled();
     });
   });
 

@@ -37,17 +37,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Features\BOMs\BOMModifications.feature.cs">
+      <DependentUpon>BomModifications.feature</DependentUpon>
+    </Compile>
     <Compile Update="TestData\SettingsData\SettingsFields.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
     <Compile Update="Features\BOMs\BOMPricing.feature.cs">
-      <DependentUpon>BOMPricing.feature</DependentUpon>
+      <DependentUpon>BomPricing.feature</DependentUpon>
       <AutoGen>true</AutoGen>
       <DesignTime>true</DesignTime>
       <Visible>true</Visible>
     </Compile>
     <Compile Update="Features\BOMs\BOMUploads.feature.cs">
-      <DependentUpon>BOMUploads.feature</DependentUpon>
+      <DependentUpon>BomUploads.feature</DependentUpon>
       <AutoGen>true</AutoGen>
       <DesignTime>true</DesignTime>
       <Visible>true</Visible>

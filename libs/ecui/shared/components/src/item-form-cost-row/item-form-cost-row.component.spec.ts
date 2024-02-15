@@ -28,6 +28,7 @@ import { BsComponentModalComponent, DataEntryInfo, DataEntryLogic, SnackbarServi
 import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDataLoader , LabEqAllData, ChooseCrewComponent, ChooseCrewResult} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -57,7 +58,19 @@ describe(ItemFormCostRowComponent.name, () => {
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormCostRowComponent, ChooseCrewComponent],
-      imports: [RouterTestingModule, FormsModule, UiCommonModule, HttpClientTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        RouterTestingModule,
+        FormsModule,
+        UiCommonModule,
+        HttpClientTestingModule
+      ],
       providers: [
         { provide: Store },
         { provide: ItemFormCostRowComponent, useFactory: () => createComponentStub },

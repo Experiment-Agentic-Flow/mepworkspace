@@ -4,5 +4,5 @@ export interface SummaryView {
   id: string;
   name: string;
   url: string;
-  address: CivicAddress;
+  civicAddress: CivicAddress;
 }

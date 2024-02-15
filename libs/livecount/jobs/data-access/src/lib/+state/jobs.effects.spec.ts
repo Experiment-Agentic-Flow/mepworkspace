@@ -4,12 +4,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { LivecountJobsEffects } from './jobs.effects';
 import { HttpClientModule } from '@angular/common/http';
-import { LivecountJobsConfig } from '../config/jobs.config';
 import * as JobsActions from './jobs.actions';
 import { CopyJobOrchestratorService } from '../services/copy-job-orchestrator.service';
 import { hot, cold } from 'jasmine-marbles';
-
-const config: LivecountJobsConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 
 describe('JobsEffects', () => {
   let actions: Observable<any>;
@@ -26,7 +23,6 @@ describe('JobsEffects', () => {
         LivecountJobsEffects,
         provideMockActions(() => actions),
         provideMockStore(),
-        { provide: LivecountJobsConfig, useFactory: () => config },
         { provide: CopyJobOrchestratorService, useFactory: () => copyJobServiceStub },
       ],
     });

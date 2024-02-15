@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { SysqueTabModel } from '../../models/sysque-tab-model';
 
 @Component({
-  selector: 'hcworkspace-sysque-tab',
+  selector: 'sysque-tab',
   templateUrl: './sysque-tab.component.html',
   styleUrls: ['./sysque-tab.component.scss'],
 })

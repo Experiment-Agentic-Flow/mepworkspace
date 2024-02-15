@@ -1,15 +1,15 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { DistributorResponse, ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { ContactResponse, ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 
 export interface MyDistributorsState {
   relationships: Paginated<RelationshipResponse>;
-  distributor: DistributorResponse;
   erpVendors: Paginated<ErpVendorResponse>;
-  selectedRelationshipId: string;
+  contacts: Paginated<ContactResponse>;
+  selectedRelationship: any;
 }
 
 export interface DistributorManagementPartialState {
@@ -18,15 +18,16 @@ export interface DistributorManagementPartialState {
 
 export const initialState: MyDistributorsState = {
   relationships: undefined,
-  distributor: undefined,
   erpVendors: undefined,
-  selectedRelationshipId: undefined
+  contacts: undefined,
+  selectedRelationship: undefined
 };
 
 const reducer = createReducer(
   initialState,
-  on(DistributorManagementActions.loadRelationships, (state, action) => ({
-    ...initialState,
+  on(DistributorManagementActions.loadRelationships, (state) => ({
+    ...state,
+    relationships: undefined
   })),
   on(DistributorManagementActions.loadRelationshipsSuccess, (state, action) => ({
     ...state,
@@ -37,22 +38,34 @@ const reducer = createReducer(
     ...state,
     erpVendors: action.erpVendors
   })),
+  on(DistributorManagementActions.loadContacts, (state) => ({
+    ...state,
+    contacts: undefined
+  })),
+  on(DistributorManagementActions.loadContactsSuccess, (state, action) => ({
+    ...state,
+    contacts: action.contacts
+  })),
   on(DistributorManagementActions.deleteRelationshipSuccess, (state, action) => ({
     ...state,
     relationships: { ...state.relationships, items: state.relationships.items.filter((relationship) => relationship.id !== action.relationshipId) },
   })),
+  on(DistributorManagementActions.deleteContactSuccess, (state, action) => ({
+    ...state,
+    contacts: {
+      ...state.contacts,
+      items: state.contacts?.items.filter((contact) => contact.id !== action.contactId),
+      itemCount: state.contacts?.itemCount - 1,
+      totalItems: state.contacts?.totalItems - 1
+    },
+  })),
   on(DistributorManagementActions.updateRelationshipSuccess, (state) => ({
     ...state,
-    selectedRelationshipId: undefined
+    selectedRelationship: undefined
   })),
-  on(DistributorManagementActions.selectedRelationshipId, (state, action) => ({
+  on(DistributorManagementActions.selectedRelationship, (state, action) => ({
     ...state,
-    selectedRelationshipId: action.selectedRelationshipId
-  })),
-  on(DistributorManagementActions.loadDistributor, (state) => ({ ...state, distributor: undefined })),
-  on(DistributorManagementActions.loadDistributorSuccess, (state, action) => ({
-    ...state,
-    distributor: action.distributor
+    selectedRelationship: action.selectedRelationship
   }))
 );
 

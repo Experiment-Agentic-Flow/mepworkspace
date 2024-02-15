@@ -11,7 +11,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { defaultCustomHtmlToolbarItem, defaultLabelToolbarItem, defaultLinkWithImageToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Router } from '@angular/router';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { takeUntil } from 'rxjs/operators';
+import { filter, skip, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -30,7 +30,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   private unsubscribe$ = new Subject<void>();
   totalOrders: number = 0;
   totalQuotes: number = 0;
-
+  isLoading = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
   constructor(
@@ -103,8 +103,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
           }
         }
       ]
-    } as MEPToolbarOptions,
-    this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
+    } as MEPToolbarOptions
   }
 
   removeProjectNameColumn(): void {
@@ -116,10 +115,20 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   setupDataSource(): void {
+    this.isLoading = true;
     this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      this.gridOptions.dataSource = response?.items;
-      this.totalOrders = response?.totalOrders ?? 0;
-      this.totalQuotes = response?.totalQuotes ?? 0;
+      if(response === undefined || response.items?.length === 0) {
+        this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
+        this.isLoading = false;
+      } else {
+        this.gridOptions.dataSource = response.items;
+        this.totalOrders = response.totalOrders;
+        this.totalQuotes = response.totalQuotes;
+
+        if(response.pageNumber === response.totalPages) {
+          this.isLoading = false;
+        }
+      }
     });
   }
 

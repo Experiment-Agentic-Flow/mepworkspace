@@ -178,17 +178,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "apps/spdui/src/test.ts",
-        "polyfills": "apps/spdui/src/polyfills.ts",
-        "tsConfig": "apps/spdui/tsconfig.spec.json",
-        "karmaConfig": "apps/spdui/karma.conf.js",
-        "styles": [],
-        "scripts": [],
-        "assets": ["apps/spdui/src/favicon.ico", "apps/spdui/src/assets"]
+        "jestConfig": "apps/spdui/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/spdui"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      },
+      "outputs": [
+        "{workspaceRoot}/testreports/spdui"
+      ]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

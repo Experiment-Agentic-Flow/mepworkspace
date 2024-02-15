@@ -6,7 +6,6 @@ import {
   ProviderScope,
   TranslocoService,
   TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -18,7 +17,15 @@ import { ColumnFactory } from './columns/column.factory';
 describe('BuildingDataContentSearchConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         BuildingDataSearchConfigFactory,
         { provide: BuildingDataSearchAdapter, useFactory: () => MockService(BuildingDataSearchAdapter) },
@@ -29,7 +36,6 @@ describe('BuildingDataContentSearchConfig', () => {
           },
           multi: true,
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });

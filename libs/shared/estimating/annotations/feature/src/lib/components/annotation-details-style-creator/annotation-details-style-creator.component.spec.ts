@@ -37,7 +37,15 @@ describe('AnnotationDetailsStyleCreator', () => {
 
     await TestBed.configureTestingModule({
       declarations: [AnnotationDetailsStyleCreator],
-      imports: [DxPopupModule, TranslocoTestingModule],
+      imports: [DxPopupModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },

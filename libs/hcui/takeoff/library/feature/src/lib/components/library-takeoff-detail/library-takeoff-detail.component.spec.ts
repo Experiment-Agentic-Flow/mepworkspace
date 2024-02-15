@@ -8,7 +8,7 @@ import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -25,7 +25,16 @@ describe('LibraryTakeoffDetailComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        StoreModule.forRoot({}), FormsModule, ReactiveFormsModule
+      ],
       declarations: [
         LibraryTakeoffDetailComponent,
         MockComponent(ItemCatalogNumberComponent),
@@ -35,7 +44,6 @@ describe('LibraryTakeoffDetailComponent', () => {
       ],
       providers: [
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 

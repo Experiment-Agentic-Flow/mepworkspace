@@ -1,5 +1,5 @@
-import { createReducer, on, Action } from '@ngrx/store';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { Action, createReducer, on } from '@ngrx/store';
 import * as SymbolPointsActions from './symbol-points.actions';
 
 export const SYMBOL_POINTS_FEATURE_KEY = 'symbolPoints';
@@ -10,7 +10,12 @@ export interface SymbolPointsState {
   error: boolean;
   selectedSymbolPointIds: string[];
   loadedSelectedSymbolPointIds: boolean;
-  loadedupdatedSymbolPointIds: boolean;
+  loadedUpdatedSymbolPointIds: boolean;
+
+  companySelectedSymbolPointIds: string[];
+  companySelectedDefaultSymbolPointIds: string[];
+  loadedCompanySelectedSymbolPointIds: boolean;
+  savedCompanySymbolPointIds: boolean;
 }
 
 export const initialState: SymbolPointsState = {
@@ -19,7 +24,12 @@ export const initialState: SymbolPointsState = {
   error: false,
   selectedSymbolPointIds: [],
   loadedSelectedSymbolPointIds: false,
-  loadedupdatedSymbolPointIds: false,
+  loadedUpdatedSymbolPointIds: false,
+
+  companySelectedSymbolPointIds: [],
+  companySelectedDefaultSymbolPointIds: [],
+  loadedCompanySelectedSymbolPointIds: false,
+  savedCompanySymbolPointIds: false,
 };
 export interface SymbolPointsPartialState {
   readonly [SYMBOL_POINTS_FEATURE_KEY]: SymbolPointsState;
@@ -64,6 +74,28 @@ const symbolPointsReducer = createReducer(
     };
   }),
 
+  on(SymbolPointsActions.loadCompanySelectedSymbolPointIds, (state) => {
+    return {
+      ...state,
+    };
+  }),
+
+  on(SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess, (state, action) => {
+    return {
+      ...state,
+      companySelectedSymbolPointIds: action.chosenSymbolPointIds,
+      companySelectedDefaultSymbolPointIds: action.chosenDefaultSymbolPointIds,
+      loadedCompanySelectedSymbolPointIds: true,
+    };
+  }),
+
+  on(SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure, (state) => {
+    return {
+      ...state,
+      loadedCompanySelectedSymbolPointIds: false,
+    };
+  }),
+
   //updated symbol points
   on(SymbolPointsActions.loadUpdatedSymbolPointIds, (state) => {
     return {
@@ -75,14 +107,36 @@ const symbolPointsReducer = createReducer(
     return {
       ...state,
       selectedSymbolPointIds: action.payload,
-      loadedupdatedSymbolPointIds: true,
+      loadedUpdatedSymbolPointIds: true,
     };
   }),
 
   on(SymbolPointsActions.loadUpdatedSymbolPointIdsFailure, (state) => {
     return {
       ...state,
-      loadedupdatedSymbolPointIds: false,
+      loadedUpdatedSymbolPointIds: false,
+    };
+  }),
+
+  on(SymbolPointsActions.saveCompanySelectedSymbolPointIds, (state) => {
+    return {
+      ...state,
+    };
+  }),
+
+  on(SymbolPointsActions.saveCompanySelectedSymbolPointIdsSuccess, (state, action) => {
+    return {
+      ...state,
+      companySelectedSymbolPointIds: action.chosenSymbolPointIds,
+      companySelectedDefaultSymbolPointIds: action.chosenDefaultSymbolPointIds,
+      savedCompanySymbolPointIds: true,
+    };
+  }),
+
+  on(SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure, (state) => {
+    return {
+      ...state,
+      savedCompanySymbolPointIds: false,
     };
   })
 );

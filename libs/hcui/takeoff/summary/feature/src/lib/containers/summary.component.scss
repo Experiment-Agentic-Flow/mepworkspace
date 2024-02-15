@@ -1,0 +1,21 @@
+@import 'trimbleThemes/core/colors.scss';
+
+:host ::ng-deep .summary-navigation-container .footer {
+  position: absolute;
+}
+
+:host ::ng-deep .mep-toolbar .dx-toolbar-items-container {
+  background-color: $col_neutral_gray_light !important;
+}
+
+.summary-container {
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  background-color: $col_white;
+  position: relative;
+}
+
+.hasBreadcrumbs {
+  height: calc(100% - 33px);
+}

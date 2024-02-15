@@ -20,7 +20,7 @@ namespace sxui_e2e.Steps
     private static List<ProjectFields> _projectFieldsDataAll;
     private BOMCreation _bOMCreation;
     private BOMDetailPage _bomdetailPage;
-    private BOMHelper _bOMHelper;
+    private BomHelper _bOMHelper;
     private BOMResults _bOMResults;
     private Messages _messages;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
@@ -35,7 +35,7 @@ namespace sxui_e2e.Steps
     private string expectedOrder;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
-    public OrderSteps(BOMHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
+    public OrderSteps(BomHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
                       BOMDetailPage bomdetailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext,
                       WebDriverManager webDriverManager, PriceHelper pricingSupporter)
     {
@@ -71,9 +71,9 @@ namespace sxui_e2e.Steps
     public void ThenBOMGreaterQuantitiesAreAccurate()
     {
       _bomdetailPage.MoveScrollbarToRight(xyCoords);
-      Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMCreation.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity());
-      Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity(0));
+      Assert.Equal(_bOMCreation.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity(0));
+      Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
       //_orderHelper.DeleteAllOrders();
@@ -83,9 +83,9 @@ namespace sxui_e2e.Steps
     public void ThenBOMLesserQuantitiesAreAccurate()
     {
       _bomdetailPage.MoveScrollbarToRight(xyCoords);
-      Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity());
-      Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity(0));
+      Assert.Equal(_bOMCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity(0));
+      Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
       //_orderHelper.DeleteAllOrders();
@@ -166,7 +166,7 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      CreateOrder(_scenarioContext.ScenarioInfo.Title + " Project");
+      CreateOrder(_scenarioContext.ScenarioInfo.Title);
     }
 
     [When(@"the user deletes all items from the order")]

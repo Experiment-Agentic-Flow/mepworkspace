@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core.Pages;
 using MEP.automation.pricing.Helper;
 using MEP.automation.pricing.Pages;
 using MEP.automation.pricing.TestData;
@@ -18,7 +19,7 @@ namespace sxui_e2e.Steps
     public int previousItemCount;
     private static List<PricingResultsFields> _pricingResultsFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
-    private BOMHelper _bOMHelper;
+    private BomHelper _bOMHelper;
     private BOMListPage _bOMListPage;
     private PricingResultsFields _initalPricingResultsFieldsWithAlternates;
     private PricingResultsFields _initalPricingResultsFieldsWithoutAlternates;
@@ -33,10 +34,13 @@ namespace sxui_e2e.Steps
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
+    private Spinners _spinners;
+    private TearDownHelper _tearDownHelper;
 
-    public PricingSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bOMDetailPage, BOMListPage bOMListPage, PickSuppliersPage pickSuppliersPage,
-                        PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext,
-                        PricingResultsPage pricingResultsPage, PriceHelper pricingSupporter)
+    public PricingSteps(BomHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bOMDetailPage, BOMListPage bOMListPage,
+            PickSuppliersPage pickSuppliersPage, PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper,
+            ScenarioContext scenarioContext, PricingResultsPage pricingResultsPage, PriceHelper pricingSupporter,
+            Spinners spinners, TearDownHelper tearDownHelper)
     {
       _bOMHelper = bOMHelper;
       _pricingHelper = pricingHelper;
@@ -55,6 +59,8 @@ namespace sxui_e2e.Steps
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
       _pricingResultsPage = pricingResultsPage;
       _pricingSupporter = pricingSupporter;
+      _tearDownHelper = tearDownHelper;
+      _spinners = spinners;
     }
 
     [Then(@"the BOM Detail page is valid")]
@@ -136,14 +142,14 @@ namespace sxui_e2e.Steps
     private void ClickBreadcrumbBOMElement()
     {
       _bOMListPage.ClickBreadcrumbBOMElement();
-      _bOMListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      _spinners.WaitForBigBlueSpinnerToBeVisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     private void DeleteBOMDeleteProject()
     {
-      _bOMDetailPage.ClickCheckbox();
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectHelper.DeleteAllProjects();
+      _bOMDetailPage.ClickCheckbox(0);
+      _tearDownHelper.DeleteBomDeleteAllProjects();
     }
   }
 }

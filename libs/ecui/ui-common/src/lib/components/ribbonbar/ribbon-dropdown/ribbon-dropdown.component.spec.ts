@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RibbonDropDownComponent } from './ribbon-dropdown.component';
 import { UiCommonModule } from '../../../ui-common.module';
 import { EsRibbonCommandTypes, RibbonDropDownCommand } from '../ribbon-commands';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { RibbonItemComponent } from '../ribbon-item/ribbon-item.component';
 
 describe(RibbonDropDownComponent.name, () => {

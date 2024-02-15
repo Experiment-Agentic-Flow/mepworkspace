@@ -43,7 +43,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffEstimateFeatureModule,
     HcuiTakeoffEstimateUiModule.forRoot(),
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule,
     SharedAnnotationsFeatureModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedUserInterfaceMepSliderPanelModule,

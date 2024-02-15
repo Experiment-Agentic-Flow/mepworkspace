@@ -29,7 +29,16 @@ class WrapperComponent {
 describe('AssemblyItemQuantityCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DxDataGridModule, DxTemplateModule, 
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
       declarations: [WrapperComponent, AssemblyItemQuantityCellTemplateComponent],
     }).compileComponents();
   }));
