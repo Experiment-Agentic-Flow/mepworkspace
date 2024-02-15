@@ -10,9 +10,9 @@ export class ConduitFilterComponent {
   conduits = ['conduit1', 'conduit2', 'conduit3'];
   circuits = ['circuit1', 'circuit2', 'circuit3'];
   circuitName: string = '';
-  ConduitName: string = '';
-  conduittxtFrom: string = '';
-  conduittxtTo: string = '';
+  conduitName: string = '';
+  conduitTxtFrom: string = '';
+  conduitTxtTo: string = '';
   isDisabled: boolean = true;
 
   conduitsList: Conduit[] = [
@@ -27,7 +27,7 @@ export class ConduitFilterComponent {
   ];
 
   onConduitValueChanged(e: any) {
-    this.ConduitName = e.value;
+    this.conduitName = e.value;
   }
 
   onCircuitValueChanged(e: any) {
@@ -38,15 +38,15 @@ export class ConduitFilterComponent {
     console.log(e);
   }
   onFocusFromOutEvent(e: any) {
-    this.conduittxtFrom = e.target.value;
+    this.conduitTxtFrom = e.target.value;
   }
   onFocusToOutEvent(e: any) {
-    this.conduittxtTo = e.target.value;
+    this.conduitTxtTo = e.target.value;
   }
   saveConduit(e: any) {
     this.conduitsList.push({
-      ConduitFrom: this.conduittxtFrom,
-      ConduitTo: this.conduittxtTo,
+      ConduitFrom: this.conduitTxtFrom,
+      ConduitTo: this.conduitTxtTo,
       CircuitName: this.circuitName,
     });
   }

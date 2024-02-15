@@ -31,10 +31,10 @@ describe('ConduitFilterComponent', () => {
     expect(component.circuits).toEqual(['circuit1', 'circuit2', 'circuit3']);
   });
 
-  it('should update the "ConduitName" property when onConduitValueChanged is called', () => {
+  it('should update the "conduitName" property when onConduitValueChanged is called', () => {
     const event = { value: 'test conduit' };
     component.onConduitValueChanged(event);
-    expect(component.ConduitName).toEqual('test conduit');
+    expect(component.conduitName).toEqual('test conduit');
   });
 
   it('should update circuitName when onCircuitValueChanged is called', () => {
@@ -50,16 +50,22 @@ describe('ConduitFilterComponent', () => {
     expect(console.log).toHaveBeenCalledWith(event);
   });
 
-  it('should update the "conduittxtFrom" property when onFocusFromOutEvent is called', () => {
+  it('should update the "conduitTxtFrom" property when onFocusFromOutEvent is called', () => {
     const event = { target: { value: 'test value' } };
     component.onFocusFromOutEvent(event);
-    expect(component.conduittxtFrom).toEqual('test value');
+    expect(component.conduitTxtFrom).toEqual('test value');
   });
 
   it('should update circuitName when onCircuitValueChanged is called', () => {
     const event = { value: 'test circuit' };
     component.onCircuitValueChanged(event);
     expect(component.circuitName).toEqual('test circuit');
+  });
+
+  it('should update the "conduitTxtTo" property when onFocusToOutEvent is called', () => {
+    const event = { target: { value: 'test value' } };
+    component.onFocusToOutEvent(event);
+    expect(component.conduitTxtTo).toEqual('test value');
   });
 
   it('should save the conduit', () => {
@@ -72,8 +78,8 @@ describe('ConduitFilterComponent', () => {
       },
     ];
 
-    component.conduittxtFrom = '1';
-    component.conduittxtTo = '2';
+    component.conduitTxtFrom = '1';
+    component.conduitTxtTo = '2';
     component.circuitName = 'test circuit';
 
     component.saveConduit(null);
