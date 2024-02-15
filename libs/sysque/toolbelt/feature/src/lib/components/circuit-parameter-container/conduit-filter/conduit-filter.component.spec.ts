@@ -19,7 +19,7 @@ describe('ConduitFilterComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
-  
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -63,22 +63,21 @@ describe('ConduitFilterComponent', () => {
   });
 
   it('should save the conduit', () => {
-    component.conduitsList=[];
+    component.conduitsList = [];
     const conduit: Conduit[] = [
       {
-        ConduitFrom: "1",
-        ConduitTo: "2",
+        ConduitFrom: '1',
+        ConduitTo: '2',
         CircuitName: 'test circuit',
       },
-     
     ];
-  
-    component.conduittxtFrom = "1";
-    component.conduittxtTo = "2";
+
+    component.conduittxtFrom = '1';
+    component.conduittxtTo = '2';
     component.circuitName = 'test circuit';
-  
+
     component.saveConduit(null);
-  
+
     expect(component.conduitsList).toEqual(conduit);
   });
 });
