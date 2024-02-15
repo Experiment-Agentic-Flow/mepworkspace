@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, UiContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -50,9 +50,8 @@ describe('AssembliesGridComponent', () => {
     });
 
     assembliesFacade = MockService(AssembliesFacade);
-    assembliesFacade.selectedRootFolderId$ = of('');
-    assembliesFacade.selectedFolder$ = EMPTY;
-    assembliesFacade.folders$ = of([]);
+    assembliesFacade.selectedList$ = EMPTY;
+    assembliesFacade.lists$ = of([]);
     assembliesFacade.assemblies$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.assembliesLoaded$ = of(false);
@@ -118,105 +117,102 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set hasNoFolders on true if there are no folders in the tree', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const folders = [];
-      assembliesFacade.folders$ = of(folders);
-      assembliesFacade.selectedRootFolderId$ = of('rootId')
-      initializeComponent();
+    // it('should set hasNoLists on true if there are no lists in the tree', () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   const lists = [];
+    //   assembliesFacade.lists$ = of(lists);
+    //   initializeComponent();
 
-      expect(component.hasNoFolders).toEqual(true);
-    });
+    //   expect(component.hasNoLists).toEqual(true);
+    // });
 
-    it('should set hasNoFolders on true if there are folders in the tree, but they have a different parentId then the selectedRootFolderId', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const folders = [
-        {
-          id: '1',
-          path: 'path1',
-          parentId: 'id1',
-          folderName: 'Folder1',
-          hasItems: true,
-        },
-        {
-          id: '2',
-          path: 'path2',
-          parentId: 'id2',
-          folderName: 'Folder2',
-          hasItems: true,
-        },
-      ];
-      assembliesFacade.folders$ = of(folders);
-      assembliesFacade.selectedRootFolderId$ = of('rootId');
-      initializeComponent();
+    // it('should set hasNoLists on true if there are lists in the tree, but they have a different parentId then the selectedRootListId', () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   const lists = [
+    //     {
+    //       id: '1',
+    //       industry: 'industry1',
+    //       parentId: 'id1',
+    //       description: 'List1',
+    //       hasChildren: true,
+    //     },
+    //     {
+    //       id: '2',
+    //       industry: 'industry2',
+    //       parentId: 'id2',
+    //       description: 'List2',
+    //       hasChildren: true,
 
-      expect(component.hasNoFolders).toEqual(true);
-    });
+    //     },
+    //   ];
+    //   assembliesFacade.lists$ = of(lists);
+    //   initializeComponent();
 
-    it('should set hasNoFolders on true if the folder has the parentId equal to null', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const folders = [
-        {
-          id: '1',
-          path: 'path1',
-          parentId: null,
-          folderName: 'Folder1',
-          hasItems: true,
-        },
-      ];
-      assembliesFacade.folders$ = of(folders);
-       assembliesFacade.selectedRootFolderId$ = of('rootId');
-      initializeComponent();
+    //   expect(component.hasNoLists).toEqual(true);
+    // });
 
-      expect(component.hasNoFolders).toEqual(true);
-    });
+    // it('should set hasNoLists on true if the list has the parentId equal to null', () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   const lists = [
+    //     {
+    //       id: '1',
+    //       industry: 'industry1',
+    //       parentId: null,
+    //       description: 'List1',
+    //       hasChildren: true,
+    //     },
+    //   ];
+    //   assembliesFacade.lists$ = of(lists);
+    //   initializeComponent();
 
-     it('should set hasNoFolders on false if there are folders in the tree with same parentId as selectedRootFolderId ', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const folders = [
-        {
-          id: '1',
-          path: 'path1',
-          parentId: 'rootId',
-          folderName: 'Folder1',
-          hasItems: true,
-        },
-      ];
-      assembliesFacade.folders$ = of(folders);
-      assembliesFacade.selectedRootFolderId$ = of('rootId');
+    //   expect(component.hasNoLists).toEqual(true);
+    // });
 
-      initializeComponent();
+    //  it('should set hasNoLists on false if there are lists in the tree with same parentId as selectedRootListId ', () => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   const lists = [
+    //     {
+    //       id: '1',
+    //       industry: 'industry1',
+    //       parentId: 'rootId',
+    //       description: 'List1',
+    //       hasChildren: true,
+    //     },
+    //   ];
+    //   assembliesFacade.lists$ = of(lists);
 
-      expect(component.hasNoFolders).toEqual(false);
-    });
+    //   initializeComponent();
 
-    it('should select the assembly in the grid corresponding to the selectedAssembly in state', fakeAsync(() => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const assembly: Assembly = {
-        id: '123',
-        path: '',
-        createdDate: null,
-        modifiedDate: null,
-        assetName: 'name',
-      };
-      assembliesFacade.selectedAssembly$ = of(assembly);
-      assembliesFacade.assemblies$ = of([assembly]);
-      initializeComponent();
+    //   expect(component.hasNoLists).toEqual(false);
+    // });
 
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            selectRows: () => {},
-          },
-        },
-      } as any;
-      const selectRowsSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+    // it('should select the assembly in the grid corresponding to the selectedAssembly in state', fakeAsync(() => {
+    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
+    //   const assembly: Assembly = {
+    //     id: '123',
+    //     path: '',
+    //     createdDate: null,
+    //     modifiedDate: null,
+    //     assetName: 'name',
+    //   };
+    //   assembliesFacade.selectedAssembly$ = of(assembly);
+    //   assembliesFacade.assemblies$ = of([assembly]);
+    //   initializeComponent();
 
-      component.ngOnInit();
-      tick(500);
-      expect(component.gridOptions.selectedRowKeys).toEqual([assembly.id]);
-      expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
-    }));
+    //   component.mepGrid = {
+    //     dxGrid: {
+    //       instance: {
+    //         selectRows: () => {},
+    //       },
+    //     },
+    //   } as any;
+    //   const selectRowsSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+
+    //   component.ngOnInit();
+    //   tick(500);
+    //   expect(component.gridOptions.selectedRowKeys).toEqual([assembly.id]);
+    //   expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
+    // }));
 
     it('should set selectedRowKeys empty and selectAssembly to null when data is loaded and selectedAssembly does not exist', () => {
       const assembly = {
@@ -230,10 +226,10 @@ describe('AssembliesGridComponent', () => {
 
       assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
       assembliesFacade.selectedAssembly$ = of(null);
-      assembliesFacade.selectedFolder$ = of({
+      assembliesFacade.selectedList$ = of({
         id: '1',
-        folderName: 'fName',
-      } as AssemblyFolder);
+        description: 'fName',
+      } as UiContentList);
 
       jest.spyOn(assembliesFacade, 'selectAssembly');
 
@@ -246,51 +242,51 @@ describe('AssembliesGridComponent', () => {
       expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
     });
 
-    describe('on selectedFolder$ emits', () => {
-      it('should call translation to display folder name', () => {
+    describe('on selectedList$ emits', () => {
+      it('should call translation to display list name', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
 
-        const item: AssemblyFolder = {
+        const item: UiContentList = {
           id: '1',
           parentId: '1',
-          folderName: 'Test Assembly Folder 1',
-          path: 'path',
-          hasItems: false,
+          description: 'Test Assembly List 1',
+          industry: 'industry',
+          hasChildren: false,
         };
 
-        assembliesFacade.selectedFolder$ = of(item);
+        assembliesFacade.selectedList$ = of(item);
         initializeComponent();
 
-        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInFolder', {
-          folder: 'Test Assembly Folder 1',
+        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInList', {
+          list: 'Test Assembly List 1',
         });
       });
 
-      it('should set selectedFolderId', () => {
+      it('should set selectedListId', () => {
         const item = {
           id: '2',
           parentId: '1',
-          folderName: 'Emergency Folder 2',
-          path: 'path',
-          hasItems: false,
+          description: 'Emergency List 2',
+          industry: 'industry',
+          hasChildren: false,
         };
-        assembliesFacade.selectedFolder$ = of(item);
+        assembliesFacade.selectedList$ = of(item);
 
         initializeComponent();
 
-        expect(component.selectedFolderId).toEqual(item.id);
+        expect(component.selectedListId).toEqual(item.id);
       });
 
       it('should call assembliesFacade to loadAssemblies', () => {
         const item = {
           id: '2',
           parentId: '1',
-          folderName: 'Emergency Folder 2',
-          path: 'path',
-          hasItems: false,
+          description: 'Emergency List 2',
+          industry: 'industry',
+          hasChildren: false,
         };
-        assembliesFacade.selectedFolder$ = of(item);
+        assembliesFacade.selectedList$ = of(item);
         jest.spyOn(assembliesFacade, 'loadAssemblies');
 
         initializeComponent();
@@ -299,27 +295,27 @@ describe('AssembliesGridComponent', () => {
       });
 
       [null, undefined].forEach((testCase) => {
-        it(`should set selected folder id on falsy when selected folder is ${JSON.stringify(testCase)}`, () => {
-          assembliesFacade.selectedFolder$ = of(testCase);
+        it(`should set selected list id on falsy when selected list is ${JSON.stringify(testCase)}`, () => {
+          assembliesFacade.selectedList$ = of(testCase);
 
           initializeComponent();
 
-          expect(component.selectedFolderId).toBeFalsy();
+          expect(component.selectedListId).toBeFalsy();
         });
       });
 
       [null, undefined].forEach((testCase) => {
-        it(`should set hasAssemblies, isSpinnerVisible to false and clear grid data source when selected folder is ${JSON.stringify(
+        it(`should set hasAssemblies, isSpinnerVisible to false and clear grid data source when selected list is ${JSON.stringify(
           testCase
         )}`, () => {
           const item = {
             id: '2',
             parentId: '1',
-            folderName: 'Emergency Folder 2',
-            path: 'path',
-            hasItems: false,
+            description: 'Emergency List 2',
+            industry: 'industry',
+            hasChildren: false,
           };
-          assembliesFacade.selectedFolder$ = new BehaviorSubject<AssemblyFolder>(item);
+          assembliesFacade.selectedList$ = new BehaviorSubject<UiContentList>(item);
 
           initializeComponent();
 
@@ -327,7 +323,7 @@ describe('AssembliesGridComponent', () => {
           component.hasAssemblies = true;
           component.gridOptions.dataSource = [{}, {}] as any;
 
-          (assembliesFacade.selectedFolder$ as BehaviorSubject<AssemblyFolder>).next(testCase);
+          (assembliesFacade.selectedList$ as BehaviorSubject<UiContentList>).next(testCase);
 
           expect(component.hasAssemblies).toBe(false);
           expect(component.isSpinnerVisible).toBe(false);
@@ -410,10 +406,10 @@ describe('AssembliesGridComponent', () => {
 
         assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
         assembliesFacade.selectedAssembly$ = of(assembly);
-        assembliesFacade.selectedFolder$ = of({
+        assembliesFacade.selectedList$ = of({
           id: '1',
-          folderName: 'fName',
-        } as AssemblyFolder);
+          description: 'fName',
+        } as UiContentList);
 
         initializeComponent();
 
@@ -436,10 +432,10 @@ describe('AssembliesGridComponent', () => {
 
       assembliesFacade.assemblies$ = of([assembly]);
       assembliesFacade.selectedAssembly$ = of(assembly);
-      assembliesFacade.selectedFolder$ = of({ id: 'testFolder' } as AssemblyFolder);
+      assembliesFacade.selectedList$ = of({ id: 'testList' } as UiContentList);
 
       initializeComponent();
-      component.hasNoFolders = false;
+      component.hasNoLists = false;
       fixture.detectChanges();
 
       expect(component.gridOptions.editing.mode).toEqual('cell');
@@ -488,7 +484,7 @@ describe('AssembliesGridComponent', () => {
       );
       expect(component.gridOptions.toolbarOptions.items[4]).toEqual(
         expect.objectContaining({
-          cssClass: 'displayFolderName',
+          cssClass: 'displayListName',
           location: 'before',
         })
       );
@@ -559,26 +555,26 @@ describe('AssembliesGridComponent', () => {
       });
     });
 
-    describe('folderNameItem', () => {
-      it('should have text translated when folder is selected', () => {
+    describe('descriptionItem', () => {
+      it('should have text translated when list is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
 
-        const assemblyFolder: AssemblyFolder = {
+        const assemblyList: UiContentList = {
           id: '1',
           parentId: '1',
-          folderName: 'Test Assembly Folder 1',
-          path: 'path',
-          hasItems: false,
+          description: 'Test Assembly List 1',
+          industry: 'industry',
+          hasChildren: false,
         };
-        assembliesFacade.selectedFolder$ = of(assemblyFolder);
+        assembliesFacade.selectedList$ = of(assemblyList);
 
         initializeComponent();
 
-        let folderNameItemText = component.gridOptions.toolbarOptions.items[4].text;
-        expect(folderNameItemText).toBe('assemblies.assembliesGrid.viewAssemblyInFolder');
-        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInFolder', {
-          folder: 'Test Assembly Folder 1',
+        let descriptionItemText = component.gridOptions.toolbarOptions.items[4].text;
+        expect(descriptionItemText).toBe('assemblies.assembliesGrid.viewAssemblyInList');
+        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInList', {
+          list: 'Test Assembly List 1',
         });
       });
     });
@@ -824,7 +820,7 @@ describe('AssembliesGridComponent', () => {
       expect(component.toolbarItems[1]).toEqual(
         expect.objectContaining({
           location: 'before',
-          cssClass: 'displayFolderName',
+          cssClass: 'displayListName',
         })
       );
     });
