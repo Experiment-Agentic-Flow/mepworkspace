@@ -17,6 +17,7 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = false;
   resultsFilteringSupported = false;
+  categorySearchLevel?: 'leaf' | 'all' = 'all';
 
   constructor(private recommendedItemsSearchService: RecommendedItemsSearchService) {}
 
