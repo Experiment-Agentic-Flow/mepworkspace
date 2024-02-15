@@ -22,3 +22,7 @@ export const getIsInEditMode = createSelector(
   getTakeoffMeasureState,
   (state: TakeoffMeasureState) => state.isInEditMode
 );
+
+export const getIsMeasureNotEditable = createSelector(
+  getTakeoffMeasureState,
+  (state: TakeoffMeasureState) => state.isTakeoffMeasureReadOnly && (state.isInEditMode || state.isInLinkingMode));

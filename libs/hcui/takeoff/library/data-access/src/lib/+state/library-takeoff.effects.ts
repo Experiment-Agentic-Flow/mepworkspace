@@ -36,7 +36,7 @@ export class LibraryTakeoffEffects {
   recommendedContentLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.takeoffRecommendedLibraryContent),
-      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId, isRecommendedItem: true}))
+      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.catalog, itemId: action.itemId}))
     )
   );
 
