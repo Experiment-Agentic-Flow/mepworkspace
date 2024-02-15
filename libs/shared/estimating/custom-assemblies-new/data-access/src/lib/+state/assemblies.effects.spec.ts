@@ -11,7 +11,7 @@ import {
   MeasureType,
   TopazItem,
   ListCategories,
-  UiContentList,
+  ContentList,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -507,7 +507,7 @@ describe('AssembliesEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'success');
 
-      assembliesFacade.selectedList$ = of({ id: 'listId' } as UiContentList);
+      assembliesFacade.selectedList$ = of({ id: 'listId' } as ContentList);
       assembliesFacade.selectedAssembly$ = of({ path: 'parentList/fileName' } as Assembly);
 
       actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
@@ -538,7 +538,7 @@ describe('AssembliesEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'error');
 
-      assembliesFacade.selectedList$ = of({ id: 'listId' } as UiContentList);
+      assembliesFacade.selectedList$ = of({ id: 'listId' } as ContentList);
       assembliesFacade.selectedAssembly$ = of({ path: 'parentList/fileName' } as Assembly);
 
       const error = { message: '404 error', status: 404 };

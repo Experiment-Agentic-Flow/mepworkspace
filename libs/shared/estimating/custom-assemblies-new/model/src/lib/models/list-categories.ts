@@ -5,7 +5,7 @@ export interface ListCategories {
   rootIdentifier: string;
 
   /** The industry of the list */
-  industry: DiscriminatorIndustry;
+  industry: DiscriminatorIndustry; // TODO - to remove
 
   /** The region of the list */
   region: string;

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { UiContentList, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -94,7 +94,7 @@ describe('AssembliesComponent', () => {
   //     { id: '1', description: 'Electrical' },
   //     { id: '2', description: 'Mechanical' },
   //     { id: '3', description: 'HVAC' },
-  //   ] as UiContentList[];
+  //   ] as ContentList[];
 
   //   assembliesFacade.rootLists$ = of(rootLists);
   //   assembliesFacade.selectedRootListId$ = of(null);
@@ -121,7 +121,7 @@ describe('AssembliesComponent', () => {
   //       { id: '1', description: 'Electrical' },
   //       { id: '2', description: 'Mechanical' },
   //       { id: '3', description: 'HVAC' },
-  //     ] as UiContentList[];
+  //     ] as ContentList[];
 
   //     assembliesFacade.rootLists$ = of(rootLists);
   //     assembliesFacade.selectedRootListId$ = of('2');
@@ -146,7 +146,7 @@ describe('AssembliesComponent', () => {
   //     { id: '1', description: 'Electrical' },
   //     { id: '2', description: 'Mechanical' },
   //     { id: '3', description: 'HVAC' },
-  //   ] as UiContentList[];
+  //   ] as ContentList[];
 
   //   assembliesFacade.rootLists$ = of(rootLists);
   //   assembliesFacade.selectedRootListId$ = of('3');
@@ -171,7 +171,7 @@ describe('AssembliesComponent', () => {
   //       { id: '1', description: 'Electrical' },
   //       { id: '2', description: 'Mechanical' },
   //       { id: '3', description: 'HVAC' },
-  //     ] as UiContentList[];
+  //     ] as ContentList[];
 
   //     assembliesFacade.rootLists$ = of(rootLists);
   //     assembliesFacade.selectedRootListId$ = of('2');
@@ -198,7 +198,7 @@ describe('AssembliesComponent', () => {
   //       { id: '1', description: 'Electrical' },
   //       { id: '2', description: 'Mechanical' },
   //       { id: '3', description: 'HVAC' },
-  //     ] as UiContentList[];
+  //     ] as ContentList[];
 
   //     assembliesFacade.rootLists$ = of(rootLists);
   //     assembliesFacade.selectedRootListId$ = of('2');

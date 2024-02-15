@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   Assembly,
-  UiContentList,
+  ContentList,
   AssemblyItem,
   CalculationBaseType,
   MeasureType,
@@ -75,7 +75,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.assemblyItems$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
-    assembliesFacade.selectedList$ = of({ id: '', industry: '' } as UiContentList);
+    assembliesFacade.selectedList$ = of({ id: '', industry: '' } as ContentList);
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
     assembliesFacade.isEditingAssemblyItem$ = of();
@@ -210,8 +210,8 @@ describe('AssemblyBuilderComponent', () => {
       stateService.selectedCustomerId$ = of('12345');
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const expectedUiContentList = { id: '123456' } as UiContentList;
-      assembliesFacade.selectedList$ = of(expectedUiContentList);
+      const expectedContentList = { id: '123456' } as ContentList;
+      assembliesFacade.selectedList$ = of(expectedContentList);
 
       initComponent();
       jest.spyOn(component, 'setupBreadCrumb');
@@ -223,15 +223,15 @@ describe('AssemblyBuilderComponent', () => {
     //   stateService.selectedCustomerId$ = of('12345');
 
     //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const expectedUiContentList = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as UiContentList;
-    //   assembliesFacade.selectedList$ = of(expectedUiContentList);
+    //   const expectedContentList = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as ContentList;
+    //   assembliesFacade.selectedList$ = of(expectedContentList);
     //   assembliesFacade.selectedRootListId$ = of('rootId');
     //   assembliesFacade.rootLists$ = of([]);
 
     //   initComponent();
     //   jest.spyOn(component, 'setupBreadCrumb');
 
-    //   expect(component.selectedListPath).toEqual(expectedUiContentList.path);
+    //   expect(component.selectedListPath).toEqual(expectedContentList.path);
     // });
 
     // it('should set breadCrumbs to null when selectedListPath is null', () => {
@@ -250,7 +250,7 @@ describe('AssemblyBuilderComponent', () => {
     //     id: '123456',
     //     path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Sewerage_0/Wire_0',
     //     parentId: '1',
-    //   } as UiContentList;
+    //   } as ContentList;
     //   const rootLists = [
     //     {
     //       id: '1',
@@ -262,7 +262,7 @@ describe('AssemblyBuilderComponent', () => {
     //       path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Mechanical',
     //       parentId: 'Mechanical',
     //     },
-    //   ] as UiContentList[];
+    //   ] as ContentList[];
     //   assembliesFacade.selectedList$ = of(selectedList);
     //   assembliesFacade.selectedRootListId$ = of('1');
     //   assembliesFacade.rootLists$ = of(rootLists);
