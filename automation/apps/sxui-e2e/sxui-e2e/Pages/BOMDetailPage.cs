@@ -17,6 +17,7 @@ namespace sxui_e2e.Pages
     private By _byBreadcrumbDropdownItem = By.CssSelector(".breadcrumb-ellipsis-item");
     private By _byBreadcrumbProjectName = By.Id("projectName");
     private By _byButtonAddItems = By.Id("bomOpenSearchPage");
+    private By _byButtonClose = By.Id("modalCancel");
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byButtonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _byButtonOrder = By.Id("bomOpenOrderPage");
@@ -50,6 +51,8 @@ namespace sxui_e2e.Pages
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
 
     public void ClickCheckbox(int index = 0) => ActionsHelper.Click(_byCheckbox, index: index);
+
+    public void ClickCloseButton() => ActionsHelper.Click(_byButtonClose);
 
     public void ClickCreateQuoteButton() => ActionsHelper.Click(_byCreateQuoteButton);
 

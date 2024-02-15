@@ -81,7 +81,7 @@ namespace sxui_e2e.Helper
     {
       // BOM SelectAll checkbox should be enabled
       _bOMDetailPage.ClickBOMDeleteItemButton();
-      _bOMListPage.ClickConfirmBomDeleteButton();
+      _bOMDetailPage.ClickYesDeleteButton();
       _bOMListPage.WaitUntilToastPopupIsVisible();
       _bOMListPage.WaitUntilToastPopupIsInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -120,7 +120,6 @@ namespace sxui_e2e.Helper
     {
       _bOMDetailPage.WaitUntilCheckBoxClickable();
       _bOMDetailPage.ClickCheckbox();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _bOMDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }
 

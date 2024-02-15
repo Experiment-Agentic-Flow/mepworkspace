@@ -40,6 +40,7 @@ public class QuoteDetailPage : BasePageModel
   private readonly By _bySize = By.CssSelector("[data-test-header='size']");
   private readonly By _bySupplier = By.CssSelector(".supplier-item");
   private readonly By _bySupplierDropDownArrow = By.ClassName("dx-dropdowneditor-icon");
+  private readonly By _byToastSuccessElement = By.CssSelector(".dx-toast-success");
   private readonly By _byTotalPrice = By.CssSelector("[data-test-header='requestPricing.totalPrice']");
   private readonly By _byTotalQuantity = By.Id("totalQuantityValue");
 
@@ -100,4 +101,8 @@ public class QuoteDetailPage : BasePageModel
   public void WaitForQuoteDetailsHeader() => WaitHelper.WaitUntilElementIsVisible(_byOrderDetailsHeader);
 
   public void WaitUntilSaveButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byButtonSave);
+
+  public void WaitUntilToastPopupIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastSuccessElement);
+
+  public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
 }

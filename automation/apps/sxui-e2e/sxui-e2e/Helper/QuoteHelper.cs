@@ -94,6 +94,8 @@ public class QuoteHelper
     _quoteDetailPage.WaitForConfirmationDialog();
     _quoteDetailPage.ClickModalYesButton();
     _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    _quoteDetailPage.WaitUntilToastPopupIsVisible();
+    _quoteDetailPage.WaitUntilToastPopupIsInvisible();
   }
 
   public void SubmitQuote()
@@ -105,6 +107,9 @@ public class QuoteHelper
     _quoteDetailPage.ClickSendQuote();
     _quoteDetailPage.WaitForConfirmationDialog();
     _quoteDetailPage.ClickModalYesButton();
+    _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    _quoteDetailPage.WaitUntilToastPopupIsVisible();
+    _quoteDetailPage.WaitUntilToastPopupIsInvisible();
     _spinner.WaitForBigBlueSpinnerToBeInvisible();
   }
 

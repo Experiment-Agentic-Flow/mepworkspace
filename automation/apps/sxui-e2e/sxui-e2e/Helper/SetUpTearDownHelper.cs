@@ -1,3 +1,4 @@
+using MEP.automation.core;
 using MEP.automation.project.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -12,14 +13,17 @@ public class SetUpTearDownHelper
   private ProjectHelper _projectHelper;
   private QuoteHelper _quoteHelper;
   private ScenarioContext _scenarioContext;
+  private WebDriverManager _webDriverManager;
 
-  public SetUpTearDownHelper(ProjectHelper projectHelper, BomHelper bomHelper, QuoteHelper quoteHelper, ScenarioContext scenarioContext, ProjectDetailPage projectDetailPage)
+  public SetUpTearDownHelper(ProjectHelper projectHelper, BomHelper bomHelper, QuoteHelper quoteHelper, ScenarioContext scenarioContext,
+          ProjectDetailPage projectDetailPage, WebDriverManager webDriverManager)
   {
     _projectHelper = projectHelper;
     _bomHelper = bomHelper;
     _quoteHelper = quoteHelper;
     _scenarioContext = scenarioContext;
     _projectDetailPage = projectDetailPage;
+    _webDriverManager = webDriverManager;
   }
 
   public void DeleteBomDeleteAllProjects()
@@ -31,6 +35,7 @@ public class SetUpTearDownHelper
   public void DeleteQuoteBomProjects()
   {
     _quoteHelper.DeleteQuote();
+    _webDriverManager.WebDriver.Navigate().Refresh();
     _bomHelper.SelectAllItemsInBOM();
     DeleteBomDeleteAllProjects();
   }

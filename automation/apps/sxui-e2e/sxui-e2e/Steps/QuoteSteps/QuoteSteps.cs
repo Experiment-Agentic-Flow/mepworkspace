@@ -42,6 +42,7 @@ public class QuoteSteps
   public void ThenTheQuoteIsSent()
   {
     _quoteHelper.AssertStatus();
+    _setUpTearDownHelper.DeleteQuoteBomProjects();
   }
 
   [When(@"the user creates a quote")]
