@@ -1,6 +1,80 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Guid } from "guid-typescript";
+import { GlobalConstants } from "../constants/global-constants";
+
 export class AnnotationSettingsInfo {
     textId!: string;
     discardButtonName!: string;
     applyButtonName!: string;
     applyToSelectionButtonName!: string;
+}
+
+export class AnnotationSettings {
+    ductAnnotation: Annotation[] = [];
+    pipeAnnotation: Annotation[] = [];
+    conduitAnnotation: Annotation[] = [];
+    cableTrayAnnotation: Annotation[] = [];
+}
+
+export class Annotation {
+    id!: string;
+    annotationName!: string;
+    annotationID!: string;
+    active!: string;
+    option!: string;
+    location!: string;
+    xOffset!: string;
+    yOffset!: string;
+    tagPath!: string;
+    showLeader!: string;
+    horizontal!: string;
+    showBorder!: string;
+    fittingTagPath!: string;
+    ignoreLength!: string;
+
+    constructor(annotationType: string) {
+        this.id = Guid.create().toString();
+        switch (annotationType) {
+            case GlobalConstants.SIZE_ANNOTATION_NAME:
+                this.annotationName = GlobalConstants.SIZE_ANNOTATION_NAME;
+                this.annotationID = '1';
+                break;
+            case GlobalConstants.ELEVATION_ANNOTATION_NAME:
+                this.annotationName = GlobalConstants.ELEVATION_ANNOTATION_NAME;
+                this.annotationID = '2';
+                break;
+            case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
+                this.annotationName = GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME;
+                this.annotationID = '3';
+                break;
+            case GlobalConstants.SPOOL_ANNOTATION_NAME:
+                this.annotationName = GlobalConstants.SPOOL_ANNOTATION_NAME;
+                this.annotationID = '4';
+                break;
+            default:
+                this.annotationName = '';
+                break;
+        }
+        this.active = '';
+        this.option = '';
+        this.location = '';
+        this.xOffset = '';
+        this.yOffset = '';
+        this.tagPath = '';
+        this.showLeader = '';
+        this.horizontal = '';
+        this.showBorder = '';
+        this.fittingTagPath = '';
+        this.ignoreLength = '';
+    }
+}
+
+export class TagsState {
+    sizeTag: boolean = false;
+    elevationTag: boolean = false;
+    itemNumberTag: boolean = false;
+    spoolTag: boolean = false;
 }

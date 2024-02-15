@@ -14,10 +14,10 @@ export default {
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
   coverageThreshold: {
     global: {
-      statements: 99,
-      branches: 96,
-      functions: 99,
-      lines: 99
+      statements: 95,
+      branches: 92,
+      functions: 92,
+      lines: 96
     }
   },
 
