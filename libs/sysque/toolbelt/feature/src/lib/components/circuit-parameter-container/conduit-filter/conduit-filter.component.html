@@ -1,6 +1,6 @@
 <div class="conduit-container">
   <div class="c-c-1">
-    <div class="c-c-2">        
+    <div class="c-c-2">
       <sysque-select-box
         [data]="conduits"
         [disabled]="'false'"
@@ -11,7 +11,8 @@
       ></sysque-select-box>
     </div>
     <button class="conduit-gr-2" (click)="onAddConduit($event)">
-      <img src="assets/img/addLabel.png"/> Add Conduit Name</button>
+      <img src="assets/img/addLabel.png" /> Add Conduit Name
+    </button>
   </div>
   <div class="p-conatienr">
     <div class="p-c-1">
@@ -25,20 +26,20 @@
             [width]="150"
             (valueChanged)="onCircuitValueChanged($event)"
           ></sysque-select-box>
-        </div>          
-      </div>        
+        </div>
+      </div>
     </div>
     <div class="color-t-1">
       <div class="color-t-2">
         <div class="color-t-3">
           <div class="color-t-4">From:</div>
-          <input type="text" (focusout)="onFocusFromOutEvent($event)" class="color-t-5" placeholder="Text"/>
+          <input type="text" (focusout)="onFocusFromOutEvent($event)" class="color-t-5" placeholder="Text" />
         </div>
         <div class="range-t-2">
           <div class="range-t-3">To:</div>
-          <input type="text" class="color-t-5" (focusout)="onFocusToOutEvent($event)" placeholder="Text"/>
-        </div>          
-      </div>        
+          <input type="text" class="color-t-5" (focusout)="onFocusToOutEvent($event)" placeholder="Text" />
+        </div>
+      </div>
     </div>
   </div>
   <div class="btn-c">
@@ -46,17 +47,20 @@
   </div>
   <div class="circuit-grid-container">
     <div class="circuit-grid-body">
-        <dx-data-grid  id="gridContainer"
+      <dx-data-grid
+        id="gridContainer"
         [dataSource]="conduitsList"
         [columns]="['ConduitFrom', 'ConduitTo', 'CircuitName']"
-        [showBorders]="true" width="1000px" height="530px"
-        ></dx-data-grid>
+        [showBorders]="true"
+        width="1000px"
+        height="530px"
+      ></dx-data-grid>
     </div>
     <div class="circuit-grid-footer">
-        <div class="btn-g">
-            <Button class="add-g"><img src="assets/img/addCircle.png"/>  Remove Spec</Button>
-            <Button class="add-g"> Remove Circuit</Button>
-        </div>
+      <div class="btn-g">
+        <Button class="add-g"><img src="assets/img/addCircle.png" /> Remove Spec</Button>
+        <Button class="add-g"> Remove Circuit</Button>
+      </div>
     </div>
-</div>
+  </div>
 </div>

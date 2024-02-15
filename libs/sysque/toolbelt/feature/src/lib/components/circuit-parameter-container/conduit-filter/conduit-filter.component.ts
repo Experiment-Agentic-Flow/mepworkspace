@@ -17,14 +17,13 @@ export class ConduitFilterComponent {
 
   conduitsList: Conduit[] = [
     {
-      
-      ConduitFrom: "1",
-      ConduitTo: "4",
+      ConduitFrom: '1',
+      ConduitTo: '4',
       CircuitName: 'circuit1',
     },
-    { ConduitFrom: "2", ConduitTo: "5", CircuitName: 'circuit2' },
-    {  ConduitFrom: "3", ConduitTo: "6", CircuitName: 'circuit3' },
-    { ConduitFrom: "5", ConduitTo: "7", CircuitName: 'circuit4' },
+    { ConduitFrom: '2', ConduitTo: '5', CircuitName: 'circuit2' },
+    { ConduitFrom: '3', ConduitTo: '6', CircuitName: 'circuit3' },
+    { ConduitFrom: '5', ConduitTo: '7', CircuitName: 'circuit4' },
   ];
 
   onConduitValueChanged(e: any) {
