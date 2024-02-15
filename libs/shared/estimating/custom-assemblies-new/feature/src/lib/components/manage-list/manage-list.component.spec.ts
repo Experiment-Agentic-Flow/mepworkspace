@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { ContentList, ListStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ListStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
@@ -10,6 +10,7 @@ import { ManageListComponent } from './manage-list.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ManageListComponent', () => {
   let component: ManageListComponent;
@@ -209,7 +210,7 @@ describe('ManageListComponent', () => {
     //   component.parentList = {
     //     id: '123',
     //     parentId: null,
-    //     industry: 'pp',
+    //     isSeeded: false,
     //     description: 'parentname',
     //     hasChildren: false,
     //   };
@@ -339,7 +340,7 @@ describe('ManageListComponent', () => {
       component.parentList = {
         id: '123',
         parentId: null,
-        industry: 'pp',
+        isSeeded: false,
         description: 'new',
         hasChildren: false,
       };
@@ -360,7 +361,7 @@ describe('ManageListComponent', () => {
     component.parentList = {
       id: '123',
       parentId: null,
-      industry: 'pp',
+      isSeeded: false,
       description: 'descriptionTest',
       hasChildren: false,
     };

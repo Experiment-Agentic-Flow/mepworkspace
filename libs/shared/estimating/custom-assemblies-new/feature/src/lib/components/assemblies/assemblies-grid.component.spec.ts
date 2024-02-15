@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { Assembly, ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -15,6 +15,7 @@ import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -251,7 +252,7 @@ describe('AssembliesGridComponent', () => {
           id: '1',
           parentId: '1',
           description: 'Test Assembly List 1',
-          industry: 'industry',
+          isSeeded: false,
           hasChildren: false,
         };
 
@@ -268,7 +269,7 @@ describe('AssembliesGridComponent', () => {
           id: '2',
           parentId: '1',
           description: 'Emergency List 2',
-          industry: 'industry',
+          isSeeded: false,
           hasChildren: false,
         };
         assembliesFacade.selectedList$ = of(item);
@@ -283,7 +284,7 @@ describe('AssembliesGridComponent', () => {
           id: '2',
           parentId: '1',
           description: 'Emergency List 2',
-          industry: 'industry',
+          isSeeded: false,
           hasChildren: false,
         };
         assembliesFacade.selectedList$ = of(item);
@@ -312,7 +313,7 @@ describe('AssembliesGridComponent', () => {
             id: '2',
             parentId: '1',
             description: 'Emergency List 2',
-            industry: 'industry',
+            isSeeded: false,
             hasChildren: false,
           };
           assembliesFacade.selectedList$ = new BehaviorSubject<ContentList>(item);
@@ -564,7 +565,7 @@ describe('AssembliesGridComponent', () => {
           id: '1',
           parentId: '1',
           description: 'Test Assembly List 1',
-          industry: 'industry',
+          isSeeded: false,
           hasChildren: false,
         };
         assembliesFacade.selectedList$ = of(assemblyList);
