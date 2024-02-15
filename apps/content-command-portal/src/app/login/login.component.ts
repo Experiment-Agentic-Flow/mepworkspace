@@ -24,23 +24,16 @@ export class LoginComponent implements OnInit {
   ) { var temp = route; }
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
-      // if there is no auth code, redirect to the home page
-      const authCode = params['code'];
-      console.log('auth code:', authCode);
-      if (!authCode) {
-        console.log('No auth code found, redirecting to /');
-        this.identityService.navigateToTIDLogin(location.origin);
-      }
-      else {
-        console.log('Auth code found, setting isAuthenticated to true');
-        this.stateService.setIsAuthenticated(true);
-      }
-    });
     console.log('redirecting to TID login');
     this.identityService.navigateToTIDLogin(location.origin);
-    console.log('am i back here?');
+    this.route.queryParams.subscribe(params => {
+      console.log('params', params)
+      if('code' in params) {
+        console.log('code in params');
+        this.stateService.setIsAuthenticated(true);
+        this.router.navigateByUrl('/');
+      }
+    });
   }
-
 }
 
