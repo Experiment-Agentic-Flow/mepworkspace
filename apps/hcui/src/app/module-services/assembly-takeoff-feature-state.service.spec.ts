@@ -10,7 +10,7 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Region } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { hot } from 'jasmine-marbles';
 
@@ -100,7 +100,7 @@ describe('AssembliesDataAccessStateService', () => {
   describe('librarySearchProviderConfigs$', () => {
     it('should call libraryTakeoffSearchConfigFactory.getSearchConfigs', () => {
       const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
-     
+
       expect(libraryTakeoffSearchConfigFactory.getSearchConfigs).toHaveBeenCalled();
     });
   });
@@ -131,17 +131,17 @@ describe('AssembliesDataAccessStateService', () => {
       licenseFacade.featureDevFavouritesNewUX$ = of(true);
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<any>{
-        industry: DiscriminatorIndustry.Electrical,
+        region: 'NA' as Region,
       });
       const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
       spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
         .withArgs(
-          DiscriminatorIndustry.Electrical,
+          'NA' as Region,
           Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
         )
         .and.returnValue(
           of({
-            providerKey: 'Favorites' ,
+            providerKey: 'Favorites',
           } as ContentSearchProviderConfig)
         );
       const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
