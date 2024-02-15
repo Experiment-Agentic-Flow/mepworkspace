@@ -5,6 +5,7 @@ import { RelationshipStatusCellTemplateComponent } from '../templates/relationsh
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { StateService } from '../../../application-services/state.service';
 import { DistributorActionsCellTemplateComponent } from '../templates/distributor-actions-cell-template.component';
+import { EmailAddressesCellTemplateComponent } from '../templates/email-addresses-cell-template.component';
 
 @Injectable()
 export class DistributorsGridColumnDefinition {
@@ -28,6 +29,17 @@ export class DistributorsGridColumnDefinition {
         templateName: 'addressTemplate',
         component: DistributorAddressCellTemplateComponent,
       },
+    });
+  }
+
+  get emailAddresses(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'emailAddresses',
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.emailAddresses'),
+      customCellTemplate: {
+        templateName: 'emailAddressesTemplate',
+        component: EmailAddressesCellTemplateComponent,
+      }
     });
   }
 

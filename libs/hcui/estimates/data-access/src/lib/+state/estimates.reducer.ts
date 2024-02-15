@@ -44,6 +44,9 @@ const estimatesReducer = createReducer(
     loadedEstimates: [
       ...state.loadedEstimates.filter((estimate) => (estimate as HcuiEstimate).projectId !== action.projectId),
     ],
+    allEstimatesInfo: [
+      ...state.allEstimatesInfo.filter((estimate) => estimate.projectId !== action.projectId), 
+    ],
     estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
   })),
   on(HcuiEstimateActions.deleteAllEstimatesForProjectFailure, (state) => ({
@@ -67,7 +70,7 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
-    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.estimate.id, name: action.estimate.name}],
+    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.estimate.id, name: action.estimate.name, projectId: action.estimate.projectId}],
   })),
   on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
     ...state,
@@ -82,7 +85,7 @@ const estimatesReducer = createReducer(
     ...state,
     duplicateEstimateInformation: action.duplicateEstimateInformation,
     loadedEstimates: [...state.loadedEstimates, action.duplicateEstimateInformation.estimate],
-    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.duplicateEstimateInformation.estimate.id, name: action.duplicateEstimateInformation.estimate.name}],
+    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.duplicateEstimateInformation.estimate.id, name: action.duplicateEstimateInformation.estimate.name, projectId: action.duplicateEstimateInformation.estimate.projectId}],
     selectedId: action.duplicateEstimateInformation.estimate.id,
     selectedProjectId: action.duplicateEstimateInformation.estimate.projectId,
     selectedPhysicalDrawingId: null,

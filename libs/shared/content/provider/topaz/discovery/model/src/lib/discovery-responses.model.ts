@@ -16,6 +16,7 @@ export class DiscoveryProduct {
   line: string;
   class: string;
   type: string;
+  installationType: string;
   manufacturerName: string;
   parentManufacturer: string;
   description: string;

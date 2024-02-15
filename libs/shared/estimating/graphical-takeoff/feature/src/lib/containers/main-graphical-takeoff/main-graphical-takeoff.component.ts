@@ -330,6 +330,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
+  isOpenFilesBrowser = false;
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationFiltersService: AnnotationFiltersService,
@@ -887,6 +889,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         this.renameDrawingComponent.selectInputText();
       }, 550);
+      return;
+    }
+
+    if (command.command === COMMAND.addImage) {
+      this.isOpenFilesBrowser = true;
       return;
     }
 
@@ -1924,4 +1931,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.toggleManageSymbolPoints(false);
   }
+
+  onImageUploadedToConnect(connectFileId: string) {}
 }

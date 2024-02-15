@@ -221,7 +221,7 @@ export class OrdersEffects {
       ofType(OrdersActions.sendOrder),
         withLatestFrom(this.ordersFacade.order$),
         switchMap(([action, order]) => {
-          return this.orderService.sendOrder(order, action.emailRequest).pipe(
+          return this.orderService.sendOrder(order, action.contractorName).pipe(
             map(() => OrdersActions.sendOrderSuccess()),
             catchError(() => of(OrdersActions.sendOrderFailure()))
         );

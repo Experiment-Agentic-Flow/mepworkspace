@@ -7,17 +7,21 @@
     "manufacturerName": "Fabricant",
     "priceQuantity": "Unité de prix",
     "size": "Dimension",
-    "unitPrice": "Prix"
+    "unitPrice": "Prix",
+    "installationType": "Type d'installation"
   },
   "providers": {
     "topazElectricalNA": "Trade Service",
     "topazMechanicalNA": "Trade Service",
+    "topazNA": "Trade Service",
     "topazElectricalUK": "Luckins",
-    "topazMechanicalUK": "Luckins"
+    "topazMechanicalUK": "Luckins",
+    "topazUK": "Luckins"
   },
   "resultFilters": {
     "componentName": "Dimension",
     "manufacturerName": "Fabricant",
-    "productType": "Type d'article"
+    "productType": "Type d'article",
+    "installType": "Type d'installation"
   }
 }

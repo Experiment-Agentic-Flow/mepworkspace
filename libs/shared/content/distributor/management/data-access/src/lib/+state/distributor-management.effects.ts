@@ -4,10 +4,9 @@ import { of } from 'rxjs';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { RelationshipStatus, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { RelationshipStatus, Paginated, RelationshipResponse, ContactResponse } from '@hcworkspace/shared/content/distributor/management/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { RelationshipManagerService } from '../services/relationship-manager.service';
-import { DistributorService } from '../services/distributor.service';
 
 @Injectable()
 export class DistributorManagementEffects {
@@ -106,6 +105,58 @@ export class DistributorManagementEffects {
           }),
           catchError((errorMessage) => {
             return of(DistributorManagementActions.deleteRelationshipFailure({ errorMessage }))
+          })
+        )
+      })
+    )
+  );
+
+  loadContacts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.loadContacts),
+      concatMap((action) =>
+        this.relationshipManagerService.getContacts(action.pageNumber, action.pageSize, action.distributorId).pipe(
+          map((contacts) => {
+            return DistributorManagementActions.loadContactsSuccess({ contacts: contacts });
+          }),
+          catchError((error) => {
+            return of(DistributorManagementActions.loadContactsFailure({ errorMessage: error }));
+          }
+        )
+      )
+    )
+  ));
+
+  createContact$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.createContact),
+      concatMap((action) => {
+        return this.relationshipManagerService.createContact(action.createContactRequest).pipe(
+          map((response) => {
+            return DistributorManagementActions.createContactSuccess({ contactId: response });
+          }),
+          catchError((error) => {
+            return of(DistributorManagementActions.createContactFailure({ errorMessage: error }));
+          })
+        )
+      })
+    )
+  );
+
+  deleteContact$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.deleteContact),
+      concatMap((action) => {
+        return this.relationshipManagerService.deleteContact(action.contactId).pipe(
+          map((response) => {
+            if(response.status !== 204) {
+              return DistributorManagementActions.deleteContactFailure({ errorMessage: response.body });
+            }
+
+            return DistributorManagementActions.deleteContactSuccess({ contactId: action.contactId });
+          }),
+          catchError((errorMessage) => {
+            return of(DistributorManagementActions.deleteContactFailure({ errorMessage }))
           })
         )
       })

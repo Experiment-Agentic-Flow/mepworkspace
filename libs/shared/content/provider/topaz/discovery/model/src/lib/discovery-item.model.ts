@@ -3,6 +3,7 @@ export class DiscoveryItem {
   id: string;
   itemDescription: string;
   itemType: string;
+  installationType: string;
   laborHours: number;
   laborQuantity: number;
   laborValues: {}; // HON-25335 - Replace with Map<string, number>
