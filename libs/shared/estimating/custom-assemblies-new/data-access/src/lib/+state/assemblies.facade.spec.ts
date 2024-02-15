@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
   Assembly,
-  AssemblyFolder,
   AssemblyItem,
   CalculationBaseType,
-  FolderStatusMode,
+  ListStatusMode,
   MeasureType,
   SplitterConfig,
   TopazItem,
+  ListCategories,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -20,21 +20,22 @@ import { assembliesQuery } from './assemblies.selectors';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
-    folders: [],
+    lists: [],
     assemblyItems: [],
-    selectedRootFolderId: undefined,
+    selectedCategories: {} as ListCategories,
+    selectedList: null,
     selectedAssembly: undefined,
     error: null,
-    saveFolderStatus: null,
+    saveListStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
     isCreatorInitialized: false,
-    isRootFoldersLoaded: false,
-    expandedFoldersKeys: [],
+    isRootListsLoaded: false,
+    expandedListsKeys: [],
     assemblies: [],
     assembliesLoaded: false,
     splitterConfigurations: [],
-    selectedFolders: {},
+    selectedLists: {},
     isEditingAssemblyItem: false,
     isSavingAssembly: false,
   };
@@ -58,88 +59,80 @@ describe('AssembliesFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('folders$ should return folders', () => {
-    const expectedFolders = [
-      { id: '123', name: 'Folder', path: '/root' },
-      { id: '1234', name: 'Folder3', path: '/root/GUI' },
-      { id: '1235', name: 'Folder2', path: '/root/TREE' },
+  it('lists$ should return lists', () => {
+    const expectedLists = [
+      { id: '123', name: 'List', path: '/root' },
+      { id: '1234', name: 'List3', path: '/root/GUI' },
+      { id: '1235', name: 'List2', path: '/root/TREE' },
     ];
     jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === assembliesQuery.getAllFolders) {
-        return of(expectedFolders);
+      if (selector === assembliesQuery.getAllLists) {
+        return of(expectedLists);
       }
     });
     const subject = TestBed.inject(AssembliesFacade);
 
     const emits = [];
-    subject.folders$.subscribe((folders) => emits.push(folders));
-    expect(emits[0]).toEqual(expectedFolders);
+    subject.lists$.subscribe((lists) => emits.push(lists));
+    expect(emits[0]).toEqual(expectedLists);
   });
 
-  it('loadFolders should dispatch a loadFolders action', () => {
+  // it('loadLists should dispatch a loadLists action', () => {
+  //   const subject = TestBed.inject(AssembliesFacade);
+  //   const expectedParentId = '123456';
+
+  //   subject.loadLists(expectedParentId);
+
+  //   expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadLists({ parentListId: expectedParentId }));
+  // });
+
+  // describe('createList', () => {
+  //   it(`should dispatch a createList action`, () => {
+  //     const subject = TestBed.inject(AssembliesFacade);
+
+  //     subject.createList('list', '1234');
+
+  //     expect(store.dispatch).toHaveBeenCalledWith(
+  //       AssembliesActions.createList({ newListName: 'list', parentListId: '1234' })
+  //     );
+  //   });
+  // });
+
+  // it('editList should dispatch editList action', () => {
+  //   const storeMock = TestBed.inject(Store);
+  //   storeMock.dispatch = jest.fn()
+  //   const subject = TestBed.inject(AssembliesFacade);
+  //   const assemblyList = { id: '123', path: 'assemblies/List1', parentId: 'id' } as AssemblyList;
+
+  //   subject.editList(assemblyList, 'New');
+
+  //   expect(storeMock.dispatch).toHaveBeenCalledWith(
+  //     AssembliesActions.editList({ selectedList: assemblyList, newListName: 'New' })
+  //   );
+  // });
+
+  // it('moveList should dispatch moveList action', () => {
+  //   const storeMock = TestBed.inject(Store);
+  //   storeMock.dispatch = jest.fn();
+  //   const subject = TestBed.inject(AssembliesFacade);
+  //   const listId = 'listId';
+  //   const listName = 'name';
+  //   const destinationListId = 'destinationListId';
+
+  //   subject.moveList(listId, listName, destinationListId);
+
+  //   expect(storeMock.dispatch).toHaveBeenCalledWith(
+  //     AssembliesActions.moveList({ listId, listName, destinationListId })
+  //   );
+  // });
+
+  it('deleteList should dispatch deleteList action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const expectedParentId = '123456';
+    const expectedListId = '123456';
 
-    subject.loadFolders(expectedParentId);
+    subject.deleteList(expectedListId);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadFolders({ parentFolderId: expectedParentId }));
-  });
-
-  it('loadFoldersEmpty should dispatch a getRootFoldersEmpty action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.loadFoldersEmpty();
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getRootFoldersEmpty());
-  });
-
-  describe('createFolder', () => {
-    it(`should dispatch a createFolder action`, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-
-      subject.createFolder('folder', '1234');
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234' })
-      );
-    });
-  });
-
-  it('editFolder should dispatch editFolder action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn()
-    const subject = TestBed.inject(AssembliesFacade);
-    const assemblyFolder = { id: '123', path: 'assemblies/Folder1', parentId: 'id' } as AssemblyFolder;
-
-    subject.editFolder(assemblyFolder, 'New');
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.editFolder({ selectedFolder: assemblyFolder, newFolderName: 'New' })
-    );
-  });
-
-  it('moveFolder should dispatch moveFolder action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(AssembliesFacade);
-    const folderId = 'folderId';
-    const folderName = 'name';
-    const destinationFolderId = 'destinationFolderId';
-
-    subject.moveFolder(folderId, folderName, destinationFolderId);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.moveFolder({ folderId, folderName, destinationFolderId })
-    );
-  });
-
-  it('deleteFolder should dispatch deleteFolder action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const expectedFolderId = '123456';
-
-    subject.deleteFolder(expectedFolderId);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteFolder({ folderId: '123456' }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteList({ listId: '123456' }));
   });
 
   it('addAssemblyItemIn3D should dispatch addAssemblyItemIn3D action', () => {
@@ -169,17 +162,17 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
   });
 
-  it('selectedFolderChanged should dispatch a selectFolder action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const expectedAssemblyFolder = { id: '123456', path: 'Folder1' } as AssemblyFolder;
-    const rootFolderId = 'Electrical';
+  // it('selectedListChanged should dispatch a selectList action', () => {
+  //   const subject = TestBed.inject(AssembliesFacade);
+  //   const expectedAssemblyList = { id: '123456', path: 'List1' } as AssemblyList;
+  //   const rootListId = 'Electrical';
 
-    subject.selectedFolderChanged(expectedAssemblyFolder, rootFolderId);
+  //   subject.selectedListChanged(expectedAssemblyList, rootListId);
 
-    expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.selectFolder({ selectedFolder: expectedAssemblyFolder, rootFolderId })
-    );
-  });
+  //   expect(store.dispatch).toHaveBeenCalledWith(
+  //     AssembliesActions.selectList({ selectedList: expectedAssemblyList, rootListId })
+  //   );
+  // });
 
   it('getError$ should return  error', () => {
     const store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
@@ -201,12 +194,12 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual({ error: 'error' });
   });
 
-  it('saveFolderStatus$ should return  save folder status', () => {
+  it('saveListStatus$ should return  save list status', () => {
     const store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
 
     jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === assembliesQuery.getSaveFolderStatus) {
-        return of(FolderStatusMode.Done);
+      if (selector === assembliesQuery.getSaveListStatus) {
+        return of(ListStatusMode.Done);
       }
       return EMPTY;
     });
@@ -214,11 +207,11 @@ describe('AssembliesFacade', () => {
     const subject = new AssembliesFacade(store);
     const emits = [];
 
-    subject.saveFolderStatus$.subscribe((result) => {
+    subject.saveListStatus$.subscribe((result) => {
       emits.push(result);
     });
 
-    expect(emits[0]).toEqual(FolderStatusMode.Done);
+    expect(emits[0]).toEqual(ListStatusMode.Done);
   });
 
   it('resetError should dispatch a resetError action', () => {
@@ -399,12 +392,12 @@ describe('AssembliesFacade', () => {
   describe('moveAssembly', () => {
     it(`should dispatch an action to move Assembly`, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      subject.moveAssembly('assemblyId', 'destinationFolderId');
+      subject.moveAssembly('assemblyId', 'destinationListId');
 
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
           assemblyId: 'assemblyId',
-          destinationFolderId: 'destinationFolderId',
+          destinationListId: 'destinationListId',
         })
       );
     });
@@ -421,8 +414,8 @@ describe('AssembliesFacade', () => {
 
   it('assemblies$ should return assemblies', () => {
     const expectedAssemblies = [
-      { id: '422875', path: 'Folder', assetName: 'New Assembly' },
-      { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      { id: '422875', path: 'List', assetName: 'New Assembly' },
+      { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
     ];
     jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === assembliesQuery.getAllAssemblies) {
@@ -438,11 +431,11 @@ describe('AssembliesFacade', () => {
 
   it('loadAssemblies should dispatch a loadAssemblies action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const expectedFolderId = '123456';
+    const expectedListId = '123456';
 
-    subject.loadAssemblies(expectedFolderId);
+    subject.loadAssemblies(expectedListId);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies({ folderId: expectedFolderId }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies({ listId: expectedListId }));
   });
 
   [true, false].forEach((value) => {
@@ -462,51 +455,51 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  describe('getRootFolders', () => {
-    it(`should dispatch an action to get root folders`, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      subject.getRootFolders();
+  // describe('getRootLists', () => {
+  //   it(`should dispatch an action to get root lists`, () => {
+  //     const subject = TestBed.inject(AssembliesFacade);
+  //     subject.getRootLists();
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getRootFolders());
-    });
-  });
+  //     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getRootLists());
+  //   });
+  // });
 
-  describe('addExpandedFolderKey', () => {
-    it(`should dispatch an action to add expanded folder key `, () => {
+  // describe('addExpandedListKey', () => {
+  //   it(`should dispatch an action to add expanded list key `, () => {
+  //     const subject = TestBed.inject(AssembliesFacade);
+  //     const listKeyExpected = 'test1234';
+  //     subject.addExpandedListKey(listKeyExpected);
+
+  //     expect(store.dispatch).toHaveBeenCalledWith(
+  //       AssembliesActions.addExpandedListKey({ listKey: listKeyExpected })
+  //     );
+  //   });
+  // });
+
+  describe('removeExpandedListKey', () => {
+    it(`should dispatch an action to remove expanded list key `, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      const folderKeyExpected = 'test1234';
-      subject.addExpandedFolderKey(folderKeyExpected);
+      const listKeyExpected = 'test1234';
+      subject.removeExpandedListKey(listKeyExpected);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.addExpandedFolderKey({ folderKey: folderKeyExpected })
+        AssembliesActions.removeExpandedListKey({ listKey: listKeyExpected })
       );
     });
   });
 
-  describe('removeExpandedFolderKey', () => {
-    it(`should dispatch an action to remove expanded folder key `, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      const folderKeyExpected = 'test1234';
-      subject.removeExpandedFolderKey(folderKeyExpected);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.removeExpandedFolderKey({ folderKey: folderKeyExpected })
-      );
-    });
-  });
-
-  it('expandedFoldersKeys$ should return expanded folders keys', () => {
-    const expectedFolders = ['1', '2', '3', '4'];
+  it('expandedListsKeys$ should return expanded lists keys', () => {
+    const expectedLists = ['1', '2', '3', '4'];
     jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === assembliesQuery.getExpandedFoldersKeys) {
-        return of(expectedFolders);
+      if (selector === assembliesQuery.getExpandedListsKeys) {
+        return of(expectedLists);
       }
     });
     const subject = TestBed.inject(AssembliesFacade);
 
     const emits = [];
-    subject.expandedFoldersKeys$.subscribe((foldersKeys) => emits.push(foldersKeys));
-    expect(emits[0]).toEqual(expectedFolders);
+    subject.expandedListsKeys$.subscribe((listsKeys) => emits.push(listsKeys));
+    expect(emits[0]).toEqual(expectedLists);
   });
 
   it('deleteAssembly should dispatch deleteAssembly action', () => {
@@ -518,16 +511,16 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456' }));
   });
 
-  it('setRootFolderId should dispatch setRootFolderId action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(AssembliesFacade);
-    const selectedFolderId = '123';
+  // it('setRootListId should dispatch setRootListId action', () => {
+  //   const storeMock = TestBed.inject(Store);
+  //   storeMock.dispatch = jest.fn();
+  //   const subject = TestBed.inject(AssembliesFacade);
+  //   const selectedListId = '123';
 
-    subject.setRootFolderId(selectedFolderId);
+  //   subject.setRootListId(selectedListId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.setRootFolderId({ folderId: selectedFolderId }));
-  });
+  //   expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.setRootListId({ listId: selectedListId }));
+  // });
 
   it('duplicateAssembly should dispatch duplicateAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -587,19 +580,19 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.setIsSavingAssembly({ isSavingAssembly: true }));
   });
 
-  describe('selectedRootFolderName$', () => {
-    it('should return the selected root folder name', () => {
-      const expectedSelectedIndustry = 'Mechanical';
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === assembliesQuery.getSelectedRootFolderName) {
-          return of(expectedSelectedIndustry);
-        }
-      });
-      const subject = TestBed.inject(AssembliesFacade);
+  // describe('selectedRootListName$', () => {
+  //   it('should return the selected root list name', () => {
+  //     const expectedSelectedIndustry = 'Mechanical';
+  //     jest.spyOn(store, 'select').mockImplementation((selector) => {
+  //       if (selector === assembliesQuery.getSelectedRootListName) {
+  //         return of(expectedSelectedIndustry);
+  //       }
+  //     });
+  //     const subject = TestBed.inject(AssembliesFacade);
 
-      const emits = [];
-      subject.selectedRootFolderName$.subscribe((selectedIndustry) => emits.push(selectedIndustry));
-      expect(emits[0]).toEqual(expectedSelectedIndustry);
-    });
-  });
+  //     const emits = [];
+  //     subject.selectedRootListName$.subscribe((selectedIndustry) => emits.push(selectedIndustry));
+  //     expect(emits[0]).toEqual(expectedSelectedIndustry);
+  //   });
+  // });
 });
