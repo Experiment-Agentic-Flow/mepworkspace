@@ -12,8 +12,7 @@ import { MatListModule } from '@angular/material/list';
 import { applyCableChanges, getCableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
 import { TRANSLOCO_MISSING_HANDLER, TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { loader, } from '../../transloco.scope';
-import { ElectricalDomainTransLocoMissingHandler } from '../../transloco.missing.handler';
+import { loader } from '../../transloco.scope';
 
 defineCustomElements();
 
@@ -35,10 +34,6 @@ defineCustomElements();
       scope: 'cable',
       loader: loader,
     }),
-    {
-      provide: TRANSLOCO_MISSING_HANDLER,
-      useClass: ElectricalDomainTransLocoMissingHandler
-    }
   ]
 })
 
