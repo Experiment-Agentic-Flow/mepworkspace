@@ -25,6 +25,12 @@ export const loadListsSuccess = createAction(
 );
 export const loadListsFailure = createAction('[Assemblies] Load Lists Failure', props<{ error: any }>());
 
+// Will check for duplicates and then call createList
+export const tryCreateList = createAction(
+  '[Assemblies] Try Create List',
+  props<{ categories: ListCategories, contentList : UiContentList }>()
+);
+
 export const createList = createAction(
   '[Assemblies] Create List',
   props<{ categories: ListCategories, contentList : UiContentList }>()
