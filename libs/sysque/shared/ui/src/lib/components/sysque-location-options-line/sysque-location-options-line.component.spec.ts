@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueLocationOptionsLineComponent } from './sysque-location-options-line.component';
 
@@ -24,5 +28,12 @@ describe('SysqueLocationOptionsLineComponent', () => {
     jest.spyOn(component.getPath, 'emit');
     component.onClick();
     expect(component.getPath.emit).toHaveBeenCalledWith();
+  });
+
+  it('should update value and emit event when onValueChanged is called', () => {
+    jest.spyOn(component.valueChanged, 'emit');
+    const value = 'test';
+    component.onValueChanged(value);
+    expect(component.valueChanged.emit).toHaveBeenCalledWith(value);
   });
 });

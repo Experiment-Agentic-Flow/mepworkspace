@@ -38,7 +38,7 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should initialize state on ngOnInit', () => {
     component.ngOnInit();
-    expect(facade.getManageModeDestinationState).not.toHaveBeenCalled();
+    expect(facade.getManageModeDestinationState).toHaveBeenCalled();
   });
 
   it('should add storage event listener on ngOnInit', () => {
@@ -86,8 +86,14 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should handle value change', () => {
     const testValue = 'testValue';
-    component.onValueChanged({ value: testValue });
-    expect(facade.notifyGetCategoryListAction).toHaveBeenCalledWith(testValue);
+    component.onValueChanged({ value: testValue, event: {}});
+    expect(facade.updateLocalStorage).toHaveBeenCalled();
+  });
+
+  it('should not handle value change', () => {
+    const testValue = 'testValue';
+    component.onValueChanged({ value: testValue, event: undefined});
+    expect(facade.updateLocalStorage).not.toHaveBeenCalled();
   });
 
   it('should handle category change', () => {

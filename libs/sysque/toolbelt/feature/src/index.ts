@@ -73,6 +73,15 @@ export * from './lib/+state/add-fitting-popup/add-fitting-popup-facade';
 export * from './lib/+state/add-fitting-panel-frame/add-fitting-panel-frame-facade';
 export * from './lib/+state/manage-mode-panel-frame/manage-mode-panel-frame-facade';
 
+export * from './lib/+state/annotation-settings/annotation-settings-reducer';
+export * from './lib/+state/annotation-settings/annotation-settings-selector';
+export * from './lib/+state/annotation-settings/annotation-settings-effects';
+export * from './lib/+state/annotation-settings/annotation-settings-actions';
+export * from './lib/+state/annotation-settings/annotation-settings-facade';
+export * from './lib/models/annotation-settings';
+export * from './lib/constants/global-constants';
+
+
 
 
 
