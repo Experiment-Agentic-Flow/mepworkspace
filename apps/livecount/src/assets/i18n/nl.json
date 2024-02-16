@@ -1,0 +1,256 @@
+{
+	"dateTimeFormat": "dd/mm/jjjj, hh:mm",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "name": "Naam",
+    "edit": "Bewerken",
+    "remove": "Verwijderen",
+    "start": "Beginnen",
+    "continue": "Doorgaan",
+    "statusLabel": "Status",
+    "ok": "OK",
+    "clear": "Wissen",
+    "cancelButton": "Annuleren",
+    "deleteButton": "Verwijderen",
+    "permanentlyDeleteItem": "Item permanent verwijderen?",
+    "allText": "Alle",
+    "yesDelete": "Ja, verwijderen",
+	"currentUser": {
+		"signOut": "Afmelden"
+	},
+	"customer": {
+		"customerSelected": "Geselecteerde klant",
+		"changeSelectedCustomer": "Geselecteerde klant wijzigen",
+		"customerRequired": "Klant is vereist",
+		"chooseYourCompany": "Kies uw bedrijf",
+		"company": "Bedrijf",
+		"continue": "Doorgaan"
+	},
+	"error": {
+		"errorPageTitle": "Oeps! Er is iets fout gegaan.",
+		"errorPageCardMessage": "Er was een fout bij uw sessie. Meld u af en meld u opnieuw aan om uw calculatie voort te zetten. Het spijt ons zeer voor het ongemak!",
+		"errorPageButtonText": "Uitloggen"
+	},
+	"menu": {
+		"takeoff": "Hoeveelheden bepalen"
+	},
+	"drawings": {
+		"convertDrawing": "Tekening kon niet worden verwerkt",
+		"editDrawingName": "Tekeningnaam kon niet worden bijgewerkt naar ",
+		"physicalDrawing": "Fysieke tekening",
+		"physicalDrawingPlaceholder": "U kunt hoeveelheden bepalen voor deze tekeningen door deze handmatig in uw calculatie in te voeren.",
+		"drawingExportError": "De tekening kon niet worden gedownload. Probeer het opnieuw.",
+		"drawingExportSuccess": "De tekening is succesvol gedownload.",
+		"saveDrawingOverlaySuccess": "Overlay is succesvol opgeslagen",
+		"saveDrawingOverlayError": "Overlay is niet opgeslagen",
+		"deleteDrawingOverlaySuccess": "Overlay is succesvol verwijderd",
+		"deleteDrawingOverlayError": "Overlay is niet verwijderd"
+	},
+	"ticksheet": {
+		"noDrawing": "Geen tekening"
+	},
+	"status": {
+		"draft": "[Draft]",
+		"lost": "[Lost]",
+		"pending": "[Pending]",
+		"won": "[Won]"
+	},
+	"graphicalTakeoff": {
+		"drawingScale": {
+			"noScaleSet": "Geen schaal ingesteld",
+			"isometricScaleName": "Niet op schaal",
+			"meters": "Meter",
+			"feet": "Voet"
+		},
+		"annotationMergeToast": {
+			"toastContent": "Selecteer annotatie om samen te voegen",
+			"cancelButton": "Annuleren"
+		},
+		"annotationSplitToast": {
+			"toastContent": "Selecteer het gedeelte om gelinkt te houden aan de Estimating applicatie",
+			"cancelButton": "Annuleren"
+		},
+		"split": {
+			"success": "Annotatie is met succes gesplitst",
+			"failure": "Annotatie is niet met succes gesplitst"
+		},
+		"styles": {
+			"companyStylesMigrationFailed": "Stijlen konden niet worden ingesteld"
+		}
+	},
+	"estimateTakeoff": {
+		"deleteItem": {
+			"successDeleteGeneric": "Succesvol verwijderd",
+			"failureDelete": "Kon niet worden verwijderd uit de calculatie"
+		}
+	},
+	"takeoff": {
+		"footer": {
+			"rectangle": "Rechthoek",
+			"circle": "Cirkel",
+			"note": "Opmerking",
+			"pan": "Pannen",
+			"select": "Selecteren",
+			"zoomIn": "Inzoomen",
+			"zoomOut": "Uitzoomen",
+			"actualSize": "Daadwerkelijke grootte",
+			"fitToWindow": "Aanpassen aan venster",
+			"polygon": "Veelhoek",
+			"area": "Gebied",
+			"dimension": "Afmeting",
+			"arrow": "Pijl",
+			"rectangleWorkspace": "Rechthoekige werkruimte",
+			"polygonWorkspace": "Veelhoekige werkruimte",
+			"highlighter": "Markeerstift",
+			"freeHandHighlighter": "Vrije hand markeerstift",
+			"linkedView": "Gelinkte weergave",
+			"count": "Aantal",
+			"length": "Lengte",
+			"autoCount": "Auto Count",
+			"activatePolarMode": "Polaire modus activeren",
+			"deactivatePolarMode": "Polaire modus deactiveren",
+			"searchResults": "Zoekresultaten",
+			"activateCrosshair": "Kruisdraden tonen",
+			"deactivateCrosshair": "Kruisdraden verbergen",
+			"hideAnnotations": "Verberg annotaties",
+			"showAnnotations": "Toon annotaties",
+			"keyboardShortcuts": "Sneltoetsen",
+			"showOrHideHelpMenu": "Toon / verbergen dit helpmenu",
+			"autoCountSearch": "Nieuwe zoekopdracht",
+			"disconnect": "Niet-verbonden lengtemeting",
+			"uncount": "Ongetelde punten",
+			"undo": "Ongedaan maken",
+			"copy": "Kopiëren",
+			"paste": "Plakken",
+			"addToRun": "Aan run toevoegen",
+			"previousDrawing": "Vorige tekening",
+			"nextDrawing": "Volgende tekening",
+			"previouslySelectedDrawing": "Eerder bekeken tekening",
+			"nextSelectedDrawing": "Vervolgens bekeken tekening",
+			"setActiveStyle": "Actieve stijl instellen",
+			"setActiveLayer": "Actieve laag instellen"
+		},
+		"drawingScale": {
+			"noScale": "Geen schaal",
+			"noScaleSet": "Geen schaal ingesteld",
+			"calibrateDrawing": "Kalibreren"
+		}
+	},
+	"canvas": {
+		"endRun": "Run eindigen",
+		"cancelRun": "Run annuleren",
+		"perimeter": "Omtrek",
+		"area": "Gebied",
+		"rectangleWorkspaceLabel": "Werkruimte",
+		"polygonWorkspaceLabel": "Veelhoekige werkruimte",
+		"calibratedScaleName": "Gekalibreerd",
+		"stickyNoteText": "Voer uw opmerking in",
+		"drawingCompare": "Tekeningen vergelijken",
+		"renameDrawing": "Tekening hernoemen",
+		"measurementSummary": "Hoeveelhedensamenvatting",
+		"addImage": "Afbeelding toevoegen",
+		"downloadActiveDrawing": "Actieve tekening downloaden",
+		"selection": {
+			"onlyPoints": "Alleen punten kunnen worden geselecteerd",
+			"onlyPointsFromSameGroup": "Alleen punten uit dezelfde run of groep kunnen worden geselecteerd"
+		},
+		"copy-paste": {
+			"rulesWarningMessages": {
+				"selectMinimumTwoPoints": "U moet minimaal 2 punten selecteren.",
+				"notSelectMultiPagePoints": "U kunt geen multi-pagina punten toevoegen aan de selectie.",
+				"copyNotSupportedForSelectedAnnotations": "Kopiëren wordt niet ondersteund voor de geselecteerde annotatie(s).",
+				"cannotPasteOnDrawingWithInvalidScale": "Kan niet op een tekening plakken met een ongeldige schaal.",
+				"cannotPasteOnDrawingWithIsometricScale": "Kan deze annotatie niet op een tekening plakken met een isometrische schaal / niet op schaal.",
+				"cannotPasteIsometricAnnotationOnScaledDrawing": "Kan deze annotatie niet plakken op een geschaalde tekening."
+			}
+		},
+		"legend": {
+			"show": "Tekeninglegende activeren",
+			"hide": "Tekeninglegende deactiveren",
+			"header": {
+				"style": "Stijl",
+				"quantity": "Hoeveelheid",
+				"description": "Beschrijving",
+				"type": "Type",
+				"estimator": "Calculator"
+			},
+		"itemCount": "Aantal",
+		"itemLength": "Lengte"
+		}
+	},
+	"leftNavigation": {
+		"jobs": "Jobs",
+		"drawings": "Tekeningen",
+		"models": "Modellen",
+		"quantityTakeoff": "Hoeveelheden bepalen",
+		"takeoff": "Hoeveelheden bepalen",
+		"settings": "Instellingen",
+		"projects": "Projecten",
+		"attachments": "Documentmanager"
+	},
+	"settingsMenu": {
+		"termsOfService": "Servicevoorwaarden",
+		"signOut": "Afmelden",
+		"signOutConfirm": "Weet u zeker dat u wilt uitloggen?",
+		"signOutCancel": "Annuleren",
+		"manageAccount": "Account beheren",
+		"tooltip": {
+			"mainMenu": "Hoofdmenu",
+			"home": "Home",
+			"help": "Help",
+			"profile": "Profiel",
+			"mcaaTokenExpired": "[MCAA token expired]"
+		},
+		"companySettings": "Bedrijfsinstellingen",
+		"inviteOthersToThisProject": "Anderen uitnodigen voor dit project",
+		"changeAssociatedProject": "[Change Associated Project]"
+	},
+	"subJob": {
+		"selectSubJob": "Sub job selecteren",
+		"continueWithMasterJob": "Met master job doorgaan"
+	},
+	"sharedAnnotationsDataAccess": {
+		"split": {
+			"success": "Annotatie is met succes gesplitst",
+			"failure": "Annotatie is niet met succes gesplitst"
+		},
+		"merge": {
+			"success": "Annotaties zijn succesvol samengevoegd",
+			"failure": "Annotaties zijn niet succesvol samengevoegd"
+		},
+		"failedSoftDeleteAnnotations": "Kan de annotatie(s) niet verwijderen",
+		"failedToSaveAnnotations": "Kan de annotaties niet opslaan",
+		"drawingCompare": {
+			"drawingCompareFailed": "Het vergelijkingsproces was niet succesvol. Probeer het opnieuw."
+		}
+	},
+	"cannotDeleteTakeoffToast": "Annotatie is gelinkt aan een item voor het bepalen van hoeveelheden. Verwijder eerst de link of verwijder het item uit het calculatie",
+	"linkedView": {
+		"nextStepToast": {
+			"content": "Druk op de Volgende knop wanneer u klaar bent om het tweede punt te plaatsen en plaats vervolgens het tweede punt",
+			"nextButton": "Volgende",
+			"cancelButton": "Annuleren"
+		}
+	},
+	"invalidLicense": {
+		"title": "Er is geen licentie gevonden.",
+		"message": "Er is geen LiveCount licentie bij dit e-mailadres gevonden. Laat uw periode met LiveCount niet eindigen! Neem vandaag nog contact op met uw licentiebeheerder om uw licentie te verlengen.",
+		"logOut": "Annuleren"
+	},
+	"projects": {
+		"selectProjects": "Selecteer project",
+		"selectProjectsDescription": "Om tekeningen te uploaden en ze te gebruiken voor het bepalen van hoeveelheden, moet u deze job associëren met een Trimble Connect-project. Wilt u een bestaand project kiezen of een nieuw project aanmaken?",
+		"createNew": "Nieuw aanmaken",
+		"selectExisting": "Bestaande selecteren",
+		"selectExistingProject": "Bestaand project selecteren",
+		"selectExistingProjectsDescription": "Kies het project waaraan u deze job wilt toevoegen.",
+		"beAwareOnlyProjectsSharedAreVisible": "Houd er rekening mee dat alleen de projecten die u zelf hebt aangemaakt, of degenen die met u zijn gedeeld, zichtbaar zullen zijn.",
+		"cancel": "Annuleren",
+		"selectProject": "Selecteer project",
+		"searchTextForExistingProjects": "Zoeken"
+	},
+	"calendar": {
+		"today": "Vandaag"
+	}
+}
