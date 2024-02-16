@@ -184,9 +184,10 @@ const assembliesReducer = createReducer(
       }
       return list;
     });
+    existingLists.push(action.newList);
     return {
       ...state,
-      lists: [action.newList, ...existingLists],
+      lists: existingLists,
       error: null,
       saveListStatus: ListStatusMode.Done,
       isSpinnerVisible: false,
@@ -313,6 +314,7 @@ const assembliesReducer = createReducer(
       ...state,
       lists: [...stateLists],
       selectedAssembly: null,
+      selectedList: undefined
     };
   }),
   on(AssembliesActions.selectList, (state, action) => {

@@ -21,7 +21,6 @@ import { ManageListComponent } from '../manage-list/manage-list.component';
 import { ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
-export const ROOT_FOLDER = 'root';
 @Component({
   standalone: true,
   imports: [
@@ -65,7 +64,6 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   categories: ListCategories;
   selectedAssemblyId: string;
   private draggedListId: string;
-  lists: ContentList[];
   translationScope: ProviderScope;
 
   constructor(
@@ -97,11 +95,10 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.assembliesFacade.lists$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((lists) => {
-        this.lists = [...lists]; // TODO is cloneDeep needed?
         this.assembliesListsDataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
-            data: this.lists,
+            data: [...lists], //TODO - is cloneDeep needed?
           }),
         });
       });
@@ -241,9 +238,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowExpanding(treeList) {
-    //if (!this.lists.find((list) => list.id === treeList.key)) { TODO
-      this.assembliesFacade.addExpandedListKey(this.categories, treeList.key);
-    //}
+    this.assembliesFacade.addExpandedListKey(this.categories, treeList.key);
   }
 
   onListAdded(newListData) {
