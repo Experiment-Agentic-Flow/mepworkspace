@@ -28,6 +28,7 @@
         >
           <modus-button button-style="borderless" id="modus-button-{{key}}-{{ i }}">
             <img
+              [style.border]="item.borderColor"
               id="s_{{ item.displayPosition }}-{{key}}"
               [src]="item.image === '' ? 'assets/img/unavailable-content.png' : 'data:image/png;base64,' + item.image"
               class="img-borderless"
@@ -82,8 +83,8 @@
           <div *ngIf="isError" class="loading-overlay">
             <dx-dialog id="errorDownload">
               <div class="dialog-content">
-                <p class="dialog-title">Unable to download latest fitting</p>
-                <p class="dialog-body">Unable to download latest fitting... Please contact administrator</p>
+                <p class="dialog-title">{{dialogTitle}}</p>
+                <p class="dialog-body">{{dialogBody}}</p>
               </div>
               <div class="button-grid">
                 <button class="button-ok" (click)="onOkClick()">OK</button>

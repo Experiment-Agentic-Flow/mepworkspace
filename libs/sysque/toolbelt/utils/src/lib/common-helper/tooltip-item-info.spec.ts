@@ -48,7 +48,8 @@ describe('TooltipItemInfo', () => {
           isHanger: '',
           isSysQueConnectOn: false,
           offSetType: '',
-          bendType: ''
+          bendType: '',
+          specId: ""
         };
     
         const result: TooltipItem[] = tooltipItemInfo.getTooltipItemInfo(item);

@@ -187,6 +187,7 @@ describe('ToolBelt Reducer', () => {
         isSysQueConnectOn: false,
         offSetType: '',
         bendType: '',
+        specId: '',
       },
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });

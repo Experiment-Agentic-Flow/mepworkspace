@@ -162,6 +162,7 @@ describe('SystemPanelFrameFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
+      specId: ''
     };
 
     const result = facade.getTooltipItemInfo(item);

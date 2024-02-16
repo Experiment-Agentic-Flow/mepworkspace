@@ -60,7 +60,8 @@ describe('CategoryScopeComponent', () => {
     isHanger: '',
     isSysQueConnectOn: false,
     offSetType: '',
-    bendType: ''
+    bendType: '',
+    specId: ''
   };
 
   const fittingItem2: Item = {
@@ -102,7 +103,8 @@ describe('CategoryScopeComponent', () => {
     isHanger: '',
     isSysQueConnectOn: false,
     offSetType: '',
-    bendType: ''
+    bendType: '',
+    specId: ''
   };
 
   beforeEach(async () => {
@@ -262,7 +264,8 @@ describe('CategoryScopeComponent', () => {
       isEditViewSettings: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: ''
     };
     component.updateMenuItems(item);
 
@@ -314,7 +317,8 @@ describe('CategoryScopeComponent', () => {
       isEditViewSettings: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: ''
     };
     component.updateMenuItems(item);
 
@@ -364,7 +368,8 @@ describe('CategoryScopeComponent', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: ''
     }; 
     const i: number = 1;
     const $event = { itemData: { text: 'Download Latest Fitting' } };
