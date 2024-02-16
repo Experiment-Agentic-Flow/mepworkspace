@@ -74,7 +74,7 @@ const reducer = createReducer(
   on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
 
   /* Region Load Type*/
-  
+
   on(LoadActions.setLoadTypeId, (state, { id }) => ({
     ...state,
     loadEntity:
@@ -205,17 +205,57 @@ const reducer = createReducer(
 
   /* End of Region Load Type*/
 
-  on(LoadActions.setLoading, (state, { loading }) => ({
+  on(LoadActions.setCurrent, (state, { current }) => ({
     ...state,
     loadEntity:
     {
       ...state.loadEntity,
       currentState:
       {
-        ...state.loadEntity?.currentState, loading: loading
+        ...state.loadEntity?.currentState,
+        loading:
+        {
+          ...state.loadEntity?.currentState?.loading!,
+          current: current
+        }
       }
     }
   })),
+
+  on(LoadActions.setPowerFactor, (state, { powerFactor }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loading:
+        {
+          ...state.loadEntity?.currentState?.loading!,
+          powerFactor: powerFactor
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.setThirdHarmonic, (state, { thirdHarmonic }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState,
+        loading:
+        {
+          ...state.loadEntity?.currentState?.loading!,
+          thirdHarmonic: thirdHarmonic
+        }
+      }
+    }
+  })),
+
   on(LoadActions.setLoadName, (state, { loadName }) =>
   ({
     ...state,
@@ -345,6 +385,7 @@ const reducer = createReducer(
     }
   })),
 
+
   on(LoadActions.setUseGlobalLimit, (state, { useGlobalLimit }) => ({
     ...state,
     loadEntity: {
@@ -357,6 +398,39 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(LoadActions.calculateTruePowerSuccess, LoadActions.setTruePower, (state, { truePower }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      options: {
+        ...state.loadEntity?.options!,
+        truePowerOptions: {
+          ...state.loadEntity?.options?.truePowerOptions!,
+          calculatedTruePower: truePower!,
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+
+  on(LoadActions.calculateCurrentSuccess, LoadActions.setCurrent, (state, { current }) => ({
+    ...state,
+    loadEntity: {
+      ...state.loadEntity,
+      currentState: {
+        ...state.loadEntity?.currentState,
+        loading: {
+          ...state.loadEntity?.currentState?.loading!,
+          current: current!,
+        }
+      }
+    }
+  })),
+
+  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ ...state, error, loaded: true }))
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {
