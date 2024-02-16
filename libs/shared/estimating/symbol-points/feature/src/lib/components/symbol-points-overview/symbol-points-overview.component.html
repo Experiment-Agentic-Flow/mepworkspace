@@ -8,50 +8,56 @@
       </div>
     </ng-container>
   </div>
-  <div id="symbol-points-content">
+  <div id="symbol-points-content" *ngIf="hasItemsDataSource; else showNoItems">
     <section *transloco="let t; read: 'symbolPoints'">
-      <div>
-        <dx-list
-          #symbolPointList
-          id="symbolPointList"
-          [dataSource]="dataSource"
-          [searchEnabled]="true"
-          itemTemplate="item"
-          noDataText="{{ t('noDataFound') }}"
-          [searchExpr]="['name']"
-          [selectionMode]="'multiple'"
-          [showSelectionControls]="true"
-          class="large-checkbox"
-          [selectedItemKeys]="selectedSymbolPointIds"
-        >
-          <div *dxTemplate="let item of 'item'" id="preview-container">
-            <mep-point-style-viewer
-              *ngIf="item"
-              class="symbol-point-style-viewer"
-              [circleStyle]="'symbolPoint'"
-              [symbolPointId]="item.id"
-              [fill]="'#000'"
-              [strokeColor]="'#000'"
-              [strokeWidth]="3"
-              [radius]="7"
-              [height]="25"
-              [width]="25"
-            >
-            </mep-point-style-viewer>
-            <span> {{ item.name }}</span>
-          </div>
-          <dxo-search-editor-options placeholder="{{ t('search') }}"> </dxo-search-editor-options>
-        </dx-list>
-        <div class="actions-section">
-          <button
-            class="btn btn-primary"
-            [disabled]="disabledApplyButton"
-            (click)="onUpdateSymbolPoints(symbolPointList.selectedItemKeys)"
+      <dx-list
+        id="symbolPointsList"
+        [dataSource]="dataSource"
+        [searchEnabled]="true"
+        itemTemplate="item"
+        noDataText="{{ t('noDataFound') }}"
+        [searchExpr]="['name']"
+        [selectionMode]="'multiple'"
+        [showSelectionControls]="true"
+        class="large-checkbox"
+        [selectedItemKeys]="selectedSymbolPointIds"
+      >
+        <div *dxTemplate="let item of 'item'" id="preview-container">
+          <mep-point-style-viewer
+            *ngIf="item"
+            class="symbol-point-style-viewer"
+            [circleStyle]="'symbolPoint'"
+            [symbolPointId]="item.id"
+            [fill]="'#000'"
+            [strokeColor]="'#000'"
+            [strokeWidth]="3"
+            [radius]="7"
+            [height]="25"
+            [width]="25"
           >
-            {{ t('applyChanges') }}
-          </button>
+          </mep-point-style-viewer>
+          <span> {{ item.name }}</span>
         </div>
+        <dxo-search-editor-options placeholder="{{ t('search') }}"> </dxo-search-editor-options>
+      </dx-list>
+      <div class="actions-section">
+        <button class="btn btn-primary" (click)="onUpdateSymbolPoints(symbolPointList.selectedItemKeys)">
+          {{ t('applyChanges') }}
+        </button>
       </div>
     </section>
   </div>
+
+  <ng-template #showNoItems>
+    <div class="centeredMessageCardContainer" *transloco="let t; read: 'symbolPoints'">
+      <div class="centeredNoDocumentsMessageCard">
+        <div class="mainCenteredMessage">
+          {{ t('noCompanySymbolsAddedMessage') }}
+        </div>
+        <div class="secondaryCenteredMessage">
+          {{ t('createCustomSymbolsFromTakeoffPageMessage') }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
 </div>
