@@ -4,7 +4,7 @@ import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcwork
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
@@ -102,29 +102,29 @@ export class AssemblyLibrarySearchService {
     return prunedPath;
   }
 
+  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
+    const componentList = assembly.components.map((component) => component.componentId);
+    return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
+      map((items) => {
+        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
+        return assembly;
+      })
+    );
+  }
+
   getAssemblyDetails(assemblyId: string): Observable<LengthCountAssemblyDetail> {
     return this.getAssembly(assemblyId).pipe(
       switchMap((assembly) => {
         const componentList = assembly.components.map((component) => component.componentId);
         return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
           map((items) => {
-            assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);;
+            assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
             return assembly;
           })
         );
       })
     );
   }
-
-  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
-    const componentList = assembly.components.map((component) => component.componentId);
-    return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
-      map((items) => {
-        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);;
-        return assembly;
-      })
-    );
-    }
 
   mapItemDetailsToAssemblyComponents(disoveryItems: DiscoveryItemResponse[], components: LengthCountAssemblyComponent[]) {
     return components.map((component) => {

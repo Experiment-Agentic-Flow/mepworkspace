@@ -59,6 +59,16 @@ export class AssemblySearchService {
     return this.httpClient.get<LengthCountAssemblyDetail>(url);
   }
 
+  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
+    const componentList = assembly.components.map((component) => component.componentId);
+    return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
+      map((items) => {
+        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
+        return assembly;
+      })
+    );
+  }  
+
   getAssemblyDetails(assemblyId: string): Observable<LengthCountAssemblyDetail> {
     return this.searchLengthCountAssembly(assemblyId).pipe(
       switchMap((assembly) => {
@@ -69,16 +79,6 @@ export class AssemblySearchService {
             return assembly;
           })
         );
-      })
-    );
-  }
-
-  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
-    const componentList = assembly.components.map((component) => component.componentId);
-    return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
-      map((items) => {
-        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
-        return assembly;
       })
     );
   }
