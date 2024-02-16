@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -18,24 +18,24 @@ describe('LayerSelectorComponent', () => {
     toggleManageLayerSlider: () => {},
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [NgSelectModule, FormsModule, 
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        NgSelectModule,
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [LayerSelectorComponent],
-      providers: [
-        { provide: LayersFacade, useFactory: () => layersFacadeStub },
-      ],
+      providers: [{ provide: LayersFacade, useFactory: () => layersFacadeStub }],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LayerSelectorComponent);
