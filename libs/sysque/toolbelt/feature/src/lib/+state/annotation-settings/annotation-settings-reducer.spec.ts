@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AnnotationSettings } from "../../models/annotation-settings";
-import { GetAnnotationSettingsFromXMLFileSuccess } from "./annotation-settings-actions";
+import { AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
+import { GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnitsSuccess } from "./annotation-settings-actions";
 import { AnnotationSettingsReducer, AnnotationSettingsState, initialAnnotationSettingsState } from "./annotation-settings-reducer";
 
 describe('AnnotationSettingsReducer', () => {
@@ -24,6 +24,16 @@ describe('AnnotationSettingsReducer', () => {
         };
         const result = AnnotationSettingsReducer(initialAnnotationSettingsState, action);
         expect(result).toEqual(expectedState);
+    });
+
+    it('should update displayUnits on GetDisplayUnitsSuccess action', () => {
+       const action = GetDisplayUnitsSuccess({ response: DisplayUnit.Metric });
+       const expectedState: AnnotationSettingsState = {
+         ...initialAnnotationSettingsState,
+            displayUnits: DisplayUnit.Metric,
+         };
+            const result = AnnotationSettingsReducer(initialAnnotationSettingsState, action);
+            expect(result).toEqual(expectedState);
     });
     
 });

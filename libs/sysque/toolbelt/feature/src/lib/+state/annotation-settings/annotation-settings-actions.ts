@@ -25,3 +25,12 @@ export const SaveAnnotationSettingsToXmlFileSuccess = createAction(
     props<{ response: any }>()
 );
 
+export const GetDisplayUnits = createAction(
+    AnnotationSettingsActionsNames.GetDisplayUnits()
+);
+
+export const GetDisplayUnitsSuccess = createAction(
+    AnnotationSettingsActionsNames.GetDisplayUnitsSuccess(),
+    props<{ response: any }>()
+);
+

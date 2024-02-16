@@ -8,16 +8,16 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
+import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 
 @Component({
   selector: 'cable-tray-ysque-size-tag',
   templateUrl: './cable-tray-size-tag.component.html',
   styleUrls: ['./cable-tray-size-tag.component.scss'],
 })
-export class CableTraySizeTagComponent implements OnInit{
+export class CableTraySizeTagComponent implements OnInit {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
-  
+
   sizeDataFromXml: Annotation;
   cableTraySizeDataSelection: Annotation;
 
@@ -58,7 +58,7 @@ export class CableTraySizeTagComponent implements OnInit{
     //retrieve data from xml file
     this.sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME);
     console.log('Size Tag Data', this.sizeDataFromXml);
-    
+
     //retrieve selection data from local storage
     this.cableTraySizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
 
@@ -73,7 +73,7 @@ export class CableTraySizeTagComponent implements OnInit{
 
       //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
       this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
-         GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
+        GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
     }
   }
 
@@ -82,16 +82,18 @@ export class CableTraySizeTagComponent implements OnInit{
     //Placement value initialization from xml file
     this.placementSelectedValue = data.location;
 
-      //Offset items initialization from xml file
+    //Offset items initialization from xml file
+    const isMetric = this.annotationSettingsFacade.getDisplayUnitsFromStore() === DisplayUnit.Metric;
+    
     this.offsetItems = [
-      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: true },
+      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: isMetric },
+      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: isMetric },
     ];
 
     //Occurrence items initialization from xml file
     this.occurrenceItems = [
       { label: GlobalConstants.AT_SIZE_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.SIZE_CHANGE, data) },
-      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.DIRECTION, data)}
+      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.DIRECTION, data) }
     ];
 
     //Properties items initialization from xml file
@@ -103,7 +105,7 @@ export class CableTraySizeTagComponent implements OnInit{
 
     //Ignore straights under items initialization from xml file
     this.ignoreStraightsItems = [
-      { label: '', value: parseInt(data.ignoreLength), isMetric: false }
+      { label: '', value: parseInt(data.ignoreLength), isMetric: isMetric }
     ];
 
     //Location initialization from xml file
@@ -115,7 +117,7 @@ export class CableTraySizeTagComponent implements OnInit{
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item);
   }
 
-  onOffsetValueChanged(item: {label: string, value: number}) {
+  onOffsetValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item.label, item.value);
   }
 
@@ -128,7 +130,7 @@ export class CableTraySizeTagComponent implements OnInit{
     this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item.label, item.isChecked);
   }
 
-  onIgnoreStraightValueChanged(item: {label: string, value: number}) {
+  onIgnoreStraightValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item.value);
   }
 

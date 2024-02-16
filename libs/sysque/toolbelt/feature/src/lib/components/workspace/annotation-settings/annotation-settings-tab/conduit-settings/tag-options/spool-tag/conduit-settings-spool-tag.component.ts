@@ -8,7 +8,7 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
+import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 
 @Component({
   selector: 'conduit-settings-sysque-spool-tag',
@@ -87,9 +87,11 @@ export class ConduitSettingsSpoolTagComponent implements OnInit{
     this.placementSelectedValue = data.location;
 
     //Offset items initialization from xml file
+    const isMetric = this.annotationSettingsFacade.getDisplayUnitsFromStore() === DisplayUnit.Metric;
+    
     this.offsetItems = [
-      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: true },
+      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: isMetric },
+      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: isMetric },
     ];
 
     //Occurrence items initialization from xml file
@@ -106,7 +108,7 @@ export class ConduitSettingsSpoolTagComponent implements OnInit{
 
     //Ignore straights under initialization from xml file
     this.ignoreStraightsItems = [
-      { label: '', value: parseInt(data.ignoreLength), isMetric: false }
+      { label: '', value: parseInt(data.ignoreLength), isMetric: isMetric }
     ];
 
     //Location initialization from xml file

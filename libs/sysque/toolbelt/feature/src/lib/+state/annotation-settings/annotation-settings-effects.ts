@@ -5,7 +5,7 @@
 import { Injectable } from "@angular/core";
 
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { GetAnnotationSettingsFromXMLFile, GetAnnotationSettingsFromXMLFileSuccess, SaveAnnotationSettingsToXmlFile, SaveAnnotationSettingsToXmlFileSuccess } from "./annotation-settings-actions";
+import { GetAnnotationSettingsFromXMLFile, GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnits, GetDisplayUnitsSuccess, SaveAnnotationSettingsToXmlFile, SaveAnnotationSettingsToXmlFileSuccess } from "./annotation-settings-actions";
 import { concatMap, map } from "rxjs";
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service';
 
@@ -34,4 +34,15 @@ export class AnnotationSettingsEffects {
             )
             );
     });
+
+     getDisplayUnits$ = createEffect(() => {
+        return this.actions$.pipe(
+            ofType(GetDisplayUnits),
+            concatMap(() =>
+                this.annotationSettingService
+                .getDisplayUnits()
+                .pipe(map((data) => data && GetDisplayUnitsSuccess({ response: data })))
+            )
+        );
+     });
 }

@@ -3,12 +3,12 @@
  */
 
 import { Store } from "@ngrx/store";
-import { GetAnnotationSettingsFromXMLFile, SaveAnnotationSettingsToXmlFile } from "./annotation-settings-actions";
-import { selectAnnotationSettings } from "./annotation-settings-selector";
+import { GetAnnotationSettingsFromXMLFile, GetDisplayUnits, SaveAnnotationSettingsToXmlFile } from "./annotation-settings-actions";
+import { selectAnnotationSettings, selectDisplayUnits } from "./annotation-settings-selector";
 import { Injectable } from "@angular/core";
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service';
 import { Observable } from "rxjs";
-import { Annotation, AnnotationSettings } from "../../models/annotation-settings";
+import { Annotation, AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
 import { IAnnotationSettingsFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
@@ -27,6 +27,18 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
 
   saveAnnotationSettings(annotationSettings: AnnotationSettings) {
     this.store.dispatch(SaveAnnotationSettingsToXmlFile({ annotationSettings }));
+  }
+
+  getDisplayUnits(): void {
+    this.store.dispatch(GetDisplayUnits());
+  }
+
+  getDisplayUnitsFromStore(): DisplayUnit {
+    let displayUnit = DisplayUnit.Metric;
+    this.store.select(selectDisplayUnits).subscribe((data) => {
+      displayUnit = data as DisplayUnit;
+    });
+    return displayUnit;
   }
 
   updateStorage(key: string, value: any): void {
