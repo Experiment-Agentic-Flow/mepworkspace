@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -8,12 +8,12 @@ import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimatin
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
+import { StateService } from '../../application-services/state.service';
 import { AutoRenameDrawingsSelectionComponent } from './auto-rename-drawings-selection.component';
 import { DrawingsSelectionGridComponent } from './drawings-selection-grid/drawings-selection-grid.component';
-import { StateService } from '../../application-services/state.service';
 
 describe('AutoRenameDrawingsSelectionComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const autoRenameDrawingsSelectionFacadeStub = MockService(AutoRenameDrawingsSelectionFacade, {
       activeDrawingImage$: EMPTY,
       selectedDrawingImages$: of([]),
@@ -23,14 +23,14 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
       drawingImages$: EMPTY,
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -60,7 +60,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);

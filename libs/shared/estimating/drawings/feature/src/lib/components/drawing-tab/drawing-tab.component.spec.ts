@@ -1,8 +1,8 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ConnectFileOrFolderItem, Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -25,7 +25,7 @@ describe('DrawingTabComponent', () => {
   let dropdownUtilitiesService: DropdownUtilitiesService;
   let router: Router;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
       currentDrawings$: of([]),
       drawingsListFilterText$: of(''),
@@ -41,15 +41,15 @@ describe('DrawingTabComponent', () => {
     router = MockService(Router);
     spyOnAllFunctions(router);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         MockModule(ScrollingModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         NgSelectModule,
@@ -71,7 +71,7 @@ describe('DrawingTabComponent', () => {
         { provide: DropdownUtilitiesService, useValue: dropdownUtilitiesService },
       ],
     }).compileComponents();
-  }));
+  });
 
   function createComponent() {
     fixture = TestBed.createComponent(DrawingTabComponent);
