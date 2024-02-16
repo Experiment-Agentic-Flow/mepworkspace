@@ -5,16 +5,16 @@ import {
   ListStatusMode,
   SplitterConfig,
   TopazItem,
-  UiContentList,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
-export const ASSEMBLIES_FEATURE_KEY = 'assemblies-new'; // TODO replace with assemblies after flag removal
+export const ASSEMBLIES_FEATURE_KEY = 'assemblies_new'; // TODO replace with assemblies after flag removal
 
 export interface AssembliesState {
-  lists: UiContentList[];
+  lists: ContentList[];
   selectedCategories: ListCategories;
   assemblyItems: AssemblyItem[];
   selectedAssembly: Assembly;
@@ -30,8 +30,7 @@ export interface AssembliesState {
   assemblies: Assembly[];
   assembliesLoaded: boolean;
   splitterConfigurations: SplitterConfig[];
-  selectedLists: { [key: string]: string }; //TODO - improve the type
-  selectedList: UiContentList;
+  selectedList: ContentList;
 }
 
 export interface AssembliesPartialState {
@@ -56,7 +55,6 @@ export const initialState: AssembliesState = {
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
-  selectedLists: {},
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -105,14 +103,14 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
   return defaultAssemblyBuilderConfig;
 }
 
-function getChildren(listId: string, lists: UiContentList[]): UiContentList[] {
+function getChildren(listId: string, lists: ContentList[]): ContentList[] {
   const children = lists.filter((obj) => {
     return obj.parentId === listId;
   });
   return children;
 }
 
-function updateExpandedListsKeys(listId: string, lists: UiContentList[], oldExpandedListsKeys: string[]) {
+function updateExpandedListsKeys(listId: string, lists: ContentList[], oldExpandedListsKeys: string[]) {
   const childrenLists = getChildren(listId, lists);
 
   childrenLists.forEach((childList) => {
@@ -310,23 +308,16 @@ const assembliesReducer = createReducer(
       }
       deletedLists = toBeDeleted;
     }
-    let currentSelectedLists = { ...state.selectedLists };
-    //delete currentSelectedLists[state.selectedRootListId]; TODO - not clear what is the purpose of this line
 
     return {
       ...state,
       lists: [...stateLists],
-      selectedLists: currentSelectedLists,
       selectedAssembly: null,
     };
   }),
   on(AssembliesActions.selectList, (state, action) => {
-    let selectedLists = { ...state.selectedLists };
-    selectedLists[state.selectedCategories.industry] = action.selectedList.id;
-
     return {
       ...state,
-      selectedLists,
       selectedList: action.selectedList,
     };
   }),

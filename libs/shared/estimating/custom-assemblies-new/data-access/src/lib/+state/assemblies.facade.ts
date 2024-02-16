@@ -6,12 +6,12 @@ import {
   MeasureType,
   SplitterConfig,
   TopazItem,
-  UiContentList,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -48,11 +48,11 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.loadLists({ categories, parentListId }));
   }
 
-  createList(categories: ListCategories, contentList: UiContentList) {
+  createList(categories: ListCategories, contentList: ContentList) {
     this.store.dispatch(AssembliesActions.tryCreateList({ categories, contentList }));
   }
 
-  renameList(selectedList : UiContentList, newListDescription: string) {
+  renameList(selectedList : ContentList, newListDescription: string) {
     this.store.dispatch(AssembliesActions.renameList({ selectedList, newListDescription }));
   }
 
@@ -80,7 +80,7 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.deleteList({ listId }));
   }
 
-  selectedListChanged(selectedList: UiContentList) {
+  selectedListChanged(selectedList: ContentList) {
     this.store.dispatch(AssembliesActions.selectList({ selectedList }));
   }
 
