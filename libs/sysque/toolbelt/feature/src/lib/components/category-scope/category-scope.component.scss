@@ -3,28 +3,35 @@
 .category-container {
     display: flex;
     flex-direction: column;
-    height: 350px;
-
+    min-height: 350px;
+    max-height: 500px;
+    height: auto;
     word-wrap: break-word;
     margin-top: 0px;
-    padding: 18px;
+    padding: 1px;
+    background: white;
+    border-radius: 7px;
+    padding-bottom: 0px;
+    margin-bottom: -30px;
+    padding-left: 10px;
+    overflow-y: auto;
 
     .loading-overlay {
-        position: fixed; 
-        top: 0; 
-        left: 0; 
-        width: 100%; 
-        height: 100%; 
-        background-color: rgba(238, 238, 238, 0.2); 
-        display: flex; 
-        justify-content: center; 
-        align-items: center; 
-        flex-direction: column; 
-        color: white; 
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(238, 238, 238, 0.2);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        color: white;
         z-index: 9999;
         flex-shrink: 0;
     }
-      
+
     .info-bar {
         background-color: #FFFFFF;
         display: flex;
@@ -35,8 +42,8 @@
         color: black;
         border-radius: 5px;
     }
-      
-    dx-progress-bar{
+
+    dx-progress-bar {
         width: 364px;
         height: 30px !important;
         flex-shrink: 0;
@@ -48,7 +55,6 @@
         height: 20px;
         z-index: 1;
     }
-    
     ::ng-deep .dx-progressbar {
         border-radius: 2px;
         height: 20px;
@@ -71,7 +77,7 @@
         padding: 20px;
     }
 
-    .dialog-title{
+    .dialog-title {
         color: black;
         font-family: $primary-font;
         font-size: 20px;
@@ -81,16 +87,16 @@
         margin-bottom: 12px;
         height: 28px;
     }
-  
+
     .dialog-body {
         font-family: $primary-font;
         color: black;
         font-size: 14px;
         font-style: normal;
         font-weight: 400;
-        line-height: 20px; 
+        line-height: 20px;
     }
-  
+
     .button-grid {
         display: flex;
         padding: 24px;
@@ -105,7 +111,7 @@
         border-top: 1px solid #DEDEDE;
     }
 
-    .button-ok{
+    .button-ok {
         display: flex;
         height: 32px;
         padding: 1px;
@@ -117,7 +123,7 @@
         border-radius: 4px;
         background-color: #FFFFFF;
         border: none;
-        box-shadow: 1px 1px 2px rgba(0,0,0,0.15);
+        box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.15);
     }
 
     .custom-select-system-icon {
@@ -132,7 +138,7 @@
     }
 
     .dx-context-menu {
-        border-radius: 8px; 
+        border-radius: 8px;
         width: 200px;
     }
 
@@ -145,12 +151,11 @@
         word-wrap: break-word
     }
 
-    .category-opt{
+    .category-opt {
         width: 200px;
     }
 
     .category-img-container {
-        gap: 8px;
         display: flex;
         flex-direction: row;
         flex-wrap: wrap;
@@ -158,32 +163,32 @@
         margin-top: 15px;
         overflow-y: auto;
         overflow-x: hidden;
-        max-height: 500px;
-        height: 500px;
-        width: auto;
-        min-width: 340px;
-        scrollbar-width: thin;
+        height: -webkit-fill-available;
+        padding: 0px;
+        min-height: 350px;
+        row-gap: 0px;
+        column-gap: 8px;
     }
 
     modus-button {
         display: flex;
         justify-content: center;
         align-items: center;
-      
+
         .img-borderless {
             max-width: 40px;
             max-height: 40px;
             object-fit: contain;
         }
     }
-      
+
     .image-label {
         text-align: center;
         color: rgba(0, 0, 0, 0.90);
         font-size: 14px;
         font-family: $primary-font;
         margin-top: 10px;
-        max-width: 100%;
+        max-width: 80%;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -193,26 +198,26 @@
         display: flex;
         flex-direction: row;
         height: 40px;
-        gap:15px;
+        gap: 15px;
         vertical-align: middle;
         padding: 10px;
     }
 
-    .menu-icon-font-size{
+    .menu-icon-font-size {
         font-size: 20px !important;
         width: 60px;
     }
 
     .image-container {
-        width: 100px;
-        height: 100px;
+        width: 90px;
+        height: 90px;
         text-align: center;
         display: block;
     }
 
     .mds-btn-img {
-        width: 112px;
-        height: 150px;
+        width: 90px;
+        height: 110px;
         position: relative;
     }
 
@@ -248,7 +253,7 @@
         background-color: transparent !important;
     }
 
-    ::ng-deep .dx-texteditor-input{
+    ::ng-deep .dx-texteditor-input {
         width: calc(100%) !important;
     }
 
@@ -263,33 +268,29 @@
 
     }
 
-    /* width */
-    ::-webkit-scrollbar {
-        width: 2px;
-    }
-
-    /* Track */
-    ::-webkit-scrollbar-track {
-        background: #f1f1f1;
-    }
-
-    /* Handle */
-    ::-webkit-scrollbar-thumb {
-        background: #bec4c4;
-    }
-
-    /* Handle on hover */
-    ::-webkit-scrollbar-thumb:hover {
-        background: #555;
-    }
+.scrollable-content::-webkit-scrollbar {
+    width: 10px;
+  }
+  
+  .scrollable-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  
+  .scrollable-content::-webkit-scrollbar-thumb {
+    background: #888;
+  }
+  
+  .scrollable-content::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
 }
 
-.category-container-manage-mode{
+.category-container-manage-mode {
     width: 540px;
     height: 410px;
 
-    .category-img-container-manage-mode{
-        width: 510px;
+    .category-img-container-manage-mode {
+         width: 510px;
         margin-top: 30px;
     }
 
