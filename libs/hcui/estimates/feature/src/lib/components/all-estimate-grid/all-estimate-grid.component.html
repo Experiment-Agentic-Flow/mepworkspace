@@ -7,7 +7,19 @@
       [gridOptions]="gridOptions"
       [hideCreateEstimateButton]="hideCreateEstimateButton"
       [hideEditEstimateButton]="hideEditEstimateButton"
+      (createEstimateEvent)="onCreateEstimate()"
     >
     </mep-estimate-grid>
+
+    <mep-manage-estimate
+      manageEstimateComponent
+      (close)="onClosePopup()"
+      [isPopUpVisible]="isCreateEstimatePopUpVisible"
+      [estimateViewModel]="estimateViewModel"
+      [isNewEstimate]="isNewEstimate"
+      [isProjectSelectionEnabled]="true"
+    ></mep-manage-estimate>
+
+
   </ng-container>
 </div>

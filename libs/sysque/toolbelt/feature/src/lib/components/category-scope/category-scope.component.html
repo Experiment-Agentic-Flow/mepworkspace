@@ -1,5 +1,5 @@
-<div [ngClass]="{ 'category-container': true, 'category-container-manage-mode': manageMode ? true : false }">
-  <div *ngIf="!addFittingMode" class="category-opt">
+<div #categoryContainer [ngClass]="{ 'category-container': true, 'category-container-manage-mode': manageMode ? true : false }">
+  <div *ngIf="!addFittingMode && !manageMode" class="category-opt">
     <div class="select-box-container" #selectBoxContainer>
       <dx-select-box
         width="185px"
@@ -17,19 +17,24 @@
       </dx-select-box>
     </div>
   </div>
-  <div class="category-img-container">
-    <div class="mds-btn-img">
+
+    
       <div
-        [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }"
+      [ngStyle]="{
+        'width.px':'-webkit-fill-available',
+        'height.vh': addFittingMode || manageMode? 55:80    
+        }" 
+      [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }"
+
       >
         <div
           [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
           *ngFor="let item of fittingsList; let i = index"
         >
-          <modus-button button-style="borderless" id="modus-button-{{ i }}">
+          <modus-button button-style="borderless" id="modus-button-{{key}}-{{ i }}">
             <img
-              id="s_{{ item.displayPosition }}"
-              [src]="'data:image/png;base64,' + item.image"
+              id="s_{{ item.displayPosition }}-{{key}}"
+              [src]="item.image === '' ? 'assets/img/unavailable-content.png' : 'data:image/png;base64,' + item.image"
               class="img-borderless"
               alt="logo"
               (mouseenter)="tooltipMouseEnter(i)"
@@ -38,8 +43,8 @@
           </modus-button>
           <div class="image-label">{{ item.description }}</div>
           <sysque-tooltip
-            target="#s_{{ item.displayPosition }}"
-            [tooltipItems]="item.tooltipItems"
+            target="#s_{{ item.displayPosition }}-{{key}}"
+            [tooltipItems]="getTooltipItemInfo(item)"
             [fittingName]="item.description"
             [hide]="item.tooltipVisible"
           >
@@ -48,7 +53,7 @@
           <dx-context-menu
             class="context-menu"
             [dataSource]="defaultItems"
-            target="#modus-button-{{ i }}"
+            target="#modus-button-{{key}}-{{ i }}"
             (onShowing)="onContextMenuShowing($event)"
             (onShown)="updateMenuItems(item)"
             (onItemClick)="onContextMenuItemClick($event, item, i)"
@@ -93,5 +98,4 @@
         </div>
       </div>
     </div>
-  </div>
-</div>
+

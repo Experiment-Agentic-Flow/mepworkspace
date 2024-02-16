@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, Output, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -21,6 +21,8 @@ export class CategoryScopeComponent {
   @Input() defaultCategory: string;
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
+  @Input() key: string;
+  windowName: string;
   fittings: Item[];
   defaultItems: any;
   isSelectBoxVisible = false;
@@ -33,13 +35,19 @@ export class CategoryScopeComponent {
   showClose = false;
   downloadProgress = 10;
   dockedState = new SysqueElectricalState();
-
+  targetWidth: number = window.innerWidth - 300;
+  targetHeight: number;
+  imageContainerWidth:number;
+  // this one can be any, 
+  // because will be used in the clearTimeout-browser-function 
+  tooltipTimeout: any; 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
+
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
   @ViewChild('selectBoxContainer', { read: ElementRef }) selectBoxContainer: ElementRef;
-
+  @ViewChild('categoryContainer') categoryContainer: ElementRef;
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
     this.contextMenus?.forEach((contextMenu) => {
@@ -61,10 +69,30 @@ export class CategoryScopeComponent {
     }
   }
 
-  updateMenuItems(item){
-    if(!this.isMenuUpdated){
-      this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory);
+  @HostListener('document:contextmenu', ['$event'])
+  onDocumentRightClick(event: MouseEvent) {
+    this.isMenuUpdated = false;
+  }
+
+  updateMenuItems(item: Item){
+    if(this.isMenuUpdated || !item){
+      return;
     }
+    switch (this.key) {
+      case 'src': {
+        this.windowName = 'ManageMode';
+        break;
+      }
+      case 'adf': {
+        this.windowName = 'AddFittings';
+        break;
+      }
+      case 'sp': {
+        this.windowName = 'Dockable';
+        break;
+      }
+    }
+    this.defaultItems = this.categoryFacade.menuItemsUpdate(item, this.defaultCategory, this.windowName);
     this.isMenuUpdated = true;
   }
 
@@ -123,13 +151,22 @@ export class CategoryScopeComponent {
     this.categoryChanged.emit(e);
   }
 
-  tooltipMouseEnter(i: number) {
-    this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
 
+  tooltipMouseEnter(i: number) {
     for (let index = 0; index < this.fittingsList.length; index++) {
-      index === i
-        ? (this.fittingsList[index].tooltipVisible = true)
-        : (this.fittingsList[index].tooltipVisible = false);
+      if(index !== i){
+        this.fittingsList[index].tooltipVisible = false;
+      }
+      else{
+        // Cancel any existing timeout to prevent 
+        // multiple tooltips from being scheduled
+        if (this.tooltipTimeout) {
+          clearTimeout(this.tooltipTimeout);
+        }
+        this.tooltipTimeout = setTimeout(() => {
+          this.fittingsList[i].tooltipVisible = true;
+        }, 500);
+      }
     }
   }
 
@@ -142,4 +179,23 @@ export class CategoryScopeComponent {
       }
     }
   }
+
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
+    let tooltipItems = [
+      { header: 'FittingType', value: fittingItem.fittingType , valueAsArray:[]},
+      { header: 'Angle', value: fittingItem.angle , valueAsArray:[]},
+      { header: 'Connectors', value: fittingItem.connectors , valueAsArray:[]},
+      { header: 'Position', value: fittingItem.displayPosition, valueAsArray:[] },
+      { header: 'Manufacturer', value: fittingItem.manufacturer , valueAsArray:[]},
+      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray:[] },
+      { header: 'Shape', value: fittingItem.shape , valueAsArray:[]},
+      { header: 'Length', value: fittingItem.lengthTooltip , valueAsArray:[]},
+      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray:[]},
+      { header: 'Service Color', value: fittingItem.serviceColor , valueAsArray:[]},
+      { header: 'Lead Length', value: fittingItem.leadLength , valueAsArray:[]},
+      { header: 'Bend Radius', value: fittingItem.bendRadius , valueAsArray:[]}
+    ];
+    return tooltipItems = tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
+}
+
 }

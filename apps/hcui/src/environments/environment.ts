@@ -7,7 +7,7 @@ import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
 export const environment: IEnvironment = {
-  applicationHome: 'projects',
+  applicationHome: 'all-estimates',
   applicationId: 'mep',
   region: 'NA',
   type: 'dev',
@@ -41,7 +41,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: false,
     showDistributorStock: false,
     showCurrencySymbol: false,
-    showVendorCode: false,
+    showRelationsAdditionalColumns: false,
   },
   logRocketKey: 'nrtgow/estimationmeplocal',
   termsCommonTag: 'MEP-COMMON',
@@ -53,10 +53,6 @@ export const environment: IEnvironment = {
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
-  },
-  get patternURI() {
-    return 'https://dev-services.trimbleplatform.ninja/autocount';
-    // return "http://localhost:60088";
   },
   get applicationSettingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';

@@ -57,7 +57,7 @@ describe('ContentListContainerComponent', () => {
       setupFixture();
       component.options = { scope: 'consumer-scope' } as ContentListOptions;
       const scopeService = TestBed.inject(ScopeService);
-      spyOn(scopeService, 'setScope');
+      jest.spyOn(scopeService, 'setScope');
 
       // Act
       fixture.detectChanges();
@@ -158,7 +158,7 @@ describe('ContentListContainerComponent', () => {
 
       // Assert
       const addListItemComponent = queryAddListItemView();
-      expect(addListItemComponent.isOpen).toBeFalse();
+      expect(addListItemComponent.isOpen).toBeFalsy();
     });
 
     it('should be hidden when the view is closed', () => {
@@ -173,7 +173,7 @@ describe('ContentListContainerComponent', () => {
 
       // Assert
       addListItemComponent = queryAddListItemView();
-      expect(addListItemComponent.isOpen).toBeFalse();
+      expect(addListItemComponent.isOpen).toBeFalsy();
     });
 
     it('should be visible when the add item button was clicked', () => {
@@ -186,7 +186,7 @@ describe('ContentListContainerComponent', () => {
 
       // Assert
       const addListItemComponent = queryAddListItemView();
-      expect(addListItemComponent.isOpen).toBeTrue();
+      expect(addListItemComponent.isOpen).toBeTruthy();
     });
   });
 });

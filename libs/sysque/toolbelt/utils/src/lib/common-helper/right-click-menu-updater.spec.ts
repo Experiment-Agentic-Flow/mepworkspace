@@ -8,7 +8,7 @@ describe('MenuUpdater', () => {
     menuUpdater = new RightClickMenuUpdater();
   });
 
-  it('should add "Take Off" to menu items', () => {
+  it('should add "Take Off" to menu for Dockable', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "ElectricalTypeItems",
@@ -17,7 +17,7 @@ describe('MenuUpdater', () => {
       id: '',
       isDefault: false,
       displayPosition: '',
-      image: '',
+      image: 'image',
       isEnabled: false,
       tooltipItems: [],
       name: '',
@@ -50,7 +50,7 @@ describe('MenuUpdater', () => {
       offSetType: '',
       bendType: ''
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -59,7 +59,220 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Edit" and "Download Latest Fitting" to menu items', () => {
+  it('should add "Copy", "Edit", "Download latest fitting" to menu for Dockable', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "ElectricalTypeItems",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: false,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Download Latest Fitting' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Take Off", "Take Off-Cut In" to menu for Dockable', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      shape: "Conduit",
+      isHanger: '',
+      offSetType: "Test Offset Type",
+      fittingType: "MultiPort",
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      bendType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Take Off' }),
+        expect.objectContaining({ text: 'Take Off-Cut In' })
+      ])
+    );
+  });
+
+  it('should add "Edit", "Delete", "Set as default", "Disable" to menu for Dockable', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      shape: "Conduit",
+      isEnabled: false,
+      isEditViewSettings: false,
+      fittingType: "MultiPort",
+      bendType: '',
+      isDefault: false,
+      description: '',
+      id: '',
+      displayPosition: '',
+      image: 'image',
+      tooltipItems: [],
+      name: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Set as default' }),
+        expect.objectContaining({ text: 'Disable' })
+      ])
+    );
+  });
+
+  it('should add ""Delete", "Place hanger", "Take Off as MultiRack Hanger" to menu for Dockable', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      shape: "Assemblies",
+      isHanger: 'true',
+      isEnabled: false,
+      isEditViewSettings: false,
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: 'image',
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      offSetType: '',
+      bendType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Take Off as MultiRack Hanger' }),
+        expect.objectContaining({ text: 'Place Hanger' }),
+        expect.objectContaining({ text: 'Delete' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete", "Download latest fitting" to menu for Dockable', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "ElectricalTypeItems",
@@ -101,138 +314,30 @@ describe('MenuUpdater', () => {
       offSetType: '',
       bendType: ''
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Delete' }),
         expect.objectContaining({ text: 'Download Latest Fitting' })
       ])
     );
   });
 
-  it('should add "Copy", "Take Off", "Take Off-Cut In" to menu items', () => {
+  it('should add "Copy", "Delete" to menu for AddFittings', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
-      itemType: "AddDefaultItem",
+      itemType: "ElectricalTypeItems",
       isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
       shape: "Conduit",
-      isHanger: '',
-      offSetType: "Test Offset Type",
-      fittingType: "MultiPort",
       description: '',
-      id: '',
       isDefault: false,
       displayPosition: '',
       image: '',
       isEnabled: false,
-      tooltipItems: [],
-      name: '',
-      connectors: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      isEditViewSettings: false,
-      bendType: ''
-    };
-    menuUpdater.menuItemsUpdate(item, defaultCategory);
-
-    expect(menuUpdater.menuItems).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ text: 'Copy' }),
-        expect.objectContaining({ text: 'Take Off' }),
-        expect.objectContaining({ text: 'Take Off-Cut In' })
-      ])
-    );
-  });
-
-  it('should add "Edit", "Delete", "Set as default", "Disable" to menu items for other shape', () => {
-    const defaultCategory = "Conduit";
-    const item: Item = {
-      itemType: "AddDefaultItem",
-      isSysQueConnectOn: false,
-      shape: "Conduit",
-      isEnabled: false,
-      isEditViewSettings: false,
-      fittingType: "MultiPort",
-      bendType: '',
-      isDefault: false,
-      description: '',
-      id: '',
-      displayPosition: '',
-      image: '',
-      tooltipItems: [],
-      name: '',
-      connectors: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      isHanger: '',
-      offSetType: ''
-    };
-    menuUpdater.menuItemsUpdate(item, defaultCategory);
-
-    expect(menuUpdater.menuItems).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ text: 'Edit' }),
-        expect.objectContaining({ text: 'Delete' }),
-        expect.objectContaining({ text: 'Set as default' }),
-        expect.objectContaining({ text: 'Disable' })
-      ])
-    );
-  });
-
-  it('should add "Take Off as MultiRack Hanger", "Place Hanger", "Delete" to menu items for a selected shape', () => {
-    const defaultCategory = "Conduit";
-    const item: Item = {
-      itemType: "AddDefaultItem",
-      isSysQueConnectOn: false,
-      shape: "Assemblies",
-      isHanger: 'true',
-      isEnabled: false,
-      isEditViewSettings: false,
-      description: '',
-      id: '',
-      isDefault: false,
-      displayPosition: '',
-      image: '',
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -258,16 +363,504 @@ describe('MenuUpdater', () => {
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
+      isHanger: '',
       offSetType: '',
       bendType: ''
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory);
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ text: 'Take Off as MultiRack Hanger' }),
-        expect.objectContaining({ text: 'Place Hanger' }),
+        expect.objectContaining({ text: 'Copy' }),
         expect.objectContaining({ text: 'Delete' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete", "Edit", "Go to this folder" to menu for AddFittings', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "ElectricalTypeItems",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: false,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Go to this folder' }),
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete", "Edit", "Go to this folder", "Disable", "Set as default" to menu for AddFittings', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: false,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: 'Conduit',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: 'offSetType',
+      bendType: 'bendType'
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Disable' }),
+        expect.objectContaining({ text: 'Set as default' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete", "Edit", "Go to this folder", "Disable", "Remove default" to menu for AddFittings', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: true,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: 'Conduit',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: 'offSetType',
+      bendType: 'bendType'
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Disable' }),
+        expect.objectContaining({ text: 'Remove default' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete", "Go to this folder", "Edit" to menu for AddFittings', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "CustomContent",
+      description: '',
+      isDefault: true,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: 'LadderCableTrayTee',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: 'saddle',
+      bendType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Go to this folder' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Edit' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete" to menu for ManageMode', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "ElectricalTypeItems",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Delete' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete", "Edit" to menu for ManageMode', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "ElectricalTypeItems",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: false,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Edit' }),
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete", "Edit", "Disable", "Set as default" to menu for ManageMode', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: false,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: 'Conduit',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: 'offSetType',
+      bendType: 'bendType'
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Disable' }),
+        expect.objectContaining({ text: 'Set as default' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete", "Edit", "Disable", "Remove default" to menu for ManageMode', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: true,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: 'Conduit',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: 'offSetType',
+      bendType: 'bendType'
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Disable' }),
+        expect.objectContaining({ text: 'Remove default' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Delete", "Edit" to menu for ManageMode', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "CustomContent",
+      description: '',
+      isDefault: true,
+      displayPosition: '',
+      image: 'image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: 'LadderCableTrayTee',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: 'saddle',
+      bendType: ''
+    };
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
+
+    expect(menuUpdater.menuItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Edit' })
       ])
     );
   });

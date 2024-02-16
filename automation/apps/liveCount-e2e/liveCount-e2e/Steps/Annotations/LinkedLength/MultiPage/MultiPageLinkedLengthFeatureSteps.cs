@@ -14,23 +14,24 @@ using Xunit;
 using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.LinkedLength.MultiPage;
 using MEP.automation.drawingUpload.Pages;
+using liveCount_e2e.TestData.DrawingData;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
 {
   [Binding]
   internal class MultiPageLinkedLengthFeatureSteps
   {
-
     #region Data
 
-    private CanvasDrawings canvasDrawingPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+    private static List<DrawingData> drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"));
+    private DrawingData multiPageDrawings = drawings[0];
     private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
     private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Data
 
@@ -87,10 +88,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     {
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension)>
       {
-        (canvasDrawingPages.multiPageDrawing1, FileExtension.Png),
-        (canvasDrawingPages.multiPageDrawing2, FileExtension.Png),
-        (canvasDrawingPages.multiPageDrawing3, FileExtension.Png),
-        (canvasDrawingPages.multiPageDrawing4, FileExtension.Png),
+        (multiPageDrawings.multiPageDrawing1, FileExtension.Png),
+        (multiPageDrawings.multiPageDrawing2, FileExtension.Png),
+        (multiPageDrawings.multiPageDrawing3, FileExtension.Png),
+        (multiPageDrawings.multiPageDrawing4, FileExtension.Png),
       });
 
       switch (unitOfMeasure)

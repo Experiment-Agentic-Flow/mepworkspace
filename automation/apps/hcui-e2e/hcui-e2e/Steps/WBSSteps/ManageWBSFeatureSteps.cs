@@ -1,4 +1,4 @@
-using hcui_e2e.Helpers.WBS;
+using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.Pages.WBS;

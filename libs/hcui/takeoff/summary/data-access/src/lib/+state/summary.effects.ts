@@ -1,6 +1,6 @@
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Inject, Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, act, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import {
   ManufacturerPricingUpdateDisconnected,
@@ -18,6 +18,8 @@ import {
   CheckingPrices,
   ApplyingPrices,
   PricingUpdateFailed,
+  SummaryLoaded,
+  SummaryUnloaded,
 } from './summary.actions';
 import { map, take, mergeMap, switchMap, catchError, withLatestFrom, filter } from 'rxjs/operators';
 import { combineLatest, merge, of } from 'rxjs';
@@ -60,9 +62,9 @@ export class SummaryEffects {
   summaryLoaded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SummaryActionTypes.SummaryLoaded),
-      switchMap((action: any) => {
+      switchMap((action: SummaryLoaded) => {
         const hub = {
-          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.userId}`,
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
           hubName: this.pricingUpdateSignalrBaseConfig.hubName,
           automaticReconnect: true,
         };
@@ -74,9 +76,9 @@ export class SummaryEffects {
   summaryUnloaded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SummaryActionTypes.SummaryUnloaded),
-      switchMap((action: any) => {
+      switchMap((action: SummaryUnloaded) => {
         const hub = {
-          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.userId}`,
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
           hubName: this.pricingUpdateSignalrBaseConfig.hubName,
           automaticReconnect: true,
         };
@@ -140,7 +142,7 @@ export class SummaryEffects {
       ofType(SummaryActionTypes.ManufacturerPricingUpdate),
       switchMap((action: any) => {
         return this.lineItemSummaryService
-          .manufacturerPricingUpdate(action.groupId, action.estimateId)
+          .manufacturerPricingUpdate(action.groupId, action.estimateId, action.acceptMockPriceUpdates)
           .pipe(map(() => ({ type: 'NO_ACTION' })));
       })
     )

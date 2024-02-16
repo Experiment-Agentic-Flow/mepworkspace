@@ -8,6 +8,8 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
+import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
+import { QueryList } from '@angular/core';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModePanelFrameComponent;
@@ -36,7 +38,7 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should initialize state on ngOnInit', () => {
     component.ngOnInit();
-    expect(facade.getManageModeDestinationState).not.toHaveBeenCalled();
+    expect(facade.getManageModeDestinationState).toHaveBeenCalled();
   });
 
   it('should add storage event listener on ngOnInit', () => {
@@ -57,12 +59,41 @@ describe('ManageModePanelFrameComponent', () => {
     expect(storageEventListenerSpy).toHaveBeenCalledWith(mockEvent);
   });
 
- 
+  it('should close all other context menus on context menu showing', () => {
+    const contextMenu1 = { visible: true };
+    const contextMenu2 = { visible: true };
+  
+    const contextMenus = new QueryList<DxContextMenuComponent>();
+    contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
+  
+    component.contextMenus = contextMenus;
+  
+    component.onContextMenuShowing({ component: contextMenu1 });
+  
+    expect(contextMenu1.visible).toBe(true);
+    expect(contextMenu2.visible).toBe(false);
+  });
+
+  it('should call preventDefault when onRightClick is called', () => {
+    const event = {
+      preventDefault: jest.fn()
+    } as unknown as MouseEvent;
+
+    component.onRightClick(event);
+
+    expect(event.preventDefault).toHaveBeenCalled();
+  });
 
   it('should handle value change', () => {
     const testValue = 'testValue';
-    component.onValueChanged({ value: testValue });
-    expect(facade.notifyGetCategoryListAction).toHaveBeenCalledWith(testValue);
+    component.onValueChanged({ value: testValue, event: {}});
+    expect(facade.updateLocalStorage).toHaveBeenCalled();
+  });
+
+  it('should not handle value change', () => {
+    const testValue = 'testValue';
+    component.onValueChanged({ value: testValue, event: undefined});
+    expect(facade.updateLocalStorage).not.toHaveBeenCalled();
   });
 
   it('should handle category change', () => {
@@ -155,67 +186,6 @@ describe('ManageModePanelFrameComponent', () => {
   it('should not handle unknown context menu item', () => {
     component.handleContextMenuItem('Unknown Item');
     expect(facade.sendPopupRoutingAction).not.toHaveBeenCalled();
-  });
-
-  it('should generate tooltip items', () => {
-    const fittingItem: Item = {
-      fittingType: 'Type1',
-      angle: '90',
-      connectors: '2',
-      displayPosition: 'Top',
-      manufacturer: 'Manufacturer1',
-      sizeRange: '1-2',
-      shape: 'Round',
-      lengthTooltip: '5',
-      serviceType: 'Type2',
-      serviceColor: 'Red',
-      leadLength: '3',
-      bendRadius: '1',
-      description: '',
-      id: '',
-      isDefault: false,
-      image: '',
-      isEnabled: false,
-      tooltipItems: [],
-      name: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: ''
-    };
-  
-    const expectedTooltipItems: TooltipItem[] = [
-      { header: 'FittingType', value: fittingItem.fittingType, valueAsArray: [] },
-      { header: 'Angle', value: fittingItem.angle, valueAsArray: [] },
-      { header: 'Connectors', value: fittingItem.connectors, valueAsArray: [] },
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer, valueAsArray: [] },
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray: [] },
-      { header: 'Shape', value: fittingItem.shape, valueAsArray: [] },
-      { header: 'Length', value: fittingItem.lengthTooltip, valueAsArray: [] },
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray: [] },
-      { header: 'Service Color', value: fittingItem.serviceColor, valueAsArray: [] },
-      { header: 'Lead Length', value: fittingItem.leadLength, valueAsArray: [] },
-      { header: 'Bend Radius', value: fittingItem.bendRadius, valueAsArray: [] },
-    ];
-  
-    const tooltipItems = component.getTooltipItemInfo(fittingItem);
-    expect(tooltipItems).toEqual(expectedTooltipItems);
   });
   
   it('should filter out empty tooltip items', () => {

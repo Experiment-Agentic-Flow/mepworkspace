@@ -11,6 +11,7 @@ using System.IO;
 using System.Threading;
 using TechTalk.SpecFlow;
 using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
+using vnui_e2e.TestData.TakeoffManagerGridColumns;
 using Xunit;
 
 namespace liveCount_e2e.TakeoffManager.TakeoffManagerViews
@@ -21,7 +22,7 @@ namespace liveCount_e2e.TakeoffManager.TakeoffManagerViews
     private readonly bool _isMetric;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithLinkedQuantities/QuantitiesDerivedFromAnnotations.json"));
-
+    
     public AnnotationsStepDefinitions(
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage)
     {
