@@ -259,8 +259,8 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('editList$', () => {
-    it('should dispatch an action to editListSuccess when list was edited', () => {
+  describe('renameList$', () => {
+    it('should dispatch an action to renameListSuccess when list was edited', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
       const editResponse = of({ id: '123', description: 'New', parentId: 'id' });
@@ -272,15 +272,15 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' }),
       });
 
-      expect(subject.editList$).toSatisfyOnFlush(() => {
-        expect(subject.editList$).toBeObservable(
+      expect(subject.renameList$).toSatisfyOnFlush(() => {
+        expect(subject.renameList$).toBeObservable(
           hot('-a', { a: AssembliesActions.renameListSuccess({ editedListId: '123', newListDescription: 'New' }) })
         );
         expect(serviceSpy).toHaveBeenCalled();
       });
     });
 
-    it('should dispatch an action to editListFailure on error from server', () => {
+    it('should dispatch an action to renameListFailure on error from server', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
       const errorResponse = new HttpErrorResponse({
@@ -296,8 +296,8 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' }),
       });
 
-      expect(subject.editList$).toSatisfyOnFlush(() => { //TODO rename to editList
-        expect(subject.editList$).toBeObservable(
+      expect(subject.renameList$).toSatisfyOnFlush(() => {
+        expect(subject.renameList$).toBeObservable(
           hot('-a', { a: AssembliesActions.renameListFailure({ error: errorResponse }) })
         );
         expect(serviceSpy).toHaveBeenCalled();
