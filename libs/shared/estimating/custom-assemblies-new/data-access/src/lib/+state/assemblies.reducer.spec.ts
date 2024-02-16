@@ -115,8 +115,8 @@ describe('Assemblies Reducer', () => {
   it('createListSuccess - should add list', () => {
     const initialLists = [{ id: '123', description: 'List1' }] as ContentList[];
     const expectedLists = [
-      { id: '1234', description: 'List2' },
       { id: '123', description: 'List1' },
+      { id: '1234', description: 'List2' },
     ] as ContentList[];
     const createListAction = AssembliesActions.createListSuccess({
       categories: mockCategories,
@@ -256,6 +256,7 @@ describe('Assemblies Reducer', () => {
       ...state,
       lists: expectedLists,
       selectedAssembly: null,
+      selectedList: undefined,
     });
   });
 
