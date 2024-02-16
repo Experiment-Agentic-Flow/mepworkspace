@@ -3,7 +3,6 @@ import { By } from '@angular/platform-browser';
 import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
-  AssemblyType,
   Catalog,
   DiscriminatorIndustry,
   ItemMeasureType,
@@ -153,6 +152,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
       isTakeoffPanelOpenForEdit$: of(false),
+      isTakeoffPanelOpenForLinking$: of(false)
     });
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
@@ -338,16 +338,25 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('isTakeoffPanelOpenForEdit$', () => {
-    it('should disable Graphical Takeoff if true ', () => {
-      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-      takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(true);
+  describe('disableGraphicalTakeoff', () => {
+    [
+      { isTakeoffPanelOpenForEdit: false, isTakeoffPanelOpenForLinking: false, expected: false },
+      { isTakeoffPanelOpenForEdit: true, isTakeoffPanelOpenForLinking: false, expected: true },
+      { isTakeoffPanelOpenForEdit: false, isTakeoffPanelOpenForLinking: true, expected: true},
+      { isTakeoffPanelOpenForEdit: true, isTakeoffPanelOpenForLinking: true, expected: true},
+    ].forEach((testCase) => {
+      it(`should set to ${testCase.expected} if isTakeoffPanelOpenForEdit is ${testCase.isTakeoffPanelOpenForEdit} 
+      and isTakeoffPanelOpenForLinking is ${testCase.isTakeoffPanelOpenForLinking} `, () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(testCase.isTakeoffPanelOpenForEdit);
+        takeoffPanelFacade.isTakeoffPanelOpenForLinking$ = of(testCase.isTakeoffPanelOpenForLinking);
 
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      expect(component.disableGraphicalTakeoff).toBe(true);
+        expect(component.disableGraphicalTakeoff).toEqual(testCase.expected);
+      });
     });
   });
 

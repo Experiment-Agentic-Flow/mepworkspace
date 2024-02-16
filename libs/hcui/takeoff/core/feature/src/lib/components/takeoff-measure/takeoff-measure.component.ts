@@ -1,12 +1,11 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { DxNumberBoxComponent } from 'devextreme-angular';
-import { getIsInEditMode } from 'libs/hcui/takeoff/core/data-access/src/lib/+state/takeoff-measure/takeoff-measure.selectors';
 
 @Component({
   selector: 'mep-takeoff-measure',
