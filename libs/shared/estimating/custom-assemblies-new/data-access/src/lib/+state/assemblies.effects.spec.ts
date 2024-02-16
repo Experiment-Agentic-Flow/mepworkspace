@@ -1037,7 +1037,7 @@ describe('AssembliesEffects', () => {
         id: '1',
         parentId: 'parentId',
       } as ContentList;
-      const serviceSpy = jest.spyOn(serviceStub, 'moveList').mockReturnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'moveList').mockReturnValue(of());
 
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'success');
