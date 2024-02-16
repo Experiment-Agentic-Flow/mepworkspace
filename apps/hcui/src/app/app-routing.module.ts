@@ -65,7 +65,7 @@ import { CompanyWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: '', redirectTo: 'projects', pathMatch: 'full' },
+  { path: '', redirectTo: 'all-estimates', pathMatch: 'full' },
   {
     path: 'logout',
     component: LogoutComponent,
@@ -565,7 +565,7 @@ const appRoutes: Routes = [
     resolve: {ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: 'projects', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAllEstimates'],
     },

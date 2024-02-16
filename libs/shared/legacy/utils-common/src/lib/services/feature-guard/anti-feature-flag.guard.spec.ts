@@ -127,13 +127,13 @@ describe('AntiFeatureFlagGuard', () => {
       const result$ = antiFeatureFlagGuard.activateRoute(<any>nextData);
       result$.subscribe();
 
-      expect(treeSpy).toHaveBeenCalledWith('projects');
+      expect(treeSpy).toHaveBeenCalledWith('');
     });
 
     [
-      { projectsFlag: true, redirect: '', useDefaultRedirect: true, expected: 'projects' },
-      { projectsFlag: true, redirect: '', useDefaultRedirect: false, expected: 'projects' },
-      { projectsFlag: true, redirect: 'my-route', useDefaultRedirect: true, expected: 'projects' },
+      { projectsFlag: true, redirect: '', useDefaultRedirect: true, expected: '' },
+      { projectsFlag: true, redirect: '', useDefaultRedirect: false, expected: '' },
+      { projectsFlag: true, redirect: 'my-route', useDefaultRedirect: true, expected: '' },
       { projectsFlag: true, redirect: 'my-route', useDefaultRedirect: false, expected: 'my-route' },
       { projectsFlag: false, redirect: 'my-route', useDefaultRedirect: false, expected: 'my-route' },
     ].forEach(({ projectsFlag, redirect, useDefaultRedirect, expected }) => {

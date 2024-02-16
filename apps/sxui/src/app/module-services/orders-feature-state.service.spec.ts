@@ -33,7 +33,9 @@ describe('Service: OrdersFeatureStateService', () => {
 
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
       relationships$: EMPTY,
-      loadRelationships: () => {}
+      contacts$: EMPTY,
+      loadRelationships: () => {},
+      loadContacts:() => {}
     });
 
     const sxuiProjectsFacade = MockService(SxuiProjectsFacade, {
@@ -200,6 +202,41 @@ describe('Service: OrdersFeatureStateService', () => {
     });
   });
 
+  describe('contacts$', () => {
+    it('should provide the contacts$', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      const contacts = {
+        items: [
+          {
+            id: '1',
+            relationshipId: 'relationshipId',
+            email: "test@gmail.com"
+          }
+        ]
+     } as any;
+
+      distributorManagementFacade.contacts$ = of(contacts);
+
+      const emits = [];
+      const subject = TestBed.inject(OrdersFeatureStateService);
+
+      subject.contacts$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(contacts);
+    });
+
+    it('should provide undefined contacts$ when is undefined', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.contacts$ = of(null);
+
+      const emits = [];
+      const subject = TestBed.inject(OrdersFeatureStateService);
+
+      subject.contacts$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual(null);
+    });
+  });
+
   describe('loadRelationships', () => {
     it('should get relationships', () => {
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
@@ -209,6 +246,18 @@ describe('Service: OrdersFeatureStateService', () => {
       subject.loadRelationships(1, 25, RelationshipStatus.Approved);
 
        expect(distributorManagementFacade.loadRelationships).toHaveBeenCalled();
+    })
+  });
+
+  describe('loadContacts', () => {
+    it('should get contacts', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'loadContacts');
+
+      const subject = TestBed.inject(OrdersFeatureStateService);
+      subject.loadContacts(1, 25, 'distributor-id');
+
+       expect(distributorManagementFacade.loadContacts).toHaveBeenCalled();
     })
   });
 

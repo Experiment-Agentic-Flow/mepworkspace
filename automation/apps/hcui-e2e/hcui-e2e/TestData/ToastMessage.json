@@ -30,5 +30,9 @@
   //Green Toast Message after successfully saving an edited assembly
   {
     "Message": "Your changes were saved successfully"
+  },
+  //Green Toast Message after successfully editing a Favorite list name
+  {
+    "Message": "The list was successfully renamed"
   }
 ]
