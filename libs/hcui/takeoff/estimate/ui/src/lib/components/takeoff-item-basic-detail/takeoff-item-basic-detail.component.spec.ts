@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffItemBasicDetailComponent } from './takeoff-item-basic-detail.component';
@@ -7,20 +7,20 @@ describe('TakeoffItemDetailsViewComponent', () => {
   let component: TakeoffItemBasicDetailComponent;
   let fixture: ComponentFixture<TakeoffItemBasicDetailComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [TakeoffItemBasicDetailComponent],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffItemBasicDetailComponent);
