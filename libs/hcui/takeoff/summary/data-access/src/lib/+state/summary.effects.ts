@@ -39,6 +39,7 @@ import {
   createSignalRHub,
   stopSignalRHub,
 } from 'ngrx-signalr-core';
+import { ManufacturerPriceUpdateStatus } from '../models/manufacturer-price-update-status.model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -92,29 +93,25 @@ export class SummaryEffects {
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onCheckingPrices$ = hub.on('CheckingPrices').pipe(
-          tap(() => console.log('CheckingPrices')),
+        const onCheckingPrices$ = hub.on(ManufacturerPriceUpdateStatus.CheckingPrices).pipe(
           map(() => {
             return new CheckingPrices();
           })
         );
 
-        const onApplyingPrices$ = hub.on('ApplyingPrices').pipe(
-          tap(() => console.log('ApplyingPrices')),
+        const onApplyingPrices$ = hub.on(ManufacturerPriceUpdateStatus.ApplyingPrices).pipe(
           map(() => {
             return new ApplyingPrices();
           })
         );
 
-        const onPricingUpdateCompleted$ = hub.on('PricingUpdateCompleted').pipe(
-          tap(() => console.log('PricingUpdateCompleted')),
+        const onPricingUpdateCompleted$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateCompleted).pipe(
           map(() => {
             return new PricingUpdateCompleted();
           })
         );
 
-        const onPricingUpdateFailed$ = hub.on('PricingUpdateFailed').pipe(
-          tap(() => console.log('PricingUpdateFailed')),
+        const onPricingUpdateFailed$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateFailed).pipe(
           map(() => {
             return new PricingUpdateFailed();
           })
