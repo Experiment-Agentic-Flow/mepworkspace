@@ -15,7 +15,7 @@ import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-acc
 export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   destroyed$ = new Subject<void>();
-  showLibraryItemPanel = false;
+  showLibraryTakeoffPanel = false;
   
   constructor(
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -27,7 +27,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
     this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(takeUntil(this.destroyed$));
 
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {      
-      this.showLibraryItemPanel = false;
+      this.showLibraryTakeoffPanel = false;
     });
   }
 
@@ -42,15 +42,13 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
       switch (catalog) {
         case Catalog.Assemblies:
         case Catalog.AssemblyLibrary:
-          this.showLibraryItemPanel = false;
+          this.showLibraryTakeoffPanel = false;
           break;
         default:
-          this.showLibraryItemPanel = true;
+          this.showLibraryTakeoffPanel = true;
           this.libraryTakeoffFacade.takeoffRecommendedLibraryContent(catalog, itemId, annotationGroup);
       }
     });
-
-   
   }
 
   ngOnDestroy() {
