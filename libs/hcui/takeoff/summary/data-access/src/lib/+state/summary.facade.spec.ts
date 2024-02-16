@@ -34,10 +34,10 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.summaryLoaded('userId');
+    subject.summaryLoaded('manufacturerPriceUpdateId');
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new SummaryLoaded('userId'));
+    expect(action).toEqual(new SummaryLoaded('manufacturerPriceUpdateId'));
   });
 
   it('summaryUnloaded should dispatch a summaryUnloaded action', () => {
@@ -45,10 +45,10 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.summaryUnloaded('userId');
+    subject.summaryUnloaded('manufacturerPriceUpdateId');
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new SummaryUnloaded('userId'));
+    expect(action).toEqual(new SummaryUnloaded('manufacturerPriceUpdateId'));
   });
 
   [true, false].forEach((acceptMockPriceUpdates) => {

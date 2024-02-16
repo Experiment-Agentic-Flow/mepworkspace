@@ -142,13 +142,21 @@ export const reducer = createReducer(
     ...state,
     selectedProjectUsers: undefined,
   })),
-  on(ProjectsActions.getProjectSuccess, (state, action) => ({
-    ...state,
-    selectedProjectId: action.project.id,
-    selectedProject: { ...state.projects.find((p) => p.id === action.project.id), ...action.project },
-    projects: [...state.projects.filter((p) => p.id !== action.project.id), action.project],
-    filesAndFolders: [],
-  })),
+  on(ProjectsActions.getProjectSuccess, (state, action) => {
+    const project = { ...state.projects.find((p) => p.id === action.project.id), ...action.project };
+    const projects = addOrReplaceInArray(
+      state.projects,
+      project,
+      (existingProject) => existingProject.id === project.id
+    );
+    return {
+      ...state,
+      selectedProjectId: action.project.id,
+      selectedProject: project,
+      projects,
+      filesAndFolders: [],
+    };
+  }),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({
     ...state,
     address: addressResponse,
@@ -159,6 +167,21 @@ export const reducer = createReducer(
     address: undefined,
   }))
 );
+
+function addOrReplaceInArray<T>(arr: T[], newItem: T, predicate: (existingItem: T) => boolean): T[] {
+  let found = false;
+  const result = arr.map((existingItem) => {
+    if (predicate(existingItem)) {
+      found = true;
+      return newItem;
+    }
+    return existingItem;
+  });
+  if (!found) {
+    result.push(newItem);
+  }
+  return result;
+}
 
 export function projectsReducer(state: ProjectsState | undefined, action: Action) {
   return reducer(state, action);
