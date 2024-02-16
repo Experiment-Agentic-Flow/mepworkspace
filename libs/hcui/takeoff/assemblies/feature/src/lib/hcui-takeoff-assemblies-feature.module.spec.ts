@@ -1,14 +1,15 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
-import { HcuiTakeoffAssembliesFeatureModule, takeoffAssemblyTakeoffFeatureRoutes } from './hcui-takeoff-assemblies-feature.module';
+import { TestBed } from '@angular/core/testing';
+import {
+  HcuiTakeoffAssembliesFeatureModule,
+  takeoffAssemblyTakeoffFeatureRoutes,
+} from './hcui-takeoff-assemblies-feature.module';
 
 describe('HcuiTakeoffAssembliesFeatureModule', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [HcuiTakeoffAssembliesFeatureModule],
-      }).compileComponents();
-    })
-  );
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HcuiTakeoffAssembliesFeatureModule],
+    }).compileComponents();
+  });
 
   it('should create', () => {
     expect(HcuiTakeoffAssembliesFeatureModule).toBeDefined();

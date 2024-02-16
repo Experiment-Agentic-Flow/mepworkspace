@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { Assembly, UiContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -15,6 +15,7 @@ import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -229,7 +230,7 @@ describe('AssembliesGridComponent', () => {
       assembliesFacade.selectedList$ = of({
         id: '1',
         description: 'fName',
-      } as UiContentList);
+      } as ContentList);
 
       jest.spyOn(assembliesFacade, 'selectAssembly');
 
@@ -247,11 +248,11 @@ describe('AssembliesGridComponent', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
 
-        const item: UiContentList = {
+        const item: ContentList = {
           id: '1',
           parentId: '1',
           description: 'Test Assembly List 1',
-          industry: 'industry',
+          isSeeded: false,
           hasChildren: false,
         };
 
@@ -268,7 +269,7 @@ describe('AssembliesGridComponent', () => {
           id: '2',
           parentId: '1',
           description: 'Emergency List 2',
-          industry: 'industry',
+          isSeeded: false,
           hasChildren: false,
         };
         assembliesFacade.selectedList$ = of(item);
@@ -283,7 +284,7 @@ describe('AssembliesGridComponent', () => {
           id: '2',
           parentId: '1',
           description: 'Emergency List 2',
-          industry: 'industry',
+          isSeeded: false,
           hasChildren: false,
         };
         assembliesFacade.selectedList$ = of(item);
@@ -312,10 +313,10 @@ describe('AssembliesGridComponent', () => {
             id: '2',
             parentId: '1',
             description: 'Emergency List 2',
-            industry: 'industry',
+            isSeeded: false,
             hasChildren: false,
           };
-          assembliesFacade.selectedList$ = new BehaviorSubject<UiContentList>(item);
+          assembliesFacade.selectedList$ = new BehaviorSubject<ContentList>(item);
 
           initializeComponent();
 
@@ -323,7 +324,7 @@ describe('AssembliesGridComponent', () => {
           component.hasAssemblies = true;
           component.gridOptions.dataSource = [{}, {}] as any;
 
-          (assembliesFacade.selectedList$ as BehaviorSubject<UiContentList>).next(testCase);
+          (assembliesFacade.selectedList$ as BehaviorSubject<ContentList>).next(testCase);
 
           expect(component.hasAssemblies).toBe(false);
           expect(component.isSpinnerVisible).toBe(false);
@@ -409,7 +410,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedList$ = of({
           id: '1',
           description: 'fName',
-        } as UiContentList);
+        } as ContentList);
 
         initializeComponent();
 
@@ -432,7 +433,7 @@ describe('AssembliesGridComponent', () => {
 
       assembliesFacade.assemblies$ = of([assembly]);
       assembliesFacade.selectedAssembly$ = of(assembly);
-      assembliesFacade.selectedList$ = of({ id: 'testList' } as UiContentList);
+      assembliesFacade.selectedList$ = of({ id: 'testList' } as ContentList);
 
       initializeComponent();
       component.hasNoLists = false;
@@ -560,11 +561,11 @@ describe('AssembliesGridComponent', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
 
-        const assemblyList: UiContentList = {
+        const assemblyList: ContentList = {
           id: '1',
           parentId: '1',
           description: 'Test Assembly List 1',
-          industry: 'industry',
+          isSeeded: false,
           hasChildren: false,
         };
         assembliesFacade.selectedList$ = of(assemblyList);

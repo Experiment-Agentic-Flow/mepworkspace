@@ -16,7 +16,6 @@
     #treeList
     id="assembliesTreeList"
     [dataSource]="assembliesListsDataSource"
-    dataStructure="plain"
     [noDataText]="noDataText"
     keyExpr="id"
     parentIdExpr="parentId"
@@ -37,7 +36,13 @@
     <dxo-selection mode="single"></dxo-selection>
     <dxi-column dataField="id" [visible]="false"></dxi-column>
     <dxi-column dataField="parentId" [visible]="false"></dxi-column>
-    <dxi-column dataField="description" [visible]="true" cellTemplate="defaultCell"></dxi-column>
+    <dxi-column
+      dataField="description"
+      [visible]="true"
+      cellTemplate="defaultCell"
+      sortOrder="desc"
+      calculateSortValue="isSeeded"
+    ></dxi-column>
     <dxi-column
       dataField="_"
       [visible]="true"
