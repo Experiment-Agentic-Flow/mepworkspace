@@ -9,7 +9,6 @@ export const fetchedLoadId = createSelector(getLoadState, (state: LoadState) => 
 export const isLoaded = createSelector(getLoadState, (state: LoadState) => state.loaded);
 export const fetchedLoad = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState);
 export const fetchedRegulation = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.regulation);
-
 export const fetchedLoadTypeOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loadType);
 export const fetchedLoadingSettingsOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loading);
 export const fetchedPhaseOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.phase);
@@ -19,6 +18,6 @@ export const earthFaultDisconnectionTimeOptions = createSelector(getLoadState, (
 export const diversityOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.diversity);
 export const cableSizingOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.cableSizing);
 export const voltageDropOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.voltageDrop);
-
 export const phase = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.phase);
 export const voltageDrop  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.voltageDrop);
+export const truePowerOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.truePowerOptions);
