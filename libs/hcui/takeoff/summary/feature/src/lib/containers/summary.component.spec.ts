@@ -5,9 +5,8 @@ import {
   StateService,
   SummaryFacade,
   ProcurementService,
-  PricingUpdateCompleted,
-  PricingUpdateFailed,
   EstimateLineItemSummaryService,
+  ManufacturerPriceUpdateStatus,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -254,7 +253,7 @@ describe('SummaryComponent', () => {
 
     it('should close progress dialog after progress is 100% and display a success toast message', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: PricingUpdateCompleted.name });
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: ManufacturerPriceUpdateStatus.PricingUpdateCompleted });
 
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'success');
@@ -264,12 +263,12 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.success).toHaveBeenCalledWith(`summaryFeature.${PricingUpdateCompleted.name}`);
+      expect(toastService.success).toHaveBeenCalledWith(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`);
     });
 
     it('should close progress dialog when pricing updated failed and display an error toast message', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = of({ progress: 70, progressText: PricingUpdateFailed.name });
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 70, progressText: ManufacturerPriceUpdateStatus.PricingUpdateFailed });
 
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
@@ -279,7 +278,7 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith(`summaryFeature.${PricingUpdateFailed.name}`);
+      expect(toastService.error).toHaveBeenCalledWith(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`);
     });
   });
 
