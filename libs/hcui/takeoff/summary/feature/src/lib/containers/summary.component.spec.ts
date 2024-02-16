@@ -21,12 +21,12 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
+import { Guid } from 'guid-typescript';
 
 describe('SummaryComponent', () => {
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(StateService, {
-      selectedEstimate$: EMPTY,
-      userId$: of(''),
+      selectedEstimate$: EMPTY
     });
 
     const licenseFacadeStub = MockService(LicenseFacade, {
@@ -632,6 +632,34 @@ describe('SummaryComponent', () => {
       expect(fileUploader.accept).toEqual('.json');
     });
   });
+
+  describe('Summary Loaded', () => {
+    it('should sent event with userId when summary got loaded', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      spyOn(summaryFacade, 'summaryLoaded');
+      Guid.create = jasmine.createSpy('create').and.returnValue('manufacturerPriceUpdateId');
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      expect(summaryFacade.summaryLoaded).toHaveBeenCalledWith('manufacturerPriceUpdateId');
+    });
+  })
+
+  describe('Summary UnLoaded', () => {
+    it('should sent event with userId when summary got loaded', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      spyOn(summaryFacade, 'summaryUnloaded');
+      Guid.create = jasmine.createSpy('create').and.returnValue('manufacturerPriceUpdateId');
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      fixture.destroy();
+
+      expect(summaryFacade.summaryUnloaded).toHaveBeenCalledWith('manufacturerPriceUpdateId');
+    });
+  })
+
 
   /*
     Async/promise function not letting allow move next line synchronously eventhough tried fakeAsync/waitForAsync
