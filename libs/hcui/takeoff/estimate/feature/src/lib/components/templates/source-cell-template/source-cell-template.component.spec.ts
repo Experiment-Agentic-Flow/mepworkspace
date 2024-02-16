@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -12,12 +12,12 @@ describe('SourceCellTemplateComponent', () => {
     contentViewType$: EMPTY,
   });
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [SourceCellTemplateComponent],
       providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
     }).compileComponents();
-  }));
+  });
 
   describe('getSourceText', () => {
     it("should return catalog as custom assembly if line item's catalog is custom and line item is assembly", () => {
@@ -47,7 +47,6 @@ describe('SourceCellTemplateComponent', () => {
 
       expect(catalog).toEqual(Catalog.EstimateAssembly);
     });
-
 
     it("should return catalog as same as line item's catalog if line item is not assembly", () => {
       const stateService = TestBed.inject(StateService);

@@ -86,10 +86,7 @@ export class LoginOrchestrationEffects {
       this.actions$.pipe(
         ofType(AssembliesActionsOld.createFolderStructureSuccess),
         tap(() => { 
-          console.log('navigateToHome$', 'tap');
           this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe((data) => {
-            console.log('featureFlagData$', 'data.CT_TrimbleCreatorReplacement', data.CT_TrimbleCreatorReplacement);
-
             if (!data.CT_TrimbleCreatorReplacement) {
               this.router.navigate(['assemblies']) 
             } else {

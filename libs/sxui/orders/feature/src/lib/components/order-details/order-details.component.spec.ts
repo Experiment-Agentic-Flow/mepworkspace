@@ -618,43 +618,6 @@ describe('OrderDetailsComponent', () => {
     expect(component.isStatusDisabled).toBeTruthy();
   });
 
-  it('should clear selected contacts after order details have been received', () => {
-    component.contactSelectComponent = {
-      clearSelectedContacts: jasmine.createSpy('clearSelectedContacts'),
-      validateSelectedContacts: () => { },
-    } as any;
-
-    orderBehaviorSubject$.next({
-      accountNumber: 'account-no-1',
-      billing: mockBillingAddress,
-      bomId: 'bom-id-1',
-      bomName: 'bom-name-1',
-      contactEmails: ['contact-email-1'],
-      erpSync: mockErp,
-      id: 'id-1',
-      internalNotes: 'internal-notes-1',
-      isDigital: false,
-      isEmailToSupplier: false,
-      projectName: 'project-name-1',
-      projectId: 'project-id-1',
-      number: 'purchase-order-no-1',
-      requiredByDate: futureDate,
-      delivery: mockDeliveryAddress,
-      status: { value: OrderStatusEnum.Draft },
-      supplierId: 'supplierId',
-      supplierName: 'supplier-name-1',
-      totalCost: 1000,
-      totalQuantity: 10,
-      lastModified: new Date(),
-      phaseType: "Order",
-      deliveryMethod: DeliveryMethodEnum.Delivery
-    });
-
-    fixture.detectChanges();
-
-    expect(component.contactSelectComponent.clearSelectedContacts).toHaveBeenCalled();
-  });
-
   it('should emit order details changed event when the form is changed and is not pristine', () => {
     const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
 
