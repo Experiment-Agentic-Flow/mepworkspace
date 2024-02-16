@@ -93,18 +93,18 @@ describe('SummaryEffects', () => {
 
       const subject = TestBed.inject(SummaryEffects);
 
-      const userId = 'userId';
+      const manufacturerPriceUpdateId = 'manufacturerPriceUpdateId';
       const emits = [];
       subject.summaryLoaded$.subscribe((result) => emits.push(result));
 
       const expectedHubConnection = {
-        url: `${pricingUpdateHubConfig.url}?groupId=${userId}`,
+        url: `${pricingUpdateHubConfig.url}?groupId=${manufacturerPriceUpdateId}`,
         hubName: pricingUpdateHubConfig.hubName,
         automaticReconnect: true,
       };
 
       // Act
-      actions$.next(new SummaryLoaded(userId));
+      actions$.next(new SummaryLoaded(manufacturerPriceUpdateId));
 
       // Assert
       expect(emits[0]).toEqual(ngrxSignalr.createSignalRHub(expectedHubConnection));
@@ -117,18 +117,18 @@ describe('SummaryEffects', () => {
 
       const subject = TestBed.inject(SummaryEffects);
 
-      const userId = 'userId';
+      const manufacturerPriceUpdateId = 'manufacturerPriceUpdateId';
       const emits = [];
       subject.summaryUnloaded$.subscribe((result) => emits.push(result));
 
       const expectedHubConnection = {
-        url: `${pricingUpdateHubConfig.url}?groupId=${userId}`,
+        url: `${pricingUpdateHubConfig.url}?groupId=${manufacturerPriceUpdateId}`,
         hubName: pricingUpdateHubConfig.hubName,
         automaticReconnect: true,
       };
 
       // Act
-      actions$.next(new SummaryUnloaded(userId));
+      actions$.next(new SummaryUnloaded(manufacturerPriceUpdateId));
 
       // Assert
       expect(emits[0]).toEqual(ngrxSignalr.stopSignalRHub(expectedHubConnection));

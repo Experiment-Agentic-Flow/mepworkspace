@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { MeasureType, TopazItem, UiContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -58,16 +58,10 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.loadLists),
       switchMap((action) => {
-        const categories = [action.categories.rootIdentifier, action.categories.industry, action.categories.region];
+        const categories = [action.categories.rootIdentifier, action.categories.region];
         return this.contentListManagementService.loadLists(categories, action.parentListId).pipe(
           map((lists) => {
-            const uiLists = lists.map((list) => {
-              return {
-                ...list,
-                industry: action.categories.industry,
-              } as UiContentList}
-            );
-            return AssembliesActions.loadListsSuccess({ lists: uiLists });
+            return AssembliesActions.loadListsSuccess({ lists: lists });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
@@ -109,7 +103,7 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.createList),
       exhaustMap((action) => {
-        const categories = [action.categories.rootIdentifier, action.categories.industry, action.categories.region];
+        const categories = [action.categories.rootIdentifier, action.categories.region];
         const contentList = {
           description: action.contentList.description,
           hasChildren: false,
@@ -121,11 +115,7 @@ export class AssembliesEffects {
             this.toastService.success(
               this.translocoService.translate('assemblies.manageList.createNewListSuccess')
             );
-            const newUiList = {
-              ...newList,
-              industry: action.categories.industry,
-            } as UiContentList;
-            return AssembliesActions.createListSuccess({ categories: action.categories, newList: newUiList });
+            return AssembliesActions.createListSuccess({ categories: action.categories, newList });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('assemblies.manageList.createNewListFailure'));
@@ -168,16 +158,10 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.addExpandedListKey),
       switchMap((action) => {
-        const categories = [action.categories.rootIdentifier, action.categories.industry, action.categories.region];
+        const categories = [action.categories.rootIdentifier, action.categories.region];
         return this.contentListManagementService.loadLists(categories, action.listKey).pipe(
           map((lists) => {
-            const uiLists = lists.map((list) => {
-              return {
-                ...list,
-                industry: action.categories.industry,
-              } as UiContentList}
-            );
-            return AssembliesActions.loadListsSuccess({ lists: uiLists });
+            return AssembliesActions.loadListsSuccess({ lists });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
