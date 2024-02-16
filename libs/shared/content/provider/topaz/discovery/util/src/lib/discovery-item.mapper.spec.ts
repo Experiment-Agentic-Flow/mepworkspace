@@ -733,23 +733,6 @@ describe('Discovery Item Mapper', () => {
       });
     });
 
-    it('should always return calculation type count regardless of if the components measure type was length', () => {
-      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(
-        {
-          componentId: 'test1',
-          attributes: { measureType: 'Length' } as any,
-          references: { catalogNumber: 'SCH16B' } as any,
-          contributors: [{ provider: 'accubid', data: { accubidLabor: 123, uomQuantity: 789 } }] as any,
-          componentName: 'string',
-          componentGroup: '',
-          product: {} as any,
-        },
-        {} as LengthCountAssemblyComponent
-      );
-
-      expect(result.calculationType).toEqual('Count');
-    });
-
     it('should map all properties correctly', () => {
       const topazRespnseItem: DiscoveryItemResponse = {
         componentId: '517185',
@@ -780,6 +763,7 @@ describe('Discovery Item Mapper', () => {
       const assemblyComponentSummary: any = {
         quantity: 1,
         frequency: 1,
+        calculationType: 'Count',
       };
       const expectedLaborValues = { TrimbleLabor: 123 };
       const expectedResult: LengthCountAssemblyComponent = {
