@@ -1,6 +1,6 @@
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Inject, Injectable } from '@angular/core';
-import { Actions, act, createEffect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import {
   ManufacturerPricingUpdateDisconnected,
@@ -21,7 +21,7 @@ import {
   SummaryLoaded,
   SummaryUnloaded,
 } from './summary.actions';
-import { map, take, mergeMap, switchMap, catchError, withLatestFrom, filter } from 'rxjs/operators';
+import { map, take, mergeMap, switchMap, catchError, withLatestFrom, filter, tap } from 'rxjs/operators';
 import { combineLatest, merge, of } from 'rxjs';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
@@ -92,25 +92,29 @@ export class SummaryEffects {
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onCheckingPrices$ = hub.on(CheckingPrices.name).pipe(
+        const onCheckingPrices$ = hub.on('CheckingPrices').pipe(
+          tap(() => console.log('CheckingPrices')),
           map(() => {
             return new CheckingPrices();
           })
         );
 
-        const onApplyingPrices$ = hub.on(ApplyingPrices.name).pipe(
+        const onApplyingPrices$ = hub.on('ApplyingPrices').pipe(
+          tap(() => console.log('ApplyingPrices')),
           map(() => {
             return new ApplyingPrices();
           })
         );
 
-        const onPricingUpdateCompleted$ = hub.on(PricingUpdateCompleted.name).pipe(
+        const onPricingUpdateCompleted$ = hub.on('PricingUpdateCompleted').pipe(
+          tap(() => console.log('PricingUpdateCompleted')),
           map(() => {
             return new PricingUpdateCompleted();
           })
         );
 
-        const onPricingUpdateFailed$ = hub.on(PricingUpdateFailed.name).pipe(
+        const onPricingUpdateFailed$ = hub.on('PricingUpdateFailed').pipe(
+          tap(() => console.log('PricingUpdateFailed')),
           map(() => {
             return new PricingUpdateFailed();
           })
