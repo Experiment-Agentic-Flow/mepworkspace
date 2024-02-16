@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ManageEstimateComponent } from '@hcworkspace/hcui/estimates/feature';
@@ -8,23 +8,23 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import {
+  MEPToolbarItem,
   defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,
-  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as ProjectsHcuiComponent } from './projects.component';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsHcuiComponent;
   let fixture: ComponentFixture<ProjectsHcuiComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const router: Router = <any>{
       navigateByUrl() {},
     };
@@ -63,7 +63,7 @@ describe('ProjectsComponent', () => {
       userId$: EMPTY,
       featureDuplicateEstimate$: EMPTY,
       disconnectDuplicateEstimateHub() {},
-      duplicateEstimateHubConnection() {}
+      duplicateEstimateHubConnection() {},
     };
 
     const projectsFacadeStub = <any>{
@@ -74,16 +74,16 @@ describe('ProjectsComponent', () => {
       clearSelectedProjectUsers() {},
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [
         ProjectsHcuiComponent,
@@ -100,7 +100,7 @@ describe('ProjectsComponent', () => {
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectsHcuiComponent);

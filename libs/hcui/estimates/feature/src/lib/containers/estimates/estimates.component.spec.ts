@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -25,7 +25,7 @@ class ViewEstimatesStubComponent {
 }
 
 describe('EstimatesComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const estimateFacadeStub = <any>{
       get allEstimates$() {
         return of();
@@ -36,7 +36,7 @@ describe('EstimatesComponent', () => {
       loadThumbNails(a) {},
       clearSelectedEstimate() {},
       selectEstimate(id: string) {},
-      disconnectDuplicateEstimateHub(){},
+      disconnectDuplicateEstimateHub() {},
       duplicateEstimateHubConnection: () => {},
     };
 
@@ -55,20 +55,23 @@ describe('EstimatesComponent', () => {
 
       selectedProjectId$: of(),
       featureFlagData$: of({
-        TruEst_DEV_DuplicateEstimate: false
+        TruEst_DEV_DuplicateEstimate: false,
       }),
       userId$: EMPTY,
       setProjectId() {},
     };
 
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}), 
+    await TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule,
+        DevextremeTestDoublesModule,
+        StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [EstimatesComponent, ViewEstimatesStubComponent],
@@ -80,7 +83,7 @@ describe('EstimatesComponent', () => {
         { provide: Router, useClass: MockRouter },
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const testfixture = TestBed.createComponent(EstimatesComponent);
@@ -154,7 +157,6 @@ describe('EstimatesComponent', () => {
     const testId = '1234';
     const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
     let estimates = [{ id: testId } as Estimate];
-  
 
     activatedRouteSub.paramMap = of({
       get(param) {
