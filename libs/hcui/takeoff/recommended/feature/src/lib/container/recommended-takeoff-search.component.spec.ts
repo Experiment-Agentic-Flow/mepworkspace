@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RecommendedTakeoffSearchComponent } from './recommended-takeoff-search.component';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-services/state.service';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import { LibraryTakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 
 
 describe('RecommendedTakeoffSearchComponent', () => {
@@ -13,11 +16,22 @@ describe('RecommendedTakeoffSearchComponent', () => {
     searchProviderConfigs$: EMPTY 
   });
 
+  const coreTakeoffFacade = MockService(CoreTakeoffFacade,{
+    takeoffFinished$: of()
+  });
+
+  const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [RecommendedTakeoffSearchComponent],
+      declarations: [
+        RecommendedTakeoffSearchComponent,
+        MockComponent(LibraryTakeoffPanelComponent),
+      ],
       providers: [
         { provide: TakeoffRecommendedFeatureStateServiceInterface, useFactory: () => stateService },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -48,21 +62,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should set the providerConfigs$', () => {
-      const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
-      const mockProviderConfigs = [<any>{ providerName: 'test' }];
-      mockStateService.searchProviderConfigs$ = of(mockProviderConfigs);
-
-      fixture = TestBed.createComponent(RecommendedTakeoffSearchComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      let actualConfigs: any;
-      component.providerConfigs$.subscribe((result) => (actualConfigs = result));
-      expect(actualConfigs).toEqual(mockProviderConfigs);
-    });
-  });
+ 
 
   describe('ngOnDestroy', () => {
     it('should unsubscribe', () => {

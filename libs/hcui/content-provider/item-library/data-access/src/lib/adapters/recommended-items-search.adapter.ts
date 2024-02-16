@@ -28,7 +28,7 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
       filter = searchParams.filters[searchParams.filters.length - 1];
     }
 
-    if (filter.filterKey) {
+    if (filter?.filterKey) {
       return this.recommendedItemsSearchService.getRecommendedTakeoffItems(filter.filterKey, filter.id).pipe(
         mergeMap((r) => r),
         toArray(),
