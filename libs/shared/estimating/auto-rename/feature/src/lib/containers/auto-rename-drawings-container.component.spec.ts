@@ -1,36 +1,34 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { EMPTY, of } from 'rxjs';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-
 import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
-
-import { AutoRenameDrawingsContainerComponent } from './auto-rename-drawings-containter.component';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { AutoRenameDrawingsSelectionComponent } from '../components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
 import { AutoRenameSnapshotSelectionPanelComponent } from '../components/auto-rename-snapshot-selection-panel/auto-rename-snapshot-selection-panel.component';
 import { DrawingsRenameReviewPopupComponent } from '../components/drawings-rename-review-popup/drawings-rename-review-popup.component';
+import { AutoRenameDrawingsContainerComponent } from './auto-rename-drawings-containter.component';
 
 describe('AutoRenameDrawingsContainerComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const autoRenameDrawingsContainerFacadeStub = MockService(AutoRenameDrawingsContainerFacade, {
       activeSnapshotMode$: EMPTY,
       isDrawingsSelectionPopupOpen$: EMPTY,
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        MockModule(DxPopupModule)
+        MockModule(DxPopupModule),
       ],
       declarations: [
         AutoRenameDrawingsContainerComponent,
@@ -57,7 +55,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
