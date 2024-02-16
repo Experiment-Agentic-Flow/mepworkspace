@@ -295,7 +295,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeTool$: new BehaviorSubject(undefined),
       nextTakeoff$: EMPTY,
       takeoffEditingDisabled$: of(false),
-      multiPageRunInprogress$: of(false),
+      isMultiPageRunInProgress$: of(false),
       currentMultiPageRunInfo$: EMPTY,
       loadedDrawingId$: new BehaviorSubject<string>(null) as Observable<string>,
     });
@@ -516,7 +516,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should cancel run when scale changed and a scale was previously set', () => {
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({
         id: 'drawingId-1',
         scale: { id: 'existing-scale-id' },
@@ -538,7 +538,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not cancel run when scale changed, but no scale was previously set', () => {
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({
         id: 'drawingId-1',
         scale: null,
@@ -561,7 +561,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should not cancel run when drawing is changed and multi-page run is in progress', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({} as MultiPageRunInfo);
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
@@ -593,7 +593,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
-    activeCanvasService.multiPageRunInprogress$ = of(false);
+    activeCanvasService.isMultiPageRunInProgress$ = of(false);
 
     createComponent();
 
@@ -607,7 +607,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
     scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
-    activeCanvasService.multiPageRunInprogress$ = of(false);
+    activeCanvasService.isMultiPageRunInProgress$ = of(false);
 
     createComponent();
 
@@ -623,7 +623,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
-    activeCanvasService.multiPageRunInprogress$ = of(true);
+    activeCanvasService.isMultiPageRunInProgress$ = of(true);
 
     createComponent();
 
@@ -3006,7 +3006,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           revisionId: 'drawing-id-1',
           groupType: AnnotationGroupType.lengthTakeoff,
         });
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -3024,7 +3024,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           revisionId: 'drawing-id-1',
           groupType: AnnotationGroupType.manualCountTakeoff,
         });
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -3042,7 +3042,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           revisionId: 'drawing-id',
           groupType: AnnotationGroupType.lengthTakeoff,
         });
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -3057,7 +3057,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -3962,7 +3962,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
         revisionId: 'some-id',
       });
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
 
       createComponent();
       spyOn(component, 'processCommand');
@@ -4805,7 +4805,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('multiPageRun', () => {
     beforeEach(() => {
-      activeCanvasService.multiPageRunInprogress$ = of(false);
+      activeCanvasService.isMultiPageRunInProgress$ = of(false);
       activeCanvasService.currentMultiPageRunInfo$ = EMPTY;
 
       createComponent();
