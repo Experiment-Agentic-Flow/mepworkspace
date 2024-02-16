@@ -266,6 +266,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   private managePricingUpdateStatus(pricingUpdateStatus: { progress: number; progressText: string }) {
+    console.log(pricingUpdateStatus);
     const progressTextTranslated = pricingUpdateStatus?.progressText
       ? this.translocoService.translate(`summaryFeature.${pricingUpdateStatus.progressText}`)
       : pricingUpdateStatus?.progressText;
@@ -281,6 +282,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       this.progressDialogRef?.close();
       this.toastService.error(this.translocoService.translate(`summaryFeature.${PricingUpdateFailed.name}`));
     }
+    console.log('Manufacturer Pricing Update Completed');
   }
 
   async uploadFile(e) {
