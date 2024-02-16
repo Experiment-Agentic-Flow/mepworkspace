@@ -69,7 +69,7 @@ export class AssemblySearchService {
     );
   }  
 
-  getAssemblyDetails(assemblyId: string): Observable<LengthCountAssemblyDetail> {
+  getAssemblyDetails(assemblyId): Observable<any> {
     return this.searchLengthCountAssembly(assemblyId).pipe(
       switchMap((assembly) => {
         const componentList = assembly.components.map((component) => component.componentId);
