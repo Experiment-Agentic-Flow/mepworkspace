@@ -55,14 +55,14 @@ export class AssetManagerService {
 
   saveAssembly(
     name: string,
-    folderId: string,
+    listId: string,
     userName: string,
     accessToken: string,
     fileName?: string
   ): Observable<Assembly> {
     const assemblyData: AssetData = {
       assetName: name,
-      parentFolderId: folderId,
+      parentFolderId: listId,
       fileName,
     };
 

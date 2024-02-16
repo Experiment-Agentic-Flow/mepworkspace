@@ -1,5 +1,5 @@
-<div [ngClass]="{ 'category-container': true, 'category-container-manage-mode': manageMode ? true : false }">
-  <div *ngIf="!addFittingMode" class="category-opt">
+<div #categoryContainer [ngClass]="{ 'category-container': true, 'category-container-manage-mode': manageMode ? true : false }">
+  <div *ngIf="!addFittingMode && !manageMode" class="category-opt">
     <div class="select-box-container" #selectBoxContainer>
       <dx-select-box
         width="185px"
@@ -17,10 +17,15 @@
       </dx-select-box>
     </div>
   </div>
-  <div class="category-img-container">
-    <div class="mds-btn-img">
+
+    
       <div
-        [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }"
+      [ngStyle]="{
+        'width.px':'-webkit-fill-available',
+        'height.vh': addFittingMode || manageMode? 55:80    
+        }" 
+      [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode ? true : false }"
+
       >
         <div
           [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
@@ -40,7 +45,7 @@
           <div class="image-label">{{ item.description }}</div>
           <sysque-tooltip
             target="#s_{{ item.displayPosition }}-{{key}}"
-            [tooltipItems]="item.tooltipItems"
+            [tooltipItems]="getTooltipItemInfo(item)"
             [fittingName]="item.description"
             [hide]="item.tooltipVisible"
           >
@@ -94,5 +99,4 @@
         </div>
       </div>
     </div>
-  </div>
-</div>
+

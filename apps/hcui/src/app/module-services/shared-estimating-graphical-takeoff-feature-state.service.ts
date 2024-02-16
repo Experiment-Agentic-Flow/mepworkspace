@@ -58,7 +58,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
- 
+  enableTrimbleConnectProjects$ = of(true);
+
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -132,7 +133,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private licenseFacade: LicenseFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     private stylesFacade: StylesFacade,
-    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade
   ) {
     super();
   }

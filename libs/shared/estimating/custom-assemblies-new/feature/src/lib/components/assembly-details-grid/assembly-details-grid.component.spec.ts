@@ -7,7 +7,6 @@ import { EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
-  AssemblyFolder,
   AssemblyItem,
   AssemblyItemView,
   CalculationBaseType,
@@ -19,6 +18,7 @@ import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assemb
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -45,10 +45,10 @@ describe('AssemblyDetailsGridComponent', () => {
 
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
-    assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
+    assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItem[]>();
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
-    assembliesFacade.folders$ = of([]);
+    assembliesFacade.lists$ = of([]);
 
     assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
