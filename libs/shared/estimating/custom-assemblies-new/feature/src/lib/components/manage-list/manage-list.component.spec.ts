@@ -290,15 +290,26 @@ describe('ManageListComponent', () => {
     });
   });
 
-  it('errorKey should be set accordingly when the assembliesFacade.error is not null', () => {
+  it('errorKey should be set accordingly when assembliesFacade.error is not null', () => {
     initializeComponent();
 
     const assembliesFacade = TestBed.inject(AssembliesFacade);
-    const serverError = { error: { errors: { ListName: ['errorMessageKey'] } } };
+    const serverError = 'uniqueListNameRequired';
     assembliesFacade.error$ = of(serverError);
 
     component.ngOnInit();
-    expect(component.errorKey).toEqual('assemblies.manageList.errorMessageKey');
+    expect(component.errorKey).toEqual('assemblies.manageList.uniqueListNameRequired');
+  });
+
+  it('errorKey should be set according to the error message when assembliesFacade.error is not null', () => {
+    initializeComponent();
+
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    const serverError = { message: 'errorMessage' };
+    assembliesFacade.error$ = of(serverError);
+
+    component.ngOnInit();
+    expect(component.errorKey).toEqual('errorMessage');
   });
 
   describe('onResetError', () => {

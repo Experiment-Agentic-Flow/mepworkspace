@@ -71,7 +71,7 @@ export class AssembliesComponent {
         const categories : ListCategories = {
           rootIdentifier: 'Assemblies',
           region: settings.region
-        }; // TODO - move in one place
+        }; // TODO - to be removed when the industries are removed
 
         this.categories = categories;
         this.setSelectedCategories(categories);
@@ -87,13 +87,13 @@ export class AssembliesComponent {
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
-  onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){ //TODO - to be removed when the UI is updated
+  onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){ //TODO - to be removed when the UI is updated to remove the industries
     this.selectedIndustry = selectedIndustry;
 
     const categories : ListCategories = {
       rootIdentifier: 'Assemblies',
       region: this.selectedRegion
-    }; // TODO - move in one place
+    };
     this.setSelectedCategories(categories);
   }
 

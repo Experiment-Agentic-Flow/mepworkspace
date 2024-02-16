@@ -97,7 +97,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.assembliesListsDataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
-            data: [...lists], //TODO - is cloneDeep needed?
+            data: [...lists],
           }),
         });
       });
