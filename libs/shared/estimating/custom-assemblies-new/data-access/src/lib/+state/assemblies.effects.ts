@@ -82,7 +82,7 @@ export class AssembliesEffects {
           parentId: action.contentList.parentId,
           isSeeded: false,
         } as ContentList;
-        return this.contentListManagementService.checkListExists(contentList.description, contentList.parentId).pipe( //TODO - this doesn't allow the creation of the same root folder
+        return this.contentListManagementService.checkListExists(contentList.description, [action.categories.rootIdentifier, action.categories.region], contentList.parentId).pipe( //TODO - this doesn't allow the creation of the same root folder
           map((exists) => {
             if (exists) {
               throw new Error('List already exists'); // TODO - check if this works properly
