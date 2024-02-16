@@ -5,7 +5,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { LibraryTakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 
 
 describe('RecommendedTakeoffSearchComponent', () => {
@@ -13,20 +12,16 @@ describe('RecommendedTakeoffSearchComponent', () => {
   let fixture: ComponentFixture<RecommendedTakeoffSearchComponent>;
 
   const stateService = MockService(TakeoffRecommendedFeatureStateServiceInterface, { 
-    searchProviderConfigs$: EMPTY 
+    searchProviderConfigs$: EMPTY
   });
-
-  const coreTakeoffFacade = MockService(CoreTakeoffFacade,{
-    takeoffFinished$: of()
-  });
-
+  
+  const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffFinished$: EMPTY });
   const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        RecommendedTakeoffSearchComponent,
-        MockComponent(LibraryTakeoffPanelComponent),
+        RecommendedTakeoffSearchComponent,       
       ],
       providers: [
         { provide: TakeoffRecommendedFeatureStateServiceInterface, useFactory: () => stateService },
