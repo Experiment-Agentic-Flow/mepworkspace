@@ -15,6 +15,6 @@ export class WbsCategoryGridConfig {
     });
 
   private getWbsCategoryGridColumns() {
-    return [this.wbsGridColumnDefinition.name, this.wbsGridColumnDefinition.industry];
+    return [this.wbsGridColumnDefinition.treeName, this.wbsGridColumnDefinition.industry];
   }
 }
