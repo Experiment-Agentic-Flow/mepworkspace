@@ -1,6 +1,5 @@
 export * from './lib/shared-assemblies-model.module';
 export * from './lib/models/assembly';
-export * from './lib/models/ui-content-list';
 export * from './lib/models/list-categories';
 export * from './lib/models/assembly-list-response';
 export * from './lib/models/list-status-mode';
