@@ -141,7 +141,7 @@ describe('SymbolPointsOverviewComponent', () => {
     it('should set the correct disabled apply button', () => {
       createComponent();
 
-      expect(component.disabledApplyButton).toBe(true);
+      expect(component.hasItemsDataSource).toBe(true);
     });
 
     it('should set the correct disabled apply button when there are symbol points', () => {
@@ -154,7 +154,7 @@ describe('SymbolPointsOverviewComponent', () => {
       symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
-      expect(component.disabledApplyButton).toBe(false);
+      expect(component.hasItemsDataSource).toBe(false);
     });
 
     it('should set the correct disabled apply button when there are no symbol points', () => {
@@ -163,7 +163,7 @@ describe('SymbolPointsOverviewComponent', () => {
       symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
-      expect(component.disabledApplyButton).toBe(true);
+      expect(component.hasItemsDataSource).toBe(true);
     });
 
     it('should set the correct disabled apply button when there are no symbol points for the active tab ', () => {
@@ -172,7 +172,7 @@ describe('SymbolPointsOverviewComponent', () => {
       symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
-      expect(component.disabledApplyButton).toBe(true);
+      expect(component.hasItemsDataSource).toBe(true);
     });
 
     it('should sort the symbol points by name', () => {
