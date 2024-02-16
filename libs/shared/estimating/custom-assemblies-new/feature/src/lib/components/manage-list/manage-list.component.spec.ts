@@ -143,20 +143,20 @@ describe('ManageListComponent', () => {
       expect(component.closeManageListPopUp.emit).not.toHaveBeenCalledWith(false);
     });
 
-    // it('should emit the value if the form is valid', () => {
-    //   const mockListData = {
-    //     topLevelList: true,
-    //     description: 'listname',
-    //   };
-    //   initializeComponent();
+    it('should emit the value if the form is valid', () => {
+      const mockListData = {
+        topLevelList: true,
+        listName: 'listname',
+      };
+      initializeComponent();
 
-    //   component.manageListForm.get('listName').setValue('listname');
-    //   component.manageListForm.get('addTopLevelList').setValue(true);
-    //   jest.spyOn(component.listAdded, 'emit');
-    //   component.onSubmit();
+      component.manageListForm.get('listName').setValue('listname');
+      component.manageListForm.get('addTopLevelList').setValue(true);
+      jest.spyOn(component.listAdded, 'emit');
+      component.onSubmit();
 
-    //   expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
-    // });
+      expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
+    });
 
     it('should call editList if a list is being edited ', () => {
       initializeComponent();
@@ -184,44 +184,44 @@ describe('ManageListComponent', () => {
   });
 
   describe('addNewList', () => {
-    // it('addNewList should emit new list data for top level list and the list name is trimmed', () => {
-    //   const mockListData = {
-    //     topLevelList: true,
-    //     description: 'listname',
-    //   };
-    //   initializeComponent();
+    it('addNewList should emit new list data for top level list and the list name is trimmed', () => {
+      const mockListData = {
+        topLevelList: true,
+        listName: 'listname',
+      };
+      initializeComponent();
 
-    //   component.manageListForm.get('listName').setValue('listname    ');
-    //   component.manageListForm.get('addTopLevelList').setValue(true);
-    //   jest.spyOn(component.listAdded, 'emit');
+      component.manageListForm.get('listName').setValue('listname    ');
+      component.manageListForm.get('addTopLevelList').setValue(true);
+      jest.spyOn(component.listAdded, 'emit');
 
-    //   component.addNewList();
+      component.addNewList();
 
-    //   expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
-    // });
+      expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
+    });
 
-    // it('addNewList should emit new list data for top subList and the list name is trimmed', () => {
-    //   const mockListData = {
-    //     topLevelList: false,
-    //     description: 'listname',
-    //   };
-    //   initializeComponent();
+    it('addNewList should emit new list data for top subList and the list name is trimmed', () => {
+      const mockListData = {
+        topLevelList: false,
+        listName: 'listname',
+      };
+      initializeComponent();
 
-    //   component.parentList = {
-    //     id: '123',
-    //     parentId: null,
-    //     isSeeded: false,
-    //     description: 'parentname',
-    //     hasChildren: false,
-    //   };
-    //   component.manageListForm.get('listName').setValue('listname   ');
-    //   component.manageListForm.get('addTopLevelList').setValue(false);
-    //   jest.spyOn(component.listAdded, 'emit');
+      component.parentList = {
+        id: '123',
+        parentId: null,
+        isSeeded: false,
+        description: 'parentname',
+        hasChildren: false,
+      };
+      component.manageListForm.get('listName').setValue('listname   ');
+      component.manageListForm.get('addTopLevelList').setValue(false);
+      jest.spyOn(component.listAdded, 'emit');
 
-    //   component.addNewList();
+      component.addNewList();
 
-    //   expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
-    // });
+      expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
+    });
   });
 
   describe('onPopupHiding', () => {
