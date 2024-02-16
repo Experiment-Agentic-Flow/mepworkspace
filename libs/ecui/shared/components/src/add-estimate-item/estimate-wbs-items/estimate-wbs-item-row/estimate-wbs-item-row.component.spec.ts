@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsItemRowComponent } from './estimate-wbs-item-row.component';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
