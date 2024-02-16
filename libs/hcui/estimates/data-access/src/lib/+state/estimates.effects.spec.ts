@@ -614,7 +614,7 @@ describe('HcuiEstimatesEffects', () => {
       );
     });
 
-    it('should have empty project name for updated estimate without project after editEstimateSuccess', () => {
+    it('should have undefined project name for updated estimate without project after editEstimateSuccess', () => {
       projectsFacade.allUserProjects$ = of([
         {
           id: 'project-id-2',
@@ -640,7 +640,7 @@ describe('HcuiEstimatesEffects', () => {
               id: 'estimate-id-1',
               name: 'name',
               projectId: null,
-              projectName: '',
+              projectName: undefined,
             } as HcuiEstimate,
           }),
         })
