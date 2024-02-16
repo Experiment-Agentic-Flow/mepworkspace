@@ -62,7 +62,8 @@ describe('CategoryScopeFacade', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -114,7 +115,8 @@ describe('CategoryScopeFacade', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -167,7 +169,8 @@ describe('CategoryScopeFacade', () => {
       rodDiameter: '',
       noOverride: false,
       isEditViewSettings: false,
-      bendType: ''
+      bendType: '',
+      specId: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -220,7 +223,8 @@ describe('CategoryScopeFacade', () => {
       rodDiameter: '',
       noOverride: false,
       isHanger: '',
-      offSetType: ''
+      offSetType: '',
+      specId: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -273,7 +277,8 @@ describe('CategoryScopeFacade', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -330,7 +335,8 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item);

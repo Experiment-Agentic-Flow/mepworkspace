@@ -6,6 +6,8 @@ import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular
 import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config';
+import { SetRemoveDefaultReturnCodes } from '../../models/set-remove-default-return-codes';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -33,6 +35,9 @@ export class CategoryScopeComponent {
   alertMessage: string;
   showClose = false;
   downloadProgress = 10;
+  dialogTitle = '';
+  dialogBody = '';
+  borderColor = '';
   dockedState = new SysqueElectricalState();
 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
@@ -98,8 +103,8 @@ export class CategoryScopeComponent {
   }
 
   onContextMenuItemClick($event, item: Item, i: number) {
-    switch ($event.itemData.text) {
-      case 'Download Latest Fitting': {
+    switch ($event.itemData.text.toLowerCase()) {
+      case 'download latest fitting': {
         this.isLoading = true;
         this.loadingMessage = item.description;
         this.showClose = false;
@@ -120,12 +125,54 @@ export class CategoryScopeComponent {
                     this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
                   }
                 }
+              }else{
+                this.dialogTitle = 'Unable to download latest fitting';
+                this.dialogBody = 'Unable to download latest fitting... Please contact administrator';
               }
               this.isLoading = false;
             }
           });
         }, 1500);
         
+        break;
+      }
+      case 'set as default':
+      case 'remove default': {
+        const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem, selectedTab: this.defaultCategory};
+        const isDefault = $event.itemData.text.toLowerCase() === 'set as default';
+        const result: SetRemoveDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
+        switch (result) {
+          case SetRemoveDefaultReturnCodes.SetAsDefault:
+          case SetRemoveDefaultReturnCodes.RemoveAsDefault: {
+            item.isDefault = isDefault;
+            switch (item.isDefault){
+              case true: { item.borderColor = '2px solid #005FB8'; break; }
+              case false: { item.borderColor = 'none'; break; }
+            }
+            this.fittingsList[i] = item;
+            this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+            break;
+          }
+          case SetRemoveDefaultReturnCodes.NotAvailable:{
+            this.isError = true;
+            this.dialogTitle = 'Setting default position';
+            this.dialogBody = item.name + ' not available to set Default Position.';
+            break;
+          }
+          case SetRemoveDefaultReturnCodes.NoSystemDef:{
+            this.isError = true;
+            this.dialogTitle = 'Setting default position';
+            this.dialogBody = 'No SystemDef available.';
+            break;
+          }
+          case SetRemoveDefaultReturnCodes.Error: {
+            this.isError = true;
+            this.dialogTitle = 'Setting default position';
+            this.dialogBody = 'Error encountered while setting default position. Please try again.';
+            break;
+          }
+        }
+        console.log("Set/remove default: ", result, item.isDefault);
         break;
       }
     }

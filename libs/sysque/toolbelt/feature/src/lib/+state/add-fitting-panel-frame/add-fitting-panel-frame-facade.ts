@@ -16,7 +16,6 @@ import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/too
 
 @Injectable({providedIn:'root'})
 export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
-    tooltipInfo = new TooltipItemInfo();
 
     constructor(private store:Store, private localStorageService:LocalStorageService,private backendService:BackendService, private stateManager: SystemStateManager){
 
@@ -91,6 +90,6 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
     }
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
     }
 }

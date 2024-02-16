@@ -14,6 +14,9 @@ import { ElectricalSettingsInformation } from 'libs/sysque/toolbelt/feature/src/
 import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
+import { MenuItemsFittingsConfig } from '../../../../data-access/src/lib/domain/menu-items-fittings-config';
+import { SetRemoveDefaultReturnCodes } from '../../../../feature/src/lib/models/set-remove-default-return-codes';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Injectable({
   providedIn: 'root',
@@ -93,11 +96,6 @@ export class BackendService {
     return of(convertFileOrFolderItemToTreeView(result as FileOrFolder));
   }
 
-  downloadFitting(itemId: string): boolean {
-    const result = this.messageHandler.sendRequest('DownloadFitting', [itemId]);
-    return result as boolean;
-  }
-
   checkIfMissingFamilies(): DownloadFamiliesReturnCodes {
     const result = this.messageHandler.sendRequest(GlobalConstants.CheckMissingFamilies);
     return result as DownloadFamiliesReturnCodes;
@@ -174,5 +172,17 @@ export class BackendService {
   checkInvalidShortcutsOnOpening(): Observable<ElectricalSettingsReturnCodes>{
     const result = this.messageHandler.sendRequest('CheckInvalidShortcuts');
     return of(result as ElectricalSettingsReturnCodes);
+  }
+
+  //Right click menu logic
+
+  downloadFitting(itemId: string): boolean {
+    const result = this.messageHandler.sendRequest('DownloadFitting', [itemId]);
+    return result as boolean;
+  }
+
+  setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): SetRemoveDefaultReturnCodes {
+    const result = this.messageHandler.sendRequest('SetRemoveDefaultFitting', [itemName, menuItemFitting, isDefault]);
+    return result as SetRemoveDefaultReturnCodes;
   }
 }
