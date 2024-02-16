@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { Assembly, UiContentList, ListStatusMode, ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, ListStatusMode, ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -14,6 +14,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { ListTreeComponent } from './list-tree.component';
 import { FormsModule } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -48,8 +49,8 @@ describe('ListTreeComponent', () => {
     const config: AssembliesConfig = <any>{};
 
     assembliesFacade = MockService(AssembliesFacade);
-    assembliesFacade.lists$ = new Subject<UiContentList[]>();
-    assembliesFacade.selectedList$ = new Subject<UiContentList>();
+    assembliesFacade.lists$ = new Subject<ContentList[]>();
+    assembliesFacade.selectedList$ = new Subject<ContentList>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedListsKeys$ = new Subject<string[]>();
     assembliesFacade.selectedCategories$ = of(mockCategories);
@@ -111,17 +112,17 @@ describe('ListTreeComponent', () => {
     [
       {
         selectedList: { id: '1234' },
-        newList: [{ id: '123', description: 'List 1' } as UiContentList],
+        newList: [{ id: '123', description: 'List 1' } as ContentList],
         shouldBeCalledTimes: 1,
       },
       {
         selectedList: { id: '1234' },
-        newList: [{ id: '1234', description: 'List 1' } as UiContentList],
+        newList: [{ id: '1234', description: 'List 1' } as ContentList],
         shouldBeCalledTimes: 0,
       },
       {
         selectedList: { id: '1234' },
-        newList: [{ description: 'List 1' } as UiContentList, { description: 'List 2' } as UiContentList],
+        newList: [{ description: 'List 1' } as ContentList, { description: 'List 2' } as ContentList],
         shouldBeCalledTimes: 0,
       },
     ].forEach((testData) => {
@@ -132,7 +133,7 @@ describe('ListTreeComponent', () => {
 
         initializeComponent();
 
-        component.selectedList = testData.selectedList as UiContentList;
+        component.selectedList = testData.selectedList as ContentList;
 
         component.onSelectionChanged({
           selectedRowsData: testData.newList,
@@ -469,13 +470,13 @@ describe('ListTreeComponent', () => {
     //     { id: '1', description: 'Electrical', parentId: null },
     //     { id: '2', description: 'Mechanical', parentId: null },
     //     { id: '567', description: '123', parentId: '1' },
-    //   ] as UiContentList[];
+    //   ] as ContentList[];
     //   const assembliesFacade = TestBed.inject(AssembliesFacade);
     //   jest.spyOn(assembliesFacade, 'addExpandedListKey');
 
     //   initializeComponent();
 
-    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(lists);
+    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(lists);
     //   const testListStructure = { key: '123' };
 
     //   component.onRowExpanding(testListStructure);
@@ -491,10 +492,10 @@ describe('ListTreeComponent', () => {
     //   const rootLists = [
     //     { id: '1', description: 'Electrical', parentId: null },
     //     { id: '2', description: 'Mechanical', parentId: null },
-    //   ] as UiContentList[];
+    //   ] as ContentList[];
     //   initializeComponent();
 
-    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(rootLists);
+    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(rootLists);
     //   const testListStructure = { key: '1' };
 
     //   component.onRowExpanding(testListStructure);
@@ -532,12 +533,12 @@ describe('ListTreeComponent', () => {
     //   };
     //   const selectedListDataMock = {
     //     id: '123',
-    //     industry: 'industry',
+    //     isSeeded: false,
     //     parentId: '789',
     //     description: 'List',
     //     hasChildren: true,
     //   };
-    //   (assembliesFacade.selectedList$ as Subject<UiContentList>).next(selectedListDataMock);
+    //   (assembliesFacade.selectedList$ as Subject<ContentList>).next(selectedListDataMock);
 
     //   component.treeList = <any>{
     //     instance: <any>{
@@ -594,13 +595,13 @@ describe('ListTreeComponent', () => {
       it('should set disabledItem$ to true when list selected', () => {
         const mockList = {
           id: '123',
-          industry: 'industry',
+          isSeeded: false,
           parentId: '789',
           description: 'List',
           hasChildren: true,
         };
         initializeComponent();
-        (assembliesFacade.selectedList$ as Subject<UiContentList>).next(mockList);
+        (assembliesFacade.selectedList$ as Subject<ContentList>).next(mockList);
 
         let result;
         component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
@@ -613,7 +614,7 @@ describe('ListTreeComponent', () => {
 
         let result;
         component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
-        (assembliesFacade.selectedList$ as Subject<UiContentList>).next(null);
+        (assembliesFacade.selectedList$ as Subject<ContentList>).next(null);
 
         expect(result).toBeTruthy();
       });
@@ -622,7 +623,7 @@ describe('ListTreeComponent', () => {
     it('should call translate for delete enabled tooltip text', () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -632,7 +633,7 @@ describe('ListTreeComponent', () => {
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
-      (assembliesFacade.selectedList$ as Subject<UiContentList>).next(mockList);
+      (assembliesFacade.selectedList$ as Subject<ContentList>).next(mockList);
 
       expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.deleteButtonTooltip', expect.anything(), expect.anything());
     });
@@ -643,7 +644,7 @@ describe('ListTreeComponent', () => {
       initializeComponent();
 
       component.toolbarItems[0].tooltipText$.subscribe();
-      (assembliesFacade.selectedList$ as Subject<UiContentList>).next(null);
+      (assembliesFacade.selectedList$ as Subject<ContentList>).next(null);
 
       expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.deleteButtonDisabledTooltip', expect.anything(), expect.anything());
     });
@@ -651,7 +652,7 @@ describe('ListTreeComponent', () => {
     it('should call translate for edit enabled tooltip text', () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -661,7 +662,7 @@ describe('ListTreeComponent', () => {
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
-      (assembliesFacade.selectedList$ as Subject<UiContentList>).next(mockList);
+      (assembliesFacade.selectedList$ as Subject<ContentList>).next(mockList);
 
       expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.editAssembliesListTooltip', expect.anything(), expect.anything());
     });
@@ -672,7 +673,7 @@ describe('ListTreeComponent', () => {
       initializeComponent();
 
       component.toolbarItems[1].tooltipText$.subscribe();
-      (assembliesFacade.selectedList$ as Subject<UiContentList>).next(null);
+      (assembliesFacade.selectedList$ as Subject<ContentList>).next(null);
 
       expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.selectAssembliesListToEditTooltip', expect.anything(), expect.anything());
     });
@@ -725,7 +726,7 @@ describe('ListTreeComponent', () => {
 
     //   initializeComponent();
 
-    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next([]);
+    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next([]);
 
     //   expect(component.rootValue).toEqual('2');
     //   expect(assembliesFacade.loadLists).toHaveBeenCalledWith('2');
@@ -741,9 +742,9 @@ describe('ListTreeComponent', () => {
     //     { id: '1', description: 'electrical', industry: 'customer/assemblies' },
     //     { id: '2', description: 'mechanical', industry: 'customer/assemblies' },
     //     { id: '3', description: 'hvac', industry: 'customer/assemblies' },
-    //   ] as UiContentList[];
+    //   ] as ContentList[];
 
-    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(lists);
+    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(lists);
 
 
     //   expect(component.rootValue).toEqual('2');
@@ -753,9 +754,9 @@ describe('ListTreeComponent', () => {
     // it(`should not call loadLists when selectedRootListId$ emits and the lists for this selected root list have been previously loaded`, () => {
     //   const assembliesFacade = TestBed.inject(AssembliesFacade);
     //   initializeComponent();
-    //   const lists = [{ id: '3', description: 'list', parentId: '2' }] as UiContentList[];
+    //   const lists = [{ id: '3', description: 'list', parentId: '2' }] as ContentList[];
 
-    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(lists);
+    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(lists);
 
     //   jest.spyOn(assembliesFacade, 'loadLists');
 
@@ -768,14 +769,14 @@ describe('ListTreeComponent', () => {
     //     { id: '1', description: 'electrical', industry: 'customer/assemblies' },
     //     { id: '2', description: 'mechanical', industry: 'customer/assemblies' },
     //     { id: '3', description: 'hvac', industry: 'customer/assemblies' },
-    //   ] as UiContentList[];
+    //   ] as ContentList[];
 
     //   const assembliesFacade = TestBed.inject(AssembliesFacade);
     //   jest.spyOn(assembliesFacade, 'loadLists');
 
     //   initializeComponent();
     //   component.rootValue = '1';
-    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(mockLists);
+    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(mockLists);
 
     //   expect(assembliesFacade.loadLists).not.toHaveBeenCalled();
     // });
@@ -786,14 +787,14 @@ describe('ListTreeComponent', () => {
     //     { id: '1', description: 'List1', parentId: null },
     //     { id: '12', description: 'List2', parentId: '1' },
     //     { id: '123', description: 'List3', parentId: '12' },
-    //   ] as UiContentList[];
+    //   ] as ContentList[];
     //   const expectedListTreeSource = [
     //     { id: '12', description: 'List2', parentId: '1' },
     //     { id: '123', description: 'List3', parentId: '12' },
-    //   ] as UiContentList[];
+    //   ] as ContentList[];
 
     //   initializeComponent();
-    //   (assembliesFacade.lists$ as Subject<UiContentList[]>).next(mockLists);
+    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(mockLists);
 
     //   expect(component.assembliesListsDataSource).toBeDefined();
     //   expect(component.assembliesListsDataSource).not.toBeNull();
@@ -802,17 +803,17 @@ describe('ListTreeComponent', () => {
     //   (component.assembliesListsDataSource as DataSource)
     //     .store()
     //     .load()
-    //     .then((rows) => items.push(...(rows as UiContentList[])));
+    //     .then((rows) => items.push(...(rows as ContentList[])));
     //   expect(items).toEqual(expectedListTreeSource);
     // });
 
-    [{ id: '1', description: 'List1', parentId: 'pId' } as UiContentList, null, undefined].forEach((testData) => {
+    [{ id: '1', description: 'List1', parentId: 'pId' } as ContentList, null, undefined].forEach((testData) => {
       it('should set selectedList if selectedList$ emits with null value', () => {
         initializeComponent();
-        const initialSelectedList = { id: 'initialListId', industry: '' } as UiContentList;
-        (assembliesFacade.selectedList$ as Subject<UiContentList>).next(initialSelectedList);
+        const initialSelectedList = { id: 'initialListId',isSeeded: false, } as ContentList;
+        (assembliesFacade.selectedList$ as Subject<ContentList>).next(initialSelectedList);
 
-        (assembliesFacade.selectedList$ as Subject<UiContentList>).next(testData);
+        (assembliesFacade.selectedList$ as Subject<ContentList>).next(testData);
 
         expect(component.selectedList).toEqual(testData);
       });
@@ -852,7 +853,7 @@ describe('ListTreeComponent', () => {
     it('should call deleteList from assemblies facade', () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -880,7 +881,7 @@ describe('ListTreeComponent', () => {
     it('should call deleteConfirmation', async () => {
       const deleteSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
       initializeComponent();
-      component.deleteSelectedList({ id: '123456' } as UiContentList);
+      component.deleteSelectedList({ id: '123456' } as ContentList);
 
       await fixture.whenStable();
 
@@ -890,7 +891,7 @@ describe('ListTreeComponent', () => {
     it('should call deleteSelectedListAction pasing the list id if confirmation is true', async () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -908,7 +909,7 @@ describe('ListTreeComponent', () => {
     it('should not call deleteSelectedListAction if confirmation is false ', async () => {
       const mockList = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -927,7 +928,7 @@ describe('ListTreeComponent', () => {
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
 
       initializeComponent();
-      component.deleteSelectedList({ id: '123456' } as UiContentList);
+      component.deleteSelectedList({ id: '123456' } as ContentList);
       await fixture.whenStable();
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith({
@@ -1008,7 +1009,7 @@ describe('ListTreeComponent', () => {
     it("should not allow to drag an assembly into the assembly's current list", () => {
       initializeComponent();
       component.selectedAssemblyId = 'id';
-      component.selectedList = { id: 'destListId' } as UiContentList;
+      component.selectedList = { id: 'destListId' } as ContentList;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'destListId' } }, { data: { id: 'otherList' } }];
@@ -1034,7 +1035,7 @@ describe('ListTreeComponent', () => {
     it('should not allow to drag an assembly somewhere else than into a list', () => {
       initializeComponent();
       component.selectedAssemblyId = 'id';
-      component.selectedList = { id: 'destListId' } as UiContentList;
+      component.selectedList = { id: 'destListId' } as ContentList;
       const componentStub = {
         getVisibleRows() {
           return [];
@@ -1060,7 +1061,7 @@ describe('ListTreeComponent', () => {
     it("should move a dragged assembly into the destination list when this list is not the assembly's current list ", () => {
       initializeComponent();
       component.selectedAssemblyId = '12323';
-      component.selectedList = { id: 'selectedList' } as UiContentList;
+      component.selectedList = { id: 'selectedList' } as ContentList;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'destinationList' } }, { data: { id: 'selectedList' } }];
@@ -1080,7 +1081,7 @@ describe('ListTreeComponent', () => {
 
     it('should move a dragged list into another list', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
       component.categories = mockCategories;
       component.treeList = {
         instance: {
@@ -1115,7 +1116,7 @@ describe('ListTreeComponent', () => {
 
     it('should not allow to drag a list into itself', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'listId' } }];
@@ -1138,7 +1139,7 @@ describe('ListTreeComponent', () => {
 
     it('should not allow to drag a list into its current parent list', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'parentListId' } }];
@@ -1162,7 +1163,7 @@ describe('ListTreeComponent', () => {
 
     it('should allow to drag a list on top of all lists in the tree, to index 0', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
       component.rootValue = 'rootId';
       component.categories = mockCategories;
       component.treeList = {
@@ -1198,7 +1199,7 @@ describe('ListTreeComponent', () => {
 
     it('should allow to drag a list to the bottom line, move it on root level', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
       component.rootValue = 'rootId';
       component.categories = mockCategories;
       component.treeList = {
@@ -1235,7 +1236,7 @@ describe('ListTreeComponent', () => {
     it('should allow to drag a list in between 2 lists, move it on root level', () => {
       initializeComponent();
 
-      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
       component.rootValue = 'rootId';
       component.categories = mockCategories;
       component.treeList = {
@@ -1271,7 +1272,7 @@ describe('ListTreeComponent', () => {
 
     it('should allow to drag a list in between 2 sublists, move it into the parent of the sublists', () => {
       initializeComponent();
-      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as UiContentList });
+      component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
       component.rootValue = 'rootId';
       component.categories = mockCategories;
       component.treeList = {
@@ -1307,7 +1308,7 @@ describe('ListTreeComponent', () => {
 
     it('should only drop an assembly or a list', () => {
       initializeComponent();
-      (assembliesFacade.selectedList$ as Subject<UiContentList>).next({ id: 'fId' } as UiContentList);
+      (assembliesFacade.selectedList$ as Subject<ContentList>).next({ id: 'fId' } as ContentList);
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'id', parentId: 'pId' } }];
@@ -1341,7 +1342,7 @@ describe('ListTreeComponent', () => {
     it('should set isEditList to true', () => {
       const selectedListDataMock = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
@@ -1358,14 +1359,13 @@ describe('ListTreeComponent', () => {
     it('should set isManageListPopUpVisible to true', () => {
       const selectedListDataMock = {
         id: '123',
-        industry: 'industry',
+        isSeeded: false,
         parentId: '789',
         description: 'List',
         hasChildren: true,
       };
       initializeComponent();
       component.isManageListPopUpVisible = false;
-      component.selectedList = selectedListDataMock;
 
       component.editList();
 
@@ -1392,7 +1392,7 @@ describe('ListTreeComponent', () => {
       initializeComponent();
       const listDataMock = {
         description: 'name',
-      } as UiContentList;
+      } as ContentList;
       component.selectedList = listDataMock;
 
       jest.spyOn(assembliesFacade, 'renameList');
