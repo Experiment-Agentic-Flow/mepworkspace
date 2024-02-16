@@ -5,9 +5,9 @@
 import { TestBed } from "@angular/core/testing";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service'
-import { Observable } from "rxjs";
+import { Observable, of } from "rxjs";
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
-import { Annotation, AnnotationSettings } from "../../models/annotation-settings";
+import { Annotation, AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
 import { AnnotationSettingsState } from "./annotation-settings-reducer";
 import { AnnotationSettingsFacade } from "./annotation-settings-facade";
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
@@ -30,6 +30,7 @@ describe('AnnotationSettingsEffects', () => {
                     useValue: {
                         getAnnotationSettings: jest.fn(() => { }),
                         saveAnnotationSettings: jest.fn(() => { }),
+                        getDisplayUnits: jest.fn(() => { }),
                         getCableTrayDataFromXml: jest.fn(() => { }),
                         getConduitSettingsDataFromXml: jest.fn(() => { }),
                         getActivePropertyByTagName: jest.fn(() => { }),
@@ -74,6 +75,19 @@ describe('AnnotationSettingsEffects', () => {
         const annotationSettings = new AnnotationSettings();
         facade.saveAnnotationSettings(annotationSettings);
         expect(dispatch).toHaveBeenCalledWith({ type: "[Annotationsettings] SaveAnnotationSettingsToXmlFile", annotationSettings });
+    });
+
+    it('should dispatch GetDisplayUnits action on getDisplayUnits', () => {
+        const dispatch = jest.spyOn(store, 'dispatch');
+        facade.getDisplayUnits();
+        expect(dispatch).toHaveBeenCalledWith({ type: "[AnnotationSettings] GetDisplayUnits" });
+    });
+
+    it('should get display units from store', () => {
+        const subs = jest.spyOn(store, 'select').mockReturnValue(of(DisplayUnit.Metric));
+        const displayUnit = facade.getDisplayUnitsFromStore();
+        expect(subs).toHaveBeenCalled();
+        expect(displayUnit).toEqual(DisplayUnit.Metric);
     });
 
     it('should update storage', () => {

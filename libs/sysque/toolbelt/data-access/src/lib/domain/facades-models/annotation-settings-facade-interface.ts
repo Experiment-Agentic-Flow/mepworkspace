@@ -3,12 +3,14 @@
  */
 
 import { InjectionToken } from "@angular/core";
-import { Annotation, AnnotationSettings } from "libs/sysque/toolbelt/feature/src/lib/models/annotation-settings";
+import { Annotation, AnnotationSettings, DisplayUnit } from "libs/sysque/toolbelt/feature/src/lib/models/annotation-settings";
 import { Observable } from "rxjs";
 
 export interface IAnnotationSettingsFacade {
     getAnnotationSettings(): Observable<AnnotationSettings>;
     saveAnnotationSettings(annotationSettings: AnnotationSettings): void;
+    getDisplayUnits(): void;
+    getDisplayUnitsFromStore(): DisplayUnit;
 
     updateStorage(key: string, value: any): void;
     getConduitSettingsDataFromXml(): Annotation[];

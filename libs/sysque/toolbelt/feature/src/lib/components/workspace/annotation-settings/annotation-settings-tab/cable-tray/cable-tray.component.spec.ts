@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { Guid } from 'guid-typescript';
-import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
+import { Annotation, DisplayUnit } from '../../../../../models/annotation-settings';
 import { SysqueOptionLineVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-option-line-vm';
 
 describe('CableTrayComponent', () => {
@@ -84,6 +84,7 @@ describe('CableTrayComponent', () => {
   ];
 
   const mockAnnotationSettingsFacade = {
+    getDisplayUnitsFromStore : jest.fn().mockReturnValue(DisplayUnit.Metric),
     getCableTrayDataFromXml : jest.fn().mockReturnValue(itemsFromXml),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(itemsFromXml[0]),
     getTagDataFromXmlByTabNameAndAnnotationName : jest.fn().mockReturnValue(itemsFromXml[0]),

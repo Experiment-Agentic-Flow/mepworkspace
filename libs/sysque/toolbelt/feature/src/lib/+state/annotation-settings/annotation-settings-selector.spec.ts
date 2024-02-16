@@ -3,10 +3,10 @@
  */
 
 import { TestBed } from "@angular/core/testing";
-import { selectAnnotationSettings } from "./annotation-settings-selector";
+import { selectAnnotationSettings, selectDisplayUnits } from "./annotation-settings-selector";
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
 import { AnnotationSettingsState } from "./annotation-settings-reducer";
-import { AnnotationSettings } from "../../models/annotation-settings";
+import { AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
 
 describe('AnnotationSettingsSelector', () => {
     let store: MockStore<AnnotationSettingsState>;
@@ -17,7 +17,8 @@ describe('AnnotationSettingsSelector', () => {
         providers: [
             provideMockStore({
                 initialState: {
-                    annotationSettings: {}
+                    annotationSettings: {},
+                    displayUnits: DisplayUnit.Metric
                 },
             }),
         ]
@@ -25,6 +26,7 @@ describe('AnnotationSettingsSelector', () => {
     store = TestBed.inject(MockStore);
     state = {
         annotationSettings: new AnnotationSettings(),
+        displayUnits: DisplayUnit.Metric
     };
     store.setState(state);
 });
@@ -33,4 +35,12 @@ describe('AnnotationSettingsSelector', () => {
     
         expect(result).toEqual(new AnnotationSettings());
     });
+
+    it('should select the feature state', () => {
+        const result = selectDisplayUnits.projector(state);
+    
+        expect(result).toEqual(DisplayUnit.Metric);
+    });
+
+
 });

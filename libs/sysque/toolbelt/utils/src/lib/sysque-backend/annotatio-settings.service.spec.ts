@@ -170,6 +170,12 @@ describe('SysqueBackendAnnotationSettingsService', () => {
         expect(spy).toHaveBeenCalledWith(GlobalConstants.SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME, [new AnnotationSettings]);
     });
 
+    it('should send request to get display units', () => {
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        annotationSettingsService.getDisplayUnits();
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME);
+    });
+
     it('should send request to get cable tray data', () => {
         const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(dataFromXml);
