@@ -29,12 +29,20 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     private By _byNewFavoritesMenu = By.Id("menuNewFavorites");
     private By _byNoData = By.CssSelector(".dx-treelist-nodata");
     private By _bySecondFavoriteList = By.CssSelector("[data-test-row = '1']");
+    private By _byEditButton = By.Id("editListButton");
+    private By _byCancelNewList = By.Id("btnCancelNewList");
 
     #endregion By locators
 
     #region Methods
 
     public void ClickAddListButton() => ActionsHelper.Click(_byAddListButton);
+
+    public void RenameListName(string editedName)
+    {
+      ActionsHelper.Clear(_byListName);
+      ActionsHelper.SendKeys(_byListName, editedName);
+    }
 
     public void ClickCreateListButton()
     {
@@ -44,6 +52,8 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     }
 
     public void ClickDeleteListButton() => ActionsHelper.Click(_byDeleteListButton);
+
+    public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
 
     public void ClickElectricalFavoritesTab() => ActionsHelper.Click(_byElectricalFavoritesTab);
 
@@ -89,15 +99,23 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public string MechanicalIndustryDisplayed() => ActionsHelper.ReturnText(_byMechanicalFavoritesTab, index: 0, Times.FIVE_SECONDS);
 
-    public string NameDisplayedValue() => ActionsHelper.ReturnText(_byFavoriteList, index: 0, Times.FIVE_SECONDS);
+    public string NameDisplayedValue() => ActionsHelper.ReturnText(_byFavoriteList, index: 0);
 
-    public string NestedFavoriteNameDisplayed() => ActionsHelper.ReturnText(_byFavoriteList, index: 1, Times.FIVE_SECONDS);
+    public string NestedFavoriteNameDisplayed() => ActionsHelper.ReturnText(_byFavoriteList, index: 1);
 
-    public string ReturnTextForFavoriteListName() => ActionsHelper.ReturnText(_byFavoriteList, index: 0, Times.FIVE_SECONDS);
+    public string ReturnTextForFavoriteListName() => ActionsHelper.ReturnText(_byFavoriteList, index: 0);
 
-    public string ReturnTextForNoData() => ActionsHelper.ReturnText(_byNoData, index: 0, Times.FIVE_SECONDS);
+    public string ReturnTextForNoData() => ActionsHelper.ReturnText(_byNoData, index: 0);
 
     public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
+
+    public void WaitForFavoriteListNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoriteList);
+
+    public void WaitForEditButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditButton);
+
+    public void WaitForCreateButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateListButton);
+
+    public void WaitForCancelNewListButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelNewList);
 
     public void WaitForCancelButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byModalCancel);
 

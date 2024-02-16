@@ -1,9 +1,20 @@
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Component, OnInit } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   templateUrl: './my-quotes-and-orders.component.html',
   styleUrls: ['./my-quotes-and-orders.component.scss']
 })
 export class MyQuotesAndOrdersComponent implements OnInit {
-  ngOnInit(): void { }
+  constructor(private ordersFacade: OrdersFacade,
+    private translocoService: TranslocoService) { }
+
+  ngOnInit(): void {
+    this.ordersFacade.setOrdersBreadcrumbs([{
+      id: 'myQuotesAndOrders',
+      name: this.translocoService.translate('orders.myQuotesAndOrders'),
+      path: '/orders/myquotesandorders'
+    },]);
+   }
 }

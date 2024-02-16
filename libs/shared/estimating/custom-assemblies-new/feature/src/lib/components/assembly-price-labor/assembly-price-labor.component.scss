@@ -1,0 +1,22 @@
+@import 'trimbleThemes/theme.scss';
+
+#assemblyPriceLaborContainer {
+  max-height: 150px;
+  #assemblyPriceLaborContent {
+    padding: 0 16px 16px 16px;
+  }
+
+  .separator {
+    height: 1px;
+    background-color: $col_gray_2;
+  }
+
+  #priceLaborLabel {
+    height: 24px;
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+    line-height: 21px;
+    margin-top: 8px;
+    margin-bottom: 10px;
+  }
+}

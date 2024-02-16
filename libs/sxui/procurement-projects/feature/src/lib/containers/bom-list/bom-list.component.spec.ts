@@ -1,25 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { BomListGridComponent } from '../../components/bom-list-grid/bom-list-grid.component';
 
 import { BomListComponent } from './bom-list.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BomComponent } from '../bom/bom.component';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('BomListComponent', () => {
   let component: BomListComponent;
   let fixture: ComponentFixture<BomListComponent>;
-  const projectsFacadeStub = {
-    selectedProject$: of({}),
-    bomSelected: () => {},
-  };
+
+  const ordersFacadeStub = MockService(OrdersFacade, {
+    ordersBreadcrumbs$: EMPTY,
+  });
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -35,7 +35,7 @@ describe('BomListComponent', () => {
       ],
       declarations: [BomListComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomListGridComponent)],
       providers: [
-        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
       ],
     }).compileComponents();
   });
@@ -50,33 +50,31 @@ describe('BomListComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set this.breadCrumbs$, when project is selected', () => {
-    const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-    projectsFacade.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
+  describe('ngOnInit', () => {
+    it('should populate this.breadcrumbs$', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.ordersBreadcrumbs$ = of([{id:'test-id', name:'test-name', path:'test-path'}]);
 
-    fixture = TestBed.createComponent(BomListComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+      fixture = TestBed.createComponent(BomListComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    const breadcrumbComponent = fixture.debugElement
-      .query(By.directive(MepBreadcrumbComponent))
-      .injector.get(MepBreadcrumbComponent);
+      const breadCrumbComponent = fixture.debugElement
+          .query(By.directive(MepBreadcrumbComponent))
+          .injector.get(MepBreadcrumbComponent);
 
-    expect(breadcrumbComponent.breadcrumbList.length).toEqual(3);
+      expect(breadCrumbComponent.breadcrumbList.length).toEqual(1);
+    });
   });
 
-  it('should set this.breadCrumbs$ without projects link , when project is not selected', async () => {
-    const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-    projectsFacade.selectedProject$ = of(undefined);
+  describe('onItemSelected', () => {
+    it('should change breadcrumbs when ', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'ordersBreadcrumbsChanged');
 
-    fixture = TestBed.createComponent(BomListComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.ngOnInit();
-    const breadcrumbComponent = fixture.debugElement
-      .query(By.directive(MepBreadcrumbComponent))
-      .injector.get(MepBreadcrumbComponent);
-    expect(breadcrumbComponent.breadcrumbList.length).toEqual(3);
-    expect(breadcrumbComponent.breadcrumbList[1].name).toEqual(undefined);
+      fixture.componentInstance.onItemSelected(2);
+
+      expect(ordersFacade.ordersBreadcrumbsChanged).toHaveBeenCalled();
+    });
   });
 });

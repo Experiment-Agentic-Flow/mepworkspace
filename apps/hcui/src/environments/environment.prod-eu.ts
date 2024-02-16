@@ -5,7 +5,7 @@ import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-li
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'projects',
+  applicationHome: 'all-estimates',
   applicationId: 'mep',
   production: true,
   region: 'EU',
@@ -37,13 +37,12 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: false,
     showDistributorStock: false,
     showCurrencySymbol: false,
-    showVendorCode: false,
+    showRelationsAdditionalColumns: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
-  patternURI: 'https://euservices.trimbleplatform.com/autocount',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',

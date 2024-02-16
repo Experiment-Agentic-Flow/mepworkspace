@@ -1,0 +1,70 @@
+<div
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="medium"
+  mepSpinnerPosition="centre"
+  class="assembly-builder-container fx-layout-column"
+  *transloco="let t; read: 'assemblies.assembliesGrid'"
+>
+  <div class="action-items fx-layout-row fx-layout-align-start-center">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs" class="fx-flex"></mep-breadcrumb>
+    <div #closeAssemblyButton>
+      <button id="closeAssemblyButton" class="theme-button-secondary" (click)="onCloseAssembly()">
+        {{ t('closeButton') }}
+      </button>
+    </div>
+    <div #saveAssemblyButton>
+      <button
+        id="saveAssemblyButton"
+        class="theme-button-primary"
+        [disabled]="!isAssemblyValid"
+        (click)="onSaveAssembly()"
+      >
+        {{ t('saveButton') }}
+      </button>
+      <dx-tooltip
+        [target]="saveAssemblyButton"
+        *ngIf="!isAssemblyValid"
+        position="bottom"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('disabledSaveButtonTooltip') }}</p>
+        </div>
+      </dx-tooltip>
+    </div>
+  </div>
+  <div id="assemblyBuilderContainerAreas" class="fx-flex">
+    <as-split direction="horizontal" (dragEnd)="onDragEnd(-1, $event)">
+      <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
+        <mep-assembly-details
+          #assemblyDetails
+          (validateAssembly)="onValidateAssembly($event)"
+          (changeAssemblyName)="onChangeAssemblyName($event)"
+          [assemblyName]="assemblyName"
+        ></mep-assembly-details>
+      </as-split-area>
+
+      <as-split-area
+        *ngIf="access3DViewer; else no3DViewer"
+        [size]="config.columns[1].size"
+        [minSize]="config.columns[1].minSize"
+      >
+        <as-split direction="vertical" (dragEnd)="onDragEnd(1, $event)">
+          <as-split-area [size]="config.columns[1].rows[0].size" [minSize]="config.columns[1].rows[0].minSize">
+            <div id="webgl-viewer" #viewerParent></div>
+          </as-split-area>
+          <as-split-area [size]="config.columns[1].rows[1].size" [minSize]="config.columns[1].rows[1].minSize">
+            <mep-assembly-content-search></mep-assembly-content-search>
+          </as-split-area>
+        </as-split>
+      </as-split-area>
+
+      <ng-template #no3DViewer>
+        <as-split-area [size]="config.columns[1].size" [minSize]="config.columns[1].minSize">
+          <mep-assembly-content-search></mep-assembly-content-search>
+        </as-split-area>
+      </ng-template>
+    </as-split>
+  </div>
+</div>

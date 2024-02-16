@@ -15,13 +15,18 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-content-list-management-feature"],
       "options": {
-        "main": "libs/shared/content/list-management/feature/src/test.ts",
-        "tsConfig": "libs/shared/content/list-management/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/content/list-management/feature/karma.conf.js"
+        "jestConfig": "libs/shared/content/list-management/feature/jest.config.ts",
+        "passWithNoTests": true
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-content-list-management-feature"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

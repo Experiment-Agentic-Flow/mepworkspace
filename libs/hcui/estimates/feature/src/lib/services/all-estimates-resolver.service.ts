@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { EstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { combineLatest, merge, throwError } from 'rxjs';
-import { distinctUntilChanged, map, switchMap, take } from 'rxjs/operators';
+import { merge, throwError } from 'rxjs';
+import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -11,12 +11,20 @@ import { StateService } from '../application-services/state.service';
 export class AllEstimatesResolverService {
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
-    private actions$: Actions
+    private actions$: Actions,
+    private stateService: StateService,
   ) { }
 
   resolve() {
+    this.stateService.isProjectsLoaded$
+      .pipe(
+        filter((loaded) => loaded),
+        withLatestFrom(this.stateService.allUserProjects$)
+      )
+      .subscribe(([, allUserProjects]) => {
+        this.estimatesFacade.loadCustomerEstimates(allUserProjects);
+      });
 
-    this.estimatesFacade.loadCustomerEstimates();
 
     const success$ =
       this.estimatesFacade.loaded$ ||

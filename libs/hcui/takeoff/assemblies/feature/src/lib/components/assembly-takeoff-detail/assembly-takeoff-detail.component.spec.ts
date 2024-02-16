@@ -1,23 +1,23 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyType, ItemMeasureType, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
   const assemblyCatalogSubject = new Subject<string>();
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
     const assemblyFacade = MockService(AssemblyFacade, {
       assemblyType$: assemblyTypeSubject,
@@ -32,16 +32,17 @@ describe('AssemblyTakeoffDetailComponent', () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        FormsModule, ReactiveFormsModule
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [
         AssemblyTakeoffDetailComponent,
@@ -55,7 +56,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
-  }));
+  });
 
   const setupFixture = () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
@@ -187,8 +188,11 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
         const fixture = setupFixture();
 
-        fixture.componentInstance.initialDescription = "orig descrip";
-        fixture.componentInstance.takeoffForm.controls.description.setValue(fixture.componentInstance.initialDescription, { emitEvent: false });
+        fixture.componentInstance.initialDescription = 'orig descrip';
+        fixture.componentInstance.takeoffForm.controls.description.setValue(
+          fixture.componentInstance.initialDescription,
+          { emitEvent: false }
+        );
 
         // Act
         catalogSubject.next(Catalog.EstimateAssembly);
@@ -197,7 +201,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
           notUniqueDescription: true,
         });
       });
-
 
       it('should validate when the assembly is customized regardless of the description having been edited', () => {
         const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
@@ -250,10 +253,16 @@ describe('AssemblyTakeoffDetailComponent', () => {
         expect(itemExistsSpy).not.toHaveBeenCalled();
       });
 
-      it('should validate using the current estimateId and description', () => {
+      it('should validate using the current estimateId, description, and originalItemId', () => {
         const stateServiceStub = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+        const coreTakeoffFacadeStub = TestBed.inject(CoreTakeoffFacade);
         const estimateId = '123estimateId';
         stateServiceStub.selectedEstimateId$ = of(estimateId);
+        const itemId = 'originalItemId';
+        coreTakeoffFacadeStub.activeTakeoff$ = of({
+          itemId: itemId,
+          catalog: Catalog.EstimateAssembly,
+        } as ActiveTakeoff);
 
         const assemblyDescription = 'description edit';
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
@@ -265,7 +274,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         // Act
         fixture.componentInstance.takeoffForm.controls.description.setValue(assemblyDescription);
 
-        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, assemblyDescription);
+        expect(assemblyExistsSpy).toHaveBeenCalledWith(estimateId, assemblyDescription, 'originalItemId');
       });
 
       describe('Error Message', () => {
@@ -282,9 +291,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
           const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`))
             .nativeElement as HTMLDivElement;
-          expect(errorElement.innerText).toEqual(
-            'assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique'
-          );
+          expect(errorElement.innerText).toEqual('assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique');
         });
 
         it('shoould NOT display an error message when the description is unique ', () => {

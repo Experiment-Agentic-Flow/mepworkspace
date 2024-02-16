@@ -1,9 +1,10 @@
 import { Component, forwardRef } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
+import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -11,7 +12,7 @@ import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent
+  SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -20,10 +21,9 @@ import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { EMPTY, Subject, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffDuplicateAssemblyItemComponent } from './takeoff-duplicate-assembly-item.component';
-import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -75,16 +75,15 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         FormsModule,
-        ReactiveFormsModule
+        ReactiveFormsModule,
       ],
       declarations: [
         TakeoffDuplicateAssemblyItemComponent,
@@ -1216,10 +1215,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       expect(component.duplicateItem).toEqual(
         jasmine.objectContaining({
           drawingId: 'drawingId',
-          children: [
-            { drawingId: 'drawingId' },
-            { drawingId: 'drawingId' },
-          ],
+          children: [{ drawingId: 'drawingId' }, { drawingId: 'drawingId' }],
         })
       );
     });

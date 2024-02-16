@@ -112,11 +112,12 @@ describe('ContentListItemsGridComponent', () => {
           } as ContentList);
 
           const translocoService = TestBed.inject(TranslocoService);
-          translocoService.translate = jasmine
-            .createSpy('translate')
-            .and.returnValue('')
-            .withArgs('listManagement.contentListsGrid.noItems')
-            .and.returnValue('translated-title');
+          jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+            if (key === `${featureScopeName}.contentListsGrid.noItems`) {
+              return 'translated-title';
+            }
+            return '' as any;
+          });
 
           initializeComponent();
 
@@ -132,11 +133,12 @@ describe('ContentListItemsGridComponent', () => {
           } as ContentList);
 
           const translocoService = TestBed.inject(TranslocoService);
-          translocoService.translate = jasmine
-            .createSpy('translate')
-            .and.returnValue('')
-            .withArgs('listManagement.contentListsGrid.noItemsDescription')
-            .and.returnValue('translated-message');
+          jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+            if (key === `${featureScopeName}.contentListsGrid.noItemsDescription`) {
+              return 'translated-message';
+            }
+            return '' as any;
+          });
 
           initializeComponent();
 
@@ -162,13 +164,13 @@ describe('ContentListItemsGridComponent', () => {
         initializeComponent();
 
         expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             template: 'deleteAction',
             location: 'after',
           })
         );
         expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             template: 'createAction',
             location: 'after',
           })
@@ -184,10 +186,12 @@ describe('ContentListItemsGridComponent', () => {
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
         let capturedListIdResolver: () => string;
-        spyOn(customStoreProviderService, 'createCustomStore').and.callFake((listIdResolver: () => string) => {
-          capturedListIdResolver = listIdResolver;
-          return new CustomStore();
-        });
+        jest
+          .spyOn(customStoreProviderService, 'createCustomStore')
+          .mockImplementation((listIdResolver: () => string) => {
+            capturedListIdResolver = listIdResolver;
+            return new CustomStore();
+          });
 
         initializeComponent();
 
@@ -272,7 +276,7 @@ describe('ContentListItemsGridComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            refresh: jasmine.createSpy('refresh'),
+            refresh: jest.fn(),
           },
         },
       };
@@ -307,7 +311,7 @@ describe('ContentListItemsGridComponent', () => {
         component.mepGrid = <any>{
           dxGrid: {
             instance: {
-              refresh: jasmine.createSpy('refresh'),
+              refresh: jest.fn(),
             },
           },
         };
@@ -378,11 +382,13 @@ describe('ContentListItemsGridComponent', () => {
 
       it('should set the tooltip text to the correct translation when item selected and not readonly list selected', () => {
         const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('listManagement.contentListsGrid.toolbar.deleteItemTooltip')
-          .and.returnValue('translated-message');
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+          if (key === `${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltip`) {
+            return 'translated-message';
+          }
+
+          return '' as any;
+        });
 
         initializeComponent();
         component.gridOptions.onRowClick({ data: { id: '1234' } } as any);
@@ -397,11 +403,13 @@ describe('ContentListItemsGridComponent', () => {
       describe('when disabled', () => {
         it('should set the tooltip text to the correct translation on no item selected', () => {
           const translocoService = TestBed.inject(TranslocoService);
-          translocoService.translate = jasmine
-            .createSpy('translate')
-            .and.returnValue('')
-            .withArgs('listManagement.contentListsGrid.toolbar.deleteItemTooltipDisabled')
-            .and.returnValue('translated-message');
+          jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+            if (key === `${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltipDisabled`) {
+              return 'translated-message';
+            }
+
+            return '' as any;
+          });
 
           initializeComponent();
 
@@ -413,11 +421,13 @@ describe('ContentListItemsGridComponent', () => {
 
         it('should set the tooltip text to the correct translation on readonly item selected', () => {
           const translocoService = TestBed.inject(TranslocoService);
-          translocoService.translate = jasmine
-            .createSpy('translate')
-            .and.returnValue('')
-            .withArgs('listManagement.contentListsGrid.toolbar.itemReadonlyTooltip')
-            .and.returnValue('translated-message');
+          jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+            if (key === `${featureScopeName}.contentListsGrid.toolbar.itemReadonlyTooltip`) {
+              return 'translated-message';
+            }
+
+            return '' as any;
+          });
 
           const contentListGridFacade = TestBed.inject(ContentListGridFacade);
           contentListGridFacade.selectedList$ = of({
@@ -441,7 +451,7 @@ describe('ContentListItemsGridComponent', () => {
         initializeComponent();
 
         const mepDialogService = TestBed.inject(MepDialogService);
-        const confirmationDialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+        const confirmationDialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
           afterClosed$: of(false),
         });
 
@@ -449,7 +459,7 @@ describe('ContentListItemsGridComponent', () => {
 
         expect(confirmationDialogSpy).toHaveBeenCalled();
         expect(mepDialogService.customDialog).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             title: `${featureScopeName}.contentListsGrid.deleteItemDialogTitle`,
             message: `${featureScopeName}.contentListsGrid.deleteItemDialogDescription`,
             primaryButtonText: `${featureScopeName}.contentListsGrid.deleteItemDialogConfirmButton`,
@@ -459,12 +469,12 @@ describe('ContentListItemsGridComponent', () => {
 
       it('deleteContentListItem should call deleteItem on the facade when the dialog is confirmed', () => {
         const mepDialogService = TestBed.inject(MepDialogService);
-        spyOn(mepDialogService, 'customDialog').and.returnValue({
+        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
           afterClosed$: of(true),
         });
 
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        const deleteItemSpy = spyOn(contentListGridFacade, 'itemDeleted');
+        const deleteItemSpy = jest.spyOn(contentListGridFacade, 'itemDeleted');
         contentListGridFacade.selectedList$ = of({
           id: '1234',
           description: 'test1',
@@ -484,13 +494,13 @@ describe('ContentListItemsGridComponent', () => {
         component.mepGrid = <any>{
           dxGrid: {
             instance: {
-              refresh: jasmine.createSpy('refresh'),
+              refresh: jest.fn(),
             },
           },
         };
 
         const mepDialogService = TestBed.inject(MepDialogService);
-        spyOn(mepDialogService, 'customDialog').and.returnValue({
+        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
           afterClosed$: of(true),
         });
 
@@ -502,9 +512,9 @@ describe('ContentListItemsGridComponent', () => {
         } as ContentList);
 
         const toastService = TestBed.inject(MepToastService);
-        spyOn(toastService, 'success');
+        jest.spyOn(toastService, 'success');
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.callFake((key) => {
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
           if (key === `${featureScopeName}.contentListsGrid.itemDeletedSuccess`) {
             return 'success';
           }
@@ -525,7 +535,7 @@ describe('ContentListItemsGridComponent', () => {
         initializeComponent();
 
         const mepDialogService = TestBed.inject(MepDialogService);
-        spyOn(mepDialogService, 'customDialog').and.returnValue({
+        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
           afterClosed$: of(true),
         });
 
@@ -537,9 +547,10 @@ describe('ContentListItemsGridComponent', () => {
         } as ContentList);
 
         const toastService = TestBed.inject(MepToastService);
-        spyOn(toastService, 'error');
+        jest.spyOn(toastService, 'error');
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.callFake((key) => {
+
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
           if (key === `${featureScopeName}.contentListsGrid.itemDeletedFailure`) {
             return 'error';
           }
@@ -559,7 +570,7 @@ describe('ContentListItemsGridComponent', () => {
     describe('addContentListItem', () => {
       it('should emit openAddListItem event', () => {
         initializeComponent();
-        spyOn(component.addItemClicked, 'emit');
+        jest.spyOn(component.addItemClicked, 'emit');
         component.gridOptions.toolbarOptions.items[1].itemClicked('test');
 
         expect(component.addItemClicked.emit).toHaveBeenCalledWith(true);
@@ -567,11 +578,13 @@ describe('ContentListItemsGridComponent', () => {
 
       it('should set the tooltip text to the correct translation when disabled', () => {
         const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('listManagement.contentListsGrid.toolbar.itemReadonlyTooltip')
-          .and.returnValue('translated-message');
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+          if (key === `${featureScopeName}.contentListsGrid.toolbar.itemReadonlyTooltip`) {
+            return 'translated-message';
+          }
+
+          return '' as any;
+        });
 
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
         contentListGridFacade.selectedList$ = of({
@@ -590,11 +603,13 @@ describe('ContentListItemsGridComponent', () => {
 
       it('should set the tooltip text to the correct translation when enabled', () => {
         const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('listManagement.contentListsGrid.toolbar.addItem')
-          .and.returnValue('translated-message');
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+          if (key === `${featureScopeName}.contentListsGrid.toolbar.addItem`) {
+            return 'translated-message';
+          }
+
+          return '' as any;
+        });
 
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
         contentListGridFacade.selectedList$ = of({
