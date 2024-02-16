@@ -52,10 +52,7 @@ namespace hcui_e2e.Steps.WBSSteps
     public void ThenTagShouldBeAddedForTheCategoryInManageWBSSlider()
     {
       Assert.True(_wbsHelper.IsWBSTagDisplayedInManageWBSSlider(_wbsTag));
-      _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
-      _wbsComboAndSliderPage.ClickWbsDropDownList();
-      _wbsComboAndSliderPage.ClickManageWbsButton();
-      _wbsHelper.DeleteAllWBSTagsFromSlider();
+      _wbsHelper.DeleteAllWBSTags();
       _projectHelper.DeleteAllProjects();
     }
 
