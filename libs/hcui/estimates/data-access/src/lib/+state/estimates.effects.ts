@@ -180,11 +180,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(this.projectsFacade.allUserProjects$),
       map(([action, allUserProjects]) => {
         let projectName = allUserProjects.find((project) => project.id === action.estimate.projectId)?.name;
-        if (!projectName) {
-          projectName = action.estimate.projectId
-            ? this.translocoService.translate('mepEstimates.projectWithoutAccess')
-            : '';
-        }
+        projectName = !projectName && action.estimate.projectId ? this.translocoService.translate('mepEstimates.projectWithoutAccess') : projectName;
+
         const estimateWithProjectName: HcuiEstimate = {
           ...action.estimate,
           projectName: projectName,
