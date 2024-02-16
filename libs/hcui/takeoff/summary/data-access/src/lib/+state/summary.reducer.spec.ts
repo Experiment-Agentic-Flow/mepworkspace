@@ -25,6 +25,7 @@ import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
+import { ManufacturerPriceUpdateStatus } from '../models/manufacturer-price-update-status.model';
 
 describe('Summary Reducer', () => {
   describe('pricing update actions', () => {
@@ -44,7 +45,7 @@ describe('Summary Reducer', () => {
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
           progress: 30,
-          progressText: CheckingPrices.name,
+          progressText: ManufacturerPriceUpdateStatus.CheckingPrices,
         },
       },
       {
@@ -52,7 +53,7 @@ describe('Summary Reducer', () => {
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
           progress: 70,
-          progressText: ApplyingPrices.name,
+          progressText: ManufacturerPriceUpdateStatus.ApplyingPrices,
         },
       },
       {
@@ -60,7 +61,7 @@ describe('Summary Reducer', () => {
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
           progress: 100,
-          progressText: PricingUpdateCompleted.name,
+          progressText: ManufacturerPriceUpdateStatus.PricingUpdateCompleted,
         },
       },
       {
@@ -68,7 +69,7 @@ describe('Summary Reducer', () => {
         currentPricingUpdateStatus: { progress: 70, progressText: '' },
         newPricingUpdateStatus: {
           progress: 70,
-          progressText: PricingUpdateFailed.name,
+          progressText: ManufacturerPriceUpdateStatus.PricingUpdateFailed,
         },
       },
     ].forEach((input) => {
