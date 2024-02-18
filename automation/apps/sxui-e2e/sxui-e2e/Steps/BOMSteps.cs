@@ -43,7 +43,7 @@ namespace sxui_e2e.Steps
     private Messages _messages;
     private PricingHelper _pricingHelper;
     private SearchHelper _searchHelper;
-    private ProjectDetailPage _projectDetailPage;
+    private ProjectDetailsPage _projectDetailPage;
     private ProjectsPage _projectsPage;
     private ProjectDetailsData _projectDetailsData;
     private ProjectFields _projectFields;
@@ -54,7 +54,7 @@ namespace sxui_e2e.Steps
     private SearchFields _searchFields;
 
     public BOMSteps(BomHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
-      ProjectDetailPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
+      ProjectDetailsPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
       Spinners spinners, SetUpTearDownHelper setUpTearDownHelper, SearchHelper searchHelper, ProjectsPage projectsPage)
     {
       _bOMHelper = bOMHelper;

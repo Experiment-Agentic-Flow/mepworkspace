@@ -19,14 +19,14 @@ namespace sxui_e2e.Helper
     private BOMDetailPage _bOMDetailPage;
     private BOMListPage _bOMListPage;
     private NavigationPanelPage _navigationPanelPage;
-    private ProjectDetailPage _projectDetailPage;
+    private ProjectDetailsPage _projectDetailPage;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
     private WebDriverManager _webDriverManager;
 
-    public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext,
+    public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailsPage projectDetailPage, ScenarioContext scenarioContext,
       Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WebDriverManager webDriverManager, ProjectHelper projectHelper)
     {
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
@@ -127,7 +127,7 @@ namespace sxui_e2e.Helper
     {
       _bOMListPage.ClickProjectNameBreadCrumb();
       _projectDetailPage.WaitUntilCreateNewBomButtonIsVisible();
-      return _projectDetailPage.ReturnTextTotalBomsCount();
+      return _projectDetailPage.ReturnTotalBomsCount();
     }
   }
 }

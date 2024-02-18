@@ -10,7 +10,7 @@ import { map } from 'rxjs/operators';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
-import { Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { ContactResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -22,6 +22,7 @@ export class OrdersFeatureStateService extends StateService {
   isSendToERPEnabled$: Observable<boolean>;
   isDigitalOrdersEnabled$: Observable<boolean>;
   relationships$: Observable<Paginated<RelationshipResponse>>;
+  contacts$: Observable<Paginated<ContactResponse>>;
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -36,6 +37,7 @@ export class OrdersFeatureStateService extends StateService {
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
     this.relationships$ = this.distributorManagementFacade.relationships$;
+    this.contacts$ = this.distributorManagementFacade.contacts$;
     this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
     this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
   }
@@ -50,6 +52,10 @@ export class OrdersFeatureStateService extends StateService {
 
   loadRelationships(pageNumber: number, pageSize: number, status: string) {
     this.distributorManagementFacade.loadRelationships(pageNumber, pageSize, status);
+  }
+
+  loadContacts(pageNumber: number, pageSize: number, distributorId: string) {
+    this.distributorManagementFacade.loadContacts(pageNumber, pageSize, distributorId);
   }
 
   loadErpRegistrations(distributorId: string, queryType: string) {

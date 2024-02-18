@@ -21,28 +21,29 @@ namespace MEP.automation.documentManager.Helper
       _waitHelper = new WaitHelper(webDriverManager);
     }
 
+    // Clicks the Add button, selects the Upload files option, and uploads a model file
+    public void UploadAModelFileToTheDocumentManager(string modelFileName, ModelFileExtension modelFileExtension)
+    {
+      _webDriverManager.WebDriver.SwitchTo().Frame(0);
+      _documentManagerPage.WaitUntilBlueAddButtonVisible();
+      _documentManagerPage.ClickBlueAddButton();
+      _documentManagerPage.SelectUploadFilesOption();
+      _documentManagerPage.UploadModel(modelFileName, modelFileExtension);
+      _documentManagerPage.IsUploadCompleteTextDisplayed();
+      _webDriverManager.WebDriver.SwitchTo().DefaultContent();
+      Thread.Sleep(30000);
+    }
+
     public void UploadDrawingToDocumentManager(string drawingName)
     {
       _webDriverManager.WebDriver.SwitchTo().Frame(0);
       _waitHelper.PowerNap("large");
       _documentManagerPage.ClickBlueAddButton();
       _waitHelper.PowerNap("medium");
-      _documentManagerPage.ClickUploadDrawingButton();
+      _documentManagerPage.SelectUploadFilesOption();
       _drawingsHelper.UploadAnyDrawingToDocumentManager(drawingName, FileExtension.Png);
       _documentManagerPage.IsUploadCompleteTextDisplayed();
       _webDriverManager.WebDriver.SwitchTo().ParentFrame();
-    }
-
-    public void UploadFromDocumentManagerToJob(string drawingName)
-    {
-      _documentManagerPage.ClickAddDrawingsButton();
-      _waitHelper.PowerNap("large");
-      _documentManagerPage.ClickRootFolder(0);
-      _waitHelper.PowerNap("large");
-      _documentManagerPage.ClickFileItemLabel(0);
-      _waitHelper.PowerNap("large");
-      _documentManagerPage.ClickAddDrawingsConfirmButton();
-      _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
     }
   }
 }

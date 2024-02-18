@@ -17,7 +17,7 @@
 }
 
 #contractors-list-grid {
-  height: calc(100vh - 174px);
+  height: calc(100vh - 200px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -27,6 +27,11 @@
   flex-grow: 1;
   padding-top: 1px;
   overflow-y: auto;
+  
+  .contractors-count {
+    padding: 8px 0 8px 0;
+    font-size: 14px;
+  }
 
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td {

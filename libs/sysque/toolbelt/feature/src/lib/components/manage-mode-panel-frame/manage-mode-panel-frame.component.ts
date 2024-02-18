@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -13,6 +13,7 @@ import {
   IManageModePanelFrameFacade,
   MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 
 @Component({
   selector: 'sysque-manage-mode-panel-frame',
@@ -22,19 +23,19 @@ import {
 export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
+  @Input() key: string;
   @Input() showRootPath: boolean;
-
   categoryList$: Observable<TabDescription[]>;
   fittingsList$: Observable<Item[]>;
   systemInfo$: Observable<SystemInfo[]>;
   state: SysqueElectricalState = new SysqueElectricalState();
   system: string = '';
-  menuItems: any[] =  [
+  menuItems: any[] = [
     { label: 'Create System', disabled: false },
     { label: 'Rename System', disabled: this.system === '' },
     { label: 'Remove System', disabled: this.system === '' },
   ];
-
+  destinationMenuItems: any[] = [ { text: 'Paste' } ];
   isContextMenuVisible: boolean = this.system != '';
   fittingsList: Item[];
   tooltipItems: TooltipItem[] = [];
@@ -46,15 +47,6 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
 
   ngAfterViewInit(): void {
-    this.state = this.isSystemSource
-      ? this.facade.getManageModeSourceState()
-      : this.facade.getManageModeDestinationState();
-    this.system = this.state.selectedSystem;
-    this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
-    ];
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.state.fittingList;
@@ -63,10 +55,36 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
+    this.state = this.isSystemSource
+      ? this.facade.getManageModeSourceState()
+      : this.facade.getManageModeDestinationState();
+    this.systemInfo$ = of(this.state.systemList);
+    this.categoryList$ = of(this.state.categoryList);
+    this.fittingsList = this.state.fittingList;
+    this.fittingsList$ = of(this.state.fittingList);
+    this.menuItems = [
+      { label: 'Create System', disabled: false },
+      { label: 'Rename System', disabled: this.system === '' },
+      { label: 'Remove System', disabled: this.system === '' },
+    ];
+  }
+
+
+  @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
+  onContextMenuShowing(event) {
+    this.contextMenus.forEach((contextMenu) => {
+      if (contextMenu !== event.component) {
+        contextMenu.visible = false;
+      }
+    });
+  }
+
+  onRightClick(e: MouseEvent) {
+    e.preventDefault();
   }
 
   onValueChanged(e: any) {
-    if (e.value === undefined) return;
+    if (e.value === undefined || e.event === undefined) return;
 
     this.state.selectedSystem = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
@@ -80,7 +98,7 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     this.setDefaultCategoryAndFittingList();
   }
 
-  private clearFittingsAndCategories() {
+   clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.categoryList$ = of([]);
@@ -176,32 +194,30 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
     ];
 
-    if (event && event.key === GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE) {
-      this.state = event.newValue && JSON.parse(event.newValue);
-    }
+    const panelStates = [
+      GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE,
+      GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE,
+    ];
 
-    if (event && event.key === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
+    if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state = event.newValue && JSON.parse(event.newValue);
     }
 
     if (event && systemActions.includes(event.key)) {
       this.facade.updateSystemList();
-      this.systemInfo$ = this.facade.selectSystems();  
+      this.systemInfo$ = this.facade.selectSystems();
     }
 
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
-      this.categoryList$ = of([]); 
+      this.categoryList$ = of([]);
       this.fittingsList$ = of([]);
-      this.fittingsList = []; 
-      
+      this.fittingsList = [];
     }
-
   }
 
   updateState() {
     this.isSystemSource
       ? this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state)
       : this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
-
   }
 }
