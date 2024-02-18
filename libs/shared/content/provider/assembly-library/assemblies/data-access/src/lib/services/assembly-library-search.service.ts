@@ -102,17 +102,6 @@ export class AssemblyLibrarySearchService {
     return prunedPath;
   }
 
-  // given an assembly, reload it components as discoveryItems and remap 
-  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
-    const componentIds = assembly.components.map((component) => component.componentId);
-    return this.discoverySearchService.getMultipleItemsDetails(componentIds).pipe(
-      map((items) => {
-        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
-        return assembly;
-      })
-    );
-  }
-
   getAssemblyDetails(assemblyId): Observable<any> {
     return this.getAssembly(assemblyId).pipe(
       switchMap((assembly) => {
@@ -121,6 +110,17 @@ export class AssemblyLibrarySearchService {
     );
   }
 
+  // given an assembly, reload it components as discoveryItems and remap 
+  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
+    const componentList = assembly.components.map((component) => component.componentId);
+    return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
+      map((items) => {
+        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
+        return assembly;
+      })
+    );
+  }
+  
   mapItemDetailsToAssemblyComponents(disoveryItems: DiscoveryItemResponse[], components: LengthCountAssemblyComponent[]) {
     return components.map((component) => {
       // NOTE: This comment and the line that follows will be obsolete soon
