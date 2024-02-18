@@ -13,6 +13,7 @@ export class ManageContentListComponent implements OnInit {
   @Input() isEditModeEnabled: boolean;
   @Input() isPopupVisible: boolean;
   @Input() selectedList: ContentList;
+  @Input() categories: string[]; // will be removed once HON-24982 (Update Manage List Forms Component) is completed
   @Output() closePopup: EventEmitter<boolean> = new EventEmitter();
   @Output() addList: EventEmitter<any> = new EventEmitter();
   @Output() editList: EventEmitter<any> = new EventEmitter();
@@ -50,9 +51,9 @@ export class ManageContentListComponent implements OnInit {
   private checkListExists() {
     const listId = this.isEditModeEnabled ? this.getEditModeSelectedListParentId() : this.getAddModeSelectedListId();
     const listDescriptionValue = this.manageListForm.get('listDescription').value;
-
+    
     this.contentListManagementService
-      .checkListExists(listDescriptionValue, listId)
+      .checkListExists(listDescriptionValue, this.categories, listId)
       .pipe(take(1))
       .subscribe((exists) => {
         const listDescriptionControl = this.manageListForm.get('listDescription');

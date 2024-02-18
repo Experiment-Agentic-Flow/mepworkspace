@@ -520,4 +520,23 @@ describe('ManageContractors Reducer', () => {
       expect(result.priceColumns).toEqual(null);
     });
   });
+
+  describe('reset contractors grid data', () => {
+    it('should reset contractors grid data', () => {
+      const action = ManageContractorsActions.resetContractorsGridData();
+
+      const result = manageContractorsReducer(
+        {
+          contractorDetails: null,
+          distributorBranches: null,
+          relationships: null
+        } as ManageContractorsState,
+        action
+      );
+
+      expect(result.contractorDetails).toEqual(null);
+      expect(result.distributorBranches).toEqual(null);
+      expect(result.relationships).toEqual(null);
+    });
+  });
 });

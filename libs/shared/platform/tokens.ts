@@ -33,7 +33,7 @@ export const PLATFORM_SERVICES_URI = new InjectionToken<string>('PLATFORM_SERVIC
 
 /**
  * @deprecated - Use PLATFORM_SERVICES_URI_FACTORY instead
-**/
+ **/
 export const PLATFORM_SERVICES_NA_URI = new InjectionToken<string>('PLATFORM_SERVICES_NA_URI', {
   providedIn: 'root',
   factory: platformServicesNaTokenFactory,
@@ -131,14 +131,38 @@ export const TRIMBLE_ORGANIZER_API_URI_FACTORY = new InjectionToken<EnvironmentR
   URI factory for the Trimble Connect Ecom API
 **/
 export const TRIMBLE_CONNECT_ECOM_API_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_CONNECT_ECOM_API_URI_FACTORY', {
+    providedIn: 'root',
+    factory: () => (env: string) => {
+      switch (env) {
+        case 'dev':
+        case 'stg':
+          return 'https://ecom.stage.connect.trimble.com';
+        case 'prod':
+          return 'https://ecom.connect.trimble.com';
+        default:
+          throw new Error(`Unsupported environment type: ${env}`);
+      }
+    },
+  }
+);
+
+/**
+  URI factory for the Trimble Connect Files and Folders API
+**/
+export const TRIMBLE_CONNECT_API_URI = new InjectionToken<string>('TRIMBLE_CONNECT_API_URI', {
   providedIn: 'root',
-  factory: () => (env: string) => {
+  factory: () => {
+    const env = inject(ENVIRONMENT_TYPE);
+    const region = inject(ENVIRONMENT_REGION);
+
     switch (env) {
       case 'dev':
       case 'stg':
-        return 'https://ecom.stage.connect.trimble.com';
+        return 'https://app.stage.connect.trimble.com/tc/api/2.0';
       case 'prod':
-        return 'https://ecom.connect.trimble.com';
+        return region === 'EU'
+          ? 'https://app21.connect.trimble.com/tc/api/2.0'
+          : 'https://app.connect.trimble.com/tc/api/2.0';
       default:
         throw new Error(`Unsupported environment type: ${env}`);
     }

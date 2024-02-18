@@ -18,6 +18,7 @@ export interface NumberOptions{
     available: boolean;
     notAvailableReason: string;
     decimalPlaces: number;
+    additionalInfo: string | null;
 }
 
 export enum Phase {

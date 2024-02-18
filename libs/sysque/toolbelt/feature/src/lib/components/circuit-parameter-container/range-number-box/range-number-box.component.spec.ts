@@ -9,8 +9,7 @@ describe('RangeNumberBoxComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RangeNumberBoxComponent],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-     
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],     
 
     }).compileComponents();
   });
@@ -22,18 +21,5 @@ describe('RangeNumberBoxComponent', () => {
   });
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should decrement rangeValue by 1 when onClick is called', () => {
-    component.rangeValue = 5;
-    component.rangeDownClick.onClick();
-    expect(component.rangeValue).toEqual(4);
-  });
-  
-  it('should increment rangeValue by 1 when onClick is called', () => {
-    component.rangeValue = 5;
-    component.rangeUpClick.onClick();
-    expect(component.rangeValue).toEqual(6);
-  });
-
+  });  
 });

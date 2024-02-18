@@ -11,25 +11,25 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 describe('ManageContentListComponent', () => {
   let component: ManageContentListComponent;
   let fixture: ComponentFixture<ManageContentListComponent>;
-  let contentListManagementService: ContentListManagementService;
 
   beforeEach(async () => {
-    contentListManagementService = MockService(ContentListManagementService);
+    let contentListManagementService = MockService(ContentListManagementService);
     contentListManagementService.checkListExists = () => of(false);
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, 
+      imports: [
+        DevExtremeModule,
+        FormsModule,
+        ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        { provide: ContentListManagementService, useValue: contentListManagementService },
-      ],
+      providers: [{ provide: ContentListManagementService, useFactory: () => contentListManagementService }],
       declarations: [ManageContentListComponent],
     }).compileComponents();
   });
@@ -50,7 +50,7 @@ describe('ManageContentListComponent', () => {
     it('should call closeEstimatePopUp', () => {
       initializeComponent();
 
-      spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.closePopup, 'emit');
 
       component.onClosedPopup();
 
@@ -88,8 +88,8 @@ describe('ManageContentListComponent', () => {
     it('should not close the dialog if the form is invalid', () => {
       initializeComponent();
 
-      spyOnProperty(component.manageListForm, 'valid').and.returnValue(false);
-      spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.manageListForm, 'valid', 'get').mockReturnValue(false);
+      jest.spyOn(component.closePopup, 'emit');
 
       component.onSubmit();
 
@@ -110,8 +110,8 @@ describe('ManageContentListComponent', () => {
 
         component.manageListForm.get('listDescription').setValue('listName');
         component.manageListForm.get('addTopLevelList').setValue(input.addTopLevelListCheckboxValue);
-        spyOn(component.closePopup, 'emit');
-        spyOn(component.addList, 'emit');
+        jest.spyOn(component.closePopup, 'emit');
+        jest.spyOn(component.addList, 'emit');
         component.onSubmit();
 
         expect(component.addList.emit).toHaveBeenCalledWith(mockListData);
@@ -130,8 +130,8 @@ describe('ManageContentListComponent', () => {
       component.selectedList = { id: '1', description: 'test', hasChildren: true } as ContentList;
       component.isEditModeEnabled = true;
       component.manageListForm.get('listDescription').setValue('listName');
-      spyOn(component.closePopup, 'emit');
-      spyOn(component.editList, 'emit');
+      jest.spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.editList, 'emit');
       component.onSubmit();
 
       expect(component.editList.emit).toHaveBeenCalledWith(mockListData);
@@ -143,8 +143,8 @@ describe('ManageContentListComponent', () => {
 
       component.selectedList = { id: '1', description: 'test', hasChildren: true } as ContentList;
       component.isEditModeEnabled = true;
-      spyOn(component.closePopup, 'emit');
-      spyOn(component.editList, 'emit');
+      jest.spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.editList, 'emit');
       component.onSubmit();
 
       expect(component.editList.emit).not.toHaveBeenCalled();
@@ -154,8 +154,8 @@ describe('ManageContentListComponent', () => {
     it('should not emit addList event if the form is invalid and edit mode is disabled', () => {
       initializeComponent();
 
-      spyOn(component.closePopup, 'emit');
-      spyOn(component.addList, 'emit');
+      jest.spyOn(component.closePopup, 'emit');
+      jest.spyOn(component.addList, 'emit');
       component.onSubmit();
 
       expect(component.addList.emit).not.toHaveBeenCalled();
@@ -200,31 +200,50 @@ describe('ManageContentListComponent', () => {
       });
     });
 
-    it('should show warning when list description already exists at the root level', () => {
-      contentListManagementService.checkListExists = () => of(true);
-      initializeComponent();
+    describe('list description already exists', () => {
+      it('should show warning when list description already exists at the root level', () => {
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        contentListManagementService.checkListExists = () => of(true);
+        initializeComponent();
+  
+        const listNameControl = component.manageListForm.get('listDescription');
+        listNameControl.setValue('listName');
+  
+        component.onSubmit();
+  
+        expect(listNameControl.errors).toBeDefined();
+        expect(listNameControl.errors.listExits).toBe(true);
+      });
+  
+      it('should show warning when list description already exists at the sub level', () => {
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        contentListManagementService.checkListExists = () => of(true);
+        initializeComponent();
+  
+        const listNameControl = component.manageListForm.get('listDescription');
+        listNameControl.setValue('listName');
+        component.manageListForm.get('addTopLevelList').setValue(false);
+  
+        component.onSubmit();
+  
+        expect(listNameControl.errors).toBeDefined();
+        expect(listNameControl.errors.listExits).toBe(true);
+      });
 
-      const listNameControl = component.manageListForm.get('listDescription');
-      listNameControl.setValue('listName');
-
-      component.onSubmit();
-
-      expect(listNameControl.errors).toBeDefined();
-      expect(listNameControl.errors.listExits).toBe(true);
-    });
-
-    it('should show warning when list description already exists at the sub level', () => {
-      contentListManagementService.checkListExists = () => of(true);
-      initializeComponent();
-
-      const listNameControl = component.manageListForm.get('listDescription');
-      listNameControl.setValue('listName');
-      component.manageListForm.get('addTopLevelList').setValue(false);
-
-      component.onSubmit();
-
-      expect(listNameControl.errors).toBeDefined();
-      expect(listNameControl.errors.listExits).toBe(true);
+      // should also verify 'listId' but the way this works is going to be reworked by HON-24982 so ignoring for now
+      it('should validate a list exists with specified description, list categories', () => {
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        const checkListExistsSpy = jest.spyOn(contentListManagementService, 'checkListExists').mockReturnValue(of(true));
+        initializeComponent();
+        component.categories = ['category1', 'category2'];
+        const listNameControl = component.manageListForm.get('listDescription');
+        listNameControl.setValue('listName');
+        fixture.detectChanges();
+        
+        component.onSubmit();
+  
+        expect(checkListExistsSpy).toHaveBeenCalledWith('listName', ['category1', 'category2'], undefined);
+      });
     });
   });
 });

@@ -26,12 +26,11 @@ public class QuoteHelper
   private readonly OrderFieldsData _orderFieldsData;
   private readonly OrderHelper _orderHelper;
   private readonly PricingFields _pricingFields;
-  private readonly QuoteDetailPage _quoteDetailPage;
+  private readonly QuoteDetailsPage _quoteDetailPage;
   private readonly QuotesFields _quotesFields;
   private readonly Spinners _spinner;
 
-  public QuoteHelper(BOMDetailPage bOMDetailPage, OrderHelper orderHelper, QuoteDetailPage quoteDetailPage,
-          Spinners spinner)
+  public QuoteHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, OrderHelper orderHelper, QuoteDetailsPage quoteDetailPage, Spinners spinner)
   {
     var orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
     var pricingFieldsDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
@@ -54,6 +53,8 @@ public class QuoteHelper
     _quotesFields = quotesFieldsDataAll[0];
     _spinner = spinner;
   }
+
+  public static string QuoteNumber { get; set; }
 
   public void AssertQuoteDetailPage()
   {
@@ -86,6 +87,7 @@ public class QuoteHelper
     _bOMDetailPage.WaitUntilCreateQuoteButtonClickable();
     _bOMDetailPage.ClickCreateQuoteButton();
     _quoteDetailPage.WaitUntilSaveButtonClickable();
+    QuoteNumber = _quoteDetailPage.ReturnQuoteNumber();
   }
 
   public void DeleteQuote()

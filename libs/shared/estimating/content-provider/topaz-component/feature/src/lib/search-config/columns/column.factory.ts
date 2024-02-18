@@ -27,6 +27,9 @@ export class ColumnFactory {
         dataField: 'itemType',
       }),
       createColumnOptions({
+        dataField: 'installationType'
+      }),
+      createColumnOptions({
         dataField: 'manufacturerName',
       }),
       createColumnOptions({

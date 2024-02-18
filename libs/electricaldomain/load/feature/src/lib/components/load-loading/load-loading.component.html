@@ -5,9 +5,13 @@
 
     <div class="common-nav-list-item" style="padding: 16px 0px 0px 0px;">
         <!--Design Current-->
-        <div class="modus-text-input" style="width:160px;">
+        <div class="modus-text-input" style="width:170px;">
             <div>
                 <label class="common-content-area-section-header-text">{{ getStringDesignCurrent() }}</label>
+                <mat-icon *ngIf="showDesignCurrentAdditionalInfo()" id="designCurrentAdditionalInfo" class="modus-icons help-icon"
+                    style="padding-left:8px;" matTooltip="{{loadingOptions!.current.additionalInfo}}"
+                    matTooltipClass="large-tooltip">help
+                </mat-icon>
             </div>
             <div class="input-container medium" [ngClass]="{'error' : isValidDesignCurrent === false }">
                 <input id="designCurrentA" inputmode="numeric" type="number" maxlength="10" placeholder="Design Current"
@@ -20,8 +24,20 @@
                 {{loadingOptions!.current.maxValue | number: '1.2-2'}} A.</label>
         </div>
 
+        <!--True Power-->
+        <div class="modus-text-input" style="width:160px;" [ngClass]="{'disabled': !hasVoltage()}">
+          <div>
+            <label class="common-content-area-section-header-text">{{ getStringCalculatedTruePower() }}</label>
+          </div>
+          <div class="input-container medium" [ngClass]="{'error' : !isValidTruePower && hasVoltage()}">
+            <input id="truePower" name="calculatedTruePower" placeholder="True Power" [(ngModel)]="calculatedTruePower"
+              (change)="onUpdateTruePower()" />
+          </div>
+          <label *ngIf="!isValidTruePower && hasVoltage()" class="sub-text error">{{getStringCalculatedTruePowerError()}}</label>
+        </div>
+
         <!--Power Factor-->
-        <div class="modus-text-input" style="width:160px;">
+        <div class="modus-text-input" style="width:170px;">
             <div>
                 <label class="common-content-area-section-header-text">{{ getStringPowerFactor() }}</label>
             </div>
@@ -37,7 +53,7 @@
         </div>
 
         <!--Third Harmonic-->
-        <div class="modus-text-input" style="width:160px;">
+        <div class="modus-text-input" style="width:170px;">
             <div>
                 <label class="common-content-area-section-header-text">{{ getStringThirdHarmonic() }}</label>
             </div>

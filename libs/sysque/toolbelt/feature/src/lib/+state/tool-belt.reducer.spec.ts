@@ -2,21 +2,21 @@
  * Copyright © 2023 Trimble Inc. All rights reserved.
  */
 
-import { InitializeHangerSpecificationsSuccess, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction,
-  setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess,UpdateSystemInfoSuccess, getFittingsListActionSuccess,
-  UpdateRootPathSuccess,InitializeRootPathSuccess, updateOnlyFittingSuccess,initializeProjectListSuccess,initializeWireFillListSuccess,
-  getProcessFittingStatusSuccess, getSystemTypeSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, InitializeDockableVariablesSuccess,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess,} from './toolbelt.actions';
+import {
+  InitializeHangerSpecificationsSuccess, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroupsSuccess, ShowSysquePopupAction,
+  setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
+  UpdateRootPathSuccess, InitializeRootPathSuccess, updateOnlyFittingSuccess, initializeProjectListSuccess, initializeWireFillListSuccess,
+  getProcessFittingStatusSuccess, checkPanelSystemSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, GetHangerAndClearanceValuesSuccess,
+  updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess,
+} from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
-import { CurateSearchVm } from '../models/curate-search-vm';
 import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../../data-access/src/lib/domain/tab-description';
 import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reducer';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { FittingTreeView } from '../models/fitting-tree-view-vm';
-import { ResultInformation } from '../models/result-information';
 import { BooleanObject } from '../models/boolean-object';
+import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -230,9 +230,9 @@ describe('ToolBelt Reducer', () => {
     expect(result.processStatus).toEqual(status);
   });
 
-  it('should handle getSystemTypeSuccess', () => {
+  it('should handle checkPanelSystemSuccess', () => {
     const isPanelType: BooleanObject = { value: false };
-    const action = getSystemTypeSuccess({ isPanelType });
+    const action = checkPanelSystemSuccess({ isPanelType });
     const result = toolbeltReducer(initialState, action);
     expect(result.isCableTaryType).toEqual(isPanelType);
   });
@@ -251,9 +251,9 @@ describe('ToolBelt Reducer', () => {
     expect(result.circuitList).toEqual(circuitList);
   });
 
-  it('should handle InitializeDockableVariablesSuccess', () => {
+  it('should handle GetHangerAndClearanceValuesSuccess', () => {
     const itemList = [];
-    const action = InitializeDockableVariablesSuccess({ itemList });
+    const action = GetHangerAndClearanceValuesSuccess({ itemList });
     const result = toolbeltReducer(initialState, action);
     expect(result.dockVariables).toEqual(itemList);
   });
@@ -277,5 +277,12 @@ describe('ToolBelt Reducer', () => {
     const action = updateOnlyFittingSuccess({ isOnlyFittingUpdated });
     const result = toolbeltReducer(initialState, action);
     expect(result.updated).toEqual(isOnlyFittingUpdated);
+  });
+
+  it('should handle checkInvalidShortcutsSuccess', () => {
+    const invalidShortcut = ElectricalSettingsReturnCodes.Success
+    const action = CheckInvalidShortcutsSuccess({ invalidShortcut });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.invalidShortcut).toEqual(invalidShortcut);
   });
 });

@@ -2,7 +2,6 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.DrawingData;
-using liveCount_e2e.TestData.Canvas;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Helper;
@@ -16,6 +15,7 @@ using System.IO;
 using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
+using liveCount_e2e.TestData.DefaultDrawingScales;
 
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 {
@@ -43,15 +43,15 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
     private static List<AnnotationProperties> annotationProperties = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"));
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static List<DrawingScale> drawingScale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
     private AnnotationProperties annotationPropertiesImperialCustomLayerStyle = annotationProperties[45];
     private AnnotationProperties annotationPropertiesImperialDefaultLayerStyle = annotationProperties[0];
     private AnnotationProperties annotationPropertiesMetricCustomLayerStyle = annotationProperties[46];
     private AnnotationProperties annotationPropertiesMetricDefaultLayerStyle = annotationProperties[1];
     private CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
     private DrawingData drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
-    private DrawingScale imperialScales = drawingScale[0];
-    private DrawingScale metricScales = drawingScale[1];
+    private DefaultDrawingScales imperialScales = scales[2];
+    private DefaultDrawingScales metricScales = scales[3];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
