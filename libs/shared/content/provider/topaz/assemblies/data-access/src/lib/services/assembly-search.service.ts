@@ -59,17 +59,6 @@ export class AssemblySearchService {
     return this.httpClient.get<LengthCountAssemblyDetail>(url);
   }
 
-  // given an assembly, reload it components as discoveryItems and remap 
-  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
-    const componentIds = assembly.components.map((component) => component.componentId);
-    return this.discoverySearchService.getMultipleItemsDetails(componentIds).pipe(
-      map((items) => {
-        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
-        return assembly;
-      })
-    );
-  }  
-
   getAssemblyDetails(assemblyId): Observable<any> {
     return this.searchLengthCountAssembly(assemblyId).pipe(
       switchMap((assembly) => {
@@ -78,6 +67,17 @@ export class AssemblySearchService {
     );
   }
 
+  // given an assembly, reload it components as discoveryItems and remap 
+  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
+    const componentList = assembly.components.map((component) => component.componentId);
+    return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
+      map((items) => {
+        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
+        return assembly;
+      })
+    );
+  }
+  
   mapItemDetailsToAssemblyComponents(disoveryItems: DiscoveryItemResponse[], components: LengthCountAssemblyComponent[]) {
     return components.map((component) => {
       return discoveryItemMapper.mapFromDiscoveryItemResponse(
