@@ -124,6 +124,7 @@ describe('LibraryTakeoffEffects', () => {
         catalogNumber: 'cat-no',
         itemDescription: 'description',
         itemType: 'item-type',
+        installationType: 'installation-type',
         measureType: ItemMeasureType.Count,
         manufacturerName: 'Trimble',       
       };
@@ -141,6 +142,7 @@ describe('LibraryTakeoffEffects', () => {
             catalogNumber: 'cat-no',
             description: 'description',
             itemType: 'item-type',
+            installationType: 'installation-type',
             measureType: ItemMeasureType.Count,
             manufacturer: 'Trimble',            
           } as any,

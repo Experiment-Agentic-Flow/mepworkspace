@@ -38,6 +38,7 @@ export interface EstimateLineItem {
   manufacturer: string;
   material: string;
   measureType?: ItemMeasureType;
+  installationType?: string;
   netPrice: number;
   origin: Origin;
   priceQuantity: number;
