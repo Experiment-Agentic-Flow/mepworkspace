@@ -11,11 +11,11 @@
     "browseFiles": "Bestanden doorbladeren",
     "searchByDrawingName": "Op tekeningnaam zoeken",
     "uploaded": "Geüpload",
-    "takeOffWithDrawings": "[Takeoff with drawings]",
-    "takeOffWithoutDrawings": "[Takeoff without drawings]",
+    "takeOffWithDrawings": "Hoeveelheden bepalen met tekeningen",
+    "takeOffWithoutDrawings": "Hoeveelheden bepalen zonder tekeningen",
     "continue": "Doorgaan",
-    "selectSystems": "[Next: Systems]",
-    "nextTakeOff": "[Next: Begin Takeoff]",
+    "selectSystems": "Volgende: Systemen",
+    "nextTakeOff": "Volgende: Start hoeveelheden bepalen",
     "noScaleSet": "Geen schaal ingesteld"
   },
   "takeoff": {

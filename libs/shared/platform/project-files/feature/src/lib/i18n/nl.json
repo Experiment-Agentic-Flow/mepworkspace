@@ -8,9 +8,9 @@
 		}
 	},
 	"uploadImagesToConnect": {
-		"acceptedImageTypes": "[Only PNG, JPG or JPEG files can be uploaded.]",
+		"acceptedImageTypes": "Alleen PNG-, JPG- of JPEG-bestanden kunnen worden geüpload.",
 		"toast": {
-			"getOrCreateImageFolderError": "[Image(s) could not be uploaded to the LiveCount Images folder in the current Trimble Connect project. Please try again.]"
+			"getOrCreateImageFolderError": "Afbeelding(en) konden niet worden geüpload naar de LiveCount afbeeldingen map in het huidige Trimble Connect project. Probeer het opnieuw."
 		}
 	}
 }
