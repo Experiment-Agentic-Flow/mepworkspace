@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ManageModePanelFrameComponent } from './manage-mode-panel-frame.component';
+import {  ManageModeSrcPanelFrameComponent } from './manage-mode-src-panel-frame.component';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -12,7 +12,7 @@ import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { QueryList } from '@angular/core';
 
 describe('ManageModePanelFrameComponent', () => {
-  let component: ManageModePanelFrameComponent;
+  let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
 
   beforeEach(() => {
@@ -29,11 +29,11 @@ describe('ManageModePanelFrameComponent', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        ManageModePanelFrameComponent,
+        ManageModeSrcPanelFrameComponent,
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade }
       ]
     });
-    component = TestBed.inject(ManageModePanelFrameComponent);
+    component = TestBed.inject(ManageModeSrcPanelFrameComponent);
   });
 
   it('should initialize state on ngOnInit', () => {

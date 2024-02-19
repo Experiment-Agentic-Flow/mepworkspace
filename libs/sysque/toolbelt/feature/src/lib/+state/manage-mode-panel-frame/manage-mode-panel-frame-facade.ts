@@ -12,11 +12,14 @@ import { BackendService } from "../../../../../utils/src/lib/sysque-backend/back
 import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { selectSystemInfo } from "../tool-belt.selector";
+import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { TooltipItemInfo } from "libs/sysque/toolbelt/utils/src/lib/common-helper/tooltip-item-info";
 
 @Injectable({providedIn:'root'})
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
 
     constructor(private store:Store, private localStorageService:LocalStorageService,private backendService:BackendService, private stateManager: SystemStateManager){}
+  
 
     selectSystemsForDestination(): Observable<SystemInfo[]> {
         return this.stateManager.selectSystemsForDestination();
@@ -114,5 +117,9 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
     selectSystems():Observable<SystemInfo[]>{
        const state = this.stateManager.getAddFittingModeState();
         return of(state.systemList)
+    }
+
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
+        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
     }
 }

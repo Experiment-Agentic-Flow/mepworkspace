@@ -210,3 +210,11 @@
   position: absolute !important;
   bottom: 70px !important;
 }
+
+::ng-deep .dx-menu-base .dx-menu-items-container {
+  list-style-type: none;
+  display: grid;
+  white-space: nowrap;
+  cursor: pointer;
+  gap: 8px;
+}
