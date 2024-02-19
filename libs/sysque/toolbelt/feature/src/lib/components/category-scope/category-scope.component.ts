@@ -46,6 +46,7 @@ export class CategoryScopeComponent {
   // this one can be any, 
   // because will be used in the clearTimeout-browser-function 
   tooltipTimeout: any; 
+  showTooltip: boolean = true;
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, public zone: NgZone) {}
 
 
@@ -61,6 +62,7 @@ export class CategoryScopeComponent {
         this.isMenuUpdated = false;
       }
     });
+    this.showTooltip = true;
 
     this.fittingsList?.forEach((fitting) => {
       fitting.tooltipVisible = false;
@@ -77,6 +79,7 @@ export class CategoryScopeComponent {
   @HostListener('document:contextmenu', ['$event'])
   onDocumentRightClick(event: MouseEvent) {
     this.isMenuUpdated = false;
+    this.showTooltip = false;
   }
 
   updateMenuItems(item: Item){
@@ -107,6 +110,7 @@ export class CategoryScopeComponent {
         contextMenu.visible = false;
       }
     });
+    this.showTooltip = false;
   }
 
   onContextMenuItemClick($event, item: Item, i: number) {
@@ -203,8 +207,7 @@ export class CategoryScopeComponent {
       case true: { item.borderColor = '2px solid #005FB8'; break; }
       case false: { item.borderColor = 'none'; break; }
     }
-    this.fittingsList[i] = item;
-    this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+    this.updateTootltip(item.description, i);
   }
 
   caseNotAvailable(itemName: string){
@@ -254,7 +257,7 @@ export class CategoryScopeComponent {
         }
         this.tooltipTimeout = setTimeout(() => {
           this.fittingsList[i].tooltipVisible = true;
-        }, 500);
+        }, 1000);
       }
     }
   }
