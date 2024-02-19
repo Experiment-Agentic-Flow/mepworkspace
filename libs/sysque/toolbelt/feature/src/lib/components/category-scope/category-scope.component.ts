@@ -46,7 +46,7 @@ export class CategoryScopeComponent {
   // this one can be any, 
   // because will be used in the clearTimeout-browser-function 
   tooltipTimeout: any; 
-  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) private categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
+  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, public zone: NgZone) {}
 
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -112,82 +112,124 @@ export class CategoryScopeComponent {
   onContextMenuItemClick($event, item: Item, i: number) {
     switch ($event.itemData.text.toLowerCase()) {
       case 'download latest fitting': {
-        this.isLoading = true;
-        this.loadingMessage = item.description;
-        this.showClose = false;
-        this.alertType = AlertType.Info;
-        this.alertMessage = "<strong>Downloading</strong>" + "  " + item.description;
-        this.downloadProgress = 10;
-        const intervalId = setInterval(() => {
-          this.zone.run(() => {
-            this.downloadProgress = (this.downloadProgress || 0) + 20;
-            if (this.downloadProgress >= 100) {
-              clearInterval(intervalId); 
-              this.isError = !this.categoryFacade.downloadFitting(item.id);
-              if (!this.isError) {
-                this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
-                for (let index = 0; index < this.fittings.length; index++) {
-                  if (this.fittings[index].description === item.description) {
-                    this.fittingsList[i] = this.fittings[index];
-                    this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
-                  }
-                }
-              }else{
-                this.dialogTitle = 'Unable to download latest fitting';
-                this.dialogBody = 'Unable to download latest fitting... Please contact administrator';
-              }
-              this.isLoading = false;
-            }
-          });
-        }, 1500);
-        
+        this.downloadFittingLogic(item, i);
         break;
       }
       case 'set as default':
       case 'remove default': {
-        const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem, selectedTab: this.defaultCategory};
-        const isDefault = $event.itemData.text.toLowerCase() === 'set as default';
-        const result: SetRemoveDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
-        switch (result) {
-          case SetRemoveDefaultReturnCodes.SetAsDefault:
-          case SetRemoveDefaultReturnCodes.RemoveAsDefault: {
-            item.isDefault = isDefault;
-            switch (item.isDefault){
-              case true: { item.borderColor = '2px solid #005FB8'; break; }
-              case false: { item.borderColor = 'none'; break; }
-            }
-            this.fittingsList[i] = item;
-            this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
-            break;
-          }
-          case SetRemoveDefaultReturnCodes.NotAvailable:{
-            this.isError = true;
-            this.dialogTitle = 'Setting default position';
-            this.dialogBody = item.name + ' not available to set Default Position.';
-            break;
-          }
-          case SetRemoveDefaultReturnCodes.NoSystemDef:{
-            this.isError = true;
-            this.dialogTitle = 'Setting default position';
-            this.dialogBody = 'No SystemDef available.';
-            break;
-          }
-          case SetRemoveDefaultReturnCodes.Error: {
-            this.isError = true;
-            this.dialogTitle = 'Setting default position';
-            this.dialogBody = 'Error encountered while setting default position. Please try again.';
-            break;
-          }
-        }
-        console.log("Set/remove default: ", result, item.isDefault);
+        this.setRemoveDefaultLogic($event, item, i);
         break;
       }
     }
   }
 
+  //#region Download fitting logic
+
+  downloadFittingLogic(item: Item, i: number) {
+    this.setDialogProperties(item.description);
+    this.downloadProgress = 10;
+    const intervalId = setInterval(() => {
+      this.zone.run(() => {
+        this.downloadProgress = (this.downloadProgress || 0) + 20;
+        if (this.downloadProgress >= 100) {
+          clearInterval(intervalId); 
+          this.isError = !this.categoryFacade.downloadFitting(item.id);
+          if (!this.isError) {
+            this.updateTootltip(item.description, i);
+          }else{
+            this.setErrorDialogMessages();
+          }
+          this.isLoading = false;
+        }
+      });
+    }, 1500);
+  }
+
+  setDialogProperties(itemDescription: string) {
+    this.isLoading = true;
+    this.loadingMessage = itemDescription;
+    this.showClose = false;
+    this.alertType = AlertType.Info;
+    this.alertMessage = "<strong>Downloading</strong>" + "  " + itemDescription;
+  }
+
+  updateTootltip(itemDescription: string, i: number){
+    this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
+    for (let index = 0; index < this.fittings.length; index++) {
+      if (this.fittings[index].description === itemDescription) {
+        this.fittingsList[i] = this.fittings[index];
+        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+      }
+    }
+  }
+
+  setErrorDialogMessages(){
+    this.dialogTitle = 'Unable to download latest fitting';
+    this.dialogBody = 'Unable to download latest fitting... Please contact administrator';
+  }
+
+  //#endregion
+
+  //#region Set/Remove default logic
+
+  setRemoveDefaultLogic($event, item: Item, i: number){
+    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem, selectedTab: this.defaultCategory};
+    const isDefault = $event.itemData.text.toLowerCase() === 'set as default';
+    const result: SetRemoveDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
+    switch (result) {
+      case SetRemoveDefaultReturnCodes.SetAsDefault:
+      case SetRemoveDefaultReturnCodes.RemoveAsDefault: {
+        this.casesSetOrRemoveDefault(item, i, isDefault);
+        break;
+      }
+      case SetRemoveDefaultReturnCodes.NotAvailable:{
+        this.caseNotAvailable(item.name);
+        break;
+      }
+      case SetRemoveDefaultReturnCodes.NoSystemDef:{
+        this.caseNoSystemDef();
+        break;
+      }
+      case SetRemoveDefaultReturnCodes.Error: {
+        this.caseError();
+        break;
+      }
+    }
+  }
+
+  casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean){
+    item.isDefault = isDefault;
+    switch (item.isDefault){
+      case true: { item.borderColor = '2px solid #005FB8'; break; }
+      case false: { item.borderColor = 'none'; break; }
+    }
+    this.fittingsList[i] = item;
+    this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+  }
+
+  caseNotAvailable(itemName: string){
+    this.isError = true;
+    this.dialogTitle = 'Setting default position';
+    this.dialogBody = itemName + ' not available to set Default Position.';
+  }
+
+  caseNoSystemDef(){
+    this.isError = true;
+    this.dialogTitle = 'Setting default position';
+    this.dialogBody = 'No SystemDef available.';
+  }
+
+  caseError(){
+    this.isError = true;
+    this.dialogTitle = 'Setting default position';
+    this.dialogBody = 'Error encountered while setting default position. Please try again.';
+  }
+
+  //#endregion
+
   handleComplete(e) {
     alert('Completed');
-}
+  }
 
   onOkClick(){
     this.isError = false;
@@ -226,23 +268,5 @@ export class CategoryScopeComponent {
       }
     }
   }
-
-  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
-    let tooltipItems = [
-      { header: 'FittingType', value: fittingItem.fittingType , valueAsArray:[]},
-      { header: 'Angle', value: fittingItem.angle , valueAsArray:[]},
-      { header: 'Connectors', value: fittingItem.connectors , valueAsArray:[]},
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray:[] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer , valueAsArray:[]},
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray:[] },
-      { header: 'Shape', value: fittingItem.shape , valueAsArray:[]},
-      { header: 'Length', value: fittingItem.lengthTooltip , valueAsArray:[]},
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray:[]},
-      { header: 'Service Color', value: fittingItem.serviceColor , valueAsArray:[]},
-      { header: 'Lead Length', value: fittingItem.leadLength , valueAsArray:[]},
-      { header: 'Bend Radius', value: fittingItem.bendRadius , valueAsArray:[]}
-    ];
-    return tooltipItems = tooltipItems.filter(x => x.value !== '' && x.value !== null && x.value !== undefined);
-}
 
 }

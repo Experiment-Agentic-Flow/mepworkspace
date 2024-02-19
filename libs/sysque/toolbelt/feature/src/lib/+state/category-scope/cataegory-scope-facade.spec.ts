@@ -2,6 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
@@ -13,7 +14,8 @@ describe('CategoryScopeFacade', () => {
       localStorageUpdate$: new BehaviorSubject<string>('test'),
     };
     backendServiceMock = {
-      downloadFitting: jest.fn()
+      downloadFitting: jest.fn(),
+      setRemoveDefaultFitting: jest.fn(),
     }
     facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock);
   });
@@ -63,7 +65,10 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -116,7 +121,10 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -170,7 +178,10 @@ describe('CategoryScopeFacade', () => {
       noOverride: false,
       isEditViewSettings: false,
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -224,7 +235,10 @@ describe('CategoryScopeFacade', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -278,7 +292,10 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -336,11 +353,28 @@ describe('CategoryScopeFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item);
 
     expect(result.length).toBeGreaterThan(0);
+  });
+
+  it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
+    const itemName: string = 'name';
+    const menuItemFitting: MenuItemsFittingsConfig = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      selectedTab: 'tab'
+    };
+    const isDefault: boolean = true;
+
+    facade.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+
+    expect(backendServiceMock.setRemoveDefaultFitting).toHaveBeenCalled();
   });
 });

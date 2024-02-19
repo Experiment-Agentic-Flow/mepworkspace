@@ -49,7 +49,10 @@ describe('TooltipItemInfo', () => {
           isSysQueConnectOn: false,
           offSetType: '',
           bendType: '',
-          specId: ""
+          specId: "",
+          defaultFor: "",
+          position: "",
+          borderColor: ""
         };
     
         const result: TooltipItem[] = tooltipItemInfo.getTooltipItemInfo(item);

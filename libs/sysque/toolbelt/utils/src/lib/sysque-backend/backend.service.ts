@@ -16,7 +16,6 @@ import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/li
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemsFittingsConfig } from '../../../../data-access/src/lib/domain/menu-items-fittings-config';
 import { SetRemoveDefaultReturnCodes } from '../../../../feature/src/lib/models/set-remove-default-return-codes';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Injectable({
   providedIn: 'root',

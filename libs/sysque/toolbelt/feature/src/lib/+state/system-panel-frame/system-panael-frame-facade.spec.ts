@@ -162,7 +162,10 @@ describe('SystemPanelFrameFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
 
     const result = facade.getTooltipItemInfo(item);
@@ -347,7 +350,7 @@ describe('SystemPanelFrameFacade', () => {
     });
   });
 
-  it('should call backendService.downloadMissingFamilies and return the result', () => {
+  it('should call backendService.downloadUnreferencedFamilies and return the result', () => {
     const system: string = "testSystem";
     const spy = jest.spyOn(facade, 'downloadUnreferencedFamilies').mockReturnValue(true);
 

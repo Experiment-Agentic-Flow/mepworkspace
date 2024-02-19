@@ -188,6 +188,9 @@ describe('ToolBelt Reducer', () => {
         offSetType: '',
         bendType: '',
         specId: '',
+        borderColor: '',
+        defaultFor: '',
+        position: '', 
       },
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
