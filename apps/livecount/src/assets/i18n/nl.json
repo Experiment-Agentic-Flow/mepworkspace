@@ -51,10 +51,10 @@
 		"noDrawing": "Geen tekening"
 	},
 	"status": {
-		"draft": "[Draft]",
-		"lost": "[Lost]",
-		"pending": "[Pending]",
-		"won": "[Won]"
+		"draft": "Concept",
+		"lost": "Verloren",
+		"pending": "In afwachting",
+		"won": "Gewonnen"
 	},
 	"graphicalTakeoff": {
 		"drawingScale": {
@@ -200,11 +200,11 @@
 			"home": "Home",
 			"help": "Help",
 			"profile": "Profiel",
-			"mcaaTokenExpired": "[MCAA token expired]"
+			"mcaaTokenExpired": "MCAA token verlopen"
 		},
 		"companySettings": "Bedrijfsinstellingen",
 		"inviteOthersToThisProject": "Anderen uitnodigen voor dit project",
-		"changeAssociatedProject": "[Change Associated Project]"
+		"changeAssociatedProject": "Gekoppeld project wijzigen"
 	},
 	"subJob": {
 		"selectSubJob": "Sub job selecteren",

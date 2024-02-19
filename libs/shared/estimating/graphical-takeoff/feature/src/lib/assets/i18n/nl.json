@@ -1,7 +1,7 @@
 {
   "annotationGroupsSelected": "annotatiegroepen geselecteerd. ",
   "annotationLinkToast": {
-    "toastContent": "[Select an annotation to link to your Audit Trail item]",
+    "toastContent": "Selecteer een annotatie om te linken aan je Audit Trail-item",
     "linkButton": "Linken",
     "cancelButton": "Annuleren"
   },
