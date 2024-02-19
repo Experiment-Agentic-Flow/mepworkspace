@@ -76,8 +76,8 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.tryCreateList),
       exhaustMap((action) => {
-        //TODO - this doesn't allow the creation of the same root folder, should be fixed by https://jira.trimble.tools/browse/HON-25138
-        return this.contentListManagementService.checkListExists(action.contentList.description, action.contentList.parentId).pipe( 
+        const categories = [action.categories.rootIdentifier, action.categories.region];
+        return this.contentListManagementService.checkListExists(action.contentList.description, categories, action.contentList.parentId).pipe( 
           map((exists) => {
             if (exists) {
               this.toastService.error(this.translocoService.translate('assemblies.manageList.createNewListFailure'));
