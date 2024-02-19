@@ -174,6 +174,24 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
+  manageEstimate$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(HcuiEstimateActions.manageEstimate),
+    switchMap((action) => {
+      return this.estimateDataService.getEstimate(action.id).pipe(
+        map((data) => {
+          return HcuiEstimateActions.manageEstimateSuccess({ managedEstimate: data });
+        }),
+        catchError((error) => {
+          console.error('Manage Estimate Error', error);
+          this.apiErrorRaise(error, 'manageEstimate');
+          return of(HcuiEstimateActions.manageEstimateFailure({ error }));
+        })
+      );
+    })
+  )
+);
+
   addProjectNameOnEditEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.editEstimateSuccess),

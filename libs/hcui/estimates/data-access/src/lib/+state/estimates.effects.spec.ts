@@ -538,6 +538,43 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
+  describe('manageEstimate$', () => {
+    it('should call EstimateDataService and emit manageEstimateSuccess if the estimate was successfully retrieved', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const estimate = { id: 'estimate-1', projectId: 'project-id' } as HcuiEstimate;
+      const serviceSpy = spyOn(serviceStub, 'getEstimate').and.returnValue(of(estimate));
+
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.manageEstimate({ id: estimate.id }),
+      });
+
+      expect(subject.manageEstimate$).toBeObservable(
+        hot('a', { a: HcuiEstimateActions.manageEstimateSuccess({ managedEstimate: estimate }) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call EstimateDataService, emit manageEstimateFailure and call apiErrorRaise if the estimate was not successfully retrieved', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const errorMessage = { message: 'Server error' } as ErrorEvent;
+      const serviceSpy = spyOn(serviceStub, 'getEstimate').and.returnValue(throwError(errorMessage));
+      const spyApiErrorRaise = spyOn(subject as any, 'apiErrorRaise');
+
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.manageEstimate({ id: 'id'}),
+      });
+
+      expect(subject.manageEstimate$).toBeObservable(
+        hot('a', { a: HcuiEstimateActions.manageEstimateFailure({ error: errorMessage }) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(spyApiErrorRaise).toHaveBeenCalledTimes(1);
+      expect(spyApiErrorRaise).toHaveBeenCalledWith(errorMessage, 'manageEstimate');
+    });
+  });
+
   describe('addProjectNameOnEditEstimateSuccess$', () => {
     it('should add projectName to the updated estimate after editEstimateSuccess', () => {
       projectsFacade.allUserProjects$ = of([

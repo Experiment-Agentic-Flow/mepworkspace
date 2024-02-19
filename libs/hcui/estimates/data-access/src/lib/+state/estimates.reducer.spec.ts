@@ -367,21 +367,6 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('unloadEstimate', () => {
-    it('should set loadedEstimate to null', () => {
-      const state = {
-        loadedEstimate: {
-          id: 'estimate-id-1',
-          name: 'latest-estimate-1',
-        } as Estimate,
-      } as HcuiEstimatesState;
-
-      const result = reducer(state, HcuiEstimateActions.unloadEstimate());
-
-      expect(result.loadedEstimate).toBeNull;
-    });
-  });
-
   describe('editEstimateSuccess', () => {
     it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on createEstimateSuccess', () => {
       const state = {
@@ -397,6 +382,37 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.isSpinnerVisible).toEqual(false);
       expect(result.pendingEstimate).toEqual(null);
       expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+    });
+  });
+
+  describe('manageEstimateSuccess', () => {
+    it('should set managedEstimate', () => {
+      const state = {
+        managedEstimate: null,
+      } as HcuiEstimatesState;
+      const estimate = {
+        id: 'estimate-id-1',
+        name: 'latest-estimate-1',
+      } as HcuiEstimate;
+
+      const result = reducer(state, HcuiEstimateActions.manageEstimateSuccess({ managedEstimate: estimate }));
+
+      expect(result.managedEstimate).toEqual(estimate);
+    });
+  });
+
+  describe('clearManagedEstimate', () => {
+    it('should set managedEstimate to null', () => {
+      const state = {
+        managedEstimate: {
+          id: 'estimate-id-1',
+          name: 'latest-estimate-1',
+        } as HcuiEstimate,
+      } as HcuiEstimatesState;
+
+      const result = reducer(state, HcuiEstimateActions.clearManagedEstimate());
+
+      expect(result.managedEstimate).toBeNull;
     });
   });
 });

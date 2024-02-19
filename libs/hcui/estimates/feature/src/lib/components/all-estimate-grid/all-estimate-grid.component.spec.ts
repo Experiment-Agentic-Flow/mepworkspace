@@ -61,7 +61,7 @@ describe('HcuiAllEstimateGridComponent', () => {
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
-    estimatesFacade.loadedEstimate$ = of(null);
+    estimatesFacade.managedEstimate$ = of(null);
 
     TestBed.configureTestingModule({
       imports: [
@@ -152,11 +152,11 @@ describe('HcuiAllEstimateGridComponent', () => {
     expect(component.isDataLoaded).toBeFalsy();
   });
 
-  it('should show edit estimate dialog and load estimate data in it when an estimate has been loaded on edit', () => {
+  it('should show edit estimate dialog and load managed estimate data in it', () => {
     const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: 'project-id' } as Estimate;
 
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    estimatesFacade.loadedEstimate$ = of(selectedEstimate);
+    estimatesFacade.managedEstimate$ = of(selectedEstimate);
 
     initComponent();
 
@@ -253,14 +253,14 @@ describe('HcuiAllEstimateGridComponent', () => {
   });
 
   describe('onEditEstimate', () => {
-    it('should call loadEstimate from estimatesFacade in order to load the estimate data in manage estimate dialog', () => {
+    it('should call manageEstimate from estimatesFacade in order to load the estimate data in manage estimate dialog', () => {
       initComponent();
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       const estimate = new HcuiEstimateViewModel('test-user');
 
       component.onEditEstimate(estimate);
 
-      expect(estimatesFacade.loadEstimate).toHaveBeenCalledOnceWith(estimate.id);
+      expect(estimatesFacade.manageEstimate).toHaveBeenCalledOnceWith(estimate.id);
     });
   });
 
@@ -283,13 +283,28 @@ describe('HcuiAllEstimateGridComponent', () => {
       expect(component.isNewEstimate).toBeFalsy();
     });
 
-    it('should unload the selected estimate by calling estimatesFacade.unloadEstimate', () => {
+    it('should clear the previously managed estimate by calling estimatesFacade.clearManagedEstimate', () => {
       initComponent();
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
 
       component.onClosePopup();
 
-      expect(estimatesFacade.unloadEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.clearManagedEstimate).toHaveBeenCalledTimes(1);
     });
+  });
+
+  describe('manage estimate dialog', () => {
+    [true, false].forEach((value) =>
+      it(`should have isPopUpVisible attribute (${value}) when isManageEstimatePopUpVisible is (${value})`, () => {
+        initComponent();
+        component.isManageEstimatePopUpVisible = value;
+        fixture.detectChanges();
+
+        const manageEstimatePopup = fixture.debugElement.query(By.directive(ManageEstimateComponent)).nativeElement;
+        const isPopUpVisible = manageEstimatePopup.getAttribute('ng-reflect-is-pop-up-visible');
+
+        expect(isPopUpVisible).toEqual(value.toString());
+      })
+    );
   });
 });
