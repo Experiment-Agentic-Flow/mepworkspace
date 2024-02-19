@@ -46,6 +46,8 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
           break;
         default:
           this.showLibraryTakeoffPanel = true;
+          //set the current annotation group
+          this.stateService.setCurrentAnnotationGroup(annotationGroup);
           this.libraryTakeoffFacade.takeoffRecommendedLibraryContent(catalog, itemId, annotationGroup);
       }
     });
