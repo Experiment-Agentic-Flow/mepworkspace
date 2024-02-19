@@ -7,7 +7,10 @@ import {
   LuckinsData,
   NECAData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-
+import {
+  LaborValues,
+  LaborUnits
+} from '@hcworkspace/shared/estimating/estimates/model';
 import { LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 
 const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
@@ -43,15 +46,22 @@ const revertComponentSize = (size: string): string => {
 
 const determinePriceLaborDetail = (
   response: DiscoveryItemResponse
-) => {
+): {
+    unitPrice: number,
+    laborHours: number,
+    priceQuantity: number,
+    laborQuantity: number,
+    laborValues: LaborValues,
+    currency: string
+} => {
   let unitPrice: number;
   let laborHours: number;
   let priceQuantity: number;
   let laborQuantity: number;
-  let laborValues: {}; 
+  let laborValues: LaborValues;
   let currency: string;
 
-  laborValues = {}; // HON-25335 - Replace with Map<string, number>
+  laborValues = {} as LaborValues; // HON-25335 - Replace with Map<string, number>
 
   if (response.contributors) {
     // Luckins
@@ -64,7 +74,7 @@ const determinePriceLaborDetail = (
 
     if (luckinsData && luckinsPricing) {
       laborHours = isNaN(+luckinsData.labor) ? undefined : +luckinsData.labor;
-      laborValues['TrimbleLabor'] = laborHours;
+      laborValues[LaborUnits.TrimbleLabor] = laborHours;
       laborQuantity = luckinsPricing.uomQuantity;
       priceQuantity = luckinsPricing.uomQuantity;
       unitPrice = luckinsPricing.list;
@@ -86,7 +96,7 @@ const determinePriceLaborDetail = (
       ?.data as AccubidData;
     if (accubidData) {
       laborHours = accubidData.accubidLabor as number;
-      laborValues['TrimbleLabor'] = laborHours;
+      laborValues[LaborUnits.TrimbleLabor] = laborHours;
       laborQuantity = accubidData.uomQuantity as number;
     }
 
@@ -96,7 +106,7 @@ const determinePriceLaborDetail = (
     if (mcaaLabor) {
       laborHours = mcaaLabor.rates.find((r) => r.type === 'com').value;
       laborQuantity = mcaaLabor.uomQuantity;
-      laborValues['MCAALabor'] = laborHours;
+      laborValues[LaborUnits.MCAALabor] = laborHours;
     }
 
     // NECA Labor
@@ -104,9 +114,9 @@ const determinePriceLaborDetail = (
       ?.data as NECAData;
 
     if (necaData) {
-      laborValues['NECANormal'] = necaData.normalRate;
-      laborValues['NECADifficult'] = necaData.difficultRate;
-      laborValues['NECAVeryDifficult'] = necaData.veryDifficultRate;
+      laborValues[LaborUnits.NECANormal] = necaData.normalRate;
+      laborValues[LaborUnits.NECADifficult] = necaData.difficultRate;
+      laborValues[LaborUnits.NECAVeryDifficult] = necaData.veryDifficultRate;
     }
 
     // The below appears to be attempting to default the price and labor quantities (to match) if one or the other is missing.
@@ -181,6 +191,20 @@ const mapFromDiscoveryItemResponse = (discoveryItem: DiscoveryItemResponse, asse
   return mappedData;
 }
 
+const laborHoursFromLaborValue = (defaultLaborHours: number, laborValues: LaborValues, laborUnits: LaborUnits): number => {
+  let laborHours = defaultLaborHours;
+
+  if ( ! laborValues) {
+    console.log("! laborValues");
+  }
+
+  if (laborUnits && laborValues && Object.values(laborValues).length) {
+    laborHours = laborValues[laborUnits] ?? 0;
+  }
+
+  return laborHours;
+}  
+
 export const discoveryItemMapper = {
   mapToDiscoveryItem,
   mapFromDiscoveryItemResponse,
@@ -188,4 +212,5 @@ export const discoveryItemMapper = {
   componentSize,
   determineModelSources,
   revertComponentSize,
+  laborHoursFromLaborValue
 };
