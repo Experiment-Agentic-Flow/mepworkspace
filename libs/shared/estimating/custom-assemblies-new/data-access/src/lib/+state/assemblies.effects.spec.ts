@@ -29,7 +29,6 @@ import { AssembliesFacade } from './assemblies.facade';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { CONTENT_LIST_ITEM_RESOLVER, ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
@@ -188,6 +187,76 @@ describe('AssembliesEffects', () => {
     });
   });
 
+  describe('tryCreateList$', () => {
+    it('should dispatch an action to createList if the list does not exist', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const mockContentList = { 
+        description: 'List',
+        parentListId: '456',
+      } as any;
+
+      const serviceSpy = jest.spyOn(serviceStub, 'checkListExists').mockReturnValue(of(false));
+      actions$ = hot('-a', {
+        a: AssembliesActions.tryCreateList( {
+          categories: mockCategories, 
+          contentList: mockContentList
+        }),
+      });
+
+      expect(subject.tryCreateList$).toSatisfyOnFlush(() => {
+        expect(subject.tryCreateList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.createList({ categories: mockCategories, contentList: mockContentList }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to createListFailure if the list service call throws an error', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const mockContentList = { id: '123456', description: 'List1' } as ContentList;
+
+      const listServiceResponse = cold('#', null, errorResponse);
+      jest.spyOn(serviceStub, 'checkListExists').mockReturnValue(listServiceResponse);
+        actions$ = hot('-a', {
+          a: AssembliesActions.tryCreateList( {
+            categories: mockCategories, 
+            contentList: mockContentList
+        }),
+      });
+ 
+      expect(subject.tryCreateList$).toBeObservable(
+        hot('-a', { a: AssembliesActions.createListFailure({ error: errorResponse }) })
+      );
+    });
+
+    it('should dispatch an action to createListFailure if the list service call returns false', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(AssembliesEffects);
+
+      const contentList = { id: '123456', description: 'List1' } as ContentList;
+
+      jest.spyOn(serviceStub, 'checkListExists').mockReturnValue(of(true));
+      actions$ = hot('-a', {
+        a: AssembliesActions.tryCreateList({
+          categories: mockCategories,
+          contentList
+        }),
+      });
+
+      expect(subject.tryCreateList$).toBeObservable(
+        hot('-a', { a: AssembliesActions.createListFailure({ error: 'uniqueListNameRequired' }) })
+      );
+    });
+  });
+
   describe('createList$', () => {
     it('should dispatch an action to createListSuccess after success creating list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
@@ -259,8 +328,8 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('editList$', () => {
-    it('should dispatch an action to editListSuccess when list was edited', () => {
+  describe('renameList$', () => {
+    it('should dispatch an action to renameListSuccess when list was edited', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
       const editResponse = of({ id: '123', description: 'New', parentId: 'id' });
@@ -272,15 +341,15 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' }),
       });
 
-      expect(subject.editList$).toSatisfyOnFlush(() => {
-        expect(subject.editList$).toBeObservable(
+      expect(subject.renameList$).toSatisfyOnFlush(() => {
+        expect(subject.renameList$).toBeObservable(
           hot('-a', { a: AssembliesActions.renameListSuccess({ editedListId: '123', newListDescription: 'New' }) })
         );
         expect(serviceSpy).toHaveBeenCalled();
       });
     });
 
-    it('should dispatch an action to editListFailure on error from server', () => {
+    it('should dispatch an action to renameListFailure on error from server', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(AssembliesEffects);
       const errorResponse = new HttpErrorResponse({
@@ -296,8 +365,8 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' }),
       });
 
-      expect(subject.editList$).toSatisfyOnFlush(() => { //TODO rename to editList
-        expect(subject.editList$).toBeObservable(
+      expect(subject.renameList$).toSatisfyOnFlush(() => {
+        expect(subject.renameList$).toBeObservable(
           hot('-a', { a: AssembliesActions.renameListFailure({ error: errorResponse }) })
         );
         expect(serviceSpy).toHaveBeenCalled();
@@ -1037,7 +1106,7 @@ describe('AssembliesEffects', () => {
         id: '1',
         parentId: 'parentId',
       } as ContentList;
-      const serviceSpy = jest.spyOn(serviceStub, 'moveList').mockReturnValue(of());
+      const serviceSpy = jest.spyOn(serviceStub, 'moveList').mockReturnValue(of(undefined));
 
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'success');
