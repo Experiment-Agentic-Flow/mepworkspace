@@ -1,6 +1,6 @@
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import {
   Assembly,
-  UiContentList,
   AssemblyItem,
   MeasureType,
   SplitterConfig,
@@ -21,23 +21,23 @@ export const loadLists = createAction(
 
 export const loadListsSuccess = createAction(
   '[Assemblies] Load Lists Success',
-  props<{ lists: UiContentList[] }>()
+  props<{ lists: ContentList[] }>()
 );
 export const loadListsFailure = createAction('[Assemblies] Load Lists Failure', props<{ error: any }>());
 
 // Will check for duplicates and then call createList
 export const tryCreateList = createAction(
   '[Assemblies] Try Create List',
-  props<{ categories: ListCategories, contentList : UiContentList }>()
+  props<{ categories: ListCategories, contentList : ContentList }>()
 );
 
 export const createList = createAction(
   '[Assemblies] Create List',
-  props<{ categories: ListCategories, contentList : UiContentList }>()
+  props<{ categories: ListCategories, contentList : ContentList }>()
 );
 export const createListSuccess = createAction(
   '[Assemblies] Create List Success',
-  props<{ categories: ListCategories, newList: UiContentList }>()
+  props<{ categories: ListCategories, newList: ContentList }>()
 );
 export const createListFailure = createAction('[Assemblies] Create List Failure', props<{ error: any }>());
 
@@ -88,7 +88,7 @@ export const deleteListFailure = createAction('[Assemblies] Delete List Failure'
 
 export const selectList = createAction(
   '[Assemblies] Select List',
-  props<{ selectedList: UiContentList; }>()
+  props<{ selectedList: ContentList; }>()
 );
 
 export const resetError = createAction('[Assemblies] Reset error');
@@ -133,7 +133,7 @@ export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Fail
 
 export const renameList = createAction(
   '[Assemblies] Edit List',
-  props<{ selectedList: UiContentList; newListDescription: string }>()
+  props<{ selectedList: ContentList; newListDescription: string }>()
 );
 export const renameListSuccess = createAction(
   '[Assemblies] Edit List Success',

@@ -39,16 +39,15 @@ export class ActiveCanvasService {
     return this.nextTakeoffSubject.getValue();
   }
 
-  private multiPageRunInProgressSubject = new BehaviorSubject<boolean>(false);
-  multiPageRunInprogress$ = this.multiPageRunInProgressSubject.asObservable();
-  public get isMultiPageRunInprogress() {
-    return this.multiPageRunInProgressSubject.getValue();
-  }
-
   private currentMultiPageRunInfoSubject = new BehaviorSubject<MultiPageRunInfo>(null);
   currentMultiPageRunInfo$ = this.currentMultiPageRunInfoSubject.asObservable();
-  public get currentMultiPageRunInfo() {
+  get currentMultiPageRunInfo() {
     return this.currentMultiPageRunInfoSubject.getValue();
+  }
+
+  isMultiPageRunInProgress$ = this.currentMultiPageRunInfo$.pipe(map((info) => Boolean(info)));
+  get isMultiPageRunInProgress() {
+    return Boolean(this.currentMultiPageRunInfoSubject.getValue());
   }
 
   private initializedCanvasManagerSubject = new BehaviorSubject<boolean>(false);
@@ -71,13 +70,13 @@ export class ActiveCanvasService {
 
   private isCrossHairEnabledSubject = new BehaviorSubject<boolean>(false);
   isCrossHairEnabled$ = this.isCrossHairEnabledSubject.asObservable();
-  public get isCrossHairEnabled(): boolean {
+  get isCrossHairEnabled(): boolean {
     return this.isCrossHairEnabledSubject.getValue();
   }
 
   private toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
   toggleAnnotations$ = this.toggleAnnotationsSubject.asObservable();
-  public get hideAnnotations(): boolean {
+  get hideAnnotations(): boolean {
     return this.toggleAnnotationsSubject.getValue();
   }
 
@@ -117,12 +116,10 @@ export class ActiveCanvasService {
   }
 
   setMultiPageRunInfo(multiPageRunInfo: MultiPageRunInfo) {
-    this.multiPageRunInProgressSubject.next(true);
     this.currentMultiPageRunInfoSubject.next(multiPageRunInfo);
   }
 
   clearMultiPageRunInfo() {
-    this.multiPageRunInProgressSubject.next(false);
     this.currentMultiPageRunInfoSubject.next(null);
   }
 
