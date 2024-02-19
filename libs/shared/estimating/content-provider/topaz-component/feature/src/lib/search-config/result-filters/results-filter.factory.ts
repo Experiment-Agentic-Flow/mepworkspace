@@ -18,7 +18,9 @@ export class ResultFilterFactory {
       case TopazComponentProvider.MechanicalUK:
       case TopazComponentProvider.ElectricalNA:
       case TopazComponentProvider.MechanicalNA:
-        return this.getResultFilterCategories(['manufacturerName', 'productType', 'componentName']);
+      case TopazComponentProvider.UK:
+      case TopazComponentProvider.NA:
+        return this.getResultFilterCategories(['manufacturerName', 'productType', 'componentName', 'installType']);
       default:
         throw new Error(`No configured result filters for the specified provider: ${provider}`);
     }

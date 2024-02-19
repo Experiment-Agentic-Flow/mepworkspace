@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Internal;
@@ -20,10 +21,14 @@ namespace MEP.automation.quantityTakeoff.Pages
     #region By Elements
 
     private By _byAddTakeoffButton = By.Id("addTakeoffButton");
+    private By _byApplyChangesButtonColumnOptionModal = By.Id("submitButton");
+    private By _byCancelButtonSaveAsPopup = By.CssSelector("div[id=\"new-view-content\"] div button[type=\"button\"]");
+    private By _byColumnOptionsButton = By.Id("columnOptionsButton");
     private By _byColumnPickerButton = By.Id("columnPicker");
     private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
     private By _byDeleteViewButtonConfirmationDialog = By.CssSelector("button[id=\"modalSubmit\"]");
+    private By _byEditedTag = By.Id("editedTag");
     private By _byExpandCollapseIcon = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[class*=dx-datagrid-group]");
     private By _byExpandCollapseIconViewGroupViewSelectorDropdown = By.CssSelector("div[role=\"listbox\"] div[role=\"group\"] div i");
     private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
@@ -34,16 +39,16 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byItemTypeGroupingChip = By.CssSelector("div[class=\"item-type-class dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action\"]");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
     private By _byItemTypeTextInputCell = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-editor-cell dx-hidden-cell'] div dx-select-box div div div input");
+    private By _byOptionsInTheMyViewsGroup = By.XPath("//div[@role=\"listbox\"]//div[@role=\"group\"][2]//following-sibling::div[@role=\"option\"]");
     private By _bySaveViewButtonSaveAsPopup = By.CssSelector("div[id=\"new-view-content\"] div button[type=\"submit\"]");
     private By _byScrollableColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
-    private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
     private By _byViewNameSelected = By.CssSelector("div[class=\"ng-value\"] span[class=\"view-name\"]");
     private By _byViewNameTextInputSaveAsPopup = By.CssSelector("input[placeholder=\"Enter View Name\"]");
     private By _byViewOptionDeleteView = By.XPath("//span[contains(text(), \"Delete View\")]//ancestor::div[2]");
-    private By _byViewOptionSaveAs = By.XPath("//span[contains(text(), \"Save As\")]");
+    private By _byViewOptionSaveAs = By.XPath("//span[contains(text(), \"Save As\")]//ancestor::div[2]");
     private By _byViewOptionsButton = By.CssSelector("dx-button[aria-label=\"more-horizontal\"]");
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
-    private By _byViewSelectorDropdownOptions = By.CssSelector("div[role=\"option\"] div span");
+    private By _byViewSelectorDropdownOptions = By.CssSelector("div[role=\"option\"] div span[class=\"view-name\"]");
 
     #endregion By Elements
 
@@ -51,7 +56,13 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
 
+    public void ClickApplyChangesButtonColumnOptionsModal() => ActionsHelper.Click(_byApplyChangesButtonColumnOptionModal);
+
+    public void ClickCancelButtonInSaveAsPopup() => ActionsHelper.Click(_byCancelButtonSaveAsPopup);
+
     public void ClickColumnPickerButton() => ActionsHelper.Click(_byColumnPickerButton);
+
+    public void ClickColumnsOptionsButton() => ActionsHelper.Click(_byColumnOptionsButton);
 
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
@@ -146,6 +157,22 @@ namespace MEP.automation.quantityTakeoff.Pages
       }
     }
 
+    public bool IsEditedTagDisplayed() => ActionsHelper.IsElementTextPresent(_byEditedTag, "Edited");
+
+    public bool IsSaveViewOptionEnabled()
+    {
+      string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveAs, "aria-disabled");
+
+      if (ariaDisabled == "true")
+      {
+        return false;
+      }
+      else
+      {
+        return true;
+      }
+    }
+
     public bool IsTextInputGridCellEnabled(string textInputGridCellDataTestFieldAttributeValue, int index)
     {
       By byTextInputCell = By.CssSelector($"div[data-test-field^='{textInputGridCellDataTestFieldAttributeValue}']");
@@ -183,11 +210,11 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public List<string> ReturnListOfTakeoffItemDescription() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byItemDescriptionCell, "title");
 
+    public List<string> ReturnListOfViewOptionsFromMyViewsGroup() => ActionsHelper.ReturnTextFromWebElementsCollection(_byOptionsInTheMyViewsGroup);
+
     public List<string> ReturnListOfViewOptionsFromViewSelectorDropdown() => ActionsHelper.ReturnTextFromWebElementsCollection(_byViewSelectorDropdownOptions);
 
     public string ReturnTakeoffItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCell, "title", index);
-
-    public string ReturnToastMessage() => ActionsHelper.ReturnText(_byToastMessage);
 
     public void SelectDefaultViewFromViewSelectorDropdown()
     {
@@ -201,11 +228,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void SelectSaveAsFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionSaveAs);
 
-    public void WaitForInvisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
-
     public void WaitForItemTypeDropDownCellToBeVisible() => WaitHelper.WaitUntilAllElementsArePresent(_byItemTypeSelected);
-
-    public void WaitForVisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
 
     public void WaitUntilColumnPickerPopoverIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byColumnPickerPopover);
 

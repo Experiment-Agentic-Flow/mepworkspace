@@ -1,14 +1,14 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MeasureTypeCellTemplateComponent } from './measure-type-cell-template.component';
 
 describe('MeasureTypeCellTemplateComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [MeasureTypeCellTemplateComponent],
     }).compileComponents();
-  }));
+  });
 
   describe('getMeasureType', () => {
     it("should return translations for countBased key if line item's are countBased measure type", () => {

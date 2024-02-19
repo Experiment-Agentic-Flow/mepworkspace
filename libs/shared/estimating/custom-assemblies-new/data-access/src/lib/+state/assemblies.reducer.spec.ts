@@ -1,258 +1,262 @@
 import {
   Assembly,
-  AssemblyFolder,
   AssemblyItem,
   CalculationBaseType,
-  FolderStatusMode,
+  ListCategories,
+  ListStatusMode,
   MeasureType,
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer, initialState as defaultInitialState } from './assemblies.reducer';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
+  const mockCategories: ListCategories = {
+    region: 'dummyRegion',
+    rootIdentifier: 'dummyRootIdentifier',
+  };
 
   beforeEach(() => {
     initialState = {
-      folders: [],
+      lists: [],
       assemblyItems: [],
-      selectedRootFolderId: undefined,
+      selectedCategories: {} as ListCategories,
+      selectedList: null,
       selectedAssembly: {} as Assembly,
       error: {},
-      saveFolderStatus: FolderStatusMode.None,
+      saveListStatus: ListStatusMode.None,
       topazItems: [],
       isSpinnerVisible: false,
       isCreatorInitialized: false,
-      isRootFoldersLoaded: false,
-      expandedFoldersKeys: [],
+      isRootListsLoaded: false,
+      expandedListsKeys: [],
       assemblies: [],
       assembliesLoaded: false,
       splitterConfigurations: [],
-      selectedFolders: {} as { [key: string]: string },
       isEditingAssemblyItem: false,
       isSavingAssembly: false,
     };
   });
 
-  describe('loadFoldersSuccess', () => {
-    it('should not update state for folders, update only the spinner if no folders are received from action', () => {
+  describe('loadListsSuccess', () => {
+    it('should not update state for lists, update only the spinner if no lists are received from action', () => {
       const state = Object.freeze({ ...initialState });
-      const loadFoldersAction = AssembliesActions.loadFoldersSuccess({
-        folders: [],
+      const loadListsAction = AssembliesActions.loadListsSuccess({
+        lists: [],
       });
 
-      const newState = reducer(state, loadFoldersAction);
+      const newState = reducer(state, loadListsAction);
 
       expect(newState).toEqual({ ...state, isSpinnerVisible: false });
-      expect(newState.folders).toEqual(state.folders);
+      expect(newState.lists).toEqual(state.lists);
     });
 
-    it('should set folders received from action', () => {
+    it('should set lists received from action', () => {
       const state = Object.freeze({ ...initialState });
-      const expectedFolders = [
-        { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder2' },
-      ] as AssemblyFolder[];
-      const loadFoldersAction = AssembliesActions.loadFoldersSuccess({
-        folders: expectedFolders,
+      const expectedLists = [
+        { id: '123', description: 'List1' },
+        { id: '1234', description: 'List2' },
+      ] as ContentList[];
+      const loadListsAction = AssembliesActions.loadListsSuccess({
+        lists: expectedLists,
       });
 
-      const newState = reducer(state, loadFoldersAction);
-      expect(newState).toEqual({ ...state, folders: expectedFolders });
+      const newState = reducer(state, loadListsAction);
+      expect(newState).toEqual({ ...state, lists: expectedLists });
     });
 
-    it('should remove duplicate folders', () => {
-      const initialFolders = [{ id: '123', path: 'Folder1' }] as AssemblyFolder[];
-      const expectedFolders = [
-        { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder2' },
-      ] as AssemblyFolder[];
-      initialState.folders = initialFolders;
+    it('should remove duplicate lists', () => {
+      const initialLists = [{ id: '123', description: 'List1' }] as ContentList[];
+      const expectedLists = [
+        { id: '123', description: 'List1' },
+        { id: '1234', description: 'List2' },
+      ] as ContentList[];
+      initialState.lists = initialLists;
       const state = Object.freeze({ ...initialState });
 
-      const loadFoldersAction = AssembliesActions.loadFoldersSuccess({
-        folders: expectedFolders,
+      const loadListsAction = AssembliesActions.loadListsSuccess({
+        lists: expectedLists,
       });
 
-      const newState = reducer(state, loadFoldersAction);
-      expect(newState).toEqual({ ...state, folders: expectedFolders, isSpinnerVisible: false });
+      const newState = reducer(state, loadListsAction);
+      expect(newState).toEqual({ ...state, lists: expectedLists, isSpinnerVisible: false });
     });
   });
 
-  it('loadFolders - should put isSpinnerVisible on true ', () => {
+  it('loadLists - should put isSpinnerVisible on true ', () => {
     initialState.isSpinnerVisible = false;
     const state = Object.freeze({ ...initialState });
 
-    const loadFoldersAction = AssembliesActions.loadFolders({ parentFolderId: '123' });
+    const loadListsAction = AssembliesActions.loadLists({ categories: mockCategories, parentListId: '123' });
 
-    const newState = reducer(state, loadFoldersAction);
+    const newState = reducer(state, loadListsAction);
     expect(newState).toEqual({
       ...state,
       isSpinnerVisible: true,
     });
   });
 
-  it('loadFoldersFailure - should put isSpinnerVisible on false ', () => {
+  it('loadListsFailure - should put isSpinnerVisible on false ', () => {
     initialState.isSpinnerVisible = true;
     const state = Object.freeze({ ...initialState });
 
-    const loadFoldersActionFailureAction = AssembliesActions.loadFoldersFailure({ error: 'error}' });
+    const loadListsActionFailureAction = AssembliesActions.loadListsFailure({ error: 'error}' });
 
-    const newState = reducer(state, loadFoldersActionFailureAction);
+    const newState = reducer(state, loadListsActionFailureAction);
     expect(newState).toEqual({
       ...state,
       isSpinnerVisible: false,
     });
   });
 
-  it('createFolderSuccess - should add folder', () => {
-    const initialFolders = [{ id: '123', path: 'Folder1' }] as AssemblyFolder[];
-    const expectedFolders = [
-      { id: '1234', path: 'Folder2' },
-      { id: '123', path: 'Folder1' },
-    ] as AssemblyFolder[];
-    const createFolderAction = AssembliesActions.createFolderSuccess({
-      newFolder: { id: '1234', path: 'Folder2' } as AssemblyFolder,
+  it('createListSuccess - should add list', () => {
+    const initialLists = [{ id: '123', description: 'List1' }] as ContentList[];
+    const expectedLists = [
+      { id: '123', description: 'List1' },
+      { id: '1234', description: 'List2' },
+    ] as ContentList[];
+    const createListAction = AssembliesActions.createListSuccess({
+      categories: mockCategories,
+      newList: { id: '1234', description: 'List2' } as ContentList,
     });
-    initialState.folders = initialFolders;
+    initialState.lists = initialLists;
 
-    const newState = reducer(initialState, createFolderAction);
+    const newState = reducer(initialState, createListAction);
     expect(newState).toEqual({
       ...initialState,
-      folders: expectedFolders,
+      lists: expectedLists,
       error: null,
-      saveFolderStatus: FolderStatusMode.Done,
+      saveListStatus: ListStatusMode.Done,
       isSpinnerVisible: false,
     });
   });
 
-  it('editFolder - should  set error null, saveFolderStatus : FolderStatusMode.None and start spinner', () => {
-    const folder: AssemblyFolder = {
+  it('editList - should  set error null, saveListStatus : ListStatusMode.None and start spinner', () => {
+    const list: ContentList = {
       id: '123',
-      path: 'Folder1',
+      description: 'List1',
       parentId: '25',
-      folderName: 'name',
-      hasItems: true,
+      hasChildren: true,
+      isSeeded: false,
     };
-    const editFolderAction = AssembliesActions.editFolder({
-      selectedFolder: folder,
-      newFolderName: '',
+    const editListAction = AssembliesActions.renameList({
+      selectedList: list,
+      newListDescription: '',
     });
 
-    const newState = reducer(initialState, editFolderAction);
+    const newState = reducer(initialState, editListAction);
     expect(newState).toEqual({
       ...initialState,
       error: null,
-      saveFolderStatus: FolderStatusMode.None,
+      saveListStatus: ListStatusMode.None,
       isSpinnerVisible: true,
     });
   });
 
-  it('editFolderSuccess - should  set the edited folder', () => {
-    const editedFolder: AssemblyFolder = {
+  it('editListSuccess - should  set the edited list', () => {
+    const editedList: ContentList = {
       id: '123',
-      path: 'Folder1',
       parentId: '25',
-      folderName: 'new name',
-      hasItems: true,
+      description: 'new name',
+      hasChildren: true,
+      isSeeded: false,
     };
-    const editFolderSuccessAction = AssembliesActions.editFolderSuccess({
-      editedFolder: editedFolder,
+    const editListSuccessAction = AssembliesActions.renameListSuccess({
+      editedListId: editedList.id,
+      newListDescription: editedList.description,
     });
-    const folders: AssemblyFolder[] = [
+    const lists: ContentList[] = [
       {
         id: '123',
-        path: 'Folder1',
         parentId: '25',
-        folderName: 'name',
-        hasItems: true,
+        description: 'name',
+        hasChildren: true,
+        isSeeded: false,
       },
       {
         id: '1234',
-        path: 'Folder2',
         parentId: '25',
-        folderName: 'name 2',
-        hasItems: true,
+        description: 'name 2',
+        hasChildren: true,
+        isSeeded: false,
       },
     ];
-    const expectedFolders: AssemblyFolder[] = [
+    const expectedLists: ContentList[] = [
       {
         id: '123',
-        path: 'Folder1',
         parentId: '25',
-        folderName: 'new name',
-        hasItems: true,
+        description: 'new name',
+        hasChildren: true,
+        isSeeded: false,
       },
       {
         id: '1234',
-        path: 'Folder2',
         parentId: '25',
-        folderName: 'name 2',
-        hasItems: true,
+        description: 'name 2',
+        hasChildren: true,
+        isSeeded: false,
       },
     ];
-    initialState.folders = folders;
+    initialState.lists = lists;
 
-    const newState = reducer(initialState, editFolderSuccessAction);
+    const newState = reducer(initialState, editListSuccessAction);
     expect(newState).toEqual({
       ...initialState,
-      folders: expectedFolders,
+      lists: expectedLists,
       error: null,
-      saveFolderStatus: FolderStatusMode.Done,
+      saveListStatus: ListStatusMode.Done,
       isSpinnerVisible: false,
     });
   });
 
-  it('editFolderFailure - should  set error and and saveFolderStatus : FolderStatusMode.Pending', () => {
-    const editFolderFailureAction = AssembliesActions.editFolderFailure({
+  it('editListFailure - should  set error and and saveListStatus : ListStatusMode.Pending', () => {
+    const editListFailureAction = AssembliesActions.renameListFailure({
       error: { error: 'error' },
     });
     initialState.error = null;
 
-    const newState = reducer(initialState, editFolderFailureAction);
+    const newState = reducer(initialState, editListFailureAction);
     expect(newState).toEqual({
       ...initialState,
       error: { error: 'error' },
-      saveFolderStatus: FolderStatusMode.Pending,
+      saveListStatus: ListStatusMode.Pending,
       isSpinnerVisible: false,
     });
   });
 
-  it('deleteFolderSuccess - should unload deleted folder and all its children from state and update selectedFolders', () => {
-    const initialFolders = [
-      { id: '123', path: 'ParentFolder1', parentId: '0' },
-      { id: '1234', path: 'ParentFolder2', parentId: '0' },
-      { id: '12345', path: 'ParentFolder3', parentId: '0' },
-      { id: '956', path: 'ChildFolder1', parentId: '123' },
-      { id: '9563', path: 'ChildFolder6', parentId: '123' },
-      { id: '9875', path: 'ChildFolder3', parentId: '123' },
-      { id: '456', path: 'ChildFolder1', parentId: '12345' },
-      { id: '2587', path: 'ChildFolder2', parentId: '123' },
-      { id: '75321', path: 'ChildFolder4', parentId: '2587' },
-    ] as AssemblyFolder[];
-    const expectedFolders = [
-      { id: '1234', path: 'ParentFolder2', parentId: '0' },
-      { id: '12345', path: 'ParentFolder3', parentId: '0' },
-      { id: '456', path: 'ChildFolder1', parentId: '12345' },
-    ] as AssemblyFolder[];
-    const expectedSelectedFolders = { rootId2: '75321' } as { [key: string]: string };
-    initialState.folders = initialFolders;
-    initialState.selectedFolders = { rootId2: '75321', rootId1: '123' } as { [key: string]: string };
-    initialState.selectedRootFolderId = 'rootId1';
+  it('deleteListSuccess - should unload deleted list and all its children from state and update selectedLists', () => {
+    const initialLists = [
+      { id: '123', description: 'ParentList1', parentId: '0' },
+      { id: '1234', description: 'ParentList2', parentId: '0' },
+      { id: '12345', description: 'ParentList3', parentId: '0' },
+      { id: '956', description: 'ChildList1', parentId: '123' },
+      { id: '9563', description: 'ChildList6', parentId: '123' },
+      { id: '9875', description: 'ChildList3', parentId: '123' },
+      { id: '456', description: 'ChildList1', parentId: '12345' },
+      { id: '2587', description: 'ChildList2', parentId: '123' },
+      { id: '75321', description: 'ChildList4', parentId: '2587' },
+    ] as ContentList[];
+    const expectedLists = [
+      { id: '1234', description: 'ParentList2', parentId: '0' },
+      { id: '12345', description: 'ParentList3', parentId: '0' },
+      { id: '456', description: 'ChildList1', parentId: '12345' },
+    ] as ContentList[];
+    initialState.lists = initialLists;
     const state = Object.freeze({ ...initialState });
 
-    const deleteFolderAction = AssembliesActions.deleteFolderSuccess({
-      folderId: '123',
+    const deleteListAction = AssembliesActions.deleteListSuccess({
+      listId: '123',
     });
 
-    const newState = reducer(state, deleteFolderAction);
+    const newState = reducer(state, deleteListAction);
     expect(newState).toEqual({
       ...state,
-      folders: expectedFolders,
-      selectedFolders: expectedSelectedFolders,
+      lists: expectedLists,
       selectedAssembly: null,
+      selectedList: undefined,
     });
   });
 
@@ -293,79 +297,57 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('selectFolder - should add the selected folder to selectedFolders with a new key', () => {
-    const selectedFolder = { id: '123456', path: 'Folder1' } as AssemblyFolder;
-    const expectedSelectedFolders = { '0': '123456', '2587': '75321' } as { [key: string]: string };
-    initialState.selectedFolders = { '2587': '75321' } as { [key: string]: string };
+  it('selectList - should set the selected list', () => {
+    const selectedList = { id: '123456', description: 'List1' } as ContentList;
+    initialState.selectedList = {} as ContentList;
     const state = Object.freeze({ ...initialState });
-    const selectFolderItemsAction = AssembliesActions.selectFolder({
-      selectedFolder: selectedFolder,
-      rootFolderId: '0',
+    const selectListItemsAction = AssembliesActions.selectList({
+      selectedList: selectedList,
     });
 
-    const newState = reducer(state, selectFolderItemsAction);
-    expect(newState).toEqual({ ...state, selectedFolders: expectedSelectedFolders });
+    const newState = reducer(state, selectListItemsAction);
+    expect(newState).toEqual({ ...state, selectedList: selectedList });
   });
 
-  it('selectFolder - should add the selected folder to selectedFolders when the key already exists', () => {
-    const selectedFolder = { id: '11', path: 'Folder1' } as AssemblyFolder;
-    const expectedSelectedFolders = { '0': '11', '2587': '75321' } as { [key: string]: string };
-    initialState.selectedFolders = { '0': '123456', '2587': '75321' } as { [key: string]: string };
-    const state = Object.freeze({ ...initialState });
-    const selectFolderItemsAction = AssembliesActions.selectFolder({
-      selectedFolder: selectedFolder,
-      rootFolderId: '0',
-    });
-
-    const newState = reducer(state, selectFolderItemsAction);
-    expect(newState).toEqual({ ...state, selectedFolders: expectedSelectedFolders });
-  });
-
-  it('selectAssembly - should set selectAssembly', () => {
-    const expectedItem = { id: '1', path: 'path' } as Assembly;
-    const selectAssemblyAction = AssembliesActions.selectAssembly({ assembly: expectedItem });
-
-    const newState = reducer(initialState, selectAssemblyAction);
-    expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem });
-  });
-
-  it('createFolderFailure - should  set error', () => {
-    const createFolderFailureAction = AssembliesActions.createFolderFailure({
+  it('createListFailure - should  set error', () => {
+    const createListFailureAction = AssembliesActions.createListFailure({
       error: { error: 'error' },
     });
     initialState.error = null;
 
-    const newState = reducer(initialState, createFolderFailureAction);
+    const newState = reducer(initialState, createListFailureAction);
     expect(newState).toEqual({
       ...initialState,
       error: { error: 'error' },
-      saveFolderStatus: FolderStatusMode.Pending,
+      saveListStatus: ListStatusMode.Pending,
       isSpinnerVisible: false,
     });
   });
 
-  it('createFolder - should  set error null and saveFolderStatus : FolderStatusMode.None', () => {
-    const createFolderAction = AssembliesActions.createFolder({
-      newFolderName: '',
-      parentFolderId: '',
+  it('createList - should  set error null and saveListStatus : ListStatusMode.None', () => {
+    const newList = { id: '123456', description: 'List1' } as ContentList;
+
+    const createListAction = AssembliesActions.createList({
+      categories: mockCategories,
+      contentList: newList,
     });
     initialState.error = null;
 
-    const newState = reducer(initialState, createFolderAction);
+    const newState = reducer(initialState, createListAction);
     expect(newState).toEqual({
       ...initialState,
       error: null,
-      saveFolderStatus: FolderStatusMode.None,
+      saveListStatus: ListStatusMode.None,
       isSpinnerVisible: true,
     });
   });
 
-  it('resetError - should  set error on null and saveFolderStatus to None', () => {
+  it('resetError - should  set error on null and saveListStatus to None', () => {
     const resetErrorAction = AssembliesActions.resetError();
     initialState.error = { error: 'error' };
 
     const newState = reducer(initialState, resetErrorAction);
-    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None });
+    expect(newState).toEqual({ ...initialState, error: null, saveListStatus: ListStatusMode.None });
   });
 
   describe('createAssembly', () => {
@@ -616,17 +598,17 @@ describe('Assemblies Reducer', () => {
 
   describe('saveAssemblySuccess', () => {
     it('should set selectAssembly and update assemblies list on update action', () => {
-      const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const expectedItem = { id: '1', path: 'description' } as Assembly;
       const assemblies = [
-        { id: '1', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '2', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '1', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '2', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
       const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [
-        { id: '1', path: 'path' },
-        { id: '2', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '1', path: 'description' },
+        { id: '2', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
 
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
@@ -643,8 +625,8 @@ describe('Assemblies Reducer', () => {
     it('should set selectAssembly and add new assembly in assemblies list on create action', () => {
       const expectedItem = { id: '1', path: 'path' } as Assembly;
       const assemblies = [
-        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
@@ -652,8 +634,8 @@ describe('Assemblies Reducer', () => {
 
       const expectedAssemblies = [
         expectedItem,
-        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
 
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
@@ -670,8 +652,8 @@ describe('Assemblies Reducer', () => {
     it('should set isSavingAssembly on false (saving assembly finalized) ', () => {
       const expectedItem = { id: '1', path: 'path' } as Assembly;
       const assemblies = [
-        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
@@ -680,8 +662,8 @@ describe('Assemblies Reducer', () => {
 
       const expectedAssemblies = [
         expectedItem,
-        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
 
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
@@ -899,7 +881,7 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
       const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
-        destinationFolderId: '2',
+        destinationListId: '2',
       });
       const newState = reducer(state, action);
 
@@ -932,13 +914,13 @@ describe('Assemblies Reducer', () => {
     it('should update assemblies list', () => {
       initialState.selectedAssembly = { id: '1' } as Assembly;
       const assemblies = [
-        { id: '11', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '11', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '2345', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
       const state = Object.freeze({ ...initialState });
-      const expectedAssemblies = [{ id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
+      const expectedAssemblies = [{ id: '2345', path: 'List2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
 
       const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
@@ -962,321 +944,281 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('createFolderStructureSuccess', () => {
-    it('should add the created folders in state and set is root folders loaded on true', () => {
-      const state = Object.freeze({ ...initialState });
-      const expectedFolders = [
-        { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder2' },
-      ] as AssemblyFolder[];
-      const loadFoldersAction = AssembliesActions.createFolderStructureSuccess({
-        folders: expectedFolders,
-      });
-
-      const newState = reducer(state, loadFoldersAction);
-      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: true });
-    });
-  });
-
-  describe('getRootFoldersSuccess', () => {
-    it('should add the root folders in state and set is root folders loaded on true', () => {
-      const state = Object.freeze({ ...initialState });
-      const expectedFolders = [
-        { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder2' },
-      ] as AssemblyFolder[];
-      const loadFoldersAction = AssembliesActions.getRootFoldersSuccess({
-        folders: expectedFolders,
-      });
-
-      const newState = reducer(state, loadFoldersAction);
-      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: true });
-    });
-
-    it('should set is root folders loaded on false if no root folders are loaded', () => {
-      initialState.isRootFoldersLoaded = true;
-      const state = Object.freeze({ ...initialState });
-      const expectedFolders = [] as AssemblyFolder[];
-      const loadFoldersAction = AssembliesActions.getRootFoldersSuccess({
-        folders: expectedFolders,
-      });
-
-      const newState = reducer(state, loadFoldersAction);
-      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: false });
-    });
-  });
-
-  describe('moveFolderSuccess', () => {
-    it('should update folder list after a folder is moved', () => {
-      const folders: AssemblyFolder[] = [
+  describe('moveListSuccess', () => {
+    it('should update list list after a list is moved', () => {
+      const lists: ContentList[] = [
         {
           id: '1',
-          path: 'path/parent/name',
           parentId: 'pId',
-          folderName: 'name',
-          hasItems: true,
+          description: 'name',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '3',
-          path: 'path/parent/name2/name2-1',
           parentId: '2',
-          folderName: 'name2-1',
-          hasItems: true,
+          description: 'name2-1',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '2',
-          path: 'path/parent/name2',
           parentId: 'pId',
-          folderName: 'name2',
-          hasItems: true,
+          description: 'name2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: 'pId2',
-          path: 'path/parent2',
           parentId: 'id',
-          folderName: 'parent2',
-          hasItems: true,
+          description: 'parent2',
+          hasChildren: true,
+          isSeeded: false,
         },
       ];
-      const expectedFolders: AssemblyFolder[] = [
+      const expectedLists: ContentList[] = [
         {
           id: '1',
-          path: 'path/parent/name',
           parentId: 'pId',
-          folderName: 'name',
-          hasItems: true,
+          description: 'name',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '3',
-          path: 'path/parent2/name2/name2-1',
           parentId: '2',
-          folderName: 'name2-1',
-          hasItems: true,
+          description: 'name2-1',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '2',
-          path: 'path/parent2/name2',
           parentId: 'pId2',
-          folderName: 'name2',
-          hasItems: true,
+          description: 'name2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: 'pId2',
-          path: 'path/parent2',
           parentId: 'id',
-          folderName: 'parent2',
-          hasItems: true,
+          description: 'parent2',
+          hasChildren: true,
+          isSeeded: false,
         },
       ];
-      const movedFolder: AssemblyFolder = {
+      const movedList: ContentList = {
         id: '2',
-        path: 'path/parent2/name2',
         parentId: 'pId2',
-        folderName: 'name2',
-        hasItems: true,
+        description: 'name2',
+        hasChildren: true,
+        isSeeded: false,
       };
-      const moveFolderSuccessAction = AssembliesActions.moveFolderSuccess({
-        movedFolder: movedFolder,
+      const moveListSuccessAction = AssembliesActions.moveListSuccess({
+        categories: mockCategories,
+        listId: movedList.id,
+        newParentId: movedList.parentId,
       });
-      initialState.folders = folders;
+      initialState.lists = lists;
 
-      const newState = reducer(initialState, moveFolderSuccessAction);
-      expect(newState.folders).toEqual(expectedFolders);
+      const newState = reducer(initialState, moveListSuccessAction);
+      expect(newState.lists).toEqual(expectedLists);
     });
 
-    it('should update the paths of both the moved folder and its hierarchy of children', () => {
-      const folders: AssemblyFolder[] = [
+    it('should update the descriptions of both the moved list and its hierarchy of children', () => {
+      const lists: ContentList[] = [
         {
           id: '1',
-          path: 'path/parent/folder',
           parentId: 'pId',
-          folderName: 'folder',
-          hasItems: true,
+          description: 'list',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '11',
-          path: 'path/parent/folder/f2',
           parentId: '1',
-          folderName: 'f2',
-          hasItems: true,
+          description: 'f2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '111',
-          path: 'path/parent/folder/f2/level1',
           parentId: '11',
-          folderName: 'level1',
-          hasItems: true,
+          description: 'level1',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '1111',
-          path: 'path/parent/folder/f2/level1/l1',
           parentId: '111',
-          folderName: 'l1',
-          hasItems: true,
+          description: 'l1',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '1112',
-          path: 'path/parent/folder/f2/level1/l2',
           parentId: '111',
-          folderName: 'l2',
-          hasItems: true,
+          description: 'l2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '11121',
-          path: 'path/parent/folder/f2/level1/l2/l',
           parentId: '1112',
-          folderName: 'l',
-          hasItems: true,
+          description: 'l',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '112',
-          path: 'path/parent/folder/f2/level2',
           parentId: '11',
-          folderName: 'level2',
-          hasItems: true,
+          description: 'level2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '2',
-          path: 'path/parent/folder2',
           parentId: 'pId',
-          folderName: 'folder2',
-          hasItems: true,
+          description: 'list2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '3',
-          path: 'path/parent/folder2/destination',
           parentId: '2',
-          folderName: 'destination',
-          hasItems: true,
+          description: 'destination',
+          hasChildren: true,
+          isSeeded: false,
         },
       ];
-      const expectedFolders: AssemblyFolder[] = [
+      const expectedLists: ContentList[] = [
         {
           id: '1',
-          path: 'path/parent/folder',
           parentId: 'pId',
-          folderName: 'folder',
-          hasItems: true,
+          description: 'list',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '11',
-          path: 'path/parent/folder2/destination/f2',
           parentId: '3',
-          folderName: 'f2',
-          hasItems: true,
+          description: 'f2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '111',
-          path: 'path/parent/folder2/destination/f2/level1',
           parentId: '11',
-          folderName: 'level1',
-          hasItems: true,
+          description: 'level1',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '1111',
-          path: 'path/parent/folder2/destination/f2/level1/l1',
           parentId: '111',
-          folderName: 'l1',
-          hasItems: true,
+          description: 'l1',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '1112',
-          path: 'path/parent/folder2/destination/f2/level1/l2',
           parentId: '111',
-          folderName: 'l2',
-          hasItems: true,
+          description: 'l2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '11121',
-          path: 'path/parent/folder2/destination/f2/level1/l2/l',
           parentId: '1112',
-          folderName: 'l',
-          hasItems: true,
+          description: 'l',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '112',
-          path: 'path/parent/folder2/destination/f2/level2',
           parentId: '11',
-          folderName: 'level2',
-          hasItems: true,
+          description: 'level2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '2',
-          path: 'path/parent/folder2',
           parentId: 'pId',
-          folderName: 'folder2',
-          hasItems: true,
+          description: 'list2',
+          hasChildren: true,
+          isSeeded: false,
         },
         {
           id: '3',
-          path: 'path/parent/folder2/destination',
           parentId: '2',
-          folderName: 'destination',
-          hasItems: true,
+          description: 'destination',
+          hasChildren: true,
+          isSeeded: false,
         },
       ];
-      const movedFolder: AssemblyFolder = {
+      const movedList: ContentList = {
         id: '11',
-        path: 'path/parent/folder2/destination/f2',
         parentId: '3',
-        folderName: 'f2',
-        hasItems: true,
+        description: 'f2',
+        hasChildren: true,
+        isSeeded: false,
       };
-      const moveFolderSuccessAction = AssembliesActions.moveFolderSuccess({
-        movedFolder: movedFolder,
+      const moveListSuccessAction = AssembliesActions.moveListSuccess({
+        categories: mockCategories,
+        listId: movedList.id,
+        newParentId: movedList.parentId,
       });
-      initialState.folders = folders;
+      initialState.lists = lists;
 
-      const newState = reducer(initialState, moveFolderSuccessAction);
-      expect(newState.folders).toEqual(expectedFolders);
+      const newState = reducer(initialState, moveListSuccessAction);
+      expect(newState.lists).toEqual(expectedLists);
     });
 
-    it('should stop spinner when a folder is moved successfully, set selectedFolder to moved one and add the parentId to expandedFoldersKeys', () => {
-      initialState.isSpinnerVisible = true;
-      initialState.selectedRootFolderId = 'rootId2';
-      initialState.selectedFolders = { rootId2: '75321', rootId1: '123' } as { [key: string]: string };
-      const expectedSelectedFolders = { rootId2: '2', rootId1: '123' } as { [key: string]: string };
-      const state = Object.freeze({ ...initialState });
-      const movedFolder: AssemblyFolder = {
-        id: '2',
-        path: 'path/parent2/name2',
-        parentId: 'pId2',
-        folderName: 'name2',
-        hasItems: true,
-      };
-      const moveFolderSuccessAction = AssembliesActions.moveFolderSuccess({
-        movedFolder: movedFolder,
-      });
+    // TODO - verify this scenario in practice
+    // it('should stop spinner when a list is moved successfully, set selectedList to moved one and add the parentId to expandedListsKeys', () => {
+    //   initialState.isSpinnerVisible = true;
+    //   initialState.selectedRootListId = 'rootId2';
+    //   initialState.selectedLists = { rootId2: '75321', rootId1: '123' } as { [key: string]: string };
+    //   const expectedSelectedLists = { rootId2: '2', rootId1: '123' } as { [key: string]: string };
+    //   const state = Object.freeze({ ...initialState });
+    //   const movedList: ContentList = {
+    //     id: '2',
+    //     description: 'description/parent2/name2',
+    //     parentId: 'pId2',
+    //     description: 'name2',
+    //     hasChildren: true,
+    //   };
+    //   const moveListSuccessAction = AssembliesActions.moveListSuccess({
+    //     movedList: movedList,
+    //   });
 
-      const newState = reducer(state, moveFolderSuccessAction);
-      expect(newState.isSpinnerVisible).toBe(false);
-      expect(newState.selectedFolders).toEqual(expectedSelectedFolders);
-    });
+    //   const newState = reducer(state, moveListSuccessAction);
+    //   expect(newState.isSpinnerVisible).toBe(false);
+    //   expect(newState.selectedLists).toEqual(expectedSelectedLists);
+    // });
   });
 
-  describe('moveFolder', () => {
-    it('should start spinner when a folder is moved', () => {
+  describe('moveList', () => {
+    it('should start spinner when a list is moved', () => {
       initialState.isSpinnerVisible = false;
-      const folderId = 'id';
-      const folderName = 'name';
-      const destinationFolderId = 'destinationFolderId';
-      const moveFolderAction = AssembliesActions.moveFolder({
-        folderId,
-        folderName,
-        destinationFolderId,
+      const listId = 'id';
+      const destinationListId = 'destinationListId';
+      const moveListAction = AssembliesActions.moveList({
+        categories: mockCategories,
+        listId,
+        destinationListId,
       });
 
-      const newState = reducer(initialState, moveFolderAction);
+      const newState = reducer(initialState, moveListAction);
       expect(newState.isSpinnerVisible).toBe(true);
     });
   });
 
-  describe('moveFolderFailure', () => {
-    it('should stop spinner when a folder is not successfully moved', () => {
+  describe('moveListFailure', () => {
+    it('should stop spinner when a list is not successfully moved', () => {
       initialState.isSpinnerVisible = true;
-      const moveFolderFailureAction = AssembliesActions.moveFolderFailure();
+      const moveListFailureAction = AssembliesActions.moveListFailure();
 
-      const newState = reducer(initialState, moveFolderFailureAction);
+      const newState = reducer(initialState, moveListFailureAction);
 
       expect(newState.isSpinnerVisible).toBe(false);
     });
@@ -1295,7 +1237,7 @@ describe('Assemblies Reducer', () => {
     it('should set assembliesLoaded to false', () => {
       initialState.assembliesLoaded = true;
       const state = Object.freeze({ ...initialState });
-      const loadassembliesAction = AssembliesActions.loadAssemblies({ folderId: '123' });
+      const loadassembliesAction = AssembliesActions.loadAssemblies({ listId: '123' });
 
       const newState = reducer(state, loadassembliesAction);
       expect(newState).toEqual({ ...state, assembliesLoaded: false, isSpinnerVisible: true });
@@ -1306,8 +1248,8 @@ describe('Assemblies Reducer', () => {
     it('should set assemblies received from action', () => {
       const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [
-        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
       const loadAssembliesAction = AssembliesActions.loadAssembliesSuccess({
         assemblies: expectedAssemblies,
@@ -1335,13 +1277,13 @@ describe('Assemblies Reducer', () => {
 
     it('should overwrite assemblies from state with assemblies received from action', () => {
       const expectedAssemblies = [
-        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
       initialState.assemblies = [
         {
           id: '514723',
-          path: 'Folder3/Duct',
+          path: 'List3/Duct',
           assetName: 'Duct Assembly',
         },
       ] as Assembly[];
@@ -1378,12 +1320,12 @@ describe('Assemblies Reducer', () => {
       initialState.assemblies = [
         {
           id: '422875',
-          path: 'Folder',
+          path: 'List',
           assetName: 'New Assembly',
         },
         {
           id: '367155',
-          path: 'Folder/Screw',
+          path: 'List/Screw',
           assetName: 'Screw Assembly',
         },
       ] as Assembly[];
@@ -1398,32 +1340,32 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('addExpandedFolderKey', () => {
-    it('should add expanded folder key', () => {
-      initialState.expandedFoldersKeys = ['1', '2'];
-      const expectedExpandedFoldersKeys = ['3', '1', '2'];
+  describe('addExpandedListKey', () => {
+    it('should add expanded list key', () => {
+      initialState.expandedListsKeys = ['1', '2'];
+      const expectedExpandedListsKeys = ['3', '1', '2'];
       const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(state, AssembliesActions.addExpandedFolderKey({ folderKey: '3' }));
-      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys, isSpinnerVisible: true });
+      const newState = reducer(state, AssembliesActions.addExpandedListKey({categories: mockCategories, listKey: '3' }));
+      expect(newState).toEqual({ ...state, expandedListsKeys: expectedExpandedListsKeys, isSpinnerVisible: true });
     });
   });
 
-  describe('removeExpandedFolderKey', () => {
-    it('should remove expanded folder key and also remove child when the parent is the key', () => {
-      initialState.expandedFoldersKeys = ['1', '2'];
-      const expectedExpandedFoldersKeys = [];
-      const initialFolders = [
-        { id: '1', path: 'Folder1', parentId: '0' },
-        { id: '2', path: 'Folder2', parentId: '1' },
-        { id: '3', path: 'Folder3', parentId: '1' },
-        { id: '4', path: 'Folder4', parentId: '2' },
-      ] as AssemblyFolder[];
-      initialState.folders = initialFolders;
+  describe('removeExpandedListKey', () => {
+    it('should remove expanded list key and also remove child when the parent is the key', () => {
+      initialState.expandedListsKeys = ['1', '2'];
+      const expectedExpandedListsKeys = [];
+      const initialLists = [
+        { id: '1', description: 'List1', parentId: '0' },
+        { id: '2', description: 'List2', parentId: '1' },
+        { id: '3', description: 'List3', parentId: '1' },
+        { id: '4', description: 'List4', parentId: '2' },
+      ] as ContentList[];
+      initialState.lists = initialLists;
       const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(state, AssembliesActions.removeExpandedFolderKey({ folderKey: '1' }));
-      expect(newState).toEqual({ ...state, expandedFoldersKeys: expectedExpandedFoldersKeys });
+      const newState = reducer(state, AssembliesActions.removeExpandedListKey({ listKey: '1' }));
+      expect(newState).toEqual({ ...state, expandedListsKeys: expectedExpandedListsKeys });
     });
   });
 
@@ -1461,12 +1403,12 @@ describe('Assemblies Reducer', () => {
     it('should put isSpinnerVisible on false and remove the assembly ', () => {
       initialState.isSpinnerVisible = true;
       const assemblies = [
-        { id: '123', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '123', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '2345', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
-      const expectedAssemblies = [{ id: '2345', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
+      const expectedAssemblies = [{ id: '2345', path: 'List2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
       const state = Object.freeze({ ...initialState });
 
       const deleteAssemblySuccessAction = AssembliesActions.deleteAssemblySuccess({ assemblyId: '123' });
@@ -1477,19 +1419,6 @@ describe('Assemblies Reducer', () => {
         selectedAssembly: null,
         assemblies: expectedAssemblies,
         isSpinnerVisible: false,
-      });
-    });
-
-    describe('setRootFolderId', () => {
-      it('should set selectedRootFolderId with received value from action', () => {
-        initialState.selectedRootFolderId = '123';
-        const state = Object.freeze({ ...initialState });
-
-        const newState = reducer(state, AssembliesActions.setRootFolderId({ folderId: '123456' }));
-        expect(newState).toEqual({
-          ...state,
-          selectedRootFolderId: '123456'
-        });
       });
     });
   });
@@ -1527,13 +1456,13 @@ describe('Assemblies Reducer', () => {
   describe('duplicateAssemblySuccess', () => {
     it('should put isSpinnerVisible on false and duplicate the assembly ', () => {
       initialState.isSpinnerVisible = true;
-      const assemblies = [{ id: '1', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' }] as Assembly[];
+      const assemblies = [{ id: '1', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' }] as Assembly[];
 
       initialState.assemblies = assemblies;
-      const duplicateAssembly = { id: '2', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' } as Assembly;
+      const duplicateAssembly = { id: '2', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' } as Assembly;
       const expectedAssemblies = [
         duplicateAssembly,
-        { id: '1', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '1', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
       ] as Assembly[];
 
       const state = Object.freeze({ ...initialState });

@@ -9,7 +9,7 @@ import { TooltipItem } from "../tooltip-item";
 
 export interface ICategoryScopeFacade {
     getLocalStorageUpdate(): BehaviorSubject<string>;
-    menuItemsUpdate(item: Item, defaultCategory: string): any;
+    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any;
     downloadFitting(itemId: string): boolean;
     getFittings(systemName: string, categoryName: string): Item[];
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];

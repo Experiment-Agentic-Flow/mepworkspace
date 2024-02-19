@@ -2,6 +2,7 @@ export const ROUTE_PATHS = {
   CUSTOMERS: 'customers',
   PROJECTS: 'projects',
   JOBS: 'jobs',
+  CHANGE_ASSOCIATED_PROJECT: 'change-associated-project',
   SET_JOB: 'job',
   DRAWINGS: 'drawings',
   MODELS: 'models',

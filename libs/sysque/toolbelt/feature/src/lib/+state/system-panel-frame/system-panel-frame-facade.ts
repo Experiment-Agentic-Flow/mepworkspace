@@ -7,9 +7,9 @@ import {selectCategories, selectFittings,selectSystemInfo, selectDockableCircuit
 import { Observable } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { InitializeDockableVariables, InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction,
-    getSystemType,initializeProjectList,initializeWireFillList,sendPopupRoutingAction,updateIsClearance, updateIsHangerNeeded,
-    updateOnlyFitting,InitializeSystemInfo,} from '../toolbelt.actions';
+import { InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction,
+    checkPanelSystem,initializeProjectList,initializeWireFillList,sendPopupRoutingAction,updateIsClearance, updateIsHangerNeeded,
+    updateOnlyFitting,InitializeSystemInfo, GetHangerAndClearanceValues,} from '../toolbelt.actions';
 
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -57,7 +57,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         this.store.dispatch(InitializePanelList());
     }
     checkPanelType(systemName: string): void {
-        this.store.dispatch(getSystemType({ systemName: systemName }));
+        this.store.dispatch(checkPanelSystem({ systemName: systemName }));
     }
     selectPanelType(): Observable<BooleanObject> {
         return this.store.select(selectSystemType);
@@ -70,10 +70,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
         return this.store.select(selectDockableCircuitList);
     }
 
-    getDockableVars(systemName: string): void {
-        this.store.dispatch(InitializeDockableVariables({ systemName: systemName }));
+    GetHangerAndClearanceValues(systemName: string): void {
+        this.store.dispatch(GetHangerAndClearanceValues({ systemName: systemName }));
     }
-    selectDockableVars(): Observable<boolean[]> {
+    selectHangerAndClearanceValues(): Observable<boolean[]> {
         return this.store.select(selectDockableVariables);
     }
 
