@@ -15,3 +15,4 @@ export * from './lib/models/summary-request-options';
 export * from '../../application-services/state.service';
 export * from './lib/models/replaced-item-detail.model';
 export * from './lib/+state/alternate-items/alternate-items.facade';
+export * from './lib/models/manufacturer-price-update-status.model';

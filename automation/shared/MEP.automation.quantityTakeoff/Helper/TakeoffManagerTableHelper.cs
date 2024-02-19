@@ -30,6 +30,15 @@ namespace MEP.automation.quantityTakeoff.Helper
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void HideColumnFromTheCurrentView(string columnName)
+    {
+      _takeoffManagerTablePage.ClickColumnsOptionsButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      MoveColumnFromVisibleListToHiddenList(columnName);
+      _takeoffManagerTablePage.ClickApplyChangesButtonColumnOptionsModal();
+    }
+
     public void MoveColumnFromVisibleListToHiddenList(string columnName)
     {
       var removeIcon = By.XPath($"//as-split-area[@id='visiblePanelSplit']//descendant::label[contains(text(), '{columnName}')]//parent::div//child::div");
