@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
@@ -18,6 +18,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   hasEstimatesWithoutProject?: boolean;
   duplicateEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
+  managedEstimate?: HcuiEstimate;
 }
 
 export interface EstimatesPartialState {
@@ -31,6 +32,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   pendingEstimateMode: PendingEstimateMode.None,
   hasEstimatesWithoutProject: false,
   duplicateEstimateInformation: null,
+  managedEstimate: null
 };
 
 const estimatesReducer = createReducer(
@@ -128,10 +130,14 @@ const estimatesReducer = createReducer(
       allEstimatesInfo: updatedAllEstimatesInfo,
     };
   }),
-  on(HcuiEstimateActions.unloadEstimate, (state, action) => ({
+  on(HcuiEstimateActions.manageEstimateSuccess, (state, action) => ({
     ...state,
-    loadedEstimate: null,
-  }))
+    managedEstimate: action.managedEstimate,
+  })),
+  on(HcuiEstimateActions.clearManagedEstimate, (state, action) => ({
+    ...state,
+    managedEstimate: null,
+  })),
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {

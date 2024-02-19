@@ -59,7 +59,6 @@ describe('EstimatesFacade', () => {
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
         selectedSubJob: null,
-        loadedEstimate: { id: 'id' } as Estimate,
       } as EstimatesState,
     };
 
@@ -75,26 +74,6 @@ describe('EstimatesFacade', () => {
 
     store = TestBed.inject(Store) as MockStore<EstimatePartialState>;
     facade = TestBed.inject(EstimatesFacade);
-  });
-
-  describe('loadedEstimate$', () => {
-    it('should return the loadedEstimate', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getLoadedEstimate) {
-          return of({ id: 'id' } as Estimate);
-        }
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
-
-      const emits = [];
-      subject.loadedEstimate$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toEqual({ id: 'id' });
-    });
   });
 
   describe('selectedEstimateId$', () => {

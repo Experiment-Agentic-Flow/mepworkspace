@@ -3,8 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import cloneDeep from 'lodash/cloneDeep';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { filter, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -56,13 +56,13 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.isDataLoaded = true;
       });
 
-    this.estimatesFacade.loadedEstimate$
+    this.estimatesFacade.managedEstimate$
       .pipe(
-        filter((loadedEstimate) => !!loadedEstimate),
+        filter((managedEstimate) => !!managedEstimate),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe((loadedEstimate: Estimate) => {
-        this.setManageEstimateFormFields(loadedEstimate);
+      .subscribe((managedEstimate: HcuiEstimate) => {
+        this.setManageEstimateFormFields(managedEstimate);
         this.isManageEstimatePopUpVisible = true;
       });
     this.user = this.route.snapshot.data['user'];
@@ -75,17 +75,17 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   onEditEstimate(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.loadEstimate(estimate.id);
+    this.estimatesFacade.manageEstimate(estimate.id);
   }
 
   onClosePopup() {
     this.isManageEstimatePopUpVisible = false;
     this.isNewEstimate = false;
-    this.estimatesFacade.unloadEstimate();
+    this.estimatesFacade.clearManagedEstimate();
   }
 
-  private setManageEstimateFormFields(loadedEstimate: Estimate) {
-    const selectedEstimate = cloneDeep(loadedEstimate);
+  private setManageEstimateFormFields(estimate: HcuiEstimate) {
+    const selectedEstimate = cloneDeep(estimate);
     this.estimateViewModel = selectedEstimate;
     this.projectId = selectedEstimate.projectId;
   }

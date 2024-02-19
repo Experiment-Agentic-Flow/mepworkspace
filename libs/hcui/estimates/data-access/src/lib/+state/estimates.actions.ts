@@ -70,8 +70,13 @@ export const loadCustomerEstimatesFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
-export const unloadEstimate = createAction('[Estimates] Unload Estimate');
+export const manageEstimate = createAction('[Estimates] Manage Estimate', props<{ id: string }>());
 
+export const manageEstimateSuccess = createAction('[Estimates] Manage Estimate Success', props<{ managedEstimate: HcuiEstimate }>());
+
+export const manageEstimateFailure = createAction('[Estimates] Manage Estimate Failure', props<{ error: any }>());
+
+export const clearManagedEstimate = createAction('[Estimates] Clear Managed Estimate');
 
 export const addProjectNameOnEditEstimateSuccess = createAction(
   '[Estimates] Add Project Name On Edit Estimate Success',

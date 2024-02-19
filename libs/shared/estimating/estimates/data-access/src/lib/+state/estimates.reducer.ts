@@ -32,7 +32,6 @@ export interface EstimatesState {
     systemOfMeasurement?: MeasurementSystem;
     industry?: DiscriminatorIndustry;
   };
-  loadedEstimate: Estimate;
 }
 
 export interface EstimatePartialState {
@@ -52,7 +51,6 @@ export const initialState: EstimatesState = {
   isActionResultSuccessfull: false,
   selectedSubJob: null,
   nextEstimate: null,
-  loadedEstimate: null,
 };
 
 const estimatesReducer = createReducer(
@@ -94,13 +92,11 @@ const estimatesReducer = createReducer(
     const index = state.loadedEstimates.findIndex((estimate) => estimate.id === action.estimate.id);
     const loadedEstimates = [...state.loadedEstimates];
     loadedEstimates.splice(index, 1, action.estimate);
-    const loadedEstimate = action.estimate;
 
     return {
       ...state,
       loadedEstimates: [...loadedEstimates],
       selectedEstimateLoaded: true,
-      loadedEstimate: loadedEstimate,
     };
   }),
   on(EstimateActions.updateEstimates, (state, action) => ({ ...state, loadedEstimates: action.updatedEstimates })),
@@ -220,7 +216,6 @@ const estimatesReducer = createReducer(
       isSpinnerVisible: false,
       isActionResultSuccessfull: true,
       pendingUpdate,
-      loadedEstimate: null,
     };
   }),
   on(EstimateActions.editEstimateFailure, (state) => ({

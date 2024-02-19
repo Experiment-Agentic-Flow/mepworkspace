@@ -356,28 +356,6 @@ describe('Estimates Reducer', () => {
         ])
       );
     });
-
-    it('should set loadedEstimate with the loaded estimate', () => {
-      const previousState = <EstimatesState>{
-        loadedEstimates: [
-          { id: 'id1', name: 'estimate1' },
-          { id: 'id2', name: 'estimate2' },
-        ],
-        loadedEstimate: null,
-      };
-      const loadedEstimate = {
-        id: 'estimate-id-1',
-        name: 'latest-estimate-1',
-      } as Estimate;
-      const result = reducer(
-        previousState,
-        EstimateActions.loadEstimateSuccess({
-          estimate: loadedEstimate,
-        })
-      );
-
-      expect(result.loadedEstimate).toEqual(loadedEstimate);
-    });
   });
 
   it('should set estimateLaborChangeSaving to false, isSpinnerVisible to false and isActionResultSuccessfull to false on editEstimateFailure', () => {
@@ -497,22 +475,6 @@ describe('Estimates Reducer', () => {
       );
 
       expect(result.pendingUpdate).toEqual({ estimateId: 'not-estimate-id' });
-    });
-
-    it('should set loadedEstimate to null', () => {
-      const previousState = <EstimatesState>{
-        loadedEstimates: [{ id: 'estimate-id', name: 'estimate1', projectId: 'project-id' }],
-        loadedEstimate: {
-          id: 'estimate-id-1',
-          name: 'latest-estimate-1',
-        } as Estimate,
-      };
-      const result = reducer(
-        previousState,
-        EstimateActions.editEstimateSuccess({ estimate: { id: 'estimate-id', projectId: 'project-id' } as Estimate })
-      );
-
-      expect(result.loadedEstimate).toBeNull;
     });
   });
 

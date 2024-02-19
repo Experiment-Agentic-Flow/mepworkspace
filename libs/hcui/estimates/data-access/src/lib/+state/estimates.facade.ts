@@ -1,6 +1,5 @@
-import { map } from 'rxjs/operators';
 import { Inject, Injectable } from '@angular/core';
-import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Store } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
@@ -23,7 +22,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
-
+  managedEstimate$ = this.store.select(hcuiEstimatesQuery.getManagedEstimate);
   constructor(
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE ) private copyJobSagaHub,
     protected store: Store<fromEstimates.EstimatesPartialState>
@@ -82,7 +81,11 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates({ userProjects }));
   }
 
-  unloadEstimate() {
-    this.store.dispatch(HcuiEstimateActions.unloadEstimate());
+  manageEstimate(id: string) {
+    this.store.dispatch(HcuiEstimateActions.manageEstimate({ id }));
+  }
+
+  clearManagedEstimate() {
+    this.store.dispatch(HcuiEstimateActions.clearManagedEstimate());
   }
 }

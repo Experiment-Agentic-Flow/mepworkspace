@@ -34,7 +34,6 @@ const getSelectedEstimateProjectId = createSelector(getSelectedEstimate, (estima
   if (!estimate) {
     return undefined;
   }
-  
   if (!estimate.projectId) {
     return NO_PROJECT;
   }
@@ -122,7 +121,6 @@ const getPendingUpdate = createSelector(getEstimatesState, (state: EstimatesStat
 
 const getNextEstimate = createSelector(getEstimatesState, (state: EstimatesState) => state.nextEstimate);
 
-const getLoadedEstimate = createSelector(getEstimatesState, (state: EstimatesState) => state.loadedEstimate);
 
 export const estimatesQuery = {
   getLoaded,
@@ -151,5 +149,4 @@ export const estimatesQuery = {
   getSelectedSubJob,
   getPendingUpdate,
   getNextEstimate,
-  getLoadedEstimate,
 };
