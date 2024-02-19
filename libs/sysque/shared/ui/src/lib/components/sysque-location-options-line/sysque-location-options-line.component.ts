@@ -13,7 +13,7 @@ import { Observable } from 'rxjs/internal/Observable';
 export class SysqueLocationOptionsLineComponent {
   @Input() label: string;
   @Input() placeholder: string;
-  @Input() locationPath$: Observable<string>;
+  @Input() locationPath: string;
   @Output() getPath = new EventEmitter<string>();
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
 

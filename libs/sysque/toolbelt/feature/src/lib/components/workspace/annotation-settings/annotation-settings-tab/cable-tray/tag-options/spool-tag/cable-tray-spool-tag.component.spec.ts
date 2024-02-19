@@ -11,6 +11,7 @@ import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { Guid } from 'guid-typescript';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
+import { of } from 'rxjs';
 
 describe('CableTraySpoolTagComponent', () => {
   let component: CableTraySpoolTagComponent;
@@ -48,7 +49,7 @@ describe('CableTraySpoolTagComponent', () => {
     ignoreLength: '10'
   }
   const mockAnnotationSettingsFacade = {
-    getDisplayUnitsFromStore: jest.fn().mockReturnValue(DisplayUnit.Metric),
+    getDisplayUnitsFromStore : jest.fn().mockReturnValue(of(DisplayUnit.Metric)),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(cableTraySpoolDataSelection),
     getOccurrencePropertyByName: jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName: jest.fn().mockReturnValue(true),
@@ -59,7 +60,8 @@ describe('CableTraySpoolTagComponent', () => {
     setOccurrenceValueToStorage: jest.fn(),
     setPropertiesValueToStorage: jest.fn(),
     setIgnoreStraightsValueToStorage: jest.fn(),
-    setTagPathValueToStorage: jest.fn()
+    setTagPathValueToStorage: jest.fn(),
+    getTagLocationPath: jest.fn().mockReturnValue(of('test'))
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -241,5 +243,17 @@ describe('CableTraySpoolTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setTagPathValueToStorage');
     component.onLocationValueChanged('test');
     expect(mockAnnotationSettingsFacade.setTagPathValueToStorage).toHaveBeenCalled();
+  });
+
+  it('should call getTagLocationPath', () => {
+    jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');
+    component.getTagLocationPath();
+    expect(mockAnnotationSettingsFacade.getTagLocationPath).toHaveBeenCalled();
+  });
+
+  it('should call ngOnDestroy', () => {
+    jest.spyOn(component, 'ngOnDestroy');
+    component.ngOnDestroy();
+    expect(component.ngOnDestroy).toHaveBeenCalled();
   });
 });

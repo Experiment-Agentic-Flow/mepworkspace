@@ -55,6 +55,7 @@ export class GlobalConstants {
     public static GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "GetAnnotationSettingsInfo";
     public static SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "SaveAnnotationSettingsInfo";
     public static GET_DISPLAY_UNITS_METHOD_NAME: string = "GetDisplayUnits";
+    public static GET_TAG_LOCATION_PATH_METHOD_NAME: string = "GetTagLocationPath";
 
     // cable tray data selections from local storage
     public static CABLE_TRAY_SIZE_DATA_SELECTION_NAME = 'cableTraySizeDataSelection';
