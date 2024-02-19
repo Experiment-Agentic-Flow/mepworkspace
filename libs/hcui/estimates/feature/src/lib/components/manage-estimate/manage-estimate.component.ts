@@ -470,7 +470,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       }
 
       if (this.isNECALabor(laborUnit)) {
-        return this.isNECAFeatureFlag && industry === DiscriminatorIndustry.Electrical;
+        return this.isNECAFeatureFlag && industry === DiscriminatorIndustry.Electrical && isCreate;
       }
 
       return true;
