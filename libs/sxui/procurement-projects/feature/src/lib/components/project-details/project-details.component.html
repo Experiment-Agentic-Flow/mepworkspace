@@ -1,5 +1,5 @@
-<div id="projectDetailsContainer" *ngIf="projectDetails"  class="fx-flex-fill">
-  <div id="projectDetailsPanel" class="fx-flex-fill"  *transloco="let t; read: 'procurementProjects'">
+<div id="projectDetailsContainer" *ngIf="projectDetails" class="fx-flex-fill">
+  <div id="projectDetailsPanel" class="fx-flex-fill" *transloco="let t; read: 'procurementProjects'">
     <div class="projectAttributes">
       <div class="fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-90">
@@ -30,7 +30,9 @@
       <div class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
           <div id="internalProjectIdTitle" class="label-text">{{ t('internalProjectId') }}</div>
-          <div id="internalProjectIdValue" class="project-details-value">{{ projectDetails.procurement.internalProjectId }}</div>
+          <div id="internalProjectIdValue"
+               class="project-details-value">{{ projectDetails.procurement.internalProjectId | slice: 0 : 15 }}
+          </div>
         </div>
         <div class="fx-flex-54">
           <div id="modifiedByTitle" class="label-text">{{ t('projectDetails.modifiedBy') }}</div>
@@ -63,18 +65,22 @@
         </div>
       </div>
 
-      <div [formGroup]="projectDateForm" class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none" id="projectDateForm">
+      <div [formGroup]="projectDateForm" class="project-details-item fx-layout-row fx-flex-fill fx-layout-align-none"
+           id="projectDateForm">
         <div class="fx-flex-46">
           <div id="startDateTitle" class="label-text">{{ t('projectDetails.startDate') }}</div>
-          <div id="startDate" class="project-details-value">{{projectDetails.startDate | date: t('dateFormat')}}</div>
+          <div id="startDate" class="project-details-value">{{ projectDetails.startDate | date: t('dateFormat') }}</div>
         </div>
         <div class="fx-flex-54">
           <div id="completionDateTitle" class="label-text">{{ t('projectDetails.completionDate') }}</div>
-          <div id="completionDate" class="project-details-value">{{projectDetails.completionDate | date: t('dateFormat')}}</div>
+          <div id="completionDate"
+               class="project-details-value">{{ projectDetails.completionDate | date: t('dateFormat') }}
+          </div>
         </div>
       </div>
 
-      <div id="projectDetailsShowMoreContainer" class="mep-grid mep-grid-compact" *transloco="let t; read: 'procurementProjects'">
+      <div id="projectDetailsShowMoreContainer" class="mep-grid mep-grid-compact"
+           *transloco="let t; read: 'procurementProjects'">
 
         <ng-container *ngIf="showMore">
           <mep-show-more (click)="showMoreClick()"></mep-show-more>
@@ -84,16 +90,19 @@
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <span id="projectDetailsGridCreatedOnTitle" class="label-pair-title">{{ t('projectDetails.createdOn') }}</span>
+              <span id="projectDetailsGridCreatedOnTitle"
+                    class="label-pair-title">{{ t('projectDetails.createdOn') }}</span>
             </div>
             <div class="fx-flex-54">
-              <span id="projectDetailsGridCreatedOnValue" class="label-pair-value">{{ projectDetails.createdOn | date: t('dateFormat') }}</span>
+              <span id="projectDetailsGridCreatedOnValue"
+                    class="label-pair-value">{{ projectDetails.createdOn | date: t('dateFormat') }}</span>
             </div>
           </div>
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <span id="projectDetailsGridCreatedByTitle" class="label-pair-title">{{ t('projectDetails.createdBy') }}</span>
+              <span id="projectDetailsGridCreatedByTitle"
+                    class="label-pair-title">{{ t('projectDetails.createdBy') }}</span>
             </div>
             <div class="fx-flex-54">
               <span id="projectDetailsGridCreatedByValue" class="label-pair-value">{{ projectDetails.createdBy }}</span>
@@ -102,25 +111,30 @@
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <span id="projectDetailsGridAccountingIdTitle" class="label-pair-title">{{ t('projectDetails.accountingId') }}</span>
+              <span id="projectDetailsGridAccountingIdTitle"
+                    class="label-pair-title">{{ t('projectDetails.accountingId') }}</span>
             </div>
             <div class="fx-flex-54">
-              <span id="projectDetailsGridAccountingIdValue" class="label-pair-value">{{ projectDetails.procurement?.accountProjectId }}</span>
+              <span id="projectDetailsGridAccountingIdValue"
+                    class="label-pair-value">{{ projectDetails.procurement?.accountProjectId | slice: 0: 15 }}</span>
             </div>
           </div>
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <span id="projectDetailsGridLastModifiedTitle" class="label-pair-title">{{ t('projectDetails.lastModified') }}</span>
+              <span id="projectDetailsGridLastModifiedTitle"
+                    class="label-pair-title">{{ t('projectDetails.lastModified') }}</span>
             </div>
             <div class="fx-flex-54">
-              <span id="projectDetailsGridLastModifiedValue" class="label-pair-value">{{ projectDetails.updatedOn | date: t('dateFormat') }}</span>
+              <span id="projectDetailsGridLastModifiedValue"
+                    class="label-pair-value">{{ projectDetails.updatedOn | date: t('dateFormat') }}</span>
             </div>
           </div>
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <span id="projectDetailsGridCostCenterTitle" class="label-pair-title">{{ t('projectDetails.costCenter') }}</span>
+              <span id="projectDetailsGridCostCenterTitle"
+                    class="label-pair-title">{{ t('projectDetails.costCenter') }}</span>
             </div>
             <div class="fx-flex-54">
               <span id="projectDetailsGridCostCenterValue" class="label-pair-value"></span>
@@ -129,10 +143,12 @@
 
           <div class="label-pair fx-layout-row fx-layout-align-none">
             <div class="fx-flex-46">
-              <span id="projectDetailsGridErpJobCodeTitle" class="label-pair-title">{{ t('projectDetails.erpJobCode') }}</span>
+              <span id="projectDetailsGridErpJobCodeTitle"
+                    class="label-pair-title">{{ t('projectDetails.erpJobCode') }}</span>
             </div>
             <div class="fx-flex-54">
-              <span id="projectDetailsGridErpJobCodeValue" class="label-pair-value">{{ projectDetails.procurement?.erpJobCode }}</span>
+              <span id="projectDetailsGridErpJobCodeValue"
+                    class="label-pair-value">{{ projectDetails.procurement?.erpJobCode }}</span>
             </div>
           </div>
 
