@@ -4,8 +4,15 @@ import { TranslocoHttpLoader } from '../transloco.loader'
 
 export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: TranslocoHttpLoader };
 
-const browserLang = getBrowserCultureLang();
-const availableLangs = ['en-US','en-GB'];
+let browserLang = getBrowserCultureLang();
+
+switch (browserLang) {
+  case 'nl-NL':
+  case 'nl-BE':
+    browserLang = 'nl';
+    break;
+}
+const availableLangs = ['en-US','en-GB', 'nl'];
 
 export function getTranslocoConfig()
 {
@@ -17,6 +24,7 @@ export function getTranslocoConfig()
         useFallbackTranslation: true,
         logMissingKey: true
     },
+    reRenderOnLangChange: true,
     prodMode: environment.production
   });
 }
