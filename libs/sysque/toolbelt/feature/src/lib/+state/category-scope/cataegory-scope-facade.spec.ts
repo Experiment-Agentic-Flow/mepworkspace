@@ -64,7 +64,7 @@ describe('CategoryScopeFacade', () => {
       offSetType: '',
       bendType: ''
     }
-    const result = facade.menuItemsUpdate(item, 'Conduit');
+    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
       expect.objectContaining({ text: 'Copy' }),
       expect.objectContaining({ text: 'Duplicate' }),
@@ -116,7 +116,7 @@ describe('CategoryScopeFacade', () => {
       offSetType: '',
       bendType: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory);
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -169,7 +169,7 @@ describe('CategoryScopeFacade', () => {
       isEditViewSettings: false,
       bendType: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory);
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -222,7 +222,7 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       offSetType: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory);
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -275,7 +275,7 @@ describe('CategoryScopeFacade', () => {
       offSetType: '',
       bendType: ''
     }
-    const result = facade.menuItemsUpdate(item, 'Conduit');
+    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
       expect.objectContaining({ text: 'Copy' }),
       expect.objectContaining({ text: 'Delete' }),

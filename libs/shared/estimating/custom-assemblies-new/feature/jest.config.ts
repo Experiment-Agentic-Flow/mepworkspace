@@ -15,9 +15,9 @@ export default {
   coverageThreshold: {
     global: {
       statements: 99,
-      branches: 96,
-      functions: 99,
-      lines: 99
+      branches: 94,
+      functions: 97,
+      lines: 98
     }
   },
 

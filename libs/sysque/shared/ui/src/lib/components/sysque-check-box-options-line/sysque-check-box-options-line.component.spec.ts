@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueCheckboxOptionsLineComponent } from './sysque-check-box-options-line.component';
 import { SysqueCheckBoxVM } from '../../models/sysque-check-box-vm';
@@ -18,10 +22,6 @@ describe('SysqueCheckboxOptionsLineComponent', () => {
     component = fixture.componentInstance;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should create items for checkboxItems in ngOnInit', () => {
     component.checkboxItems = [
       {label: 'title1', isChecked: false},
@@ -31,5 +31,15 @@ describe('SysqueCheckboxOptionsLineComponent', () => {
     expect(component.items.length).toBe(2);
     expect(component.items[0]).toEqual({label: 'title1', isChecked: false});
     expect(component.items[1]).toEqual({label: 'title2', isChecked: true});
+  });
+
+  it('should update value and emit event when onValueChanged is called', () => {
+    component.checkboxItems = [
+      {label: 'title1', isChecked: false},
+      {label: 'title2', isChecked: true}
+    ] as SysqueCheckBoxVM[];
+    jest.spyOn(component.valueChanged, 'emit');
+    component.onValueChanged(true, 'title1');
+    expect(component.valueChanged.emit).toHaveBeenCalledWith({isChecked: true, label: 'title1'});
   });
 });

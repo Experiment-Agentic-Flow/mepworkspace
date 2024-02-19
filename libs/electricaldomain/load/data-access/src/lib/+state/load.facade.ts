@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+
 import * as LoadActions from './load.actions';
 import * as LoadSelectors from './load.selectors';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class LoadFacade {
@@ -17,7 +18,6 @@ export class LoadFacade {
   isLoaded$ = this.store.pipe(select(LoadSelectors.isLoaded));
   fetchedLoad$ = this.store.pipe(select(LoadSelectors.fetchedLoad));
   fetchedRegulation$ = this.store.pipe(select(LoadSelectors.fetchedRegulation));
-
   fetchedLoadTypeOptions$ = this.store.pipe(select(LoadSelectors.fetchedLoadTypeOptions));
   fetchedLoadingOptions$ = this.store.pipe(select(LoadSelectors.fetchedLoadingSettingsOptions));
   fetchedPhaseOptions$ = this.store.pipe(select(LoadSelectors.fetchedPhaseOptions));
@@ -27,6 +27,7 @@ export class LoadFacade {
   diversityOptions$ = this.store.pipe(select(LoadSelectors.diversityOptions));
   cableSizingOptions$ = this.store.pipe(select(LoadSelectors.cableSizingOptions));
   voltageDropOptions$ = this.store.pipe(select(LoadSelectors.voltageDropOptions));
+  truePowerOptions$ = this.store.pipe(select(LoadSelectors.truePowerOptions));
 
   phase$ = this.store.pipe(select(LoadSelectors.phase));
   voltageDrop$ = this.store.pipe(select(LoadSelectors.voltageDrop));
@@ -45,4 +46,5 @@ export class LoadFacade {
     //console.log("Called the \"setLimitPercentage\" action");
     this.store!.dispatch(LoadActions.setLimitPercentage({ limitPercentage: limitPercentage }));
   }
+
 }

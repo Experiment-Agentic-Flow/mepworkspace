@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ConduitFilterComponent } from './conduit-filter.component';
+import { Conduit } from '../circuit-parameter-container.component';
 
 describe('ConduitFilterComponent', () => {
   let component: ConduitFilterComponent;
@@ -18,7 +19,7 @@ describe('ConduitFilterComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
-  
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -30,18 +31,16 @@ describe('ConduitFilterComponent', () => {
     expect(component.circuits).toEqual(['circuit1', 'circuit2', 'circuit3']);
   });
 
-  it('should log the event when called', () => {
-    const event = 'test event';
-    jest.spyOn(console, 'log');
+  it('should update the "conduitName" property when onConduitValueChanged is called', () => {
+    const event = { value: 'test conduit' };
     component.onConduitValueChanged(event);
-    expect(console.log).toHaveBeenCalledWith(event);
+    expect(component.conduitName).toEqual('test conduit');
   });
 
-  it('should log the event when called', () => {
-    const event = 'test event';
-    jest.spyOn(console, 'log');
+  it('should update circuitName when onCircuitValueChanged is called', () => {
+    const event = { value: 'test circuit' };
     component.onCircuitValueChanged(event);
-    expect(console.log).toHaveBeenCalledWith(event);
+    expect(component.circuitName).toEqual('test circuit');
   });
 
   it('should log the event when onAddConduit is called', () => {
@@ -49,5 +48,42 @@ describe('ConduitFilterComponent', () => {
     jest.spyOn(console, 'log');
     component.onAddConduit(event);
     expect(console.log).toHaveBeenCalledWith(event);
+  });
+
+  it('should update the "conduitTxtFrom" property when onFocusFromOutEvent is called', () => {
+    const event = { target: { value: 'test value' } };
+    component.onFocusFromOutEvent(event);
+    expect(component.conduitTxtFrom).toEqual('test value');
+  });
+
+  it('should update circuitName when onCircuitValueChanged is called', () => {
+    const event = { value: 'test circuit' };
+    component.onCircuitValueChanged(event);
+    expect(component.circuitName).toEqual('test circuit');
+  });
+
+  it('should update the "conduitTxtTo" property when onFocusToOutEvent is called', () => {
+    const event = { target: { value: 'test value' } };
+    component.onFocusToOutEvent(event);
+    expect(component.conduitTxtTo).toEqual('test value');
+  });
+
+  it('should save the conduit', () => {
+    component.conduitsList = [];
+    const conduit: Conduit[] = [
+      {
+        ConduitFrom: '1',
+        ConduitTo: '2',
+        CircuitName: 'test circuit',
+      },
+    ];
+
+    component.conduitTxtFrom = '1';
+    component.conduitTxtTo = '2';
+    component.circuitName = 'test circuit';
+
+    component.saveConduit(null);
+
+    expect(component.conduitsList).toEqual(conduit);
   });
 });
