@@ -121,7 +121,6 @@ const getPendingUpdate = createSelector(getEstimatesState, (state: EstimatesStat
 
 const getNextEstimate = createSelector(getEstimatesState, (state: EstimatesState) => state.nextEstimate);
 
-
 export const estimatesQuery = {
   getLoaded,
   getError,
