@@ -6,7 +6,6 @@ import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import {
   Assembly,
-  UiContentList,
   AssemblyListResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
