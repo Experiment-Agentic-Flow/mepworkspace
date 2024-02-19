@@ -34,6 +34,7 @@ const getSelectedEstimateProjectId = createSelector(getSelectedEstimate, (estima
   if (!estimate) {
     return undefined;
   }
+  
   if (!estimate.projectId) {
     return NO_PROJECT;
   }

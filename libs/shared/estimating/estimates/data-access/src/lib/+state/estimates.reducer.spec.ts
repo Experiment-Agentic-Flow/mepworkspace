@@ -7,7 +7,7 @@ import {
   EstimateWithCustomerId,
   LaborUnits,
   EstimateInfo,
-} from '@hcworkspace/shared/estimating/estimates/model';
+  } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 import * as EstimateActions from './estimates.actions';
@@ -57,7 +57,7 @@ describe('Estimates Reducer', () => {
       name: string
     ): EstimateInfo => ({
       id,
-      name: name || `name-${id}`,
+      name: name || `name-${id}`
     });
   });
 
@@ -77,8 +77,10 @@ describe('Estimates Reducer', () => {
 
       const oldState = {
         ...initialState,
-        loadedEstimates: [estimate],
-      };
+        loadedEstimates: [
+         estimate
+       ]
+     };
 
       delete oldState.allEstimatesInfo;
 
@@ -122,8 +124,16 @@ describe('Estimates Reducer', () => {
 
     it('should return set the list of known EstimatesInfo', () => {
       const estimates = [
-        createEstimatesInfo('PRODUCT-AAA', 'name', 'projectId'),
-        createEstimatesInfo('PRODUCT-BBB', 'name', 'projectId'),
+        createEstimatesInfo(
+          'PRODUCT-AAA',
+          'name',
+          'projectId'
+        ),
+        createEstimatesInfo(
+          'PRODUCT-BBB',
+          'name',
+          'projectId'
+        ),
       ];
 
       const action = EstimateActions.loadEstimatesInfoSuccess({ estimates });
