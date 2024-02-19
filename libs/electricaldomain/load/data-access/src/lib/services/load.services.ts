@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { HttpClient } from '@angular/common/http';
 import { LoadDataAccessConfig } from "../config/load.config";
-import { GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity, ViewLoad } from "../+state/load.models";
+import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity, ViewLoad } from "../+state/load.models";
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { id } from "date-fns/locale";
 
@@ -47,4 +47,18 @@ export class LoadService {
         var url = `${this.env.loadLogic_URI}/${CALC_ENDPOINT}/getIsAfddRequired`;
         return this.httpClient.post<boolean | null | undefined>(url, getIsAfddRequiredRequest);
     }
+
+    calculateTruePower(calculateTruePowerRequest: CalculateTruePowerRequest): Observable<number | undefined> {
+      console.log('%cCalculateTruePower URL:', 'background: black; color: Orange');
+      var url = `${this.env.loadLogic_URI}/${CALC_ENDPOINT}/calculateTruePower`;
+      return this.httpClient.post<number | undefined>(url, calculateTruePowerRequest);
+    }
+
+    calculateCurrent(calculateCurrentRequest: CalculateCurrentRequest): Observable<number | undefined> {
+      console.log('%cCalculateCurrent URL:', 'background: black; color: Orange');
+      var url = `${this.env.loadLogic_URI}/${CALC_ENDPOINT}/calculateCurrent`;
+      return this.httpClient.post<number | undefined>(url, calculateCurrentRequest);
+    }
+
+
 }

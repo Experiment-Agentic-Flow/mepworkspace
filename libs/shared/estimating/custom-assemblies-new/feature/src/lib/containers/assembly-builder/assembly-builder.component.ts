@@ -55,7 +55,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
   isAssemblyValid = false;
   breadCrumbs: Breadcrumb[];
-  selectedFolderPath: string;
   currentCustomerId: string;
   assemblyName: string;
   assemblyItems: AssemblyItem[];
@@ -66,7 +65,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
-  assembliesHiddenIndustryFolder: string;
+  assembliesHiddenIndustryList: string;
   private isEditingAssemblyItem = false;
   private isSavingAssembly = false;
 
@@ -80,19 +79,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     private toastService: ToastService,
     private assemblyItemsUpdateMonitor: AssemblyItemsUpdateMonitor
   ) {
-    combineLatest([
-      this.assembliesFacade.selectedRootFolderId$,
-      this.assembliesFacade.rootFolders$,
-      this.assembliesFacade.selectedFolder$,
-    ])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([rootFolderId, rootFolders, selectedFolder]) => {
-        this.selectedFolderPath = selectedFolder?.path;
-        this.assembliesHiddenIndustryFolder = rootFolders.find(
-          (rootFolder) => rootFolder.id === rootFolderId
-        ).folderName;
-      });
-
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
@@ -235,30 +221,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
   }
 
-  setupBreadCrumb() {
-    if (!this.selectedFolderPath) return null;
+  setupBreadCrumb() : Breadcrumb[] {
+    // TODO - handle the breadcrumbs after support for assembly builder is added
+    let breadcrumbLists = [];
+    breadcrumbLists.push({ name: this.assemblyName, path: null });
 
-    const filteredOutFolderPath = this.filterOutNotVisibleFolders();
-    const foldersList: string[] = filteredOutFolderPath.split('/');
-
-    let breadcrumbFolders = [];
-    foldersList.forEach((folder) => {
-      breadcrumbFolders.push({ name: folder.replace(/␞/g, '/'), path: null });
-    });
-
-    return breadcrumbFolders;
-  }
-
-  filterOutNotVisibleFolders() {
-    let pathToFilterOut = this.currentCustomerId.concat(
-      '/',
-      ASSEMBLIES_HIDDEN_ROOT_FOLDER,
-      '/',
-      this.assembliesHiddenIndustryFolder
-    );
-    const indexToRemoveFrom = this.selectedFolderPath.indexOf(pathToFilterOut) + pathToFilterOut.length;
-
-    return this.selectedFolderPath.slice(indexToRemoveFrom + 1);
+    return breadcrumbLists;
   }
 
   onSaveAssembly() {

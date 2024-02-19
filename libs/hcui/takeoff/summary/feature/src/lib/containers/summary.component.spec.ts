@@ -5,9 +5,8 @@ import {
   StateService,
   SummaryFacade,
   ProcurementService,
-  PricingUpdateCompleted,
-  PricingUpdateFailed,
   EstimateLineItemSummaryService,
+  ManufacturerPriceUpdateStatus,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -21,12 +20,12 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
+import { Guid } from 'guid-typescript';
 
 describe('SummaryComponent', () => {
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(StateService, {
-      selectedEstimate$: EMPTY,
-      userId$: of(''),
+      selectedEstimate$: EMPTY
     });
 
     const licenseFacadeStub = MockService(LicenseFacade, {
@@ -254,7 +253,7 @@ describe('SummaryComponent', () => {
 
     it('should close progress dialog after progress is 100% and display a success toast message', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: PricingUpdateCompleted.name });
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 100, progressText: ManufacturerPriceUpdateStatus.PricingUpdateCompleted });
 
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'success');
@@ -264,12 +263,12 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.success).toHaveBeenCalledWith(`summaryFeature.${PricingUpdateCompleted.name}`);
+      expect(toastService.success).toHaveBeenCalledWith(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`);
     });
 
     it('should close progress dialog when pricing updated failed and display an error toast message', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricingUpdateStatus$ = of({ progress: 70, progressText: PricingUpdateFailed.name });
+      summaryFacade.pricingUpdateStatus$ = of({ progress: 70, progressText: ManufacturerPriceUpdateStatus.PricingUpdateFailed });
 
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
@@ -279,7 +278,7 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith(`summaryFeature.${PricingUpdateFailed.name}`);
+      expect(toastService.error).toHaveBeenCalledWith(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`);
     });
   });
 
@@ -632,6 +631,34 @@ describe('SummaryComponent', () => {
       expect(fileUploader.accept).toEqual('.json');
     });
   });
+
+  describe('Summary Loaded', () => {
+    it('should sent event with userId when summary got loaded', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      spyOn(summaryFacade, 'summaryLoaded');
+      Guid.create = jasmine.createSpy('create').and.returnValue('manufacturerPriceUpdateId');
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+
+      expect(summaryFacade.summaryLoaded).toHaveBeenCalledWith('manufacturerPriceUpdateId');
+    });
+  })
+
+  describe('Summary UnLoaded', () => {
+    it('should sent event with userId when summary got loaded', () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      spyOn(summaryFacade, 'summaryUnloaded');
+      Guid.create = jasmine.createSpy('create').and.returnValue('manufacturerPriceUpdateId');
+
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      fixture.destroy();
+
+      expect(summaryFacade.summaryUnloaded).toHaveBeenCalledWith('manufacturerPriceUpdateId');
+    });
+  })
+
 
   /*
     Async/promise function not letting allow move next line synchronously eventhough tried fakeAsync/waitForAsync

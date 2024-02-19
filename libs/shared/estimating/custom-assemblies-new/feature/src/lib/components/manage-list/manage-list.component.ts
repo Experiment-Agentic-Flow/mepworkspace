@@ -7,18 +7,19 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ListStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
-  selector: 'mep-manage-folder',
-  templateUrl: './manage-folder.component.html',
-  styleUrls: ['./manage-folder.component.scss'],
+  selector: 'mep-manage-list',
+  templateUrl: './manage-list.component.html',
+  styleUrls: ['./manage-list.component.scss'],
   standalone: true,
   imports: [
     CommonModule,
@@ -40,18 +41,18 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     }
   ]
 })
-export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
+export class ManageListComponent implements OnInit, OnDestroy, OnChanges {
   private readonly unsubscribe$ = new Subject<void>();
 
   @Input() isPopUpVisible: boolean;
-  @Input() isEditFolder: boolean;
-  @Output() closeManageFolderPopUp: EventEmitter<boolean> = new EventEmitter();
-  @Output() folderAdded: EventEmitter<any> = new EventEmitter();
-  @Output() folderEdited: EventEmitter<any> = new EventEmitter();
+  @Input() isEditList: boolean;
+  @Output() closeManageListPopUp: EventEmitter<boolean> = new EventEmitter();
+  @Output() listAdded: EventEmitter<any> = new EventEmitter();
+  @Output() listEdited: EventEmitter<any> = new EventEmitter();
 
-  manageFolderForm: FormGroup;
+  manageListForm: FormGroup;
   isOnSubmit = false;
-  parentFolder: AssemblyFolder;
+  parentList: ContentList;
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
@@ -59,49 +60,55 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   constructor(private formBuilder: FormBuilder, private assembliesFacade: AssembliesFacade) { }
 
   ngOnInit(): void {
-    this.assembliesFacade.selectedFolder$
+    this.assembliesFacade.selectedList$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((folder) => (this.parentFolder = folder));
+      .subscribe((list) => (this.parentList = list));
 
-    this.manageFolderForm = this.formBuilder.group({
-      folderName: ['', [this.whitespaceValidator]],
-      addTopLevelFolder: [''],
+    this.manageListForm = this.formBuilder.group({
+      listName: ['', [this.whitespaceValidator]],
+      addTopLevelList: [''],
     });
 
-    this.assembliesFacade.saveFolderStatus$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
-      if (status == FolderStatusMode.Done) {
+    this.assembliesFacade.saveListStatus$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
+      if (status == ListStatusMode.Done) {
         this.closePopUp();
       }
     });
 
     this.assembliesFacade.error$.pipe(takeUntil(this.unsubscribe$)).subscribe((serverError) => {
       if (serverError) {
-        const folderNameError = serverError.error?.errors?.FolderName;
-        this.errorKey = folderNameError?.length ? `assemblies.manageFolder.${folderNameError[0]}` : null;
+        // TODO It is not clear when the 'invalidListName' message is shown (if ever), since the new service doesn't have restrictions on the list name
+        if (serverError === 'uniqueListNameRequired') {
+          // Specific behavior in the effects
+          this.errorKey = 'assemblies.manageList.uniqueListNameRequired';
+        } else {
+          // Generic behavior, handled by the catchError workflow
+          this.errorKey = serverError.message ? serverError.message : null;
+        }
       }
     });
 
     this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
 
-    this.folderNameValue.valueChanges
+    this.listNameValue.valueChanges
       .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(500))
-      .subscribe((folderName: string) => {
-        if (this.isEditFolder) {
-          this.isDisabledSaveButton = folderName === this.parentFolder.folderName;
+      .subscribe((listName: string) => {
+        if (this.isEditList) {
+          this.isDisabledSaveButton = listName === this.parentList.description;
         }
       });
   }
 
   ngOnChanges(): void {
     this.isDisabledSaveButton = false;
-    if (this.isEditFolder) {
-      this.manageFolderForm.get('folderName').setValue(this.parentFolder.folderName);
+    if (this.isEditList) {
+      this.manageListForm.get('listName').setValue(this.parentList.description);
       this.isDisabledSaveButton = true;
     }
   }
 
-  public get showWarningForInvalidFolderName() {
-    return this.manageFolderForm.get('folderName').invalid && this.isOnSubmit;
+  public get showWarningForInvalidListName() {
+    return this.manageListForm.get('listName').invalid && this.isOnSubmit;
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -111,35 +118,35 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
 
   onSubmit(): void {
     this.isOnSubmit = true;
-    if (this.manageFolderForm.invalid) {
+    if (this.manageListForm.invalid) {
       return;
     }
 
-    if (this.isEditFolder) {
-      this.editFolder();
+    if (this.isEditList) {
+      this.editList();
     } else {
-      this.addNewFolder();
+      this.addNewList();
     }
   }
 
-  addNewFolder() {
-    let newFolderData = {
-      topLevelFolder: this.manageFolderForm.get('addTopLevelFolder').value || !this.parentFolder,
-      folderName: this.manageFolderForm.get('folderName').value.trim(),
+  addNewList() {
+    let newListData = {
+      topLevelList: this.manageListForm.get('addTopLevelList').value || !this.parentList,
+      listName: this.manageListForm.get('listName').value.trim(),
     };
-    this.folderAdded.emit(newFolderData);
+    this.listAdded.emit(newListData);
   }
 
-  editFolder() {
-    let newfolderName = this.manageFolderForm.get('folderName').value.trim();
-    this.folderEdited.emit(newfolderName);
+  editList() {
+    let newlistName = this.manageListForm.get('listName').value.trim();
+    this.listEdited.emit(newlistName);
   }
 
   closePopUp() {
-    this.closeManageFolderPopUp.emit(false);
-    this.manageFolderForm.reset();
+    this.closeManageListPopUp.emit(false);
+    this.manageListForm.reset();
     this.isOnSubmit = false;
-    this.manageFolderForm.get('addTopLevelFolder').setValue(false);
+    this.manageListForm.get('addTopLevelList').setValue(false);
   }
 
   ngOnDestroy(): void {
@@ -152,7 +159,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
     this.errorKey = null;
   }
 
-  onFolderNameKeyPress() {
+  onListNameKeyPress() {
     this.onResetError();
   }
 
@@ -161,7 +168,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
     this.errorKey = null;
   }
 
-  get folderNameValue() {
-    return this.manageFolderForm.get('folderName');
+  get listNameValue() {
+    return this.manageListForm.get('listName');
   }
 }

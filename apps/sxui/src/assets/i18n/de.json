@@ -42,7 +42,8 @@
   },
   "contacts": {
     "oneOrMoreContactsHasInvalidEmail": "Eine oder mehrere E-Mail-Adressen sind ungültig",
-    "emailAddressRequired": "Es müssen E-Mail-Adresse  eingegeben(n) werden"
+    "emailAddressRequired": "Es müssen E-Mail-Adresse  eingegeben(n) werden",
+    "noContactsFound": "Keine Kontakte gefunden"
   },
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Neuberechnung der bearbeiteten Artikelwerte fehlgeschlagen"

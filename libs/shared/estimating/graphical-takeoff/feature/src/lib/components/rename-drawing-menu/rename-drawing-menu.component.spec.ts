@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
@@ -7,20 +7,20 @@ import { RenameMenuOptions } from '@hcworkspace/shared/estimating/graphical-take
 import { RenameDrawingMenuComponent } from './rename-drawing-menu.component';
 
 describe('RenameDrawingComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [RenameDrawingMenuComponent],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(RenameDrawingMenuComponent);
@@ -35,7 +35,8 @@ describe('RenameDrawingComponent', () => {
       fixture.detectChanges();
       const emitSpy = spyOn(component.selectedOption, 'emit');
 
-      const autoRenameMenuItem = fixture.debugElement.query(By.css('#autoRenameMenuItem')).nativeElement as HTMLButtonElement;
+      const autoRenameMenuItem = fixture.debugElement.query(By.css('#autoRenameMenuItem'))
+        .nativeElement as HTMLButtonElement;
       autoRenameMenuItem.click();
 
       expect(emitSpy).toHaveBeenCalledWith(RenameMenuOptions.AutoRename);
@@ -49,9 +50,9 @@ describe('RenameDrawingComponent', () => {
       fixture.detectChanges();
       const emitSpy = spyOn(component.selectedOption, 'emit');
 
-      const manualRenameMenuItem = fixture.debugElement.query(By.css('#manualRenameMenuItem')).nativeElement as HTMLButtonElement;
+      const manualRenameMenuItem = fixture.debugElement.query(By.css('#manualRenameMenuItem'))
+        .nativeElement as HTMLButtonElement;
       manualRenameMenuItem.click();
-
 
       expect(emitSpy).toHaveBeenCalledWith(RenameMenuOptions.ManualRename);
     });
