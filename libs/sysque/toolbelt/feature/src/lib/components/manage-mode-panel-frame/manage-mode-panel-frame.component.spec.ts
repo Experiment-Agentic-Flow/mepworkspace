@@ -228,7 +228,10 @@ describe('ManageModePanelFrameComponent', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
   
     const expectedTooltipItems: TooltipItem[] = [

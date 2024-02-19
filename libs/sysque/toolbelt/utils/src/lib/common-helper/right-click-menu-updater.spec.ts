@@ -49,7 +49,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -101,7 +104,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -155,7 +161,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isEditViewSettings: false,
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -209,7 +218,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -264,7 +276,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -318,7 +333,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -372,7 +390,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -425,7 +446,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -480,7 +504,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: 'offSetType',
       bendType: 'bendType',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -537,7 +564,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: 'offSetType',
       bendType: 'bendType',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -594,7 +624,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: 'saddle',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -649,7 +682,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -702,7 +738,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -756,7 +795,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: 'offSetType',
       bendType: 'bendType',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -812,7 +854,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: 'offSetType',
       bendType: 'bendType',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -868,7 +913,10 @@ describe('MenuUpdater', () => {
       isHanger: '',
       offSetType: 'saddle',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 

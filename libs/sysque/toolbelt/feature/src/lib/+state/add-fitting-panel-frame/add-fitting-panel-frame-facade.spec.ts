@@ -241,7 +241,10 @@ describe('AddFittingPanelFrameFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
-      specId: ''
+      specId: '',
+      defaultFor: '',
+      position: '',
+      borderColor: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item);

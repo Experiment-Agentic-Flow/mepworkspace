@@ -13,6 +13,8 @@ import { ElectricalSettingsInformation } from '../../../../feature/src/lib/model
 import { ElectricalSettingsShortcuts } from '../../../../feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsStatusChanges } from '../../../../feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsReturnCodes } from '../../../../feature/src/lib/models/electrical-settings-return-codes';
+import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config';
+import { SetRemoveDefaultReturnCodes } from '../../../../feature/src/lib/models/set-remove-default-return-codes';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -386,5 +388,21 @@ describe('BackendService', () => {
     });
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should send setRemoveDefaultFitting notification with the correct parameters', () => {
+    const itemName: string = 'name';
+    const menuItemFitting: MenuItemsFittingsConfig = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      selectedTab: 'tab'
+    };
+    const isDefault: boolean = true;
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(SetRemoveDefaultReturnCodes.SetAsDefault);
+
+    const result = service.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+
+    expect(spy).toHaveBeenCalledWith('SetRemoveDefaultFitting', [itemName, menuItemFitting, isDefault]);
+    expect(result).toBe(SetRemoveDefaultReturnCodes.SetAsDefault);
   });
 });
