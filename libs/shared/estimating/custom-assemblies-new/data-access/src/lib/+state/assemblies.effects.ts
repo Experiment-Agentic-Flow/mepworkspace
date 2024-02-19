@@ -76,16 +76,12 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.tryCreateList),
       exhaustMap((action) => {
-        const contentList = {
-          description: action.contentList.description,
-          hasChildren: false,
-          parentId: action.contentList.parentId,
-          isSeeded: false,
-        } as ContentList;
-        return this.contentListManagementService.checkListExists(contentList.description, [action.categories.rootIdentifier, action.categories.region], contentList.parentId).pipe( //TODO - this doesn't allow the creation of the same root folder
+        const categories = [action.categories.rootIdentifier, action.categories.region];
+        return this.contentListManagementService.checkListExists(action.contentList.description, categories, action.contentList.parentId).pipe( 
           map((exists) => {
             if (exists) {
-              throw new Error('List already exists'); // TODO - check if this works properly
+              this.toastService.error(this.translocoService.translate('assemblies.manageList.createNewListFailure'));
+              return AssembliesActions.createListFailure({ error: 'uniqueListNameRequired'});
             } else {
               return AssembliesActions.createList({ categories: action.categories, contentList : action.contentList });
             }
@@ -135,18 +131,18 @@ export class AssembliesEffects {
     )
   );
 
-  editList$ = createEffect(() =>
+  renameList$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.renameList),
       exhaustMap((action) => {
         return this.contentListManagementService.renameList(action.selectedList.id, action.newListDescription)
           .pipe(
             map(() => {
-              this.toastService.success(this.translocoService.translate('assemblies.manageList.editListSuccess'));
+              this.toastService.success(this.translocoService.translate('assemblies.manageList.renameListSuccess'));
               return AssembliesActions.renameListSuccess({ editedListId: action.selectedList.id, newListDescription: action.newListDescription });
             }),
             catchError((error) => {
-              this.toastService.error(this.translocoService.translate('assemblies.manageList.editListFailure'));
+              this.toastService.error(this.translocoService.translate('assemblies.manageList.renameListFailure'));
               return of(AssembliesActions.renameListFailure({ error }));
             })
           );
@@ -193,7 +189,6 @@ export class AssembliesEffects {
   moveListSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.moveListSuccess),
-      // TODO - not clear why we need the categories
       map((action) => AssembliesActions.addExpandedListKey({ categories: action.categories, listKey: action.newParentId }))
     )
   );

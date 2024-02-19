@@ -60,7 +60,6 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   listIdsToExpand: string[] = [];
   selectedList: ContentList;
   isEditList = false;
-  rootValue = '';
   categories: ListCategories;
   selectedAssemblyId: string;
   private draggedListId: string;
@@ -98,7 +97,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.assembliesListsDataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
-            data: [...lists], //TODO - is cloneDeep needed?
+            data: [...lists],
           }),
         });
       });
@@ -279,11 +278,10 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       if (e.dropInsideItem) {
         destinationListId = destinationList?.id;
       } else {
-        destinationListId = e.toIndex >= visibleRows.length ? this.rootValue : destinationList?.parentId;
+        destinationListId = e.toIndex >= visibleRows.length ? null : destinationList?.parentId;
       }
-
+      
       if (
-        !Boolean(destinationListId) ||
         //cancel drop when destination list is itself or its parent
         destinationListId === e.itemData.id ||
         destinationListId === e.itemData.parentId
@@ -292,6 +290,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
+      // Note we allow a null destinationListId to move a list to the root level
       this.assembliesFacade.moveList(this.categories, e.itemData.id, destinationListId);
     } else {
       console.log('error on drop-onAdd: unknown dragged item type!');
