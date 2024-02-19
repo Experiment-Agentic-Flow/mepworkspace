@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -10,6 +10,7 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',
@@ -32,10 +33,10 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   systemInfo$: Observable<SystemInfo[]>;
   fittingsList: Item[]=[];
 
-
   constructor(
             @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) private facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
   }
+
   ngAfterViewInit(): void {
    this.addFittingState = this.facade.getAddFittingState();
     this.system = this.addFittingState.selectedSystem;
@@ -48,7 +49,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
     this.fittingsList = this.addFittingState.fittingList;
-
   }
 
   ngOnInit(): void {
@@ -64,9 +64,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.categoryList$ = of(this.addFittingState.categoryList)
     this.fittingsList = this.addFittingState.fittingList;
   }
-
-
-
  
   onValueChanged(e: any) {
     if(e.value === undefined) return;
@@ -79,7 +76,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       this.addFittingState.categoryList = categories;
     });
     this.setDefaultCategoryAndFittingList();
-
   }
 
   setDefaultCategoryAndFittingList(){
@@ -150,11 +146,11 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   }
 
   storageEventListener(event: StorageEvent) {
-   const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
+    const systemActions = [GlobalConstants.SYSTEM_CREATION_SUCCESS, GlobalConstants.SYSTEM_DELETED_SUCCESS, GlobalConstants.SYSTEM_RENAMED_SUCCESS];
 
-   if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
-    const data = JSON.parse(event.newValue);
-    this.addFittingState = data;
+    if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
+      const data = JSON.parse(event.newValue);
+      this.addFittingState = data;
     }
 
     if (event &&  systemActions.includes(event.key)) {
@@ -167,7 +163,5 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       this.fittingsList$ = of([]);
       this.fittingsList = []; 
     }
-
   }
-
 }

@@ -14,33 +14,30 @@ describe('ResultFilterFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        ResultFilterFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [ResultFilterFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
   [
     {
       provider: TopazComponentProvider.ElectricalNA,
-      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName'],
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType'],
     },
     {
       provider: TopazComponentProvider.MechanicalNA,
-      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName'],
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType'],
     },
     {
       provider: TopazComponentProvider.ElectricalUK,
-      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName'],
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType'],
     },
     {
       provider: TopazComponentProvider.MechanicalUK,
-      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName'],
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName', 'installType'],
     },
   ].forEach((testCase) => {
     it(`should return the filter properties for provider: ${testCase.provider} `, () => {
@@ -56,7 +53,8 @@ describe('ResultFilterFactory', () => {
 
   it(`should throw an error when no filters have been configured for the given provider`, () => {
     const subject = TestBed.inject(ResultFilterFactory);
-    const getCategoriesWithError = () => subject.getFilterCategories("unconfigured" as TopazComponentProvider).subscribe();
+    const getCategoriesWithError = () =>
+      subject.getFilterCategories('unconfigured' as TopazComponentProvider).subscribe();
 
     expect(getCategoriesWithError).toThrowError();
   });

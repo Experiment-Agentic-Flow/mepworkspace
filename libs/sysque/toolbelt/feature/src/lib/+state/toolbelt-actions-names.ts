@@ -56,9 +56,9 @@ export class ToolbeltActionsNames {
 
   static InitializeWireFillSuccess = (): string => '[Toolbelt] InitializeWireFillSuccess Success';
 
-  static InitializeDockableVariables = (): string => '[Toolbelt] InitializeDockableVariables';
+  static GetHangerAndClearanceValues = (): string => '[Toolbelt] GetHangerAndClearanceValues';
 
-  static InitializeDockableVariablesSuccess = (): string => '[Toolbelt] InitializeDockableVariablesSuccess Success';
+  static GetHangerAndClearanceValuesSuccess = (): string => '[Toolbelt] GetHangerAndClearanceValuesSuccess Success';
 
   static getProcessFittingStatus = (): string => '[Toolbelt] getProcessFittingStatus';
 
@@ -68,9 +68,9 @@ export class ToolbeltActionsNames {
 
   static InitializePanelListSuccess = (): string => '[Toolbelt] InitializePanelListSuccess Success';
 
-  static getSystemType = (): string => '[Toolbelt] getSystemType';
+  static checkPanelSystem = (): string => '[Toolbelt] checkPanelSystem';
 
-  static getSystemTypeSuccess = (): string => '[Toolbelt] getSystemTypeSuccess Success';
+  static checkPanelSystemSuccess = (): string => '[Toolbelt] checkPanelSystemSuccess Success';
 
   static getDockableCircuitList = (): string => '[Toolbelt] getDockableCircuitList';
 

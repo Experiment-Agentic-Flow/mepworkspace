@@ -172,7 +172,7 @@ describe('ActiveCanvasService', () => {
 
   describe('setting multi page run information', () => {
     it('multiPageRunInprogress should be disabled by default', (done) => {
-      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+      combineLatest([activeCanvasService.isMultiPageRunInProgress$, activeCanvasService.currentMultiPageRunInfo$])
         .pipe(take(1))
         .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
           expect(multiPageRunInProgress).toBe(false);
@@ -184,7 +184,7 @@ describe('ActiveCanvasService', () => {
     it('setMultiPageRunInfo() should set multi page run information', (done) => {
       activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
-      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+      combineLatest([activeCanvasService.isMultiPageRunInProgress$, activeCanvasService.currentMultiPageRunInfo$])
         .pipe(take(1))
         .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
           expect(multiPageRunInProgress).toBe(true);
@@ -198,7 +198,7 @@ describe('ActiveCanvasService', () => {
 
       activeCanvasService.clearMultiPageRunInfo();
 
-      combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
+      combineLatest([activeCanvasService.isMultiPageRunInProgress$, activeCanvasService.currentMultiPageRunInfo$])
         .pipe(take(1))
         .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
           expect(multiPageRunInProgress).toBe(false);

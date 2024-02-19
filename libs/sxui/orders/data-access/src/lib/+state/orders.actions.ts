@@ -1,7 +1,6 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   CreateOrdersRequest,
-  OrderEmailRequestModel,
   OrderSummaryResponse,
   ProcurementPage,
   ResolutionEnum,
@@ -82,7 +81,7 @@ export const saveOrderLinesFailure = createAction('[Orders] Save Order Lines Fai
 
 export const sendOrder = createAction(
   '[Orders] Send Order',
-  props<{ emailRequest: OrderEmailRequestModel }>()
+  props<{ contractorName: string }>()
 );
 
 export const refreshStatus = createAction('[Orders] Refresh Status');

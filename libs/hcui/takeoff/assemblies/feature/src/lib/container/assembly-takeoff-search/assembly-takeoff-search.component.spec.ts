@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -11,7 +11,7 @@ import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff
 import { AssemblyTakeoffSearchComponent } from './assembly-takeoff-search.component';
 
 describe('AssemblyTakeoffSearchComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockService(TakeoffAssembliesFeatureStateServiceInterface, {
       searchProviderConfigs$: EMPTY,
     });
@@ -37,18 +37,18 @@ describe('AssemblyTakeoffSearchComponent', () => {
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
       ],
     })
-    .overrideComponent(AssemblyTakeoffSearchComponent, {
-      set: {
-        providers: [
-          {
-            provide: AssemblyFacade,
-            useFactory: () => assemblyFacade,
-          },
-        ],
-      },
-    })
-    .compileComponents();
-  }));
+      .overrideComponent(AssemblyTakeoffSearchComponent, {
+        set: {
+          providers: [
+            {
+              provide: AssemblyFacade,
+              useFactory: () => assemblyFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
@@ -99,8 +99,8 @@ describe('AssemblyTakeoffSearchComponent', () => {
       const takeoffSearchComponent = fixture.debugElement
         .query(By.directive(TakeoffSearchComponent))
         .injector.get(TakeoffSearchComponent);
-      
-      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id'}});
+
+      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id' } });
 
       expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('provider', 'item-id');
     });

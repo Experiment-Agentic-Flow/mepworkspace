@@ -1,47 +1,45 @@
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import {
   Assembly,
-  AssemblyFolder,
   AssemblyItem,
   MeasureType,
   SplitterConfig,
   TopazItem,
+  ListCategories,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { createAction, props } from '@ngrx/store';
 
-export const loadFolders = createAction('[Assemblies] Load Folders', props<{ parentFolderId: string }>());
-export const loadFoldersSuccess = createAction(
-  '[Assemblies] Load Folders Success',
-  props<{ folders: AssemblyFolder[] }>()
-);
-export const loadFoldersFailure = createAction('[Assemblies] Load Folders Failure', props<{ error: any }>());
-
-export const createFolder = createAction(
-  '[Assemblies] Create Folder',
-  props<{ newFolderName: string; parentFolderId: string }>()
-);
-export const createFolderSuccess = createAction(
-  '[Assemblies] Create Folder Success',
-  props<{ newFolder: AssemblyFolder }>()
-);
-export const createFolderFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
-
-export const createFolderStructure = createAction('[Assemblies] Create Folder Structure');
-export const createFolderStructureSuccess = createAction(
-  '[Assemblies] Create Folder Structure Success',
-  props<{ folders: AssemblyFolder[] }>()
-);
-export const createFolderStructureFailure = createAction(
-  '[Assemblies] Create Folder Structure Failure',
-  props<{ error: any }>()
+export const setSelectedCategories = createAction(
+  '[Assemblies] Select Categories',
+  props<{ categories: ListCategories }>()
 );
 
-export const getRootFolders = createAction('[Assemblies] Get Root Folders');
-export const getRootFoldersSuccess = createAction(
-  '[Assemblies] Get Root Folders Success',
-  props<{ folders: AssemblyFolder[] }>()
+export const loadLists = createAction(
+  '[Assemblies] Load Lists',
+  props<{ categories: ListCategories, parentListId: string }>()
 );
-export const getRootFoldersEmpty = createAction('[Assemblies] Get Root Folders Empty');
-export const getRootFoldersFailure = createAction('[Assemblies] Get Root Folders Failure', props<{ error: any }>());
+
+export const loadListsSuccess = createAction(
+  '[Assemblies] Load Lists Success',
+  props<{ lists: ContentList[] }>()
+);
+export const loadListsFailure = createAction('[Assemblies] Load Lists Failure', props<{ error: any }>());
+
+// Will check for duplicates and then call createList
+export const tryCreateList = createAction(
+  '[Assemblies] Try Create List',
+  props<{ categories: ListCategories, contentList : ContentList }>()
+);
+
+export const createList = createAction(
+  '[Assemblies] Create List',
+  props<{ categories: ListCategories, contentList : ContentList }>()
+);
+export const createListSuccess = createAction(
+  '[Assemblies] Create List Success',
+  props<{ categories: ListCategories, newList: ContentList }>()
+);
+export const createListFailure = createAction('[Assemblies] Create List Failure', props<{ error: any }>());
 
 export const addAssemblyItemIn3D = createAction('[Assemblies] Add Assembly Item In 3D', props<{ item: TopazItem }>());
 export const addAssemblyItemIn3DSuccess = createAction('[Assemblies] Add Assembly Item In 3D Success');
@@ -84,13 +82,13 @@ export const loadAssemblyItemsFailure = createAction(
   props<{ error: any }>()
 );
 
-export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ folderId: string }>());
-export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());
-export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());
+export const deleteList = createAction('[Assemblies] Delete List', props<{ listId: string }>());
+export const deleteListSuccess = createAction('[Assemblies] Delete List Success', props<{ listId: string }>());
+export const deleteListFailure = createAction('[Assemblies] Delete List Failure', props<{ error: any }>());
 
-export const selectFolder = createAction(
-  '[Assemblies] Select Folder',
-  props<{ selectedFolder: AssemblyFolder; rootFolderId: string }>()
+export const selectList = createAction(
+  '[Assemblies] Select List',
+  props<{ selectedList: ContentList; }>()
 );
 
 export const resetError = createAction('[Assemblies] Reset error');
@@ -128,30 +126,30 @@ export const searchForTopazItemsFailure = createAction(
 
 export const moveAssembly = createAction(
   '[Assemblies] Move Assembly',
-  props<{ assemblyId: string; destinationFolderId: string }>()
+  props<{ assemblyId: string; destinationListId: string }>()
 );
 export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success', props<{ assemblyId: string }>());
 export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
 
-export const editFolder = createAction(
-  '[Assemblies] Edit Folder',
-  props<{ selectedFolder: AssemblyFolder; newFolderName: string }>()
+export const renameList = createAction(
+  '[Assemblies] Edit List',
+  props<{ selectedList: ContentList; newListDescription: string }>()
 );
-export const editFolderSuccess = createAction(
-  '[Assemblies] Edit Folder Success',
-  props<{ editedFolder: AssemblyFolder }>()
+export const renameListSuccess = createAction(
+  '[Assemblies] Edit List Success',
+  props<{ editedListId: string, newListDescription: string }>()
 );
-export const editFolderFailure = createAction('[Assemblies] Edit Folder Failure', props<{ error: any }>());
+export const renameListFailure = createAction('[Assemblies] Edit List Failure', props<{ error: any }>());
 
-export const moveFolder = createAction(
-  '[Assemblies] Move Folder',
-  props<{ folderId: string; folderName: string; destinationFolderId: string }>()
+export const moveList = createAction(
+  '[Assemblies] Move List',
+  props<{ categories: ListCategories, listId: string; destinationListId: string }>()
 );
-export const moveFolderSuccess = createAction(
-  '[Assemblies] Move Folder Success',
-  props<{ movedFolder: AssemblyFolder }>()
+export const moveListSuccess = createAction(
+  '[Assemblies] Move List Success',
+  props<{ categories: ListCategories, listId: string, newParentId: string }>()
 );
-export const moveFolderFailure = createAction('[Assemblies] Move Folder Failure');
+export const moveListFailure = createAction('[Assemblies] Move List Failure');
 
 export const clearInMemoryDatabase = createAction('[Assemblies] Clear In Memory Database');
 export const clearInMemoryDatabaseSuccess = createAction('[Assemblies] Clear In Memory Database Success');
@@ -160,17 +158,17 @@ export const clearInMemoryDatabaseFailure = createAction(
   props<{ error: any }>()
 );
 
-export const addExpandedFolderKey = createAction(
-  '[Assemblies] Add Expanded Folder Key',
-  props<{ folderKey: string }>()
+export const addExpandedListKey = createAction(
+  '[Assemblies] Add Expanded List Key',
+  props<{ categories: ListCategories, listKey: string }>()
 );
 
-export const removeExpandedFolderKey = createAction(
-  '[Assemblies] Remove Expanded Folder Key',
-  props<{ folderKey: string }>()
+export const removeExpandedListKey = createAction(
+  '[Assemblies] Remove Expanded List Key',
+  props<{ listKey: string }>()
 );
 
-export const loadAssemblies = createAction('[Assemblies] Load Assemblies', props<{ folderId: string }>());
+export const loadAssemblies = createAction('[Assemblies] Load Assemblies', props<{ listId: string }>());
 export const loadAssembliesSuccess = createAction(
   '[Assemblies] Load Assemblies Success',
   props<{ assemblies: Assembly[] }>()
@@ -183,7 +181,7 @@ export const deleteAssemblySuccess = createAction(
   props<{ assemblyId: string }>()
 );
 export const deleteAssemblyFailure = createAction('[Assemblies] Delete Assembly Failure');
-export const setRootFolderId = createAction('[Assemblies] Set Root Folder Id', props<{ folderId: string }>());
+export const setRootListId = createAction('[Assemblies] Set Root List Id', props<{ listId: string }>());
 
 export const duplicateAssembly = createAction('[Assemblies] Duplicate Assembly', props<{ assemblyId: string }>());
 export const duplicateAssemblySuccess = createAction(
