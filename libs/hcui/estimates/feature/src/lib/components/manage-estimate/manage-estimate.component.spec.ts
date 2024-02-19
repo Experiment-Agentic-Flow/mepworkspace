@@ -2689,7 +2689,7 @@ describe('ManageEstimateComponent', () => {
     expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
   });
 
-  describe('Create estimate from a template when isCopyFromEstimateEnabled and featureDuplicateEstimate are true and selectedEstimateForCopy is different from doNotCopyFromEstimateOption', () => {
+  describe('Create estimate from a template when isCopyFromEstimateEnabled, featureDuplicateEstimate are true, isNewEstimate and selectedEstimateForCopy is different from doNotCopyFromEstimateOption', () => {
     it('should duplicate the estimate in the same project ', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
@@ -2714,6 +2714,7 @@ describe('ManageEstimateComponent', () => {
       const selectedEstimateId = 'testId';
       component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
       component.currentStatus = { type: 'draft', name: 'Draft' };
+      component.isNewEstimate = true;
 
       component.onSubmit();
 
@@ -2746,6 +2747,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
       component.isProjectSelectionEnabled = true;
+      component.isNewEstimate = true;
 
       fixture.detectChanges();
 
@@ -2808,6 +2810,7 @@ describe('ManageEstimateComponent', () => {
         isCreateNewProjectOption: true,
       };
       component.selectedProjectId = undefined;
+      component.isNewEstimate = true;
 
       component.onSubmit();
 
