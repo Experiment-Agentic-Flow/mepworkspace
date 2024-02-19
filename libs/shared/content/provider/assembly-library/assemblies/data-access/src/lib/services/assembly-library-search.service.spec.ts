@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborUnits, LaborValues } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -468,7 +468,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 5.1,
               
               uomQuantity: 100,
-              laborValues: { TrimbleLabor: 5.1 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 }
             },
           },
           {
@@ -497,7 +497,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 10.0,
               
               uomQuantity: 100,
-              laborValues: { TrimbleLabor: 10.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 }
             },
           },
           {
@@ -526,7 +526,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
               
               uomQuantity: 100,
-              laborValues: { TrimbleLabor: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
             },
           },
           {
@@ -555,7 +555,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
               
               uomQuantity: 100,
-              laborValues: { TrimbleLabor: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
             },
           },
         ],
@@ -748,7 +748,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 5.1,
               
               uomQuantity: 100,
-              laborValues: { TrimbleLabor: 5.1 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 }
             },
           },
           {
@@ -777,7 +777,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 10.0,
               
               uomQuantity: 100,
-              laborValues: { TrimbleLabor: 10.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 }
             },
           },
           {
@@ -806,7 +806,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
               
               uomQuantity: 100,
-              laborValues: { TrimbleLabor: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
             },
           },
           {
@@ -835,7 +835,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { TrimbleLabor: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
             },
           },
         ],

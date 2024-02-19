@@ -1,5 +1,6 @@
 import { Contributor, DiscoveryAttributes, DiscoveryContributor, DiscoveryItemResponse, DiscoveryProduct, DiscoveryReference, NECAData } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
+import { LaborUnits, LaborValues } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborData, LengthCountAssemblyComponent, PricingData } from '@hcworkspace/shared/content/provider/model';
 
 describe('Discovery Item Mapper', () => {
@@ -228,7 +229,7 @@ describe('Discovery Item Mapper', () => {
         } as DiscoveryItemResponse;
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
           jasmine.objectContaining({ 
-            laborValues: { NECANormal: 2.0, NECADifficult: 3.0, NECAVeryDifficult: 4.0 },
+            laborValues: { [LaborUnits.NECANormal]: 2.0, [LaborUnits.NECADifficult]: 3.0, [LaborUnits.NECAVeryDifficult]: 4.0 },
         })
         );
       });
@@ -271,7 +272,7 @@ describe('Discovery Item Mapper', () => {
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
           jasmine.objectContaining({ 
             laborHours: 0.15,
-            laborValues: { TrimbleLabor: 0.15 }, 
+            laborValues: { [LaborUnits.TrimbleLabor]: 0.15 }, 
             laborQuantity: 100, 
             unitPrice: 20, 
             priceQuantity: 100 
@@ -332,7 +333,7 @@ describe('Discovery Item Mapper', () => {
   
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
           jasmine.objectContaining({
-            laborValues: { MCAALabor: expected.labor.rates.find(r => r.type === 'com').value }
+            laborValues: { [LaborUnits.MCAALabor]: expected.labor.rates.find(r => r.type === 'com').value }
           })
         );
       });
@@ -393,7 +394,7 @@ describe('Discovery Item Mapper', () => {
             itemDescription: 'name-1',
             itemType: 'type-1',
             laborHours: 100,
-            laborValues: { TrimbleLabor: 100 },
+            laborValues: { [LaborUnits.TrimbleLabor]: 100 },
             laborQuantity: 10,
             manufacturerName: 'manufacturer-name-1',
             measureType: 'measure-type-1',
@@ -594,7 +595,7 @@ describe('Discovery Item Mapper', () => {
           itemDescription: 'name-1',
           itemType: 'type-1',
           laborHours: 100,
-          laborValues: { TrimbleLabor: 100 },
+          laborValues: { [LaborUnits.TrimbleLabor]: 100 },
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -672,6 +673,20 @@ describe('Discovery Item Mapper', () => {
     });
   });
 
+  describe('laborHoursFromLaborValue', () => {
+    it('should laborHoursFromLaborValue', () => {
+      const defaultValue = 10;
+      const laborValues: LaborValues = { [LaborUnits.NECANormal]: 1, [LaborUnits.NECADifficult]: 2, [LaborUnits.NECAVeryDifficult]: 3};
+
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECANormal)).not.toBe(defaultValue);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECADifficult)).not.toBe(defaultValue);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECAVeryDifficult)).not.toBe(defaultValue);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.TrimbleLabor)).toBe(0);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, undefined, LaborUnits.NECANormal)).toBe(defaultValue);
+    });
+  });
+
+
   describe('mapFromDiscoveryItemResponse', () => {
     it('should throw an error if item details is null', () => {
       expect(() => discoveryItemMapper.mapFromDiscoveryItemResponse(null, null)).toThrowError();
@@ -711,7 +726,7 @@ describe('Discovery Item Mapper', () => {
     });
 
     it('should map netPrice, pricePerUnit, and priceQuantity to the pricing field', () => {
-      const expectedLaborValues = { TrimbleLabor: 123 };
+      const expectedLaborValues: LaborValues = { [LaborUnits.TrimbleLabor]: 123 };
       const result = discoveryItemMapper.mapFromDiscoveryItemResponse(
         {
           componentId: 'test1',
@@ -765,7 +780,7 @@ describe('Discovery Item Mapper', () => {
         frequency: 1,
         calculationType: 'Count',
       };
-      const expectedLaborValues = { TrimbleLabor: 123 };
+      const expectedLaborValues = { [LaborUnits.TrimbleLabor]: 123 };
       const expectedResult: LengthCountAssemblyComponent = {
         componentId: '517185',
         componentName: 'Topaz Item',
