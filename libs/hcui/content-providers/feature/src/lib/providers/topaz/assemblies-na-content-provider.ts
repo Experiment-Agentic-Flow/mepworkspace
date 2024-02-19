@@ -70,15 +70,15 @@ export class AssembliesNAContentProvider implements ContentProvider {
     ]).pipe(
       switchMap((assembly) => {
         if (assembly[0]) {
-          return of(cloneDeep(assembly[0]));
+          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[0]));
         } else if (assembly[1]) {
-          return of(cloneDeep(assembly[1]));
+          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[1]));
         }
-        return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
+        return this.assemblySearchService.getAssemblyDetails(assemblyId);
       }),
       map((assembly) => {
         const item: ContentItem = {
-          assemblyType: assembly.assemblyType,
+          assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,

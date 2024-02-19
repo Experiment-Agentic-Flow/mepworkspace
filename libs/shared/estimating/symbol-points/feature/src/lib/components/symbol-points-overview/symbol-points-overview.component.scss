@@ -2,11 +2,15 @@
 
 #symbol-points-container {
   width: 100%;
+  height: 100%;
   background-color: $col_white;
+  margin-left: $spacing-02;
+  display: flex;
+  flex-direction: column;
 }
 
-#symbol-points-content {
-  margin: 0.5rem;
+#symbolPointsList {
+  margin-top: $spacing-02;
 }
 
 .symbol-point-style-viewer {
@@ -20,52 +24,75 @@
   right: $spacing-03;
 }
 
+.centeredMessageCardContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $col_white;
+  flex: 1;
+
+  .centeredNoDocumentsMessageCard {
+    background-color: $col_gray_light;
+    border-radius: 32px;
+    background-image: url('/assets/estimation/images/no-documents.svg');
+    background-repeat: no-repeat;
+    background-position: 50% 16%;
+    text-align: center;
+    user-select: none;
+    padding: 0 $spacing-04 $spacing-03 $spacing-04;
+
+    .mainCenteredMessage {
+      margin-top: 36%;
+      font-size: $font-size-20;
+    }
+
+    .secondaryCenteredMessage {
+      margin: $spacing-02 0;
+      font-size: $font-size-14;
+    }
+  }
+}
+
 :host #symbol-points-container {
   ::ng-deep .nav {
     background-color: transparent;
   }
 
-  ::ng-deep .nav-link {
-    min-height: 48px;
-  }
-
   ::ng-deep .nav-tabs {
-    .nav-item.show .nav-link,
-    .nav-link.active {
-      border-bottom-color: $col_blue_light;
-      border-bottom-width: 0.1875rem;
-    }
-
-    .nav-link:hover {
-      color: $col_blue_light;
-      background-color: $col_blue_pale;
-    }
+    min-height: 54px;
 
     .nav-link {
       display: flex;
       align-items: center;
       justify-content: center;
-      max-height: 3rem;
-      min-height: 3rem;
       text-align: center;
-      font-weight: 600;
-      font-size: 0.875rem;
+      font-weight: $font-weight-bold;
+      font-size: $font-size-14;
       color: $col_trimble_brand_neutral_gray;
-      padding: 0.625rem 2rem;
-      margin-bottom: -1px;
       border: 1px solid transparent;
-      border-top-left-radius: 0.125rem;
-      border-top-right-radius: 0.125rem;
       cursor: pointer;
+      max-height: 48px;
+      min-height: 48px;
 
-      &:focus,
+      &.active {
+        border-bottom-color: $col_blue_light;
+        border-bottom-width: 0.1875rem;
+        color: $col_blue_light;
+      }
+
+      &:focus {
+        text-decoration: none;
+      }
+
       &:hover {
         text-decoration: none;
+        color: $col_blue_light;
+        background-color: $col_blue_pale;
       }
     }
   }
 
-  ::ng-deep #symbolPointList {
+  ::ng-deep {
     .dx-list-search {
       width: 300px;
     }
