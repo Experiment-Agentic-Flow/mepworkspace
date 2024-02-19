@@ -1,14 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject, delay, of, throwError } from 'rxjs';
-import { cold, hot } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
-import { ContentListManagementEffects } from './content-list-management.effects';
-import { ContentListManagementService } from '../services/content-list-management.service';
-import * as contentListManagementActions from './content-list-management.actions';
-import * as contentListSelectors from './content-list-management.selectors';
 import {
   CONTENT_LIST_ITEM_RESOLVER,
   ContentList,
@@ -16,7 +7,16 @@ import {
   ResolvedListItem,
   UpdateListResponse,
 } from '@hcworkspace/shared/content/list-management/model';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { cold, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { ReplaySubject, Subject, delay, of, throwError } from 'rxjs';
+import { ContentListManagementService } from '../services/content-list-management.service';
 import { ScopeService } from '../services/scope.service';
+import * as contentListManagementActions from './content-list-management.actions';
+import { ContentListManagementEffects } from './content-list-management.effects';
+import * as contentListSelectors from './content-list-management.selectors';
 
 describe('ContentListManagementEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -444,7 +444,9 @@ describe('ContentListManagementEffects', () => {
     it('should dispatch an action to cancel the lists loading when the listMoved action is not finished', fakeAsync(() => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
-      jest.spyOn(serviceStub, 'moveList').mockReturnValue(of(true).pipe(delay(100)));
+      const responseSubject = new Subject<void>();
+      jest.spyOn(serviceStub, 'moveList').mockReturnValue(responseSubject.asObservable().pipe(delay(100)));
+      responseSubject.next();
 
       const emits = [];
       subject.listMoved$.subscribe((action) => emits.push(action));
