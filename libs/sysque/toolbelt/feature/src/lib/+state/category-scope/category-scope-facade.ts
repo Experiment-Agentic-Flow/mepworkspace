@@ -5,7 +5,7 @@
 import { Injectable } from "@angular/core";
 import { ICategoryScopeFacade } from "../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Observable } from "rxjs";
 import { RightClickMenuUpdater } from "../../../../../utils/src/lib/common-helper/right-click-menu-updater";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//tooltip-item-info";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
@@ -13,7 +13,7 @@ import { BackendService } from "../../../../../utils/src/lib/sysque-backend/back
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { GlobalConstants } from "../../constants/global-constants";
 import { MenuItemsFittingsConfig } from "libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config";
-import { SetRemoveDefaultReturnCodes } from "../../models/set-remove-default-return-codes";
+import { SetRemoveDefaultStatesReturnCodes } from "../../models/set-remove-default-states-return-codes";
 
 @Injectable({
     providedIn: 'root'
@@ -41,7 +41,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
     }
 
-    setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): SetRemoveDefaultReturnCodes{
+    setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): SetRemoveDefaultStatesReturnCodes{
         return this.backendService.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
     }
 }

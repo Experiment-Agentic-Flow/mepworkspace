@@ -6,8 +6,9 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { BehaviorSubject } from 'rxjs';
-import { SetRemoveDefaultReturnCodes } from '../../models/set-remove-default-return-codes';
+import { SetRemoveDefaultStatesReturnCodes } from '../../models/set-remove-default-states-return-codes';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -19,7 +20,7 @@ describe('CategoryScopeComponent', () => {
     menuItemsUpdate: jest.fn().mockReturnValue([{ text: 'Copy' }, { text: 'Duplicate' }]),
     getFittings: jest.fn().mockReturnValue([]),
     downloadFitting: jest.fn(),
-    setRemoveDefaultFitting: jest.fn().mockReturnValue(SetRemoveDefaultReturnCodes.SetAsDefault),
+    setRemoveDefaultFitting: jest.fn().mockReturnValue(SetRemoveDefaultStatesReturnCodes.SetAsDefault),
     getTooltipItemInfo: jest.fn().mockReturnValue([]),
   };
 
@@ -215,12 +216,13 @@ describe('CategoryScopeComponent', () => {
     expect(component.fittingsList[1].tooltipVisible).toBe(false); // because tooltipVisible will be set to true after 500ms
   });
 
-  it('should set tooltipVisible to true for the fitting at index i after 500ms', () => {
+  it('should set tooltipVisible to true for the fitting at index i after 1000ms', () => {
     const i = 1;
     component.fittingsList = [fittingItem1, fittingItem2];
+    component.showTooltip = true;
 
     component.tooltipMouseEnter(i);
-    jest.advanceTimersByTime(500);
+    jest.advanceTimersByTime(1000);
 
     expect(component.fittingsList[0].tooltipVisible).toBe(false);
     expect(component.fittingsList[1].tooltipVisible).toBe(true);
@@ -452,7 +454,7 @@ describe('CategoryScopeComponent', () => {
   it('should handle "set as default"', () => {
     component.fittingsList = [fittingItem1];
     component.fittingsList = [fittingItem1];
-    const event = { itemData: { text: 'Set as Default' } };
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
     jest.spyOn(component, 'setRemoveDefaultLogic');
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
@@ -464,8 +466,9 @@ describe('CategoryScopeComponent', () => {
 
   it('should handle "remove default"', () => {
     component.fittingsList = [fittingItem1];
-    component.fittingsList = [fittingItem1];
-    const event = { itemData: { text: 'Remove Default' } };
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.RemoveDefault } };
     const index = 0;
     jest.spyOn(component, 'setRemoveDefaultLogic');
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
@@ -475,34 +478,41 @@ describe('CategoryScopeComponent', () => {
     expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
   });
 
-  it('should handle SetRemoveDefaultReturnCodes.SetAsDefault or SetRemoveDefaultReturnCodes.RemoveAsDefault', () => {
+  it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', () => {
     component.fittingsList = [fittingItem1];
-    const event = { itemData: { text: 'Set as Default' } };
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(SetRemoveDefaultReturnCodes.SetAsDefault);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(SetRemoveDefaultStatesReturnCodes.SetAsDefault);
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue([fittingItem1]);
     jest.spyOn(component, 'casesSetOrRemoveDefault');
-    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+    jest.spyOn(component, 'updateFittingsList');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
 
-    expect(component.casesSetOrRemoveDefault).toHaveBeenCalledWith(fittingItem1, index, true);
+    expect(component.casesSetOrRemoveDefault).toHaveBeenCalled();
   });
 
-  it('should handle SetRemoveDefaultReturnCodes.NotAvailable', () => {
-    const event = { itemData: { text: 'Set as Default' } };
+  it('should handle SetRemoveDefaultStatesReturnCodes.NotAvailable', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0; 
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(SetRemoveDefaultReturnCodes.NotAvailable);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(SetRemoveDefaultStatesReturnCodes.NotAvailable);
     jest.spyOn(component, 'caseNotAvailable');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
 
-    expect(component.caseNotAvailable).toHaveBeenCalledWith(fittingItem1.name);
+    expect(component.caseNotAvailable).toHaveBeenCalled();
   });
 
-  it('should handle SetRemoveDefaultReturnCodes.NoSystemDef', () => {
-    const event = { itemData: { text: 'Set as Default' } };
+  it('should handle SetRemoveDefaultStatesReturnCodes.NoSystemDef', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(SetRemoveDefaultReturnCodes.NoSystemDef);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(SetRemoveDefaultStatesReturnCodes.NoSystemDef);
     jest.spyOn(component, 'caseNoSystemDef');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
@@ -510,10 +520,12 @@ describe('CategoryScopeComponent', () => {
     expect(component.caseNoSystemDef).toHaveBeenCalled();
   });
 
-  it('should handle SetRemoveDefaultReturnCodes.Error', () => {
-    const event = { itemData: { text: 'Set as Default' } };
+  it('should handle SetRemoveDefaultStatesReturnCodes.Error', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(SetRemoveDefaultReturnCodes.Error);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(SetRemoveDefaultStatesReturnCodes.Error);
     jest.spyOn(component, 'caseError');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);

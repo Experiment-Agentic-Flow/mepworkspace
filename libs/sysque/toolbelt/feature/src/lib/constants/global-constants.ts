@@ -182,6 +182,8 @@ export class GlobalConstants {
     public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
     public static rootPath: string= 'rootPath'
     public static SelectionExists: string = 'SelectionExists'
+    public static DownloadFitting: string = 'DownloadFitting'
+    public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -193,6 +195,18 @@ export class GlobalConstants {
     public static Conduit : string = 'Conduit';
     public static FieldFabConduit: string = 'FieldFabConduit';
     
+    //Keys for right click menu options
+    public static DownloadLatestFitting: string = 'download latest fitting';
+    public static SetAsDefault: string = 'set as default';
+    public static RemoveDefault: string = 'remove default';
+
+    //Keys for messages
+    public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
+    public static BodyForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting... Please contact administrator';
+    public static TitleForDefaultPosition: string = 'Setting default position';
+    public static BodyForUnavailableDefaultPosition: string = ' not available to set Default Position.';
+    public static BodyForNoSystemDef: string = 'No SystemDef available.';
+    public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
 }
 
 // map between routing and the dialog name
