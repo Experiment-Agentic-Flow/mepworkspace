@@ -1,5 +1,6 @@
-import { Contributor, DiscoveryItemResponse, NECAData } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { Contributor, DiscoveryAttributes, DiscoveryContributor, DiscoveryItemResponse, DiscoveryProduct, DiscoveryReference, NECAData } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
+import { LaborData, LengthCountAssemblyComponent, PricingData } from '@hcworkspace/shared/content/provider/model';
 
 describe('Discovery Item Mapper', () => {
   const getMockComponent = (contributors: Contributor[]) => {
@@ -670,4 +671,133 @@ describe('Discovery Item Mapper', () => {
       expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain('materia');
     });
   });
+
+  describe('mapFromDiscoveryItemResponse', () => {
+    it('should throw an error if item details is null', () => {
+      expect(() => discoveryItemMapper.mapFromDiscoveryItemResponse(null, null)).toThrowError();
+    });
+
+    it('should map netPrice, pricePerUnit, currency, and priceQuantity to the pricing field', () => {
+
+      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(
+        {
+          componentId: 'test1',
+          attributes: { measureType: 'Length' } as any,
+          references: { catalogNumber: 'SCH16B' } as any,
+          contributors: [
+            {
+              provider: 'traser',
+              data: {},
+              pricing: {
+                list: 123,
+                uomQuantity: 789,
+                currencyCode: 'USD',
+              },
+            },
+          ] as any,
+          componentName: 'string',
+          componentGroup: '',
+          product: {} as any,
+        },
+        {} as LengthCountAssemblyComponent
+      );
+
+      expect(result.pricing).toEqual(<any>{
+        provider: 'traser',
+        list: 123,
+        uomQuantity: 789,
+        currency: 'USD',
+      });
+    });
+
+    it('should map netPrice, pricePerUnit, and priceQuantity to the pricing field', () => {
+      const expectedLaborValues = { TrimbleLabor: 123 };
+      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(
+        {
+          componentId: 'test1',
+          attributes: { measureType: 'Length' } as any,
+          references: { catalogNumber: 'SCH16B' } as any,
+          contributors: [{ provider: 'accubid', data: { accubidLabor: 123, uomQuantity: 789 } }] as any,
+          componentName: 'string',
+          componentGroup: '',
+          product: {} as any,
+        },
+        {} as LengthCountAssemblyComponent
+      );
+
+      expect(result.labor).toEqual(<any>{
+        provider: 'accubid',
+        value: 123,
+        uomQuantity: 789,
+        laborValues: expectedLaborValues
+      });
+    });
+
+    it('should map all properties correctly', () => {
+      const topazRespnseItem: DiscoveryItemResponse = {
+        componentId: '517185',
+        componentName: 'Topaz Item',
+        references: { catalogNumber: 'SCH16B' } as DiscoveryReference,
+        attributes: { material: 'Metal' } as DiscoveryAttributes,
+        componentGroup: 'topaz group',
+        product: {
+          name: 'topaz item name',
+          class: 'topaz item class',
+          type: 'topaz item type',
+          line: 'topaz item line',
+          manufacturerName: 'topaz item manufacturer name',
+        } as DiscoveryProduct,
+        contributors: [
+          {
+            provider: 'traser',
+            data: {},
+            pricing: {
+              list: 123,
+              uomQuantity: 789,
+              currencyCode: 'USD',
+            },
+          },
+          { provider: 'accubid', data: { accubidLabor: 123, uomQuantity: 789, currency: 'USD' } },
+        ] as DiscoveryContributor[],
+      };
+      const assemblyComponentSummary: any = {
+        quantity: 1,
+        frequency: 1,
+        calculationType: 'Count',
+      };
+      const expectedLaborValues = { TrimbleLabor: 123 };
+      const expectedResult: LengthCountAssemblyComponent = {
+        componentId: '517185',
+        componentName: 'Topaz Item',
+        calculationType: 'Count',
+        quantity: 1,
+        frequency: 1,
+        catalogNumber: 'SCH16B',
+        productName: 'topaz item name',
+        componentGroup: 'topaz group',
+        productClass: 'topaz item class',
+        productType: 'topaz item type',
+        productLine: 'topaz item line',
+        material: 'Metal',
+        manufacturerName: 'topaz item manufacturer name',
+        pricing: {
+          provider: 'traser',
+          list: 123,
+          uomQuantity: 789,
+          currency: 'USD',
+        } as PricingData,
+        labor: {
+          provider: 'accubid',
+          value: 123,
+          uomQuantity: 789,
+          laborValues: expectedLaborValues
+        } as LaborData,
+      };
+
+      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(topazRespnseItem, assemblyComponentSummary);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
 });

@@ -194,6 +194,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
           ') from cachedLengthCountSearchResults if available',
         () => {
           const searchService = TestBed.inject(AssemblyLibrarySearchService);
+
           const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
             assemblyType: testCase.assemblyType,
             assemblyId: '42336',
@@ -208,6 +209,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
             ],
           };
 
+          searchService.loadAssemblyComponentDetails = jasmine.createSpy('loadAssemblyComponentDetails').and.returnValue(of(lenghtCountAssemblyDetails));
           spyOn(searchService, 'getAssemblyDetails');
           const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
           (subject.contentSearchConfig.searchAdapter as AssemblyLibrarySearchAdapter).cachedLengthCountSearchResults = [
@@ -542,6 +544,21 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
           expected: { priceQuantity: 100, laborQuantity: 100, laborHours: 3.2, unitPrice: 50 },
           assemblyType: AssemblyType.LengthAndCount,
         },
+        {
+          component: { pricing: { list: 50, uomQuantity: 100 }, labor: { value: 3.2, uomQuantity: 1 } },
+          expected: { priceQuantity: 100, laborQuantity: 1, laborHours: 3.2, unitPrice: 50 },
+          assemblyType: 'Count',
+        },
+        {
+          component: { pricing: { list: 5, uomQuantity: 100 }, labor: { value: 14, uomQuantity: 1000 } },
+          expected: { priceQuantity: 100, laborQuantity: 1000, laborHours: 14, unitPrice: 5 },
+          assemblyType: 'Length',
+        },
+        {
+          component: { pricing: { list: 50, uomQuantity: 100 }, labor: { value: 3.2, uomQuantity: 100 } },
+          expected: { priceQuantity: 100, laborQuantity: 100, laborHours: 3.2, unitPrice: 50 },
+          assemblyType: 'Length & Count',
+        },        
       ].forEach((testCase) => {
         it(`should map price and labor quantity with unit price and labor hours`, () => {
           const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
@@ -611,11 +628,12 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
             },
           ],
         };
-
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
         const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
         (subject.contentSearchConfig.searchAdapter as AssemblyLibrarySearchAdapter).cachedLengthCountSearchResults = [
           lenghtCountAssemblyDetails,
         ];
+        assemblyLibrarySearchService.loadAssemblyComponentDetails = jasmine.createSpy('loadAssemblyComponentDetails').and.returnValue(of(lenghtCountAssemblyDetails));
 
         const emits = [];
         subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
