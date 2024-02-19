@@ -53,7 +53,11 @@
       <div
         class="p-2"
         id="symbol-points-settings"
-        *ngIf="(enableSymbolPointsFeature$ | async) && selectedSettingLink === 'canvasSettings.symbolPointsSettings'"
+        *ngIf="
+          (enableSymbolPointsFeature$ | async) &&
+          !(enableCustomSymbolPointsFeature$ | async) &&
+          selectedSettingLink === 'canvasSettings.symbolPointsSettings'
+        "
       >
         <mep-symbol-points-management></mep-symbol-points-management>
       </div>
