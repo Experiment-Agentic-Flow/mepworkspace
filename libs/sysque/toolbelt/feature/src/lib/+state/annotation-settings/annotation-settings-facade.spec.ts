@@ -46,7 +46,8 @@ describe('AnnotationSettingsEffects', () => {
                         setPropertiesValueToStorage: jest.fn(() => { }),
                         setIgnoreStraightsValueToStorage: jest.fn(() => { }),
                         setTagPathValueToStorage: jest.fn(() => { }),
-                        setFittingTagPathValueToStorage: jest.fn(() => { })
+                        setFittingTagPathValueToStorage: jest.fn(() => { }),
+                        getTagLocationPath: jest.fn(() => { })
                     }
                 },
                 provideMockStore({ initialState }),
@@ -84,10 +85,17 @@ describe('AnnotationSettingsEffects', () => {
     });
 
     it('should get display units from store', () => {
-        const subs = jest.spyOn(store, 'select').mockReturnValue(of(DisplayUnit.Metric));
-        const displayUnit = facade.getDisplayUnitsFromStore();
-        expect(subs).toHaveBeenCalled();
-        expect(displayUnit).toEqual(DisplayUnit.Metric);
+        const select = jest.spyOn(store, 'select').mockReturnValue(of(DisplayUnit.Metric));
+        facade.getDisplayUnitsFromStore();
+        expect(select).toHaveBeenCalled();
+    });
+
+    it('should dispatch GetTagLocationPath action on getTagLocationPath', () => {
+        const dispatch = jest.spyOn(store, 'dispatch');
+        const select = jest.spyOn(store, 'select').mockReturnValue(of('C:\\ProgramData\\Building Data\\Support'));
+        const result = facade.getTagLocationPath();
+        expect(dispatch).toHaveBeenCalledWith({ type: "[AnnotationSettings] GetTagLocationPath" });
+        expect(select).toHaveBeenCalled();
     });
 
     it('should update storage', () => {
@@ -184,8 +192,8 @@ describe('AnnotationSettingsEffects', () => {
         const tabName = 'test';
         const annotationName = 'test';
         const selectionName = 'test';
-        facade.setDefaultSelectionToStorageByTabNameAndAnnotationName(tabName, annotationName, selectionName);
-        expect(annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName).toHaveBeenCalledWith(tabName, annotationName, selectionName);
+        facade.setDefaultSelectionToStorageByTabNameAndAnnotationName(null, tabName, annotationName, selectionName);
+        expect(annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName).toHaveBeenCalledWith(null, tabName, annotationName, selectionName);
     });
 
     it('should get tag data from xml by tab name and annotation name', () => {

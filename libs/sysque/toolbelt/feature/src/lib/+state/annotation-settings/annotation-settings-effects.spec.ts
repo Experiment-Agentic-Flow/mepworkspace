@@ -7,7 +7,7 @@ import { AnnotationSettingsEffects } from "./annotation-settings-effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service'
 import { Observable, of } from "rxjs";
-import { GetAnnotationSettingsFromXMLFile, GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnits, GetDisplayUnitsSuccess, SaveAnnotationSettingsToXmlFile, SaveAnnotationSettingsToXmlFileSuccess } from "./annotation-settings-actions";
+import { GetAnnotationSettingsFromXMLFile, GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnits, GetDisplayUnitsSuccess, GetTagLocationPath, GetTagLocationPathSuccess, SaveAnnotationSettingsToXmlFile, SaveAnnotationSettingsToXmlFileSuccess } from "./annotation-settings-actions";
 import { AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
 
 describe('AnnotationSettingsEffects', () => {
@@ -17,6 +17,7 @@ describe('AnnotationSettingsEffects', () => {
     annotationSettingsService.getAnnotationSettings = jest.fn(() => of(new AnnotationSettings())),
     annotationSettingsService.saveAnnotationSettings = jest.fn(() => of("ok")),
     annotationSettingsService.getDisplayUnits = jest.fn(() => of(DisplayUnit.Metric));
+    annotationSettingsService.getTagLocationPath = jest.fn(() => of('C:\\ProgramData\\Building Data\\Support'));
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -64,4 +65,12 @@ describe('AnnotationSettingsEffects', () => {
         });
     });
 
+    it('should dispatch GetTagLocationPathSuccess action on successful GetTagLocationPath action', () => {
+        actions$ = of(GetTagLocationPath());
+        const spy = jest.spyOn(annotationSettingsService, 'getTagLocationPath');
+        effects.getTagLocationPath$.subscribe((res) => {
+            expect(res).toEqual(GetTagLocationPathSuccess({ response: 'C:\\ProgramData\\Building Data\\Support' }));
+            expect(spy).toHaveBeenCalledTimes(1);
+        });
+    });
 });

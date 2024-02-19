@@ -2,24 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { SysqueCheckBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-check-box-vm';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'cable-tray-ysque-size-tag',
   templateUrl: './cable-tray-size-tag.component.html',
   styleUrls: ['./cable-tray-size-tag.component.scss'],
 })
-export class CableTraySizeTagComponent implements OnInit {
+export class CableTraySizeTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
 
   sizeDataFromXml: Annotation;
   cableTraySizeDataSelection: Annotation;
+  getUnitSubscription: Subscription;
+  selectedPathSubscription: Subscription;
 
   //Placement initialization
   placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
@@ -53,6 +56,7 @@ export class CableTraySizeTagComponent implements OnInit {
   //Location initialization
   locationLabel: string = GlobalConstants.SIZE_LOCATION_LABEL;
   locationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
+  locationPath: string = '';
 
   ngOnInit(): void {
     //retrieve data from xml file
@@ -72,7 +76,7 @@ export class CableTraySizeTagComponent implements OnInit {
       this.loadData(this.sizeDataFromXml);
 
       //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
-      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
+      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.cableTraySizeDataSelection, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
         GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
     }
   }
@@ -83,11 +87,14 @@ export class CableTraySizeTagComponent implements OnInit {
     this.placementSelectedValue = data.location;
 
     //Offset items initialization from xml file
-    const isMetric = this.annotationSettingsFacade.getDisplayUnitsFromStore() === DisplayUnit.Metric;
-    
+    let unit = DisplayUnit.Metric;
+    this. getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
+      unit = data;
+    });
+
     this.offsetItems = [
-      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: isMetric },
-      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: isMetric },
+      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: unit === DisplayUnit.Metric },
+      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: unit === DisplayUnit.Metric },
     ];
 
     //Occurrence items initialization from xml file
@@ -105,7 +112,7 @@ export class CableTraySizeTagComponent implements OnInit {
 
     //Ignore straights under items initialization from xml file
     this.ignoreStraightsItems = [
-      { label: '', value: parseInt(data.ignoreLength), isMetric: isMetric }
+      { label: '', value: parseInt(data.ignoreLength), isMetric: unit === DisplayUnit.Metric }
     ];
 
     //Location initialization from xml file
@@ -136,5 +143,20 @@ export class CableTraySizeTagComponent implements OnInit {
 
   onLocationValueChanged(item: string) {
     this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item);
+  }
+
+  getTagLocationPath() {
+    this.selectedPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+      this.locationPath = data;
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.getUnitSubscription) {
+      this.getUnitSubscription.unsubscribe();
+    }
+    if (this.selectedPathSubscription) {
+      this.selectedPathSubscription.unsubscribe();
+    }
   }
 }

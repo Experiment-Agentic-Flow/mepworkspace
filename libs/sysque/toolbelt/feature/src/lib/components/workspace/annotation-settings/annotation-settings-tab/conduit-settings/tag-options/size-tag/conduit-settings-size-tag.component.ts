@@ -2,24 +2,28 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { SysqueCheckBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-check-box-vm';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'conduit-settings-sysque-size-tag',
   templateUrl: './conduit-settings-size-tag.component.html',
   styleUrls: ['./conduit-settings-size-tag.component.scss'],
 })
-export class ConduitSettingsSizeTagComponent implements OnInit {
+export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
-  
+
   sizeDataFromXml: Annotation;
   conduitSettingsSizeDataSelection: Annotation;
+  getUnitSubscription: Subscription;
+  selectedPathSubscription: Subscription;
+  selectedFittingsPathSubscription: Subscription;
 
   //Placement initialization
   placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
@@ -39,7 +43,7 @@ export class ConduitSettingsSizeTagComponent implements OnInit {
   //Occurrence initialization
   occurrenceLabel: string = GlobalConstants.OCCURRENCE_LABEL;
   occurrenceItems: SysqueRadioButtonVM[] = [];
-  
+
 
   //Properties initialization
   propertiesLabel: string = GlobalConstants.PROPERTIES_LABEL;
@@ -50,21 +54,23 @@ export class ConduitSettingsSizeTagComponent implements OnInit {
   ignoreStraightsLabel: string = GlobalConstants.IGNORE_STRAIGHTS_LABEL;
   ignoreStraightsSpinButtons: boolean = true;
   ignoreStraightsItems: SysqueNumberBoxVM[] = [];
-   
+
 
   //Location initialization
   locationLabel: string = GlobalConstants.SIZE_LOCATION_LABEL;
   locationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
+  locationPath: string = '';
 
   //Fitting Location initialization
   fittingLocationLabel: string = GlobalConstants.SIZE_FITTING_LOCATION_LABEL;
   fittingLocationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
+  fittingLocationPath: string = '';
 
   ngOnInit(): void {
     //retrieve data from xml file
     this.sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME);
     console.log('Size Tag Data', this.sizeDataFromXml);
-    
+
     //retrieve selection data from local storage
     this.conduitSettingsSizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
 
@@ -78,8 +84,8 @@ export class ConduitSettingsSizeTagComponent implements OnInit {
       this.loadData(this.sizeDataFromXml);
 
       //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
-      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
-         GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
+      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.sizeDataFromXml, GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
+        GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
     }
   }
 
@@ -88,18 +94,21 @@ export class ConduitSettingsSizeTagComponent implements OnInit {
     //Placement value initialization from xml file
     this.placementSelectedValue = data.location;
 
-      //Offset items initialization from xml file
-      const isMetric = this.annotationSettingsFacade.getDisplayUnitsFromStore() === DisplayUnit.Metric;
-      
+    //Offset items initialization from xml file
+    let unit = DisplayUnit.Metric;
+    this. getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
+      unit = data;
+    });
+
     this.offsetItems = [
-      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: isMetric },
-      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: isMetric },
+      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: unit === DisplayUnit.Metric },
+      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: unit === DisplayUnit.Metric },
     ];
 
     //Occurrence items initialization from xml file
     this.occurrenceItems = [
       { label: GlobalConstants.AT_SIZE_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.SIZE_CHANGE, data) },
-      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.DIRECTION, data)}
+      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.DIRECTION, data) }
     ];
 
     //Properties items initialization from xml file
@@ -111,7 +120,7 @@ export class ConduitSettingsSizeTagComponent implements OnInit {
 
     //Ignore straights under items initialization from xml file
     this.ignoreStraightsItems = [
-      { label: '', value: parseInt(data.ignoreLength), isMetric: isMetric }
+      { label: '', value: parseInt(data.ignoreLength), isMetric: unit === DisplayUnit.Metric }
     ];
 
     //Location initialization from xml file
@@ -126,7 +135,7 @@ export class ConduitSettingsSizeTagComponent implements OnInit {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item);
   }
 
-  onOffsetValueChanged(item: {label: string, value: number}) {
+  onOffsetValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item.label, item.value);
   }
 
@@ -139,7 +148,7 @@ export class ConduitSettingsSizeTagComponent implements OnInit {
     this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item.label, item.isChecked);
   }
 
-  onIgnoreStraightValueChanged(item: {label: string, value: number}) {
+  onIgnoreStraightValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item.value);
   }
 
@@ -151,5 +160,27 @@ export class ConduitSettingsSizeTagComponent implements OnInit {
     this.annotationSettingsFacade.setFittingTagPathValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item);
   }
 
+  getTagLocationPath() {
+    this.selectedPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+      this.locationPath = data;
+    });
+  }
+
+  getFittingsTagLocationPath() {
+    this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+      this.fittingLocationPath = data;
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.getUnitSubscription) {
+      this.getUnitSubscription.unsubscribe();
+    }
+    if (this.selectedPathSubscription) {
+      this.selectedPathSubscription.unsubscribe();
+    }
+    if (this.selectedFittingsPathSubscription) {
+      this.selectedFittingsPathSubscription.unsubscribe();
+    }
+  }
 }
- 

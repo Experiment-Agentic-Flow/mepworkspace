@@ -4,18 +4,20 @@
 
 import { createReducer, on } from "@ngrx/store";
 import { AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
-import { GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnitsSuccess } from "./annotation-settings-actions";
+import { GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnitsSuccess, GetTagLocationPathSuccess } from "./annotation-settings-actions";
 
 export const AnnotationSettingsKey = "AnnotationSettings";
 
 export interface AnnotationSettingsState {
     annotationSettings?: AnnotationSettings;
     displayUnits?: DisplayUnit;
+    tagLocationPath?: string;
 }
 
 export const initialAnnotationSettingsState = {
     annotationSettings: new AnnotationSettings(),
-    displayUnits: DisplayUnit.Metric
+    displayUnits: DisplayUnit.Metric,
+    tagLocationPath: ''
 };
 
 export const AnnotationSettingsReducer = createReducer(
@@ -28,5 +30,11 @@ export const AnnotationSettingsReducer = createReducer(
     on(GetDisplayUnitsSuccess, (state, action) => ({
         ...state,
         displayUnits: action.response,
-    }))
+    })),
+     
+    on(GetTagLocationPathSuccess, (state, action) => ({
+        ...state,
+        tagLocationPath: action.response,
+    })),
+        
 );

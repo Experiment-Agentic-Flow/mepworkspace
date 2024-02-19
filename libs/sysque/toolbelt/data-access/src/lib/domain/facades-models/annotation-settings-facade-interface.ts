@@ -10,13 +10,14 @@ export interface IAnnotationSettingsFacade {
     getAnnotationSettings(): Observable<AnnotationSettings>;
     saveAnnotationSettings(annotationSettings: AnnotationSettings): void;
     getDisplayUnits(): void;
-    getDisplayUnitsFromStore(): DisplayUnit;
+    getDisplayUnitsFromStore(): Observable<DisplayUnit>;
+    getTagLocationPath(): Observable<string>;
 
     updateStorage(key: string, value: any): void;
     getConduitSettingsDataFromXml(): Annotation[];
     getCableTrayDataFromXml(): Annotation[];
     getActivePropertyByTagName(name: string, items: Annotation[]): boolean;
-    setDefaultSelectionToStorageByTabNameAndAnnotationName(tabName: string, annotationName: string, selectionName: string): void;
+    setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation: Annotation, tabName: string, annotationName: string, selectionName: string): void;
     getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation;
     getTagDataFromLocalStorageByTagName(tagName: string): Annotation;
     getOccurrencePropertyByName(name: string, data: Annotation): boolean;

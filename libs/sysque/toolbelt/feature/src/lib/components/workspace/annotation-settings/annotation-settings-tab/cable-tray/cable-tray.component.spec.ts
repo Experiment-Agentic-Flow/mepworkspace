@@ -12,6 +12,7 @@ import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../data-a
 import { Guid } from 'guid-typescript';
 import { Annotation, DisplayUnit } from '../../../../../models/annotation-settings';
 import { SysqueOptionLineVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-option-line-vm';
+import { of } from 'rxjs';
 
 describe('CableTrayComponent', () => {
   let component: CableTrayComponent;
@@ -84,7 +85,7 @@ describe('CableTrayComponent', () => {
   ];
 
   const mockAnnotationSettingsFacade = {
-    getDisplayUnitsFromStore : jest.fn().mockReturnValue(DisplayUnit.Metric),
+    getDisplayUnitsFromStore : jest.fn().mockReturnValue(of(DisplayUnit.Metric)),
     getCableTrayDataFromXml : jest.fn().mockReturnValue(itemsFromXml),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(itemsFromXml[0]),
     getTagDataFromXmlByTabNameAndAnnotationName : jest.fn().mockReturnValue(itemsFromXml[0]),

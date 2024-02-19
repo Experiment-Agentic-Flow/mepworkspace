@@ -4,7 +4,7 @@
 
 import { createAction, props } from "@ngrx/store";
 import { AnnotationSettingsActionsNames } from "./annotation-settings-action-names";
-import { AnnotationSettings } from "../../models/annotation-settings";
+import { AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
 
 export const GetAnnotationSettingsFromXMLFile = createAction(
     AnnotationSettingsActionsNames.GetAnnotationSettingsFromXMLFile()
@@ -31,6 +31,15 @@ export const GetDisplayUnits = createAction(
 
 export const GetDisplayUnitsSuccess = createAction(
     AnnotationSettingsActionsNames.GetDisplayUnitsSuccess(),
-    props<{ response: any }>()
+    props<{ response: DisplayUnit }>()
+);
+
+export const GetTagLocationPath = createAction(
+    AnnotationSettingsActionsNames.getTagLocationPath()
+);
+
+export const GetTagLocationPathSuccess = createAction(
+    AnnotationSettingsActionsNames.getTagLocationPathSuccess(),
+    props<{ response: string }>()
 );
 

@@ -33,6 +33,12 @@ export class AnnotationSettingsService {
         return of(result);
     }
 
+    getTagLocationPath(): Observable<string> {
+        const result = this.messageHandler.sendRequest(GlobalConstants.GET_TAG_LOCATION_PATH_METHOD_NAME) as string;
+        return of(result);
+
+    }
+
     getCableTrayDataFromXml(): Annotation[] {
         const dataFromXml = this.localStorageService.getStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME) as AnnotationSettings;
         return dataFromXml.cableTrayAnnotation;
@@ -173,11 +179,11 @@ export class AnnotationSettingsService {
         }
     }
 
-    setDefaultSelectionToStorageByTabNameAndAnnotationName(tabName: string, annotationName: string, selectionName: string): void {
+    setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation: Annotation, tabName: string, annotationName: string, selectionName: string): void {
         if (tabName === '' || annotationName === '') {
             return;
         }
-        const defaultSelection: Annotation = new Annotation(annotationName);
+        const defaultSelection: Annotation = currentXmlAnnotation ?? new Annotation(annotationName);
         //select the active state for the default selection
         defaultSelection.active = this.getTagsStateFromStorageByTabNameAndAnnotationName(tabName, annotationName);
         this.localStorageService.updateStorage(selectionName, defaultSelection);
@@ -291,7 +297,7 @@ export class AnnotationSettingsService {
         } else if (label === GlobalConstants.SHOW_BORDER){
             annotation.showBorder = value ? GlobalConstants.TRUE : GlobalConstants.FALSE;
         }else if (label === GlobalConstants.PER_SPOOL){
-            annotation.option = GlobalConstants.ONE_ITEM;
+            annotation.option = value? GlobalConstants.ONE_ITEM : '';
         }else{
             return;
         }
