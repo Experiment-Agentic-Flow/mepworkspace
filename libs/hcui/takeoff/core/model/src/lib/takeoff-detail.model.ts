@@ -4,6 +4,7 @@ export interface TakeoffDetail {
   description: string;
   itemId: string;
   itemType?: string;
+  installationType? :string;
   manufacturer?: string;
   isAssembly?: boolean;
 }

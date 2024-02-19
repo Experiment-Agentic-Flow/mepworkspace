@@ -12,6 +12,7 @@ describe('Estimate Line Item Mapper', () => {
       description: 'description',
       itemId: 'item-id',
       itemType: 'item-type',
+      installationType: 'installation-type',
       manufacturer: 'manufacturer',
       pricing: <TakeoffPricing>{
         price: 3.89,
@@ -41,6 +42,7 @@ describe('Estimate Line Item Mapper', () => {
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
+        installationType: 'installation-type',
         labor: 3,
         laborQuantity: 5.4,
         manufacturer: 'manufacturer',
@@ -60,6 +62,7 @@ describe('Estimate Line Item Mapper', () => {
       description: 'description',
       itemId: 'item-id',
       itemType: 'item-type',
+      installationType: 'installation-type',
       manufacturer: 'manufacturer',
       pricing: <TakeoffPricing>{
         price: 3.89,
@@ -93,6 +96,7 @@ describe('Estimate Line Item Mapper', () => {
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
+        installationType: 'installation-type',
         labor: 3,
         laborQuantity: 5.4,
         manufacturer: 'manufacturer',

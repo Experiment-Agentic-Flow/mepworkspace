@@ -36,6 +36,7 @@
     "material": "Material",
     "itemIs": "Artikel ist",
     "itemType": "Artikeltyp",
+    "installationType": "Installation Type",
     "manufacturer": "Hersteller",
     "quantityIs": "Menge ist",
     "size": "Abmessung",

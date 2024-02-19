@@ -12,6 +12,7 @@ export const initialDetailState: TakeoffDetailState = {
   manufacturer: undefined,
   catalogNumber: undefined,
   itemType: undefined,
+  installationType: undefined,
   isAssembly: undefined
 };
 
@@ -29,6 +30,7 @@ export const takeoffDetailReducer = createReducer<TakeoffDetailState>(
     description: action.details.description,
     itemId: action.details.itemId,
     itemType: action.details.itemType,
+    installationType: action.details.installationType,
     manufacturer: action.details.manufacturer,
     isAssembly: action.details.isAssembly
   })),

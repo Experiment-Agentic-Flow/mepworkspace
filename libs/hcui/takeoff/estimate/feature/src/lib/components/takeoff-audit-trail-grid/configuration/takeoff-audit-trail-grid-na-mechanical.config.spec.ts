@@ -71,6 +71,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'catalogNumber',
       'itemDescription',
       'sizeString',
+      'installationType',
       'manufacturer',
       'wbs-extended-1',
       'wbs-extended-2',
