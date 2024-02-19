@@ -7,7 +7,8 @@ import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../.
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config';
-import { SetRemoveDefaultReturnCodes } from '../../models/set-remove-default-return-codes';
+import { SetRemoveDefaultStatesReturnCodes } from '../../models/set-remove-default-states-return-codes';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -114,12 +115,12 @@ export class CategoryScopeComponent {
 
   onContextMenuItemClick($event, item: Item, i: number) {
     switch ($event.itemData.text.toLowerCase()) {
-      case 'download latest fitting': {
+      case GlobalConstants.DownloadLatestFitting: {
         this.downloadFittingLogic(item, i);
         break;
       }
-      case 'set as default':
-      case 'remove default': {
+      case GlobalConstants.SetAsDefault:
+      case GlobalConstants.RemoveDefault: {
         this.setRemoveDefaultLogic($event, item, i);
         break;
       }
@@ -167,8 +168,8 @@ export class CategoryScopeComponent {
   }
 
   setErrorDialogMessages(){
-    this.dialogTitle = 'Unable to download latest fitting';
-    this.dialogBody = 'Unable to download latest fitting... Please contact administrator';
+    this.dialogTitle = GlobalConstants.TitleForUnableToDownloadLatestFitting;
+    this.dialogBody = GlobalConstants.BodyForUnableToDownloadLatestFitting;
   }
 
   //#endregion
@@ -176,24 +177,27 @@ export class CategoryScopeComponent {
   //#region Set/Remove default logic
 
   setRemoveDefaultLogic($event, item: Item, i: number){
+    if(!item.name || !this.defaultCategory || !this.selectedSystem){
+      return;
+    }
     const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem, selectedTab: this.defaultCategory};
-    const isDefault = $event.itemData.text.toLowerCase() === 'set as default';
-    const result: SetRemoveDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
+    const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
+    const result: SetRemoveDefaultStatesReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
     switch (result) {
-      case SetRemoveDefaultReturnCodes.SetAsDefault:
-      case SetRemoveDefaultReturnCodes.RemoveAsDefault: {
+      case SetRemoveDefaultStatesReturnCodes.SetAsDefault:
+      case SetRemoveDefaultStatesReturnCodes.RemoveAsDefault: {
         this.casesSetOrRemoveDefault(item, i, isDefault);
         break;
       }
-      case SetRemoveDefaultReturnCodes.NotAvailable:{
+      case SetRemoveDefaultStatesReturnCodes.NotAvailable:{
         this.caseNotAvailable(item.name);
         break;
       }
-      case SetRemoveDefaultReturnCodes.NoSystemDef:{
+      case SetRemoveDefaultStatesReturnCodes.NoSystemDef:{
         this.caseNoSystemDef();
         break;
       }
-      case SetRemoveDefaultReturnCodes.Error: {
+      case SetRemoveDefaultStatesReturnCodes.Error: {
         this.caseError();
         break;
       }
@@ -206,25 +210,32 @@ export class CategoryScopeComponent {
       case true: { item.borderColor = '2px solid #005FB8'; break; }
       case false: { item.borderColor = 'none'; break; }
     }
-    this.updateTootltip(item.description, i);
+    this.updateFittingsList();
+  }
+
+  updateFittingsList(){
+    this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
+    for (let index = 0; index < this.fittingsList.length; index++) {
+      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index]);
+    }
   }
 
   caseNotAvailable(itemName: string){
     this.isError = true;
-    this.dialogTitle = 'Setting default position';
-    this.dialogBody = itemName + ' not available to set Default Position.';
+    this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
+    this.dialogBody = itemName + GlobalConstants.BodyForUnavailableDefaultPosition;
   }
 
   caseNoSystemDef(){
     this.isError = true;
-    this.dialogTitle = 'Setting default position';
-    this.dialogBody = 'No SystemDef available.';
+    this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
+    this.dialogBody = GlobalConstants.BodyForNoSystemDef;
   }
 
   caseError(){
     this.isError = true;
-    this.dialogTitle = 'Setting default position';
-    this.dialogBody = 'Error encountered while setting default position. Please try again.';
+    this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
+    this.dialogBody = GlobalConstants.BodyForErrorDefaultPosition;
   }
 
   //#endregion
@@ -241,7 +252,6 @@ export class CategoryScopeComponent {
     this.defaultCategory = e.value;
     this.categoryChanged.emit(e);
   }
-
 
   tooltipMouseEnter(i: number) {
     for (let index = 0; index < this.fittingsList.length; index++) {

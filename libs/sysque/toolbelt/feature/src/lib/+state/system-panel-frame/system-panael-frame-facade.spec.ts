@@ -164,7 +164,7 @@ describe('SystemPanelFrameFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
+      position: '5',
       borderColor: ''
     };
 
