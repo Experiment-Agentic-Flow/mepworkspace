@@ -49,6 +49,7 @@ export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
         this.bomsService.loadAllBoms(selectedProject.id, 1, 25);
         this.stateService.loadOrderSummaries(selectedProject.id, 1, 25);
+        this.stateService.loadAddress(selectedProject?.address?.text);
 
         this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
           if(result) {
@@ -63,7 +64,7 @@ export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    this.projectsFacade.selectedProject$.pipe(take(1)).subscribe(selectedProject => {        
+    this.projectsFacade.selectedProject$.pipe(take(1)).subscribe(selectedProject => {
       this.ordersFacade.setOrdersBreadcrumbs([
         {
         id: 'projects',
