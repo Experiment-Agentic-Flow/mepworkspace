@@ -6,7 +6,6 @@ import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular
 import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config';
 import { SetRemoveDefaultReturnCodes } from '../../models/set-remove-default-return-codes';
 
@@ -47,8 +46,8 @@ export class CategoryScopeComponent {
   // because will be used in the clearTimeout-browser-function 
   tooltipTimeout: any; 
   showTooltip: boolean = true;
-  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, public zone: NgZone) {}
 
+  constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;

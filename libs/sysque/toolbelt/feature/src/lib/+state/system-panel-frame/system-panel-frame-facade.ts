@@ -29,7 +29,6 @@ import {
   sendPopupRoutingAction,
   updateIsClearance,
   updateIsHangerNeeded,
-  updateOnlyFitting,
   InitializeSystemInfo,
   GetHangerAndClearanceValues,
 } from '../toolbelt.actions';
