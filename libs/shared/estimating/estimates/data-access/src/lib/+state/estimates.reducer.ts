@@ -1,11 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  Estimate,
-  EstimateInfo,
-  EstimateWithCustomerId,
-  MeasurementSystem,
-  SubJob,
-} from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import * as EstimateActions from './estimates.actions';
@@ -77,11 +71,7 @@ const estimatesReducer = createReducer(
   on(EstimateActions.loadEstimatesInfo, (state) => ({ ...state, loaded: false, estimateLaborChangeSaving: false })),
   on(EstimateActions.loadEstimatesInfoSuccess, (state, action) => ({
     ...state,
-    allEstimatesInfo: action.estimates.map((estimate) => ({
-      id: estimate.id,
-      name: estimate.name,
-      projectId: estimate.projectId,
-    })),
+    allEstimatesInfo: action.estimates.map((estimate) => ({ id: estimate.id, name: estimate.name, projectId: estimate.projectId})),
     loaded: true,
   })),
   on(EstimateActions.loadEstimate, (state, action) => ({
