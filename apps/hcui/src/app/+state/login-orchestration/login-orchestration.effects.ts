@@ -102,7 +102,7 @@ export class LoginOrchestrationEffects {
       this.actions$.pipe(
         ofType(LicenseActions.sameCustomerSelection),
         tap(() => {
-          this.router.navigate(['projects']);
+          this.router.navigate(['']);
         })
       ),
     { dispatch: false }
@@ -229,7 +229,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
-        this.router.navigate(['projects']);
+        this.router.navigate(['']);
       }),
       switchMap(() =>
         of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))

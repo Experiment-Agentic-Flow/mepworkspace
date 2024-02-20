@@ -36,6 +36,7 @@ import { summaryQuery } from './summary.selectors';
 import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { hot } from 'jasmine-marbles';
 import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/takeoff/summary/tokens';
+import { ManufacturerPriceUpdateStatus } from '../models/manufacturer-price-update-status.model';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -93,18 +94,18 @@ describe('SummaryEffects', () => {
 
       const subject = TestBed.inject(SummaryEffects);
 
-      const userId = 'userId';
+      const manufacturerPriceUpdateId = 'manufacturerPriceUpdateId';
       const emits = [];
       subject.summaryLoaded$.subscribe((result) => emits.push(result));
 
       const expectedHubConnection = {
-        url: `${pricingUpdateHubConfig.url}?groupId=${userId}`,
+        url: `${pricingUpdateHubConfig.url}?groupId=${manufacturerPriceUpdateId}`,
         hubName: pricingUpdateHubConfig.hubName,
         automaticReconnect: true,
       };
 
       // Act
-      actions$.next(new SummaryLoaded(userId));
+      actions$.next(new SummaryLoaded(manufacturerPriceUpdateId));
 
       // Assert
       expect(emits[0]).toEqual(ngrxSignalr.createSignalRHub(expectedHubConnection));
@@ -117,18 +118,18 @@ describe('SummaryEffects', () => {
 
       const subject = TestBed.inject(SummaryEffects);
 
-      const userId = 'userId';
+      const manufacturerPriceUpdateId = 'manufacturerPriceUpdateId';
       const emits = [];
       subject.summaryUnloaded$.subscribe((result) => emits.push(result));
 
       const expectedHubConnection = {
-        url: `${pricingUpdateHubConfig.url}?groupId=${userId}`,
+        url: `${pricingUpdateHubConfig.url}?groupId=${manufacturerPriceUpdateId}`,
         hubName: pricingUpdateHubConfig.hubName,
         automaticReconnect: true,
       };
 
       // Act
-      actions$.next(new SummaryUnloaded(userId));
+      actions$.next(new SummaryUnloaded(manufacturerPriceUpdateId));
 
       // Assert
       expect(emits[0]).toEqual(ngrxSignalr.stopSignalRHub(expectedHubConnection));
@@ -138,15 +139,15 @@ describe('SummaryEffects', () => {
   describe('listenToPricingUpdateEvents$', () => {
     [
       {
-        eventName: CheckingPrices.name,
+        eventName: ManufacturerPriceUpdateStatus.CheckingPrices,
         action: new CheckingPrices(),
       },
-      { eventName: ApplyingPrices.name, action: new ApplyingPrices() },
+      { eventName: ManufacturerPriceUpdateStatus.ApplyingPrices, action: new ApplyingPrices() },
       {
-        eventName: PricingUpdateCompleted.name,
+        eventName: ManufacturerPriceUpdateStatus.PricingUpdateCompleted,
         action: new PricingUpdateCompleted(),
       },
-      { eventName: PricingUpdateFailed.name, action: new PricingUpdateFailed() },
+      { eventName: ManufacturerPriceUpdateStatus.PricingUpdateFailed, action: new PricingUpdateFailed() },
     ].forEach((input) => {
       it(`should start hub, handle ${input.eventName} event`, () => {
         const hub = {

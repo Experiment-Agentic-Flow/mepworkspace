@@ -149,6 +149,8 @@ export class GlobalConstants {
     public static Fitting2Docked: string = "FromAddFittingModeToDockedMode";
     public static Fitting2Manage: string = "FromFittingModeToManageMode";
     public static Manage2Fitting: string = "FromManageModeToAddFittingMode";
+    public static GetSystems: string    = "GetSystems";
+    public static HangerSpecification: string    = "hangerSpecifications";
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
@@ -164,19 +166,18 @@ export class GlobalConstants {
     public static ValidateSelection: string = 'ValidateSelection'
     public static InitializeData: string = 'InitializeData'
     public static ChangeDialogDimensions: string = 'ChangeDialogDimensions'
-    public static GetSystems: string = 'GetSystems'
     public static HangerSpecifications: string = 'hangerSpecifications'
     public static GetCategories: string = 'GetCategories'
     public static OnApplyClick: string = 'OnApplyClick'
     public static OnFolderPickerClick: string = 'OnFolderPickerClick'
     public static GetFittingsBySystemNameAndCategory: string = 'GetFittingsBySystemNameAndCategory'
     public static GetRootPath: string = 'GetRootPath'
-    public static GetDockableVariable: string = 'GetDockableVariable'
+    public static GetHangerAndClearanceValues: string = 'GetHangerAndClearanceValues'
     public static GetCircuitList: string = 'GetCircuitList'
     public static GetProjectList: string = 'GetProjectList'
     public static GetWireSpecList: string = 'GetWireSpecList'
     public static GetProcessStatus: string = 'GetProcessStatus'
-    public static GetSystemsType: string = 'GetSystemsType'
+    public static CheckPanelSystem: string = 'CheckPanelSystem'
     public static GetPanelList: string = 'GetPanelList'
     public static UpdateIsHangerNeeded: string = 'UpdateIsHangerNeeded'
     public static UpdateIsClearance   : string = 'UpdateIsClearance'

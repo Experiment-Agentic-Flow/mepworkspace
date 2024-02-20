@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -9,16 +9,16 @@ import { ToolbarOptions } from '../models/toolbar-options';
 import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
 
 describe('TakeoffToolbarComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [TakeoffToolbarComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         DxToolbarModule,
         AngularSvgIconModule.forRoot(),
@@ -26,7 +26,7 @@ describe('TakeoffToolbarComponent', () => {
         HttpClientTestingModule,
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffToolbarComponent);
@@ -350,10 +350,14 @@ describe('TakeoffToolbarComponent', () => {
 
       const estimateAssembliesTakeoff = fixture.debugElement.query(By.css('#estimateAssembliesTakeoff'))
         .nativeElement as HTMLAnchorElement;
-        estimateAssembliesTakeoff.click();
+      estimateAssembliesTakeoff.click();
 
-      expect(fixture.componentInstance.estimateAssembliesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.EstimateAssemblies);
-      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.EstimateAssemblies);
+      expect(fixture.componentInstance.estimateAssembliesTakeoffClicked.emit).toHaveBeenCalledWith(
+        ToolbarOptions.EstimateAssemblies
+      );
+      expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(
+        ToolbarOptions.EstimateAssemblies
+      );
     });
 
     it('should emit recommendedTakeoffClicked when assemblies tab clicked', () => {
@@ -366,7 +370,7 @@ describe('TakeoffToolbarComponent', () => {
 
       const recommendedTakeoff = fixture.debugElement.query(By.css('#recommendedTakeoff'))
         .nativeElement as HTMLAnchorElement;
-        recommendedTakeoff.click();
+      recommendedTakeoff.click();
 
       expect(fixture.componentInstance.recommendedTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Recommended);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Recommended);
