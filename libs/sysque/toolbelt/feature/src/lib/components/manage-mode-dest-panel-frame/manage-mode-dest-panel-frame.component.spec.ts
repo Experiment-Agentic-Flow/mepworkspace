@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ManageModePanelFrameComponent } from './manage-mode-panel-frame.component';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -10,9 +9,10 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { QueryList } from '@angular/core';
+import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-frame.component';
 
 describe('ManageModePanelFrameComponent', () => {
-  let component: ManageModePanelFrameComponent;
+  let component: ManageModeDestPanelFrameComponent;
   let facade: any;
 
   beforeEach(() => {
@@ -29,16 +29,17 @@ describe('ManageModePanelFrameComponent', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        ManageModePanelFrameComponent,
+        ManageModeDestPanelFrameComponent,
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade }
       ]
     });
-    component = TestBed.inject(ManageModePanelFrameComponent);
+    component = TestBed.inject(ManageModeDestPanelFrameComponent);
   });
 
   it('should initialize state on ngOnInit', () => {
+    const spy = jest.spyOn(component, 'clearFittingsAndCategories');
     component.ngOnInit();
-    expect(facade.getManageModeDestinationState).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should add storage event listener on ngOnInit', () => {
@@ -98,7 +99,7 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should handle category change', () => {
     const testValue = 'testValue';
-    component.onCategoryChanged({ value: testValue });
+    component.onCategoryChanged({ value: testValue, event:{key: 'test'} });
     expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, testValue);
   });
 
