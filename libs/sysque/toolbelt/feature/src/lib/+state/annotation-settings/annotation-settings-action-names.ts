@@ -9,6 +9,6 @@ export class AnnotationSettingsActionsNames {
     static SaveAnnotationSettingsToXmlFileSuccess = (): string => '[Annotationsettings] SaveAnnotationSettingsToXmlFile Success'
     static GetDisplayUnits = (): string => '[AnnotationSettings] GetDisplayUnits';
     static GetDisplayUnitsSuccess = (): string => '[AnnotationSettings] GetDisplayUnits Success';
-    static getTagLocationPath = (): string => '[AnnotationSettings] GetTagLocationPath';
-    static getTagLocationPathSuccess = (): string => '[AnnotationSettings] GetTagLocationPath Success';
+    static GetTagLocationPath = (): string => '[AnnotationSettings] GetTagLocationPath';
+    static GetTagLocationPathSuccess = (): string => '[AnnotationSettings] GetTagLocationPath Success';
 }

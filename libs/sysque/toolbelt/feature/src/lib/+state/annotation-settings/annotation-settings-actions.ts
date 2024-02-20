@@ -35,11 +35,11 @@ export const GetDisplayUnitsSuccess = createAction(
 );
 
 export const GetTagLocationPath = createAction(
-    AnnotationSettingsActionsNames.getTagLocationPath()
+    AnnotationSettingsActionsNames.GetTagLocationPath()
 );
 
 export const GetTagLocationPathSuccess = createAction(
-    AnnotationSettingsActionsNames.getTagLocationPathSuccess(),
+    AnnotationSettingsActionsNames.GetTagLocationPathSuccess(),
     props<{ response: string }>()
 );
 
