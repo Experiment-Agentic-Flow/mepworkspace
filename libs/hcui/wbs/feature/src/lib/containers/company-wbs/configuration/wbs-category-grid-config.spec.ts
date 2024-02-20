@@ -27,7 +27,7 @@ describe('WbsCategoryGridConfig', () => {
   });
 
   it('should provide the right columns to the grid', () => {
-    const dataFields = ['name', 'industry'];
+    const dataFields = ['treeName', 'industry'];
     const config = TestBed.inject(WbsCategoryGridConfig);
 
     const gridOptions = config.getGridOptions();

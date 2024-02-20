@@ -36,7 +36,7 @@ export class CompanyWbsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
 
-    this.wbsReferenceDataList$ = combineLatest([this.applicationSettingsFacade.region$, this.licenseFacade.featureProFixedWBS$]).pipe(
+    combineLatest([this.applicationSettingsFacade.region$, this.licenseFacade.featureProFixedWBS$]).pipe(
       takeUntil(this.unsubscribe$),
       switchMap(([region, featureProFixedWBS]) => {
         let tier = Tier.Base;
@@ -47,14 +47,10 @@ export class CompanyWbsComponent implements OnInit, OnDestroy {
 
         return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
       })
-    );
+    ).subscribe((wbsReferanceData) => {
+      this.wbsList = cloneDeep(wbsReferanceData);
 
-    this.wbsReferenceDataList$.pipe(
-      takeUntil(this.unsubscribe$))
-      .subscribe((wbsList) => {
-      this.wbsList = cloneDeep(wbsList);
-
-      this.sortWbsListByNameAndIndustry(this.wbsList);
+      this.sortWbsByNameAndIndustry(this.wbsList);
 
        this.gridOptions.dataSource = new DataSource({
           store: new ArrayStore({
@@ -65,7 +61,7 @@ export class CompanyWbsComponent implements OnInit, OnDestroy {
       });
   }
 
-  sortWbsListByNameAndIndustry(list: WbsReferenceData[]) {
+  sortWbsByNameAndIndustry(list: WbsReferenceData[]) {
     list.sort((a, b) => {
       if (a.treeName === b.treeName) {
         return a.industry.localeCompare(b.industry);
@@ -78,4 +74,3 @@ export class CompanyWbsComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 }
-

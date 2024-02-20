@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class WbsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  treeName = createColumnOptions({
+  name = createColumnOptions({
     dataField: 'treeName',
     caption: this.translocoService.translate('wbs.grid.name'),
     cssClass: 'read-only-cell',
