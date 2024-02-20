@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { AutoRenameResultCellTemplateComponent } from './auto-rename-result-cell-template.component';
 
 @Component({
@@ -32,20 +32,23 @@ describe('AutoRenameResultWrapperComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, DxTooltipModule, 
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        DxTooltipModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [WrapperComponent, AutoRenameResultCellTemplateComponent],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WrapperComponent);
@@ -101,11 +104,11 @@ describe('AutoRenameResultWrapperComponent', () => {
 });
 
 describe('ContractorActionsTemplateComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [AutoRenameResultCellTemplateComponent],
     }).compileComponents();
-  }));
+  });
 
   it(`should edit cell when edit button clicked`, () => {
     const fixture = TestBed.createComponent(AutoRenameResultCellTemplateComponent);

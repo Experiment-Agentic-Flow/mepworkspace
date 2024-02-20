@@ -25,7 +25,7 @@ export class SymbolPointsOverviewComponent {
   tabs: { id: SymbolPointLevel; label: string }[] = [];
   dataSource: DataSource = new DataSource({});
   selectedSymbolPointIds: string[] = [];
-  disabledApplyButton = true;
+  hasItemsDataSource = false;
 
   constructor(
     private stateService: StateService,
@@ -88,7 +88,7 @@ export class SymbolPointsOverviewComponent {
       pageSize: 100,
     });
 
-    this.disabledApplyButton = !(symbolPointsSource.length > 0);
+    this.hasItemsDataSource = symbolPointsSource.length > 0;
   }
 
   private sortByName(points: SymbolPoint[]) {

@@ -222,7 +222,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   setupBreadCrumb() : Breadcrumb[] {
-    // TODO - handle the breadcrumbs
+    // TODO - handle the breadcrumbs after support for assembly builder is added
     let breadcrumbLists = [];
     breadcrumbLists.push({ name: this.assemblyName, path: null });
 

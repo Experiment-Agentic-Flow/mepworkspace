@@ -8,6 +8,8 @@ import {
   NECAData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
+import { LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
+
 const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   const discoveryItem = new DiscoveryItem();
   discoveryItem.catalogNumber = response.references.catalogNumber;
@@ -140,8 +142,48 @@ const determineModelSources = (response: DiscoveryItemResponse): string[] => {
   return sources;
 };
 
+const mapFromDiscoveryItemResponse = (discoveryItem: DiscoveryItemResponse, assemblyComponent: LengthCountAssemblyComponent): LengthCountAssemblyComponent => {
+  if (!discoveryItem) {
+    throw new Error('item details not found');
+  }
+  const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(discoveryItem);
+
+  let mappedData = <LengthCountAssemblyComponent>{};
+
+  mappedData.componentId = discoveryItem.componentId;
+  mappedData.componentName = discoveryItemMapper.componentSize(discoveryItem);
+  mappedData.calculationType = assemblyComponent.calculationType;
+  mappedData.quantity = assemblyComponent.quantity;
+  mappedData.frequency = assemblyComponent.frequency;
+  mappedData.catalogNumber = discoveryItem.references.catalogNumber;
+  mappedData.productName = discoveryItem.product.name;
+  mappedData.componentGroup = discoveryItem.componentGroup;
+  mappedData.productClass = discoveryItem.product.class;
+  mappedData.productType = discoveryItem.product.type;
+  mappedData.productLine = discoveryItem.product.line;
+  mappedData.material = discoveryItem.attributes.material;
+  mappedData.manufacturerName = discoveryItem.product.manufacturerName;
+
+  mappedData.pricing = <any>{
+    provider: 'traser',
+    list: Number(priceLaborDetail.unitPrice),
+    uomQuantity: Number(priceLaborDetail.priceQuantity),
+    currency: priceLaborDetail.currency,
+  };
+
+  mappedData.labor = <any>{
+    provider: 'accubid',
+    value: Number(priceLaborDetail.laborHours),
+    uomQuantity: Number(priceLaborDetail.laborQuantity),
+    laborValues: priceLaborDetail.laborValues
+  };
+
+  return mappedData;
+}
+
 export const discoveryItemMapper = {
   mapToDiscoveryItem,
+  mapFromDiscoveryItemResponse,
   determinePriceLaborDetail,
   componentSize,
   determineModelSources,

@@ -184,9 +184,10 @@ const assembliesReducer = createReducer(
       }
       return list;
     });
+    existingLists.push(action.newList);
     return {
       ...state,
-      lists: [action.newList, ...existingLists],
+      lists: existingLists,
       error: null,
       saveListStatus: ListStatusMode.Done,
       isSpinnerVisible: false,
@@ -230,25 +231,29 @@ const assembliesReducer = createReducer(
     isSpinnerVisible: true,
   })),
   on(AssembliesActions.moveListSuccess, (state, action) => {
-    // TODO - selected lists is not updated
+    let updatedLists = state.lists.map((list) => {
+      if (list.id === action.listId) {
+        return {
+          ...list,
+          parentId: action.newParentId,
+        };
+      }
+      if (list.id === action.newParentId) {
+        return {
+          ...list,
+          hasChildren: true,
+        };
+      }
+      return list;
+    });
+
+    const index = state.lists.findIndex((list) => list.id === action.listId);
+
     return {
       ...state,
-      lists: state.lists.map((list) => {
-        if (list.id === action.listId) {
-          return {
-            ...list,
-            parentId: action.newParentId,
-          };
-        }
-        if (list.id === action.newParentId) {
-          return {
-            ...list,
-            hasChildren: true,
-          };
-        }
-        return list;
-      }),
+      lists: updatedLists,
       isSpinnerVisible: false,
+      selectedList: updatedLists[index],
     };
   }),
   on(AssembliesActions.moveListFailure, (state, action) => ({
@@ -313,6 +318,7 @@ const assembliesReducer = createReducer(
       ...state,
       lists: [...stateLists],
       selectedAssembly: null,
+      selectedList: undefined
     };
   }),
   on(AssembliesActions.selectList, (state, action) => {
