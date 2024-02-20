@@ -1,3 +1,5 @@
+import { AssemblyTakeoffPanelComponent } from './../../../../../../../assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
+// import { AssemblyTakeoffPanelComponent } from 'libs/hcui/takeoff/assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateAssembliesTakeoffContainerFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
@@ -25,6 +27,7 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
       declarations: [
         EstimateAssembliesTakeoffContainerComponent,
         MockComponent(EstimateAssembliesGridComponent),
+        MockComponent(AssemblyTakeoffPanelComponent)
       ],
       providers: [],
     }).compileComponents();
