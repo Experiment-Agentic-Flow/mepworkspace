@@ -389,7 +389,7 @@ describe('EstimateAssembliesGridComponent', () => {
     component.deselectRow = of(false);
 
     fixture.detectChanges();
-    const grid = { component: { cancelEditData: jest.fn().mockReturnValue('cancelEditData') } };
+    const grid = { component: { cancelEditData: jest.fn() } };
     component.gridOptions.onDataErrorOccurred(<any>grid);
     expect(grid.component.cancelEditData).toHaveBeenCalled();
   });

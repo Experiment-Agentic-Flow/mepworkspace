@@ -14,9 +14,8 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => {
   return {
-    __esModule: true,    //    <----- this __esModule: true is important
+    __esModule: true,
     ...jest.requireActual('devextreme-aspnet-data-nojquery'),
-    // createStore: jest.fn(),
   };
 });
 
@@ -49,14 +48,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
         provideMockStore(),
       ],
     });
-
   });
-
-  afterEach(() => jest.clearAllMocks());
-  afterEach(() => jest.resetAllMocks());
-  // afterEach(() => {
-  //   AspNetData.createStore.mockRestore();
-  // })
 
   it('should be created', () => {
     const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
@@ -76,8 +68,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       errorHandler: (error) => {},
     };
 
-    const spy = jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
-    // spy.mockRestore();
+    jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
 
     expect(() => estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });

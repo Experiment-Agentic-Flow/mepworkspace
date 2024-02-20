@@ -18,7 +18,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/hcui/takeoff/estimate-assemblies/feature/jest.config.ts",
-        "passWithNoTests": true,
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
