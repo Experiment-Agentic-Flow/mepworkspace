@@ -15,7 +15,7 @@ import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -191,10 +191,9 @@ describe('AssembliesGridComponent', () => {
     //   const assembliesFacade = TestBed.inject(AssembliesFacade);
     //   const assembly: Assembly = {
     //     id: '123',
-    //     path: '',
     //     createdDate: null,
     //     modifiedDate: null,
-    //     assetName: 'name',
+    //     description: 'name',
     //   };
     //   assembliesFacade.selectedAssembly$ = of(assembly);
     //   assembliesFacade.assemblies$ = of([assembly]);
@@ -218,11 +217,10 @@ describe('AssembliesGridComponent', () => {
     it('should set selectedRowKeys empty and selectAssembly to null when data is loaded and selectedAssembly does not exist', () => {
       const assembly = {
         id: '123',
-        path: '',
         assemblyDescription: 'assemblyDescription',
         createdDate: null,
         modifiedDate: null,
-        assetName: 'name',
+        description: 'name',
       };
 
       assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
@@ -338,13 +336,12 @@ describe('AssembliesGridComponent', () => {
         const loadedAssemblies = [
           {
             id: '123',
-            path: '',
             assemblyDescription: 'assemblyDescription',
             createdDate: null,
             createdBy: 'createdBy',
             modifiedDate: null,
             modifiedBy: 'modifiedBy',
-            assetName: 'name',
+            description: 'name',
           },
         ];
 
@@ -375,13 +372,12 @@ describe('AssembliesGridComponent', () => {
         const loadedAssemblies = [
           {
             id: '123',
-            path: '',
             assemblyDescription: 'assemblyDescription',
             createdDate: null,
             createdBy: 'createdBy',
             modifiedDate: null,
             modifiedBy: 'modifiedBy',
-            assetName: 'name',
+            description: 'name',
           },
         ];
         assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>(loadedAssemblies);
@@ -398,11 +394,10 @@ describe('AssembliesGridComponent', () => {
       it('should set selectedRowKeys when data is loaded and selectedAssembly is in the dataSource', () => {
         const assembly = {
           id: '123',
-          path: '',
           assemblyDescription: 'assemblyDescription',
           createdDate: null,
           modifiedDate: null,
-          assetName: 'name',
+          description: 'name',
         };
 
         assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
@@ -425,10 +420,9 @@ describe('AssembliesGridComponent', () => {
     it('should set grid configurations', () => {
       const assembly: Assembly = {
         id: '123',
-        path: '',
         createdDate: null,
         modifiedDate: null,
-        assetName: 'name',
+        description: 'name',
       };
 
       assembliesFacade.assemblies$ = of([assembly]);
@@ -662,11 +656,10 @@ describe('AssembliesGridComponent', () => {
   it('should remove loading spinner when data is loaded', () => {
     const assembly = {
       id: '123',
-      path: '',
       assemblyDescription: 'assemblyDescription',
       createdDate: null,
       modifiedDate: null,
-      assetName: 'name',
+      description: 'name',
     };
 
     const assembliesFacade = TestBed.inject(AssembliesFacade);

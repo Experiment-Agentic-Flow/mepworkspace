@@ -14,7 +14,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { ListTreeComponent } from './list-tree.component';
 import { FormsModule } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Directive({
   selector: '[mepSpinner]',

@@ -1,6 +1,7 @@
 import {
   Assembly,
   AssemblyItem,
+  ContentList,
   ListCategories,
   ListStatusMode,
   SplitterConfig,
@@ -9,7 +10,6 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies_new'; // TODO replace with assemblies after flag removal
 
@@ -24,7 +24,6 @@ export interface AssembliesState {
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
   isSavingAssembly: boolean;
-  isCreatorInitialized: boolean;
   isRootListsLoaded: boolean;
   expandedListsKeys: string[];
   assemblies: Assembly[];
@@ -49,7 +48,6 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
   isSavingAssembly: false,
-  isCreatorInitialized: false,
   isRootListsLoaded: false,
   expandedListsKeys: [],
   assemblies: [],
@@ -271,9 +269,8 @@ const assembliesReducer = createReducer(
     topazItems: [],
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({
-    ...state,
-    isCreatorInitialized: true,
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({ //TODO - should be removed?
+    ...state
   })),
   on(AssembliesActions.loadAssemblyItemsFailure, (state) => ({
     ...state,
@@ -285,9 +282,8 @@ const assembliesReducer = createReducer(
     topazItems: [],
     selectedAssembly: null,
   })),
-  on(AssembliesActions.createAssemblySuccess, (state) => ({
+  on(AssembliesActions.createAssemblySuccess, (state) => ({ //TODO - should be removed?
     ...state,
-    isCreatorInitialized: true,
   })),
   on(AssembliesActions.deleteListSuccess, (state, action) => {
     let deletedLists = new Array<string>();
@@ -419,9 +415,8 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.clearInMemoryDatabase, (state) => ({
+  on(AssembliesActions.clearInMemoryDatabase, (state) => ({ // TODO - remove
     ...state,
-    isCreatorInitialized: false,
   })),
 
   on(AssembliesActions.addExpandedListKey, (state, action) => {

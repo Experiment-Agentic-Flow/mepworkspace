@@ -11,20 +11,6 @@ export class AssemblyBuilderGuard  {
   constructor(private router: Router, private assembliesFacade: AssembliesFacade) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.assembliesFacade.isCreatorInitialized$.pipe(
-      switchMap((isCreatorInitialized) => {
-        if (isCreatorInitialized) {
-          return of(true);
-        }
-
-        const redirectTo = route.data?.assemblyBuilderGuard?.redirectTo;
-        return this.buildTree(redirectTo);
-      })
-    );
-  }
-
-  private buildTree(url: string): Observable<UrlTree> {
-    const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
+    return of(true);
   }
 }
