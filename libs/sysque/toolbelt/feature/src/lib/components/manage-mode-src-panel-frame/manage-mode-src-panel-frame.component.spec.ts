@@ -38,7 +38,9 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should initialize state on ngOnInit', () => {
     component.ngOnInit();
-    expect(facade.getManageModeDestinationState).toHaveBeenCalled();
+    const spy = jest.spyOn(component, 'clearFittingsAndCategories');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should add storage event listener on ngOnInit', () => {
@@ -98,7 +100,7 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should handle category change', () => {
     const testValue = 'testValue';
-    component.onCategoryChanged({ value: testValue });
+    component.onCategoryChanged({ value: testValue, event: {key:'test'}});
     expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, testValue);
   });
 

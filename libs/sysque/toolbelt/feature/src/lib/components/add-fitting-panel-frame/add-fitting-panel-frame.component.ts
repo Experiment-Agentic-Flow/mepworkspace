@@ -10,7 +10,6 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, IAddFittingPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',
@@ -60,26 +59,15 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       { label: 'Rename System', disabled: this.system === '' },
       { label: 'Remove System', disabled: this.system === '' },
     ];
-    // this.systemInfo$ = of(this.addFittingState.systemList);
-    // this.fittingsList$ = of(this.addFittingState.fittingList)
-    // this.categoryList$ = of(this.addFittingState.categoryList)
-    // this.fittingsList = this.addFittingState.fittingList;
+    this.systemInfo$ = undefined;
+    this.fittingsList$ = undefined;
+    this.categoryList$ = undefined;
+    this.fittingsList = undefined;
+    this.system=undefined;
+    this.defaultCategory = undefined;
   }
  
   onValueChanged(e: any) {
-    
-    // if(e.value === undefined) return;
-    //   this.addFittingState.selectedSystem = e.value;
-    //   this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
-    // this.menuItems[1].disabled = this.system === '';
-    // this.menuItems[2].disabled = this.system === '';
-    // this.categoryList$ =this.facade.notifyGetCategoryListAction(e.value as string);
-
-    // this.categoryList$.subscribe(categories => {
-    //   this.addFittingState.categoryList = categories;
-    // });
-    // this.setDefaultCategoryAndFittingList();
-//debugger;
     if (e.value === undefined || e.event === undefined) return;
 
     this.addFittingState.selectedSystem = e.value;
@@ -138,7 +126,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       this.fittingsList = this.addFittingState.fittingList;
     });
     this.updateState();
-    this.cdr.detectChanges();
   }
 
   updateState() {

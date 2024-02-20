@@ -13,7 +13,7 @@ import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-m
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { selectSystemInfo } from "../tool-belt.selector";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
-import { TooltipItemInfo } from "libs/sysque/toolbelt/utils/src/lib/common-helper/tooltip-item-info";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
 
 @Injectable({providedIn:'root'})
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
