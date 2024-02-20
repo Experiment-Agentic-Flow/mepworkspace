@@ -58,7 +58,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   assemblyItems: AssemblyItem[];
   isSpinnerVisible$: Observable<boolean>;
   access3DViewer: boolean = false;
-  private hasUnsavedChanges = false;
+  private hasUnsavedChanges = false; // TODO - check how to handle this
   leaveDialog: {
     afterClosed$: Observable<boolean>;
   };

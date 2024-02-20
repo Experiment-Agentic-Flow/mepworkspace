@@ -118,101 +118,65 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    // it('should set hasNoLists on true if there are no lists in the tree', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const lists = [];
-    //   assembliesFacade.lists$ = of(lists);
-    //   initializeComponent();
+    it('should set hasNoLists on true if there are no lists in the tree', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const lists = [];
+      assembliesFacade.lists$ = of(lists);
+      initializeComponent();
 
-    //   expect(component.hasNoLists).toEqual(true);
-    // });
+      expect(component.hasNoLists).toEqual(true);
+    });
 
-    // it('should set hasNoLists on true if there are lists in the tree, but they have a different parentId then the selectedRootListId', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const lists = [
-    //     {
-    //       id: '1',
-    //       industry: 'industry1',
-    //       parentId: 'id1',
-    //       description: 'List1',
-    //       hasChildren: true,
-    //     },
-    //     {
-    //       id: '2',
-    //       industry: 'industry2',
-    //       parentId: 'id2',
-    //       description: 'List2',
-    //       hasChildren: true,
+    it('should set hasNoLists on false if there are lists in the tree', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const lists = [
+        {
+          id: '1',
+          parentId: 'id1',
+          description: 'List1',
+          hasChildren: true,
+          isSeeded: false,
+        },
+        {
+          id: '2',
+          parentId: 'id2',
+          description: 'List2',
+          hasChildren: true,
+          isSeeded: false,
+        },
+      ];
+      assembliesFacade.lists$ = of(lists);
+      initializeComponent();
 
-    //     },
-    //   ];
-    //   assembliesFacade.lists$ = of(lists);
-    //   initializeComponent();
+      expect(component.hasNoLists).toEqual(false);
+    });
 
-    //   expect(component.hasNoLists).toEqual(true);
-    // });
+    it('should select the assembly in the grid corresponding to the selectedAssembly in state', fakeAsync(() => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const assembly: Assembly = {
+        id: '123',
+        createdDate: null,
+        modifiedDate: null,
+        description: 'name',
+      };
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblies$ = of([assembly]);
+      initializeComponent();
 
-    // it('should set hasNoLists on true if the list has the parentId equal to null', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const lists = [
-    //     {
-    //       id: '1',
-    //       industry: 'industry1',
-    //       parentId: null,
-    //       description: 'List1',
-    //       hasChildren: true,
-    //     },
-    //   ];
-    //   assembliesFacade.lists$ = of(lists);
-    //   initializeComponent();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const selectRowsSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
 
-    //   expect(component.hasNoLists).toEqual(true);
-    // });
-
-    //  it('should set hasNoLists on false if there are lists in the tree with same parentId as selectedRootListId ', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const lists = [
-    //     {
-    //       id: '1',
-    //       industry: 'industry1',
-    //       parentId: 'rootId',
-    //       description: 'List1',
-    //       hasChildren: true,
-    //     },
-    //   ];
-    //   assembliesFacade.lists$ = of(lists);
-
-    //   initializeComponent();
-
-    //   expect(component.hasNoLists).toEqual(false);
-    // });
-
-    // it('should select the assembly in the grid corresponding to the selectedAssembly in state', fakeAsync(() => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const assembly: Assembly = {
-    //     id: '123',
-    //     createdDate: null,
-    //     modifiedDate: null,
-    //     description: 'name',
-    //   };
-    //   assembliesFacade.selectedAssembly$ = of(assembly);
-    //   assembliesFacade.assemblies$ = of([assembly]);
-    //   initializeComponent();
-
-    //   component.mepGrid = {
-    //     dxGrid: {
-    //       instance: {
-    //         selectRows: () => {},
-    //       },
-    //     },
-    //   } as any;
-    //   const selectRowsSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
-
-    //   component.ngOnInit();
-    //   tick(500);
-    //   expect(component.gridOptions.selectedRowKeys).toEqual([assembly.id]);
-    //   expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
-    // }));
+      component.ngOnInit();
+      tick(500);
+      expect(component.gridOptions.selectedRowKeys).toEqual([assembly.id]);
+      expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
+    }));
 
     it('should set selectedRowKeys empty and selectAssembly to null when data is loaded and selectedAssembly does not exist', () => {
       const assembly = {

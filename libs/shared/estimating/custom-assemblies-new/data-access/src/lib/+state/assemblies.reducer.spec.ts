@@ -278,12 +278,19 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('loadAssemblyItemsSuccess', () => {
-    // it('should set the initialization of creator on true', () => {
-    //   initialState.isCreatorInitialized = false;
+    it('should set the initialization of creator on true', () => {
+      initialState.assemblyItems = [];
 
-    //   const newState = reducer(initialState, AssembliesActions.loadAssemblyItemsSuccess);
-    //   expect(newState).toEqual({ ...initialState, isCreatorInitialized: true });
-    // });
+      const assemblyItems = [
+        {
+          'id': '1',
+        }
+      ] as AssemblyItem[];
+      const loadAssemblyItemsSuccessAction = AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: assemblyItems});
+
+      const newState = reducer(initialState, loadAssemblyItemsSuccessAction);
+      expect(newState).toEqual({ ...initialState, assemblyItems: assemblyItems });
+    });
   });
 
   describe('loadAssemblyItemsFailure', () => {

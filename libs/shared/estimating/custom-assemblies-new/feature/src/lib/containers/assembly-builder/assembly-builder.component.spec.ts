@@ -16,9 +16,7 @@ import {
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { Web3DViewer } from '@technology/web3d';
 
-import { Item } from '@trimble-creator/assembly';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 
@@ -118,7 +116,7 @@ describe('AssemblyBuilderComponent', () => {
              defaultLang: 'en',
           }
         }),
-      
+
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
@@ -189,6 +187,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.currentCustomerId).toEqual('12345');
     });
 
+    // TODO breadcrumbs
     // it('selectedList$ subscription', () => {
     //   stateService.selectedCustomerId$ = of('12345');
 
@@ -332,41 +331,27 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyName).toEqual(assemblyName);
     });
 
-    // it('should not set assemblyName if no assembly is selected', () => {
-    //   assembliesFacade.selectedAssembly$ = of(null);
+    it('should not set assemblyName if no assembly is selected', () => {
+      assembliesFacade.selectedAssembly$ = of(null);
 
-    //   initComponent();
+      initComponent();
 
-    //   expect(component.assemblyName).toEqual(undefined);
-    // });
+      expect(component.assemblyName).toEqual(undefined);
+    });
+
     // [CalculationBaseType.Count, CalculationBaseType.Length].forEach((base) => {
     //   it('should subscribe to item update', () => {
-    //     const item: Item = {
-    //       id: '1',
-    //       assemblyItemData: {
-    //         sourceId: '2',
-    //         description: 'itemDescription',
-    //         base: base,
-    //         size: '2',
-    //         measureType: MeasureType.Count,
-    //         quantity: 1,
-    //       },
-    //     };
-
     //     const topazItems = [
     //       {
     //         id: '55',
     //       },
     //     ] as TopazItem[];
 
-    //     //assetManagerService.updatedItems$ = new Subject<Item[]>(); TODO
-
     //     jest.spyOn(assembliesFacade, 'searchForTopazItems');
 
     //     initComponent();
 
     //     (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-    //     //(assetManagerService.updatedItems$ as Subject<Item[]>).next([item]); TODO
 
     //     expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
     //   });

@@ -414,50 +414,50 @@ describe('AssembliesEffects', () => {
   });
 
   describe('loadAssemblyItems$', () => {
-    // it('should dispatch an action to loadAssemblyItemsSuccess after load assembly items', () => {
-    //   const serviceStub = TestBed.inject(AssetManagerService);
-    //   const subject = TestBed.inject(AssembliesEffects);
+    it('should dispatch an action to loadAssemblyItemsSuccess after load assembly items', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
 
-    //   const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: CalculationBaseType.Count };
+      const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: CalculationBaseType.Count };
 
-    //   const response = cold('a', { a: [item] });
-    //   const serviceSpy = jest.spyOn(serviceStub, 'openAssembly').mockReturnValue(response);
-    //   actions$ = hot('-a', {
-    //     a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
-    //   });
+      const response = cold('a', { a: [item] });
+      const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
+      });
 
-    // expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
-    //     expect(subject.loadAssemblyItems$).toBeObservable(
-    //       hot('-a', {
-    //         a: AssembliesActions.loadAssemblyItemsSuccess(),
-    //       })
-    //     );
-    //     expect(serviceSpy).toHaveBeenCalled();
-    //   });
-    // });
+    expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
+        expect(subject.loadAssemblyItems$).toBeObservable(
+          hot('-a', {
+            a: AssembliesActions.loadAssemblyItemsSuccess({assemblyId: 'id', items: [item]}),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
 
-    // it('should dispatch an action to loadAssemblyItemsFailure on error from server', () => {
-    //   const serviceStub = TestBed.inject(AssetManagerService);
-    //   const subject = TestBed.inject(AssembliesEffects);
-    //   const errorResponse = new HttpErrorResponse({
-    //     error: '404 error',
-    //     status: 404,
-    //     statusText: 'Not Found',
-    //   });
+    it('should dispatch an action to loadAssemblyItemsFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
 
-    //   const response = cold('#', null, errorResponse);
-    //   const serviceSpy = jest.spyOn(serviceStub, 'openAssembly').mockReturnValue(response);
-    //   actions$ = hot('-a', {
-    //     a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
-    //   });
+      const response = cold('#', null, errorResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
+      });
 
-    //   expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
-    //     expect(subject.loadAssemblyItems$).toBeObservable(
-    //       hot('-a', { a: AssembliesActions.loadAssemblyItemsFailure({ error: errorResponse }) })
-    //     );
-    //     expect(serviceSpy).toHaveBeenCalled();
-    //   });
-    // });
+      expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
+        expect(subject.loadAssemblyItems$).toBeObservable(
+          hot('-a', { a: AssembliesActions.loadAssemblyItemsFailure({ error: errorResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
   });
 
   describe('loadAssemblyItemsSuccess$', () => {
@@ -479,128 +479,6 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('addAssemblyItemIn3D$', () => {
-    // it('should dispatch an action to addAssemblyItemIn3DSuccess after added item ', () => {
-    //   const serviceStub = TestBed.inject(AssetManagerService);
-    //   const subject = TestBed.inject(AssembliesEffects);
-    //   const serviceSpy = jest.spyOn(serviceStub, 'addItem').mockReturnValue(of(true));
-    //   const item: TopazItem = {
-    //     itemDescription: 'Item description 1',
-    //     size: '1/2',
-    //     id: '122',
-    //     price: 250,
-    //     labor: 12,
-    //     priceUnit: 1,
-    //     laborUnit: 10,
-    //     measureType: MeasureType.Count,
-    //     hasMateria3DImage: false,
-    //   };
-
-    //   actions$ = hot('-a', {
-    //     a: AssembliesActions.addAssemblyItemIn3D({ item }),
-    //   });
-
-    //   expect(subject.addAssemblyItemIn3D$).toSatisfyOnFlush(() => {
-    //     expect(subject.addAssemblyItemIn3D$).toBeObservable(
-    //       hot('-a', { a: AssembliesActions.addAssemblyItemIn3DSuccess() })
-    //     );
-    //     expect(serviceSpy).toHaveBeenCalled();
-    //   });
-    // });
-
-    // it('should dispatch an action to addAssemblyItemIn3DFailure on error from server', () => {
-    //   const serviceStub = TestBed.inject(AssetManagerService);
-    //   const subject = TestBed.inject(AssembliesEffects);
-    //   const errorResponse = new HttpErrorResponse({
-    //     error: '404 error',
-    //     status: 404,
-    //     statusText: 'Not Found',
-    //   });
-
-    //   const response = cold('#', null, errorResponse);
-    //   const serviceSpy = jest.spyOn(serviceStub, 'addItem').mockReturnValue(response);
-    //   const item: TopazItem = {
-    //     itemDescription: 'Item description 1',
-    //     size: '1/2',
-    //     id: '122',
-    //     price: 250,
-    //     labor: 12,
-    //     priceUnit: 1,
-    //     laborUnit: 10,
-    //     measureType: MeasureType.Count,
-    //     hasMateria3DImage: false,
-    //   };
-    //   actions$ = hot('-a', {
-    //     a: AssembliesActions.addAssemblyItemIn3D({ item }),
-    //   });
-
-    //   expect(subject.addAssemblyItemIn3D$).toSatisfyOnFlush(() => {
-    //     expect(subject.addAssemblyItemIn3D$).toBeObservable(
-    //       hot('-a', { a: AssembliesActions.addAssemblyItemIn3DFailure({ error: errorResponse }) })
-    //     );
-    //     expect(serviceSpy).toHaveBeenCalled();
-    //   });
-    // });
-  });
-
-  // describe('save', () => {
-  //   it('should call saveAssembly in assetManagerService and dispatch saveAssemblySuccess action assembly was saved', () => {
-  //     const serviceStub = TestBed.inject(AssetManagerService);
-  //     const serviceSpy = jest.spyOn(serviceStub, 'saveAssembly').mockReturnValue(of({ id: '1' } as Assembly));
-
-  //     const toastServiceStub = TestBed.inject(MepToastService);
-  //     const createToastSpy = jest.spyOn(toastServiceStub, 'success');
-
-  //     assembliesFacade.selectedList$ = of({ id: 'listId' } as ContentList);
-  //     assembliesFacade.selectedAssembly$ = of({ path: 'parentList/fileName' } as Assembly);
-
-  //     actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     const assembly = {
-  //       id: '1',
-  //     } as Assembly;
-
-  //     expect(effect.saveAssembly$).toSatisfyOnFlush(() => {
-  //       expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess({ assembly }) }));
-
-  //       expect(serviceSpy).toHaveBeenCalledTimes(1);
-  //       expect(serviceSpy).toHaveBeenCalledWith(
-  //         'assemblyName',
-  //         'listId',
-  //         'sessionTokenName',
-  //         'accessToken',
-  //         'fileName'
-  //       );
-  //       expect(createToastSpy).toHaveBeenCalledTimes(1);
-  //     });
-  //   });
-
-  //   it('should call saveAssembly in assetManagerService and dispatch saveAssemblyFailure action on error from server', () => {
-  //     const serviceStub = TestBed.inject(AssetManagerService);
-
-  //     const toastServiceStub = TestBed.inject(MepToastService);
-  //     const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-  //     assembliesFacade.selectedList$ = of({ id: 'listId' } as ContentList);
-  //     assembliesFacade.selectedAssembly$ = of({ path: 'parentList/fileName' } as Assembly);
-
-  //     const error = { message: '404 error', status: 404 };
-  //     const serviceSpy = jest.spyOn(serviceStub, 'saveAssembly').mockReturnValue(throwError(error));
-  //     actions$ = of(AssembliesActions.saveAssembly({ name: 'assemblyName' }));
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     const resultData = [];
-  //     effect.saveAssembly$.subscribe((result) => {
-  //       resultData.push(result);
-  //     });
-
-  //     expect(resultData[0]).toEqual(AssembliesActions.saveAssemblyFailure({ error }));
-  //     expect(serviceSpy).toHaveBeenCalledTimes(1);
-  //     expect(createToastSpy).toHaveBeenCalledTimes(1);
-  //   });
-  // });
-
   describe('createAssembly$', () => {
     it('should redirect to assembly-builder', () => {
       const router = TestBed.inject(Router);
@@ -619,43 +497,6 @@ describe('AssembliesEffects', () => {
       });
     });
   });
-
-  // describe('deleteAssemblyItem', () => {
-  //   it('should dispatch deleteAssemblyItemSuccess on success of delete item', () => {
-  //     const serviceStub = TestBed.inject(AssetManagerService);
-  //     jest.spyOn(serviceStub, 'deleteItem').mockReturnValue(of(true));
-  //     const toastServiceStub = TestBed.inject(MepToastService);
-  //     const createToastSpy = jest.spyOn(toastServiceStub, 'success');
-
-  //     actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     expect(effect.deleteAssemblyItem$).toSatisfyOnFlush(() => {
-  //       expect(effect.deleteAssemblyItem$).toBeObservable(
-  //         hot('-a-|', { a: AssembliesActions.deleteAssemblyItemIn3DSuccess({ id: 'idToDelete' }) })
-  //       );
-  //       expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.successDeleteItem');
-  //     });
-  //   });
-
-  //   it('should dispatch deleteAssemblyItemFailure on error', () => {
-  //     const serviceStub = TestBed.inject(AssetManagerService);
-  //     jest.spyOn(serviceStub, 'deleteItem').mockReturnValue(cold('#', {}, 'error'));
-  //     const toastServiceStub = TestBed.inject(MepToastService);
-  //     const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-  //     actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-      
-  //     expect(effect.deleteAssemblyItem$).toSatisfyOnFlush(() => {
-  //       expect(effect.deleteAssemblyItem$).toBeObservable(
-  //         hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'error' }) })
-  //       );
-  //       expect(createToastSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.failureDeleteItem');
-  //     });
-  //   });
-  // });
 
   describe('searchForTopazItems', () => {
     [MeasureType.Count, MeasureType.Length].forEach(measureType => {
@@ -979,43 +820,7 @@ describe('AssembliesEffects', () => {
       );
     });
   });
-
-  // describe('updateAssemblyItemIn3D', () => {
-  //   it('should dispatch an action to updateAssemblyItemIn3DSuccess after update item ', () => {
-  //     const serviceStub = TestBed.inject(AssetManagerService);
-  //     const subject = TestBed.inject(AssembliesEffects);
-  //     const serviceSpy = jest.spyOn(serviceStub, 'updateItem').mockReturnValue(of(true));
-
-  //     actions$ = hot('-a', {
-  //       a: AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: MeasureType.Count, quantity: 10 }),
-  //     });
-
-  //     expect(subject.updateAssemblyItemIn3D$).toSatisfyOnFlush(() => {
-  //       expect(subject.updateAssemblyItemIn3D$).toBeObservable(
-  //         hot('-a', { a: AssembliesActions.updateAssemblyItemIn3DSuccess() })
-  //       );
-  //       expect(serviceSpy).toHaveBeenCalled();
-  //     });
-  //   });
-
-  //   it('should dispatch an action to addAssemblyItemIn3DFailure on error from server', () => {
-  //     const serviceStub = TestBed.inject(AssetManagerService);
-  //     const subject = TestBed.inject(AssembliesEffects);
-
-  //     const serviceSpy = jest.spyOn(serviceStub, 'updateItem').mockReturnValue(cold('#', {}, 'error'));
-  //     actions$ = hot('-a', {
-  //       a: AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: MeasureType.Count, quantity: 10 }),
-  //     });
-
-  //     expect(subject.updateAssemblyItemIn3D$).toSatisfyOnFlush(() => {
-  //       expect(subject.updateAssemblyItemIn3D$).toBeObservable(
-  //         hot('-a', { a: AssembliesActions.updateAssemblyItem3DFailure({ error: 'error' }) })
-  //       );
-  //       expect(serviceSpy).toHaveBeenCalled();
-  //     });
-  //   });
-  // });
-
+  
   describe('moveAssembly', () => {
     it('should dispatch an action to moveAssemblySuccess after move assembly to other location', () => {
       const serviceStub = TestBed.inject(AssembliesService);

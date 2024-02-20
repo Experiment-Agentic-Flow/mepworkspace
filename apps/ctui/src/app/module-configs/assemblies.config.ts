@@ -7,6 +7,5 @@ export const assembliesConfigOld: AssembliesConfigOld = {
 };
 
 export const assembliesConfig: AssembliesConfig = {
-  assetURI: environment.assetURI,
   assemblyURI: environment.assemblyURI,
 };
