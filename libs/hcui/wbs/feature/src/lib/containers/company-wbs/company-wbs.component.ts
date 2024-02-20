@@ -31,7 +31,7 @@ export class CompanyWbsComponent implements OnInit, OnDestroy {
     private wbsCategoryGridConfig: WbsCategoryGridConfig,
     private wbsFacade: WbsFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade,) { }
+    private licenseFacade: LicenseFacade) { }
 
   ngOnInit() {
     this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
