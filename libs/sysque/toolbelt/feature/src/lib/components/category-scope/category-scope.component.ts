@@ -7,7 +7,7 @@ import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../.
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config';
-import { SetRemoveDefaultStatesReturnCodes } from '../../models/set-remove-default-states-return-codes';
+import { FittingDefaultStateReturnCodes } from '../../models/fitting-default-state-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
@@ -169,7 +169,7 @@ export class CategoryScopeComponent {
 
   setErrorDialogMessages(){
     this.dialogTitle = GlobalConstants.TitleForUnableToDownloadLatestFitting;
-    this.dialogBody = GlobalConstants.BodyForUnableToDownloadLatestFitting;
+    this.dialogBody = GlobalConstants.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
   }
 
   //#endregion
@@ -182,22 +182,22 @@ export class CategoryScopeComponent {
     }
     const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem, selectedTab: this.defaultCategory};
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    const result: SetRemoveDefaultStatesReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
+    const result: FittingDefaultStateReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
     switch (result) {
-      case SetRemoveDefaultStatesReturnCodes.SetAsDefault:
-      case SetRemoveDefaultStatesReturnCodes.RemoveAsDefault: {
+      case FittingDefaultStateReturnCodes.SetAsDefault:
+      case FittingDefaultStateReturnCodes.RemoveAsDefault: {
         this.casesSetOrRemoveDefault(item, i, isDefault);
         break;
       }
-      case SetRemoveDefaultStatesReturnCodes.NotAvailable:{
+      case FittingDefaultStateReturnCodes.NotAvailable:{
         this.caseNotAvailable(item.name);
         break;
       }
-      case SetRemoveDefaultStatesReturnCodes.NoSystemDef:{
+      case FittingDefaultStateReturnCodes.NoSystemDef:{
         this.caseNoSystemDef();
         break;
       }
-      case SetRemoveDefaultStatesReturnCodes.Error: {
+      case FittingDefaultStateReturnCodes.Error: {
         this.caseError();
         break;
       }
@@ -206,10 +206,6 @@ export class CategoryScopeComponent {
 
   casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean){
     item.isDefault = isDefault;
-    switch (item.isDefault){
-      case true: { item.borderColor = '2px solid #005FB8'; break; }
-      case false: { item.borderColor = 'none'; break; }
-    }
     this.updateFittingsList();
   }
 

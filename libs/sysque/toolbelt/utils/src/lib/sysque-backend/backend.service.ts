@@ -15,7 +15,7 @@ import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/sr
 import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemsFittingsConfig } from '../../../../data-access/src/lib/domain/menu-items-fittings-config';
-import { SetRemoveDefaultStatesReturnCodes } from '../../../../feature/src/lib/models/set-remove-default-states-return-codes';
+import { FittingDefaultStateReturnCodes } from '../../../../feature/src/lib/models/fitting-default-state-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -180,8 +180,8 @@ export class BackendService {
     return result as boolean;
   }
 
-  setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): SetRemoveDefaultStatesReturnCodes {
+  setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultStateReturnCodes {
     const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [itemName, menuItemFitting, isDefault]);
-    return result as SetRemoveDefaultStatesReturnCodes;
+    return result as FittingDefaultStateReturnCodes;
   }
 }

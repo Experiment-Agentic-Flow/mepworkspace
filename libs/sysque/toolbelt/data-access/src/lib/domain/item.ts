@@ -49,7 +49,4 @@ export interface Item {
     isSysQueConnectOn: boolean
     offSetType: string
     bendType: string
-
-    //set default properties
-    borderColor: string
 }
