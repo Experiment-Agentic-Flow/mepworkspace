@@ -8,10 +8,9 @@ import {
   NECAData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
-  LaborValues,
   LaborUnits
 } from '@hcworkspace/shared/estimating/estimates/model';
-import { LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
+import { LaborValues, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 
 const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   const discoveryItem = new DiscoveryItem();
@@ -193,10 +192,6 @@ const mapFromDiscoveryItemResponse = (discoveryItem: DiscoveryItemResponse, asse
 
 const laborHoursFromLaborValue = (defaultLaborHours: number, laborValues: LaborValues, laborUnits: LaborUnits): number => {
   let laborHours = defaultLaborHours;
-
-  if ( ! laborValues) {
-    console.log("! laborValues");
-  }
 
   if (laborUnits && laborValues && Object.values(laborValues).length) {
     laborHours = laborValues[laborUnits] ?? 0;
