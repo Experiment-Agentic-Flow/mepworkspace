@@ -1,7 +1,7 @@
 import { Contributor, DiscoveryAttributes, DiscoveryContributor, DiscoveryItemResponse, DiscoveryProduct, DiscoveryReference, NECAData } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
-import { LaborUnits, LaborValues } from '@hcworkspace/shared/estimating/estimates/model';
-import { LaborData, LengthCountAssemblyComponent, PricingData } from '@hcworkspace/shared/content/provider/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborData, LaborValues, LengthCountAssemblyComponent, PricingData } from '@hcworkspace/shared/content/provider/model';
 
 describe('Discovery Item Mapper', () => {
   const getMockComponent = (contributors: Contributor[]) => {
