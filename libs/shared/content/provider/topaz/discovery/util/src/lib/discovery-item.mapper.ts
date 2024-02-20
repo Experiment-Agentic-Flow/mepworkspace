@@ -7,9 +7,7 @@ import {
   LuckinsData,
   NECAData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import {
-  LaborUnits
-} from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborValues, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 
 const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {

@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
-import { LaborUnits, LaborValues } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {

@@ -14,7 +14,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { StateService } from '../../application-services/state.service';
-import { LaborUnits, LaborValues } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Electrical Content Provider', () => {
   beforeEach(() => {
