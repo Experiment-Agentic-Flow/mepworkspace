@@ -19,7 +19,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { ManageListComponent } from '../manage-list/manage-list.component';
 import { ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Component({
   standalone: true,

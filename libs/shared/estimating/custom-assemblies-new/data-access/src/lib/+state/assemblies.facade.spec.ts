@@ -17,7 +17,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -30,7 +30,6 @@ describe('AssembliesFacade', () => {
     saveListStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    isCreatorInitialized: false,
     isRootListsLoaded: false,
     expandedListsKeys: [],
     assemblies: [],
@@ -246,11 +245,10 @@ describe('AssembliesFacade', () => {
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
-      assetName: 'name',
+      description: 'name',
       createdDate: new Date(),
       id: '1',
       modifiedDate: new Date(),
-      path: 'path',
     };
 
     subject.selectAssembly(selectedAssembly);
@@ -418,8 +416,8 @@ describe('AssembliesFacade', () => {
 
   it('assemblies$ should return assemblies', () => {
     const expectedAssemblies = [
-      { id: '422875', path: 'List', assetName: 'New Assembly' },
-      { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+      { id: '422875', path: 'List', description: 'New Assembly' },
+      { id: '741292', path: 'List2/Pipe', description: 'Pipe Assembly' },
     ];
     jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === assembliesQuery.getAllAssemblies) {

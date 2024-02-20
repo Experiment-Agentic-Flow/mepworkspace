@@ -97,6 +97,23 @@ export const routes: Routes = [
     },
   },
   {
+    path: ROUTE_PATHS.ASSEMBLY_BUILDER_NEW,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, AssemblyBuilderGuard],
+    canDeactivate: [CanDeactivateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+        isApplicationIconInteractive: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+      assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW },
+    },
+  },
+  {
     path: 'customers',
     canActivate: [MepAuthenticateGuard],
     component: MepCustomerComponent,

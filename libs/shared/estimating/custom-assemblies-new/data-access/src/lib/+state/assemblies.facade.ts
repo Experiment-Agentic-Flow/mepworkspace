@@ -6,12 +6,12 @@ import {
   MeasureType,
   SplitterConfig,
   TopazItem,
+  ContentList
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +28,6 @@ export class AssembliesFacade {
   saveListStatus$ = this.store.select(assembliesQuery.getSaveListStatus);
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
-  isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
   expandedListsKeys$ = this.store.select(assembliesQuery.getExpandedListsKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);

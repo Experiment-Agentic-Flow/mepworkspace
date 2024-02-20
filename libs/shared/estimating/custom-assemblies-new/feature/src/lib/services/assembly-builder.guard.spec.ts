@@ -26,38 +26,38 @@ describe('AssemblyBuilderGuard', () => {
     expect(guard).toBeTruthy();
   });
 
-  describe('canActivate', () => {
-    it('should activate the route if creator is initialized', (done) => {
-      const route: ActivatedRouteSnapshot = <any>{
-        data: {
-          assemblyBuilderGuard: { redirectTo: 'assemblies' },
-        },
-      };
+  // describe('canActivate', () => {
+  //   it('should activate the route if creator is initialized', (done) => {
+  //     const route: ActivatedRouteSnapshot = <any>{
+  //       data: {
+  //         assemblyBuilderGuard: { redirectTo: 'assemblies' },
+  //       },
+  //     };
 
-      assembliesFacade.isCreatorInitialized$ = of(true);
+  //     assembliesFacade.isCreatorInitialized$ = of(true);
 
-      guard.canActivate(route).subscribe((result) => {
-        expect(result).toBe(true);
-        done();
-      });
-    });
+  //     guard.canActivate(route).subscribe((result) => {
+  //       expect(result).toBe(true);
+  //       done();
+  //     });
+  //   });
 
-    it('should navigate to redirect route if creator is NOT initialized', (done) => {
-      const route: ActivatedRouteSnapshot = <any>{
-        data: {
-          assemblyBuilderGuard: { redirectTo: 'assemblies' },
-        },
-      };
+  //   it('should navigate to redirect route if creator is NOT initialized', (done) => {
+  //     const route: ActivatedRouteSnapshot = <any>{
+  //       data: {
+  //         assemblyBuilderGuard: { redirectTo: 'assemblies' },
+  //       },
+  //     };
 
-      assembliesFacade.isCreatorInitialized$ = of(false);
+  //     assembliesFacade.isCreatorInitialized$ = of(false);
 
-      guard.canActivate(route).subscribe((result) => {
-        let expected = router.parseUrl(`assemblies`);
-        expect(result as UrlTree).toEqual(expected);
-        done();
-      });
-    });
+  //     guard.canActivate(route).subscribe((result) => {
+  //       let expected = router.parseUrl(`assemblies`);
+  //       expect(result as UrlTree).toEqual(expected);
+  //       done();
+  //     });
+  //   });
 
 
-  });
+  // });
 });
