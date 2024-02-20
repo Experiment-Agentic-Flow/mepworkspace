@@ -572,6 +572,7 @@
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
+      "@hcworkspace/sxui/procurement-projects/tokens": ["libs/sxui/procurement-projects/tokens.ts"],
       "@hcworkspace/sxui/quotes-and-orders/feature": ["libs/sxui/quotes-and-orders/feature/src/index.ts"],
       "@hcworkspace/sxui/quotes-and-orders/model": ["libs/sxui/quotes-and-orders/model/src/index.ts"],
       "@hcworkspace/sxui/search/feature": ["libs/sxui/search/feature/src/index.ts"],

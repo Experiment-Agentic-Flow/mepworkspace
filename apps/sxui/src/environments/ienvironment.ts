@@ -16,7 +16,6 @@ export interface IEnvironment {
   readonly connectURI: string;
   readonly consumerKey: string;
   readonly relationshipManagerURI: string;
-  readonly distributorIntegrationURI: string;
   readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
   readonly jobContentUrl: string;
