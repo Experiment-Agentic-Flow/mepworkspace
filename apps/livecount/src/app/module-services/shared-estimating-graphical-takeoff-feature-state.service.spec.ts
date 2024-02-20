@@ -25,6 +25,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
@@ -40,6 +41,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
   let drawingsService: DrawingsService;
   let mepAuthenticateFacade: MepAuthenticateFacade;
+  let livecountConnectLicenseService: LivecountConnectLicenseService;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
@@ -79,8 +81,14 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     drawingsService = MockService(DrawingsService);
+
     mepAuthenticateFacade = MockService(MepAuthenticateFacade);
     spyOnAllFunctions(mepAuthenticateFacade);
+
+    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
+      enableTrimbleConnectProjects$: EMPTY,
+    });
+    spyOnAllFunctions(livecountConnectLicenseService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -88,8 +96,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -107,6 +115,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
+        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
       ],
     });
   });
@@ -302,6 +311,19 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableTrimbleConnectProjects$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on what Livecount Connect Service return`, (done) => {
+        livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(value);
+        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        service.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((result) => {
+          expect(result).toEqual(value);
+          done();
+        });
       })
     );
   });

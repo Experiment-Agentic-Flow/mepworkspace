@@ -33,7 +33,7 @@
           </div>
         </ng-template>
 
-        <ng-template ng-footer-tmp class="p-0">
+        <ng-template *ngIf="showCreateContactButton" ng-footer-tmp class="p-0">
           <div class="ng-tag-label" (mouseenter)="onContactSelectorFooterHover()"
             (mouseleave)="onContactSelectorFooterOut()" (click)="onCreateNewContact()">
             {{ t('createNewContact') }}

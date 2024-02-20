@@ -15,7 +15,7 @@
                         </div>
 
                         <label class="switch">
-                            <input type="checkbox" [(ngModel)]="item.enabled" />
+                            <input type="checkbox" (click)="onSwitchClick(item)" [(ngModel)]="item.enabled"/>
                             <span class="slider"></span>
                         </label>
                     </div>
