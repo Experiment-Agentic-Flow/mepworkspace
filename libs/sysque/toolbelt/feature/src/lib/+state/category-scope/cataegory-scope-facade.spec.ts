@@ -67,8 +67,7 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -123,8 +122,7 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -180,8 +178,7 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -237,8 +234,7 @@ describe('CategoryScopeFacade', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -294,8 +290,7 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -355,8 +350,7 @@ describe('CategoryScopeFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item);
@@ -368,8 +362,7 @@ describe('CategoryScopeFacade', () => {
     const itemName: string = 'name';
     const menuItemFitting: MenuItemsFittingsConfig = {
       selectedSystem: 'system',
-      selectedCategory: 'category',
-      selectedTab: 'tab'
+      selectedCategory: 'category'
     };
     const isDefault: boolean = true;
 

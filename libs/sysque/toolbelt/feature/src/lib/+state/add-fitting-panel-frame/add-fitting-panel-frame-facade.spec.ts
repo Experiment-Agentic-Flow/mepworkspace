@@ -243,8 +243,7 @@ describe('AddFittingPanelFrameFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item);

@@ -7,7 +7,7 @@ import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../.
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config';
-import { FittingDefaultStateReturnCodes } from '../../models/fitting-default-state-return-codes';
+import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
@@ -180,24 +180,24 @@ export class CategoryScopeComponent {
     if(!item.name || !this.defaultCategory || !this.selectedSystem){
       return;
     }
-    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem, selectedTab: this.defaultCategory};
+    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    const result: FittingDefaultStateReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
+    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
     switch (result) {
-      case FittingDefaultStateReturnCodes.SetAsDefault:
-      case FittingDefaultStateReturnCodes.RemoveAsDefault: {
+      case FittingDefaultReturnCodes.SetAsDefault:
+      case FittingDefaultReturnCodes.RemoveAsDefault: {
         this.casesSetOrRemoveDefault(item, i, isDefault);
         break;
       }
-      case FittingDefaultStateReturnCodes.NotAvailable:{
+      case FittingDefaultReturnCodes.NotAvailable:{
         this.caseNotAvailable(item.name);
         break;
       }
-      case FittingDefaultStateReturnCodes.NoSystemDef:{
+      case FittingDefaultReturnCodes.NoSystemDef:{
         this.caseNoSystemDef();
         break;
       }
-      case FittingDefaultStateReturnCodes.Error: {
+      case FittingDefaultReturnCodes.Error: {
         this.caseError();
         break;
       }

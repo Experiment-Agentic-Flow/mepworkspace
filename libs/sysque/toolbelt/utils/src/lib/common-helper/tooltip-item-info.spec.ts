@@ -51,8 +51,7 @@ describe('TooltipItemInfo', () => {
           bendType: '',
           specId: "",
           defaultFor: "",
-          position: "",
-          borderColor: ""
+          position: ""
         };
     
         const result: TooltipItem[] = tooltipItemInfo.getTooltipItemInfo(item);

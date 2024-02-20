@@ -164,8 +164,7 @@ describe('SystemPanelFrameFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '5',
-      borderColor: ''
+      position: '5'
     };
 
     const result = facade.getTooltipItemInfo(item);

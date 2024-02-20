@@ -6,7 +6,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { BehaviorSubject } from 'rxjs';
-import { FittingDefaultStateReturnCodes } from '../../models/fitting-default-state-return-codes';
+import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 
@@ -20,7 +20,7 @@ describe('CategoryScopeComponent', () => {
     menuItemsUpdate: jest.fn().mockReturnValue([{ text: 'Copy' }, { text: 'Duplicate' }]),
     getFittings: jest.fn().mockReturnValue([]),
     downloadFitting: jest.fn(),
-    setRemoveDefaultFitting: jest.fn().mockReturnValue(FittingDefaultStateReturnCodes.SetAsDefault),
+    setRemoveDefaultFitting: jest.fn().mockReturnValue(FittingDefaultReturnCodes.SetAsDefault),
     getTooltipItemInfo: jest.fn().mockReturnValue([]),
   };
 
@@ -66,8 +66,7 @@ describe('CategoryScopeComponent', () => {
     bendType: '',
     specId: '',
     defaultFor: '',
-    position: '',
-    borderColor: ''
+    position: ''
   };
 
   const fittingItem2: Item = {
@@ -112,8 +111,7 @@ describe('CategoryScopeComponent', () => {
     bendType: '',
     specId: '',
     defaultFor: '',
-    position: '',
-    borderColor: ''
+    position: ''
   };
 
   let event: MouseEvent;
@@ -305,8 +303,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     component.updateMenuItems(item);
 
@@ -362,8 +359,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     component.updateMenuItems(item);
 
@@ -418,8 +414,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     component.updateMenuItems(item);
 
@@ -484,7 +479,7 @@ describe('CategoryScopeComponent', () => {
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultStateReturnCodes.SetAsDefault);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultReturnCodes.SetAsDefault);
     jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue([fittingItem1]);
     jest.spyOn(component, 'casesSetOrRemoveDefault');
     jest.spyOn(component, 'updateFittingsList');
@@ -499,7 +494,7 @@ describe('CategoryScopeComponent', () => {
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0; 
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultStateReturnCodes.NotAvailable);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultReturnCodes.NotAvailable);
     jest.spyOn(component, 'caseNotAvailable');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
@@ -512,7 +507,7 @@ describe('CategoryScopeComponent', () => {
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultStateReturnCodes.NoSystemDef);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultReturnCodes.NoSystemDef);
     jest.spyOn(component, 'caseNoSystemDef');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
@@ -525,7 +520,7 @@ describe('CategoryScopeComponent', () => {
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultStateReturnCodes.Error);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultReturnCodes.Error);
     jest.spyOn(component, 'caseError');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
@@ -551,7 +546,7 @@ describe('CategoryScopeComponent', () => {
     component.setErrorDialogMessages();
 
     expect(component.dialogTitle).toBe('Unable to download latest fitting');
-    expect(component.dialogBody).toBe('Unable to download latest fitting... Please contact administrator');
+    expect(component.dialogBody).toBe('Unable to download latest fitting. Please contact administrator');
   });
 
   it('should set tooltip when updateTootltip is called', () => {
