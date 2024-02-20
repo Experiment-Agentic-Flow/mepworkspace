@@ -36,6 +36,7 @@
             id="internalProjectId"
             name="internalProjectId"
             class="theme-input custom-input-theme"
+            maxlength="15"
             mepClearButton
             [placeholder]="t('placeholder.internalProjectId')"
           />
@@ -51,6 +52,7 @@
             id="accountProjectId"
             name="accountProjectId"
             class="theme-input custom-input-theme"
+            maxlength="15"
             mepClearButton
             [placeholder]="t('placeholder.accountProjectId')"
           />
@@ -68,17 +70,18 @@
       id="erpJobCode"
       [elementAttr]="{id: 'dropDownErpJobCode'}"
       [inputAttr]="{id: 'inputErpJobCode'}"
-      [dataSource] = "erpProjects"
+      [dataSource]="erpProjects"
       [searchEnabled]="true"
       [acceptCustomValue]="true"
+      maxLength="15"
       (onCustomItemCreating)="addCustomItem($event)"
       ngDefaultControl>
-        <dxo-drop-down-options [maxHeight]="300"></dxo-drop-down-options>
+      <dxo-drop-down-options [maxHeight]="300"></dxo-drop-down-options>
 
-        <div *dxTemplate="let data of 'item'">
-          <b>{{ data.erpJobCode }}</b>
-          <div class="erp-project-name" title="{{ data.name }}">{{ data.name }}</div>
-        </div>
-      </dx-select-box>
+      <div *dxTemplate="let data of 'item'">
+        <b>{{ data.erpJobCode }}</b>
+        <div class="erp-project-name" title="{{ data.name }}">{{ data.name }}</div>
+      </div>
+    </dx-select-box>
   </div>
 </div>
