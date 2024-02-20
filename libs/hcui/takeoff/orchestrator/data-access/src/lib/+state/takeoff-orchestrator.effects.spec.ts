@@ -9,6 +9,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -544,6 +545,37 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.createLineItemsAnnotations$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch a linkAnnotationSuccess action if successful and in linking mode ', () => {
+      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: '123456',
+        description: 'Group description',
+        id: 'AG_7891011',
+        annotations: [],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.createLineItemsAnnotations({
+          lineItems: lineItems,
+          annotationGroup: annotation as AnnotationGroup,
+          inLinkingMode: true,
+        }),
+      });
+
+      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.createLineItemsAnnotations$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.linkAnnotationSuccess('123456', 'AG_7891011', 'Group description'),
+        })
+      );
     });
 
     it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createLineItemsAnotations()', () => {
