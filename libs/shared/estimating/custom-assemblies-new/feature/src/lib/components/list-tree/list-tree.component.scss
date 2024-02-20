@@ -1,6 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-#folder-tree-container {
+#list-tree-container {
   height: 100%;
 }
 
@@ -56,7 +56,7 @@
   border-top: 1px solid $col_gray_1;
 }
 
-::ng-deep #assembliesFoldersActionToolBar .dx-toolbar-before {
+::ng-deep #assembliesListsActionToolBar .dx-toolbar-before {
   width: 60%;
 }
 

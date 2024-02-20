@@ -6,7 +6,7 @@ import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regio
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'projects',
+  applicationHome: 'all-estimates',
   applicationId: 'mep',
   production: true,
   region: 'NA',

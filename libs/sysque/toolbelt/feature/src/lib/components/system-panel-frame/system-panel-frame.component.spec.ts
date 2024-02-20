@@ -16,6 +16,7 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { PanelDetails } from '../../models/panel-detail';
 
 describe('SystemPanelFrameComponent', () => {
+  let event: StorageEvent;
   let component: SystemPanelFrameComponent;
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
   let facade: ISystemPanelFrameFacade;
@@ -38,8 +39,8 @@ describe('SystemPanelFrameComponent', () => {
   facade.selectWireFillList = jest.fn().mockReturnValue(of([]));
   facade.getCircuitList = jest.fn().mockReturnValue(of([]));
   facade.selectCircuitList = jest.fn().mockReturnValue(of([]));
-  facade.getDockableVars = jest.fn().mockReturnValue(of({}));
-  facade.selectDockableVars = jest.fn().mockReturnValue(of({}));
+  facade.GetHangerAndClearanceValues = jest.fn().mockReturnValue(of({}));
+  facade.selectHangerAndClearanceValues = jest.fn().mockReturnValue(of({}));
   facade.checkPanelType = jest.fn().mockReturnValue(of(''));
   facade.selectPanelType = jest.fn().mockReturnValue(of(''));
   facade.getProjectList = jest.fn().mockReturnValue(of([]));
@@ -55,6 +56,8 @@ describe('SystemPanelFrameComponent', () => {
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
 
   beforeEach(async () => {
+    event = new StorageEvent('storage');
+
     await TestBed.configureTestingModule({
       declarations: [SystemPanelFrameComponent],
       imports: [RouterTestingModule],
@@ -101,6 +104,12 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.fittingsList).toEqual([]);
     expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.dockedState.selectedSystem, event.value);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+  });
+
+  it('should not handle category changes', () => {
+    const event = { value: 'test' };
+    component.onCategoryChanged(event);
+    expect(component.dockedState.selectedCategory).toBe('test');
   });
 
   it('should update the hanger needed value and local storage', () => {
@@ -560,6 +569,17 @@ describe('SystemPanelFrameComponent', () => {
       expect(display).toEqual('block');
       const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
       expect(flexDirection).toEqual('');
+    });
+
+    it('should update dockedState when event key is DOCKED_SYSTEM_STATE', () => {
+      event = new StorageEvent('storage', {
+        key: GlobalConstants.DOCKED_SYSTEM_STATE,
+        newValue: JSON.stringify({ test: 'test' }),
+      });
+
+      component.storageEventListener(event);
+
+      expect(component.dockedState).toEqual({ test: 'test' });
     });
   });
 

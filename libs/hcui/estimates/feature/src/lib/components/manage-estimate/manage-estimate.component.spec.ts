@@ -1,5 +1,5 @@
 import { getDebugNode } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -10,18 +10,18 @@ import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/est
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ManageEstimateComponent } from './manage-estimate.component';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
+import { ManageEstimateComponent } from './manage-estimate.component';
 
 describe('ManageEstimateComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const allUserProjects = [
       {
         name: 'Westminster Building',
@@ -68,7 +68,7 @@ describe('ManageEstimateComponent', () => {
       },
       setProjectId(id: string) {},
       trimbleConnectLicenseId$: EMPTY,
-      userId$: EMPTY
+      userId$: EMPTY,
     };
 
     const estimatesFacadeStub = {
@@ -79,12 +79,8 @@ describe('ManageEstimateComponent', () => {
       isActionResultSuccessfull$: of(true),
     };
 
-    TestBed.configureTestingModule({
-      declarations: [
-        ManageEstimateComponent,
-        MockDirective(SpinnerDirective),
-        MockComponent(SelectEstimateComponent),
-      ],
+    await TestBed.configureTestingModule({
+      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective), MockComponent(SelectEstimateComponent)],
       imports: [
         DevExtremeModule,
         FormsModule,
@@ -107,7 +103,7 @@ describe('ManageEstimateComponent', () => {
     const _localStorage = Object.getPrototypeOf(localStorage);
     spyOn(_localStorage, 'getItem');
     spyOn(_localStorage, 'setItem');
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -831,7 +827,7 @@ describe('ManageEstimateComponent', () => {
         });
         const trimbleConnectLicenseId = 'connectlicenseid1';
         stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
-        const userId = 'userId1'
+        const userId = 'userId1';
         stateServiceStub.userId$ = of(userId);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -839,7 +835,8 @@ describe('ManageEstimateComponent', () => {
         component.featureDuplicateEstimate = true;
 
         const _localStorage = Object.getPrototypeOf(localStorage);
-        (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1')
+        (_localStorage.getItem as jasmine.Spy)
+          .withArgs('lastDuplicateEstimateId-userId1')
           .and.returnValue('selectedEstimateId')
           .withArgs('lastIndustrySelected')
           .and.returnValue(JSON.stringify({ type: 'Mechanical', name: 'mepEstimates.industry.mechanical' }));
@@ -2063,6 +2060,22 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain(LaborUnits.NECAVeryDifficult);
     });
 
+    it('should not show NECA Labor options on edit when editing and not set to NECA', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
+      stateServiceStub.isUkLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.isNECAFeatureFlag = true;
+
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, false);
+
+      expect(component.allowedLaborUnits).not.toContain(LaborUnits.NECANormal);
+      expect(component.allowedLaborUnits).not.toContain(LaborUnits.NECADifficult);
+      expect(component.allowedLaborUnits).not.toContain(LaborUnits.NECAVeryDifficult);
+    });
+
     it('should show MCAA Labor as an option in Labor Units if NA Mechanical settings on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
@@ -2417,12 +2430,12 @@ describe('ManageEstimateComponent', () => {
       expect(translateSpy).toHaveBeenCalledTimes(1);
       expect(result).toEqual(expectedTranslation);
     });
-    
+
     const luNECA = [LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult];
-    const luNECANameKeys = [ "necaNormal", "necaDifficult", "necaVeryDifficult"] 
-    const luNECANames = [ "NECA Normal", "NECA Difficult", "NECA Very Difficult"] 
+    const luNECANameKeys = ['necaNormal', 'necaDifficult', 'necaVeryDifficult'];
+    const luNECANames = ['NECA Normal', 'NECA Difficult', 'NECA Very Difficult'];
     luNECA.forEach((lu, index) => {
-        it('should translate NECA Labor', () => {
+      it('should translate NECA Labor', () => {
         const expectedTranslation = luNECANames[index];
         const testLaborUnit = lu;
         const translateService = TestBed.inject(TranslocoService);
@@ -2454,10 +2467,10 @@ describe('ManageEstimateComponent', () => {
       component.estimateViewModel = <any>{ laborUnits: LaborUnits.TrimbleLabor };
       component.setLaborUnitsReadOnly();
       expect(component.laborUnitsReadOnly).toEqual(false);
- 
+
       component.isNECAFeatureFlag = true;
       component.isNewEstimate = false;
-      component.estimateViewModel = <any>{ laborUnits: LaborUnits.NECANormal};
+      component.estimateViewModel = <any>{ laborUnits: LaborUnits.NECANormal };
       component.setLaborUnitsReadOnly();
       expect(component.laborUnitsReadOnly).toEqual(true);
     });
@@ -2720,9 +2733,15 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{
-        projectId: undefined,
-      });
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(
+        selectedEstimateId,
+        component.estimateViewModel,
+        false,
+        undefined,
+        <any>{
+          projectId: undefined,
+        }
+      );
     });
 
     it('should duplicate the estimate in an existing project', () => {
@@ -2759,9 +2778,15 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, false, undefined, <any>{
-        projectId: selectedProject.id,
-      });
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(
+        selectedEstimateId,
+        component.estimateViewModel,
+        false,
+        undefined,
+        <any>{
+          projectId: selectedProject.id,
+        }
+      );
     });
 
     it('should duplicate the estimate in a new project', () => {
@@ -2779,7 +2804,7 @@ describe('ManageEstimateComponent', () => {
       });
       const trimbleConnectLicenseId = 'connectlicenseid1';
       stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
-      const userId = 'userId1'
+      const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -2802,11 +2827,17 @@ describe('ManageEstimateComponent', () => {
 
       component.onSubmit();
 
-      expect(duplicateEstimateSpy).toHaveBeenCalledWith(selectedEstimateId, component.estimateViewModel, true, 'userId1', <any>{
-        projectId: undefined,
-        projectName: estName,
-        trimbleConnectLicenseId: trimbleConnectLicenseId,
-      });
+      expect(duplicateEstimateSpy).toHaveBeenCalledWith(
+        selectedEstimateId,
+        component.estimateViewModel,
+        true,
+        'userId1',
+        <any>{
+          projectId: undefined,
+          projectName: estName,
+          trimbleConnectLicenseId: trimbleConnectLicenseId,
+        }
+      );
     });
 
     it('should not duplicate the estimate if selectedEstimateForCopy is undefined ', () => {
