@@ -24,13 +24,20 @@ export class LoginComponent implements OnInit {
   ) { var temp = route; }
 
   ngOnInit(): void {
-    console.log('redirecting to TID login');
-    this.identityService.navigateToTIDLogin(location.origin);
+    // if (this.stateService.isAuthenticated) {
+    //   console.log('redirecting?');
+    //   console.log(this.stateService.isAuthenticated);
+    //   this.router.navigateByUrl(location.origin);
+    // }
     this.route.queryParams.subscribe(params => {
       console.log('params', params)
       if('code' in params) {
         console.log('code in params');
         this.stateService.setIsAuthenticated(true);
+        console.log(this.stateService.isAuthenticated);
+      }
+      else {
+        console.log('code not in params');
         this.router.navigateByUrl('/');
       }
     });
