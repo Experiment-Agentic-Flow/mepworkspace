@@ -44,7 +44,7 @@ export interface ISystemPanelFrameFacade {
 
   getLocalStorage(key: string): any;
 
-  GetHangerAndClearanceValues(systemName: string): void;
+  getHangerAndClearanceValues(systemName: string): void;
 
   selectHangerAndClearanceValues(): Observable<boolean[]>;
 
@@ -65,11 +65,12 @@ export interface ISystemPanelFrameFacade {
   selectWireFillList(): Observable<string[]>;
 
   updateSystemList(): void;
-    updateSystemList():void;
+  
+  updateSystemList():void;
 
-    downloadUnreferencedFamilies(systemName: string): boolean;
+  downloadUnreferencedFamilies(systemName: string): boolean;
 
-    checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
+  checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(

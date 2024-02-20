@@ -302,7 +302,7 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   private InitializeSystemTypeInfo(selectedSystem: any) {
-    this.facade.GetHangerAndClearanceValues(selectedSystem);
+    this.facade.getHangerAndClearanceValues(selectedSystem);
     this.facade.checkPanelType(selectedSystem);
     this.dockVars$ = this.facade.selectHangerAndClearanceValues();
     this.dockVars$.subscribe((data) => {
