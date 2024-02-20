@@ -84,4 +84,8 @@ export class ProcurementProjectsStateService extends StateService {
   createOrders(createOrdersRequest: CreateOrdersRequest) {
     this.ordersFacade.createOrders(createOrdersRequest);
   }
+
+  loadAddress(uuid: string) {
+    this.projectsFacade.loadAddress(uuid);
+  }
 }
