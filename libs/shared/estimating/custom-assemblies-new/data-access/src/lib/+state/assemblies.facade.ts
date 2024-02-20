@@ -6,7 +6,8 @@ import {
   MeasureType,
   SplitterConfig,
   TopazItem,
-  ContentList
+  ContentList,
+  ReplaceAssemblyRequest
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
@@ -59,16 +60,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.moveList({ categories, listId, destinationListId }));
   }
 
-  addAssemblyItemIn3D(item: TopazItem) {
-    this.store.dispatch(AssembliesActions.addAssemblyItemIn3D({ item: item }));
-  }
-
   deleteAssemblyItem(id: string) {
     this.store.dispatch(AssembliesActions.deleteAssemblyItem({ id }));
-  }
-
-  deleteAssemblyItemSuccess(id: string) {
-    this.store.dispatch(AssembliesActions.deleteAssemblyItemSuccess({ id }));
   }
 
   loadAssemblyItems(selectedAssemblyId: string) {
@@ -123,8 +116,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
   }
 
-  moveAssembly(assemblyId: string, destinationListId: string) {
-    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, destinationListId }));
+  moveAssembly(assemblyId: string, moveRequest: ReplaceAssemblyRequest) {
+    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, moveRequest }));
   }
 
   clearInMemoryDatabase() {

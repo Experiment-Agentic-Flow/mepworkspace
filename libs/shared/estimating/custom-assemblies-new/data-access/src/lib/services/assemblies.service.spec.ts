@@ -4,6 +4,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/
 import {
   Assembly,
   AssemblyListResponse,
+  ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 import { AssembliesConfig } from '../config/assemblies.config';
@@ -70,18 +71,22 @@ describe('AssembliesService', () => {
     });
   });
 
-  describe('moveAssembly', () => {
+  describe('editAssembly', () => {
     it('should call put method on files', () => {
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
-      config.assetURI = 'http://customassemblies.service';
+      config.assemblyURI = 'http://assemblies.service';
+      const replaceAssemblyRequest : ReplaceAssemblyRequest = {
+        description: 'description',
+        listId: 'listId'
+      };
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.moveAssembly('123-tt894-sjjf-3756', '123-tt894-srjf-3356').subscribe((res) => result.push(res));
+      assembliesService.editAssembly('123-tt894-sjjf-3756', replaceAssemblyRequest).subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://customassemblies.service/files');
+      const request = httpTestingController.expectOne('http://assemblies.service/assemblies/123-tt894-sjjf-3756');
       request.flush('');
 
       expect(request.request.method).toEqual('PUT');

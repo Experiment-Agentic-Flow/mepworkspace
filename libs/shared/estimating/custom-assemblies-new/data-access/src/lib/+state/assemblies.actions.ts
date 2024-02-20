@@ -6,6 +6,7 @@ import {
   SplitterConfig,
   TopazItem,
   ListCategories,
+  ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -41,13 +42,6 @@ export const createListSuccess = createAction(
 );
 export const createListFailure = createAction('[Assemblies_new] Create List Failure', props<{ error: any }>());
 
-export const addAssemblyItemIn3D = createAction('[Assemblies_new] Add Assembly Item In 3D', props<{ item: TopazItem }>());
-export const addAssemblyItemIn3DSuccess = createAction('[Assemblies_new] Add Assembly Item In 3D Success');
-export const addAssemblyItemIn3DFailure = createAction(
-  '[Assemblies_new] Add Assembly Item In 3D Failure',
-  props<{ error: any }>()
-);
-
 export const updateAssemblyItemIn3D = createAction(
   '[Assemblies_new] Update Assembly Item In 3D',
   props<{ id: string; measureType: MeasureType; quantity: number }>()
@@ -58,25 +52,20 @@ export const updateAssemblyItem3DFailure = createAction(
   props<{ error: any }>()
 );
 
-export const deleteAssemblyItem = createAction('[Assemblies_new] Delete Assembly Item', props<{ id: string }>());
-export const deleteAssemblyItemSuccess = createAction(
-  '[Assemblies_new] Delete Assembly Item Success',
+export const deleteAssemblyItem = createAction(
+  '[Assemblies_new] Delete Assembly Item',
   props<{ id: string }>()
-);
-export const deleteAssemblyItemIn3DSuccess = createAction(
-  '[Assemblies_new] Delete Assembly Item In 3D Success',
-  props<{ id: string }>()
-);
-export const deleteAssemblyItemFailure = createAction(
-  '[Assemblies_new] Delete Assembly Item Failure',
-  props<{ error: any }>()
 );
 
 export const loadAssemblyItems = createAction(
   '[Assemblies_new] Load Assembly Items',
   props<{ selectedAssemblyId: string }>()
 );
-export const loadAssemblyItemsSuccess = createAction('[Assemblies_new] Load Assembly Items Success');
+export const loadAssemblyItemsSuccess = createAction(
+  '[Assemblies_new] Load Assembly Items Success',
+  props<{ assemblyId: string, items: AssemblyItem[] }>()
+);
+
 export const loadAssemblyItemsFailure = createAction(
   '[Assemblies_new] Load Assembly Items Failure',
   props<{ error: any }>()
@@ -126,8 +115,9 @@ export const searchForTopazItemsFailure = createAction(
 
 export const moveAssembly = createAction(
   '[Assemblies_new] Move Assembly',
-  props<{ assemblyId: string; destinationListId: string }>()
+  props<{ assemblyId: string; moveRequest: ReplaceAssemblyRequest }>()
 );
+
 export const moveAssemblySuccess = createAction('[Assemblies_new] Move Assembly Success', props<{ assemblyId: string }>());
 export const moveAssemblyFailure = createAction('[Assemblies_new] Move Assembly Failure');
 

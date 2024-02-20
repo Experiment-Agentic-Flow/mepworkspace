@@ -24,7 +24,6 @@ export interface AssembliesState {
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
   isSavingAssembly: boolean;
-  isRootListsLoaded: boolean;
   expandedListsKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
@@ -48,7 +47,6 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
   isSavingAssembly: false,
-  isRootListsLoaded: false,
   expandedListsKeys: [],
   assemblies: [],
   assembliesLoaded: false,
@@ -269,8 +267,10 @@ const assembliesReducer = createReducer(
     topazItems: [],
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({ //TODO - should be removed?
-    ...state
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({ //TODO - should be removed?
+    ...state,
+    assemblyItems: action.items,
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.loadAssemblyItemsFailure, (state) => ({
     ...state,
@@ -281,9 +281,6 @@ const assembliesReducer = createReducer(
     assemblyItems: [],
     topazItems: [],
     selectedAssembly: null,
-  })),
-  on(AssembliesActions.createAssemblySuccess, (state) => ({ //TODO - should be removed?
-    ...state,
   })),
   on(AssembliesActions.deleteListSuccess, (state, action) => {
     let deletedLists = new Array<string>();
@@ -327,7 +324,7 @@ const assembliesReducer = createReducer(
     ...state,
     selectedAssembly: action.assembly,
   })),
-  on(AssembliesActions.deleteAssemblyItemSuccess, (state, action) => {
+  on(AssembliesActions.deleteAssemblyItem, (state, action) => {
     const assemblyItemsWithoutDeleted: AssemblyItem[] = state.assemblyItems.filter((item) => item.id !== action.id);
 
     return {
