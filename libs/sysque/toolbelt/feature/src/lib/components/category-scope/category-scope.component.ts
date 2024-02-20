@@ -169,7 +169,7 @@ export class CategoryScopeComponent {
 
   setErrorDialogMessages(){
     this.dialogTitle = GlobalConstants.TitleForUnableToDownloadLatestFitting;
-    this.dialogBody = GlobalConstants.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
+    this.dialogBody = GlobalConstants.BodyForUnableToDownloadLatestFitting;
   }
 
   //#endregion

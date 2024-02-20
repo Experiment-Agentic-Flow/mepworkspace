@@ -291,7 +291,7 @@ describe('SystemPanelFrameFacade', () => {
     const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.GetHangerAndClearanceValues(systemName);
+    facade.getHangerAndClearanceValues(systemName);
 
     expect(dispatchSpy).toHaveBeenCalledWith(GetHangerAndClearanceValues({ systemName }));
   });

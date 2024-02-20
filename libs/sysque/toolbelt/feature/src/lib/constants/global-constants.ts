@@ -223,6 +223,7 @@ export class GlobalConstants {
 
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
+    public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
     public static TitleForDefaultPosition: string = 'Setting default position';
     public static BodyForUnavailableDefaultPosition: string = ' not available to set Default Position.';
     public static BodyForNoSystemDef: string = 'No SystemDef available.';
