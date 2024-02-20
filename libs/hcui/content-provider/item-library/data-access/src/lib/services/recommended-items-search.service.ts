@@ -60,13 +60,16 @@ export class RecommendedItemsSearchService implements OnDestroy {
           annotationGroupId: annotationGroupId
         }
       });
-      // const distinctItems = mappedItems.filter(
-      //   (item, i, arr) => arr.findIndex(t => t.sourceId === item.sourceId) === i
-      // );
 
-     // return distinctItems;
+      //return mappedItems;
 
-     return mappedItems;
+      //To fix for now the issue with duplicate items.
+      //Can be removed when bug https://jira.trimble.tools/browse/HON-25478 is complete
+      const distinctItems = mappedItems.filter(
+        (item, i, arr) => arr.findIndex(t => t.sourceId === item.sourceId) === i
+      );
+
+     return distinctItems;
     }));
   }
 
