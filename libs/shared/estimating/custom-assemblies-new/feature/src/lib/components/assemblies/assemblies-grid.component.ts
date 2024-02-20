@@ -70,9 +70,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.setToolbarItems();
       return of(this.setupGridOptions());
     })).subscribe(() => {
-      combineLatest([this.assembliesFacade.lists$, this.assembliesFacade.selectedCategories$]) //TODO - remove categories
+      this.assembliesFacade.lists$
         .pipe(takeUntil(this.unsubscribe$))
-        .subscribe(([lists, categories]) => {
+        .subscribe((lists) => {
           this.hasNoLists = !lists || lists.length === 0;
         });
 

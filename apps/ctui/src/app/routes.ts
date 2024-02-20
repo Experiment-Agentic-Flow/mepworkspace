@@ -15,7 +15,6 @@ import {
 import {
   AssembliesComponent,
   AssembliesGuard,
-  AssembliesResolver,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
@@ -66,7 +65,6 @@ export const routes: Routes = [
     path: ROUTE_PATHS.ASSEMBLIES_NEW,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
     component: AssembliesComponent,
-    resolve: { AssembliesResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

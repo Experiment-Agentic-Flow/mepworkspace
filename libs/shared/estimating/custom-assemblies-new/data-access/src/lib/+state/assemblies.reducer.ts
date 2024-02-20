@@ -267,7 +267,7 @@ const assembliesReducer = createReducer(
     topazItems: [],
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({ //TODO - should be removed?
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
     ...state,
     assemblyItems: action.items,
     isSpinnerVisible: false,
