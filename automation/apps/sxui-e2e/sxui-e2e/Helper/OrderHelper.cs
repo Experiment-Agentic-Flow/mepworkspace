@@ -24,7 +24,7 @@ namespace sxui_e2e.Helper
     private WaitHelper _waitHelper;
 
     public OrderHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, BOMListPage bOMListPage, MyQuotesOrdersPage myQuotesOrdersPage, NavigationPanelPage navigationPanelPage,
-                      OrderDetailPage orderDetailPage, ProjectDetailPage projectDetailPage, Spinners spinner, WaitHelper waitHelper)
+                      OrderDetailPage orderDetailPage, ProjectDetailsPage projectDetailPage, Spinners spinner, WaitHelper waitHelper)
     {
       _navigationPanelPage = navigationPanelPage;
       _bOMDetailPage = bOMDetailPage;
