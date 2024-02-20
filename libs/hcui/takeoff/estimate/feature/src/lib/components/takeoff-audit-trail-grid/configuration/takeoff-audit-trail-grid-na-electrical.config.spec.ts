@@ -26,6 +26,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
       size: { dataField: 'sizeString', name: 'sizeString' },
+      installationType: { dataField: 'installationType', name: 'installationType'},
       manufacturer: { dataField: 'manufacturer', name: 'manufacturer' },
       workBreakdownExtendedColumns: [
         { dataField: 'wbs-extended-1', name: 'wbs-extended-1' },
