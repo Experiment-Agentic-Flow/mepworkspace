@@ -3,6 +3,7 @@ import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.actions';
 import * as TakeoffLaborAction from '../takeoff-labor/takeoff-labor.actions';
 import { TakeoffLaborState, initialLaborState, takeoffLaborReducer } from './takeoff-labor.reducer';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import cloneDeep from 'lodash/cloneDeep';
 
 describe('TakeoffLaborReducer', () => {
@@ -63,16 +64,16 @@ describe('TakeoffLaborReducer', () => {
       const result = takeoffLaborReducer(
         state,
         CoreTakeoffAction.laborLoaded({ labor: 1, laborQuantity: 100, laborValues: {
-          NECANormal: 5.0,
-          NECADifficult: 6.0,
-          NECAVeryDifficult: 7.0
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0
         }})
       );
 
       expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 0, laborValues: {
-        NECANormal: 5.0,
-        NECADifficult: 6.0,
-        NECAVeryDifficult: 7.0
+        [LaborUnits.NECANormal]: 5.0,
+        [LaborUnits.NECADifficult]: 6.0,
+        [LaborUnits.NECAVeryDifficult]: 7.0
       } });
 
       const result2 = takeoffLaborReducer(
