@@ -52,11 +52,11 @@ describe('RecommendedItemsSearchAdapter', () => {
       subject
         .runSearchQuery({
           searchTerm: '',
-          filters: <any>[{ filterKey: 'abc123' }, { filterKey: 'Duplex standard' }],
+          filters: <any>[{ filterKey: 'abc123' }, { filterKey: 'Duplex standard', id: 'ag123456' }],
         })
         .subscribe((results) => emits.push(results));
 
-      expect(recommendedItemsSearchService.getRecommendedTakeoffItems).toHaveBeenCalledWith('Duplex standard');
+      expect(recommendedItemsSearchService.getRecommendedTakeoffItems).toHaveBeenCalledWith('Duplex standard','ag123456');
       expect(emits[0]).toEqual({ data: [{ description: 'Test item' }] });
     });
 

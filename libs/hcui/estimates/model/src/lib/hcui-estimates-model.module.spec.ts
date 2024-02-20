@@ -1,12 +1,12 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesModelModule } from './hcui-estimates-model.module';
 
 describe('HcuiEstimatesModelModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [HcuiEstimatesModelModule],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     expect(HcuiEstimatesModelModule).toBeDefined();
