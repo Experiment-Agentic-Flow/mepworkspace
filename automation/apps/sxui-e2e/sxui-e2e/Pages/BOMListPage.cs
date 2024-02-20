@@ -34,7 +34,7 @@ namespace sxui_e2e.Pages
     private By _byDateLastUpdatedHeader = By.CssSelector("[data-test-header='lastUpdatedDate']");
     private By _byDescriptionHeader = By.CssSelector("[data-test-header='description']");
     private By _byDropZone = By.CssSelector(".dx-fileuploader-input");
-    private By _byModalDelete = By.Id("modalSubmit");
+    private By _byModalDelete = By.Id("btnDeleteBom");
     private By _byNameHeader = By.CssSelector("[data-test-header='name']");
     private By _byProjectName = By.Id("projectName");
     private By _byProjectNameHeader = By.CssSelector("[data-test-header='projectName']");
@@ -46,14 +46,23 @@ namespace sxui_e2e.Pages
     #region Methods
 
     public void ClickBOMCancelButton() => ActionsHelper.Click(_byCancelButton);
+
     public void ClickBOMDeleteButton() => ActionsHelper.Click(_byBOMDelete);
+
     public void ClickBOMFirstRow() => ActionsHelper.Click(_byBOMFirstRow);
+
     public void ClickBreadcrumbBOMElement() => ActionsHelper.Click(_byBreadcrumbBOM);
+
     public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_byModalDelete);
+
     public void ClickCreateBOMButton() => ActionsHelper.Click(_byCreateBOMButton);
+
     public void ClickCreateNewBOMButton() => ActionsHelper.Click(_byCreateNewBOMButton);
+
     public void ClickProjectNameBreadCrumb() => ActionsHelper.Click(_byProjectName);
+
     public void DoubleClickFirstBOM() => ActionsHelper.DoubleClick(_byBOM);
+
     public void EnterAssignToProject(string project)
     {
       ActionsHelper.Click(_byAssignToProjectDropDownIcon);
@@ -77,18 +86,31 @@ namespace sxui_e2e.Pages
     }
 
     public string ReturnCreatedByHeader() => ActionsHelper.ReturnText(_byCreatedByHeader);
+
     public string ReturnDateCreatedHeader() => ActionsHelper.ReturnText(_byDateCreatedHeader);
+
     public string ReturnDateLastUpdatedHeader() => ActionsHelper.ReturnText(_byDateLastUpdatedHeader);
+
     public string ReturnDescriptionHeader() => ActionsHelper.ReturnText(_byDescriptionHeader);
+
     public string ReturnNameHeader() => ActionsHelper.ReturnText(_byNameHeader);
+
     public string ReturnProjectName() => ActionsHelper.ReturnText(_byProjectName);
+
     public string ReturnProjectNameHeader() => ActionsHelper.ReturnText(_byProjectNameHeader);
+
     public string ReturnSourceTypeHeader() => ActionsHelper.ReturnText(_bySourceTypeHeader);
+
     public string ReturnTextBomListNoDataElement() => ActionsHelper.ReturnText(_byBomListNoDataElement);
+
     public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_byDropZone, folder, fileName);
+
     public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumbBOMList);
+
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
+
     public void WaitUntilToastPopupIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastSuccessElement);
+
     public void WaitUntilToastPopupIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccessElement);
 
     #endregion Methods

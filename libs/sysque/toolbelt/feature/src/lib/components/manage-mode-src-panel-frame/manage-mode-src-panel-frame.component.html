@@ -11,7 +11,7 @@
     <sysque-select-system 
       (valueChanged)="onValueChanged($event)" 
       [systemInfo$]="systemInfo$" 
-      [selectedSystem]="state.selectedSystem"
+      [selectedSystem]="system"
       [panelName]="'manageModePanel'" 
       ></sysque-select-system>
     <div class="group-context-menu">
@@ -30,16 +30,14 @@
   </div>
 
   <ng-container style="height: 350px">
-    <sysque-select-category (valueChanged)="onCategoryChanged($event)" [categories$]="categoryList$" [selectedCategory]="state.selectedCategory"></sysque-select-category>
+    <sysque-select-category (valueChanged)="onCategoryChanged($event)" [categories$]="categoryList$" [selectedCategory]="defaultCategory"></sysque-select-category>
    
       <sysque-category-scope
         [key]="key"
         [addFittingMode]="true"
         [manageMode]="true"
-        [defaultCategory]="state.selectedCategory"
-        [selectedSystem]="state.selectedSystem"
         [categoryList$]="categoryList$"
-        [fittingsList]="fittingsList"
+        [fittingsList]="fittingsList$ | async"
         (categoryChanged)="onCategoryChanged($event)"
       >
       </sysque-category-scope>
@@ -63,3 +61,4 @@
     <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
   </div>
 </div>
+
