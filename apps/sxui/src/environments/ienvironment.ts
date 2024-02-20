@@ -65,7 +65,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectURI = null;
   consumerKey = null;
   relationshipManagerURI = null;
-  distributorIntegrationURI = null;
   extendedProjectsURI = null;
   featureFlagURI = null;
   jobContentUrl = null;
