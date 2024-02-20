@@ -36,6 +36,8 @@
         [key]="key"
         [addFittingMode]="true"
         [manageMode]="true"
+        [defaultCategory]="state.selectedCategory"
+        [selectedSystem]="state.selectedSystem"
         [categoryList$]="categoryList$"
         [fittingsList]="fittingsList$ | async"
         (categoryChanged)="onCategoryChanged($event)"
