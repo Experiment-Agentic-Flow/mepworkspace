@@ -35,7 +35,7 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
       initialState: fromAssemblies.initialState,
     }),
     EffectsModule.forFeature([AssembliesEffects]),
-    SharedContentListManagementDataAccessModule, //TODO - search for a better place
+    SharedContentListManagementDataAccessModule, //TODO - maybe it is possible to use this directly in the effects?
   ],
   providers: [
     AssembliesService, 
