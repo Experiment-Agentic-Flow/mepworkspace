@@ -188,7 +188,6 @@ describe('ToolBelt Reducer', () => {
         offSetType: '',
         bendType: '',
         specId: '',
-        borderColor: '',
         defaultFor: '',
         position: '', 
       },

@@ -51,8 +51,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -106,8 +105,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -163,8 +161,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -220,8 +217,7 @@ describe('MenuUpdater', () => {
       offSetType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -278,8 +274,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -336,7 +331,6 @@ describe('MenuUpdater', () => {
       specId: '',
       defaultFor: '',
       position: '',
-      borderColor: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -392,8 +386,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -448,8 +441,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -506,8 +498,7 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -566,8 +557,7 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -626,8 +616,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -684,8 +673,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -740,8 +728,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -797,8 +784,7 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -856,8 +842,7 @@ describe('MenuUpdater', () => {
       bendType: 'bendType',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -915,8 +900,7 @@ describe('MenuUpdater', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 

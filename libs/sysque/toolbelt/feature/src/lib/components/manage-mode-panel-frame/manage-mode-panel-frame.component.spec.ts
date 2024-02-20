@@ -230,8 +230,7 @@ describe('ManageModePanelFrameComponent', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '',
-      borderColor: ''
+      position: ''
     };
   
     const expectedTooltipItems: TooltipItem[] = [

@@ -15,7 +15,7 @@ import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/sr
 import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemsFittingsConfig } from '../../../../data-access/src/lib/domain/menu-items-fittings-config';
-import { FittingDefaultStateReturnCodes } from '../../../../feature/src/lib/models/fitting-default-state-return-codes';
+import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -31,67 +31,67 @@ export class BackendService {
     if (values.filter((v) => v === route).length > 0) {
       const routingKey = keys.find((key) => dialogMap.get(key) === route);
       this.popupRoutingValue = `dialog/${routingKey}`;
-      this.messageHandler.sendRequest('OnToolBeltItemClick', [this.popupRoutingValue, width, height]);
+      this.messageHandler.sendRequest(GlobalConstants.OnToolBeltItemClick, [this.popupRoutingValue, width, height]);
     }
     return of('OK');
   }
 
   onShowWindow() {
-    this.messageHandler.sendRequest('ShowWindow');
+    this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
     return of(true);
   }
 
   onCloseWindow() {
-    this.messageHandler.sendRequest('OnCloseWindow');
+    this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 
   sendClosePopupAction() {
-    this.messageHandler.sendRequest('OnClosePopupAction');
+    this.messageHandler.sendRequest(GlobalConstants.OnClosePopupAction);
     return of('OK');
   }
 
   getCurateGroups() {
-    const result = this.messageHandler.sendRequest('GetCurateGroups');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetCurateGroups);
     return of(result);
   }
 
   getInstallTypes() {
-    const result = this.messageHandler.sendRequest('GetInstallTypes');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetInstallTypes);
     return of(result);
   }
 
   getManufacturers() {
-    const result = this.messageHandler.sendRequest('GetManufacturers');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetManufacturers);
     return of(result);
   }
 
   getProductTypes() {
-    const result = this.messageHandler.sendRequest('GetProductTypes');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetProductTypes);
     return of(result);
   }
 
   getSubProductTypes() {
-    const result = this.messageHandler.sendRequest('GetSubProductTypes');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetSubProductTypes);
     return of(result);
   }
 
   getMaterialTypes() {
-    const result = this.messageHandler.sendRequest('GetMaterialTypes');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetMaterialTypes);
     return of(result);
   }
 
   selectionExists(): Observable<boolean> {
-    const result = this.messageHandler.sendRequest('SelectionExists');
+    const result = this.messageHandler.sendRequest(GlobalConstants.SelectionExists);
     return of(result as boolean);
   }
 
   getTreeViewRootDirectory(): Observable<FittingTreeView[]> {
-    const result = this.messageHandler.sendRequest('GetTreeViewRootDirectory');
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetTreeViewRootDirectory);
     return of(convertFileForlderItemsToTreeViewItems(result as FileOrFolder[]));
   }
 
   updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Observable<FittingTreeView> {
-    const result = this.messageHandler.sendRequest('UpdateNodeOnExpansionChanged', [convertTreeViewItemToFileOrFolder(treeViewItem)]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateNodeOnExpansionChanged, [convertTreeViewItemToFileOrFolder(treeViewItem)]);
     return of(convertFileOrFolderItemToTreeView(result as FileOrFolder));
   }
 
@@ -118,58 +118,58 @@ export class BackendService {
   //#region Apply ID
 
   changeDialogDimensions(width: number, height: number) {
-    this.messageHandler.sendRequest('ChangeDialogDimensions', [width, height]);
+    this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [width, height]);
     return of('OK');
   }
 
   validateSelection(): Observable<any> {
-    const result = this.messageHandler.sendRequest('ValidateSelection');
+    const result = this.messageHandler.sendRequest(GlobalConstants.ValidateSelection);
     return of(result as any);
   }
 
   applyButtonClick(id: string): Observable<any> {
-    const result = this.messageHandler.sendRequest('OnApplyButtonClick', [id]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.OnApplyButtonClick, [id]);
     return of('OK');
   }
 
   // Import schedule
   changeDialogHeight(height: number) {
-    this.messageHandler.sendRequest('ChangeHeight', [height]);
+    this.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
     return of('OK');
   }
 
   browseClick(): Observable<any> {
-    const result = this.messageHandler.sendRequest('OnBrowseClick');
+    const result = this.messageHandler.sendRequest(GlobalConstants.OnBrowseClick);
     return of(result as string);
   }
 
   importScheduleClick(scheduleName: string): Observable<any> {
-    this.messageHandler.sendRequest('OnImportClick', [scheduleName]);
+    this.messageHandler.sendRequest(GlobalConstants.OnImportClick, [scheduleName]);
     return of('OK');
   }
 
   //Electrical settings
   getElectricalSystemsInformation(): Observable<ElectricalSettingsInformation> {
-    const result = this.messageHandler.sendRequest('LoadSystem');
+    const result = this.messageHandler.sendRequest(GlobalConstants.LoadSystem);
     return of(result.result as ElectricalSettingsInformation);
   }
 
   getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsShortcuts> {
-    const result = this.messageHandler.sendRequest('LoadSystemModifiersKeys');
+    const result = this.messageHandler.sendRequest(GlobalConstants.LoadSystemModifiersKeys);
     return of(result.result as ElectricalSettingsShortcuts);
   }
 
   onApplyClick(electricalSettings: ElectricalSettingsInformation): Observable<ElectricalSettingsStatusChanges[]> {
-    const result = this.messageHandler.sendRequest('OnApplyShortcutsClick', [electricalSettings]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.OnApplyShortcutsClick, [electricalSettings]);
     return of(result.result as ElectricalSettingsStatusChanges[]);
   }
 
   onApplyPreferencesClick(electricalSettings: ElectricalSettingsInformation): void {
-    this.messageHandler.sendRequest('OnApplyPreferencesClick', [electricalSettings]);
+    this.messageHandler.sendRequest(GlobalConstants.OnApplyPreferencesClick, [electricalSettings]);
   }
 
   checkInvalidShortcutsOnOpening(): Observable<ElectricalSettingsReturnCodes>{
-    const result = this.messageHandler.sendRequest('CheckInvalidShortcuts');
+    const result = this.messageHandler.sendRequest(GlobalConstants.CheckInvalidShortcuts);
     return of(result as ElectricalSettingsReturnCodes);
   }
 
@@ -180,8 +180,8 @@ export class BackendService {
     return result as boolean;
   }
 
-  setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultStateReturnCodes {
+  setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes {
     const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [itemName, menuItemFitting, isDefault]);
-    return result as FittingDefaultStateReturnCodes;
+    return result as FittingDefaultReturnCodes;
   }
 }
