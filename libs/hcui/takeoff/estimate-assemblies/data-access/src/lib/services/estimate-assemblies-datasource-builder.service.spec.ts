@@ -12,6 +12,14 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import CustomStore from 'devextreme/data/custom_store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 
+jest.mock('devextreme-aspnet-data-nojquery', () => {
+  return {
+    __esModule: true,    //    <----- this __esModule: true is important
+    ...jest.requireActual('devextreme-aspnet-data-nojquery'),
+    // createStore: jest.fn(),
+  };
+});
+
 describe('EstimateAssembliesDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
 
@@ -42,16 +50,13 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       ],
     });
 
-    jest.mock('devextreme-aspnet-data-nojquery', () => {
-      return {
-        __esModule: true,    //    <----- this __esModule: true is important
-        ...jest.requireActual('devextreme-aspnet-data-nojquery')
-      };
-    });
   });
 
   afterEach(() => jest.clearAllMocks());
   afterEach(() => jest.resetAllMocks());
+  // afterEach(() => {
+  //   AspNetData.createStore.mockRestore();
+  // })
 
   it('should be created', () => {
     const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
@@ -71,7 +76,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       errorHandler: (error) => {},
     };
 
-    jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
+    const spy = jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
+    spy.mockRestore();
 
     expect(() => estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });
