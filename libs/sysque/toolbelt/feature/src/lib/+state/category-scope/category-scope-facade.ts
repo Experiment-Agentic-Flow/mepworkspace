@@ -13,7 +13,7 @@ import { BackendService } from "../../../../../utils/src/lib/sysque-backend/back
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { GlobalConstants } from "../../constants/global-constants";
 import { MenuItemsFittingsConfig } from "libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config";
-import { SetRemoveDefaultStatesReturnCodes } from "../../models/set-remove-default-states-return-codes";
+import { FittingDefaultStateReturnCodes } from "../../models/fitting-default-state-return-codes";
 
 @Injectable({
     providedIn: 'root'
@@ -41,7 +41,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
     }
 
-    setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): SetRemoveDefaultStatesReturnCodes{
+    setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultStateReturnCodes{
         return this.backendService.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
     }
 }

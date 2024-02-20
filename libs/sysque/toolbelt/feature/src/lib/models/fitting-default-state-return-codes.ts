@@ -1,4 +1,4 @@
-export enum SetRemoveDefaultStatesReturnCodes{
+export enum FittingDefaultStateReturnCodes{
     SetAsDefault = 0,
     RemoveAsDefault = 1,
     NotAvailable = 2,
