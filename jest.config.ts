@@ -1,8 +1,7 @@
-
 import { getJestProjects } from '@nx/jest';
 
 export default {
-  //uncomment this line for debug mode 
+  //uncomment this line for debug mode
   //projects: getJestProjects(),
   preset: 'jest-preset-angular',
   automock: false,
@@ -14,12 +13,10 @@ export default {
       branches: 80,
       functions: 80,
       lines: 80,
-      statements: 80
-    }
+      statements: 80,
+    },
   },
-  moduleDirectories: [
-    "node_modules"
-  ],
+  moduleDirectories: ['node_modules'],
   reporters: [
     'default',
     [
@@ -27,8 +24,8 @@ export default {
       {
         pageTitle: 'Test Report',
         includeFailureMsg: true,
-        includeSuiteFailure: true
-      }
+        includeSuiteFailure: true,
+      },
     ],
     [
       'jest-junit',
@@ -36,8 +33,8 @@ export default {
         suiteName: 'jest tests',
         uniqueOutputName: false,
         classNameTemplate: '{classname}-{title}',
-        titleTemplate: '{classname}-{title}'
-      }
-    ]
-  ]
+        titleTemplate: '{classname}-{title}',
+      },
+    ],
+  ],
 };
