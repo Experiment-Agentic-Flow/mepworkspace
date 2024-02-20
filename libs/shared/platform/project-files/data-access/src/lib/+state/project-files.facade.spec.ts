@@ -84,11 +84,55 @@ describe('ProjectFilesFacade', () => {
     });
   });
 
-  describe('getOrCreateLiveCountImagesFolder', () => {
-    it('should get or create LiveCount Images folder and return its id', async () => {
+  describe('uploadFileToFolderByName', () => {
+    it('should get or create Images folder and upload file to it', async () => {
+      const file = { name: 'test-file-name' } as File;
+      const folderName = 'test-folder-name';
       const projectId = 'test-project-id';
       const parentId = 'test-root-id';
-      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as ProjectResponse);
+      jest
+        .spyOn(projectFilesService, 'getOrCreateFolder')
+        .mockResolvedValue(Promise.resolve({ id: 'test-folder-id' } as FolderResponse));
+      jest.spyOn(projectFilesService, 'uploadFileToConnect').mockResolvedValue(Promise.resolve('test-upload-id'));
+      jest
+        .spyOn(projectFilesService, 'getConnectFileId')
+        .mockResolvedValue(Promise.resolve({ fileId: 'test-file-id' }));
+
+      const result = await subject.uploadFileToFolderByName(file, folderName);
+
+      expect(result).toBe('test-file-id');
+      expect(projectFilesService.getOrCreateFolder).toHaveBeenCalledWith(folderName, projectId, parentId);
+      expect(projectFilesService.uploadFileToConnect).toHaveBeenCalledWith(file, 'test-folder-id');
+      expect(projectFilesService.getConnectFileId).toHaveBeenCalledWith('test-upload-id');
+    });
+
+    it('should do nothing if folder is not found or created successfully', async () => {
+      const file = { name: 'test-file-name' } as File;
+      const folderName = 'test-folder-name';
+      const projectId = 'test-project-id';
+      const parentId = 'test-root-id';
+      projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as ProjectResponse);
+      jest.spyOn(projectFilesService, 'getOrCreateFolder').mockRejectedValue(Promise.reject('test-error'));
+      jest.spyOn(projectFilesService, 'uploadFileToConnect').mockResolvedValue(Promise.resolve('test-upload-id'));
+      jest
+        .spyOn(projectFilesService, 'getConnectFileId')
+        .mockResolvedValue(Promise.resolve({ fileId: 'test-file-id' }));
+
+      const result = await subject.uploadFileToFolderByName(file, folderName);
+
+      expect(result).not.toBe('test-file-id');
+      expect(projectFilesService.getOrCreateFolder).toHaveBeenCalledWith(folderName, projectId, parentId);
+      expect(projectFilesService.uploadFileToConnect).not.toHaveBeenCalled();
+      expect(projectFilesService.getConnectFileId).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getOrCreateFolder', () => {
+    it('should get or create Images folder and return its id', async () => {
+      const folderName = 'test-folder-name';
+      const projectId = 'test-project-id';
+      const parentId = 'test-root-id';
       projectsFacade.selectedProject$ = of({ id: projectId, rootId: parentId } as ProjectResponse);
 
       jest
@@ -97,17 +141,14 @@ describe('ProjectFilesFacade', () => {
 
       const subject = TestBed.inject(ProjectFilesFacade);
 
-      const result = await subject.getOrCreateLiveCountImagesFolder();
+      const result = await subject.getOrCreateFolder(folderName);
 
       expect(result).toBe('test-folder-id');
-      expect(projectFilesService.getOrCreateFolder).toHaveBeenCalledWith(
-        subject.LIVECOUNT_IMAGES_FOLDER_NAME,
-        projectId,
-        parentId
-      );
+      expect(projectFilesService.getOrCreateFolder).toHaveBeenCalledWith(folderName, projectId, parentId);
     });
 
-    it('should return null and show error toast if failed to get or create LiveCount Images folder', async () => {
+    it('should return null and show error toast if failed to get or create Images folder', async () => {
+      const folderName = 'test-folder-name';
       const projectId = 'test-project-id';
       const parentId = 'test-root-id';
 
@@ -117,15 +158,10 @@ describe('ProjectFilesFacade', () => {
 
       const subject = TestBed.inject(ProjectFilesFacade);
 
-      const result = await subject.getOrCreateLiveCountImagesFolder();
+      const result = await subject.getOrCreateFolder(folderName);
 
       expect(result).toBeUndefined();
-      expect(projectFilesService.getOrCreateFolder).toHaveBeenCalledWith(
-        subject.LIVECOUNT_IMAGES_FOLDER_NAME,
-        projectId,
-        parentId
-      );
-
+      expect(projectFilesService.getOrCreateFolder).toHaveBeenCalledWith(folderName, projectId, parentId);
       expect(mepToastService.error).toHaveBeenCalledWith(
         'projectFilesFeature.uploadImagesToConnect.toast.getOrCreateImageFolderError',
         'toastError',

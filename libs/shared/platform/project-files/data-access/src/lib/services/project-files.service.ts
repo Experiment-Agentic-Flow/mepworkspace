@@ -64,6 +64,9 @@ export class ProjectFilesService {
     return this.createFolder(folderName, parentId);
   }
 
+   /**
+    * https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/Search/ListAllSearchResults
+    */
   private getFolder(folderName: string, projectId: string): Promise<FolderResponse> {
     const url = `${this.connectURI}/search?projectId=${projectId}&type=${PARENT_TYPE.folder}&query=${encodeURIComponent(
       folderName
