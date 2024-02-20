@@ -22,13 +22,14 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     private By _byAddTakeoffButton = By.Id("addTakeoffButton");
     private By _byApplyChangesButtonColumnOptionModal = By.Id("submitButton");
+    private By _byCancelButtonDiscardChangesPopup = By.Id("modalCancel");
     private By _byCancelButtonSaveAsPopup = By.CssSelector("div[id=\"new-view-content\"] div button[type=\"button\"]");
     private By _byColumnOptionsButton = By.Id("columnOptionsButton");
     private By _byColumnPickerButton = By.Id("columnPicker");
     private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
     private By _byDeleteViewButtonConfirmationDialog = By.CssSelector("button[id=\"modalSubmit\"]");
-    private By _byEditedTag = By.Id("editedTag");
+    private By _byDiscardChangesButtonDiscardChangesPopup = By.Id("modalSubmit");
     private By _byExpandCollapseIcon = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[class*=dx-datagrid-group]");
     private By _byExpandCollapseIconViewGroupViewSelectorDropdown = By.CssSelector("div[role=\"listbox\"] div[role=\"group\"] div i");
     private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
@@ -47,8 +48,10 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewOptionDeleteView = By.XPath("//span[contains(text(), \"Delete View\")]//ancestor::div[2]");
     private By _byViewOptionSaveAs = By.XPath("//span[contains(text(), \"Save As\")]//ancestor::div[2]");
     private By _byViewOptionsButton = By.CssSelector("dx-button[aria-label=\"more-horizontal\"]");
+    private By _byViewOptionsDiscardChanges = By.XPath("//span[contains(text(), \"Discard Changes\")]//ancestor::div[2]");
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
     private By _byViewSelectorDropdownOptions = By.CssSelector("div[role=\"option\"] div span[class=\"view-name\"]");
+    private By _byViewSelectorDropdownValue = By.CssSelector("div[id=\"viewSelector\"] div ng-select div div div[class=\"ng-value\"]");
 
     #endregion By Elements
 
@@ -57,6 +60,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
 
     public void ClickApplyChangesButtonColumnOptionsModal() => ActionsHelper.Click(_byApplyChangesButtonColumnOptionModal);
+
+    public void ClickCancelButtonInDiscardChangesPopup() => ActionsHelper.Click(_byCancelButtonDiscardChangesPopup);
 
     public void ClickCancelButtonInSaveAsPopup() => ActionsHelper.Click(_byCancelButtonSaveAsPopup);
 
@@ -67,6 +72,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
     public void ClickDeleteViewButtonInConfirmationDialog() => ActionsHelper.Click(_byDeleteViewButtonConfirmationDialog);
+
+    public void ClickDiscardChangesButtonInDiscardChangesPopup() => ActionsHelper.Click(_byDiscardChangesButtonDiscardChangesPopup);
 
     public void ClickExpandCollapseIcon(int index) => ActionsHelper.Click(_byExpandCollapseIcon, index);
 
@@ -157,8 +164,6 @@ namespace MEP.automation.quantityTakeoff.Pages
       }
     }
 
-    public bool IsEditedTagDisplayed() => ActionsHelper.IsElementTextPresent(_byEditedTag, "Edited");
-
     public bool IsSaveViewOptionEnabled()
     {
       string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveAs, "aria-disabled");
@@ -216,6 +221,10 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public string ReturnTakeoffItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCell, "title", index);
 
+    public string ReturnViewSelectorDropdownValue() => ActionsHelper.ReturnText(_byViewSelectorDropdownValue);
+
+    public string ReturnViewSelectorMenuOptionText(int index) => ActionsHelper.ReturnText(_byViewSelectorDropdownOptions, index);
+
     public void SelectDefaultViewFromViewSelectorDropdown()
     {
       ClickViewSelectorDropdown();
@@ -223,6 +232,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     }
 
     public void SelectDeleteViewFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionDeleteView);
+
+    public void SelectDiscardChangesFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionsDiscardChanges);
 
     public void SelectFirstItemInTheTakeoffManagerTable() => ActionsHelper.Click(_byItemGrabber);
 
