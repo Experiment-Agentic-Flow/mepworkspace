@@ -8,7 +8,7 @@ import * as CoreakeoffAction from '../core-takeoff.actions';
 import { getTakeoff } from '../core-takeoff.selectors';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import { TakeoffPanelFacade } from './takeoff-panel.facade';
-import { getIsTakeoffPanelBusy, getIsTakeoffPanelOpen, getIsTakeoffPanelOpenForEdit } from './takeoff-panel.selectors';
+import { getIsTakeoffPanelBusy, getIsTakeoffPanelOpen, getIsTakeoffPanelOpenForEdit, getIsTakeoffPanelOpenForLinking } from './takeoff-panel.selectors';
 
 describe('TakeoffPanelFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -54,6 +54,17 @@ describe('TakeoffPanelFacade', () => {
     const subject = TestBed.inject(TakeoffPanelFacade);
     subject.isTakeoffPanelOpenForEdit$.subscribe((receivedStatus) => (isTakeoffPanelOpenForEditStatus = receivedStatus));
     expect(isTakeoffPanelOpenForEditStatus).toEqual(true);
+  });
+
+  it('isTakeoffPanelOpenForLinking$ should return the panel loaded state', () => {
+    const storeMock = TestBed.inject(MockStore);
+    storeMock.overrideSelector(getIsTakeoffPanelOpenForLinking, true);
+    let isTakeoffPanelOpenForLinkingStatus;
+    const subject = TestBed.inject(TakeoffPanelFacade);
+
+    subject.isTakeoffPanelOpenForLinking$.subscribe((receivedStatus) => (isTakeoffPanelOpenForLinkingStatus = receivedStatus));
+
+    expect(isTakeoffPanelOpenForLinkingStatus).toEqual(true);
   });
 
   describe('commitTakeoff$', () => {

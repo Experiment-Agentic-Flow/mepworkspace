@@ -6,12 +6,14 @@ export interface TakeoffPanelState {
   isTakeoffPanelOpen: boolean;
   isTakeoffPanelBusy: boolean;
   isInEditMode: boolean;
+  isInLinkingMode: boolean;
 }
 
 export const initialPanelState: TakeoffPanelState = {
   isTakeoffPanelOpen: false,
   isTakeoffPanelBusy: false,
   isInEditMode: false,
+  isInLinkingMode: false,
 };
 
 export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
@@ -21,28 +23,39 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     isTakeoffPanelOpen: false,
     isTakeoffPanelBusy: false,
     isInEditMode: false,
+    isInLinkingMode: false,
   })),
   on(TakeoffPanelAction.panelCommitted, (state) => ({
     ...state,
     isTakeoffPanelBusy: true,
   })),
-  on(CoreTakeoffAction.contentLoading, (state) => ({
+  on(CoreTakeoffAction.contentLoading, (state, action) => ({
     ...state,
     isTakeoffPanelBusy: true,
     isTakeoffPanelOpen: true,
     isInEditMode: false,
+    isInLinkingMode: false,
+  })),
+  on(CoreTakeoffAction.contentLoadingForLinking, (state, action) => ({
+    ...state,
+    isTakeoffPanelBusy: true,
+    isTakeoffPanelOpen: true,
+    isInEditMode: false,
+    isInLinkingMode: true,
   })),
   on(CoreTakeoffAction.contentLoadingFailure, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: false,
     isInEditMode: false,
+    isInLinkingMode: false,
   })),
   on(CoreTakeoffAction.contentLoadingForEdit, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: true,
     isInEditMode: true,
+    isInLinkingMode: false,
   })),
   on(CoreTakeoffAction.takeoffCommitFailure, (state) => ({
     ...state,

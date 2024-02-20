@@ -1,11 +1,10 @@
 import { Component, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, combineLatest, from, map, switchMap, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
 import {
   EstimateLineItemSummaryService,
-  PricingUpdateCompleted,
-  PricingUpdateFailed,
+  ManufacturerPriceUpdateStatus,
   ProcurementService,
   StateService,
   SummaryFacade,
@@ -275,11 +274,11 @@ export class SummaryComponent implements CanComponentDeactivate {
     });
     if (pricingUpdateStatus?.progress === 100) {
       this.progressDialogRef?.close();
-      this.toastService.success(this.translocoService.translate(`summaryFeature.${PricingUpdateCompleted.name}`));
+      this.toastService.success(this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`));
     }
-    if (pricingUpdateStatus?.progressText === PricingUpdateFailed.name) {
+    if (pricingUpdateStatus?.progressText === ManufacturerPriceUpdateStatus.PricingUpdateFailed) {
       this.progressDialogRef?.close();
-      this.toastService.error(this.translocoService.translate(`summaryFeature.${PricingUpdateFailed.name}`));
+      this.toastService.error(this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`));
     }
   }
 

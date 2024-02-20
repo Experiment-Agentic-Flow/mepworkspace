@@ -138,13 +138,7 @@ describe('SymbolPointsOverviewComponent', () => {
       expect(component.selectedSymbolPointIds).toEqual(['1', '2']);
     });
 
-    it('should set the correct disabled apply button', () => {
-      createComponent();
-
-      expect(component.disabledApplyButton).toBe(true);
-    });
-
-    it('should set the correct disabled apply button when there are symbol points', () => {
+    it('should set correct hasItemsDataSource when there are symbol points', () => {
       const allSymbolPoints: SymbolPoint[] = [
         { id: '1', name: 'test1', isDefault: true } as SymbolPoint,
         { id: '2', name: 'test2', isDefault: false } as SymbolPoint,
@@ -154,25 +148,25 @@ describe('SymbolPointsOverviewComponent', () => {
       symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
-      expect(component.disabledApplyButton).toBe(false);
+      expect(component.hasItemsDataSource).toBe(true);
     });
 
-    it('should set the correct disabled apply button when there are no symbol points', () => {
+    it('should set correct hasItemsDataSource when there are no symbol points', () => {
       const allSymbolPoints: SymbolPoint[] = [];
 
       symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
-      expect(component.disabledApplyButton).toBe(true);
+      expect(component.hasItemsDataSource).toBe(false);
     });
 
-    it('should set the correct disabled apply button when there are no symbol points for the active tab ', () => {
+    it('should set correct hasItemsDataSource when there are no symbol points for the active tab ', () => {
       const allSymbolPoints: SymbolPoint[] = [{ id: '2', name: 'test2', isDefault: true } as SymbolPoint];
 
       symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
       createComponent();
 
-      expect(component.disabledApplyButton).toBe(true);
+      expect(component.hasItemsDataSource).toBe(false);
     });
 
     it('should sort the symbol points by name', () => {
