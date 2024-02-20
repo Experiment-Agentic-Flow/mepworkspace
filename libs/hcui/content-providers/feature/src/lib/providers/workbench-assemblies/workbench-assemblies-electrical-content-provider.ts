@@ -9,7 +9,7 @@ import {
   ContentProvider,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
+import { AssemblyComponent, LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import {
@@ -47,14 +47,14 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
       switchMap((assembly) => {
         //Only take cached version if it has components, as not the full details are contained in the search results
         if (assembly?.components?.length > 0) {
-          return of(cloneDeep(assembly));
+          return this.assemblyLibrarySearchService.loadAssemblyComponentDetails(cloneDeep(assembly));
         }
         return this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
       }),
       withLatestFrom(of(true)),
       map(([assembly]) => {
         const item: ContentItem = {
-          assemblyType: assembly.assemblyType,
+          assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,

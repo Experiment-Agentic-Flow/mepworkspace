@@ -47,6 +47,20 @@ describe('LibraryTakeoffFacade', () => {
     });
   });
 
+  describe('takeoffRecommendedLibraryContent', () => {
+    it('should dispatch the takeoffRecommendedLibraryContent action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(LibraryTakeoffFacade);
+      subject.takeoffRecommendedLibraryContent('catalog', 'item-id', { id: 'id' } as any);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        LibraryTakeoffAction.takeoffRecommendedLibraryContent({ catalog: 'catalog', itemId: 'item-id', annotationGroup: { id: 'id' } as any})
+      );
+    });
+  });
+
   it('selectedSize$ should return itemSize value', () => {
     const state = { itemSize: 'size' };
     const getSelectedSizeSpy = spyOn(store, 'select').and.callFake((selector) => {

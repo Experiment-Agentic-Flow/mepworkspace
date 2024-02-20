@@ -351,7 +351,9 @@ namespace hcui_e2e.Helpers.Common
             break;
 
           default:
+            _contentSearchPage.IsCountQuantityTextBoxEnabled();
             _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.IsLengthQuantityTextBoxEnabled();
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             break;
         }

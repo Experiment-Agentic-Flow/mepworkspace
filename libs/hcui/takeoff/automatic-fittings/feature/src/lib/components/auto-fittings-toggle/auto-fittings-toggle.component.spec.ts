@@ -1,15 +1,15 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ToggleButtonComponent } from 'libs/shared/user-interface/toggle-button/src/lib/components/toggle-button/toggle-button.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { TakeoffAutoFittingsToggleComponent } from './auto-fittings-toggle.component';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('TakeoffAutoFittingsToggleComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
 
     const coreTakeoffFacadeStub = {
@@ -17,15 +17,15 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
         return of();
       },
     };
-    
-    TestBed.configureTestingModule({
+
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [TakeoffAutoFittingsToggleComponent, MockComponent(ToggleButtonComponent)],
@@ -37,7 +37,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
         },
       ],
     }).compileComponents();
-  }));
+  });
 
   const setupFixture = () => {
     const fixture = TestBed.createComponent(TakeoffAutoFittingsToggleComponent);
@@ -63,7 +63,8 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     toggleFacade.isFittingGenerationEnabled$ = of(true);
     const fixture = setupFixture();
 
-    const toggle = fixture.debugElement.query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
+    const toggle = fixture.debugElement
+      .query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
       .injector.get(ToggleButtonComponent);
 
     expect(toggle.value).toEqual(true);
@@ -74,7 +75,8 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     toggleFacade.isFittingGenerationEnabled$ = of(true);
     const fixture = setupFixture();
 
-    const toggle = fixture.debugElement.query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
+    const toggle = fixture.debugElement
+      .query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
       .injector.get(ToggleButtonComponent);
 
     expect(toggle.labelValue).toEqual('takeoffAutomaticFittings.autoFittingsToggle.automaticFittingsLabel');
@@ -86,7 +88,8 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     spyOn(toggleFacade, 'generateFittingsToggled');
     const fixture = setupFixture();
 
-    const toggle = fixture.debugElement.query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
+    const toggle = fixture.debugElement
+      .query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
       .injector.get(ToggleButtonComponent);
 
     toggle.valueChanged.emit();
