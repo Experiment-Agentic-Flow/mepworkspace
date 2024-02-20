@@ -56,24 +56,22 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.defaultCategory = this.state.selectedCategory;
   }
 
-
   ngOnInit(): void {
-    debugger;
-     window.addEventListener('storage', this.storageEventListener.bind(this));
-     this.state = this.facade.getManageModeSourceState();
-     this.menuItems = [
-       { label: 'Create System', disabled: false },
-       { label: 'Rename System', disabled: this.system === '' },
-       { label: 'Remove System', disabled: this.system === '' },
-     ];
-     this.clearFittingsAndCategories();
-     this.systemInfo$ = of(this.state.systemList);
-     this.fittingsList$ = undefined
-     this.categoryList$ = undefined
-     this.fittingsList = undefined
-     this.defaultCategory = undefined
-     this.system = undefined
-     this.state = undefined;
+    window.addEventListener('storage', this.storageEventListener.bind(this));
+    this.state = this.facade.getManageModeSourceState();
+    this.menuItems = [
+      { label: 'Create System', disabled: false },
+      { label: 'Rename System', disabled: this.system === '' },
+      { label: 'Remove System', disabled: this.system === '' },
+    ];
+    this.clearFittingsAndCategories();
+    this.systemInfo$ = of(this.state.systemList);
+    this.fittingsList$ = undefined
+    this.categoryList$ = undefined
+    this.fittingsList = undefined
+    this.defaultCategory = undefined
+    this.system = undefined
+    this.state = undefined;
    }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -90,11 +88,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   onValueChanged(e: any) {
-    debugger;
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
 
     this.state.selectedSystem = e.value;
+    this.system = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
@@ -152,7 +150,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   onCategoryChanged(e: any) {
-    debugger;
     if(e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
 
@@ -163,9 +160,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList = result;
     this.fittingsList$ = of(result);
     this.state.selectedCategory = e.value;
+    this.defaultCategory = e.value;
     this.updateState();
   }
-
 
   handleContextMenuItem(item: string) {
     const scope = this.isSystemSource
