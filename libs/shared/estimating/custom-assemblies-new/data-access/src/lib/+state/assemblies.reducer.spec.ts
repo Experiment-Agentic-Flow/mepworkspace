@@ -30,7 +30,6 @@ describe('Assemblies Reducer', () => {
       saveListStatus: ListStatusMode.None,
       topazItems: [],
       isSpinnerVisible: false,
-      isRootListsLoaded: false,
       expandedListsKeys: [],
       assemblies: [],
       assembliesLoaded: false,
@@ -370,76 +369,6 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(initialState, createAssemblyAction);
       expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [], topazItems: [] });
-    });
-  });
-
-  describe('createAssemblySuccess', () => {
-    // it('should put creator initialization on true', () => {
-    //   initialState.isCreatorInitialized = false;
-
-    //   const newState = reducer(initialState, AssembliesActions.createAssemblySuccess);
-    //   expect(newState).toEqual({ ...initialState, isCreatorInitialized: true });
-    // });
-  });
-
-  describe('deleteAssemblyItemSuccess', () => {
-    it('should remove deleted assembly from state', () => {
-      const assemblyItems: AssemblyItem[] = [
-        {
-          id: '1',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-          topazId: '1topazId',
-        },
-        {
-          id: '2',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-          topazId: '2topazId',
-        },
-      ];
-
-      initialState.assemblyItems = assemblyItems;
-      const action = AssembliesActions.deleteAssemblyItemSuccess({ id: '2' });
-      const newState = reducer(initialState, action);
-
-      expect(newState).toEqual({
-        ...initialState,
-        assemblyItems: [
-          {
-            id: '1',
-            base: CalculationBaseType.Count,
-            quantity: 4,
-            topazId: '1topazId',
-          },
-        ],
-      });
-    });
-
-    it('should keep the assembly item list if deleted assembly was not found', () => {
-      const assemblyItems: AssemblyItem[] = [
-        {
-          id: '1',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-          topazId: '1topazId',
-        },
-        {
-          id: '2',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-          topazId: '2topazId',
-        },
-      ];
-
-      initialState.assemblyItems = assemblyItems;
-      const action = AssembliesActions.deleteAssemblyItemSuccess({ id: '3' });
-      const newState = reducer(initialState, action);
-
-      expect(newState).toEqual({
-        ...initialState,
-        assemblyItems,
-      });
     });
   });
 
@@ -877,9 +806,14 @@ describe('Assemblies Reducer', () => {
     it('should set isSpinnerVisible to true', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
+      const replaceAssemblyRequest = {
+        description: 'description',
+        listId: 'listId'
+      };
+
       const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
-        destinationListId: '2',
+        moveRequest: replaceAssemblyRequest,
       });
       const newState = reducer(state, action);
 

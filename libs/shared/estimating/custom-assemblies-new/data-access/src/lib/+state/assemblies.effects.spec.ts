@@ -11,7 +11,8 @@ import {
   ContentList,
   MeasureType,
   TopazItem,
-  ListCategories
+  ListCategories,
+  ReplaceAssemblyRequest
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -464,16 +465,16 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess() });
+      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({assemblyId: 'dummy', items: [] }) });
 
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.loadAssemblyItemsSuccess$).toSatisfyOnFlush(() => {
         expect(effect.loadAssemblyItemsSuccess$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess() })
+          hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({assemblyId: 'dummy', items: [] }) })
         );
 
-        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
+        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder-new']);
       });
     });
   });
@@ -600,44 +601,18 @@ describe('AssembliesEffects', () => {
   //   });
   // });
 
-  // describe('createAssembly$', () => {
-  //   it('should dispatch createAssemblySuccess on success and call service to createAssembly', () => {
-  //     const serviceSpy = jest.spyOn(assetManagerService, 'createAssembly').mockReturnValue(of(true));
-
-  //     actions$ = hot('-a-|', { a: AssembliesActions.createAssembly });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-
-  //     expect(effect.createAssembly$).toSatisfyOnFlush(() => {
-  //       expect(effect.createAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.createAssemblySuccess() }));
-  //       expect(serviceSpy).toHaveBeenCalled();
-  //     });
-  //   });
-
-  //   it('should dispatch createAssemblyFailure on error', () => {
-  //     jest.spyOn(assetManagerService, 'createAssembly').mockReturnValue(cold('#', {}, 'error'));
-
-  //     actions$ = hot('-a-|', { a: AssembliesActions.createAssembly() });
-
-  //     const effect = TestBed.inject(AssembliesEffects);
-  //     expect(effect.createAssembly$).toBeObservable(
-  //       hot('-a-|', { a: AssembliesActions.createAssemblyFailure({ error: 'error' }) })
-  //     );
-  //   });
-  // });
-
-  describe('createAssemblySuccess$', () => {
+  describe('createAssembly$', () => {
     it('should redirect to assembly-builder', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.createAssemblySuccess() });
+      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly() });
 
       const effect = TestBed.inject(AssembliesEffects);
 
-      expect(effect.createAssemblySuccess$).toSatisfyOnFlush(() => {
-        expect(effect.createAssemblySuccess$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.createAssemblySuccess() })
+      expect(effect.createAssembly$).toSatisfyOnFlush(() => {
+        expect(effect.createAssembly$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.createAssembly() })
         );
 
         expect(routerSpy).toHaveBeenCalledWith(['assembly-builder-new']);
@@ -1044,7 +1019,15 @@ describe('AssembliesEffects', () => {
   describe('moveAssembly', () => {
     it('should dispatch an action to moveAssemblySuccess after move assembly to other location', () => {
       const serviceStub = TestBed.inject(AssembliesService);
-      const serviceSpy = jest.spyOn(serviceStub, 'moveAssembly').mockReturnValue(of(200));
+      const replaceAssemblyRequest : ReplaceAssemblyRequest = {
+        description: 'description',
+        listId: 'listId'
+      };
+      const expectedAssembly = {
+        id: 'dummyId',
+        description: 'dummyDescription',
+      } as Assembly;
+      const serviceSpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(expectedAssembly));
 
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'success');
@@ -1054,7 +1037,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
-          destinationListId: 'listId',
+          moveRequest: replaceAssemblyRequest
         }),
       });
 
@@ -1064,14 +1047,18 @@ describe('AssembliesEffects', () => {
             a: AssembliesActions.moveAssemblySuccess({ assemblyId: 'id' }),
           })
         );
-        expect(serviceSpy).toHaveBeenCalledWith('id', 'listId');
+        expect(serviceSpy).toHaveBeenCalledWith('id', replaceAssemblyRequest);
         expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
       });
     });
 
     it('should dispatch an action to updateAssemblyLocationFailure on error from server', () => {
       const serviceStub = TestBed.inject(AssembliesService);
-      const serviceSpy = jest.spyOn(serviceStub, 'moveAssembly').mockReturnValue(cold('#', {}, 'error'));
+      const serviceSpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(cold('#', {}, 'error'));
+      const replaceAssemblyRequest : ReplaceAssemblyRequest = {
+        description: 'description',
+        listId: 'listId'
+      };
 
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
@@ -1081,7 +1068,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.moveAssembly({
           assemblyId: 'id',
-          destinationListId: 'listId',
+          moveRequest: replaceAssemblyRequest,
         }),
       });
 

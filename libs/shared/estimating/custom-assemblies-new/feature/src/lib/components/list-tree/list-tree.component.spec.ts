@@ -1017,12 +1017,16 @@ describe('ListTreeComponent', () => {
       const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const assemblyItem = { id: '12323' } as Assembly;
       const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 1, toIndex: 0 };
+      const expectedMoveRequest = {
+        description: undefined,
+        listId: 'destinationList'
+      };
 
       jest.spyOn(assembliesFacade, 'moveAssembly');
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenNthCalledWith(1, '12323', 'destinationList');
+      expect(assembliesFacade.moveAssembly).toHaveBeenNthCalledWith(1, '12323', expectedMoveRequest);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 

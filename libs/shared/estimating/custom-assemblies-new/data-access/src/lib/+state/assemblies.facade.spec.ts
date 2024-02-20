@@ -9,6 +9,7 @@ import {
   SplitterConfig,
   TopazItem,
   ListCategories,
+  ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -30,7 +31,6 @@ describe('AssembliesFacade', () => {
     saveListStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    isRootListsLoaded: false,
     expandedListsKeys: [],
     assemblies: [],
     assembliesLoaded: false,
@@ -139,25 +139,6 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteList({ listId: '123456' }));
   });
 
-  it('addAssemblyItemIn3D should dispatch addAssemblyItemIn3D action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const topazItem: TopazItem = {
-      itemDescription: 'Item description 1',
-      size: '1/2',
-      price: 250,
-      labor: 12,
-      priceUnit: 1,
-      laborUnit: 10,
-      id: '11',
-      measureType: MeasureType.Count,
-      hasMateria3DImage: false,
-    };
-
-    subject.addAssemblyItemIn3D(topazItem);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItemIn3D({ item: topazItem }));
-  });
-
   it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
     const subject = TestBed.inject(AssembliesFacade);
 
@@ -264,17 +245,6 @@ describe('AssembliesFacade', () => {
       subject.deleteAssemblyItem(assemblyId);
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
-    });
-  });
-
-  describe('deleteAssemblyItemSuccess', () => {
-    it('should dispatch an action to delete assembly item success', () => {
-      const subject = TestBed.inject(AssembliesFacade);
-
-      const assemblyId = 'test';
-      subject.deleteAssemblyItemSuccess(assemblyId);
-
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItemSuccess({ id: assemblyId }));
     });
   });
 
@@ -394,12 +364,16 @@ describe('AssembliesFacade', () => {
   describe('moveAssembly', () => {
     it(`should dispatch an action to move Assembly`, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      subject.moveAssembly('assemblyId', 'destinationListId');
+      const moveRequest = {
+        listId: 'newListId',
+      } as ReplaceAssemblyRequest;
+
+      subject.moveAssembly('assemblyId', moveRequest);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
           assemblyId: 'assemblyId',
-          destinationListId: 'destinationListId',
+          moveRequest
         })
       );
     });
