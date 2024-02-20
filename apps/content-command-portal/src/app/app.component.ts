@@ -18,6 +18,10 @@ export class AppComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-
+    if (!this.stateService.isAuthenticated) {
+      console.log('redirecting to TID login');
+      console.log(this.stateService.isAuthenticated);
+      this.identityService.navigateToTIDLogin(location.origin);
+    }
   }
 }

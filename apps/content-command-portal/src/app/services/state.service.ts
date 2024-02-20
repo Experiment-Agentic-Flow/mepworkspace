@@ -7,7 +7,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 export class StateService {
   public isAuthenticated$: Observable<boolean>;
 
-  private subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
+  private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
 
   constructor()
   {
