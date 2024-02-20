@@ -76,6 +76,12 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       Assert.False(_takeoffManagerTablePage.IsSaveViewOptionEnabled());
     }
 
+    [Then(@"the Save Changes option is disabled")]
+    public void ThenTheSaveChangesOptionIsDisabled()
+    {
+      Assert.False(_takeoffManagerTablePage.IsSaveChangesOptionEnabled());
+    }
+
     [Then(@"the view creation success toast is displayed, and the new view is available in the My Views list")]
     public void ThenTheViewCreationSuccessToastIsDisplayedAndTheNewViewIsAvailableInTheMyViewsList()
     {
@@ -85,6 +91,15 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       _takeoffManagerTablePage.ClickViewSelectorDropdown();
       _takeoffManagerTablePage.ExpandMyViewsGroupInViewsSelectorDropdown();
       Assert.Contains(ViewName, _takeoffManagerTablePage.ReturnListOfViewOptionsFromMyViewsGroup());
+    }
+
+    [Then(@"the view changes are saved, and the view changes success toast is displayed")]
+    public void ThenTheViewChangesAreSavedAndTheViewChangesSuccessToastIsDisplayed()
+    {
+      Assert.Equal($"Changes have been saved to \"{_takeoffManagerTablePage.ReturnCurrentViewName()}\" view.", _toastsPage.ReturnToastMessage());
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
+      _takeoffManagerTableHelper.DeleteTheCurrentView();
     }
 
     [When(@"enters a name for the new view, and clicks the Cancel button in the Save New View dialog")]
@@ -107,6 +122,13 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     {
       _takeoffManagerTablePage.ClickViewOptionsButton();
       _takeoffManagerTablePage.SelectSaveAsFromViewOptionsMenu();
+    }
+
+    [When(@"the estimator clicks the View Options button, and selects the Save Changes option")]
+    public void WhenTheEstimatorClicksTheViewOptionsButtonAndSelectsTheSaveChangesOption()
+    {
+      _takeoffManagerTablePage.ClickViewOptionsButton();
+      _takeoffManagerTablePage.SelectSaveChangesFromViewOptionsMenu();
     }
   }
 }

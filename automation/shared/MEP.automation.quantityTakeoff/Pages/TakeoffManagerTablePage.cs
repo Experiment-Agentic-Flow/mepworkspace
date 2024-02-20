@@ -46,6 +46,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewNameTextInputSaveAsPopup = By.CssSelector("input[placeholder=\"Enter View Name\"]");
     private By _byViewOptionDeleteView = By.XPath("//span[contains(text(), \"Delete View\")]//ancestor::div[2]");
     private By _byViewOptionSaveAs = By.XPath("//span[contains(text(), \"Save As\")]//ancestor::div[2]");
+    private By _byViewOptionSaveChanges = By.XPath("//span[contains(text(), \"Save Changes\")]//ancestor::div[2]");
     private By _byViewOptionsButton = By.CssSelector("dx-button[aria-label=\"more-horizontal\"]");
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
     private By _byViewSelectorDropdownOptions = By.CssSelector("div[role=\"option\"] div span[class=\"view-name\"]");
@@ -173,6 +174,20 @@ namespace MEP.automation.quantityTakeoff.Pages
       }
     }
 
+    public bool IsSaveChangesOptionEnabled()
+    {
+      string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveChanges, "aria-disabled");
+
+      if (ariaDisabled == "true")
+      {
+        return false;
+      }
+      else
+      {
+        return true;
+      }
+    }
+
     public bool IsTextInputGridCellEnabled(string textInputGridCellDataTestFieldAttributeValue, int index)
     {
       By byTextInputCell = By.CssSelector($"div[data-test-field^='{textInputGridCellDataTestFieldAttributeValue}']");
@@ -227,6 +242,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void SelectFirstItemInTheTakeoffManagerTable() => ActionsHelper.Click(_byItemGrabber);
 
     public void SelectSaveAsFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionSaveAs);
+
+    public void SelectSaveChangesFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionSaveChanges);
 
     public void WaitForItemTypeDropDownCellToBeVisible() => WaitHelper.WaitUntilAllElementsArePresent(_byItemTypeSelected);
 

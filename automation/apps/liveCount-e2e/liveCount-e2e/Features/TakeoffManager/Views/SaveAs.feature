@@ -29,3 +29,19 @@ Scenario: When there are no modifications to the current view, the "Save As" opt
   When the estimator clicks the View Options button
   Then the Save As option is disabled
 
+
+Scenario: Modifications to the system view cannot be saved
+	Given the estimator for LcSelenium has logged in
+  And performed a takeoff for a Window-based Item with manually entered quantity values
+  And hidden the Count column from the Default view
+  When the estimator clicks the View Options button
+  Then the Save Changes option is disabled
+
+
+Scenario: Save any modifications made to the current user-defined view
+  Given the estimator for LcSelenium has logged in
+  And performed a takeoff for a Window-based Item with manually entered quantity values
+  And removed the ItemType grouping from the default view, and saved it as a new view
+  And hidden the Count column from the Default view
+  When the estimator clicks the View Options button, and selects the Save Changes option
+  Then the view changes are saved, and the view changes success toast is displayed
