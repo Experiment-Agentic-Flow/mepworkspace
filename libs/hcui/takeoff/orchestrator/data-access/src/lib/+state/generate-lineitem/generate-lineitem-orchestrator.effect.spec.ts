@@ -677,6 +677,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         description: pipeDescription,
         itemId: 'item-id',
         itemType: 'item-type',
+        installationType: 'installation-type',
         manufacturer: 'manufacturer',
         pricing: {
           price: 4.7,
@@ -744,6 +745,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               isAssembly: undefined,
               itemId: 'item-id',
               itemType: 'item-type',
+              installationType: 'installation-type',
               labor: 3,
               laborQuantity: undefined,
               laborTotal: 22.7,
