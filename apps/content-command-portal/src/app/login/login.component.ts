@@ -35,6 +35,7 @@ export class LoginComponent implements OnInit {
         console.log('code in params');
         this.stateService.setIsAuthenticated(true);
         console.log(this.stateService.isAuthenticated);
+        this.router.navigateByUrl('/');
       }
       else {
         console.log('code not in params');

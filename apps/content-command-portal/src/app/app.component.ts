@@ -10,7 +10,10 @@ import { IdentityService } from './services/identity.service';
 })
 export class AppComponent implements OnInit {
   title = 'content-command-portal';
+  ngOnInit(): void {
 
+  }
+/*
   constructor(
     public stateService: StateService,
     public identityService: IdentityService
@@ -23,5 +26,5 @@ export class AppComponent implements OnInit {
       console.log(this.stateService.isAuthenticated);
       this.identityService.navigateToTIDLogin(location.origin);
     }
-  }
+  }*/
 }
