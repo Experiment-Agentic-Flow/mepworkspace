@@ -1,31 +1,27 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { ImageAnnotationProcessor } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { UploadImageToConnectComponent } from './upload-image-to-connect.component';
+import { AddImageComponent } from './add-image.component';
 
-describe('UploadImageToConnectComponent', () => {
-  let component: UploadImageToConnectComponent;
-  let fixture: ComponentFixture<UploadImageToConnectComponent>;
-  let projectFilesFacade: ProjectFilesFacade;
+describe('AddImageComponent', () => {
+  let component: AddImageComponent;
+  let fixture: ComponentFixture<AddImageComponent>;
+  let imageAnnotationProcessor: ImageAnnotationProcessor;
   let mepToastService: MepToastService;
 
   beforeEach(() => {
     component = undefined;
 
+    imageAnnotationProcessor = MockService(ImageAnnotationProcessor);
+    imageAnnotationProcessor.uploadFile = jasmine
+      .createSpy('ImageAnnotationProcessor.uploadFile')
+      .and.resolveTo(Promise.resolve('connect-file-id'));
+
     mepToastService = MockService(MepToastService);
     spyOnAllFunctions(mepToastService);
-
-    projectFilesFacade = MockService(ProjectFilesFacade);
-    spyOnAllFunctions(projectFilesFacade);
-    projectFilesFacade.getOrCreateLiveCountImagesFolder = jasmine
-      .createSpy('ProjectFilesFacade.getOrCreateLiveCountImagesFolder')
-      .and.resolveTo('folder-id');
-    projectFilesFacade.uploadFileToConnect = jasmine
-      .createSpy('ProjectFilesFacade.uploadFileToConnect')
-      .and.resolveTo({ connectFileIdPromise: Promise.resolve('connect-file-id') });
 
     TestBed.configureTestingModule({
       imports: [
@@ -37,16 +33,16 @@ describe('UploadImageToConnectComponent', () => {
           },
         }),
       ],
-      declarations: [UploadImageToConnectComponent],
+      declarations: [AddImageComponent],
       providers: [
-        { provide: ProjectFilesFacade, useValue: projectFilesFacade },
+        { provide: ImageAnnotationProcessor, useValue: imageAnnotationProcessor },
         { provide: MepToastService, useValue: mepToastService },
       ],
     });
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(UploadImageToConnectComponent);
+    fixture = TestBed.createComponent(AddImageComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -60,7 +56,7 @@ describe('UploadImageToConnectComponent', () => {
   it('should have accepted files extensions', () => {
     createComponent();
 
-    expect(component.acceptedFilesExtensionsSting).toEqual('.png,.jpg,.jpeg');
+    expect(component.acceptedFilesExtensionsString).toEqual('.png,.jpg,.jpeg');
   });
 
   describe('ngOnChanges()', () => {
@@ -70,7 +66,7 @@ describe('UploadImageToConnectComponent', () => {
       const clickSpy = spyOn(component.fileInput.nativeElement, 'click');
 
       const simpleChanges: SimpleChanges = {
-        isOpenFilesBrowser: new SimpleChange(false, true, true),
+        isOpen: new SimpleChange(false, true, true),
       };
       component.ngOnChanges(simpleChanges);
 
@@ -83,7 +79,7 @@ describe('UploadImageToConnectComponent', () => {
       const clickSpy = spyOn(component.fileInput.nativeElement, 'click');
 
       const simpleChanges: SimpleChanges = {
-        isOpenFilesBrowser: new SimpleChange(false, false, true),
+        isOpen: new SimpleChange(false, false, true),
       };
       component.ngOnChanges(simpleChanges);
 
@@ -95,16 +91,15 @@ describe('UploadImageToConnectComponent', () => {
     it('should emit close event', async () => {
       createComponent();
 
-      const eventEmitSpy = spyOn(component.onCloseFilesBrowser, 'emit');
+      const closeSpy = spyOn(component.onClose, 'emit');
 
       await component.onOpenFiles({ target: { files: [new File([], 'file.png')] } } as any);
 
-      expect(eventEmitSpy).toHaveBeenCalledOnceWith();
+      expect(closeSpy).toHaveBeenCalled();
     });
 
     it('should display toaster if selected files has un-accepted extension', async () => {
       createComponent();
-
       await component.onOpenFiles({ target: { files: [new File([], 'file.txt')] } } as any);
 
       expect(mepToastService.warning).toHaveBeenCalledOnceWith(
@@ -117,7 +112,7 @@ describe('UploadImageToConnectComponent', () => {
 
       await component.onOpenFiles({ target: {} } as any);
 
-      expect(projectFilesFacade.getOrCreateLiveCountImagesFolder).not.toHaveBeenCalled();
+      expect(imageAnnotationProcessor.uploadFile).not.toHaveBeenCalled();
     });
 
     it('should upload file to connect', async () => {
@@ -132,8 +127,7 @@ describe('UploadImageToConnectComponent', () => {
 
       await component.onOpenFiles(event);
 
-      expect(projectFilesFacade.getOrCreateLiveCountImagesFolder).toHaveBeenCalledOnceWith();
-      expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledOnceWith(file, 'folder-id');
+      expect(imageAnnotationProcessor.uploadFile).toHaveBeenCalledOnceWith(file);
     });
 
     it('should emit image uploaded event', async () => {
@@ -167,39 +161,17 @@ describe('UploadImageToConnectComponent', () => {
 
       expect(input.value).toEqual('');
     });
-
-    it('should do nothing if folder id is not provided', async () => {
-      createComponent();
-
-      const onImageUploadedSpy = spyOn(component.onImageUploaded, 'emit');
-
-      projectFilesFacade.getOrCreateLiveCountImagesFolder = jasmine
-        .createSpy('ProjectFilesFacade.getOrCreateLiveCountImagesFolder')
-        .and.resolveTo(null);
-
-      const file = new File([], 'file.png');
-      const input = {
-        value: 'File list',
-        files: [file] as any,
-      } as HTMLInputElement;
-      const event = { target: input as EventTarget } as Event;
-
-      await component.onOpenFiles(event);
-
-      expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
-      expect(onImageUploadedSpy).not.toHaveBeenCalled();
-    });
   });
 
   describe('onCancel()', () => {
     it('should emit close event', () => {
       createComponent();
 
-      const eventEmitSpy = spyOn(component.onCloseFilesBrowser, 'emit');
+      const closeSpy = spyOn(component.onClose, 'emit');
 
       component.onCancel();
 
-      expect(eventEmitSpy).toHaveBeenCalledOnceWith();
+      expect(closeSpy).toHaveBeenCalledOnceWith();
     });
   });
 });

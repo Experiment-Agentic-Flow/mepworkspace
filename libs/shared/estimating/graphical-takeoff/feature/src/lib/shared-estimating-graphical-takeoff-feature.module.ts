@@ -31,6 +31,7 @@ import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
+import { AddImageComponent } from './components/add-image/add-image.component';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
@@ -99,27 +100,28 @@ import { featureScopeFactory } from './transloco.scope';
     SharedPlatformProjectFilesFeatureModule,
   ],
   declarations: [
+    AddImageComponent,
     CanvasComponent,
     CanvasContextMenuComponent,
-    MainGraphicalTakeoffComponent,
-    MainGraphicalTakeoffToolbarComponent,
+    CanvasNavigationToolbarComponent,
+    CanvasToolbarComponent,
+    CompareDrawingsComponent,
+    CompareDrawingsListComponent,
+    CompareDrawingsToolbarComponent,
     DetachedGraphicalTakeoffComponent,
     DetachedGraphicalTakeoffToolbarComponent,
-    FiltersAndViewsPanelComponent,
-    DrawingsListPanelComponent,
-    CanvasToolbarComponent,
-    CanvasNavigationToolbarComponent,
-    HoverPanelComponent,
-    CompareDrawingsComponent,
     DrawingCompareSidePanelComponent,
+    DrawingsListPanelComponent,
+    ExportOverlayPopupComponent,
+    FiltersAndViewsPanelComponent,
+    HoverPanelComponent,
+    MainGraphicalTakeoffComponent,
+    MainGraphicalTakeoffToolbarComponent,
+    OverlaySettingsComponent,
+    RenameDrawingComponent,
+    RenameDrawingMenuComponent,
     SavedOverlaysComponent,
     SaveOverlayModalComponent,
-    CompareDrawingsToolbarComponent,
-    CompareDrawingsListComponent,
-    ExportOverlayPopupComponent,
-    OverlaySettingsComponent,
-    RenameDrawingMenuComponent,
-    RenameDrawingComponent,
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [

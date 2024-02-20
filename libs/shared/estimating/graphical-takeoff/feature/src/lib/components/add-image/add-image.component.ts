@@ -1,31 +1,30 @@
 import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { ImageAnnotationProcessor } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-upload-image-to-connect',
-  templateUrl: './upload-image-to-connect.component.html',
-  styleUrls: ['./upload-image-to-connect.component.scss'],
+  selector: 'mep-add-image',
+  templateUrl: './add-image.component.html',
 })
-export class UploadImageToConnectComponent implements OnChanges {
+export class AddImageComponent implements OnChanges {
   @ViewChild('fileInput') fileInput: ElementRef<HTMLInputElement>;
 
-  @Input({ required: true }) isOpenFilesBrowser = false;
-  @Output() onCloseFilesBrowser = new EventEmitter();
+  @Input({ required: true }) isOpen = false;
+  @Output() onClose = new EventEmitter();
   @Output() onImageUploaded = new EventEmitter<string>();
 
   private readonly acceptedFilesExtensions: string[] = ['.png', '.jpg', '.jpeg'];
-  readonly acceptedFilesExtensionsSting = this.acceptedFilesExtensions.join(',');
+  readonly acceptedFilesExtensionsString = this.acceptedFilesExtensions.join(',');
 
   constructor(
-    private projectFilesFacade: ProjectFilesFacade,
+    private imageAnnotationProcessor: ImageAnnotationProcessor,
     private mepToastService: MepToastService,
     private translocoService: TranslocoService
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes?.isOpenFilesBrowser?.currentValue) {
+    if (changes?.isOpen?.currentValue) {
       this.fileInput?.nativeElement?.click();
     }
   }
@@ -38,11 +37,8 @@ export class UploadImageToConnectComponent implements OnChanges {
       const fileExtension = imageFile.name.split('.').pop().toLowerCase();
 
       if (this.acceptedFilesExtensions.includes('.' + fileExtension)) {
-        const folderId = await this.projectFilesFacade.getOrCreateLiveCountImagesFolder();
-        if (folderId) {
-          const { connectFileIdPromise } = await this.projectFilesFacade.uploadFileToConnect(imageFile, folderId);
-          const connectFileId = await connectFileIdPromise;
-
+        const connectFileId = await this.imageAnnotationProcessor.uploadFile(imageFile);
+        if (connectFileId) {
           this.onImageUploaded.emit(connectFileId);
         }
 
@@ -56,10 +52,10 @@ export class UploadImageToConnectComponent implements OnChanges {
       }
     }
 
-    this.onCloseFilesBrowser.emit();
+    this.onClose.emit();
   }
 
   onCancel() {
-    this.onCloseFilesBrowser.emit();
+    this.onClose.emit();
   }
 }
