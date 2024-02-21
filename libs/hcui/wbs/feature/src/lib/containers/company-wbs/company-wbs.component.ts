@@ -61,12 +61,12 @@ export class CompanyWbsComponent {
     });
   }
 
-  sortWbsByNameAndIndustry(list) {
+  sortWbsByNameAndIndustry(list: { id: string; name: string; industry: DiscriminatorIndustry }[]) {
     list.sort((a, b) => {
-      if (a.treeName === b.treeName) {
+      if (a.name === b.name) {
         return a.industry.localeCompare(b.industry);
       }
-      return a.treeName.localeCompare(b.treeName);
+      return a.name.localeCompare(b.name);
     });
   }
 }

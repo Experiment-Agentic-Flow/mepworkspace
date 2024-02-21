@@ -10,6 +10,7 @@ import { WbsStateService, WbsReferenceData, WbsFacade } from '@hcworkspace/hcui/
 import { of } from 'rxjs';
 import { DiscriminatorIndustry, CompanySettings, RegionalSettings } from '@hcworkspace/data-models/estimate-models';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
+
 describe('CompanyWbsComponent', () => {
   @Component({
     selector: 'mep-wbs-category-grid',
@@ -81,173 +82,140 @@ describe('CompanyWbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
-    it('ngOnInit() should set the grid options', () => {
-      const columns = [
-        {
-          dataField: 'name_test',
-          caption: 'caption',
-          cssClass: 'read-only-cell',
-          allowSorting: false,
-          allowSearch: false,
-          allowFiltering: false,
-        },
-        {
-          dataField: 'industry_test',
-          caption: 'caption',
-          cssClass: 'read-only-cell',
-          allowSorting: false,
-          allowSearch: false,
-          allowFiltering: false,
-        },
-      ];
-      const wbsCategoryGridConfig: WbsCategoryGridConfig = TestBed.inject(WbsCategoryGridConfig);
-      wbsCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
-        columns: columns,
-        editing: {
-          mode: 'cell',
-        },
-        dataSource: <any>{},
-      });
-
-      const fixture = TestBed.createComponent(CompanyWbsComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      expect(wbsCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
-      expect(component.gridOptions.columns.length).toEqual(columns.length);
-      expect(component.gridOptions.columns).toEqual(columns);
+  it('should set the grid options', () => {
+    const columns = [
+      {
+        dataField: 'name_test',
+        caption: 'caption',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowSearch: false,
+        allowFiltering: false,
+      },
+      {
+        dataField: 'industry_test',
+        caption: 'caption',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowSearch: false,
+        allowFiltering: false,
+      },
+    ];
+    const wbsCategoryGridConfig: WbsCategoryGridConfig = TestBed.inject(WbsCategoryGridConfig);
+    wbsCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+      columns: columns,
+      editing: {
+        mode: 'cell',
+      },
+      dataSource: <any>{},
     });
 
-    it('ngOnInit() should filter the list by region and tier', () => {
-      const wbsReferenceData = [
-        <WbsReferenceData>{
-          color: 'red',
-          forestId: 'forestId',
-          id: 'id',
-          industry: DiscriminatorIndustry.Electrical,
-          region: 'UK',
-          tier: Tier.Pro,
-          treeId: 'treeId',
-          treeName: 'WorkBreakdown',
-        },
-        <WbsReferenceData>{
-          color: 'red',
-          forestId: 'forestId',
-          id: 'id',
-          industry: DiscriminatorIndustry.Mechanical,
-          region: 'UK',
-          tier: Tier.Pro,
-          treeId: 'treeId',
-          treeName: 'WorkBreakdown1',
-        },
-      ];
+    const fixture = TestBed.createComponent(CompanyWbsComponent);
+    const component = fixture.componentInstance;
 
-      const wbsFacade = TestBed.inject(WbsFacade);
+    fixture.detectChanges();
 
-      const region = 'US';
-      const tier = Tier.Pro;
-      const featureProFixedWBS = true;
-      const companySettings: CompanySettings =  {
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        tenant: '',
-        regionSettings: new RegionalSettings,
-        isEditMode: false,
-        selectedIndustries: []
-      };
-
-      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-
-      spyOnProperty(TestBed.inject(WbsStateService), 'companySettings$').and.returnValue(of(companySettings));
-      spyOnProperty(TestBed.inject(WbsStateService), 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
-      spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(of(wbsReferenceData));
-      const fixture = TestBed.createComponent(CompanyWbsComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      const wbsList: { id: string; name: string; industry: DiscriminatorIndustry }[] = wbsReferenceData.map((wbs) => ({
-        id: wbs.id,
-        name: wbs.treeName,
-        industry: wbs.industry as DiscriminatorIndustry
-      }));
-
-      expect(component.gridOptions).toBeDefined();
-      expect(component.wbsList).toEqual(wbsList);
-      expect(component.gridOptions.dataSource).toBeDefined();
-      expect(wbsFacade.getRegionalWbsReferenceDataByTier).toHaveBeenCalledWith(region, tier);
-    });
+    expect(wbsCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
+    expect(component.gridOptions.columns.length).toEqual(columns.length);
+    expect(component.gridOptions.columns).toEqual(columns);
   });
 
-  it('should sort WbsReferenceData list by name and industry', () => {
-    const component = TestBed.createComponent(CompanyWbsComponent).componentInstance;
-
-    const list: WbsReferenceData[] = [
-      {
+  it('should filter the list by region and tier', () => {
+    const wbsReferenceData = [
+      <WbsReferenceData>{
         color: 'red',
         forestId: 'forestId',
         id: 'id',
-        treeName: 'WorkBreakdown1',
+        industry: DiscriminatorIndustry.Electrical,
+        region: 'UK',
+        tier: Tier.Pro,
+        treeId: 'treeId',
+        treeName: 'WorkBreakdown',
+      },
+      <WbsReferenceData>{
+        color: 'red',
+        forestId: 'forestId',
+        id: 'id',
         industry: DiscriminatorIndustry.Mechanical,
         region: 'UK',
         tier: Tier.Pro,
         treeId: 'treeId',
-      },
-      {
-        color: 'red',
-        forestId: 'forestId',
-        id: 'id',
         treeName: 'WorkBreakdown1',
-        industry: DiscriminatorIndustry.Electrical,
-        region: 'UK',
-        tier: Tier.Pro,
-        treeId: 'treeId',
-      },
-      {
-        color: 'red',
-        forestId: 'forestId',
-        id: 'id',
-        treeName: 'WorkBreakdown2',
-        industry: DiscriminatorIndustry.Electrical,
-        region: 'UK',
-        tier: Tier.Pro,
-        treeId: 'treeId',
       },
     ];
 
-    const sortedList: WbsReferenceData[] = [
+    const wbsFacade = TestBed.inject(WbsFacade);
+
+    const region = 'US';
+    const tier = Tier.Pro;
+    const featureProFixedWBS = true;
+    const companySettings: CompanySettings = {
+      region: 'US',
+      industry: DiscriminatorIndustry.Electrical,
+      tenant: '',
+      regionSettings: new RegionalSettings,
+      isEditMode: false,
+      selectedIndustries: []
+    };
+
+    spyOnProperty(TestBed.inject(WbsStateService), 'companySettings$').and.returnValue(of(companySettings));
+    spyOnProperty(TestBed.inject(WbsStateService), 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
+    spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(of(wbsReferenceData));
+
+    const fixture = TestBed.createComponent(CompanyWbsComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const wbsList: { id: string; name: string; industry: DiscriminatorIndustry }[] = wbsReferenceData.map((wbs) => ({
+      id: wbs.id,
+      name: wbs.treeName,
+      industry: wbs.industry as DiscriminatorIndustry
+    }));
+
+    expect(component.gridOptions).toBeDefined();
+    expect(component.wbsList).toEqual(wbsList);
+    expect(component.gridOptions.dataSource).toBeDefined();
+    expect(wbsFacade.getRegionalWbsReferenceDataByTier).toHaveBeenCalledWith(region, tier);
+  });
+
+  it('should sort wbs list by name and industry', () => {
+    const component = TestBed.createComponent(CompanyWbsComponent).componentInstance;
+
+    const list: { id: string; name: string; industry: DiscriminatorIndustry }[] = [
       {
-        color: 'red',
-        forestId: 'forestId',
         id: 'id',
-        treeName: 'WorkBreakdown1',
-        industry: DiscriminatorIndustry.Electrical,
-        region: 'UK',
-        tier: Tier.Pro,
-        treeId: 'treeId',
+        name: 'WorkBreakdown1',
+        industry: DiscriminatorIndustry.Mechanical
       },
       {
-        color: 'red',
-        forestId: 'forestId',
         id: 'id',
-        treeName: 'WorkBreakdown1',
-        industry: DiscriminatorIndustry.Mechanical,
-        region: 'UK',
-        tier: Tier.Pro,
-        treeId: 'treeId',
+        name: 'WorkBreakdown1',
+        industry: DiscriminatorIndustry.Electrical
       },
       {
-        color: 'red',
-        forestId: 'forestId',
         id: 'id',
-        treeName: 'WorkBreakdown2',
-        industry: DiscriminatorIndustry.Electrical,
-        region: 'UK',
-        tier: Tier.Pro,
-        treeId: 'treeId',
+        name: 'WorkBreakdown2',
+        industry: DiscriminatorIndustry.Electrical
+      }
+    ];
+
+    const sortedList: { id: string; name: string; industry: DiscriminatorIndustry }[] = [
+      {
+        id: 'id',
+        name: 'WorkBreakdown1',
+        industry: DiscriminatorIndustry.Electrical
       },
+      {
+        id: 'id',
+        name: 'WorkBreakdown1',
+        industry: DiscriminatorIndustry.Mechanical
+      },
+      {
+        id: 'id',
+        name: 'WorkBreakdown2',
+        industry: DiscriminatorIndustry.Electrical
+      }
     ];
 
     component.sortWbsByNameAndIndustry(list);
