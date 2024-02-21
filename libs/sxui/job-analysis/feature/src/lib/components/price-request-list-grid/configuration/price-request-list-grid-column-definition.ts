@@ -126,7 +126,7 @@ export class PriceRequestListGridColumnDefinition {
     selectedFilterOperation: 'between',
     allowGrouping: true,
     allowFiltering: true,
-    allowHeaderFiltering: true,
+    allowHeaderFiltering: false,
     customCellTemplate: {
       templateName: 'distributorPriceItemTemplate',
       component: DistributorPriceItemCellTemplateComponent,
@@ -141,7 +141,7 @@ export class PriceRequestListGridColumnDefinition {
     selectedFilterOperation: 'between',
     allowGrouping: true,
     allowFiltering: true,
-    allowHeaderFiltering: true,
+    allowHeaderFiltering: false,
     customCellTemplate: {
       templateName: 'distributorPriceItemTemplate',
       component: DistributorPriceItemCellTemplateComponent,
@@ -156,7 +156,7 @@ export class PriceRequestListGridColumnDefinition {
     selectedFilterOperation: 'between',
     allowGrouping: true,
     allowFiltering: true,
-    allowHeaderFiltering: true,
+    allowHeaderFiltering: false,
     customCellTemplate: {
       templateName: 'distributorPriceItemTemplate',
       component: DistributorPriceItemCellTemplateComponent,
@@ -171,7 +171,7 @@ export class PriceRequestListGridColumnDefinition {
     selectedFilterOperation: 'between',
     allowGrouping: true,
     allowFiltering: true,
-    allowHeaderFiltering: true,
+    allowHeaderFiltering: false,
     customCellTemplate: {
       templateName: 'distributorPriceItemTemplate',
       component: DistributorPriceItemCellTemplateComponent,
