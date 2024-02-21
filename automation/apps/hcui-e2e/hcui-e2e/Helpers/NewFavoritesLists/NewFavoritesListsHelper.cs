@@ -87,6 +87,8 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
 
     public bool CheckFavoritesListDeleted(NewFavoritesDataModel newFavoritesDataModel)
     {
+      _newFavoritesListsPage.WaitForGreenToastMessageToBeInvisible();
+
       int count = _newFavoritesListsPage.CountNameDisplayed();
 
       bool listDeleted = count == 0;
@@ -142,6 +144,8 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       {
         _newFavoritesListsPage.ClickCreateListButton();
 
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
         _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
 
         _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
@@ -150,8 +154,6 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
 
     public void DeleteAllFavoritesLists(Common.ToastMessage toastMessage)
     {
-      NavigateToFavoritesHelper();
-
       int numberOfFavoriteLists = _newFavoritesListsPage.CountNameDisplayed();
 
       for (int i = 0; i < numberOfFavoriteLists; i++)
@@ -162,6 +164,7 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
           _newFavoritesListsPage.ClickDeleteListButton();
           _newFavoritesListsPage.WaitForCancelButtonToBeVisible();
           _newFavoritesListsPage.ClickModalSubmit();
+          _spinner.WaitForTinyBlueSpinnerToBeInvisible();
           _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
           _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
           _newFavoritesListsPage.WaitForCancelButtonToBeInvisible();
@@ -218,17 +221,6 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       _addItemsPage.WaitForContentSearchInputToBeClickable();
       _addItemsPage.SelectContentSource(searchItem.ItemSource);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    private void NavigateToFavoritesHelper()
-    {
-      if (_newFavoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _newFavoritesListsPage.ClickMenuMyContent();
-      }
-
-      _newFavoritesListsPage.WaitForFavoritesMenuToBeDisplayed();
-      _newFavoritesListsPage.ClickFavoritesListsLink();
     }
 
     #endregion Private Methods
