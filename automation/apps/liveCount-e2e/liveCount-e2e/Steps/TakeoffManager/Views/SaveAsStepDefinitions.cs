@@ -68,7 +68,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     [Then(@"the Save As option is disabled")]
     public void ThenTheSaveAsOptionIsDisabled()
     {
-      Assert.False(_takeoffManagerTablePage.IsSaveViewOptionEnabled());
+      Assert.False(_takeoffManagerTablePage.IsSaveAsOptionEnabled());
     }
 
     [Then(@"the Save Changes option is disabled")]

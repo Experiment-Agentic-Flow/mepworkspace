@@ -179,7 +179,7 @@ namespace MEP.automation.quantityTakeoff.Pages
       }
     }
 
-    public bool IsSaveViewOptionEnabled()
+    public bool IsSaveAsOptionEnabled()
     {
       string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveAs, "aria-disabled");
 
