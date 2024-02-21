@@ -96,6 +96,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     [Then(@"the view changes are saved, and the view changes success toast is displayed")]
     public void ThenTheViewChangesAreSavedAndTheViewChangesSuccessToastIsDisplayed()
     {
+      // Instead of retrieving the view name from the page, we can use the ViewName variable that was set in the WhenEntersANameForTheNewViewAndClicksTheSaveViewButtonInTheSaveNewViewDialog method
       Assert.Equal($"Changes have been saved to \"{_takeoffManagerTablePage.ReturnCurrentViewName()}\" view.", _toastsPage.ReturnToastMessage());
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());

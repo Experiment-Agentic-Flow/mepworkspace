@@ -38,7 +38,7 @@ Scenario: Modifications to the system view cannot be saved
   Then the Save Changes option is disabled
 
 
-Scenario: Save any modifications made to the current user-defined view
+Scenario: Save changes made to the current user-defined view
   Given the estimator for LcSelenium has logged in
   And performed a takeoff for a Window-based Item with manually entered quantity values
   And removed the ItemType grouping from the default view, and saved it as a new view
