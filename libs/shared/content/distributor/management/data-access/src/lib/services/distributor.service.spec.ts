@@ -13,7 +13,7 @@ describe('DistributorService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         DistributorService,
-        { provide: DISTRIBUTOR_BASE_URI, useFactory: () => 'http://distributorUri' }
+        { provide: DISTRIBUTOR_BASE_URI, useFactory: () => uri }
       ]
     });
 
