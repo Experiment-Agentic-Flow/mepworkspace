@@ -5,6 +5,7 @@ import { Observable, Subject, take, takeUntil } from 'rxjs';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 
 @Component({
@@ -16,11 +17,13 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   destroyed$ = new Subject<void>();
   showLibraryTakeoffPanel = false;
+  showAssemblyTakeoffPanel = false;
   
   constructor(
     private coreTakeoffFacade: CoreTakeoffFacade,
     private stateService: TakeoffRecommendedFeatureStateServiceInterface,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
+    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
   ) {}
 
   ngOnInit() {
@@ -43,8 +46,13 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
         case Catalog.Assemblies:
         case Catalog.AssemblyLibrary:
           this.showLibraryTakeoffPanel = false;
+          this.showAssemblyTakeoffPanel = true;
+          
+          this.stateService.setCurrentAnnotationGroup(annotationGroup);
+          this.assemblyTakeoffFacade.takeoffRecommendedAssembly(catalog, itemId, annotationGroup);
           break;
         default:
+          this.showAssemblyTakeoffPanel = false;
           this.showLibraryTakeoffPanel = true;
 
           this.stateService.setCurrentAnnotationGroup(annotationGroup);

@@ -230,7 +230,7 @@ describe('AssemblyTakeoffEffects', () => {
         actions$.next(testCase.action);
   
         // Assert
-        expect(emits[0]).toEqual(AssemblyItemsAction.assemblyItemDetailsLoaded({ item: assemblyItem, inEditMode: false }));
+        expect(emits[0]).toEqual(AssemblyItemsAction.assemblyItemDetailsLoaded({ item: assemblyItem, canAddCountItemsOnly: false }));
       });
     });
 
@@ -600,7 +600,7 @@ describe('AssemblyTakeoffEffects', () => {
       { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
       { action: AssemblyAction.assemblyLengthChanged({ length: 1 }) },
       { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 })},
-      { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null, inEditMode: false}) },
+      { action: AssemblyItemsAction.assemblyItemDetailsLoaded({ item: null, canAddCountItemsOnly: false}) },
       { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null, inEditMode: false}) },
       { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1', inEditMode: false }) },
       { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1', inEditMode: false }) },

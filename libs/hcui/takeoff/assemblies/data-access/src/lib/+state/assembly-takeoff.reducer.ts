@@ -33,7 +33,11 @@ export interface AssemblyTakeoffPartialState {
 
 export const assemblyTakeoffReducer = createReducer(
   initialState,
-  on(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly, (state, action) => ({
+  on(
+    AssemblyAction.assemblySelected, 
+    SharedAssemblyTakeoffAction.takeoffAssembly,
+    SharedAssemblyTakeoffAction.takeoffRecommendedAssembly,
+    (state, action) => ({
     ...state,
     contentCatalog: action.catalog,
   })),
@@ -44,9 +48,15 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyType: action.assembly.assemblyType,
     annotationGroupId: action.assembly.annotationGroupId,
     assemblyItems: action.assembly.items.map((item) => {
+      let totalQuantity = 0;
+      if (typeof action.assembly.count === "number" && ! Number.isNaN(action.assembly.count)) {
+        totalQuantity = (item.quantity * action.assembly.count) / item.frequency;
+      } else {
+        totalQuantity = 0;
+      }
       return {
         ...item,
-        totalQuantity: item.totalQuantity ?? 0,
+        totalQuantity: totalQuantity,
         priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
         laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
       };

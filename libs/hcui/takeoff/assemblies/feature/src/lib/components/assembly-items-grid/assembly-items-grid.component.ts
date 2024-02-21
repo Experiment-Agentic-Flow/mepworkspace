@@ -47,6 +47,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   hasAllCountItems = false;
   hasAllLengthItems = false;
   isInEditMode = false;
+  inLinkingMode = false;
   isTakeoffMeasureReadOnly = false;
 
   featureDisableEditorOnCertainCells = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
@@ -88,7 +89,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.assemblyItemsFacade.assemblyItems$, 
       this.assemblyFacade.assemblyType$, 
       this.coreTakeoffFacade.isInEditMode$, 
-      this.coreTakeoffFacade.measureReadOnly$
+      this.coreTakeoffFacade.measureReadOnly$,
+      this.coreTakeoffFacade.isInLinkingMode$
     ]).pipe(      
       takeUntil(this.unsubscribe$))
       .subscribe(([
@@ -96,12 +98,14 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         items, 
         assemblyType, 
         isInEditMode, 
-        isTakeoffMeasureReadOnly
+        isTakeoffMeasureReadOnly,
+        inLinkingMode
       ]) => {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
         this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
 
         this.isInEditMode = isInEditMode === true;
+        this.inLinkingMode = inLinkingMode === true;
 
         this.initReadOnly(isTakeoffMeasureReadOnly === true);
 
@@ -166,7 +170,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
   
   disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
-    const measureIsNotEditable = (this.isInEditMode && this.isTakeoffMeasureReadOnly);
+    const measureIsNotEditable = (this.isInEditMode && this.isTakeoffMeasureReadOnly) || this.inLinkingMode;
     let disabled = false;
 
     if (this.featureDisableEditorOnCertainCells && measureIsNotEditable && dataField === "measureType") {
