@@ -1,10 +1,9 @@
 // https://dev-supply-chain.mepdevelopment.net/relationship-manager/swagger/index.html
 
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
-import { RelationshipManagerConfig } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   DistributorContactModel,
   DistributorContactOperationsModel,
@@ -13,6 +12,7 @@ import {
   Relationship,
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
+import { RELATIONSHIP_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 const defaultVersion = 'v1';
 
@@ -21,7 +21,7 @@ const defaultVersion = 'v1';
 })
 
 export class RelationshipManagerService {
-  constructor(private httpClient: HttpClient, private config: RelationshipManagerConfig) {
+  constructor(@Inject(RELATIONSHIP_MANAGER_BASE_URI) private baseUri: string, private httpClient: HttpClient) {
   }
 
   getRelationships(pageNumber = 1, pageSize = 100, distributorIds: string[]): Observable<Paginated<Relationship>> {
@@ -31,12 +31,12 @@ export class RelationshipManagerService {
 
     const body = { distributorIds: distributorIds };
 
-    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributors/relationships?${searchParams.toString()}`;
+    const url = `${this.baseUri}/${defaultVersion}/distributors/relationships?${searchParams.toString()}`;
     return this.httpClient.post<Paginated<Relationship>>(url, body);
   }
 
   updateRelationship(relationshipId: string, operations: UpdateRelationshipDetailsRequest[]) {
-    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributors/relationships/${relationshipId}`;
+    const url = `${this.baseUri}/${defaultVersion}/distributors/relationships/${relationshipId}`;
 
     return this.httpClient.patch(url,
       operations,
@@ -51,7 +51,7 @@ export class RelationshipManagerService {
     };
     const searchParams = new URLSearchParams(paramsObj);
 
-    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/distributorusers?${searchParams.toString()}`;
+    const url = `${this.baseUri}/${defaultVersion}/distributorcontacts/distributorusers?${searchParams.toString()}`;
 
     return this.httpClient.get<Paginated<DistributorUserResponseModel>>(url, { observe: 'response' });
   }
@@ -65,13 +65,13 @@ export class RelationshipManagerService {
     };
     const searchParams = new URLSearchParams(paramsObj);
 
-    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts?${searchParams.toString()}`;
+    const url = `${this.baseUri}/${defaultVersion}/distributorcontacts?${searchParams.toString()}`;
 
     return this.httpClient.get<Paginated<DistributorContactModel>>(url, { observe: 'response' });
   }
 
   updateDistributorContacts(user: DistributorUserModel, relationshipId: string) {
-    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorContacts`;
+    const url = `${this.baseUri}/${defaultVersion}/distributorContacts`;
 
     const contactPayload = {
       RelationshipId: relationshipId,
@@ -86,7 +86,7 @@ export class RelationshipManagerService {
   }
 
   updateDistributorContact(distributorContactId: string, operation: DistributorContactOperationsModel) {
-    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
+    const url = `${this.baseUri}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
 
     return this.httpClient.patch(url,
       [operation]
@@ -94,7 +94,7 @@ export class RelationshipManagerService {
   }
 
   deleteDistributorContact(distributorContactId: string) {
-    const url = `${this.config.relationshipManagerURI}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
+    const url = `${this.baseUri}/${defaultVersion}/distributorcontacts/${distributorContactId}`;
 
     return this.httpClient.delete(url);
   }
