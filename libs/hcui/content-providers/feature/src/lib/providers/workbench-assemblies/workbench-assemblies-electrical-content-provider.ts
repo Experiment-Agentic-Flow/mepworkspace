@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { of, throwError } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
@@ -22,18 +22,35 @@ import {
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { StateService } from '../../application-services/state.service';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class WorkbenchAssembliesElectricalContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
+  isAlive: boolean;
+  isNECAFeatureFlag = false;
+  laborUnits: LaborUnits;
 
   constructor(
     private searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private translocoService: TranslocoService,
+    private stateService: StateService,   
     private toastService: MepToastService
   ) {
+    this.isAlive = true;     
+    
+    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
+      this.isNECAFeatureFlag = result;
+    });    
+    
+    this.stateService.selectedEstimate$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
+      this.laborUnits = result?.laborUnits;
+    });    
+
     this.searchConfigFactory
       .getSearchConfig(WorkbenchAssembliesProvider.Electrical)
       .subscribe((config) => {
@@ -126,6 +143,7 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
+          laborValues: this.isNECAFeatureFlag ? component.labor?.laborValues : {},          
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
         }
@@ -149,14 +167,20 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
   }
 
   private setLaborHours(component) {
+    let laborValues = component.labor?.laborValues;
     let laborHours = 0;
+
     if (component.accubid?.labor) {
       laborHours = component.accubid.labor;
     }
     if (component.labor?.value) {
       laborHours = component.labor.value;
     }
-    return laborHours;
+
+    if (!this.isNECAFeatureFlag)
+      return laborHours;
+
+    return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 
   private setMeasureType(component): string {

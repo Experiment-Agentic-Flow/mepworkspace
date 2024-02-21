@@ -15,7 +15,6 @@ import {
 import {
   AssembliesComponent,
   AssembliesGuard,
-  AssembliesResolver,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
@@ -66,7 +65,6 @@ export const routes: Routes = [
     path: ROUTE_PATHS.ASSEMBLIES_NEW,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
     component: AssembliesComponent,
-    resolve: { AssembliesResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -94,6 +92,23 @@ export const routes: Routes = [
       isSidebarShown: false,
       assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
+    },
+  },
+  {
+    path: ROUTE_PATHS.ASSEMBLY_BUILDER_NEW,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, AssemblyBuilderGuard],
+    canDeactivate: [CanDeactivateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+        isApplicationIconInteractive: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+      assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW },
     },
   },
   {

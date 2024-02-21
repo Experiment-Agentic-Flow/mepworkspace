@@ -11,6 +11,8 @@ import {
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { StateService } from '../../application-services/state.service';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('AssembliesNAContentProvider', () => {
   beforeEach(() => {
@@ -25,6 +27,11 @@ describe('AssembliesNAContentProvider', () => {
     const assemblySearchAdapterFactoryStub = MockService(AssemblySearchAdapterFactory, {
       createAdapter: () => MockService(AssemblySearchAdapter),
     });
+
+    const stateServiceStub = MockService(StateService, {
+      selectedEstimate$: of({ laborUnits: LaborUnits.TrimbleLabor }),
+      featureNECALabor$: of(false)
+    });    
 
     TestBed.configureTestingModule({
       imports: [
@@ -41,6 +48,7 @@ describe('AssembliesNAContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblySearchAdapterFactory, useFactory: () => assemblySearchAdapterFactoryStub },
         { provide: AssemblySearchService, useFactory: () => assemblySearchServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });

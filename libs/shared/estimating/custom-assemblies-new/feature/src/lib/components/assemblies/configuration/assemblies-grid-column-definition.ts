@@ -10,7 +10,7 @@ export class AssembliesGridColumnDefinition {
   get description() {
     return createColumnOptions({
       caption: this.translocoService.translate('assemblies.assembliesGrid.description'),
-      dataField: 'assetName',
+      dataField: 'description',
       allowResizing: false,
       allowSorting: false,
       allowFiltering: false,
@@ -20,7 +20,7 @@ export class AssembliesGridColumnDefinition {
 
   get creationDate (){ 
     return createColumnOptions({
-    dataField: 'createdDate',
+    dataField: 'createdDate', //TODO - choose final field
     caption: this.translocoService.translate('assemblies.assembliesGrid.creationDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
@@ -34,7 +34,7 @@ export class AssembliesGridColumnDefinition {
 
  get  modificationDate() {
   return  createColumnOptions({
-    dataField: 'modifiedDate',
+    dataField: 'modifiedDate', //TODO - choose final field
     caption: this.translocoService.translate('assemblies.assembliesGrid.modificationDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
