@@ -13,8 +13,5 @@
     "duplicateDrawingName": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
     "cancel": "Abbrechen",
     "save": "Speichern"
-  },
-  "symbolPoints": {
-    "createSymbolTitle": "Custom Symbol"
   }
 }

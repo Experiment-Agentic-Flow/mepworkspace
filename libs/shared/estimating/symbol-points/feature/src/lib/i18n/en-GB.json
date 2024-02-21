@@ -9,6 +9,7 @@
   "manageCustomSymbolPoint": "Custom Symbol",
   "cancelButton": "Cancel",
   "createSymbolButton": "Create Symbol",
+  "createSymbolTitle": "Custom Symbol",
   "toast": {
     "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
     "cancelButton": "Cancel"

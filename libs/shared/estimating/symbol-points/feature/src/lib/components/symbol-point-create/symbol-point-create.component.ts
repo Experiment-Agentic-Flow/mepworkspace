@@ -35,6 +35,4 @@ export class SymbolPointCreateComponent {
   cancel() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
   }
-
-  create() {}
 }
