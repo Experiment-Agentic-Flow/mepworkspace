@@ -19,9 +19,12 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, switchMap, takeUntil, tap } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { Action } from '@ngrx/store';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -174,6 +177,24 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
+  loadAllEstimateData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.loadAllEstimateData),
+      switchMap((action) => {
+        return this.estimateDataService.getEstimate(action.id).pipe(
+          map((data) => {
+            return HcuiEstimateActions.loadAllEstimateDataSuccess({ estimate: data });
+          }),
+          catchError((error) => {
+            console.error('Estimate Load Error', error);
+            this.apiErrorRaise(error, 'loadAllEstimateData');
+            return of(HcuiEstimateActions.loadAllEstimateDataFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   private updateProjectNameForEstimates(estimates, projects) {
     const allEstimatesInfo: EstimateInfo[] = [];
 
@@ -217,4 +238,28 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       aptrinsicService
     );
   }
+
+  // ngrxOnInitEffects(): Action {
+  //   this.setallSelectedEstimateProject();
+
+  //   return { type: EstimateActions.estimatesEffectsInit.type };
+  // }
+
+  // protected setallSelectedEstimateProject() {
+  //   this.estimatesFacade.selectedAllEstimateProjectId$
+  //     .pipe(takeUntilDestroyed())
+  //     .subscribe((selectedEstimateProjectId) => {
+  //       if (!selectedEstimateProjectId) {
+  //         // nothing to select
+  //         return;
+  //       }
+
+  //       if (selectedEstimateProjectId === NO_PROJECT) {
+  //         this.projectsFacade.selectProject(NO_PROJECT);
+  //         return;
+  //       }
+
+  //       this.projectsFacade.getProject(selectedEstimateProjectId);
+  //     });
+  // }
 }

@@ -69,3 +69,9 @@ export const loadCustomerEstimatesFailed = createAction(
   '[Estimates] Load Customer Estimates Failed',
   props<{ errorMessage: string }>()
 );
+
+export const loadAllEstimateData = createAction('[Estimates] Load All Estimate Data', props<{ id: string }>());
+
+export const loadAllEstimateDataSuccess = createAction('[Estimates] Load All Estimate Data Success', props<{ estimate: Estimate }>());
+
+export const loadAllEstimateDataFailure = createAction('[Estimates] Load All Estimate Data Failure', props<{ error: any }>());

@@ -15,4 +15,5 @@ export abstract class StateService {
   abstract selectedProjectId$: Observable<string>;
   abstract companySettings$: Observable<CompanySettings>;
   abstract allUserProjects$: Observable<ProjectResponse[]>;
+  abstract selectEstimate(estimateId: string);
 }

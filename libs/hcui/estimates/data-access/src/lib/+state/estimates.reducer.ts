@@ -45,7 +45,7 @@ const estimatesReducer = createReducer(
       ...state.loadedEstimates.filter((estimate) => (estimate as HcuiEstimate).projectId !== action.projectId),
     ],
     allEstimatesInfo: [
-      ...state.allEstimatesInfo.filter((estimate) => estimate.projectId !== action.projectId), 
+      ...state.allEstimatesInfo.filter((estimate) => estimate.projectId !== action.projectId),
     ],
     estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
   })),
@@ -104,6 +104,19 @@ const estimatesReducer = createReducer(
     allEstimatesInfo: action.allEstimates,
     loaded: true,
   })),
+  on(HcuiEstimateActions.loadAllEstimateData, (state, action) => ({
+    ...state,
+    selectedEstimateLoaded: false,
+  })),
+  on(HcuiEstimateActions.loadAllEstimateDataSuccess, (state, action) => {
+    const loadedEstimates = [action.estimate];
+
+    return {
+      ...state,
+      loadedEstimates: [...loadedEstimates],
+      selectedEstimateLoaded: true,
+    };
+  }),
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {

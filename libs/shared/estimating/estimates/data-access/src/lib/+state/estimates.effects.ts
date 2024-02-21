@@ -4,7 +4,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, PROJECT_WITHOUT_ACCESS } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
@@ -198,7 +198,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     protected translocoService: TranslocoService,
     protected actions$: Actions,
     protected aptrinsicService: AptrinsicService
-  ) {}
+  ) { }
 
   ngrxOnInitEffects(): Action {
     this.setSelectedEstimateProject();
@@ -208,8 +208,11 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
 
   private setSelectedEstimateProject() {
     this.estimatesFacade.selectedEstimateProjectId$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedEstimateProjectId) => {
+      .pipe(
+        withLatestFrom(this.projectsFacade.allUserProjects$),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([selectedEstimateProjectId, projects]) => {
         if (!selectedEstimateProjectId) {
           // nothing to select
           return;
@@ -220,7 +223,14 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
           return;
         }
 
-        this.projectsFacade.getProject(selectedEstimateProjectId);
+        projects.forEach((project) => {
+          if (project.id == selectedEstimateProjectId) {
+            this.projectsFacade.getProject(selectedEstimateProjectId);
+            return;
+          }
+        })
+        //this.projectsFacade.getProject(selectedEstimateProjectId);
+        this.projectsFacade.selectProject(PROJECT_WITHOUT_ACCESS);
       });
   }
 
