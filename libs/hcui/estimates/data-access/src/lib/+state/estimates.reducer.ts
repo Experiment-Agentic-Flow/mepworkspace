@@ -75,12 +75,18 @@ const estimatesReducer = createReducer(
       { id: action.estimate.id, name: action.estimate.name, projectId: action.estimate.projectId },
     ],
   })),
-  on(EstimateActions.editEstimateSuccess, (state, action) => ({
+  on(EstimateActions.editEstimateSuccess, (state, action) => {
+    const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
+      item.id === action.estimate.id ? { ...item, ...action.estimate } : item
+    );
+    return {
     ...state,
     isSpinnerVisible: false,
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
-  })),
+    allEstimatesInfo: updatedAllEstimatesInfo,
+    };
+  }),
   on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
     ...state,
     hasEstimatesWithoutProject: action.hasEstimatesWithoutProject,

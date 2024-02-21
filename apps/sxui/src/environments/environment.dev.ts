@@ -16,7 +16,6 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '7110a809-a1e0-438e-84d8-e81ff61bbbe9',
-  distributorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   jobContentUrl: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/fileuploads/v1',
@@ -52,9 +51,7 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
-  relationshipManagerURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
   distributorFilesURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-file',
-  contractorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor',
   topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz',
 };

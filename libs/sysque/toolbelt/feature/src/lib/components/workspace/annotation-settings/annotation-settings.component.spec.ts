@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsComponent } from './annotation-settings.component';
 import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
-import { AnnotationSettingsInfo } from '../../../models/annotation-settings';
+import { AnnotationSettingsInfo} from '../../../models/annotation-settings';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { FormsModule } from '@angular/forms';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab/annotation-settings-tab.component';
@@ -20,6 +20,7 @@ describe('AnnotationSettingsComponent', () => {
 
   const mockAnnotationSettingsFacade = {
     getAnnotationSettings: jest.fn().mockReturnValue(of(new AnnotationSettingsInfo())),
+    getDisplayUnits: jest.fn(),
     updateStorage: jest.fn(),
     getTagDataFromLocalStorageByTagName: jest.fn(),
     saveAnnotationSettings: jest.fn(),
