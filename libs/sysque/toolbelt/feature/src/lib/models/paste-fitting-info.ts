@@ -1,0 +1,12 @@
+import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+
+export class PasteFittingInfo 
+{
+    SrcSystemName: string;
+    DestSystemName: string;
+    SrcCategory:string
+    DestCategory:string
+    FItem:Item[]=[];
+    Replace:boolean;
+    ReplaceAll:boolean;
+}

@@ -13,9 +13,23 @@
           [showRootPath]="true"
         ></sysque-manage-src-mode-panel-frame>
       </div>
-
+      <div *ngIf="showDialog" class="loading-overlay">
+        <dx-dialog>
+          <div class="dialog-content">
+            <p class="dialog-title">Already Exists</p>
+            <p class="dialog-body">{{warningMessage}}</p>
+          </div>
+          <span>
+            <modus-checkbox class="replaceCheckBox" (checkboxClick)="onReplaceAll($event)" 
+            [label]="'ReplaceAll'"></modus-checkbox>
+          </span>
+          <div class="button-grid">
+            <button class="button-no"  (click)="onCancelClick()">Cancel</button>
+            <button class="button-yes-no" (click)="onReplaceClick()">Replace</button>
+          </div>
+        </dx-dialog>
       <div [ngClass]="{ 'v-line': true, 'v-line-manage-mode': true }" ></div>
-
+      </div>
       <div>
         <div class="container-label">
           <label class="label">Destination System</label>
@@ -24,12 +38,18 @@
           [key]= "'dest'"
           [isSystemSource]="false"
           [showRootPath]="false"
+          (pasteError)="onPasteError($event)" 
+          (showDuplicateError)="onShowDuplicateError($event)"
         ></sysque-manage-mode-dest-panel-frame>
       </div>
     </div>
     <div [ngClass]="{'done-scope': true,
                      'done-scope-manage-mode': true}">
       <div class="ds-1">
+        <div style=" width: 75%;  max-width: -webkit-fill-available;">
+          <sysque-alert class="alertWindow" [alertType]="alertType" [message]="warningMessage" [isDissmisible]="true" [alertName]="'Alert'" [showAlertName]="true" (closeButtonClicked)="onDismissClick($event)"
+            *ngIf="showAlert"></sysque-alert>
+        </div>
         <div class="ds-2">
           <div class="ds-3">
             <div class="ds-4"></div>

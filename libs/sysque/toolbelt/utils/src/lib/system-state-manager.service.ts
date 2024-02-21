@@ -33,10 +33,20 @@ export class SystemStateManager {
       case GlobalConstants.Manage2Fitting:
         this.fromManageModeToAddFittingMode();
         break;
-
+        case GlobalConstants.DestManage2Docked:
+          this.fromDestManageModeToDockMode();
+          break;
       default:
         return;
     }
+  }
+  fromDestManageModeToDockMode() {
+    debugger;
+    const state = localStorage.getItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) ?? null;
+    this.manageModeDestinationState = state && JSON.parse(state) ;
+    this.dockedModeState = this.manageModeDestinationState;
+    localStorage.setItem(GlobalConstants.DOCKED_SYSTEM_STATE,JSON.stringify(this.dockedModeState));
+  //  this.getDockedModeState();
   }
 
   fromDockedModeToAddFittingMode() {
