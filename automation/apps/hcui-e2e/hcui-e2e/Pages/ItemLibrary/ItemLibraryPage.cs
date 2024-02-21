@@ -2,7 +2,6 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace hcui_e2e.Pages.ItemLibrary
 {
@@ -32,6 +31,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
     private By _byMenuMyContent = By.Id("menuMycontent");
     private By _byMenuProjects = By.Id("menuProjects");
+    private By _byNewItemLibraryMenu = By.Id("menuNewItemLibrary");
     private By _byNoItemsCard = By.Id("noItemsCard");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
     private By _bySecondItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-2\"]");
@@ -44,8 +44,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     public string BreadcrumbFolderDisplayedValue() => ActionsHelper.ReturnText(_byBreadcrumbFolder);
 
     public void ClickAddFolderButton() => ActionsHelper.Click(_byAddFolderButton);
-
-    public void ClickItemLibrary() => ActionsHelper.Click(_byItemLibrary);
 
     public void ClickAddItemListButton()
     {
@@ -77,11 +75,15 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void ClickFolderDisplayed() => ActionsHelper.Click(_byFirstFolder);
 
+    public void ClickItemLibrary() => ActionsHelper.Click(_byItemLibrary);
+
     public void ClickItemListDisplayed() => ActionsHelper.Click(_byItemListNameDisplayed);
 
     public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
 
     public void ClickMenuProjects() => ActionsHelper.Click(_byMenuProjects);
+
+    public void ClickNewItemLibraryMenu() => ActionsHelper.Click(_byNewItemLibraryMenu);
 
     public void ClickYesDeleteButton() => ActionsHelper.Click(_byYesDeleteButton);
 
@@ -129,15 +131,17 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
 
-    public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddNewButton);
-
     public void WaitForAddFolderButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAddFolderButton);
+
+    public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddNewButton);
 
     public void WaitForBreadcrumbToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumb);
 
     public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.FIVE_SECONDS);
 
     public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
+
+    public void WaitForNewItemLibraryMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewItemLibraryMenu);
 
     public void WaitForNoItemsCardToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsCard, Times.FIVE_SECONDS);
 

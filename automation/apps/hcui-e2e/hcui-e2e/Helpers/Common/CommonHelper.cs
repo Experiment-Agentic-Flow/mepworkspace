@@ -11,6 +11,7 @@ using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.GraphicalTakeOff;
+using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.NewFavoritesLists;
 using hcui_e2e.Pages.TakeoffOptions;
@@ -65,6 +66,7 @@ namespace hcui_e2e.Helpers.Common
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
     private EstimateLineItemData _itemLibrary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
     private ItemLibraryHelper _itemLibraryHelper;
+    private ItemLibraryPage _itemLibraryPage;
     private DrawingsHelper _lcuiDrawingHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
@@ -76,6 +78,7 @@ namespace hcui_e2e.Helpers.Common
     private NavigationHelper _navigationHelper;
     private NavigationMenuPage _navigationMenuPage;
     private NewFavoritesListsHelper _newFavoritesListsHelper;
+    private NewFavoritesListsPage _newFavoritesListsPage;
     private ProjectHelper _projectHelper;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
@@ -96,7 +99,8 @@ namespace hcui_e2e.Helpers.Common
     private int[] xyCoords = { 200, 200, 400, 400 };
 
     public CommonHelper(
-      AuditTrailPage auditTrailPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, CanvasAnnotationHelper canvasAnnotationHelper,
+      AuditTrailPage auditTrailPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
+      CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
       CanvasSetupHelper canvasSetupHelper, ContentSearchPage contentSearchPage,
       DrawingHelper.DrawingHelper hcuiDrawingHelper,
@@ -105,9 +109,11 @@ namespace hcui_e2e.Helpers.Common
       FavoritesListsPage favoritesListsPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
       ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
+      ItemLibraryPage itemLibraryPage,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       NavigationHelper navigationHelper,
       NewFavoritesListsHelper newFavoritesListsHelper,
+      NewFavoritesListsPage NewFavoritesListsPage,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper,
       Takeoff.Assemblies.AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper, FavoritesHelper favoritesHelper,
@@ -130,13 +136,14 @@ namespace hcui_e2e.Helpers.Common
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _hcuiDrawingHelper = hcuiDrawingHelper;
       _itemLibraryHelper = itemLibraryHelper;
-      _itemLibraryHelper = itemLibraryHelper;
+      _itemLibraryPage = itemLibraryPage;
       _lcuiDrawingHelper = lcuiDrawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
       _navigationHelper = navigationHelper;
       _navigationMenuPage = navigationMenuPage;
       _newFavoritesListsHelper = newFavoritesListsHelper;
+      _newFavoritesListsPage = NewFavoritesListsPage;
       _projectHelper = projectHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
@@ -237,6 +244,13 @@ namespace hcui_e2e.Helpers.Common
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CommonStepsToCreateProject()
+    {
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
     }
 
     public void CommonStepsToDrawInCanvasAndContextMenuCommit()
@@ -781,6 +795,8 @@ namespace hcui_e2e.Helpers.Common
       }
       else
       {
+        _newFavoritesListsPage.WaitForFavoritesListsMenuToBeVisible();
+        _newFavoritesListsPage.ClickFavoritesListsMenu();
         _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
         _newFavoritesListsHelper.AddItemsToAFavoritesList(searchItem, toastMessageDataList[5]);
       }
@@ -799,6 +815,8 @@ namespace hcui_e2e.Helpers.Common
       }
       else
       {
+        _newFavoritesListsPage.WaitForFavoritesListsMenuToBeVisible();
+        _newFavoritesListsPage.ClickFavoritesListsMenu();
         _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
         _newFavoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem, toastMessageDataList[5]);
       }
@@ -823,6 +841,24 @@ namespace hcui_e2e.Helpers.Common
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void SelectMenuFromMyContent(bool GoToItemLibrary = false)
+    {
+      if (_newFavoritesListsPage.IsMyContentMenuCollapsed())
+      {
+        _newFavoritesListsPage.ClickMyContentMenu();
+      }
+      if (GoToItemLibrary == false)
+      {
+        _newFavoritesListsPage.WaitForFavoritesListsMenuToBeVisible();
+        _newFavoritesListsPage.ClickFavoritesListsMenu();
+      }
+      else
+      {
+        _itemLibraryPage.WaitForNewItemLibraryMenuToBeVisible();
+        _itemLibraryPage.ClickNewItemLibraryMenu();
+      }
+    }
+
     public void Takeoff(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
     {
       CommonStepsToTakeoff(content, quantity, takeoffAssembly, regionIndustry);
@@ -843,13 +879,6 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    public void CommonStepsToCreateProject()
-    {
-      _projectHelper.NavigateToProjects();
-      _projectHelper.CreateProject("ProjectTest");
-      _estimatesPage.IsEstimatesPageVisible();
     }
   }
 }
