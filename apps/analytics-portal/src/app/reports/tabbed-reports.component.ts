@@ -369,8 +369,21 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         element: null,
         tooltip: 'Click to go to FabShop Data',
         dormant: null,
-      },
+      }
     ];
+    //temporary for product evaluation
+    if(!environment.production){
+      this.reportTabs.push(
+        {
+          title: 'MEPcontent',
+          name: 'mepcontent',
+          disabled: null,
+          report: null,
+          element: null,
+          tooltip: '',
+          dormant: null,
+        })
+    }
   }
 
   public createInternalTabs() {
