@@ -6,12 +6,17 @@
     'manage-mode': manageMode ? true : false
   }"
 >
-  <div style="display: flex; height: 30px">
-    <sysque-select-system
+<div style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 96vh; width: -webkit-fill-available;">
+  <div style="display: flex; height: 30px; width: -webkit-fill-available">
+    <sysque-select-system 
       (valueChanged)="onValueChanged($event)"
-      [systemInfo$]="stateSystemInfo$"
-      [selectedSystem]="dockedState.selectedSystem"
-    ></sysque-select-system>
+       [systemInfo$]="stateSystemInfo$" 
+       [selectedSystem]="dockedState.selectedSystem"
+       [panelName]="'systemPanel'"
+       [ngStyle]="{width: '-webkit-fill-available'}"
+       style="width: -webkit-fill-available;"
+   
+       ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
         <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
@@ -70,6 +75,7 @@
     ></sysque-panel-system>
 
     <sysque-cable-tray-system
+      [addFittingMode]="false"
       *ngIf="!isPanelSystem && !addFittingMode && showAddFittingBtn && !manageMode && !addFittingMode"
       (onProjectChanged)="onProjectValueChanged($event)"
       [projectList]="projectList"
@@ -77,7 +83,6 @@
       [isClearance]="dockedState.isCableTrayClearanceNeeded"
       (updateIsClearance)="updateIsClearance($event)"
       [needToShow]="showClearance"
-      [addFittingMode]="addFittingMode"
       [isClearance]="dockedState.isCableTrayClearanceNeeded"
       (numberBoxItemsChnaged)="onTextInputChanged($event)"
       (onWireFillChanged)="onWireFillValueChanged($event)"
@@ -85,10 +90,10 @@
       [needToShow]="showClearance"
     ></sysque-cable-tray-system>
 
+
     <div class="apply-container" *ngIf="showAddFittingBtn">
       <div class="apply-section">Apply to Selection</div>
 
-      <div class="h-line"></div>
     </div>
 
     <sysque-category-scope
@@ -100,6 +105,7 @@
       [categoryList$]="stateCategoryList$"
       [fittingsList]="fittingsList"
       [defaultCategory]="this.dockedState.selectedCategory"
+      [key]="'sp'"
       (categoryChanged)="onCategoryChanged($event)"
     >
     </sysque-category-scope>
@@ -111,11 +117,8 @@
   'manage-mode-position': addFittingMode || manageMode ? true : false,
   }"
   >
-    <sysque-add-fitting-btn
-      *ngIf="showAddFittingBtn"
-      (notify)="addFittingClickedNotification()"
-    ></sysque-add-fitting-btn>
-    <!-- <sysque-manage-btn *ngIf="addFittingMode && !manageMode"></sysque-manage-btn> -->
+    <sysque-add-fitting-btn *ngIf="showAddFittingBtn" (notify)="addFittingClickedNotification()"></sysque-add-fitting-btn>
     <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
+  </div>
   </div>
 </div>

@@ -7,7 +7,7 @@ import {
   PolarSettings,
   SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -23,6 +23,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   polarSettingsData: PolarSettings;
   performanceSettingsData: PerformanceSettings;
   enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
+  enableCustomSymbolPointsFeature$ = this.stateService.enableCustomSymbolPointsFeature$;
   keyboardShortcuts: KeyboardShortcuts;
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
@@ -65,7 +66,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((enableCustomSymbolPointsFeature) => {
         if (enableCustomSymbolPointsFeature) {
-          companySettingsSection.links.push({ template: 'customSymbolPoints', name: 'canvasSettings.customSymbolPoints' });
+          companySettingsSection.links.push({
+            template: 'customSymbolPoints',
+            name: 'canvasSettings.customSymbolPoints',
+          });
         }
       });
 
@@ -76,11 +80,13 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       name: 'canvasSettings.layerTemplatesSettings',
     });
 
-    this.enableSymbolPointsFeature$.pipe(takeWhile(() => this.alive)).subscribe((enableSymbolPointsFeature) => {
-      if (enableSymbolPointsFeature) {
-        userSettingsSection.links.push({ template: 'symbolPoints', name: 'canvasSettings.symbolPointsSettings' });
-      }
-    });
+    combineLatest([this.enableSymbolPointsFeature$, this.enableCustomSymbolPointsFeature$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([enableSymbolPointsFeature, enableCustomSymbolPointsFeature]) => {
+        if (enableSymbolPointsFeature && !enableCustomSymbolPointsFeature) {
+          userSettingsSection.links.push({ template: 'symbolPoints', name: 'canvasSettings.symbolPointsSettings' });
+        }
+      });
 
     userSettingsSection.links.push({
       template: 'keyboardShortcuts',

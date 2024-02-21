@@ -1,0 +1,27 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { createAction, props } from "@ngrx/store";
+import { AnnotationSettingsActionsNames } from "./annotation-settings-action-names";
+import { AnnotationSettings } from "../../models/annotation-settings";
+
+export const GetAnnotationSettingsFromXMLFile = createAction(
+    AnnotationSettingsActionsNames.GetAnnotationSettingsFromXMLFile()
+);
+
+export const GetAnnotationSettingsFromXMLFileSuccess = createAction(
+    AnnotationSettingsActionsNames.GetAnnotationSettingsFromXMLFileSuccess(),
+    props<{ response: AnnotationSettings }>()
+);
+
+export const SaveAnnotationSettingsToXmlFile = createAction(
+    AnnotationSettingsActionsNames.SaveAnnotationSettingsToXmlFile(),
+    props<{ annotationSettings: AnnotationSettings }>()
+);
+
+export const SaveAnnotationSettingsToXmlFileSuccess = createAction(
+    AnnotationSettingsActionsNames.SaveAnnotationSettingsToXmlFileSuccess(),
+    props<{ response: any }>()
+);
+

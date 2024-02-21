@@ -1,11 +1,10 @@
 import { Component, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, combineLatest, from, map, switchMap, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
 import {
   EstimateLineItemSummaryService,
-  PricingUpdateCompleted,
-  PricingUpdateFailed,
+  ManufacturerPriceUpdateStatus,
   ProcurementService,
   StateService,
   SummaryFacade,
@@ -25,6 +24,7 @@ import { SendToProcurementComponent } from '../components/send-to-procurement/se
 import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent } from 'devextreme-angular';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-summary',
@@ -40,11 +40,11 @@ export class SummaryComponent implements CanComponentDeactivate {
   estimateId: string;
   estimateName: string;
   pricingUpdateStatus$ = new BehaviorSubject({ progress: 0, progressText: '' });
-  userId: string;
   progressDialogRef: DialogRef;
 
   private unsubscribe$ = new Subject<void>();
   private featureTruEstDevTopazPriceUpdateMock = false;
+  private manufacturerPriceUpdateId: string;
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
 
@@ -61,7 +61,6 @@ export class SummaryComponent implements CanComponentDeactivate {
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
-      this.stateService.userId$,
       this.licenseFacade.featureProcurement$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
       this.licenseFacade.featureTruEstDevTopazPriceUpdate$,
@@ -71,7 +70,6 @@ export class SummaryComponent implements CanComponentDeactivate {
       .subscribe(
         ([
           selectedEstimate,
-          userId,
           cxProcurementStatus,
           devTopazDiscoveryNAMechStatus,
           devTopazDiscoveryPriceUpdate,
@@ -84,7 +82,6 @@ export class SummaryComponent implements CanComponentDeactivate {
           this.estimateName = selectedEstimate.name;
           this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
 
-          this.userId = userId;
 
           this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
           this.setUpdatePricesButtonState(
@@ -244,7 +241,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    this.summaryFacade.manufacturerPricingUpdate(this.userId, this.estimateId, this.featureTruEstDevTopazPriceUpdateMock);
+    this.summaryFacade.manufacturerPricingUpdate(this.manufacturerPriceUpdateId, this.estimateId, this.featureTruEstDevTopazPriceUpdateMock);
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,
@@ -256,9 +253,10 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   ngOnInit() {
+    this.manufacturerPriceUpdateId = Guid.create().toString();
     this.setupToolbarItems();
     this.summaryFacade.loadSummaryNotifications();
-    this.summaryFacade.summaryLoaded(this.userId);
+    this.summaryFacade.summaryLoaded(this.manufacturerPriceUpdateId);
     this.summaryFacade.pricingUpdateStatus$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((pricingUpdateStatus: { progress: number; progressText: string }) => {
@@ -276,11 +274,11 @@ export class SummaryComponent implements CanComponentDeactivate {
     });
     if (pricingUpdateStatus?.progress === 100) {
       this.progressDialogRef?.close();
-      this.toastService.success(this.translocoService.translate(`summaryFeature.${PricingUpdateCompleted.name}`));
+      this.toastService.success(this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`));
     }
-    if (pricingUpdateStatus?.progressText === PricingUpdateFailed.name) {
+    if (pricingUpdateStatus?.progressText === ManufacturerPriceUpdateStatus.PricingUpdateFailed) {
       this.progressDialogRef?.close();
-      this.toastService.error(this.translocoService.translate(`summaryFeature.${PricingUpdateFailed.name}`));
+      this.toastService.error(this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`));
     }
   }
 
@@ -302,7 +300,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   ngOnDestroy(): void {
-    this.summaryFacade.summaryUnloaded(this.userId);
+    this.summaryFacade.summaryUnloaded(this.manufacturerPriceUpdateId);
     this.unsubscribe$.next();
   }
 }
