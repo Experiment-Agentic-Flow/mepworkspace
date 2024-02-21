@@ -88,4 +88,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   clearManagedEstimate() {
     this.store.dispatch(HcuiEstimateActions.clearManagedEstimate());
   }
+
+  editEstimateFromAllEstimatesPage(estimate: HcuiEstimateViewModel) {
+    this.store.dispatch(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
+  }
 }

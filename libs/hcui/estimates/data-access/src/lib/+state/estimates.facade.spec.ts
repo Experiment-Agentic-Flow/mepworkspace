@@ -408,7 +408,7 @@ describe('HcuiEstimatesFacade', () => {
     subject.manageEstimate('estimate-id');
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(HcuiEstimateActions.manageEstimate({id: 'estimate-id'}));
+    expect(action).toEqual(HcuiEstimateActions.manageEstimate({ id: 'estimate-id' }));
   });
 
   it('should dispatch a clearManagedEstimate action when clearManagedEstimate() is called', () => {
@@ -421,5 +421,19 @@ describe('HcuiEstimatesFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(HcuiEstimateActions.clearManagedEstimate());
+  });
+
+  it('should dispatch a editEstimateFromAllEstimatesPage action when editEstimateFromAllEstimatesPage() is called', () => {
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+    const estimate = {
+      id: 'estimate-id',
+    } as Estimate;
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+
+    subject.editEstimateFromAllEstimatesPage(estimate);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
   });
 });
