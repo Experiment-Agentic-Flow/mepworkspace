@@ -18,25 +18,23 @@ import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/too
 export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
     tooltipInfo = new TooltipItemInfo();
 
-    constructor(private store:Store, private localStorageService:LocalStorageService,private backendService:BackendService, private stateManager: SystemStateManager){
-
+    constructor(private store:Store, private localStorageService:LocalStorageService, private backendService:BackendService, private stateManager: SystemStateManager){
     }
+
     getDockedState(): SysqueElectricalState {
         return this.stateManager.getDockedModeState();
     }
     
-    
     getAddFittingState(): SysqueElectricalState {
         return this.stateManager.getAddFittingModeState();
     }
-
 
     notifyGetFittingsListAction(systemName: string, categoryName: string):Item[] {
         const result = this.backendService.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, categoryName]);
         return result as Item[];       
     }
 
-    notifyGetCategoryListAction(systemName:string) {
+    notifyGetCategoryListAction(systemName:string): Observable<TabDescription[]> {
         if(!systemName){return;}
         const result = this.backendService.messageHandler.sendRequest('GetCategories', [systemName]);
         return of(result as TabDescription[]);
