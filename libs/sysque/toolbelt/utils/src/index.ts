@@ -8,3 +8,4 @@ export * from './lib/sysque-apis/base-api.service';
 export * from './lib/backend-calls/calls-backend-service';
 export * from './lib/local-storage/local-storage.service';
 export * from './lib/system-state-manager.service';
+export * from './lib/sysque-backend/annotation-settings.service';

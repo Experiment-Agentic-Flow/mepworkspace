@@ -21,7 +21,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
-      featureDevEditAssemblyAfterTO$: of(true),      
+      featureDevEditAssemblyAfterTO$: of(true),
     };
 
     const columnDefinitionsStub = {
@@ -105,8 +105,8 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
         key: Catalog.BuildingData,
         translation: translocoService.translate(`source.${Catalog.BuildingData}`),
       },
-      { 
-        key: Catalog.Custom, 
+      {
+        key: Catalog.Custom,
         translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
       {
@@ -124,7 +124,11 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       {
         key: Catalog.CustomAssembly,
         translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
-      },         
+      },
+      {
+        key: Catalog.TopazComponent,
+        translation: translocoService.translate(`source.${Catalog.TopazComponent}`),
+      },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
@@ -141,9 +145,9 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
         key: Catalog.BuildingData,
         translation: translocoService.translate(`source.${Catalog.BuildingData}`),
       },
-      { 
-        key: Catalog.Custom, 
-        translation: translocoService.translate(`source.${Catalog.Custom}`) 
+      {
+        key: Catalog.Custom,
+        translation: translocoService.translate(`source.${Catalog.Custom}`)
       },
       {
         key: Catalog.ItemLibrary,
@@ -159,8 +163,12 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       },
       {
         key: Catalog.CustomAssembly,
-        translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),       
-      },         
+        translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
+      },
+      {
+        key: Catalog.TopazComponent,
+        translation: translocoService.translate(`source.${Catalog.TopazComponent}`),
+      },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);

@@ -20,6 +20,8 @@ import {
   ApplyIdKey,
   ApplyIdReducer,
   ApplyIdEffects,
+  AnnotationSettingsEffects,
+  AnnotationSettingsKey,
   ImportScheduleKey,
   ImportScheduleReducer,
   ImportScheduleEffects,
@@ -32,7 +34,8 @@ import {
   AddFittingPopupFacade,
   AddFittingPanelFrameFacade,
   ManageModePanelFrameFacade,
-
+  AnnotationSettingsReducer,
+  AnnotationSettingsFacade
 
 } from '@hcworkspace/sysque/toolbelt/feature';
 
@@ -40,7 +43,7 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { AuthGuard } from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager, AnnotationSettingsService } from '@hcworkspace/sysque/toolbelt/utils';
 import { ConfigurationLocationKey, ConfigurationLocationReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-reducer';
 import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-effects';
 import { ImportScheduleFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-schedule/import-schedule-facade';
@@ -81,6 +84,7 @@ import { SPECIFICATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-a
 import { ELECTRICAL_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { ElectricalSettingsKey, ElectricalSettingsReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/electrical-settings/electrical-settings-reducer';
 import { ElectricalSettingsEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/electrical-settings/electrical-settings-effects';
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 
 @NgModule({
   declarations: [AppComponent],
@@ -107,6 +111,7 @@ import { ElectricalSettingsEffects } from 'libs/sysque/toolbelt/feature/src/lib/
     StoreModule.forFeature(CurateSearchKey, CurateSearchReducer),
     StoreModule.forFeature(FittingTreeViewKey, FittingTreeViewReducer),
     StoreModule.forFeature(ElectricalSettingsKey, ElectricalSettingsReducer),
+    StoreModule.forFeature(AnnotationSettingsKey, AnnotationSettingsReducer),
 
     EffectsModule.forFeature([
       ToolbeltEffects,
@@ -117,6 +122,7 @@ import { ElectricalSettingsEffects } from 'libs/sysque/toolbelt/feature/src/lib/
       CurateSearchEffects,
       FittingTreeViewEffects,
       ElectricalSettingsEffects,
+      AnnotationSettingsEffects
     ]),
     StoreDevtoolsModule.instrument({ maxAge: 25 }),
   ],
@@ -132,6 +138,7 @@ import { ElectricalSettingsEffects } from 'libs/sysque/toolbelt/feature/src/lib/
         CurateSearchService,
         LocalStorageService,
         SystemStateManager,
+        AnnotationSettingsService,
         { provide: CURATE_SEARCH_FACADE_TOKEN, useClass: CurateSearchFacade },
         { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useClass: ConfigurationLocationFacade },
         { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useClass: FittingTreeViewFacade },
@@ -155,7 +162,8 @@ import { ElectricalSettingsEffects } from 'libs/sysque/toolbelt/feature/src/lib/
         { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useClass: AddFittingPanelFrameFacade },
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useClass: ManageModePanelFrameFacade },
         { provide: SPECIFICATION_SETTINGS_FACADE_TOKEN, useClass: SpecificationSettingsFacade },
-        { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useClass: ElectricalSettingsFacade }
+        { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useClass: ElectricalSettingsFacade },
+        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useClass: AnnotationSettingsFacade}
     ],
     bootstrap: [AppComponent],    
 })
