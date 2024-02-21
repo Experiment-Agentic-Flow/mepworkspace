@@ -265,3 +265,11 @@
 ::ng-deep .list-count {
   padding: 0px 16px !important;
 }
+
+:host ::ng-deep .dx-toolbar-items-container {
+  border: 1px solid $col_gray_11;
+}
+
+.countJobs {
+  padding: 8px 0px 8px 0px;
+}
