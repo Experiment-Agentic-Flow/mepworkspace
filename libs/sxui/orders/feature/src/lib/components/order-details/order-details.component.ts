@@ -171,7 +171,6 @@ export class OrderDetailsComponent implements OnInit {
         this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
         this.isQuote = this.order.phaseType === PhaseTypeEnum.Quote;
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
-        this.contactSelectComponent?.clearSelectedContacts();
         this.orderForm.patchValue(
           {
             status: this.order.status.value,
@@ -366,6 +365,7 @@ export class OrderDetailsComponent implements OnInit {
     this.contactEmailsControl.markAsDirty();
     this.contactEmailsControl.setValue(contactEmails);
     this.orderContacts$ = of(contacts);
+    this.contactSelectComponent?.clearSelectedContacts();
   }
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {

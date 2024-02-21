@@ -14,7 +14,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { StateService } from '../../application-services/state.service';
-import { count } from 'console';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Electrical Content Provider', () => {
   beforeEach(() => {
@@ -26,7 +26,8 @@ describe('Discovery NA Electrical Content Provider', () => {
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
 
     const stateServiceStub = MockService(StateService, {
-      featureNECALabor$: EMPTY,
+      selectedEstimate$: of({ laborUnits: LaborUnits.TrimbleLabor }),
+      featureNECALabor$: of(false)
     });
 
     TestBed.configureTestingModule({
@@ -134,19 +135,21 @@ describe('Discovery NA Electrical Content Provider', () => {
     [
       {
         flag: true,
+        laborHours: 0,
         laborValues: {
-          NECANormal: 5.0,
-          NECADifficult: 6.0,
-          NECAVeryDifficult: 7.0
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0
         },
         expectedLaborValues: {
-          NECANormal: 5.0,
-          NECADifficult: 6.0,
-          NECAVeryDifficult: 7.0
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0
         }
       },
       {
         flag: false,
+        laborHours: 10,
         laborValues: null,
         expectedLaborValues: {}
       },
@@ -168,7 +171,7 @@ describe('Discovery NA Electrical Content Provider', () => {
             id: 'id-1',
             itemDescription: 'item-description-1',
             itemType: 'item-type-1',
-            laborHours: 10,
+            laborHours: test.laborHours,
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
             measureType: 'Length',
@@ -188,7 +191,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           itemDescription: 'item-description-1',
           itemId: 'id-1',
           itemType: 'item-type-1',
-          laborHours: 10,
+          laborHours: test.laborHours,
           manufacturerName: 'manufacturer-name-1',
           measureType: ItemMeasureType.Length,
           priceQuantity: 100,

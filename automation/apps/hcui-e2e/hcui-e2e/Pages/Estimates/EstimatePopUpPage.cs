@@ -11,6 +11,7 @@ namespace hcui_e2e.Pages.Estimates
     }
 
     #region By Elements
+
     private By _byBidDateCombobox = By.CssSelector("#submitDate .dx-texteditor-input");
     private By _byCancelButton = By.Id("btnCancelNewEstimate");
     private By _byCreateButton = By.Id("btnCreateNewEstimate");
@@ -27,6 +28,7 @@ namespace hcui_e2e.Pages.Estimates
     private By _byCreateFromEstimateDropdown = By.Id("copyEstimate");
     private By _byCreateFromEstimateCombobox = By.CssSelector("div[class^='ng-option']");
     private By _byCreateFromEstimateInput = By.CssSelector("#copyEstimate .ng-input > input");
+
     #endregion By Elements
 
     #region Methods
@@ -44,7 +46,9 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickStatusDropdown() => ActionsHelper.Click(_byStatusDropdown);
 
     public void EnterDataInSubmitByDateTimeTextbox(string estimateDueDate) => ActionsHelper.SendKeys(_byBidDateCombobox, estimateDueDate);
+
     public void ClickCreateFromEstimateDropdown() => ActionsHelper.Click(_byCreateFromEstimateDropdown);
+
     public void EnterEstimateId(string estimateId)
     {
       ActionsHelper.Clear(_byEstimateId);
@@ -54,7 +58,7 @@ namespace hcui_e2e.Pages.Estimates
     public void EnterEstimateName(string estimateName)
     {
       ActionsHelper.Clear(_byEstimateName);
-      ActionsHelper.SendKeys(_byEstimateName, estimateName);
+      ActionsHelper.SendKeys(_byEstimateName, estimateName + Keys.Tab);
     }
 
     public void SelectCreatNewProject()

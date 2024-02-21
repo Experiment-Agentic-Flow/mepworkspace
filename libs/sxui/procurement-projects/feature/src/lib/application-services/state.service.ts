@@ -29,4 +29,5 @@ export abstract class StateService {
   abstract loadOrderSummaries(projectId: string, pageNumber: number, pageSize: number);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
   abstract createOrders(createOrdersRequest: CreateOrdersRequest);
+  abstract loadAddress(uuid: string);
 }

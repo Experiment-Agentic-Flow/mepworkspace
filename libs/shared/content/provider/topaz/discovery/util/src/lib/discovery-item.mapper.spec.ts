@@ -1,5 +1,7 @@
-import { Contributor, DiscoveryItemResponse, NECAData } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { Contributor, DiscoveryAttributes, DiscoveryContributor, DiscoveryItemResponse, DiscoveryProduct, DiscoveryReference, NECAData } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborData, LaborValues, LengthCountAssemblyComponent, PricingData } from '@hcworkspace/shared/content/provider/model';
 
 describe('Discovery Item Mapper', () => {
   const getMockComponent = (contributors: Contributor[]) => {
@@ -227,7 +229,7 @@ describe('Discovery Item Mapper', () => {
         } as DiscoveryItemResponse;
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
           jasmine.objectContaining({ 
-            laborValues: { NECANormal: 2.0, NECADifficult: 3.0, NECAVeryDifficult: 4.0 },
+            laborValues: { [LaborUnits.NECANormal]: 2.0, [LaborUnits.NECADifficult]: 3.0, [LaborUnits.NECAVeryDifficult]: 4.0 },
         })
         );
       });
@@ -270,7 +272,7 @@ describe('Discovery Item Mapper', () => {
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
           jasmine.objectContaining({ 
             laborHours: 0.15,
-            laborValues: { TrimbleLabor: 0.15 }, 
+            laborValues: { [LaborUnits.TrimbleLabor]: 0.15 }, 
             laborQuantity: 100, 
             unitPrice: 20, 
             priceQuantity: 100 
@@ -331,7 +333,7 @@ describe('Discovery Item Mapper', () => {
   
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
           jasmine.objectContaining({
-            laborValues: { MCAALabor: expected.labor.rates.find(r => r.type === 'com').value }
+            laborValues: { [LaborUnits.MCAALabor]: expected.labor.rates.find(r => r.type === 'com').value }
           })
         );
       });
@@ -392,7 +394,7 @@ describe('Discovery Item Mapper', () => {
             itemDescription: 'name-1',
             itemType: 'type-1',
             laborHours: 100,
-            laborValues: { TrimbleLabor: 100 },
+            laborValues: { [LaborUnits.TrimbleLabor]: 100 },
             laborQuantity: 10,
             manufacturerName: 'manufacturer-name-1',
             measureType: 'measure-type-1',
@@ -593,7 +595,7 @@ describe('Discovery Item Mapper', () => {
           itemDescription: 'name-1',
           itemType: 'type-1',
           laborHours: 100,
-          laborValues: { TrimbleLabor: 100 },
+          laborValues: { [LaborUnits.TrimbleLabor]: 100 },
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -670,4 +672,147 @@ describe('Discovery Item Mapper', () => {
       expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain('materia');
     });
   });
+
+  describe('laborHoursFromLaborValue', () => {
+    it('should laborHoursFromLaborValue', () => {
+      const defaultValue = 10;
+      const laborValues: LaborValues = { [LaborUnits.NECANormal]: 1, [LaborUnits.NECADifficult]: 2, [LaborUnits.NECAVeryDifficult]: 3};
+
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECANormal)).not.toBe(defaultValue);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECADifficult)).not.toBe(defaultValue);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECAVeryDifficult)).not.toBe(defaultValue);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.TrimbleLabor)).toBe(0);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, undefined, LaborUnits.NECANormal)).toBe(defaultValue);
+    });
+  });
+
+
+  describe('mapFromDiscoveryItemResponse', () => {
+    it('should throw an error if item details is null', () => {
+      expect(() => discoveryItemMapper.mapFromDiscoveryItemResponse(null, null)).toThrowError();
+    });
+
+    it('should map netPrice, pricePerUnit, currency, and priceQuantity to the pricing field', () => {
+
+      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(
+        {
+          componentId: 'test1',
+          attributes: { measureType: 'Length' } as any,
+          references: { catalogNumber: 'SCH16B' } as any,
+          contributors: [
+            {
+              provider: 'traser',
+              data: {},
+              pricing: {
+                list: 123,
+                uomQuantity: 789,
+                currencyCode: 'USD',
+              },
+            },
+          ] as any,
+          componentName: 'string',
+          componentGroup: '',
+          product: {} as any,
+        },
+        {} as LengthCountAssemblyComponent
+      );
+
+      expect(result.pricing).toEqual(<any>{
+        provider: 'traser',
+        list: 123,
+        uomQuantity: 789,
+        currency: 'USD',
+      });
+    });
+
+    it('should map netPrice, pricePerUnit, and priceQuantity to the pricing field', () => {
+      const expectedLaborValues: LaborValues = { [LaborUnits.TrimbleLabor]: 123 };
+      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(
+        {
+          componentId: 'test1',
+          attributes: { measureType: 'Length' } as any,
+          references: { catalogNumber: 'SCH16B' } as any,
+          contributors: [{ provider: 'accubid', data: { accubidLabor: 123, uomQuantity: 789 } }] as any,
+          componentName: 'string',
+          componentGroup: '',
+          product: {} as any,
+        },
+        {} as LengthCountAssemblyComponent
+      );
+
+      expect(result.labor).toEqual(<any>{
+        provider: 'accubid',
+        value: 123,
+        uomQuantity: 789,
+        laborValues: expectedLaborValues
+      });
+    });
+
+    it('should map all properties correctly', () => {
+      const topazRespnseItem: DiscoveryItemResponse = {
+        componentId: '517185',
+        componentName: 'Topaz Item',
+        references: { catalogNumber: 'SCH16B' } as DiscoveryReference,
+        attributes: { material: 'Metal' } as DiscoveryAttributes,
+        componentGroup: 'topaz group',
+        product: {
+          name: 'topaz item name',
+          class: 'topaz item class',
+          type: 'topaz item type',
+          line: 'topaz item line',
+          manufacturerName: 'topaz item manufacturer name',
+        } as DiscoveryProduct,
+        contributors: [
+          {
+            provider: 'traser',
+            data: {},
+            pricing: {
+              list: 123,
+              uomQuantity: 789,
+              currencyCode: 'USD',
+            },
+          },
+          { provider: 'accubid', data: { accubidLabor: 123, uomQuantity: 789, currency: 'USD' } },
+        ] as DiscoveryContributor[],
+      };
+      const assemblyComponentSummary: any = {
+        quantity: 1,
+        frequency: 1,
+        calculationType: 'Count',
+      };
+      const expectedLaborValues = { [LaborUnits.TrimbleLabor]: 123 };
+      const expectedResult: LengthCountAssemblyComponent = {
+        componentId: '517185',
+        componentName: 'Topaz Item',
+        calculationType: 'Count',
+        quantity: 1,
+        frequency: 1,
+        catalogNumber: 'SCH16B',
+        productName: 'topaz item name',
+        componentGroup: 'topaz group',
+        productClass: 'topaz item class',
+        productType: 'topaz item type',
+        productLine: 'topaz item line',
+        material: 'Metal',
+        manufacturerName: 'topaz item manufacturer name',
+        pricing: {
+          provider: 'traser',
+          list: 123,
+          uomQuantity: 789,
+          currency: 'USD',
+        } as PricingData,
+        labor: {
+          provider: 'accubid',
+          value: 123,
+          uomQuantity: 789,
+          laborValues: expectedLaborValues
+        } as LaborData,
+      };
+
+      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(topazRespnseItem, assemblyComponentSummary);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
 });

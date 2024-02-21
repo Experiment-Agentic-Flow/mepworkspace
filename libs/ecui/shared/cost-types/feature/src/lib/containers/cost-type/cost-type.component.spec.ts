@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CostTypeTableComponent } from './cost-type.component';
 import { CostTypeRowComponent } from '../../components/cost-type-row/cost-type-row.component';
 import { RouterTestingModule } from '@angular/router/testing';

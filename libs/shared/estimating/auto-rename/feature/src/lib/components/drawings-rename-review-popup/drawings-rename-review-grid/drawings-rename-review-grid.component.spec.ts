@@ -1,18 +1,18 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AbstractControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
-import { AbstractControl } from '@angular/forms';
 
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../../application-services/state.service';
 
-import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid.component';
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
+import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid.component';
 
 describe('DrawingsRenameReviewGridComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const gridConfigMock = {
       getGridOptions() {
         return {
@@ -34,7 +34,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
       estimateId$: of('estimate-id'),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [DrawingsRenameReviewGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         {
@@ -62,7 +62,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);

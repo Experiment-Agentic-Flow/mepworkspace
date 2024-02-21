@@ -57,18 +57,19 @@ export class SystemStateManager {
 
   fromAddFittingModeToManageMode() {
     const state = localStorage.getItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE) ?? null;
-     
     this.addFittingModeState = state && JSON.parse(state) ;
     this.manageModeSourceState = this.addFittingModeState;
     this.manageModeDestinationState = this.addFittingModeState;
+    localStorage.removeItem(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE)
+    localStorage.removeItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE)
     localStorage.setItem(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, JSON.stringify(this.manageModeSourceState));
     localStorage.setItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, JSON.stringify(this.manageModeDestinationState));
   }
 
   fromManageModeToAddFittingMode() {
-    const state = localStorage.getItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) ?? null;
-    this.manageModeDestinationState = state && JSON.parse(state) ;
-    this.addFittingModeState = this.manageModeDestinationState;
+    const state = localStorage.getItem(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE) ?? null;
+    this.manageModeSourceState = state && JSON.parse(state) ;
+    this.addFittingModeState = this.manageModeSourceState;
     localStorage.setItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE,JSON.stringify(this.addFittingModeState));
    this.resetManageMode();
   }
