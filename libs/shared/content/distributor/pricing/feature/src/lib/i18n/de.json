@@ -37,7 +37,8 @@
     "priceReceivingHeader": "Preisermittlung ausführen",
     "priceReceivingMessage": "Die Abfrage der Lieferantenpreise kann ein paar Minuten dauern",
     "updatingPricingHeader": "Preisermittlung aktualisieren",
-    "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl"
+    "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl",
+    "complete": "Abgeschlossen"
   },
   "priceResults": "Preisfindungsergebnisse",
   "notAlternate": "Items without alternates",
