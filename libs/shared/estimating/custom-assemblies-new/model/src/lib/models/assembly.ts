@@ -1,7 +1,6 @@
 export interface Assembly {
   id: string;
-  assetName: string;
+  description: string;
   createdDate: Date;
   modifiedDate: Date;
-  path: string;
 }
