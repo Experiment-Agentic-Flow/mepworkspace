@@ -165,9 +165,9 @@ namespace MEP.automation.quantityTakeoff.Pages
       }
     }
 
-    public bool IsSaveViewOptionEnabled()
+    public bool IsSaveChangesOptionEnabled()
     {
-      string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveAs, "aria-disabled");
+      string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveChanges, "aria-disabled");
 
       if (ariaDisabled == "true")
       {
@@ -179,9 +179,9 @@ namespace MEP.automation.quantityTakeoff.Pages
       }
     }
 
-    public bool IsSaveChangesOptionEnabled()
+    public bool IsSaveViewOptionEnabled()
     {
-      string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveChanges, "aria-disabled");
+      string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveAs, "aria-disabled");
 
       if (ariaDisabled == "true")
       {
