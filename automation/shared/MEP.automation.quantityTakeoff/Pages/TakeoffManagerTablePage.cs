@@ -52,7 +52,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewOptionsDiscardChanges = By.XPath("//span[contains(text(), \"Discard Changes\")]//ancestor::div[2]");
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
     private By _byViewSelectorDropdownOptions = By.CssSelector("div[role=\"option\"] div span[class=\"view-name\"]");
-    private By _byViewSelectorDropdownValue = By.CssSelector("div[id=\"viewSelector\"] div ng-select div div div[class=\"ng-value\"]");
+    private By _byViewSelectorDropdownValue = By.CssSelector("ng-select[groupby=\"childItems\"] div div div[class=\"ng-value\"]");
 
     #endregion By Elements
 

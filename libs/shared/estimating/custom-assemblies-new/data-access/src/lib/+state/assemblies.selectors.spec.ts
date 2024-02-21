@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('Assemblies Selectors', () => {
   let storeState: AssembliesPartialState;
@@ -103,7 +103,7 @@ describe('Assemblies Selectors', () => {
   });
 
   it("getSelectedAssembly should return the 'selectedAssembly'", () => {
-    const expectedItem = { id: '123456', path: 'List1' } as Assembly;
+    const expectedItem = { id: '123456' } as Assembly;
     storeState.assemblies_new.selectedAssembly = expectedItem;
 
     const result = assembliesQuery.getSelectedAssembly(storeState);
@@ -138,17 +138,6 @@ describe('Assemblies Selectors', () => {
     expect(result).toEqual(expectedItem);
   });
 
-  describe('isCreatorInitialized', () => {
-    [true, false].forEach((value) => {
-      it('should get the status of creator', () => {
-        storeState.assemblies_new.isCreatorInitialized = value;
-
-        const result = assembliesQuery.getIsCreatorInitialized(storeState);
-        expect(result).toEqual(value);
-      });
-    });
-  });
-
   describe('getExpandedListsKeys ', () => {
     it('should get expanded lists keys', () => {
       const expandedListsKeys = ['1', '2', '3'];
@@ -170,8 +159,8 @@ describe('Assemblies Selectors', () => {
 
     it("should return the 'assemblies' array", () => {
       const expectedAssemblies = [
-        { id: '851826', path: 'List/Drummer', assetName: 'Drum Assembly' },
-        { id: '476952', path: 'electrical/Cable', assetName: 'Cable Assembly' },
+        { id: '851826', description: 'Drum Assembly' },
+        { id: '476952', description: 'Cable Assembly' },
       ] as Assembly[];
       storeState.assemblies_new.assemblies = expectedAssemblies;
       const result = assembliesQuery.getAllAssemblies(storeState);

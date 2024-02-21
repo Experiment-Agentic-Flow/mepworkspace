@@ -1,9 +1,9 @@
 {
-    "toast": {
-        "autoTakeoffReviewOnDrawingPart1": "We've automatically detected",
-        "autoTakeoffReviewOnDrawingPart2": "on your drawing. Would you like to review the results?",
-        "autoTakeoffReviewOnDrawingUM": " symbols ",
-        "label": "Beta",
-        "reviewBtn": "Review"
-    }
+  "toast": {
+    "autoTakeoffReviewOnDrawingPart1": "We hebben automatisch gedetecteerd",
+    "autoTakeoffReviewOnDrawingPart2": "op uw tekening. Wilt u de resultaten bekijken?",
+    "autoTakeoffReviewOnDrawingUM": " Symbolen",
+    "label": "Beta",
+    "reviewBtn": "Controleren"
+  }
 }

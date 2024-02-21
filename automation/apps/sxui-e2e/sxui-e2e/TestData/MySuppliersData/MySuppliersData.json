@@ -1,9 +1,0 @@
-[
-  {
-    "SupplierNameHeader": "Supplier Name",
-    "SupplierAddressHeader": "Supplier Address",
-    "ERPVendorCodeHeader": "ERP Vendor Code",
-    "StatusChangeDateHeader": "Status Change Date",
-    "StatusHeader": "Status"
-  }
-]
