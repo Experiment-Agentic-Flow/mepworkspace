@@ -2,24 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { SysqueCheckBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-check-box-vm';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
-import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
+import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'cable-tray-sysque-elevation-tag',
   templateUrl: './cable-tray-elevation-tag.component.html',
   styleUrls: ['./cable-tray-elevation-tag.component.scss'],
 })
-export class CableTrayElevationTagComponent implements OnInit {
+export class CableTrayElevationTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
 
   elevationDataFromXml: Annotation;
   cableTrayElevationDataSelection: Annotation;
+  getUnitSubscription: Subscription;
+  selectedPathSubscription: Subscription;
 
   //Placement initialization
   placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
@@ -53,6 +56,7 @@ export class CableTrayElevationTagComponent implements OnInit {
   //Location initialization
   locationLabel: string = GlobalConstants.ELEVATION_LOCATION_LABEL;
   locationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
+  locationPath: string = '';
 
   ngOnInit(): void {
     //retrieve data from xml file
@@ -72,8 +76,8 @@ export class CableTrayElevationTagComponent implements OnInit {
       this.loadData(this.elevationDataFromXml);
 
       //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
-      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME,
-         GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME);
+      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.elevationDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME,
+        GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME);
     }
   }
 
@@ -83,9 +87,14 @@ export class CableTrayElevationTagComponent implements OnInit {
     this.placementSelectedValue = data.location;
 
     //Offset items initialization from xml file
+    let unit = DisplayUnit.Metric;
+    this. getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
+      unit = data;
+    });
+
     this.offsetItems = [
-      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: true },
+      { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: unit === DisplayUnit.Metric },
+      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: unit === DisplayUnit.Metric },
     ];
 
     //Occurrence items initialization from xml file
@@ -103,7 +112,7 @@ export class CableTrayElevationTagComponent implements OnInit {
 
     //Ignore straights under initialization from xml file
     this.ignoreStraightsItems = [
-      { label: '', value: parseInt(data.ignoreLength), isMetric: false }
+      { label: '', value: parseInt(data.ignoreLength), isMetric: unit === DisplayUnit.Metric }
     ];
 
     //Location initialization from xml file
@@ -115,7 +124,7 @@ export class CableTrayElevationTagComponent implements OnInit {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, item);
   }
 
-  onOffsetValueChanged(item: {label: string, value: number}) {
+  onOffsetValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, item.label, item.value);
   }
 
@@ -128,12 +137,27 @@ export class CableTrayElevationTagComponent implements OnInit {
     this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, item.label, item.isChecked);
   }
 
-  onIgnoreStraightValueChanged(item: {label: string, value: number}) {
+  onIgnoreStraightValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, item.value);
   }
 
   onLocationValueChanged(item: string) {
     this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, item);
+  }
+
+  getTagLocationPath() {
+    this.selectedPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+      this.locationPath = data;
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.getUnitSubscription) {
+      this.getUnitSubscription.unsubscribe();
+    }
+    if (this.selectedPathSubscription) {
+      this.selectedPathSubscription.unsubscribe();
+    }
   }
 
 }
