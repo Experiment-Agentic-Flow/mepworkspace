@@ -1,20 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { FavoriteListsSearchConfigFactory } from './favorite-lists-search-config.factory';
-import { ListManagementSearchAdapter, ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
+import {
+  ListManagementSearchAdapter,
+  ListManagementSearchAdapterFactory,
+} from '@hcworkspace/shared/content/list-management/data-access';
 import { FAVORITE_LISTS_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
 import { StateService } from '../application-services/state.service';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('FavoriteListsSearchConfigFactory', () => {
   beforeEach(() => {
@@ -26,8 +24,8 @@ describe('FavoriteListsSearchConfigFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -62,7 +60,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
 
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerName).toEqual(expectedProviderName);
     });
@@ -70,41 +68,37 @@ describe('FavoriteListsSearchConfigFactory', () => {
     it(`should return configuration with the provider key`, () => {
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig(DiscriminatorIndustry.Mechanical).subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerKey).toEqual(FAVORITE_LISTS_PROVIDER_KEY);
     });
 
-    [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC].forEach(
-      (industry) => {
-        it(`should return configuration with the search adapter for ${industry} industry`, () => {
-          const searchAdapter = {} as ListManagementSearchAdapter;
-          const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
-          spyOn(listManagementSearchAdapterFactory, 'createAdapter').withArgs(['Favorites', industry], []).and.returnValue(searchAdapter);
-          const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-          let searchConfig: ContentSearchProviderConfig;
-          subject.getSearchConfig(industry).subscribe((result) => (searchConfig = result));
+    it(`should return configuration with the search adapter for Favorites`, () => {
+      const searchAdapter = {} as ListManagementSearchAdapter;
+      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+      spyOn(listManagementSearchAdapterFactory, 'createAdapter')
+        .withArgs(['Favorites', 'NA' as Region], [])
+        .and.returnValue(searchAdapter);
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
-          expect(searchConfig.searchAdapter).toEqual(searchAdapter);
-        });
-      }
-    );
+      expect(searchConfig.searchAdapter).toEqual(searchAdapter);
+    });
 
-    [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC].forEach(
-      (industry) => {
-        it(`should return configuration with the search adapter for ${industry} industry and source filters`, () => {
-          const sourceFilters = ['source1', 'source2'];
-          const searchAdapter = {} as ListManagementSearchAdapter;
-          const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
-          spyOn(listManagementSearchAdapterFactory, 'createAdapter').withArgs(['Favorites', industry], sourceFilters).and.returnValue(searchAdapter);
-          const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-          let searchConfig: ContentSearchProviderConfig;
-          subject.getSearchConfig(industry, sourceFilters).subscribe((result) => (searchConfig = result));
+    it(`should return configuration with the search adapter for Favorites and source filters`, () => {
+      const sourceFilters = ['source1', 'source2'];
+      const searchAdapter = {} as ListManagementSearchAdapter;
+      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+      spyOn(listManagementSearchAdapterFactory, 'createAdapter')
+        .withArgs(['Favorites', 'NA' as Region], sourceFilters)
+        .and.returnValue(searchAdapter);
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      subject.getSearchConfig('NA' as Region, sourceFilters).subscribe((result) => (searchConfig = result));
 
-          expect(searchConfig.searchAdapter).toEqual(searchAdapter);
-        });
-      }
-    );
+      expect(searchConfig.searchAdapter).toEqual(searchAdapter);
+    });
   });
 
   describe('Column Configuration', () => {
@@ -115,7 +109,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-      subject.getSearchConfig(DiscriminatorIndustry.HVAC).subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
@@ -136,7 +130,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-      subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.beginYourSearchTextTitle).toEqual(
         beginYourSearchTextTitle
@@ -157,7 +151,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-      subject.getSearchConfig(DiscriminatorIndustry.Mechanical).subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.beginYourSearchTextMessage).toEqual(
         beginYourSearchTextMessage
@@ -171,7 +165,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
     spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-    subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe();
+    subject.getSearchConfig('NA' as Region).subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -185,7 +179,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
     const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
-    subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe();
+    subject.getSearchConfig('NA' as Region).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });
