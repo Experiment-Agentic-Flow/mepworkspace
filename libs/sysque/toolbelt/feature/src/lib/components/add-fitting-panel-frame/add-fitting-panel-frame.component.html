@@ -42,7 +42,7 @@
       [addFittingMode]="true"
       [manageMode]="false"
       [categoryList$]="categoryList$"
-      [fittingsList]="fittingsList"
+      [fittingsList]="fittingsList$ | async"
       [defaultCategory]="addFittingState.selectedCategory"
       [key]="'adf'"
       (categoryChanged)="onCategoryChanged($event)"

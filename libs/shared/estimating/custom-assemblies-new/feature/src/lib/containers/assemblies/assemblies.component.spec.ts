@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { UiContentList, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ListCategories, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -38,6 +38,7 @@ describe('AssembliesComponent', () => {
   
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
+    assembliesFacade.setSelectedCategories = jest.fn();
 
     const regionsIndustriesHelperMock = {
       getOrderedSelectedSupportedIndustries() {
@@ -87,140 +88,41 @@ describe('AssembliesComponent', () => {
     expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
 
-  // it('should set availableIndustries, rootLists and selectedIndustry', () => {
-  //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-  //   stateService.applicationSettings$ = of({} as ApplicationSettings);
-  //   const rootLists = [
-  //     { id: '1', description: 'Electrical' },
-  //     { id: '2', description: 'Mechanical' },
-  //     { id: '3', description: 'HVAC' },
-  //   ] as UiContentList[];
+  it('should set selectedIndustry based on availableIndustries', () => {
+    stateService.applicationSettings$ = of({} as ApplicationSettings);
 
-  //   assembliesFacade.rootLists$ = of(rootLists);
-  //   assembliesFacade.selectedRootListId$ = of(null);
-
-  //   const availableIndustries = [
-  //     DiscriminatorIndustry.Electrical,
-  //     DiscriminatorIndustry.Mechanical,
-  //   ] as DiscriminatorIndustry[];
+    const availableIndustries = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+    ] as DiscriminatorIndustry[];
     
-  //   const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-  //   jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
+    const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+    jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
 
-  //   initComponent();
+    initComponent();
 
-  //   expect(component.availableIndustries).toEqual(availableIndustries);
-  //   expect(component.rootLists).toEqual(rootLists);
-  //   expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Electrical);
-  // });
+    expect(component.availableIndustries).toEqual(availableIndustries);
+    expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Electrical);
+  });
 
-  // it('should set selectedIndustry to the industry of the selectedRootListId if the selectedRootListId is available into available industries identifiers', () => { 
-  //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-  //     stateService.applicationSettings$ = of({} as ApplicationSettings);
-  //     const rootLists = [
-  //       { id: '1', description: 'Electrical' },
-  //       { id: '2', description: 'Mechanical' },
-  //       { id: '3', description: 'HVAC' },
-  //     ] as UiContentList[];
+  describe('onIndustryTabClicked', () => { 
+    it('should call assembliesFacade setSelectedCategories', () => { 
+      initComponent();
 
-  //     assembliesFacade.rootLists$ = of(rootLists);
-  //     assembliesFacade.selectedRootListId$ = of('2');
+      component.selectedIndustry = DiscriminatorIndustry.Electrical;
+      component.selectedRegion = 'NA';
 
-  //     const availableIndustries = [
-  //       DiscriminatorIndustry.Electrical,
-  //       DiscriminatorIndustry.Mechanical,
-  //     ] as DiscriminatorIndustry[];
-      
-  //     const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-  //     jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
+      const categories : ListCategories = {
+        rootIdentifier: 'Assemblies',
+        region: 'NA',
+      };
 
-  //     initComponent();
+      component.onIndustryTabClicked(DiscriminatorIndustry.Mechanical);
 
-  //     expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Mechanical);
-  // });
-
-  // it('should set selectedIndustry to the first available industry if the selectedRootListId is not available into available industries identifier', () => { 
-  //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-  //   stateService.applicationSettings$ = of({} as ApplicationSettings);
-  //   const rootLists = [
-  //     { id: '1', description: 'Electrical' },
-  //     { id: '2', description: 'Mechanical' },
-  //     { id: '3', description: 'HVAC' },
-  //   ] as UiContentList[];
-
-  //   assembliesFacade.rootLists$ = of(rootLists);
-  //   assembliesFacade.selectedRootListId$ = of('3');
-
-  //   const availableIndustries = [
-  //     DiscriminatorIndustry.Electrical,
-  //     DiscriminatorIndustry.Mechanical,
-  //   ] as DiscriminatorIndustry[];
-    
-  //   const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-  //   jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
-
-  //   initComponent();
-
-  //   expect(component.selectedIndustry).toEqual(DiscriminatorIndustry.Electrical);
-  // });
-
-  // it('should call assembliesFacade setRootListId with the id of the selected industry', () => {
-  //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-  //     stateService.applicationSettings$ = of({} as ApplicationSettings);
-  //     const rootLists = [
-  //       { id: '1', description: 'Electrical' },
-  //       { id: '2', description: 'Mechanical' },
-  //       { id: '3', description: 'HVAC' },
-  //     ] as UiContentList[];
-
-  //     assembliesFacade.rootLists$ = of(rootLists);
-  //     assembliesFacade.selectedRootListId$ = of('2');
-  //     jest.spyOn(assembliesFacade, 'setRootListId');
-
-  //     const availableIndustries = [
-  //       DiscriminatorIndustry.Electrical,
-  //       DiscriminatorIndustry.Mechanical,
-  //     ] as DiscriminatorIndustry[];
-      
-  //     const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-  //     jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
-
-  //     initComponent();
-
-  //     expect(assembliesFacade.setRootListId).toHaveBeenCalledWith('2');
-  // });
-
-  // describe('onIndustryTabClicked', () => { 
-  //   it('should call assembliesFacade setRootListId with the id of the selected industry', () => { 
-  //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-  //     stateService.applicationSettings$ = of({} as ApplicationSettings);
-  //     const rootLists = [
-  //       { id: '1', description: 'Electrical' },
-  //       { id: '2', description: 'Mechanical' },
-  //       { id: '3', description: 'HVAC' },
-  //     ] as UiContentList[];
-
-  //     assembliesFacade.rootLists$ = of(rootLists);
-  //     assembliesFacade.selectedRootListId$ = of('2');
-  //     jest.spyOn(assembliesFacade, 'setRootListId');
-
-  //     const availableIndustries = [
-  //       DiscriminatorIndustry.Electrical,
-  //       DiscriminatorIndustry.Mechanical,
-  //     ] as DiscriminatorIndustry[];
-      
-  //     const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-  //     jest.spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').mockReturnValue(availableIndustries);
-
-  //     initComponent();
-
-  //     const selectedIndustry = DiscriminatorIndustry.Electrical;
-
-  //     component.onIndustryTabClicked(selectedIndustry);
-
-  //     expect(assembliesFacade.setRootListId).toHaveBeenCalledWith('1');
-  //   });
-  //});
+      expect(assembliesFacade.setSelectedCategories).toHaveBeenCalledWith(categories);
+      expect(component.selectedIndustry).toBe(DiscriminatorIndustry.Mechanical);
+    });
+  });
 
   describe('onDragEnd', () => {
     it('should call save splitter configuration from assemblies facade', () => {

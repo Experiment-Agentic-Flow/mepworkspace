@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
@@ -7,11 +7,7 @@ import { AssemblyItemQuantityCellTemplateComponent } from './assembly-item-quant
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column 
-      dataField="quantity" 
-      caption="Quantity" 
-      cellTemplate="itemQuantityCellTemplate">
-    </dxi-column>
+    <dxi-column dataField="quantity" caption="Quantity" cellTemplate="itemQuantityCellTemplate"> </dxi-column>
     <mep-assembly-quantity-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
@@ -26,22 +22,25 @@ class WrapperComponent {
     },
   ];
 }
+
 describe('AssemblyItemQuantityCellTemplateComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, 
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [WrapperComponent, AssemblyItemQuantityCellTemplateComponent],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

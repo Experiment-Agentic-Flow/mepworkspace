@@ -1,7 +1,6 @@
 {
   "applyChanges": "Apply Changes",
   "search": "Search",
-  "noDataFound": "No data found",
   "symbolPointsUpdated": "Symbol points updated",
   "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated",
   "companySymbols": "Company Symbols",
@@ -13,5 +12,7 @@
   "toast": {
     "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
     "cancelButton": "Cancel"
-  }
+  },
+  "noCompanySymbolsAddedMessage": "No company symbols have been added",
+  "createCustomSymbolsFromTakeoffPageMessage": "You can create custom symbols from the Takeoff page."
 }

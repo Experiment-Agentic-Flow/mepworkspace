@@ -84,8 +84,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -289,6 +289,16 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  describe('enableTrimbleConnectProjects$', () => {
+    it('should always be false', (done) => {
+      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+      service.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBeFalse();
+        done();
+      });
+    });
   });
 
   describe('keyboardShortcuts$', () => {

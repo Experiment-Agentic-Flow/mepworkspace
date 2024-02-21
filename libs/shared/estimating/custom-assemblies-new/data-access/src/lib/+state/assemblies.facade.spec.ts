@@ -9,6 +9,7 @@ import {
   SplitterConfig,
   TopazItem,
   ListCategories,
+  ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -17,6 +18,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -29,15 +31,17 @@ describe('AssembliesFacade', () => {
     saveListStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    isCreatorInitialized: false,
-    isRootListsLoaded: false,
     expandedListsKeys: [],
     assemblies: [],
     assembliesLoaded: false,
     splitterConfigurations: [],
-    selectedLists: {},
     isEditingAssemblyItem: false,
     isSavingAssembly: false,
+  };
+
+  const mockCategories: ListCategories = {
+    region: 'dummyRegion',
+    rootIdentifier: 'dummyRootIdentifier',
   };
 
   const router: Router = {
@@ -77,54 +81,54 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expectedLists);
   });
 
-  // it('loadLists should dispatch a loadLists action', () => {
-  //   const subject = TestBed.inject(AssembliesFacade);
-  //   const expectedParentId = '123456';
+  it('loadLists should dispatch a loadLists action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedParentId = '123456';
 
-  //   subject.loadLists(expectedParentId);
+    subject.loadLists(mockCategories, expectedParentId);
 
-  //   expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadLists({ parentListId: expectedParentId }));
-  // });
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadLists({ categories: mockCategories, parentListId: expectedParentId }));
+  });
 
-  // describe('createList', () => {
-  //   it(`should dispatch a createList action`, () => {
-  //     const subject = TestBed.inject(AssembliesFacade);
+  describe('createList', () => {
+    it(`should dispatch a createList action`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const contentList = {id: 'dummyId'} as ContentList;
 
-  //     subject.createList('list', '1234');
+      subject.createList(mockCategories, contentList);
 
-  //     expect(store.dispatch).toHaveBeenCalledWith(
-  //       AssembliesActions.createList({ newListName: 'list', parentListId: '1234' })
-  //     );
-  //   });
-  // });
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.tryCreateList({ categories: mockCategories, contentList })
+      );
+    });
+  });
 
-  // it('editList should dispatch editList action', () => {
-  //   const storeMock = TestBed.inject(Store);
-  //   storeMock.dispatch = jest.fn()
-  //   const subject = TestBed.inject(AssembliesFacade);
-  //   const assemblyList = { id: '123', path: 'assemblies/List1', parentId: 'id' } as AssemblyList;
+  it('renameList should dispatch renameList action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn()
+    const subject = TestBed.inject(AssembliesFacade);
+    const ContentList = { id: '123', description: 'List1', parentId: 'id' } as ContentList;
 
-  //   subject.editList(assemblyList, 'New');
+    subject.renameList(ContentList, 'New');
 
-  //   expect(storeMock.dispatch).toHaveBeenCalledWith(
-  //     AssembliesActions.editList({ selectedList: assemblyList, newListName: 'New' })
-  //   );
-  // });
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' })
+    );
+  });
 
-  // it('moveList should dispatch moveList action', () => {
-  //   const storeMock = TestBed.inject(Store);
-  //   storeMock.dispatch = jest.fn();
-  //   const subject = TestBed.inject(AssembliesFacade);
-  //   const listId = 'listId';
-  //   const listName = 'name';
-  //   const destinationListId = 'destinationListId';
+  it('moveList should dispatch moveList action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn();
+    const subject = TestBed.inject(AssembliesFacade);
+    const listId = 'listId';
+    const destinationListId = 'destinationListId';
 
-  //   subject.moveList(listId, listName, destinationListId);
+    subject.moveList(mockCategories, listId, destinationListId);
 
-  //   expect(storeMock.dispatch).toHaveBeenCalledWith(
-  //     AssembliesActions.moveList({ listId, listName, destinationListId })
-  //   );
-  // });
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.moveList({ categories: mockCategories, listId, destinationListId })
+    );
+  });
 
   it('deleteList should dispatch deleteList action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -135,25 +139,6 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteList({ listId: '123456' }));
   });
 
-  it('addAssemblyItemIn3D should dispatch addAssemblyItemIn3D action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const topazItem: TopazItem = {
-      itemDescription: 'Item description 1',
-      size: '1/2',
-      price: 250,
-      labor: 12,
-      priceUnit: 1,
-      laborUnit: 10,
-      id: '11',
-      measureType: MeasureType.Count,
-      hasMateria3DImage: false,
-    };
-
-    subject.addAssemblyItemIn3D(topazItem);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItemIn3D({ item: topazItem }));
-  });
-
   it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
     const subject = TestBed.inject(AssembliesFacade);
 
@@ -162,17 +147,16 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
   });
 
-  // it('selectedListChanged should dispatch a selectList action', () => {
-  //   const subject = TestBed.inject(AssembliesFacade);
-  //   const expectedAssemblyList = { id: '123456', path: 'List1' } as AssemblyList;
-  //   const rootListId = 'Electrical';
+  it('selectedListChanged should dispatch a selectList action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedContentList = { id: '123456', description: 'List1' } as ContentList;
 
-  //   subject.selectedListChanged(expectedAssemblyList, rootListId);
+    subject.selectedListChanged(expectedContentList);
 
-  //   expect(store.dispatch).toHaveBeenCalledWith(
-  //     AssembliesActions.selectList({ selectedList: expectedAssemblyList, rootListId })
-  //   );
-  // });
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.selectList({ selectedList: expectedContentList })
+    );
+  });
 
   it('getError$ should return  error', () => {
     const store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
@@ -242,11 +226,10 @@ describe('AssembliesFacade', () => {
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
-      assetName: 'name',
+      description: 'name',
       createdDate: new Date(),
       id: '1',
       modifiedDate: new Date(),
-      path: 'path',
     };
 
     subject.selectAssembly(selectedAssembly);
@@ -262,17 +245,6 @@ describe('AssembliesFacade', () => {
       subject.deleteAssemblyItem(assemblyId);
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
-    });
-  });
-
-  describe('deleteAssemblyItemSuccess', () => {
-    it('should dispatch an action to delete assembly item success', () => {
-      const subject = TestBed.inject(AssembliesFacade);
-
-      const assemblyId = 'test';
-      subject.deleteAssemblyItemSuccess(assemblyId);
-
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItemSuccess({ id: assemblyId }));
     });
   });
 
@@ -392,12 +364,16 @@ describe('AssembliesFacade', () => {
   describe('moveAssembly', () => {
     it(`should dispatch an action to move Assembly`, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      subject.moveAssembly('assemblyId', 'destinationListId');
+      const moveRequest = {
+        listId: 'newListId',
+      } as ReplaceAssemblyRequest;
+
+      subject.moveAssembly('assemblyId', moveRequest);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
           assemblyId: 'assemblyId',
-          destinationListId: 'destinationListId',
+          moveRequest
         })
       );
     });
@@ -414,8 +390,8 @@ describe('AssembliesFacade', () => {
 
   it('assemblies$ should return assemblies', () => {
     const expectedAssemblies = [
-      { id: '422875', path: 'List', assetName: 'New Assembly' },
-      { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+      { id: '422875', path: 'List', description: 'New Assembly' },
+      { id: '741292', path: 'List2/Pipe', description: 'Pipe Assembly' },
     ];
     jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === assembliesQuery.getAllAssemblies) {
@@ -455,26 +431,17 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  // describe('getRootLists', () => {
-  //   it(`should dispatch an action to get root lists`, () => {
-  //     const subject = TestBed.inject(AssembliesFacade);
-  //     subject.getRootLists();
+  describe('addExpandedListKey', () => {
+    it(`should dispatch an action to add expanded list key `, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const listKeyExpected = 'test1234';
+      subject.addExpandedListKey(mockCategories, listKeyExpected);
 
-  //     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getRootLists());
-  //   });
-  // });
-
-  // describe('addExpandedListKey', () => {
-  //   it(`should dispatch an action to add expanded list key `, () => {
-  //     const subject = TestBed.inject(AssembliesFacade);
-  //     const listKeyExpected = 'test1234';
-  //     subject.addExpandedListKey(listKeyExpected);
-
-  //     expect(store.dispatch).toHaveBeenCalledWith(
-  //       AssembliesActions.addExpandedListKey({ listKey: listKeyExpected })
-  //     );
-  //   });
-  // });
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.addExpandedListKey({categories: mockCategories,  listKey: listKeyExpected })
+      );
+    });
+  });
 
   describe('removeExpandedListKey', () => {
     it(`should dispatch an action to remove expanded list key `, () => {
@@ -510,17 +477,6 @@ describe('AssembliesFacade', () => {
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456' }));
   });
-
-  // it('setRootListId should dispatch setRootListId action', () => {
-  //   const storeMock = TestBed.inject(Store);
-  //   storeMock.dispatch = jest.fn();
-  //   const subject = TestBed.inject(AssembliesFacade);
-  //   const selectedListId = '123';
-
-  //   subject.setRootListId(selectedListId);
-
-  //   expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.setRootListId({ listId: selectedListId }));
-  // });
 
   it('duplicateAssembly should dispatch duplicateAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -579,20 +535,4 @@ describe('AssembliesFacade', () => {
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.setIsSavingAssembly({ isSavingAssembly: true }));
   });
-
-  // describe('selectedRootListName$', () => {
-  //   it('should return the selected root list name', () => {
-  //     const expectedSelectedIndustry = 'Mechanical';
-  //     jest.spyOn(store, 'select').mockImplementation((selector) => {
-  //       if (selector === assembliesQuery.getSelectedRootListName) {
-  //         return of(expectedSelectedIndustry);
-  //       }
-  //     });
-  //     const subject = TestBed.inject(AssembliesFacade);
-
-  //     const emits = [];
-  //     subject.selectedRootListName$.subscribe((selectedIndustry) => emits.push(selectedIndustry));
-  //     expect(emits[0]).toEqual(expectedSelectedIndustry);
-  //   });
-  // });
 });

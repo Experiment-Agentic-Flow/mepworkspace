@@ -1,6 +1,0 @@
-import { DistributorIntegrationConfig } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { environment } from '../../environments/environment';
-
-export const distributorIntegrationConfig: DistributorIntegrationConfig = {
-  distributorIntegrationURI: environment.distributorIntegrationURI
-}

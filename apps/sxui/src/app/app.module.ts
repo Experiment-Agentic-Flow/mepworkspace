@@ -4,7 +4,6 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
-  DistributorIntegrationConfig,
   JobContentsConfig,
   ProcurementProjectsService,
   SxuiProcurementProjectsDataAccessModule,
@@ -92,7 +91,6 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
-import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { distributorConfig } from './module-configs/distributor.config';
@@ -207,10 +205,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     {
       provide: JobContentsConfig,
       useValue: jobContentsConfig,
-    },
-    {
-      provide: DistributorIntegrationConfig,
-      useValue: distributorIntegrationConfig,
     },
     {
       provide: RelationshipManagerConfig,

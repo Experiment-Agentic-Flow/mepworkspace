@@ -14,6 +14,8 @@ import { PricingStatusService } from '../../services/pricing-status.service';
 export class PricingStatusComponent implements OnInit, OnDestroy {
   statusHeading = '';
   statusMessage = '';
+  isProgressBarVisible = false;
+  progressBarValue = 0;
   id: string;
 
   isVisible$: Observable<boolean>;
@@ -35,15 +37,20 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
     this.isVisible$ = this.isVisibleSubject.asObservable();
     this.pricingStatusService.pricingStatuses$
       .pipe(
-        map((status) =>
-          status ? this.pricingStatuses.find((pricingStatus) => pricingStatus.status === status) : undefined
+        map(([status, arg]) =>
+          [status ? this.pricingStatuses.find((pricingStatus) => pricingStatus.status === status) : undefined, arg]
         ),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((pricingStatus) => {
+      .subscribe(([pricingStatus, arg]) => {
         if (pricingStatus) {
           this.isVisibleSubject.next(true);
           this.id = pricingStatus.id;
+          this.isProgressBarVisible = pricingStatus.isProgressBarVisible ?? false;
+
+          if (pricingStatus.isProgressUpdated) {
+            this.progressBarValue = arg;
+          }
 
           this.statusHeading = this.translocoService.translate(
             `distributorPricing.pricingStatus.${pricingStatus.translation.headerKey}`
@@ -75,6 +82,14 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
         id: 'runningPricing',
         status: PricingStatuses.DistributorPricesRequested,
         translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
+        isProgressBarVisible: true,
+      },
+      {
+        id: 'runningPricingProgressUpdated',
+        status: PricingStatuses.DistributorPricesReceivedProgressUpdated,
+        translation: { headerKey: 'priceReceivingHeader', messageKey: 'priceReceivingMessage' },
+        isProgressBarVisible: true,
+        isProgressUpdated: true
       },
       {
         id: 'pricesReceived',
