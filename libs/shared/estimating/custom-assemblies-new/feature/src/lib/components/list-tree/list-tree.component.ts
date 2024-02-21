@@ -18,8 +18,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { ManageListComponent } from '../manage-list/manage-list.component';
-import { ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ListCategories, ReplaceAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Component({
   standalone: true,
@@ -271,7 +271,11 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         e.cancel = true;
         return;
       }
-      this.assembliesFacade.moveAssembly(e.itemData.id, destinationList.id);
+      const moveRequest : ReplaceAssemblyRequest = {
+        description: e.itemData.description, // TODO verify this prop name
+        listId: destinationList.id,
+      };
+      this.assembliesFacade.moveAssembly(e.itemData.id, moveRequest);
     } else if (e.itemData.id === this.draggedListId) {
       let destinationListId: string;
 
