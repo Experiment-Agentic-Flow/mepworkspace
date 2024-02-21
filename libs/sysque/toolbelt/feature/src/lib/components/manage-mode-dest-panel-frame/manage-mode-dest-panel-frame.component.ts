@@ -74,30 +74,32 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.state.selectedSystem = undefined;
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList = this.state.fittingList;
     this.fittingsList$ = of(this.state.fittingList);
     this.defaultCategory = this.state.selectedCategory;
-    this.state.selectedSystem=this.system;
-  
+    this.state.selectedSystem = this.system;
+    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
   }
 
   ngOnInit(): void {
-
-     window.addEventListener('storage', this.storageEventListener.bind(this));     
-     this.menuItems = [
-       { label: 'Create System', disabled: false },
-       { label: 'Rename System', disabled: this.system === '' },
-       { label: 'Remove System', disabled: this.system === '' },
-     ];
-     this.clearFittingsAndCategories();
-     this.systemInfo$ = of(this.state.systemList)
-     this.fittingsList$ = undefined
-     this.categoryList$ = undefined
-     this.fittingsList = undefined
-     this.defaultCategory = undefined
-     this.system = undefined
-     this.state = undefined;
-
+    window.addEventListener('storage', this.storageEventListener.bind(this));     
+    this.menuItems = [
+      { label: 'Create System', disabled: false },
+      { label: 'Rename System', disabled: this.system === '' },
+      { label: 'Remove System', disabled: this.system === '' },
+    ];
+    this.clearFittingsAndCategories();
+    this.systemInfo$ = of(this.state.systemList)
+    this.fittingsList$ = undefined
+    this.categoryList$ = undefined
+    this.fittingsList = undefined
+    this.defaultCategory = undefined
+    this.system = undefined
+    this.state = undefined;
+    this.facade.getLocalStorageUpdate().subscribe((data) => {
+      if (data === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
+        this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+      }
+    });
    }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -210,9 +212,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     e.preventDefault();
   }
 
-
   onValueChanged(e: any) {
-    debugger;
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
 
@@ -254,7 +254,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.updateState();
   }
 
- 
   setDefaultCategoryAndFittingList(){
     this.categoryList$.subscribe(categories => {
       if (categories && categories.length > 0) {
@@ -263,21 +262,15 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
 
     });
-    this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.state.selectedSystem, this.defaultCategory))
-    this.fittingsList$.subscribe((data) => {
-      data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
-        this.state.fittingList.push(item);
-      });
-      this.fittingsList = this.state.fittingList;
+    this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
+    this.fittingsList.forEach(item => {
+      item.tooltipItems = this.facade.getTooltipItemInfo(item);
     });
+    this.state.fittingList = this.fittingsList;
     this.updateState();
   }
 
-
-
   onCategoryChanged(e: any) {
-    debugger;
     if(e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
 
@@ -290,7 +283,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.state.selectedCategory = e.value;
     this.updateState();
   }
-
 
   handleContextMenuItem(item: string) {
     const scope = this.isSystemSource
@@ -343,6 +335,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     ];
 
     if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
+      this.state.fittingList = [];
       this.state = event.newValue && JSON.parse(event.newValue);
     }
 
