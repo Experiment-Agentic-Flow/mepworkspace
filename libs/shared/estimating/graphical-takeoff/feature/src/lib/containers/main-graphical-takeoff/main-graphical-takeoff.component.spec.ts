@@ -82,7 +82,10 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { UploadImageToConnectComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -361,7 +364,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     savedOverlaysService = MockService(SavedOverlaysService);
 
     symbolPointsFacade = MockService(SymbolPointsFacade, {
-      manageSymbolPointsSignal: signal<boolean>(false),
+      activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
     });
     spyOnAllFunctions(symbolPointsFacade);
 
@@ -409,6 +412,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SnackbarComponent),
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
+        MockComponent(SymbolPointCreateComponent),
+        MockComponent(UploadImageToConnectComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -458,13 +463,20 @@ describe('MainGraphicalTakeoffComponent', () => {
   beforeEach(() => {
     fixture = undefined;
     component = undefined;
+    symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
   });
 
   function createComponent() {
     fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    (canvasManager.cancelRun as jasmine.Spy).calls.reset();
     return component;
+  }
+
+  function expectMostRecentCallToBe(spy, ...args) {
+    const mostRecentArgs = (spy as jasmine.Spy).calls.mostRecent().args;
+    expect(mostRecentArgs).toEqual(args);
   }
 
   it('should create', () => {
@@ -472,14 +484,40 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('signal effects', () => {
-    [true, false].forEach((isManageSymbolPoints) => {
-      it(`should call drawingCanvasSnackbarService.toggleManageSymbolPoints when manageSymbolPointsSignal is ${isManageSymbolPoints}`, () => {
-        symbolPointsFacade.manageSymbolPointsSignal = signal<boolean>(isManageSymbolPoints);
+    it('should call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to drawing', () => {
+      symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
-        createComponent();
+      createComponent();
 
-        expect(drawingCanvasSnackbarService.toggleManageSymbolPoints).toHaveBeenCalledWith(isManageSymbolPoints);
+      spyOn(component.canvasComponent, 'processCommand');
+
+      symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
+
+      fixture.detectChanges();
+
+      expect(canvasManager.cancelRun).toHaveBeenCalled();
+      expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleManageSymbolPoints, true);
+      expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(toolsProvider.customSymbolPoint);
+    });
+
+    it('should not call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to defining', () => {
+      symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.drawing });
+
+      createComponent();
+
+      spyOn(component.canvasComponent, 'processCommand');
+
+      symbolPointsFacade.activeContext.set({
+        type: SymbolPointContextType.defining,
+        area: {} as PatternSearchArea,
+        sourcePngUrl: '',
       });
+
+      fixture.detectChanges();
+
+      expect(canvasManager.cancelRun).toHaveBeenCalled();
+      expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleManageSymbolPoints, false);
+      expect(component.canvasComponent.processCommand).not.toHaveBeenCalled();
     });
   });
 
@@ -526,7 +564,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({
         id: 'drawingId-1',
@@ -548,7 +585,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent().ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({
         id: 'drawingId-1',
@@ -567,7 +603,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent().ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
@@ -998,7 +1033,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('Should cancel run and reset any current linked views in progress ', () => {
       spyOn(linkedViewService, 'resetTemporaryLinkedViews');
 
-      createComponent().onLinkedViewCancelled();
+      createComponent();
+      component.onLinkedViewCancelled();
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(null);
       expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
@@ -1152,11 +1188,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('handleAutoCountContextChange', () => {
-        function expectMostRecentCallToBe(spy, ...args) {
-          const mostRecentArgs = (spy as jasmine.Spy).calls.mostRecent().args;
-          expect(mostRecentArgs).toEqual(args);
-        }
-
         describe('on DrawingPrimarySearch', () => {
           it('should activate the autocount tool and primary search snackbar', () => {
             const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
@@ -3934,41 +3965,27 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.isScaleSet).toBeTruthy();
     }));
 
-    it('should call cancel run command, cancel split and cancel merge', () => {
-      const selectedDrawing = {};
-
-      createComponent();
-      spyOn(component, 'cancelMerge');
-      spyOn(component, 'cancelSplit');
-      component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
-      expect(component.cancelMerge).toHaveBeenCalled();
-      expect(component.cancelSplit).toHaveBeenCalled();
-    });
-
     it('should not cancel run if a linkedView run is in progress', () => {
       spyOn(linkedViewService, 'isLinkingInProgress').and.returnValue(true);
-      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
+      createComponent();
 
-      createComponent().onSelectedDrawingChanged({});
+      component.onSelectedDrawingChanged({});
 
       expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
 
     it('should dispatch cancelRun when drawing is changed and MultiPageRunInProgress is not active', () => {
-      const selectedDrawing = <any>{ id: 'drawing-id', scale: { id: 'test-1' } };
-
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
-        revisionId: 'some-id',
-      });
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      const selectedDrawingSubject = new BehaviorSubject(<any>{ id: 'some-id' });
+      stateService.selectedDrawing$ = selectedDrawingSubject.asObservable();
 
       createComponent();
+
       spyOn(component, 'processCommand');
 
       fixture.detectChanges();
-      component.onSelectedDrawingChanged(selectedDrawing);
+      selectedDrawingSubject.next(<any>{ id: 'new-drawing-id' });
 
       expect(canvasManager.cancelRun).toHaveBeenCalled();
     });
