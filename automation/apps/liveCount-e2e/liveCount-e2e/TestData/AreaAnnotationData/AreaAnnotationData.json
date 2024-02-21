@@ -1,0 +1,17 @@
+[
+  {
+    // 0
+    "area": "53.97 ft",
+    "movedAnnotationArea": "62.19 ft",
+    "perimeter": "29.87 ft",
+    "movedAnnotationPerimeter": "31.93 ft"
+  },
+
+  {
+    // 1
+    "area": "136.02 m",
+    "movedAnnotationArea": "156.72 m",
+    "perimeter": "47.41 m",
+    "movedAnnotationPerimeter": "50.69 m"
+  }
+]

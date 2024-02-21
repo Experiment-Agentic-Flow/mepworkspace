@@ -1,6 +1,7 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.UnlinkedArea;
+using liveCount_e2e.TestData.AreaAnnotationData;
+using liveCount_e2e.TestData.CommonAnnotationData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -17,24 +18,30 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
   {
     #region Data
 
+    private static List<AreaAnnotationData> areaAnnotationData = JsonConvert.DeserializeObject<List<AreaAnnotationData>>(File.ReadAllText(@"TestData/AreaAnnotationData/AreaAnnotationData.json"));
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-    private UnlinkedAreaData annotationPropertiesImperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"))[0];
-    private UnlinkedAreaData annotationPropertiesMetricDefaultLayerStyle = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"))[1];
+    private AreaAnnotationData imperial = areaAnnotationData[0];
+    private AreaAnnotationData metric = areaAnnotationData[1];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Data
 
     #region Private Variables
 
-    private static UnlinkedAreaData _customUnlinkedAreaStyleData;
-    private static UnlinkedAreaData _defaultUnlinkedAreaStyleData;
-    private static UnlinkedAreaData _expectedUnlinkedAreaLengthData;
-    private static UnlinkedAreaData _expectedUnlinkedAreaStyleData;
-    private static UnlinkedAreaData _imperialUnlinkedAreaData;
-    private static UnlinkedAreaData _metricUnlinkedAreaData;
-    private static List<UnlinkedAreaData> _unlinkedAreaDataAll;
+    private static List<AreaAnnotationData> _areaDataAll;
+    private static List<CommonAnnotationData> _commonAnnotationDataAll;
+    private static CommonAnnotationData _customAreaStyleData;
+    private static CommonAnnotationData _defaultAreaStyleData;
+    private static AreaAnnotationData _expectedAreaLengthData;
+    private static CommonAnnotationData _expectedAreaStyleData;
+    private static AreaAnnotationData _imperialAreaData;
+    private static AreaAnnotationData _metricAreaData;
+    private static CommonAnnotationData _type;
+    private static CommonAnnotationData _user;
+
     private LC_AssertHelper _assertHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -58,17 +65,22 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
      )
     {
+      _imperialAreaData = _areaDataAll[0];
+      _metricAreaData = _areaDataAll[1];
+
+      _defaultAreaStyleData = _commonAnnotationDataAll[15];
+      _customAreaStyleData = _commonAnnotationDataAll[16];
+
+      _type = _commonAnnotationDataAll[1];
+      _user = _commonAnnotationDataAll[0];
+
       _assertHelper = assertHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _isMetric = scenarioContext.IsMetric();
-      _unlinkedAreaDataAll = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"));
-      _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
-      _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
-      _defaultUnlinkedAreaStyleData = _unlinkedAreaDataAll[2];
-      _customUnlinkedAreaStyleData = _unlinkedAreaDataAll[3];
+
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
@@ -77,13 +89,15 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     [Then(@"the estimator validates the unlinked area annotation drawn on custom layer and style")]
     public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnCustomLayerAndStyle()
     {
-      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
+      _assertHelper.CanvaStylePropertiesAssertHelper(_expectedAreaStyleData);
+      _assertHelper.UnlinkedAreaAssertHelper(area: _expectedAreaLengthData.area, perimeter: _expectedAreaLengthData.perimeter);
     }
 
     [Then(@"the estimator validates the unlinked area annotation drawn on default layer and style")]
     public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnDefaultLayerAndStyle()
     {
-      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
+      _assertHelper.CanvaStylePropertiesAssertHelper(_expectedAreaStyleData);
+      _assertHelper.UnlinkedAreaAssertHelper(area: _expectedAreaLengthData.area, perimeter: _expectedAreaLengthData.perimeter);
     }
 
     [Then(@"the estimator validates the unlinked area annotation drawn on default layer and style via the Annotation Properties Side Panel for ""([^""]*)""")]
@@ -92,13 +106,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+          Assert.Equal(imperial.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+          Assert.Equal(imperial.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+          Assert.Equal(metric.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+          Assert.Equal(metric.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
 
           break;
 
@@ -145,13 +159,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
         xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
 
-      _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
-      _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
+      _expectedAreaLengthData = _imperialAreaData;
+      _expectedAreaStyleData = _customAreaStyleData;
 
       if (_isMetric)
       {
-        _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
-        _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
+        _expectedAreaLengthData = _metricAreaData;
+        _expectedAreaStyleData = _customAreaStyleData;
       }
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
@@ -169,13 +183,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
         xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
 
-      _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
-      _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
+      _expectedAreaLengthData = _imperialAreaData;
+      _expectedAreaStyleData = _defaultAreaStyleData;
 
       if (_isMetric)
       {
-        _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
-        _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
+        _expectedAreaLengthData = _metricAreaData;
+        _expectedAreaStyleData = _defaultAreaStyleData;
       }
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedArea", "Click", xyCoords);
