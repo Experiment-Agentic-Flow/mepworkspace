@@ -28,7 +28,7 @@ export class ContextProcessor {
     const canvas = ActiveCanvas.canvas;
 
     const runLength = ActiveRun.run.length;
-    const activeRun = runLength > 0 || ActiveRun.inProgress;
+    const activeRun = runLength > 0 || ActiveRun.inProgress || this.activeCanvasService.isMultiPageRunInProgress;
 
     const objects = [];
     const groups: FabricObjectWith<'groupId'>[][] = [];

@@ -17,18 +17,19 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = false;
   resultsFilteringSupported = false;
+  categorySearchLevel?: 'leaf' | 'all' = 'all';
 
   constructor(private recommendedItemsSearchService: RecommendedItemsSearchService) {}
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {   
-    let filterKey = null;
+    let filter;
 
     if (searchParams?.filters?.length > 0) {
-      filterKey = searchParams.filters[searchParams.filters.length - 1].filterKey;
+      filter = searchParams.filters[searchParams.filters.length - 1];
     }
 
-    if (filterKey) {
-      return this.recommendedItemsSearchService.getRecommendedTakeoffItems(filterKey).pipe(
+    if (filter?.filterKey) {
+      return this.recommendedItemsSearchService.getRecommendedTakeoffItems(filter.filterKey, filter.id).pipe(
         mergeMap((r) => r),
         toArray(),
         map((results) => {
@@ -60,7 +61,7 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
       filterKey: annotation.sourceName,
       filterHeading: `${annotation.sourceName} (${annotation.count})`,
       hasChildren: false,
-      id: Guid.create().toString(),
+      id: annotation.annotationGroupId,
     };
   }
 }
