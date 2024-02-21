@@ -1,0 +1,17 @@
+{
+  "annotationGroupsSelected": "annotatiegroepen geselecteerd. ",
+  "annotationLinkToast": {
+    "toastContent": "Selecteer een annotatie om te linken aan je Audit Trail-item",
+    "linkButton": "Linken",
+    "cancelButton": "Annuleren"
+  },
+  "drawings": {
+    "manualRenameDrawing": "Handmatig hernoemen",
+    "autoRenameDrawing": "Automatisch hernoemen",
+    "renameCurrentDrawing": "Tekening hernoemen",
+    "nameRequired": "Naam is vereist",
+    "duplicateDrawingName": "Voer een unieke tekeningnaam in",
+    "cancel": "Annuleren",
+    "save": "Opslaan"
+  }
+}
