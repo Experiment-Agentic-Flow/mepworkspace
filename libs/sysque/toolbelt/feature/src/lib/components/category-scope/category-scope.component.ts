@@ -22,6 +22,7 @@ export class CategoryScopeComponent {
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
   @Input() key: string;
+  @Output() fittingListChanged: EventEmitter<any> = new EventEmitter<any>();
   windowName: string;
   fittings: Item[];
   defaultItems: any;
@@ -124,7 +125,7 @@ export class CategoryScopeComponent {
                 for (let index = 0; index < this.fittings.length; index++) {
                   if (this.fittings[index].description === item.description) {
                     this.fittingsList[i] = this.fittings[index];
-                    this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+                    this.fittingsList[i].tooltipItems = [];//this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
                   }
                 }
               }
@@ -135,6 +136,14 @@ export class CategoryScopeComponent {
         
         break;
       }
+
+      case 'Copy':
+        {
+          debugger;
+          this.fittingListChanged.emit(item);
+          console.log(item);
+        }
+        break;
     }
   }
 
