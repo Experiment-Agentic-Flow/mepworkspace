@@ -38,9 +38,9 @@ describe('SystemStateManager', () => {
     expect(JSON.parse(localStorage.getItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE)??'')).toEqual(state);
   });
 
-  it('should save manageModeDestinationState to localStorage when fromManageModeToAddFittingMode is called', () => {
+  it('should save manageModeSourceState to localStorage when fromManageModeToAddFittingMode is called', () => {
     const state = new SysqueElectricalState();
-    localStorage.setItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, JSON.stringify(state));
+    localStorage.setItem(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, JSON.stringify(state));
     service.fromManageModeToAddFittingMode();
     expect(JSON.parse(localStorage.getItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE)??'')).toEqual(state);
   });

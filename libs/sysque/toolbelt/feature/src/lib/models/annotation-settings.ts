@@ -78,3 +78,8 @@ export class TagsState {
     itemNumberTag: boolean = false;
     spoolTag: boolean = false;
 }
+
+export enum DisplayUnit{
+    Metric = 0,
+    Imperial = 1
+}

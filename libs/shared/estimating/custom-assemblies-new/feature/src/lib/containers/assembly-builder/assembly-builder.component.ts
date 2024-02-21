@@ -8,8 +8,7 @@ import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
-import { Web3DViewer } from '@technology/web3d';
-import {  ASSEMBLIES_HIDDEN_ROOT_FOLDER, AssembliesFacade, AssetManagerService, ROUTE_PATHS,
+import { AssembliesFacade, ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { AssemblyItem, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -48,9 +47,8 @@ import { featureScopeFactory } from '../../transloco.scope';
     }
   ]
 })
-export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit, CanComponentDeactivate {
+export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
-  viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
 
   isAssemblyValid = false;
@@ -60,7 +58,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   assemblyItems: AssemblyItem[];
   isSpinnerVisible$: Observable<boolean>;
   access3DViewer: boolean = false;
-  private hasUnsavedChanges = false;
+  private hasUnsavedChanges = false; // TODO - check how to handle this
   leaveDialog: {
     afterClosed$: Observable<boolean>;
   };
@@ -70,7 +68,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   private isSavingAssembly = false;
 
   constructor(
-    private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
     private stateService: StateService,
     private router: Router,
@@ -90,39 +87,37 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.breadCrumbs = this.setupBreadCrumb();
 
-    this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
-      this.hasUnsavedChanges = !assemblySaved;
-    });
+    // TODO
+    // this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
+    //   this.hasUnsavedChanges = !assemblySaved;
+    // });
 
-    this.assetManager.updatedItems$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
-      .subscribe(([items, topazItems]) => {
-        const assemblyItems = [];
-        const searchForTopazItems = [];
-        for (const item of items) {
-          if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
-            searchForTopazItems.push(item.assemblyItemData.sourceId);
-          }
+    // //TODO
+    // this.assetManager.updatedItems$
+    //   .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
+    //   .subscribe(([items, topazItems]) => {
+    //     const assemblyItems = [];
+    //     const searchForTopazItems = [];
+    //     for (const item of items) {
+    //       if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
+    //         searchForTopazItems.push(item.assemblyItemData.sourceId);
+    //       }
 
-          const assemblyItem: AssemblyItem = {
-            id: item.id,
-            topazId: item.assemblyItemData.sourceId,
-            quantity: item.assemblyItemData.quantity,
-            base: item.assemblyItemData.base as CalculationBaseType,
-          };
-          assemblyItems.push(assemblyItem);
-        }
+    //       const assemblyItem: AssemblyItem = {
+    //         id: item.id,
+    //         topazId: item.assemblyItemData.sourceId,
+    //         quantity: item.assemblyItemData.quantity,
+    //         base: item.assemblyItemData.base as CalculationBaseType,
+    //       };
+    //       assemblyItems.push(assemblyItem);
+    //     }
 
-        if (searchForTopazItems.length > 0) {
-          this.assembliesFacade.searchForTopazItems(searchForTopazItems);
-        }
+    //     if (searchForTopazItems.length > 0) {
+    //       this.assembliesFacade.searchForTopazItems(searchForTopazItems);
+    //     }
 
-        this.assembliesFacade.updateAssemblyItems(assemblyItems);
-      });
-  }
-
-  ngAfterViewInit(): void {
-    this.add3dViewer();
+    //     this.assembliesFacade.updateAssemblyItems(assemblyItems);
+    //   });
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -150,27 +145,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     return navigateAway$;
   }
 
-  add3dViewer() {
-    if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
-      this.viewerParent.nativeElement.appendChild(this.viewer);
-
-      //temporary fix - the viewer needs to be appended before the grid can be fit to the view
-      setTimeout(() => {
-        this.assetManager.fitGridToView();
-      }, 1);
-    }
-  }
-
   ngOnInit() {
-    this.viewer = this.assetManager.getViewer();
-
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
         this.assemblyItems = items;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
         this.assemblyName =
-          this.assemblyName !== undefined && this.assemblyName !== null ? this.assemblyName : assembly?.assetName;
+          this.assemblyName !== undefined && this.assemblyName !== null ? this.assemblyName : assembly?.description;
         this.isAssemblyValid = this.isValidAssembly();
       });
 

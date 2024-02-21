@@ -8,3 +8,7 @@ import { AnnotationSettingsKey, AnnotationSettingsState } from "./annotation-set
 export const selectAnnotationSettingsState = createFeatureSelector<AnnotationSettingsState>(AnnotationSettingsKey);
 
 export const selectAnnotationSettings = createSelector( selectAnnotationSettingsState, (state) => state.annotationSettings);
+
+export const selectDisplayUnits = createSelector( selectAnnotationSettingsState, (state) => state.displayUnits);
+
+export const selectTagLocationPath = createSelector( selectAnnotationSettingsState, (state) => state.tagLocationPath);
