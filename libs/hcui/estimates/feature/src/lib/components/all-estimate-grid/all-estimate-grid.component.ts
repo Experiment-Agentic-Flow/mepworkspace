@@ -25,6 +25,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   estimateViewModel: HcuiEstimateViewModel;
   isNewEstimate: boolean;
   user: string;
+  selectedEstimateId: string;
 
   constructor(
     private gridConfig: AllEstimateGridConfig,
@@ -54,6 +55,15 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.isDataLoaded = true;
       });
 
+    this.estimatesFacade.selectedEstimateLoaded$.pipe(
+      filter((selectedEstimateLoaded) => {
+        return selectedEstimateLoaded === true && !!this.selectedEstimateId
+      }),
+      takeUntilDestroyed(this.destroy)
+    ).subscribe(() => {
+      this.estimatesFacade.selectEstimate(this.selectedEstimateId);
+    })
+
     this.user = this.route.snapshot.data['user'];
   }
 
@@ -65,5 +75,10 @@ export class HcuiAllEstimateGridComponent implements OnInit {
 
   onClosePopup() {
     this.isCreateEstimatePopUpVisible = false;
+  }
+
+  onRowDblClick(estimate: HcuiEstimateViewModel) {
+    this.selectedEstimateId = estimate.id;
+    this.estimatesFacade.loadAllEstimateData(estimate.id);
   }
 }

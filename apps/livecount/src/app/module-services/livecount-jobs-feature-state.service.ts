@@ -20,7 +20,7 @@ export class LivecountJobsFeatureStateService extends StateService {
   isSpinnerVisible$ = this.estimatesFacade.isSpinnerVisible$;
   selectedProjectId$ = this.projectsFacade.selectedProjectId$;
   companySettings$ = this.applicationSettingsFacade.applicationSettings$;
-  allUserProjects$ = this.projectsFacade.allUserProjects$;  
+  allUserProjects$ = this.projectsFacade.allUserProjects$;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -39,5 +39,9 @@ export class LivecountJobsFeatureStateService extends StateService {
 
   loadAllEstimates() {
     this.estimatesFacade.loadAll();
+  }
+
+  selectEstimate(estimateId) {
+    this.estimatesFacade.selectEstimate(estimateId);
   }
 }
