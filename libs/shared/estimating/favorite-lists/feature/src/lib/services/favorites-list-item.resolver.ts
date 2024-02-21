@@ -3,13 +3,13 @@ import { ContentListItemResolver, ResolvedListItem } from '@hcworkspace/shared/c
 import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class FavoritesListItemResolver implements ContentListItemResolver {
   scope = 'Favorites';
-  
-  constructor(private stateService: StateService) {
-  }
+
+  constructor(private stateService: StateService) {}
 
   resolveItem(itemProvider: string, itemId: string): Observable<ResolvedListItem> {
     return this.stateService.componentProviders$.pipe(
@@ -22,20 +22,31 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
         }
         return provider.getContentDetails(itemId).pipe(
           map((item) => {
-            if(!item) return null;
-            
-            const { catalogNumber, size, itemType, manufacturerName } = item.itemProps || {};
-            return {
-              description: item.itemDescription,
-              sourceIdentifier: item.itemId,
-              source: provider.providerKey,
-              itemProps: {
-                catalogNumber,
-                size,
-                itemType,
-                manufacturerName,
-              },
-            } as ResolvedListItem;
+            if (!item) return null;
+
+            if (itemProvider === Catalog.Assemblies) {
+              return {
+                description: item.itemDescription,
+                sourceIdentifier: item.itemId,
+                source: provider.providerKey,
+                itemProps: {
+                  itemType: item.itemType,
+                },
+              } as ResolvedListItem;
+            } else {
+              const { catalogNumber, size, itemType, manufacturerName } = item.itemProps || {};
+              return {
+                description: item.itemDescription,
+                sourceIdentifier: item.itemId,
+                source: provider.providerKey,
+                itemProps: {
+                  catalogNumber,
+                  size,
+                  itemType,
+                  manufacturerName,
+                },
+              } as ResolvedListItem;
+            }
           })
         );
       })

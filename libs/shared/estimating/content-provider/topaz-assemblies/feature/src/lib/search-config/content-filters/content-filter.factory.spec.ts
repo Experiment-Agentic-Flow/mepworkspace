@@ -12,14 +12,11 @@ describe('ContentFilterFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        ContentFilterFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [ContentFilterFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
@@ -35,7 +32,8 @@ describe('ContentFilterFactory', () => {
           property: 'TradeDiscipline',
           values: ['Electrical'],
         },
-  ]},
+      ],
+    },
     {
       provider: TopazAssembliesProvider.ElectricalUK,
       expectedFilters: [
@@ -62,6 +60,32 @@ describe('ContentFilterFactory', () => {
         },
       ],
     },
+    {
+      provider: TopazAssembliesProvider.NA,
+      expectedFilters: [
+        {
+          property: 'Continent',
+          values: ['NA'],
+        },
+        {
+          property: 'TradeDiscipline',
+          values: ['Electrical'],
+        },
+      ],
+    },
+    {
+      provider: TopazAssembliesProvider.UK,
+      expectedFilters: [
+        {
+          property: 'Continent',
+          values: ['UK'],
+        },
+        {
+          property: 'TradeDiscipline',
+          values: ['Electrical', 'Mechanical'],
+        },
+      ],
+    },
   ].forEach((testCase) => {
     it(`should return the filter properties for provider: ${testCase.provider} `, () => {
       const subject = TestBed.inject(ContentFilterFactory);
@@ -73,7 +97,7 @@ describe('ContentFilterFactory', () => {
 
   it(`should throw an error when no filters have been configured for the given provider`, () => {
     const subject = TestBed.inject(ContentFilterFactory);
-    const getFiltersWithError = () => subject.getFilters("unconfigured" as TopazAssembliesProvider);
+    const getFiltersWithError = () => subject.getFilters('unconfigured' as TopazAssembliesProvider);
 
     expect(getFiltersWithError).toThrowError();
   });

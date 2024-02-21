@@ -9,10 +9,13 @@ import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-p
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
+  AssembliesContentProvider,
   DiscoveryNAContentProvider,
   DiscoveryUKContentProvider,
   ItemLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
+import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
+import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 describe('FavoriteListsFeatureStateService', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
@@ -21,6 +24,7 @@ describe('FavoriteListsFeatureStateService', () => {
     const naContentProvider = MockService(DiscoveryNAContentProvider);
     const ukContentProvider = MockService(DiscoveryUKContentProvider);
     const itemLibraryProvider = MockService(ItemLibraryContentProvider);
+    const assembliesContentProvider = MockService(AssembliesContentProvider);
 
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
@@ -33,6 +37,8 @@ describe('FavoriteListsFeatureStateService', () => {
 
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
 
+    const topazAssembliesSearchConfigFactory = MockService(TopazAssembliesSearchConfigFactory);
+
     const applicationSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
       applicationSettings$: new BehaviorSubject({} as any),
     });
@@ -43,10 +49,12 @@ describe('FavoriteListsFeatureStateService', () => {
         { provide: DiscoveryNAContentProvider, useFactory: () => naContentProvider },
         { provide: DiscoveryUKContentProvider, useFactory: () => ukContentProvider },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryProvider },
+        { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
 
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: ItemLibrarySearchConfigFactory, useFactory: () => itemLibrarySearchConfigFactory },
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
+        { provide: TopazAssembliesSearchConfigFactory, useFactory: () => topazAssembliesSearchConfigFactory },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
@@ -77,12 +85,11 @@ describe('FavoriteListsFeatureStateService', () => {
 
   describe('componentProviders$', () => {
     it('should provide a list of all the available content providers', () => {
-      TestBed.inject(FavoriteListsFeatureStateService);
-      TestBed.inject(DiscoveryNAContentProvider);
       const expectedProviders = [
         TestBed.inject(DiscoveryNAContentProvider),
         TestBed.inject(DiscoveryUKContentProvider),
         TestBed.inject(ItemLibraryContentProvider),
+        TestBed.inject(AssembliesContentProvider),
       ];
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
@@ -96,67 +103,88 @@ describe('FavoriteListsFeatureStateService', () => {
   describe('getSearchConfigs()', () => {
     it('should provide Item Library and Topaz UK configuration when the license is UK, the UK Discovery flag is enabled', () => {
       const componentConfig = { provider: 'TopazComponent' } as any;
-      const expectedConfigs = [componentConfig, libraryConfig];
+      const assembliesConfig = { provider: 'Assemblies' } as any;
+      const expectedConfigs = [componentConfig, assembliesConfig, libraryConfig];
 
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({ selectedIndustries: ['Electrical'] } as any);
+      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({
+        selectedIndustries: ['Electrical'],
+      } as any);
 
       const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
       spyOn(componentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.UK)
         .and.returnValue(of(componentConfig));
-
-      const subject = TestBed.inject(FavoriteListsFeatureStateService);
-      let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
-
-      expect(actualConfigs.length).toEqual(2);
-      expect(actualConfigs).toEqual(expectedConfigs);
-    });
-
-    it('should provide Item Library and Topaz NA configuration when the license is not UK', () => {
-      const componentConfig = { provider: 'TopazComponent' } as any;
-      const expectedConfigs = [componentConfig, libraryConfig];
-
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({ selectedIndustries: ['Electrical', 'HVAC'] } as any);
-
-      const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
-      spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA)
-        .and.returnValue(of(componentConfig));
-
-      const subject = TestBed.inject(FavoriteListsFeatureStateService);
-      let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
-
-      expect(actualConfigs.length).toEqual(2);
-      expect(actualConfigs).toEqual(expectedConfigs);
-    });
-
-    it('should provide Item Library and Topaz NA configuration when the license is not UK and HVAC flag enabled', () => {
-      const componentConfig = { provider: 'TopazComponent' } as any;
-      const expectedConfigs = [componentConfig, libraryConfig, libraryConfig];
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureHvacIndustry$ = new BehaviorSubject(true);
-
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({ selectedIndustries: ['Electrical', 'HVAC'] } as any);
-
-      const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
-      spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA)
-        .and.returnValue(of(componentConfig));
+      const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
+      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs(TopazAssembliesProvider.UK)
+        .and.returnValue(of(assembliesConfig));
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(3);
+      expect(actualConfigs).toEqual(expectedConfigs);
+    });
+
+    it('should provide Item Library and Topaz NA configuration when the license is not UK', () => {
+      const componentConfig = { provider: 'TopazComponent' } as any;
+      const assembliesConfig = { provider: 'Assemblies' } as any;
+      const expectedConfigs = [componentConfig, assembliesConfig, libraryConfig];
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({
+        selectedIndustries: ['Electrical', 'HVAC'],
+      } as any);
+
+      const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
+      spyOn(componentSearchConfigFactory, 'getSearchConfig')
+        .withArgs(TopazComponentProvider.NA)
+        .and.returnValue(of(componentConfig));
+      const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
+      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs(TopazAssembliesProvider.NA)
+        .and.returnValue(of(assembliesConfig));
+
+      const subject = TestBed.inject(FavoriteListsFeatureStateService);
+      let actualConfigs: ContentSearchProviderConfig[];
+      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
+
+      expect(actualConfigs.length).toEqual(3);
+      expect(actualConfigs).toEqual(expectedConfigs);
+    });
+
+    it('should provide Item Library and Topaz NA configuration when the license is not UK and HVAC flag enabled', () => {
+      const componentConfig = { provider: 'TopazComponent' } as any;
+      const assembliesConfig = { provider: 'Assemblies' } as any;
+      const expectedConfigs = [componentConfig, assembliesConfig, libraryConfig, libraryConfig];
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureHvacIndustry$ = new BehaviorSubject(true);
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({
+        selectedIndustries: ['Electrical', 'HVAC'],
+      } as any);
+
+      const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
+      spyOn(componentSearchConfigFactory, 'getSearchConfig')
+        .withArgs(TopazComponentProvider.NA)
+        .and.returnValue(of(componentConfig));
+      const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
+      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs(TopazAssembliesProvider.NA)
+        .and.returnValue(of(assembliesConfig));
+
+      const subject = TestBed.inject(FavoriteListsFeatureStateService);
+      let actualConfigs: ContentSearchProviderConfig[];
+      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
+
+      expect(actualConfigs.length).toEqual(4);
       expect(actualConfigs).toEqual(expectedConfigs);
     });
   });
