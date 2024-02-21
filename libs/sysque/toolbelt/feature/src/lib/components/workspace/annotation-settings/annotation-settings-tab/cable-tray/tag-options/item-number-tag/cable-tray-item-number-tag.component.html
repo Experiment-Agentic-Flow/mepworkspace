@@ -17,7 +17,9 @@
         <sysque-location-options-line
              [label]="locationLabel"
              [placeholder]="locationPlaceholder"
-             (valueChanged)="onLocationValueChanged($event)">
+             [locationPath]="locationPath"
+             (valueChanged)="onLocationValueChanged($event)"
+             (getPath)="getTagLocationPath()">
         </sysque-location-options-line>
     </div>
     <div class="h-line"></div>
@@ -25,7 +27,9 @@
     <sysque-location-options-line
         [label]="fittingLocationLabel"
         [placeholder]="fittingLocationPlaceholder"
-        (valueChanged)="onFittingsLocationValueChanged($event)">
+        [locationPath]="fittingLocationPath"
+        (valueChanged)="onFittingsLocationValueChanged($event)"
+        (getPath)="getFittingsTagLocationPath()">
     </sysque-location-options-line>
     </div>
 </div>

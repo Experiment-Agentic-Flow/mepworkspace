@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AnnotationSettings } from "../../models/annotation-settings";
-import { GetAnnotationSettingsFromXMLFileSuccess } from "./annotation-settings-actions";
+import { AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
+import { GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnitsSuccess, GetTagLocationPathSuccess } from "./annotation-settings-actions";
 import { AnnotationSettingsReducer, AnnotationSettingsState, initialAnnotationSettingsState } from "./annotation-settings-reducer";
 
 describe('AnnotationSettingsReducer', () => {
@@ -21,6 +21,26 @@ describe('AnnotationSettingsReducer', () => {
         const expectedState: AnnotationSettingsState = {
         ...initialAnnotationSettingsState,
         annotationSettings: new AnnotationSettings(),
+        };
+        const result = AnnotationSettingsReducer(initialAnnotationSettingsState, action);
+        expect(result).toEqual(expectedState);
+    });
+
+    it('should update displayUnits on GetDisplayUnitsSuccess action', () => {
+       const action = GetDisplayUnitsSuccess({ response: DisplayUnit.Metric });
+       const expectedState: AnnotationSettingsState = {
+         ...initialAnnotationSettingsState,
+            displayUnits: DisplayUnit.Metric,
+         };
+            const result = AnnotationSettingsReducer(initialAnnotationSettingsState, action);
+            expect(result).toEqual(expectedState);
+    });
+
+    it('should update tagLocationPath on GetTagLocationPathSuccess action', () => {
+        const action = GetTagLocationPathSuccess({ response: 'C:\\ProgramData\\Building Data\\Support' });
+        const expectedState: AnnotationSettingsState = {
+            ...initialAnnotationSettingsState,
+            tagLocationPath: 'C:\\ProgramData\\Building Data\\Support',
         };
         const result = AnnotationSettingsReducer(initialAnnotationSettingsState, action);
         expect(result).toEqual(expectedState);

@@ -97,10 +97,6 @@ export const environment: IEnvironment = {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor';
     //return 'https://localhost:10025/distributor';
   },
-  get relationshipManagerURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager';
-    // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager';
-  },
   get contractorIntegrationURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'

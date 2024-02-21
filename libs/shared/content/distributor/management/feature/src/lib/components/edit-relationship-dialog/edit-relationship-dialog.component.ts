@@ -49,7 +49,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.createEditRelationshipForm();
-    this.editRelationshipForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+    this.erpVendorCodeControl.valueChanges.subscribe((_) => {
       this.isDisabled = this.oldErpVendor === this.erpVendorCodeControl.value;
     });
   }

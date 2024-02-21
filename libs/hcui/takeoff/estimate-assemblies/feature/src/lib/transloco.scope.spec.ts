@@ -1,6 +1,6 @@
 import { featureTranslationImporter } from './transloco.scope';
 
-describe('Translation Loader', async () => {
+describe('Translation Loader', () => {
   const langs = ['de', 'en-GB', 'en-US', 'fr'];
 
   for (var lang of langs) {

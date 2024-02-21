@@ -109,6 +109,48 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
   });
 
+  it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on editEstimateSuccess', () => {
+    const state = {
+      loadedEstimates: [{ id: 'test', projectId: 'project-id' }],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+      allEstimatesInfo: [],
+    };
+
+    const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'test', projectId: 'project-id' } }));
+
+    expect(result.isSpinnerVisible).toEqual(false);
+    expect(result.pendingEstimate).toEqual(null);
+    expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+  });
+
+  it('should update allEstimatesInfo list on editEstimateSuccess', () => {
+    const state = {
+      loadedEstimates: [
+        { id: 'estimateId1', projectId: 'project-id1', name:'estimateName1' },
+        { id: 'estimateId2', projectId: 'project-id2', name:'estimateName2' }
+      ],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+      allEstimatesInfo:  [
+        { id: 'estimateId1', projectId: 'project-id1', name:'estimateName1' },
+        { id: 'estimateId2', projectId: 'project-id2', name:'estimateName2' }
+      ],
+    };
+
+    const allEstimateInfoExpected =  [
+      { id: 'estimateId1', projectId: 'project-id1', name:'estimateNameEdited' },
+      { id: 'estimateId2', projectId: 'project-id2', name:'estimateName2' }
+    ];
+
+    const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'estimateId1', projectId: 'project-id1', name:'estimateNameEdited' } }));
+
+
+    expect(result.allEstimatesInfo).toEqual(allEstimateInfoExpected);
+  });
+
   [
     { initialState: false, currentState: true },
     { initialState: true, currentState: false },
