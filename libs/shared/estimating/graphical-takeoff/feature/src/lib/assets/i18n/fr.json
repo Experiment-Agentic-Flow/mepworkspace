@@ -13,5 +13,8 @@
     "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
     "cancel": "Annuler",
     "save": "Enregistrer"
+  },
+  "symbolPoints": {
+    "createSymbolTitle": "Custom Symbol"
   }
 }

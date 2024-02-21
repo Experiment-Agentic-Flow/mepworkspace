@@ -8,6 +8,8 @@
   "defaultSymbols": "Default Symbols",
   "manageCustomSymbolPoint": "Custom Symbol",
   "selectPointStyle": "Select Point Style",
+  "cancelButton": "Cancel",
+  "createSymbolButton": "Create Symbol",
   "toast": {
     "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
     "cancelButton": "Cancel"
