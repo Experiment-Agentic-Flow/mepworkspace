@@ -78,7 +78,6 @@ export class IEnvironmentTest implements IEnvironment {
   production = null;
   distributorURI = null;
   distributorFilesURI = null;
-  contractorURI = null;
   redirectUrl = null;
   regionLocales = null;
   showToasts = null;
