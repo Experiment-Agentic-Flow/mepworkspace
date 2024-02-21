@@ -52,10 +52,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.state.selectedSystem = undefined;
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList = this.state.fittingList;
     this.fittingsList$ = of(this.state.fittingList);
     this.defaultCategory = this.state.selectedCategory;
-    this.state.selectedSystem=this.system;
+    this.state.selectedSystem = this.system;
+    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
   }
 
   ngOnInit(): void {
@@ -138,14 +138,19 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
 
     });
-    this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.state.selectedSystem, this.defaultCategory))
-    this.fittingsList$.subscribe((data) => {
-      data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
-        this.state.fittingList.push(item);
-      });
-      this.fittingsList = this.state.fittingList;
+    this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
+    this.fittingsList.forEach(item => {
+      item.tooltipItems = this.facade.getTooltipItemInfo(item);
     });
+    this.state.fittingList = this.fittingsList;
+    // this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.state.selectedSystem, this.defaultCategory))
+    // this.fittingsList$.subscribe((data) => {
+    //   data.forEach((item) => {
+    //     item.tooltipItems = this.facade.getTooltipItemInfo(item);
+    //     this.state.fittingList.push(item);
+    //   });
+    //   this.fittingsList = this.state.fittingList;
+    // });
     this.updateState();
   }
 

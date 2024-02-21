@@ -18,6 +18,7 @@ import { PanelDetails } from '../../models/panel-detail';
 import { BooleanObject } from '../../models/boolean-object';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
@@ -140,6 +141,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
 
   getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
     return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+  }
+
+  getFittings(systemName: string, categoryName: string): Item[] {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
   }
 
   downloadUnreferencedFamilies(systemName: string): boolean {

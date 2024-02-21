@@ -14,6 +14,7 @@ import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { selectSystemInfo } from "../tool-belt.selector";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
+import { GlobalConstants } from "../../constants/global-constants";
 
 @Injectable({providedIn:'root'})
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
@@ -112,6 +113,10 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
         this.stateManager.setManageModeSourceState(manageModeSourceState);
         this.stateManager.setManageModeDestinationState(manageModeDestinationState);
         
+    }
+
+    getFittings(systemName: string, categoryName: string): Item[] {
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     }
 
     selectSystems():Observable<SystemInfo[]>{

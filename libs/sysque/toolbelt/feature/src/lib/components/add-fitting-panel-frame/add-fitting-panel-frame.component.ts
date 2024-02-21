@@ -33,7 +33,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
   fittingsList: Item[]=[];
 
   constructor(
-            @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) private facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
+            @Inject(ADD_FITTING_PANEL_FRAME_FACADE_TOKEN) public facade: IAddFittingPanelFrameFacade, private cdr: ChangeDetectorRef) {
   }
 
   ngAfterViewInit(): void {
@@ -48,7 +48,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
-    this.fittingsList = this.addFittingState.fittingList;
+    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
   }
 
   ngOnInit(): void {
@@ -117,14 +117,11 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       }
 
     });
-    this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, this.defaultCategory))
-    this.fittingsList$.subscribe((data) => {
-      data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
-        this.addFittingState.fittingList.push(item);
-      });
-      this.fittingsList = this.addFittingState.fittingList;
+    this.fittingsList = this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory);
+    this.fittingsList.forEach(item => {
+      item.tooltipItems = this.facade.getTooltipItemInfo(item);
     });
+    this.addFittingState.fittingList = this.fittingsList;
     this.updateState();
   }
 
@@ -192,7 +189,6 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     if(event.key === GlobalConstants.ADD_FITTING_SYSTEM_STATE){
       const data = JSON.parse(event.newValue);
       this.addFittingState = data;
-      this.fittingsList$ = of(this.addFittingState.fittingList);
       this.cdr.detectChanges();
     }
 

@@ -14,6 +14,7 @@ import { BackendService } from '../../../../../utils/src/lib/sysque-backend/back
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 
 import { PanelDetails } from '../../models/panel-detail';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
@@ -23,6 +24,9 @@ describe('SystemPanelFrameFacade', () => {
   let backendServiceMock = <BackendService><unknown>{
     downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+    messageHandler: {
+      sendRequest: jest.fn(),
+    },
   }
 
   beforeEach(() => {
@@ -367,5 +371,60 @@ describe('SystemPanelFrameFacade', () => {
 
     expect(spy).toHaveBeenCalled();
     expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+  });
+
+  it('should send request in backend service when getFittings is called', () => {
+    const result: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const mockResult: Item[] = [result];
+    const systemName: string = 'system';
+    const categoryName: string = 'category';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+
+    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(expectedResult).toEqual(mockResult);
   });
 });
