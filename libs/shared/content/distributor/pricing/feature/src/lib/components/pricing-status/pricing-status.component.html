@@ -1,11 +1,11 @@
 <div class="status-container" *ngIf="isVisible$ | async">
   <div class="status-background"></div>
-  <div id="{{ id }}" class="status-information">
+  <div id="{{ id }}" class="status-information" *transloco="let t; read: 'distributorPricing.pricingStatus'">
     <span class="status-information-heading">{{ statusHeading }}</span>
     <span class="status-information-message">{{ statusMessage }}</span>
     <div class="status-progress-bar" *ngIf="isProgressBarVisible">
       <modus-progress-bar min-value="0" max-value="100" [value]="progressBarValue"></modus-progress-bar>
-      <span class="progress-bar-value">{{ progressBarValue + ' %' }}</span>
+      <span class="progress-bar-value">{{ progressBarValue === 100 ? t('complete') : progressBarValue + ' %' }}</span>
     </div>
   </div>
 </div>
