@@ -242,6 +242,10 @@ namespace hcui_e2e.Pages.Summary
 
     public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
 
+    public void WaitForMissingLaborButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byLabor);
+
+    public void WaitForShowOnlyRowsWithNotificationToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byShowOnlyRowsWithNotification);
+
     #endregion Methods
   }
 }

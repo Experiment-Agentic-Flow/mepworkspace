@@ -36,19 +36,19 @@ import { featureScopeName } from '../../transloco.scope';
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
 
-  displayFolderNameToolbarItem: MEPToolbarItem = {
+  displayListNameToolbarItem: MEPToolbarItem = {
     location: 'before',
   };
 
-  hasNoFolders: boolean;
+  hasNoLists: boolean;
   hasAssemblies = false;
   isSpinnerVisible = false;
   gridOptions: MEPGridOptions;
-  selectedFolderId: string;
+  selectedListId: string;
   private selectedAssemblyId: string;
   toolbarItems = [];
   draggedRowIndex = -1;
-  private folderNameItem: MEPToolbarItem;
+  private listNameItem: MEPToolbarItem;
   assembliesLoaded$: Observable<boolean>;
   translationScope: ProviderScope;
 
@@ -70,23 +70,19 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.setToolbarItems();
       return of(this.setupGridOptions());
     })).subscribe(() => {
-      combineLatest([this.assembliesFacade.folders$, this.assembliesFacade.selectedRootFolderId$])
+      combineLatest([this.assembliesFacade.lists$, this.assembliesFacade.selectedCategories$])
         .pipe(takeUntil(this.unsubscribe$))
-        .subscribe(([folders, selectedRootFolderId]) => {
-          const countWithoutDefaultFolders = folders.filter(
-            (e) => e.parentId !== null && e.parentId === selectedRootFolderId
-          ).length;
-
-          this.hasNoFolders = countWithoutDefaultFolders === 0;
+        .subscribe(([lists, categories]) => {
+          this.hasNoLists = !lists || lists.length === 0;
         });
 
-      this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+      this.assembliesFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
         this.clearDataSource();
-        this.selectedFolderId = folder?.id;
-        if (folder) {
-          this.assembliesFacade.loadAssemblies(this.selectedFolderId);
-          this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
-            folder: folder.folderName,
+        this.selectedListId = list?.id;
+        if (list) {
+          this.assembliesFacade.loadAssemblies(this.selectedListId);
+          this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInList', {
+            list: list.description,
           });
         }
       });
@@ -206,7 +202,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         },
       },
       this.createAssemblyButton(),
-      this.folderNameItem,
+      this.listNameItem,
     ];
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.rowDragging = {
@@ -220,12 +216,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   setToolbarItems() {
-    this.displayFolderName();
-    this.toolbarItems = [this.createAssemblyButton(), this.folderNameItem] as MEPToolbarItem[];
+    this.displayListName();
+    this.toolbarItems = [this.createAssemblyButton(), this.listNameItem] as MEPToolbarItem[];
   }
 
-  createDisplayFolderNameToolbarItem = (item: Partial<MEPToolbarItem>): MEPToolbarItem => {
-    return { ...this.displayFolderNameToolbarItem, ...item };
+  createDisplayListNameToolbarItem = (item: Partial<MEPToolbarItem>): MEPToolbarItem => {
+    return { ...this.displayListNameToolbarItem, ...item };
   };
 
   onRowDblClick = (e) => {
@@ -264,9 +260,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     });
   }
 
-  displayFolderName() {
-    this.folderNameItem = this.createDisplayFolderNameToolbarItem({
-      cssClass: 'displayFolderName',
+  displayListName() {
+    this.listNameItem = this.createDisplayListNameToolbarItem({
+      cssClass: 'displayListName',
     });
   }
 
