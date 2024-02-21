@@ -16,6 +16,7 @@ import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { WorkspaceAnnotationTool } from './workspace-annotation.tool';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 export class PolygonWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
   private checkedDetailScale = false;
@@ -24,7 +25,7 @@ export class PolygonWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
   private polygon: FabricPolygonWorkspaceAnnotation = null;
   private runStarted = false;
 
-  constructor(private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
+  constructor(private workspaceUtil: WorkspaceUtil, utilities: Utilities, private translocoLocaleService: TranslocoLocaleService) {
     super(utilities);
   }
 
@@ -107,12 +108,13 @@ export class PolygonWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
     }
 
     calcLength = Math.round(calcLength * 1e2) / 1e2;
+    var calcLengthFormatted = this.translocoLocaleService.localizeNumber(calcLength, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const point = Calculate.getLineCenterPoint(x1, y1, x2, y2);
 
     ActiveCanvas.line1Text.set({
       left: point.x,
       top: point.y,
-      text: calcLength + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+      text: calcLengthFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation,
     });
     this.canvas.add(ActiveCanvas.line1Text);
   }
