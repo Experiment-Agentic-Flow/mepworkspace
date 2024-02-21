@@ -4,7 +4,7 @@
   [height]="'auto'"
   [width]="'auto'"
   [showTitle]="true"
-  title="Custom Symbol"
+  title="{{ t('createSymbolTitle') }}"
   [dragEnabled]="false"
   [shading]="true"
   [hideOnOutsideClick]="false"
@@ -20,7 +20,7 @@
     <button id="createSymbolCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
       {{ t('cancelButton') }}
     </button>
-    <button id="createSymbolButton" type="submit" class="theme-button-primary" (click)="create()">
+    <button id="createSymbolButton" type="submit" class="theme-button-primary">
       {{ t('createSymbolButton') }}
     </button>
   </div>

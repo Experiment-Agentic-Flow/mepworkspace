@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import {
@@ -20,7 +20,9 @@ describe('SymbolPointCreateComponent', () => {
   let imageService: ImageService;
 
   beforeEach(() => {
-    symbolPointsFacade = MockService(SymbolPointsFacade, {});
+    symbolPointsFacade = MockService(SymbolPointsFacade, {
+      activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
+    });
     imageService = MockService(ImageService, {});
 
     TestBed.configureTestingModule({
@@ -56,7 +58,7 @@ describe('SymbolPointCreateComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
-  it('should call getCroppedImageDataURLs when the context type is defining', () => {
+  it('should call getCroppedImageDataURLs when the context type is defining', async () => {
     const context = {
       type: SymbolPointContextType.defining,
       area: {
@@ -68,11 +70,30 @@ describe('SymbolPointCreateComponent', () => {
       sourcePngUrl: 'url-to-source-png',
     };
 
-    jest.spyOn(symbolPointsFacade, 'activeContext').mockReturnValue(context);
     jest.spyOn(imageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['data-url']));
 
-    fixture.detectChanges();
+    createComponent();
 
-    expect(imageService.getCroppedImageDataURLs).toHaveBeenCalled();
+    symbolPointsFacade.activeContext.set(context);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
+      [{ width: 100, height: 100, x: 0, y: 0 }],
+      'url-to-source-png',
+      0
+    );
+    expect(component.imgDataURL).toBe('data-url');
+  });
+
+  it('should call set on activeContext with type none when cancel is called', () => {
+    createComponent();
+
+    jest.spyOn(symbolPointsFacade.activeContext, 'set');
+
+    component.cancel();
+
+    expect(symbolPointsFacade.activeContext.set).toHaveBeenCalledWith({ type: SymbolPointContextType.none });
   });
 });
