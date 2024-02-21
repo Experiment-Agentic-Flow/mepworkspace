@@ -98,12 +98,18 @@ describe('PricingStatusComponent', () => {
 
     describe('DistributorPricesReceivedProgressUpdated', () => {
       const progress = 72;
+      const completeText = 'Terminé'
+      const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
       beforeEach(() => {
-        const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
         const pricingStatusService = TestBed.inject(PricingStatusService);
         pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.callFake((key: string) => {
+          if (key === 'distributorPricing.pricingStatus.complete') {
+            return completeText as any;
+          }
+        });
         fixture = TestBed.createComponent(PricingStatusComponent);
-        fixture.detectChanges();
         spyOn(fixture.componentInstance.hidden, 'emit');
         pricingStatusesSubject.next([PricingStatuses.DistributorPricesReceivedProgressUpdated, progress]);
         fixture.detectChanges();
@@ -118,9 +124,21 @@ describe('PricingStatusComponent', () => {
         const statusProgressBar = fixture.debugElement.query(By.css('.status-progress-bar'));
         expect(statusProgressBar).not.toBeNull();
 
-        const progressBarHeading = fixture.debugElement.query(By.css('.progress-bar-value'))
+        const progressBarMessage = fixture.debugElement.query(By.css('.progress-message'))
           .nativeElement as HTMLDivElement;
-        expect(progressBarHeading.innerText).toEqual(progress + ' %');
+        expect(progressBarMessage.innerText).toEqual(progress + ' %');
+      });
+
+      it('should show progress bar and complete text when 100%', () => {
+        pricingStatusesSubject.next([PricingStatuses.DistributorPricesReceivedProgressUpdated, 100]);
+        fixture.detectChanges();
+
+        const statusProgressBar = fixture.debugElement.query(By.css('.status-progress-bar'));
+        expect(statusProgressBar).not.toBeNull();
+
+        const progressBarMessage = fixture.debugElement.query(By.css('.progress-message'))
+          .nativeElement as HTMLDivElement;
+        expect(progressBarMessage.innerText).toEqual(completeText);
       });
     });
 
