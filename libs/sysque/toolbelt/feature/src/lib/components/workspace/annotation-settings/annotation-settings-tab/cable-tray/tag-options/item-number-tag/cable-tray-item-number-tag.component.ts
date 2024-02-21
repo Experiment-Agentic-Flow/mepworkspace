@@ -10,7 +10,7 @@ import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotati
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'cable-tray-ysque-item-number-tag',
+  selector: 'cable-tray-sysque-item-number-tag',
   templateUrl: './cable-tray-item-number-tag.component.html',
   styleUrls: ['./cable-tray-item-number-tag.component.scss'],
 })
