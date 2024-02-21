@@ -18,7 +18,7 @@ describe('EstimateAssembliesTakeoffFacade', () => {
   const initialState: EstimateAssembliesTakeoffState = {
     isDisplayTakeoffEstimateAssembliesPanel: false,
   };
-  
+
 
   let store: MockStore<EstimateAssembliesTakeoffPartialState>;
 
@@ -44,7 +44,7 @@ describe('EstimateAssembliesTakeoffFacade', () => {
   describe('takeoffContentSelected', () => {
     it('should dispatch the contentSelected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       const subject = TestBed.inject(EstimateAssembliesTakeoffContainerFacade);
@@ -57,7 +57,7 @@ describe('EstimateAssembliesTakeoffFacade', () => {
   describe('loadEstimateAssemblies', () => {
     it('should dispatch the refreshEstimateAssemblies action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(EstimateAssembliesTakeoffFacade);
       subject.loadEstimateAssemblies();
 
