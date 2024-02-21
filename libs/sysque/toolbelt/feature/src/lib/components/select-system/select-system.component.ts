@@ -15,9 +15,9 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectSystemComponent implements OnInit, OnDestroy {
-  
+
   @Input() systemInfo$: Observable<SystemInfo[]>;
-  @Input()selectedSystem: string;
+  @Input() selectedSystem: string;
   @Input() panelName: string;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
 
@@ -47,7 +47,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   }
 
   setWidth() {
-     switch (this.panelName) {
+    switch (this.panelName) {
       case "addFittingPanel":
         this.width = "323px";
         break;
@@ -60,7 +60,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
       default:
         this.width = "323px";
         break;
-     }
+    }
   }
 
   onValueChanged(e: any) {
@@ -89,7 +89,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
         this.systemInfo$ = of(data);
       });
     }
-
+    
     if (event.key === GlobalConstants.SYSTEM_CREATION_SUCCESS) {
       this.systemInfo$ = this.selectSystemFacade.selectSystemInfo();
     }

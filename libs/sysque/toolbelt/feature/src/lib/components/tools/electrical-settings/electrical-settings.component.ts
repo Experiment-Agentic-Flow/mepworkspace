@@ -171,7 +171,7 @@ export class ElectricalSettingsComponent implements OnInit {
       return;
     }
     if (this.invalidElements.some(element => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
-      this.invalidElements.filter(element => element.element !== item.optionMenu);
+      this.invalidElements = this.invalidElements.filter(element => element.element !== item.optionMenu);
     }
     if (!this.selectedValueMap[item.optionMenu]) {
       this.selectedValueMap[item.optionMenu] = { optionMenu: item.optionMenu, modifiers: '', key1: '', key2: '' };
@@ -224,43 +224,12 @@ export class ElectricalSettingsComponent implements OnInit {
       connectSize: ''
     };
     if (this.activeTab === 'Keyboard Shortcuts') {
-      if (this.selectedValueMap) {
-        for (let key in this.selectedValueMap) {
-          electricalSettingsChanges.menuInfo.push(this.selectedValueMap[key]);
-        }
-      }
+      this.verifySelectedValues(electricalSettingsChanges);
       this.electricalChangesApplied$ = this.electricalSettingsFacade.getInvalidShortcuts(electricalSettingsChanges);
       this.electricalChangesApplied$.subscribe((response) => {
         let errorMessage: string;
         for (let item in response) {
-          if (response[item].returnCodes === ElectricalSettingsReturnCodes.Success) {
-            this.closeWindow();
-          }
-          if (response[item].returnCodes === ElectricalSettingsReturnCodes.ModifierNotFound) {
-            errorMessage = 'Please select a value for modifiers for ' + response[item].settingName.toLowerCase();
-          }
-          if (response[item].returnCodes === ElectricalSettingsReturnCodes.Key1NotFound) {
-            errorMessage = 'Please select a value for key1 for ' + response[item].settingName.toLowerCase();
-          }
-          if (response[item].returnCodes === ElectricalSettingsReturnCodes.DuplicateModifiersKey1) {
-            errorMessage = 'Modifiers and Key1 cannot be same. Please choose different key combination'
-          }
-          if (response[item].returnCodes === ElectricalSettingsReturnCodes.DuplicateModifiersKey2) {
-            errorMessage = 'Modifiers and Key2 cannot be same. Please choose different key combination'
-          }
-          if (response[item].returnCodes === ElectricalSettingsReturnCodes.DuplicateKey1Key2) {
-            errorMessage = 'Key1 and Key2 cannot be same. Please choose different key combination'
-          }
-          if (response[item].returnCodes === ElectricalSettingsReturnCodes.KeyCombinationAlreadyAssigned) {
-            errorMessage = 'Key combination is already assigned please try another key combination'
-          }
-          if (response[item].returnCodes === ElectricalSettingsReturnCodes.KeyCombinationAnotherApplication) {
-            errorMessage = 'Key combination is already assigned to ' + response[item].applicationName.toLocaleLowerCase() + ' application please try another key combination'
-          }
-          if (response[item].returnCodes === ElectricalSettingsReturnCodes.KeyCombinationExistInRevit) {
-            errorMessage = 'Key combination is already assigned to another Revit command. Please try with another key combination'
-          }
-          this.invalidElements.push({ element: response[item].settingName, message: errorMessage });
+          this.verifyReturnCode(response, item, errorMessage);
         }
       });
       this.isApplyButtonDisabled = true;
@@ -276,6 +245,45 @@ export class ElectricalSettingsComponent implements OnInit {
       this.electricalSettingsFacade.applyPreferences(electricalSettingsChanges);
       this.closeWindow();
     }
+  }
+
+  verifySelectedValues(electricalSettingsChanges: ElectricalSettingsInformation){
+    if (this.selectedValueMap) {
+      for (let key in this.selectedValueMap) {
+        electricalSettingsChanges.menuInfo.push(this.selectedValueMap[key]);
+      }
+    }
+  }
+
+  verifyReturnCode(response: ElectricalSettingsStatusChanges[], item: string, errorMessage: string) {
+    if (response[item].returnCodes === ElectricalSettingsReturnCodes.Success) {
+      this.closeWindow();
+    }
+    if (response[item].returnCodes === ElectricalSettingsReturnCodes.ModifierNotFound) {
+      errorMessage = 'Please select a value for modifiers for ' + response[item].settingName.toLowerCase();
+    }
+    if (response[item].returnCodes === ElectricalSettingsReturnCodes.Key1NotFound) {
+      errorMessage = 'Please select a value for key1 for ' + response[item].settingName.toLowerCase();
+    }
+    if (response[item].returnCodes === ElectricalSettingsReturnCodes.DuplicateModifiersKey1) {
+      errorMessage = 'Modifiers and Key1 cannot be same. Please choose different key combination'
+    }
+    if (response[item].returnCodes === ElectricalSettingsReturnCodes.DuplicateModifiersKey2) {
+      errorMessage = 'Modifiers and Key2 cannot be same. Please choose different key combination'
+    }
+    if (response[item].returnCodes === ElectricalSettingsReturnCodes.DuplicateKey1Key2) {
+      errorMessage = 'Key1 and Key2 cannot be same. Please choose different key combination'
+    }
+    if (response[item].returnCodes === ElectricalSettingsReturnCodes.KeyCombinationAlreadyAssigned) {
+      errorMessage = 'Key combination is already assigned please try another key combination'
+    }
+    if (response[item].returnCodes === ElectricalSettingsReturnCodes.KeyCombinationAnotherApplication) {
+      errorMessage = 'Key combination is already assigned to ' + response[item].applicationName.toLocaleLowerCase() + ' application please try another key combination'
+    }
+    if (response[item].returnCodes === ElectricalSettingsReturnCodes.KeyCombinationExistInRevit) {
+      errorMessage = 'Key combination is already assigned to another Revit command. Please try with another key combination'
+    }
+    this.invalidElements.push({ element: response[item].settingName, message: errorMessage });
   }
 
   onRevertClick() {

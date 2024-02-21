@@ -97,8 +97,6 @@ export class SystemStateManager {
     return this.addFittingModeState;
   }
 
-
-
   getManageModeDestinationState(): SysqueElectricalState {
     const state = localStorage.getItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) ?? null;
     this.manageModeDestinationState = state && JSON.parse(state) ;
@@ -162,5 +160,4 @@ setManageModeSourceState(manageModeState: SysqueElectricalState) {
 setManageModeDestinationState(manageModeState: SysqueElectricalState) {
   localStorage.setItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, JSON.stringify(manageModeState));
 }
-
 }
