@@ -42,7 +42,7 @@
   align-self: stretch;
 }
 
-::ng-deep .create-symbolPoint {
+:host ::ng-deep .create-symbolPoint {
   & .dx-overlay-content {
     padding: 10px 0;
   }
