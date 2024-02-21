@@ -73,6 +73,11 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.defaultCategory = undefined
     this.system = undefined
     this.state = undefined;
+    this.facade.getLocalStorageUpdate().subscribe((data) => {
+      if (data === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
+        this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+      }
+    });
    }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -143,14 +148,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       item.tooltipItems = this.facade.getTooltipItemInfo(item);
     });
     this.state.fittingList = this.fittingsList;
-    // this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.state.selectedSystem, this.defaultCategory))
-    // this.fittingsList$.subscribe((data) => {
-    //   data.forEach((item) => {
-    //     item.tooltipItems = this.facade.getTooltipItemInfo(item);
-    //     this.state.fittingList.push(item);
-    //   });
-    //   this.fittingsList = this.state.fittingList;
-    // });
     this.updateState();
   }
 
@@ -219,6 +216,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     ];
 
     if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
+      this.state.fittingList = [];
       this.state = event.newValue && JSON.parse(event.newValue);
     }
 

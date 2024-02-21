@@ -122,6 +122,9 @@ export class CategoryScopeComponent {
       case GlobalConstants.SetAsDefault:
       case GlobalConstants.RemoveDefault: {
         this.setRemoveDefaultLogic($event, item, i);
+        if(this.key === 'src'){
+          this.categoryFacade.getLocalStorageUpdateForManageDest();
+        }
         break;
       }
     }

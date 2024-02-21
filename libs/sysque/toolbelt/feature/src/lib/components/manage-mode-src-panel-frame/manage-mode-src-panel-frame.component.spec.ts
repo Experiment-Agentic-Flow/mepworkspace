@@ -77,16 +77,6 @@ describe('ManageModePanelFrameComponent', () => {
     expect(contextMenu2.visible).toBe(false);
   });
 
-  it('should call preventDefault when onRightClick is called', () => {
-    const event = {
-      preventDefault: jest.fn()
-    } as unknown as MouseEvent;
-
-    component.onRightClick(event);
-
-    expect(event.preventDefault).toHaveBeenCalled();
-  });
-
   it('should handle value change', () => {
     const testValue = 'testValue';
     component.onValueChanged({ value: testValue, event: {}});

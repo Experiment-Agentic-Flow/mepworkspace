@@ -47,6 +47,8 @@ export interface IManageModePanelFrameFacade {
   getTooltipItemInfo(fittingItem: Item): TooltipItem[];
 
   getFittings(systemName: string, categoryName: string): Item[];
+
+  getLocalStorageUpdate(): Observable<string>;
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(

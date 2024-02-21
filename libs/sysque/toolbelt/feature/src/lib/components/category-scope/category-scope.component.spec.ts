@@ -22,6 +22,7 @@ describe('CategoryScopeComponent', () => {
     downloadFitting: jest.fn(),
     setRemoveDefaultFitting: jest.fn().mockReturnValue(FittingDefaultReturnCodes.SetAsDefault),
     getTooltipItemInfo: jest.fn().mockReturnValue([]),
+    getLocalStorageUpdateForManageDest: jest.fn(),
   };
 
   const fittingItem1: Item = {
@@ -449,14 +450,17 @@ describe('CategoryScopeComponent', () => {
   it('should handle "set as default"', () => {
     component.fittingsList = [fittingItem1];
     component.fittingsList = [fittingItem1];
+    component.key = 'src';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
+    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
     jest.spyOn(component, 'setRemoveDefaultLogic');
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
 
     component.onContextMenuItemClick(event, fittingItem1, index);
 
     expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should handle "remove default"', () => {

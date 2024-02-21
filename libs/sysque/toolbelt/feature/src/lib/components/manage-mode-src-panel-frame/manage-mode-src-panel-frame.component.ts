@@ -83,10 +83,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     });
   }
 
-  onRightClick(e: MouseEvent) {
-    e.preventDefault();
-  }
-
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
@@ -143,14 +139,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       item.tooltipItems = this.facade.getTooltipItemInfo(item);
     });
     this.state.fittingList = this.fittingsList;
-    // this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.state.selectedSystem, this.defaultCategory))
-    // this.fittingsList$.subscribe((data) => {
-    //   data.forEach((item) => {
-    //     item.tooltipItems = this.facade.getTooltipItemInfo(item);
-    //     this.state.fittingList.push(item);
-    //   });
-    //   this.fittingsList = this.state.fittingList;
-    // });
     this.updateState();
   }
 

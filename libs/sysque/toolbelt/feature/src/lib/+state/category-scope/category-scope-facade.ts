@@ -5,7 +5,7 @@
 import { Injectable } from "@angular/core";
 import { ICategoryScopeFacade } from "../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
-import { BehaviorSubject, Observable } from "rxjs";
+import { BehaviorSubject } from "rxjs";
 import { RightClickMenuUpdater } from "../../../../../utils/src/lib/common-helper/right-click-menu-updater";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//tooltip-item-info";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
@@ -43,5 +43,9 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
     setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes{
         return this.backendService.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+    }
+
+    getLocalStorageUpdateForManageDest(): void {
+        this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
     }
 }
