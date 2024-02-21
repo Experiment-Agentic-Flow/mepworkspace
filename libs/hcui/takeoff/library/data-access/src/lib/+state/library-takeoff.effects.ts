@@ -8,6 +8,7 @@ import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class LibraryTakeoffEffects {
@@ -20,9 +21,34 @@ export class LibraryTakeoffEffects {
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent),
-      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId}))
     )
   );
+  recommendedContentLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LibraryTakeoffAction.takeoffRecommendedLibraryContent),
+      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.catalog, itemId: action.itemId}))
+    )
+  );
+
+  loadRecommendedContent$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LibraryTakeoffAction.takeoffRecommendedLibraryContent),
+      withLatestFrom(this.stateService.contentProviders$),
+      switchMap(([action, providers]) => {
+        return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
+          map((content) => {
+            return {
+              ...content,
+              itemProps: {
+                ...content.itemProps,
+                annotationGroup: action.annotationGroup,
+              }
+            }
+          }));
+      }),
+      map((content) => LibraryTakeoffAction.contentDetailsLoaded({ content }))
+    ));
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
@@ -40,6 +66,8 @@ export class LibraryTakeoffEffects {
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) =>
         CoreTakeoffAction.detailsLoaded({
+          count: !!action.content?.itemProps?.annotationGroup ? action.content?.itemProps?.annotationGroup?.annotations?.length : undefined,
+          isLinked: !!action.content?.itemProps?.annotationGroup,
           details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,

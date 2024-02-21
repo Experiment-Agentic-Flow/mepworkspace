@@ -1,0 +1,1168 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import {
+  Assembly,
+  AssemblyItem,
+  CalculationBaseType,
+  ContentList,
+  MeasureType,
+  TopazItem,
+  ListCategories,
+  ReplaceAssemblyRequest
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { cold, hot } from 'jest-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
+
+import { StateService } from '../application-services/state.service';
+import { AssembliesConfig } from '../config/assemblies.config';
+import { AssembliesService } from '../services/assemblies.service';
+import * as AssembliesActions from './assemblies.actions';
+import { AssembliesEffects } from './assemblies.effects';
+import { AssembliesFacade } from './assemblies.facade';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ContentListManagerService } from '../services/content-list-manager.service';
+
+describe('AssembliesEffects', () => {
+  let actions$: Observable<any>;
+  let stateService: StateService;
+  let assembliesFacade: AssembliesFacade;
+
+  const assembliesConfig: AssembliesConfig = <any>{
+    connectURI: 'https://assemblies.service',
+  };
+  const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
+    sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
+  };
+
+  const mockCategories : ListCategories = {
+    region: 'dummyRegion',
+    rootIdentifier: 'dummyRootIdentifier',
+  };
+
+  beforeEach(() => {
+    stateService = MockService(StateService);
+
+    assembliesFacade = MockService(AssembliesFacade);
+
+    assembliesFacade.selectedList$ = EMPTY;
+    assembliesFacade.selectedAssembly$ = EMPTY;
+    assembliesFacade.expandedListsKeys$ = EMPTY;
+
+    const router: Router = {
+      navigate: () => { },
+    } as any;
+
+    const resolverMock = { scope: '', resolveItem: () => of() };
+
+    TestBed.configureTestingModule({
+      imports: [
+          HttpClientTestingModule,         
+          TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+      ],
+      providers: [
+        AssembliesEffects,
+        provideMockActions(() => actions$),
+        provideMockStore(),
+        { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
+        { provide: ContentListManagerService, useFactory: () => MockService(ContentListManagerService) },
+        { provide: MepToastService, useValue: MockService(MepToastService) },
+        { provide: AssembliesConfig, useFactory: () => assembliesConfig },
+        { provide: Router, useFactory: () => router },
+        {
+          provide: MepAuthenticateFacade,
+          useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub),
+        },
+        { provide: AssembliesFacade, useValue: assembliesFacade },
+        {
+          provide: StateService,
+          useValue: stateService,
+        },
+      ],
+    });
+  });
+
+  describe('loadLists$', () => {
+    it('should dispatch an action to loadListsSuccess after success retrieving lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const listsResponse = of([
+        {
+          id: '123',
+          description: 'List',
+        },
+        {
+          id: '1234',
+          description: 'List1',
+        },
+      ]);
+
+      const listServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadLists({
+          categories: mockCategories,
+          parentListId: '123',
+        }),
+      });
+
+      expect(subject.loadLists$).toSatisfyOnFlush(() => {
+        expect(subject.loadLists$).toBeObservable(
+          hot('-a', { a: AssembliesActions.loadListsSuccess({ lists: <any>listsResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to loadListsSuccess after success retrieving root level lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const listsResponse = of([
+        {
+          id: '123',
+          path: 'List',
+        },
+        {
+          id: '1234',
+          path: 'List1',
+        },
+      ]);
+
+      const listServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadLists({
+          categories: mockCategories,
+          parentListId: null,
+        }),
+      });
+
+      expect(subject.loadLists$).toSatisfyOnFlush(() => {
+        expect(subject.loadLists$).toBeObservable(
+          hot('-a', { a: AssembliesActions.loadListsSuccess({ lists: <any>listsResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to loadListsFailure when there has been error retrieving lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listServiceResponse = cold('#', null, errorResponse);
+      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadLists({
+          categories: mockCategories,
+          parentListId: '123',
+        }),
+      });
+
+      expect(subject.loadLists$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadListsFailure({ error: errorResponse }) })
+      );
+    });
+  });
+
+  describe('tryCreateList$', () => {
+    it('should dispatch an action to createList if the list does not exist', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const mockContentList = { 
+        description: 'List',
+        parentListId: '456',
+      } as any;
+
+      const serviceSpy = jest.spyOn(serviceStub, 'checkListExists').mockReturnValue(of(false));
+      actions$ = hot('-a', {
+        a: AssembliesActions.tryCreateList( {
+          categories: mockCategories, 
+          contentList: mockContentList
+        }),
+      });
+
+      expect(subject.tryCreateList$).toSatisfyOnFlush(() => {
+        expect(subject.tryCreateList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.createList({ categories: mockCategories, contentList: mockContentList }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to createListFailure if the list service call throws an error', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const mockContentList = { id: '123456', description: 'List1' } as ContentList;
+
+      const listServiceResponse = cold('#', null, errorResponse);
+      jest.spyOn(serviceStub, 'checkListExists').mockReturnValue(listServiceResponse);
+        actions$ = hot('-a', {
+          a: AssembliesActions.tryCreateList( {
+            categories: mockCategories, 
+            contentList: mockContentList
+        }),
+      });
+ 
+      expect(subject.tryCreateList$).toBeObservable(
+        hot('-a', { a: AssembliesActions.createListFailure({ error: errorResponse }) })
+      );
+    });
+
+    it('should dispatch an action to createListFailure if the list service call returns false', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+
+      const contentList = { id: '123456', description: 'List1' } as ContentList;
+
+      jest.spyOn(serviceStub, 'checkListExists').mockReturnValue(of(true));
+      actions$ = hot('-a', {
+        a: AssembliesActions.tryCreateList({
+          categories: mockCategories,
+          contentList
+        }),
+      });
+
+      expect(subject.tryCreateList$).toBeObservable(
+        hot('-a', { a: AssembliesActions.createListFailure({ error: 'uniqueListNameRequired' }) })
+      );
+    });
+  });
+
+  describe('createList$', () => {
+    it('should dispatch an action to createListSuccess after success creating list', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const listsResponse = of({ id: '123', path: 'List' });
+      const mockContentList = { 
+        description: 'List',
+        parentListId: '456',
+      } as any;
+
+      const listServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'addContentList').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.createList( {
+          categories: mockCategories, 
+          contentList: mockContentList
+        }),
+      });
+
+      expect(subject.createList$).toSatisfyOnFlush(() => {
+        expect(subject.createList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.createListSuccess({ categories: mockCategories, newList: <any>listsResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to createListFailure when there has been error creating list', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const contentList = { id: '123456', description: 'List1' } as ContentList;
+
+      const listServiceResponse = cold('#', null, errorResponse);
+      jest.spyOn(serviceStub, 'addContentList').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.createList({
+          categories: mockCategories,
+          contentList
+        }),
+      });
+
+      expect(subject.createList$).toBeObservable(
+        hot('-a', { a: AssembliesActions.createListFailure({ error: errorResponse }) })
+      );
+    });
+  });
+
+  describe('createListSuccess$', () => {
+    it(`should dispatch addExpandedListKey action`, () => {
+      const subject = TestBed.inject(AssembliesEffects);
+      const contentList = { id: '123456', description: 'List1', parentId: 'parentId' } as ContentList;
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.createListSuccess({
+          categories: mockCategories, 
+          newList: contentList,
+        }),
+      });
+
+      expect(subject.createListSuccess$).toBeObservable(
+        cold('-b', { b: AssembliesActions.addExpandedListKey({ categories: mockCategories, listKey: 'parentId' }) })
+      );
+    });
+  });
+
+  describe('renameList$', () => {
+    it('should dispatch an action to renameListSuccess when list was edited', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const editResponse = of({ id: '123', description: 'New', parentId: 'id' });
+      const ContentList = { id: '123', description: 'List1', parentId: 'id' } as ContentList;
+
+      const listServiceResponse = cold('a', { a: editResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'renameList').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' }),
+      });
+
+      expect(subject.renameList$).toSatisfyOnFlush(() => {
+        expect(subject.renameList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.renameListSuccess({ editedListId: '123', newListDescription: 'New' }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to renameListFailure on error from server', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+      const ContentList = { id: '123', description: 'List1', parentId: 'id' } as ContentList;
+
+      const listServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'renameList').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' }),
+      });
+
+      expect(subject.renameList$).toSatisfyOnFlush(() => {
+        expect(subject.renameList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.renameListFailure({ error: errorResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('deleteList$', () => {
+    it('should dispatch an action to deleteListSuccess after list was deleted', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const deleteResponse = of(true);
+
+      const listServiceResponse = cold('a', { a: deleteResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteList').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteList({ listId: '456' }),
+      });
+
+      expect(subject.deleteList$).toSatisfyOnFlush(() => {
+        expect(subject.deleteList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.deleteListSuccess({ listId: '456' }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to deleteListFailure on error from server', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteList').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteList({ listId: '456' }),
+      });
+
+      expect(subject.deleteList$).toSatisfyOnFlush(() => {
+        expect(subject.deleteList$).toBeObservable(
+          hot('-a', { a: AssembliesActions.deleteListFailure({ error: errorResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('loadAssemblyItems$', () => {
+    it('should dispatch an action to loadAssemblyItemsSuccess after load assembly items', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+
+      const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: CalculationBaseType.Count };
+
+      const response = cold('a', { a: [item] });
+      const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
+      });
+
+    expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
+        expect(subject.loadAssemblyItems$).toBeObservable(
+          hot('-a', {
+            a: AssembliesActions.loadAssemblyItemsSuccess({assemblyId: 'id', items: [item]}),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to loadAssemblyItemsFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const response = cold('#', null, errorResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
+      });
+
+      expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
+        expect(subject.loadAssemblyItems$).toBeObservable(
+          hot('-a', { a: AssembliesActions.loadAssemblyItemsFailure({ error: errorResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('loadAssemblyItemsSuccess$', () => {
+    it('should redirect to assembly-builder', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({assemblyId: 'dummy', items: [] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+
+      expect(effect.loadAssemblyItemsSuccess$).toSatisfyOnFlush(() => {
+        expect(effect.loadAssemblyItemsSuccess$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({assemblyId: 'dummy', items: [] }) })
+        );
+
+        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder-new']);
+      });
+    });
+  });
+
+  describe('createAssembly$', () => {
+    it('should redirect to assembly-builder', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+
+      expect(effect.createAssembly$).toSatisfyOnFlush(() => {
+        expect(effect.createAssembly$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.createAssembly() })
+        );
+
+        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder-new']);
+      });
+    });
+  });
+
+  describe('searchForTopazItems', () => {
+    [MeasureType.Count, MeasureType.Length].forEach(measureType => {
+      it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
+        const topazItems = [
+          {
+            componentId: '1',
+            product: {
+              name: 'Stud (Wedge) Anchor - Plated Steel',
+              manufacturerName: 'Powers Fasteners',
+              class: 'Anchors',
+              line: 'Plated Steel Anchors',
+              type: 'Wedge Anchor',
+            },
+            componentName: '3/8-16 x 2-1/4"',
+            attributes: { measureType: measureType, material: 'Steel' },
+            references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+            componentGroup: 'Hardware',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+              { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
+            ],
+          },
+        ] as DiscoveryItemResponse[];
+
+        const topazItem = {
+          id: '1',
+          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+          size: '3/8-16 x 2-1/4"',
+          price: 20.2,
+          labor: 30,
+          priceUnit: 2,
+          laborUnit: 3,
+          measureType: measureType,
+          hasMateria3DImage: false,
+        } as TopazItem;
+
+        stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+
+        actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+        const effect = TestBed.inject(AssembliesEffects);
+        expect(effect.searchForTopazItems$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+        );
+      });
+    });
+
+    it('should dispatch addTopazItem on success of Search For Topaz Items WITH MATERIA 3D when materia was found in source ', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
+            { provider: 'materia' },
+          ],
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
+        labor: 30,
+        priceUnit: 2,
+        laborUnit: 3,
+        measureType: MeasureType.Count,
+        hasMateria3DImage: true,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem with default values on success of Search For Topaz Items if these are missing', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: undefined,
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
+          references: { catalogNumber: '7410SD1' } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { uomQuantity: 3 } },
+            { provider: 'traser', data: {}, pricing: { uomQuantity: 2 } },
+          ],
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: 'No Size',
+        price: 0,
+        labor: 0,
+        priceUnit: 2,
+        laborUnit: 3,
+        measureType: MeasureType.Count,
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success with laborUnit taken from priceQuantity if no labor and laborQuantity exist', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
+          ],
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
+        labor: 0,
+        priceUnit: 2,
+        laborUnit: 2,
+        measureType: MeasureType.Count,
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success with priceUnit taken from the laborQuantity when no price and priceQuantity exists', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+            {
+              provider: 'traser',
+              data: {},
+              pricing: { currencyCode: 'USD' },
+            },
+          ],
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 0,
+        labor: 30,
+        priceUnit: 3,
+        laborUnit: 3,
+        measureType: MeasureType.Count,
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no priceQuantity and laborQuantity in source ', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, currencyCode: 'USD' } },
+          ],
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
+        labor: 30,
+        priceUnit: 1,
+        laborUnit: 1,
+        measureType: MeasureType.Count,
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no contributors ', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: MeasureType.Count, material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 0,
+        labor: 0,
+        priceUnit: 1,
+        laborUnit: 1,
+        measureType: MeasureType.Count,
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch searchForTopazItemsFailure on error', () => {
+      stateService.getItemsDetails = jest.fn().mockReturnValue(cold('#', {}, 'error'));
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.searchForTopazItemsFailure({ error: 'error' }) })
+      );
+    });
+  });
+  
+  describe('moveAssembly', () => {
+    it('should dispatch an action to moveAssemblySuccess after move assembly to other location', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const replaceAssemblyRequest : ReplaceAssemblyRequest = {
+        description: 'description',
+        listId: 'listId'
+      };
+      const expectedAssembly = {
+        id: 'dummyId',
+        description: 'dummyDescription',
+      } as Assembly;
+      const serviceSpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(expectedAssembly));
+
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveAssembly({
+          assemblyId: 'id',
+          moveRequest: replaceAssemblyRequest
+        }),
+      });
+
+      expect(subject.moveAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.moveAssembly$).toBeObservable(
+          hot('-a', {
+            a: AssembliesActions.moveAssemblySuccess({ assemblyId: 'id' }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalledWith('id', replaceAssemblyRequest);
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
+      });
+    });
+
+    it('should dispatch an action to updateAssemblyLocationFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(cold('#', {}, 'error'));
+      const replaceAssemblyRequest : ReplaceAssemblyRequest = {
+        description: 'description',
+        listId: 'listId'
+      };
+
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveAssembly({
+          assemblyId: 'id',
+          moveRequest: replaceAssemblyRequest,
+        }),
+      });
+
+      expect(subject.moveAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
+        expect(serviceSpy).toHaveBeenCalled();
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedFailure');
+      });
+    });
+  });
+
+  describe('moveList', () => {
+    it('should dispatch an action to moveListSuccess after list was moved to other location', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const returnedList = {
+        id: '1',
+        parentId: 'parentId',
+      } as ContentList;
+      const serviceSpy = jest.spyOn(serviceStub, 'moveList').mockReturnValue(of(undefined));
+
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveList({
+          categories: mockCategories, 
+          listId: 'id',
+          destinationListId: 'listId',
+        }),
+      });
+
+      expect(subject.moveList$).toSatisfyOnFlush(() => {
+        expect(subject.moveList$).toBeObservable(
+          hot('-a', {
+            a: AssembliesActions.moveListSuccess({ categories: mockCategories, listId: returnedList.id, newParentId: returnedList.parentId}),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalledWith('id', 'listId');
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.listMovedSuccess');
+      });
+    });
+
+    it('should dispatch an action to moveListFailure after move list to other location has failed due to error from server', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const serviceSpy = jest.spyOn(serviceStub, 'moveList').mockReturnValue(cold('#', {}, 'error'));
+
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveList({
+          categories: mockCategories, 
+          listId: 'id',
+          destinationListId: 'listId',
+        }),
+      });
+
+      expect(subject.moveList$).toSatisfyOnFlush(() => {
+        expect(subject.moveList$).toBeObservable(hot('-a', { a: AssembliesActions.moveListFailure() }));
+        expect(serviceSpy).toHaveBeenCalled();
+        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.listMovedFailure');
+      });
+    });
+  });
+
+  describe('moveListSuccess$', () => {
+    it(`should dispatch addExpandedListKey action when movedList.parentId is not rootList and it's not in expandedListsKeys list`, () => {
+      assembliesFacade.expandedListsKeys$ = of(['listId']);
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveListSuccess({
+          categories: mockCategories,
+          listId: '1',
+          newParentId: 'parentId',
+        }),
+      });
+
+      expect(subject.moveListSuccess$).toBeObservable(
+        cold('-b', { b: AssembliesActions.addExpandedListKey({ categories: mockCategories, listKey: 'parentId' }) })
+      );
+    });
+  });
+
+  describe('loadAssembly$', () => {
+    it('should dispatch an action to loadAssembliesSuccess after success retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const assembliesResponse = of([
+        {
+          id: '854925',
+          assetName: 'Asset',
+          createdDate: '10.02.2023',
+          createdBy: 'Anonymous',
+          modifiedBy: 'Anonymous',
+          path: 'Electrical/sub/path',
+        },
+        {
+          id: '466752',
+          assetName: 'Asset Creation ',
+          createdDate: '09.02.2023',
+          createdBy: 'The Mouse',
+          modifiedDate: '09.02.2023',
+          modifiedBy: 'The Mouse',
+          path: 'Electrical/Dimmer/List',
+        },
+      ]);
+      const serviceResponse = cold('a', { a: assembliesResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'getAllAssemblies').mockReturnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          listId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toSatisfyOnFlush(() => {
+        expect(subject.loadAssemblies$).toBeObservable(
+          hot('-a', { a: AssembliesActions.loadAssembliesSuccess({ assemblies: <any>assembliesResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to loadAssembliesFailure when there has been error retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      jest.spyOn(serviceStub, 'getAllAssemblies').mockReturnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          listId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssembliesFailure({ error: errorResponse }) })
+      );
+    });
+  });
+
+  describe('deleteAssembly$', () => {
+    it('should dispatch an action to deleteAssemblySuccess after assembly was deleted', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const deleteResponse = of(true);
+
+      const serviceResponse = cold('a', { a: deleteResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.deleteAssembly$).toBeObservable(
+          hot('-a', { a: AssembliesActions.deleteAssemblySuccess({ assemblyId: '456' }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to deleteAssemblyFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.deleteAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.deleteAssemblyFailure() }));
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('duplicateAssembly$', () => {
+    it('should dispatch an action to duplicateAssemblySuccess after assembly was duplicated', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const assembly = {
+        id: '1',
+      } as Assembly;
+
+      const serviceResponse = cold('a', { a: assembly });
+      const serviceSpy = jest.spyOn(serviceStub, 'duplicateAssembly').mockReturnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.duplicateAssembly$).toBeObservable(
+          hot('-a', { a: AssembliesActions.duplicateAssemblySuccess({ assembly: assembly }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to duplicateAssemblyFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      const serviceSpy = jest.spyOn(serviceStub, 'duplicateAssembly').mockReturnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
+        expect(subject.duplicateAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.duplicateAssemblyFailure() }));
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('addExpandedListKey$', () => {
+    it('should dispatch an action to loadListsSuccess after success retrieving lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const listsResponse = of([
+        {
+          id: '123',
+          description: 'List',
+        },
+        {
+          id: '1234',
+          description: 'List1',
+        },
+      ] as ContentList[]);
+
+      const listServiceResponse = cold('a', { a: listsResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.addExpandedListKey({
+          categories: mockCategories,
+          listKey: '123',
+        }),
+      });
+
+      expect(subject.addExpandedListKey$).toSatisfyOnFlush(() => {
+        expect(subject.addExpandedListKey$).toBeObservable(
+          hot('-a', { a: AssembliesActions.loadListsSuccess({ lists: <any>listsResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch an action to loadListsFailure when there has been error retrieving lists', () => {
+      const serviceStub = TestBed.inject(ContentListManagerService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const listServiceResponse = cold('#', null, errorResponse);
+      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.addExpandedListKey({
+          categories: mockCategories,
+          listKey: '123',
+        }),
+      });
+
+      expect(subject.addExpandedListKey$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadListsFailure({ error: errorResponse }) })
+      );
+    });
+  });
+});

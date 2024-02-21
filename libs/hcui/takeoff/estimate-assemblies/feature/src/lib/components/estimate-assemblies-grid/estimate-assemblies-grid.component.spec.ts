@@ -4,6 +4,7 @@ import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacad
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
@@ -18,18 +19,23 @@ describe('EstimateAssembliesGridComponent', () => {
   beforeEach(() => {
     const stateService = {
       userId$: EMPTY,
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      },
+      get deleteErrorInformation$() {
+        return EMPTY;
+      },
     };
 
     const coreTakeoffFacade = {
       takeoffSuccess$: EMPTY,
     };
-    
+
     const estimateAssemblyValidationServiceStub = {
-        estimateAssemblyExists: of(false)
+      estimateAssemblyExists: of(false)
     }
-    
+
     estimateAssembliesGridFacade = MockService(EstimateAssembliesGridFacade);
-    spyOnAllFunctions(estimateAssembliesGridFacade);
     estimateAssembliesGridFacade.refreshEstimateAssemblies$ = new Subject();
 
     TestBed.configureTestingModule({
@@ -38,7 +44,7 @@ describe('EstimateAssembliesGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -52,7 +58,7 @@ describe('EstimateAssembliesGridComponent', () => {
         { provide: EstimateAssembliesDataSourceBuilderService, useValue: estimateAssembliesDataSourceBuilderService },
       ],
     }).compileComponents();
-    
+
     TestBed.overrideProvider(EstimateAssembliesGridFacade, { useFactory: () => estimateAssembliesGridFacade });
   });
 
@@ -71,7 +77,7 @@ describe('EstimateAssembliesGridComponent', () => {
   describe('ngOnInit', () => {
     it('should use the EstimateAssembliesDataSourceBuilderService to get the data source', () => {
       const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-      spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSourceConfiguration');
+      jest.spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSourceConfiguration');
       const stateservice = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
       const component = fixture.componentInstance;
@@ -84,34 +90,103 @@ describe('EstimateAssembliesGridComponent', () => {
 
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
       const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-      spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSourceConfiguration');
+      jest.spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSourceConfiguration');
       const facade = TestBed.inject(CoreTakeoffFacade);
       facade.takeoffSuccess$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
       const component = fixture.componentInstance;
-      const spy = spyOn(component, 'refreshGrid');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
       const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-      spyOn(estimateAssembliesDataSourceBuilderService, "getDataSourceConfiguration");
+      jest.spyOn(estimateAssembliesDataSourceBuilderService, "getDataSourceConfiguration");
       const facade = TestBed.inject(EstimateAssembliesGridFacade);
       facade.refreshEstimateAssemblies$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
       const component = fixture.componentInstance;
-      const spy = spyOn(component, 'refreshGrid');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call refreshGrid when isDeleteTakeoffSuccessfully$ is true', () => {
+      const stateService = TestBed.inject(StateService);
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
+      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+      fixture.detectChanges();
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call refreshGrid when isDeleteTakeoffSuccessfully$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(false));
+      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+      fixture.detectChanges();
+
+      expect(refreshGridSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call refreshGrid when deleteErrorInformation$ is defined', () => {
+      const stateService = TestBed.inject(StateService);
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of({ errorMessage: 'error on delete' }));
+
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+      fixture.detectChanges();
+
+      expect(refreshGridSpy).toHaveBeenCalled();
+    });
+
+    [
+      { deleteErrorInformation: { errorMessage: null } },
+      { deleteErrorInformation: { errorMessage: undefined } },
+      { deleteErrorInformation: undefined },
+      { deleteErrorInformation: null },
+      { deleteErrorInformation: { errorMessage: undefined } },
+    ].forEach((item) => {
+      it(`should not call refreshGrid when deleteErrorInformation$ is undefined`, () => {
+        const stateService = TestBed.inject(StateService);
+        jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+        jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
+
+        const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+        const component = fixture.componentInstance;
+        component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
+        const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+        fixture.detectChanges();
+
+        expect(refreshGridSpy).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -273,8 +348,8 @@ describe('EstimateAssembliesGridComponent', () => {
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
     component.deselectRow = of(true);
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
-    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
+    const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
 
@@ -286,8 +361,8 @@ describe('EstimateAssembliesGridComponent', () => {
     const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
-    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
+    const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
 
@@ -314,7 +389,7 @@ describe('EstimateAssembliesGridComponent', () => {
     component.deselectRow = of(false);
 
     fixture.detectChanges();
-    const grid = { component: { cancelEditData: jasmine.createSpy('cancelEditData') } };
+    const grid = { component: { cancelEditData: jest.fn() } };
     component.gridOptions.onDataErrorOccurred(<any>grid);
     expect(grid.component.cancelEditData).toHaveBeenCalled();
   });
@@ -327,7 +402,7 @@ describe('EstimateAssembliesGridComponent', () => {
     component.deselectRow = of(false);
     fixture.detectChanges();
 
-    spyOn(component.selectionChanged, 'emit');
+    jest.spyOn(component.selectionChanged, 'emit');
     component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
 
     expect(component.selectionChanged.emit).toHaveBeenCalledWith([{ id: 1 } as any]);
@@ -395,12 +470,12 @@ describe('EstimateAssembliesGridComponent', () => {
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
-      spyOn(component.takeoffSelectedEstimateAssembly, 'emit');
+      jest.spyOn(component.takeoffSelectedEstimateAssembly, 'emit');
 
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
-      expect(component.takeoffSelectedEstimateAssembly.emit).toHaveBeenCalledWith(jasmine.objectContaining({ id: '1' }));
+      expect(component.takeoffSelectedEstimateAssembly.emit).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
     });
 
   });
@@ -449,7 +524,6 @@ describe('EstimateAssembliesGridComponent', () => {
   });
 
   it('should clear the selection while clearRowSelection is called', () => {
-    const stateService = TestBed.inject(StateService);
     const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = new DataSource({
@@ -461,39 +535,11 @@ describe('EstimateAssembliesGridComponent', () => {
     });
     fixture.detectChanges();
 
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {}, refresh() {} } } };
-    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { }, refresh() { } } } };
+    const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     component.clearRowSelection();
-
     fixture.detectChanges();
-    component.refreshGrid();
+
     expect(deselectSpy).toHaveBeenCalledTimes(1);
-  });
-
-  describe('refresh grid', () => {
-    it('should refresh the grid when refreshGrid is called', () => {
-      const stateService = TestBed.inject(StateService);
-      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-      const refreshGridSpy = spyOn(component, 'refreshGrid');
-      component.refreshGrid();
-
-      fixture.detectChanges();
-      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
-    });
   });
 });

@@ -1,14 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject, delay, of, throwError } from 'rxjs';
-import { cold, hot } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
-import { ContentListManagementEffects } from './content-list-management.effects';
-import { ContentListManagementService } from '../services/content-list-management.service';
-import * as contentListManagementActions from './content-list-management.actions';
-import * as contentListSelectors from './content-list-management.selectors';
 import {
   CONTENT_LIST_ITEM_RESOLVER,
   ContentList,
@@ -16,7 +7,16 @@ import {
   ResolvedListItem,
   UpdateListResponse,
 } from '@hcworkspace/shared/content/list-management/model';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { cold, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { ReplaySubject, Subject, delay, of, throwError } from 'rxjs';
+import { ContentListManagementService } from '../services/content-list-management.service';
 import { ScopeService } from '../services/scope.service';
+import * as contentListManagementActions from './content-list-management.actions';
+import { ContentListManagementEffects } from './content-list-management.effects';
+import * as contentListSelectors from './content-list-management.selectors';
 
 describe('ContentListManagementEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -46,7 +46,7 @@ describe('ContentListManagementEffects', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('categoriesUpdated$', () => {
+  describe('loadLists$', () => {
     it('should dispatch an action to expandedListsLoadedSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
@@ -66,12 +66,12 @@ describe('ContentListManagementEffects', () => {
       const contentListManagementServiceResponse = cold('(a|)', { a: listsResponse });
       const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
-        a: contentListManagementActions.categoriesUpdated({
+        a: contentListManagementActions.loadLists({
           categories: ['Favorites', 'Electrical'],
         }),
       }) as any;
 
-      expect(subject.categoriesUpdated$).toBeObservable(
+      expect(subject.loadLists$).toBeObservable(
         hot('-a', {
           a: contentListManagementActions.expandedListsLoadedSuccess({
             loadedLists: listsResponse,
@@ -114,12 +114,12 @@ describe('ContentListManagementEffects', () => {
         .mockReturnValueOnce(contentListManagementServiceResponse)
         .mockReturnValueOnce(contentListManagementServiceResponseExpanded);
       actions$ = hot('-a', {
-        a: contentListManagementActions.categoriesUpdated({
+        a: contentListManagementActions.loadLists({
           categories: ['Favorites', 'Electrical'],
         }),
       }) as any;
 
-      expect(subject.categoriesUpdated$).toBeObservable(
+      expect(subject.loadLists$).toBeObservable(
         hot('-a', {
           a: contentListManagementActions.expandedListsLoadedSuccess({
             loadedLists: listsResponse.concat(expandedListsResponse),
@@ -146,12 +146,12 @@ describe('ContentListManagementEffects', () => {
       const listsResponse = cold('#', {}, errorResponse);
       jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listsResponse);
       actions$ = hot('(-a|)', {
-        a: contentListManagementActions.categoriesUpdated({
+        a: contentListManagementActions.loadLists({
           categories: ['Favorites', 'Electrical'],
         }),
       }) as any;
 
-      expect(subject.categoriesUpdated$).toBeObservable(
+      expect(subject.loadLists$).toBeObservable(
         hot('(-a|)', { a: contentListManagementActions.listsLoadedFailure() })
       );
     });
@@ -235,7 +235,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listExpanded({ listId: '1234' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -308,7 +308,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listAdded({ categories: ['Mechanical'], list: {} as ContentList }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -366,7 +366,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listDeleted({ listId: '1234' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -444,14 +444,16 @@ describe('ContentListManagementEffects', () => {
     it('should dispatch an action to cancel the lists loading when the listMoved action is not finished', fakeAsync(() => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
-      jest.spyOn(serviceStub, 'moveList').mockReturnValue(of(true).pipe(delay(100)));
+      const responseSubject = new Subject<void>();
+      jest.spyOn(serviceStub, 'moveList').mockReturnValue(responseSubject.asObservable().pipe(delay(100)));
+      responseSubject.next();
 
       const emits = [];
       subject.listMoved$.subscribe((action) => emits.push(action));
 
       actions$.next(contentListManagementActions.listMoved({ sourceListId: '1234', destinationListId: '2345' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());
@@ -518,7 +520,7 @@ describe('ContentListManagementEffects', () => {
 
       actions$.next(contentListManagementActions.listRenamed({ listId: '1234', newDescription: 'test' }));
       tick(50);
-      actions$.next(contentListManagementActions.categoriesUpdated({ categories: ['Favorites', 'Electrical'] }));
+      actions$.next(contentListManagementActions.loadLists({ categories: ['Favorites', 'Electrical'] }));
       tick(51);
 
       expect(emits[0]).toEqual(contentListManagementActions.cancelExistingCategoryEffects());

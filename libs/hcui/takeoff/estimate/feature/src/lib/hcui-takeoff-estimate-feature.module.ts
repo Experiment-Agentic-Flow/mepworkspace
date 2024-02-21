@@ -56,6 +56,7 @@ import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/fav
 import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
 import { UnableToEditAssemblyPopup } from './components/unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
+import { HcuiTakeoffRecommendedFeatureModule } from '@hcworkspace/hcui/takeoff/recommended/feature';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -192,6 +193,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     HcuiTakeoffHvacFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
     DxPopupModule,
+    HcuiTakeoffRecommendedFeatureModule,
   ],
   declarations: [
     EstimateTakeoffComponent,

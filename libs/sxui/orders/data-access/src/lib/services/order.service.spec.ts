@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import {
   CreateOrdersRequest,
   ErpSync,
-  OrderEmailRequestModel,
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
@@ -284,14 +283,13 @@ describe('OrderService', () => {
     it('should send order', () => {
       const config = TestBed.inject(OrdersDataAccessConfig);
       config.procurementOrderURI = 'http://procurementorderuri';
-      const httpTestingController = TestBed.inject(HttpTestingController);
+      const httpTestingController = TestBed.inject(HttpTestingController);      
 
-      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
-
+      const mockContractorName = 'testContractorName';
       const subject = TestBed.inject(OrderService);
       const results = [];
       subject
-        .sendOrder(mockOrder1, emailRequest)
+        .sendOrder(mockOrder1, mockContractorName)
         .subscribe((result) => results.push(result));
 
       const url = `http://procurementorderuri/v2/orders/${mockOrder1.id}?action=Send`;

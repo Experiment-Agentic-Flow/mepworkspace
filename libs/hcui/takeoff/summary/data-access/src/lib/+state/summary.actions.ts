@@ -33,17 +33,17 @@ export enum SummaryActionTypes {
 
 export class SummaryLoaded implements Action {
   readonly type = SummaryActionTypes.SummaryLoaded;
-  constructor(public userId: string) {}
+  constructor(public manufacturerPriceUpdateId: string) {}
 }
 
 export class SummaryUnloaded implements Action {
   readonly type = SummaryActionTypes.SummaryUnloaded;
-  constructor(public userId: string) {}
+  constructor(public manufacturerPriceUpdateId: string) {}
 }
 
 export class ManufacturerPricingUpdate implements Action {
   readonly type = SummaryActionTypes.ManufacturerPricingUpdate;
-  constructor(public groupId: string, public estimateId: string) {}
+  constructor(public groupId: string, public estimateId: string, public acceptMockPriceUpdates: boolean) {}
 }
 
 export class ManufacturerPricingUpdateDisconnected implements Action {

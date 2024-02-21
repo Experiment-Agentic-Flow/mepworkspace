@@ -1,18 +1,18 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EMPTY, of } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
+import { AutoRenameSnapshotSelectionPanelFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { AutoRenameSnapshotSelectionPanelFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { AutoRenameSelectionPreviewComponent } from '../auto-rename-selection-preview/auto-rename-selection-preview.component';
 import { AutoRenameSnapshotSelectionPanelComponent } from './auto-rename-snapshot-selection-panel.component';
 
 describe('AutoRenameSnapshotSelectionPanelComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const autoRenameSnapshotSelectionPanelFacadeStub = MockService(AutoRenameSnapshotSelectionPanelFacade, {
       drawingNameSnapshotImageUrl$: EMPTY,
       isOpen$: EMPTY,
@@ -20,14 +20,14 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
       isSheetNumberSnapshotAreaSelected$: EMPTY,
       sheetNumberSnapshotImageUrl$: EMPTY,
     });
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -53,7 +53,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);

@@ -10,28 +10,33 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
-using liveCount_e2e.TestData.Canvas;
 
 namespace liveCount_e2e.Steps.DrawingsPageSteps
 {
   [Binding]
   internal class DrawingsPageSetScaleFeatureSteps
   {
+    #region Private Variables
+
     private DrawingsHelper _drawingsHelper;
-
     private DrawingsPage _drawingsPage;
-
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
     private WaitHelper _waitHelper;
 
-    // Data
-    private DrawingData drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
+    #endregion Private Variables
 
-    private DefaultDrawingScales imperialDefaultScales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[0];
-    private DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
-    private DefaultDrawingScales metricDefaultScales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[1];
-    private DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
+    #region Data
+
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
+    private DrawingData drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
+    private DefaultDrawingScales imperialDefaultScales = scales[0];
+    private DefaultDrawingScales imperialScales = scales[2];
+    private DefaultDrawingScales metricDefaultScales = scales[1];
+    private DefaultDrawingScales metricScales = scales[3];
+
+    #endregion Data
+
+    #region Constructor
 
     public DrawingsPageSetScaleFeatureSteps
     (
@@ -46,6 +51,8 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [Then(@"Scale assigned to multiple drawings is retained for (.*)")]
     public void ThenScaleAssignedToMultipleDrawingsIsRetainedFor(string unitOfMeasure)

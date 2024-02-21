@@ -77,9 +77,9 @@ export class ContentListManagementEffects {
     )
   );
 
-  categoriesUpdated$ = createEffect(() =>
+  loadLists$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.categoriesUpdated),
+      ofType(ContentListManagementActions.loadLists),
       withLatestFrom(
         this.store.select(ContentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory)
       ),
@@ -107,7 +107,7 @@ export class ContentListManagementEffects {
 
   existingCategoryEffectsCancelled$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.categoriesUpdated),
+      ofType(ContentListManagementActions.loadLists),
       map(() => ContentListManagementActions.cancelExistingCategoryEffects())
     )
   );

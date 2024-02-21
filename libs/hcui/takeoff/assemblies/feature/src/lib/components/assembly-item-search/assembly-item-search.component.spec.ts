@@ -1,6 +1,7 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import {
@@ -14,10 +15,9 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyItemSearchComponent } from './assembly-item-search.component';
-import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const toastServiceStub = MockService(MepToastService);
     const itemsFacadeStub = MockService(AssemblyItemsFacade);
 
@@ -38,14 +38,14 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
     takeoffAssembliesFeatureStateServiceInterfaceStub.featureSaveEditedAssembly$ = of(true);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -75,7 +75,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
@@ -267,7 +267,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       component.addCustomItemToAssembly();
 
-      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any,true);
+      expect(itemsFacade.customItemAdded).toHaveBeenCalledWith({ id: '1' } as any, true);
       expect(component.shouldDeselectRow.next).toHaveBeenCalledWith(true);
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
     });
@@ -404,7 +404,6 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(itemsFacade, 'favoriteItemAdded');
-
 
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
