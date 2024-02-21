@@ -112,7 +112,7 @@ export class DistributorsGridComponent implements OnInit {
               column.dataField !== this.gridConfig.columnDefinitions.actions.dataField);
         }
 
-        this.setupDatasource();
+        this.setupDatasource(options);
     });
     options.scrolling.showScrollbar = 'onHover';
     options.remoteOperations = true;
@@ -123,8 +123,8 @@ export class DistributorsGridComponent implements OnInit {
     return options;
   }
 
-  private setupDatasource() {
-    this.gridOptions.dataSource = new CustomStore({
+  private setupDatasource(options) {
+    options.dataSource = new CustomStore({
       load: this.loadData
     });
   }

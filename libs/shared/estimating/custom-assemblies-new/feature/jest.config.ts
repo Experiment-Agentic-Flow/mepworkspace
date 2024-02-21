@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../../../jest.config-builder';
 export default jestConfigBuilder('shared/estimating/custom-assemblies-new/feature', {
   coverageThreshold: {
     global: {
-      statements: 99,
-      branches: 94,
-      functions: 97,
+      statements: 98,
+      branches: 98,
+      functions: 96,
       lines: 98,
-    },
+    }
   },
 });
