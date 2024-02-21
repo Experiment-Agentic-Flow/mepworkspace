@@ -6,11 +6,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { EMPTY, of } from 'rxjs';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { WbsStateService, WbsReferenceData, WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { of } from 'rxjs';
+import { DiscriminatorIndustry, CompanySettings, RegionalSettings } from '@hcworkspace/data-models/estimate-models';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 describe('CompanyWbsComponent', () => {
   @Component({
@@ -31,15 +29,12 @@ describe('CompanyWbsComponent', () => {
         }) as MEPGridOptions,
     });
 
-    const licenseFacadeStub: LicenseFacade = <any>{
+    const wbsStateService: WbsStateService = <any>{
       get featureProFixedWBS$() {
-        return EMPTY;
+        return of([]);
       },
-    };
-
-    const applicationSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      get region$() {
-        return EMPTY;
+      get companySettings$() {
+        return of([]);
       },
     };
 
@@ -53,8 +48,7 @@ describe('CompanyWbsComponent', () => {
         { provide: WbsCategoryGridConfig, useValue: gridConfigStub },
         { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
+        { provide: WbsStateService, useFactory: () => wbsStateService },
         {
           provide: TranslocoService,
           useValue: {
@@ -153,20 +147,35 @@ describe('CompanyWbsComponent', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
 
       const region = 'US';
-      const featureProFixedWBS = true;
       const tier = Tier.Pro;
+      const featureProFixedWBS = true;
+      const companySettings: CompanySettings =  {
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        tenant: '',
+        regionSettings: new RegionalSettings,
+        isEditMode: false,
+        selectedIndustries: []
+      };
 
-      spyOnProperty(TestBed.inject(ApplicationSettingsFacade), 'region$').and.returnValue(of(region));
-      spyOnProperty(TestBed.inject(LicenseFacade), 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+
+      spyOnProperty(TestBed.inject(WbsStateService), 'companySettings$').and.returnValue(of(companySettings));
+      spyOnProperty(TestBed.inject(WbsStateService), 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
       spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(of(wbsReferenceData));
       const fixture = TestBed.createComponent(CompanyWbsComponent);
       const component = fixture.componentInstance;
 
-      component.ngOnInit();
       fixture.detectChanges();
 
+      const wbsList: { id: string; name: string; industry: DiscriminatorIndustry }[] = wbsReferenceData.map((wbs) => ({
+        id: wbs.id,
+        name: wbs.treeName,
+        industry: wbs.industry as DiscriminatorIndustry
+      }));
+
       expect(component.gridOptions).toBeDefined();
-      expect(component.wbsList).toEqual(wbsReferenceData);
+      expect(component.wbsList).toEqual(wbsList);
       expect(component.gridOptions.dataSource).toBeDefined();
       expect(wbsFacade.getRegionalWbsReferenceDataByTier).toHaveBeenCalledWith(region, tier);
     });
