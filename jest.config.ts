@@ -1,5 +1,3 @@
-import { getJestProjects } from '@nx/jest';
-
 export default {
   //uncomment this line for debug mode
   //projects: getJestProjects(),
@@ -10,10 +8,10 @@ export default {
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
   coverageThreshold: {
     global: {
-      branches: 80,
-      functions: 80,
-      lines: 80,
-      statements: 80,
+      branches: 100,
+      functions: 100,
+      lines: 100,
+      statements: 100,
     },
   },
   moduleDirectories: ['node_modules'],
