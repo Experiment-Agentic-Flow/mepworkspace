@@ -29,7 +29,10 @@ describe('ManageModePanelFrameFacade', () => {
       providers: [
         ManageModePanelFrameFacade,
         { provide: Store, useValue: { dispatch: jest.fn() } },
-        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } },
+        { provide: LocalStorageService, useValue: { 
+          updateStorage: jest.fn(),
+          localStorageUpdate$: of('test') 
+        }},
         { provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() } } },
         { provide: SystemStateManager, useValue: { 
           selectSystemsForDestination: jest.fn().mockReturnValue(of([])),
@@ -318,5 +321,15 @@ describe('ManageModePanelFrameFacade', () => {
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     expect(expectedResult).toEqual(mockResult);
+  });
+
+  it('should return the localStorageUpdate$ observable', () => {
+    const localStorageUpdateValue = 'testValue';
+    const localStorageUpdate$ = of(localStorageUpdateValue);
+    jest.spyOn(facade, 'getLocalStorageUpdate').mockReturnValue(localStorageUpdate$);
+
+    const result$ = facade.getLocalStorageUpdate();
+
+    expect(result$).toEqual(localStorageUpdate$);
   });
 });

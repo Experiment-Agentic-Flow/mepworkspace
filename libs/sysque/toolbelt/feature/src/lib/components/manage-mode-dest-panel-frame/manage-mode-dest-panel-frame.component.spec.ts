@@ -26,6 +26,7 @@ describe('ManageModePanelFrameComponent', () => {
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
       getFittings: jest.fn().mockReturnValue([]),
+      getLocalStorageUpdate: jest.fn().mockReturnValue(of([])),
     };
 
     TestBed.configureTestingModule({
@@ -38,9 +39,11 @@ describe('ManageModePanelFrameComponent', () => {
   });
 
   it('should initialize state on ngOnInit', () => {
-    const spy = jest.spyOn(component, 'clearFittingsAndCategories');
+    const spy1 = jest.spyOn(component, 'clearFittingsAndCategories');
+    const spy2 = jest.spyOn(facade, 'getLocalStorageUpdate');
     component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
   });
 
   it('should add storage event listener on ngOnInit', () => {

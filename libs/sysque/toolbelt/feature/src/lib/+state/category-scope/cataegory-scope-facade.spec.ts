@@ -429,4 +429,12 @@ describe('CategoryScopeFacade', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     expect(expectedResult).toEqual(mockResult);
   });
+
+  it('should trigger localStorageUpdate$ with MANAGE_MODE_DESTINATION_SYSTEM_STATE', () => {
+    jest.spyOn(localStorageServiceMock.localStorageUpdate$, 'next');
+
+    facade.getLocalStorageUpdateForManageDest();
+
+    expect(localStorageServiceMock.localStorageUpdate$.next).toHaveBeenCalledWith(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
+  });
 });
