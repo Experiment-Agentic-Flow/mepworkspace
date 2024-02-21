@@ -130,11 +130,11 @@
       "OkButtonText": "OK"
     },
     "requestAccess": {
-      "title": "Request Access",
-      "message1": "In order to add drawings to this job, you need permissions to the associated",
-      "message2": ". Please contact the project administrator to invite you to the Trimble Connect Project.",
-      "trimbleConnect": " Trimble Connect project",
-      "cancelButtonText": "Close"
+      "title": "Toegang vragen",
+      "message1": "Om tekeningen aan deze job toe te voegen, heeft u machtigingen voor het bijbehorende",
+      "message2": " nodig. Neem contact op met de projectbeheerder om u uit te nodigen voor het Trimble Connect Project.",
+      "trimbleConnect": " Trimble Connect-project",
+      "cancelButtonText": "Sluiten"
     }
   },
   "graphicalTakeoff": {
