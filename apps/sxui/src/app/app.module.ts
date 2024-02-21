@@ -36,7 +36,6 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
 
 import {
   ContractorIntegrationConfig,
-  DistributorConfig,
   SharedContentDistributorManagementDataAccessModule,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
@@ -91,7 +90,6 @@ import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
-import { distributorConfig } from './module-configs/distributor.config';
 import { contractorConfig } from './module-configs/contractor.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { loggerConfig } from './module-configs/logger.config';
@@ -209,10 +207,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       useValue: contractorConfig,
     },
     {
-      provide: DistributorConfig,
-      useValue: distributorConfig,
-    },
-    {
       provide: DistributorFilesConfig,
       useValue: distributorFilesConfig,
     },
@@ -278,7 +272,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(
-      distributorConfig,
       contractorIntegrationConfig
     ),
     SxuiProcurementProjectsFeatureModule,

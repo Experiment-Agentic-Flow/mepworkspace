@@ -50,7 +50,6 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
-  distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
   distributorFilesURI: 'https://cloud.api.trimblecloud.com/supplier-xchange/distributor-file',
   contractorURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor',
   topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
