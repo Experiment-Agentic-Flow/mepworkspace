@@ -27,7 +27,6 @@ export interface IEnvironment {
   readonly logRocketKey: string;
   readonly distributorURI: string;
   readonly distributorFilesURI: string;
-  readonly contractorURI: string;
   readonly procurementOrderURI: string;
   readonly contractorIntegrationURI: string;
   readonly productId: string;
