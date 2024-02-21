@@ -41,5 +41,18 @@ namespace liveCount_e2e
       Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
       _takeoffManagerTableHelper.DeleteTheCurrentView();
     }
+
+    [Then(@"the Save Changes option is disabled")]
+    public void ThenTheSaveChangesOptionIsDisabled()
+    {
+      Assert.False(_takeoffManagerTablePage.IsSaveChangesOptionEnabled());
+    }
+
+    [When(@"the estimator clicks the View Options button, and selects the Save Changes option")]
+    public void WhenTheEstimatorClicksTheViewOptionsButtonAndSelectsTheSaveChangesOption()
+    {
+      _takeoffManagerTablePage.ClickViewOptionsButton();
+      _takeoffManagerTablePage.SelectSaveChangesFromViewOptionsMenu();
+    }
   }
 }

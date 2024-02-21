@@ -71,12 +71,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       Assert.False(_takeoffManagerTablePage.IsSaveAsOptionEnabled());
     }
 
-    [Then(@"the Save Changes option is disabled")]
-    public void ThenTheSaveChangesOptionIsDisabled()
-    {
-      Assert.False(_takeoffManagerTablePage.IsSaveChangesOptionEnabled());
-    }
-
     [Then(@"the view creation success toast is displayed, and the new view is available in the My Views list")]
     public void ThenTheViewCreationSuccessToastIsDisplayedAndTheNewViewIsAvailableInTheMyViewsList()
     {
@@ -108,13 +102,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     {
       _takeoffManagerTablePage.ClickViewOptionsButton();
       _takeoffManagerTablePage.SelectSaveAsFromViewOptionsMenu();
-    }
-
-    [When(@"the estimator clicks the View Options button, and selects the Save Changes option")]
-    public void WhenTheEstimatorClicksTheViewOptionsButtonAndSelectsTheSaveChangesOption()
-    {
-      _takeoffManagerTablePage.ClickViewOptionsButton();
-      _takeoffManagerTablePage.SelectSaveChangesFromViewOptionsMenu();
     }
   }
 }
