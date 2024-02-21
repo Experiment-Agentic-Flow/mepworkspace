@@ -808,6 +808,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.snackbarService.toggleManageSymbolPoints(true);
         this.processCommand(this.toolsProvider.customSymbolPoint);
       }
+      break;
       case SymbolPointContextType.defining:
         break;
       case SymbolPointContextType.none:
