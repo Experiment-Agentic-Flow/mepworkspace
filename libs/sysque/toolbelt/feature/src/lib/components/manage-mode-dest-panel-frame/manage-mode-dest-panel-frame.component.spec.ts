@@ -25,6 +25,7 @@ describe('ManageModePanelFrameComponent', () => {
       updateLocalStorage: jest.fn(),
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
+      getFittings: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -87,6 +88,7 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should handle value change', () => {
     const testValue = 'testValue';
+    jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.onValueChanged({ value: testValue, event: {}});
     expect(facade.updateLocalStorage).toHaveBeenCalled();
   });
@@ -119,6 +121,7 @@ describe('ManageModePanelFrameComponent', () => {
 
   it('should initialize systemInfo$ on ngAfterViewInit', () => {
     const testSystemList = [];
+    jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.state.systemList = testSystemList;
     component.ngAfterViewInit();
     component.systemInfo$.subscribe(value => {
@@ -128,6 +131,7 @@ describe('ManageModePanelFrameComponent', () => {
   
   it('should initialize categoryList$ on ngAfterViewInit', () => {
     const testCategoryList = [];
+    jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.state.categoryList = testCategoryList;
     component.ngAfterViewInit();
     component.categoryList$.subscribe(value => {
@@ -137,6 +141,7 @@ describe('ManageModePanelFrameComponent', () => {
   
   it('should initialize fittingsList on ngAfterViewInit', () => {
     const testFittingList = [];
+    jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.state.fittingList = testFittingList;
     component.ngAfterViewInit();
     expect(component.fittingsList).toEqual(testFittingList);
@@ -144,6 +149,7 @@ describe('ManageModePanelFrameComponent', () => {
   
   it('should initialize fittingsList$ on ngAfterViewInit', () => {
     const testFittingList = [];
+    jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.state.fittingList = testFittingList;
     component.ngAfterViewInit();
     component.fittingsList$.subscribe(value => {
@@ -249,21 +255,19 @@ describe('ManageModePanelFrameComponent', () => {
 it('should set default category and fitting list', (done) => {
   const mockCategories = [{ tabName: "test",tabType: "test", isCustomContent: "true"}]; 
   const mockFittings = [];
+  jest.spyOn(facade, 'getFittings').mockReturnValue(mockFittings);
   component.categoryList$ = of(mockCategories);
-  facade.notifyGetFittingsListAction = jest.fn().mockReturnValue(mockFittings);
 
   component.setDefaultCategoryAndFittingList();
 
   setTimeout(() => {
     expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
     expect(component.state.selectedCategory).toEqual(mockCategories[0].tabName);
-    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
+    expect(facade.getFittings).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
     expect(component.state.fittingList).toEqual(mockFittings);
     done();
   });
 });
-
-
 
 it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
   const systemActions = [

@@ -54,6 +54,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.NoRootPath);
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(true);
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
+  facade.getFittings = jest.fn().mockReturnValue(of([]));
 
   beforeEach(async () => {
     event = new StorageEvent('storage');
@@ -313,22 +314,22 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.menuItems[2].disabled).toBe(true);
   });
 
-   it('should set defaultCategory and notify fitting list action if categories exist', () => {
-    const mockCategories: TabDescription[] = [{ tabName: 'Category1', tabType: 'default', isCustomContent: 'false' }];
-    component.categoryList$ = of(mockCategories);
+  it('should set defaultCategory and notify fitting list action if categories exist', () => {
+  const mockCategories: TabDescription[] = [{ tabName: 'Category1', tabType: 'default', isCustomContent: 'false' }];
+  component.categoryList$ = of(mockCategories);
 
-    jest.spyOn(component.facade, 'notifyGetFittingsListAction');
-    jest.spyOn(component.facade, 'updateLocalStorage');
+  jest.spyOn(component.facade, 'notifyGetFittingsListAction');
+  jest.spyOn(component.facade, 'updateLocalStorage');
 
-    component.setDefaultCategoryAndFittingList();
+  component.setDefaultCategoryAndFittingList();
 
-    fixture.detectChanges();
+  fixture.detectChanges();
 
-    expect(component.defaultCategory).toBe('Category1');
-    expect(component.facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, 'Category1');
-    expect(component.dockedState.selectedCategory).toBe('Category1');
-    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
-  });
+  expect(component.defaultCategory).toBe('Category1');
+  expect(component.facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, 'Category1');
+  expect(component.dockedState.selectedCategory).toBe('Category1');
+  expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+});
 
   it('should not set defaultCategory or notify fitting list action if categories are empty', () => {
     const mockCategories: TabDescription[] = [];
@@ -489,6 +490,7 @@ describe('SystemPanelFrameComponent', () => {
         selectFitting: jest.fn().mockReturnValue(of(mockFittingsList)),
         updateLocalStorage: jest.fn(),
         sendPopupRoutingAction: jest.fn(),
+        getFittings: jest.fn().mockReturnValue(of([])),
       } as unknown as ISystemPanelFrameFacade;
 
       component = new SystemPanelFrameComponent(facade, ngZone, cd);
@@ -576,6 +578,7 @@ describe('SystemPanelFrameComponent', () => {
         key: GlobalConstants.DOCKED_SYSTEM_STATE,
         newValue: JSON.stringify({ test: 'test' }),
       });
+      jest.spyOn(facade, 'getFittings').mockReturnValue([]);
 
       component.storageEventListener(event);
 

@@ -44,16 +44,16 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
+  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
     this.system = this.state.selectedSystem;
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList = this.state.fittingList;
     this.fittingsList$ = of(this.state.fittingList);
     this.defaultCategory = this.state.selectedCategory;
+    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
   }
 
   ngOnInit(): void {
@@ -138,14 +138,19 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       }
 
     });
-    this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.state.selectedSystem, this.defaultCategory))
-    this.fittingsList$.subscribe((data) => {
-      data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item);
-        this.state.fittingList.push(item);
-      });
-      this.fittingsList = this.state.fittingList;
+    this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
+    this.fittingsList.forEach(item => {
+      item.tooltipItems = this.facade.getTooltipItemInfo(item);
     });
+    this.state.fittingList = this.fittingsList;
+    // this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.state.selectedSystem, this.defaultCategory))
+    // this.fittingsList$.subscribe((data) => {
+    //   data.forEach((item) => {
+    //     item.tooltipItems = this.facade.getTooltipItemInfo(item);
+    //     this.state.fittingList.push(item);
+    //   });
+    //   this.fittingsList = this.state.fittingList;
+    // });
     this.updateState();
   }
 
