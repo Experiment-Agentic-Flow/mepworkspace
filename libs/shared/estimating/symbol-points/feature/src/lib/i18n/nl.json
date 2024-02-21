@@ -1,0 +1,15 @@
+{
+  "applyChanges": "Wijzigingen toepassen",
+  "search": "Zoeken",
+  "noDataFound": "Geen data gevonden",
+  "symbolPointsUpdated": "Symbolen bijgewerkt",
+  "symbolPointsCouldNotBeUpdated": "Symbolen konden niet worden bijgewerkt",
+  "companySymbols": "Bedrijfssymbolen",
+  "defaultSymbols": "Standaardsymbolen",
+  "manageCustomSymbolPoint": "Aangepaste symbol",
+  "selectPointStyle": "Puntstijl selecteren",
+  "toast": {
+    "drawCustomSymbolPointToastContent": "Teken een rechthoek rond het grafische gebied dat u wilt gebruiken om een ​​aangepast symbool te maken",
+    "cancelButton": "Annuleren"
+  }
+}
