@@ -3,8 +3,18 @@ import { FabricDecoration } from '@hcworkspace/shared/estimating/graphical-takeo
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { CanvasBackgroundManager } from './canvas-background.manager';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Injectable } from '@angular/core';
 
+// @Injectable({
+//   providedIn: 'root',
+// })
 export default class Calculate {
+
+  constructor(
+    private translocoLocaleService: TranslocoLocaleService
+    ) {}
+
   static getMagnitudeBetweenPoints(x1: number, y1: number, x2: number, y2: number): number {
     return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
   }
@@ -110,7 +120,7 @@ export default class Calculate {
     return (angle * 180) / Math.PI;
   }
 
-  static setAndRenderPolygonArea(polygon: any, render = true) {
+  setAndRenderPolygonArea(polygon: any, render = true) {
     if (!polygon?.points || polygon.group) {
       return;
     }
@@ -158,10 +168,11 @@ export default class Calculate {
     polygon.area = area;
 
     if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+      const areaFormatted: string = this.translocoLocaleService.localizeNumber(area, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       ActiveCanvas.polygonAreaText.set({
         left: polygonCenter.x + 25,
         top: polygonCenter.y + 25,
-        text: `${Config.area}: ${area.toFixed(2)}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
+        text: `${Config.area}: ${areaFormatted}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
       });
 
       if (ActiveCanvas.polygonAreaText.canvas === ActiveCanvas.canvas) {
@@ -171,7 +182,7 @@ export default class Calculate {
     }
   }
 
-  static setAndRenderPolygonPerimeter(polygon: any, render = true) {
+  setAndRenderPolygonPerimeter(polygon: any, render = true) {
     if (!polygon?.points || polygon.group) {
       return;
     }
@@ -205,10 +216,11 @@ export default class Calculate {
 
     // render the perimeter text on the object
     if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+      const calcLengthFormatted: string = this.translocoLocaleService.localizeNumber(calcLength, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       ActiveCanvas.polygonLengthText.set({
         left: polygonCenter.x,
         top: polygonCenter.y,
-        text: `${Config.perimeter}: ${calcLength.toFixed(2)}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
+        text: `${Config.perimeter}: ${calcLengthFormatted}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
       });
 
       if (ActiveCanvas.polygonLengthText.canvas === ActiveCanvas.canvas) {
