@@ -164,7 +164,7 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(
       <any>initialState,
       HcuiEstimateActions.duplicateEstimateSuccess({
-        duplicateEstimateInformation: { success: true, estimate: estimate }
+        duplicateEstimateInformation: { success: true, estimate: estimate },
       })
     );
 
@@ -289,16 +289,27 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(
       <any>state,
       HcuiEstimateActions.duplicateEstimateSuccess({
-        duplicateEstimateInformation: { success: true, estimate: <any>estimate }
+        duplicateEstimateInformation: { success: true, estimate: <any>estimate },
       })
     );
 
     expect(result.allEstimatesInfo).toContain(estimate);
   });
 
-  describe('addProjectNameOnEditEstimateSuccess', () => {
-    it('should update the allEstimatesInfo list containing all estimates after project name was added after an estimated was successfully edited', () => {
+  describe('editEstimateFromAllEstimatesPage', () => {
+    it('editEstimateFromAllEstimatesPage should set isActionResultSuccessfull on false', () => {
       const state = {
+        isActionResultSuccessfull: true,
+      } as HcuiEstimatesState;
+
+      const result = reducer(state, HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate: { id: 'test' } as Estimate}));
+
+      expect(result.isActionResultSuccessfull).toBeFalse();
+    });
+
+    it('editEstimateFromAllEstimatesPageSuccess should set isActionResultSuccessfull true and update the allEstimatesInfo list containing all estimates after project name was added after an estimated was successfully edited', () => {
+      const state = {
+        isActionResultSuccessfull: false,
         allEstimatesInfo: [
           {
             id: 'id1',
@@ -358,12 +369,13 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         state,
-        HcuiEstimateActions.addProjectNameOnEditEstimateSuccess({
+        HcuiEstimateActions.editEstimateFromAllEstimatesPageSuccess({
           estimate: actionEstimate,
         })
       );
 
       expect(result.allEstimatesInfo).toEqual(expectedAllEstimatesInfo);
+      expect(result.isActionResultSuccessfull).toBeTrue();
     });
   });
 
