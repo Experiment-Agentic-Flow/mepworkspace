@@ -1,7 +1,6 @@
 {
   "applyChanges": "Appliquer les modifications",
   "search": "Rechercher",
-  "noDataFound": "Aucune donnée trouvée",
   "symbolPointsUpdated": "Symboles mis à jour",
   "symbolPointsCouldNotBeUpdated": "Les Symboles n'ont pas pu être mis à jour",
   "companySymbols": "Symboles de l'entreprise",
@@ -13,5 +12,7 @@
   "toast": {
     "drawCustomSymbolPointToastContent": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour créer un symbole personnalisé",
     "cancelButton": "Annuler"
-  }
+  },
+  "noCompanySymbolsAddedMessage": "Aucun symbole d'entreprise n'a été ajouté",
+  "createCustomSymbolsFromTakeoffPageMessage": "Vous pouvez créer des symboles personnalisés à partir de la page Relevé."
 }

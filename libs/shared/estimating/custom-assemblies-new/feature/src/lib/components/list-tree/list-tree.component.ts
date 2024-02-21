@@ -18,9 +18,9 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { ManageListComponent } from '../manage-list/manage-list.component';
-import { ListCategories, UiContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ListCategories, ReplaceAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
-export const ROOT_FOLDER = 'root';
 @Component({
   standalone: true,
   imports: [
@@ -58,13 +58,11 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   isSpinnerVisible = false;
   noDataText = '';
   listIdsToExpand: string[] = [];
-  selectedList: UiContentList;
+  selectedList: ContentList;
   isEditList = false;
-  rootValue = '';
   categories: ListCategories;
   selectedAssemblyId: string;
   private draggedListId: string;
-  lists: UiContentList[];
   translationScope: ProviderScope;
 
   constructor(
@@ -86,19 +84,20 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.noDataText = payload;
     });
 
-    combineLatest([this.assembliesFacade.selectedCategories$, this.assembliesFacade.lists$])
+    this.assembliesFacade.selectedCategories$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([categories, lists]) => {
+      .subscribe((categories) => {
         this.categories = categories;
-        if (!lists.find((list) => list.industry === categories.industry)) {
-          this.assembliesFacade.loadLists(categories, null);
-          
-        }
-        this.lists = [...lists.filter((list) => list.industry === this.categories.industry)];
+        this.assembliesFacade.loadLists(categories, null);
+      });
+
+    this.assembliesFacade.lists$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((lists) => {
         this.assembliesListsDataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
-            data: this.lists,
+            data: [...lists],
           }),
         });
       });
@@ -238,18 +237,16 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowExpanding(treeList) {
-    //if (!this.lists.find((list) => list.id === treeList.key)) { TODO
-      this.assembliesFacade.addExpandedListKey(this.categories, treeList.key);
-    //}
+    this.assembliesFacade.addExpandedListKey(this.categories, treeList.key);
   }
 
   onListAdded(newListData) {
-    const newList: UiContentList = {
+    const newList: ContentList = {
       id: null,
       parentId: newListData.topLevelList ? null : this.selectedList.id,
       description: newListData.listName,
       hasChildren: false,
-      industry: this.categories.industry,
+      isSeeded: false,
     };
 
     this.assembliesFacade.createList(this.categories, newList);
@@ -262,30 +259,33 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onDragEnd(e) {
-    this.draggedListId = (e.itemData as UiContentList).id;
+    this.draggedListId = (e.itemData as ContentList).id;
   }
 
   onAdd(e) {
     const visibleRows = e.toComponent.getVisibleRows();
-    const destinationList = visibleRows[e.toIndex]?.data as UiContentList;
+    const destinationList = visibleRows[e.toIndex]?.data as ContentList;
 
     if (e.itemData.id === this.selectedAssemblyId) {
       if (!Boolean(destinationList) || destinationList.id === this.selectedList?.id) {
         e.cancel = true;
         return;
       }
-      this.assembliesFacade.moveAssembly(e.itemData.id, destinationList.id);
+      const moveRequest : ReplaceAssemblyRequest = {
+        description: e.itemData.description, // TODO verify this prop name
+        listId: destinationList.id,
+      };
+      this.assembliesFacade.moveAssembly(e.itemData.id, moveRequest);
     } else if (e.itemData.id === this.draggedListId) {
       let destinationListId: string;
 
       if (e.dropInsideItem) {
         destinationListId = destinationList?.id;
       } else {
-        destinationListId = e.toIndex >= visibleRows.length ? this.rootValue : destinationList?.parentId;
+        destinationListId = e.toIndex >= visibleRows.length ? null : destinationList?.parentId;
       }
-
+      
       if (
-        !Boolean(destinationListId) ||
         //cancel drop when destination list is itself or its parent
         destinationListId === e.itemData.id ||
         destinationListId === e.itemData.parentId
@@ -294,6 +294,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
+      // Note we allow a null destinationListId to move a list to the root level
       this.assembliesFacade.moveList(this.categories, e.itemData.id, destinationListId);
     } else {
       console.log('error on drop-onAdd: unknown dragged item type!');
@@ -309,7 +310,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isManageListPopUpVisible = true;
   }
 
-  deleteSelectedList(assemblyListToDelete: UiContentList) {
+  deleteSelectedList(assemblyListToDelete: ContentList) {
     const dialogOptions = createDialogOptions({
       message: this.translocoService.translate('assemblies.assembliesListsTree.permanentlyDeleteList'),
       primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
@@ -324,7 +325,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  deleteSelectedListAction(assemblyListToDelete: UiContentList) {
+  deleteSelectedListAction(assemblyListToDelete: ContentList) {
     this.treeList.instance.deselectAll();
     this.assembliesFacade.deleteList(assemblyListToDelete.id);
   }

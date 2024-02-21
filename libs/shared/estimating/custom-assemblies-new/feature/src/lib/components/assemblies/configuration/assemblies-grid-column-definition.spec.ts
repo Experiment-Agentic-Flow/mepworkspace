@@ -18,7 +18,7 @@ describe('AssembliesGridColumnDefinition', () => {
       {
         propertyName: 'description',
         expected: {
-          dataField: 'assetName',
+          dataField: 'description',
           caption: 'caption',
           allowSorting: false,
           allowFiltering: false,

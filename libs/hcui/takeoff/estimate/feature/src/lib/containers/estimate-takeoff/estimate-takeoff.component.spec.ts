@@ -1,20 +1,20 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, fakeAsync, flush, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { EstimateTakeoffComponent } from './estimate-takeoff.component';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
-import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 
 describe('EstimateTakeoffComponent', () => {
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
@@ -28,7 +28,7 @@ describe('EstimateTakeoffComponent', () => {
     isTakeoffPanelOpenForEdit$: of(false)
   });
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateService = MockService(StateService, {
       hvacIndustryEnabled$: of(false),
       selectedEstimate$: of(<any>{ industry: undefined }),
@@ -38,7 +38,7 @@ describe('EstimateTakeoffComponent', () => {
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         UiCommonTestDoublesModule,
         RouterTestingModule,
@@ -72,7 +72,7 @@ describe('EstimateTakeoffComponent', () => {
 
     router = TestBed.inject(Router);
     spyOnProperty(router, 'events').and.returnValue(routerEvent$.asObservable());
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateTakeoffComponent);

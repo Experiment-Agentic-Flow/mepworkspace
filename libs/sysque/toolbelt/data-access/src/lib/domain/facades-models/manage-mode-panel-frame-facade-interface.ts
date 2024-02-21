@@ -4,6 +4,7 @@ import { Item } from '../item';
 import { TabDescription } from '../tab-description';
 import { SystemInfo } from '../system-info';
 import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
+import { TooltipItem } from '../tooltip-item';
 
 export interface IManageModePanelFrameFacade {
 
@@ -42,6 +43,8 @@ export interface IManageModePanelFrameFacade {
   resetManageState(): void;
 
   resetDockedState(): void;
+
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[];
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(

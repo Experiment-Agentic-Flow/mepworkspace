@@ -1,20 +1,20 @@
 import {
   Assembly,
   AssemblyItem,
+  ContentList,
   ListCategories,
   ListStatusMode,
   SplitterConfig,
   TopazItem,
-  UiContentList,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
 
-export const ASSEMBLIES_FEATURE_KEY = 'assemblies-new'; // TODO replace with assemblies after flag removal
+export const ASSEMBLIES_FEATURE_KEY = 'assemblies_new'; // TODO replace with assemblies after flag removal
 
 export interface AssembliesState {
-  lists: UiContentList[];
+  lists: ContentList[];
   selectedCategories: ListCategories;
   assemblyItems: AssemblyItem[];
   selectedAssembly: Assembly;
@@ -24,14 +24,11 @@ export interface AssembliesState {
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
   isSavingAssembly: boolean;
-  isCreatorInitialized: boolean;
-  isRootListsLoaded: boolean;
   expandedListsKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
   splitterConfigurations: SplitterConfig[];
-  selectedLists: { [key: string]: string }; //TODO - improve the type
-  selectedList: UiContentList;
+  selectedList: ContentList;
 }
 
 export interface AssembliesPartialState {
@@ -50,13 +47,10 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
   isSavingAssembly: false,
-  isCreatorInitialized: false,
-  isRootListsLoaded: false,
   expandedListsKeys: [],
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
-  selectedLists: {},
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -105,14 +99,14 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
   return defaultAssemblyBuilderConfig;
 }
 
-function getChildren(listId: string, lists: UiContentList[]): UiContentList[] {
+function getChildren(listId: string, lists: ContentList[]): ContentList[] {
   const children = lists.filter((obj) => {
     return obj.parentId === listId;
   });
   return children;
 }
 
-function updateExpandedListsKeys(listId: string, lists: UiContentList[], oldExpandedListsKeys: string[]) {
+function updateExpandedListsKeys(listId: string, lists: ContentList[], oldExpandedListsKeys: string[]) {
   const childrenLists = getChildren(listId, lists);
 
   childrenLists.forEach((childList) => {
@@ -186,9 +180,10 @@ const assembliesReducer = createReducer(
       }
       return list;
     });
+    existingLists.push(action.newList);
     return {
       ...state,
-      lists: [action.newList, ...existingLists],
+      lists: existingLists,
       error: null,
       saveListStatus: ListStatusMode.Done,
       isSpinnerVisible: false,
@@ -232,25 +227,29 @@ const assembliesReducer = createReducer(
     isSpinnerVisible: true,
   })),
   on(AssembliesActions.moveListSuccess, (state, action) => {
-    // TODO - selected lists is not updated
+    let updatedLists = state.lists.map((list) => {
+      if (list.id === action.listId) {
+        return {
+          ...list,
+          parentId: action.newParentId,
+        };
+      }
+      if (list.id === action.newParentId) {
+        return {
+          ...list,
+          hasChildren: true,
+        };
+      }
+      return list;
+    });
+
+    const index = state.lists.findIndex((list) => list.id === action.listId);
+
     return {
       ...state,
-      lists: state.lists.map((list) => {
-        if (list.id === action.listId) {
-          return {
-            ...list,
-            parentId: action.newParentId,
-          };
-        }
-        if (list.id === action.newParentId) {
-          return {
-            ...list,
-            hasChildren: true,
-          };
-        }
-        return list;
-      }),
+      lists: updatedLists,
       isSpinnerVisible: false,
+      selectedList: updatedLists[index],
     };
   }),
   on(AssembliesActions.moveListFailure, (state, action) => ({
@@ -268,9 +267,10 @@ const assembliesReducer = createReducer(
     topazItems: [],
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
     ...state,
-    isCreatorInitialized: true,
+    assemblyItems: action.items,
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.loadAssemblyItemsFailure, (state) => ({
     ...state,
@@ -281,10 +281,6 @@ const assembliesReducer = createReducer(
     assemblyItems: [],
     topazItems: [],
     selectedAssembly: null,
-  })),
-  on(AssembliesActions.createAssemblySuccess, (state) => ({
-    ...state,
-    isCreatorInitialized: true,
   })),
   on(AssembliesActions.deleteListSuccess, (state, action) => {
     let deletedLists = new Array<string>();
@@ -310,23 +306,17 @@ const assembliesReducer = createReducer(
       }
       deletedLists = toBeDeleted;
     }
-    let currentSelectedLists = { ...state.selectedLists };
-    //delete currentSelectedLists[state.selectedRootListId]; TODO - not clear what is the purpose of this line
 
     return {
       ...state,
       lists: [...stateLists],
-      selectedLists: currentSelectedLists,
       selectedAssembly: null,
+      selectedList: undefined
     };
   }),
   on(AssembliesActions.selectList, (state, action) => {
-    let selectedLists = { ...state.selectedLists };
-    selectedLists[state.selectedCategories.industry] = action.selectedList.id;
-
     return {
       ...state,
-      selectedLists,
       selectedList: action.selectedList,
     };
   }),
@@ -334,7 +324,7 @@ const assembliesReducer = createReducer(
     ...state,
     selectedAssembly: action.assembly,
   })),
-  on(AssembliesActions.deleteAssemblyItemSuccess, (state, action) => {
+  on(AssembliesActions.deleteAssemblyItem, (state, action) => {
     const assemblyItemsWithoutDeleted: AssemblyItem[] = state.assemblyItems.filter((item) => item.id !== action.id);
 
     return {
@@ -422,9 +412,8 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.clearInMemoryDatabase, (state) => ({
+  on(AssembliesActions.clearInMemoryDatabase, (state) => ({ // TODO - remove
     ...state,
-    isCreatorInitialized: false,
   })),
 
   on(AssembliesActions.addExpandedListKey, (state, action) => {

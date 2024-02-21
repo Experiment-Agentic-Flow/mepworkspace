@@ -6,7 +6,8 @@ import {
   MeasureType,
   SplitterConfig,
   TopazItem,
-  UiContentList,
+  ContentList,
+  ReplaceAssemblyRequest
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
@@ -28,7 +29,6 @@ export class AssembliesFacade {
   saveListStatus$ = this.store.select(assembliesQuery.getSaveListStatus);
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
-  isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
   expandedListsKeys$ = this.store.select(assembliesQuery.getExpandedListsKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
@@ -48,11 +48,11 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.loadLists({ categories, parentListId }));
   }
 
-  createList(categories: ListCategories, contentList: UiContentList) {
+  createList(categories: ListCategories, contentList: ContentList) {
     this.store.dispatch(AssembliesActions.tryCreateList({ categories, contentList }));
   }
 
-  renameList(selectedList : UiContentList, newListDescription: string) {
+  renameList(selectedList : ContentList, newListDescription: string) {
     this.store.dispatch(AssembliesActions.renameList({ selectedList, newListDescription }));
   }
 
@@ -60,16 +60,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.moveList({ categories, listId, destinationListId }));
   }
 
-  addAssemblyItemIn3D(item: TopazItem) {
-    this.store.dispatch(AssembliesActions.addAssemblyItemIn3D({ item: item }));
-  }
-
   deleteAssemblyItem(id: string) {
     this.store.dispatch(AssembliesActions.deleteAssemblyItem({ id }));
-  }
-
-  deleteAssemblyItemSuccess(id: string) {
-    this.store.dispatch(AssembliesActions.deleteAssemblyItemSuccess({ id }));
   }
 
   loadAssemblyItems(selectedAssemblyId: string) {
@@ -80,7 +72,7 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.deleteList({ listId }));
   }
 
-  selectedListChanged(selectedList: UiContentList) {
+  selectedListChanged(selectedList: ContentList) {
     this.store.dispatch(AssembliesActions.selectList({ selectedList }));
   }
 
@@ -124,8 +116,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
   }
 
-  moveAssembly(assemblyId: string, destinationListId: string) {
-    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, destinationListId }));
+  moveAssembly(assemblyId: string, moveRequest: ReplaceAssemblyRequest) {
+    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, moveRequest }));
   }
 
   clearInMemoryDatabase() {
