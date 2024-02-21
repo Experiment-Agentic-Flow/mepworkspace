@@ -25,7 +25,7 @@ describe('WbsGridColumnDefinition', () => {
       {
         propertyName: 'name',
         expected: {
-          dataField: 'treeName',
+          dataField: 'name',
           caption: 'caption',
           cssClass: 'read-only-cell',
           allowSorting: false,
