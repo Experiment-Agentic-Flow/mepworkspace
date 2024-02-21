@@ -1,0 +1,10 @@
+{
+  "columnOptions": {
+    "columnOptions": "Kolomopties",
+    "description": "Drag, or toggle the columns to change their visibility and order. Changes aren't made until you apply them.",
+    "visibleSectionHeader": "Zichtbaar",
+    "hiddenSectionHeader": "Verborgen",
+    "cancel": "Annuleren",
+    "applyChanges": "Wijzigingen toepassen"
+  }
+}
