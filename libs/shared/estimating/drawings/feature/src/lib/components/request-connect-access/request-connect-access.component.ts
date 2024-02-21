@@ -1,5 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-request-connect-access',
@@ -8,8 +7,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 })
 export class RequestConnectAccessComponent {
   @Output() close = new EventEmitter();
-
-  constructor(private projectFacade: ProjectsFacade) {}
 
   onClose() {
     this.close.emit();
