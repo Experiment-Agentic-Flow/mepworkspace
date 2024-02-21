@@ -8,14 +8,8 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 })
 export class RequestConnectAccessComponent {
   @Output() close = new EventEmitter();
-  @Input() projectId: string;
 
   constructor(private projectFacade: ProjectsFacade) {}
-
-  requestAccessConnectProject() {
-    this.projectFacade.requestAccess(this.projectId);
-    this.onClose();
-  }
 
   onClose() {
     this.close.emit();

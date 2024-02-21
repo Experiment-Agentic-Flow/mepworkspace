@@ -306,29 +306,4 @@ describe('ProjectsService', () => {
       expect(request.request.url).toEqual(expectedURI);
     });
   });
-
-  describe('requestAccess', () => {
-    it('should post a request for a projectId', (done) => {
-      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
-      const projectId = 'asdf42';
-      const expectedURI = `http://projects.service/projects/${projectId}/access`;
-
-      subject
-        .requestAccess(projectId)
-        .pipe(take(1))
-        .subscribe(() => {
-          done();
-        });
-
-      const request = httpTestingController.expectOne(expectedURI);
-      request.flush('');
-
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual(expectedURI);
-    });
-  });
 });
