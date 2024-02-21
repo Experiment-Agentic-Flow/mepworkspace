@@ -1232,7 +1232,7 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: 1,
             itemId: '161718',
           },
-          inEditMode: false
+          canAddCountItemsOnly: false
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1285,7 +1285,7 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: 8,
             itemId: '161718',
           },
-          inEditMode: false
+          canAddCountItemsOnly: false
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1347,7 +1347,7 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            inEditMode: true
+            canAddCountItemsOnly: true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1410,7 +1410,7 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            inEditMode: true
+            canAddCountItemsOnly: true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1475,7 +1475,7 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            inEditMode: true
+            canAddCountItemsOnly: true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1530,7 +1530,7 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: null,
             itemId: '161718',
           },
-          inEditMode: false
+          canAddCountItemsOnly: false
         })
       );
       expect(result.assemblyItems).toEqual([

@@ -33,6 +33,13 @@ export class AssemblyTakeoffEffects {
     )
   );
 
+  recommendedAssemblyTakeoffLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffRecommendedAssembly),
+      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.catalog, itemId: action.itemId }))
+    )
+  );
+
   loadAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
@@ -50,6 +57,27 @@ export class AssemblyTakeoffEffects {
             })
           )
       )
+    )
+  );
+
+  loadRecommendedAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly),
+      withLatestFrom(this.stateService.assembliesContentProviders$),
+      switchMap(([action, providers]) => {
+        return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
+            map((assemblyContent) => {
+              const assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent);
+              assembly.annotationGroupId = action.annotationGroup.id;
+              assembly.count = !!action.annotationGroup ? action.annotationGroup?.annotations?.length: undefined;
+              assembly.length = undefined;
+              return AssemblyAction.assemblyLoaded({ assembly: assembly });
+            }),
+            catchError((error) => {
+              return of(CoreTakeoffAction.contentLoadingFailure({ error }));
+            })
+          )
+        })
     )
   );
 
