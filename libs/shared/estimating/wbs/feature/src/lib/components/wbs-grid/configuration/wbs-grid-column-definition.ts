@@ -7,7 +7,7 @@ export class WbsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   name = createColumnOptions({
-    dataField: 'treeName',
+    dataField: 'name',
     caption: this.translocoService.translate('wbs.grid.name'),
     cssClass: 'read-only-cell',
     allowSorting: false,

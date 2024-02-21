@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -6,12 +7,11 @@ import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/s
 import { WbsCategoryGridConfig } from './configuration/wbs-category-grid-config';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
-import { Subject, takeUntil, Observable, switchMap, combineLatest } from 'rxjs';
+import { switchMap, combineLatest } from 'rxjs';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-company-wbs',
@@ -21,56 +21,52 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
   providers: [WbsCategoryGridConfig, WbsGridColumnDefinition],
 })
-export class CompanyWbsComponent implements OnInit, OnDestroy {
+export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
-  wbsList: WbsReferenceData[];
-  wbsReferenceDataList$: Observable<WbsReferenceData[]>;
-  private readonly unsubscribe$ = new Subject<void>();
+  wbsList: { id: string; name: string; industry: DiscriminatorIndustry }[];
 
   constructor(
     private wbsCategoryGridConfig: WbsCategoryGridConfig,
     private wbsFacade: WbsFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade) { }
-
-  ngOnInit() {
+    private wbsStateService: WbsStateService) {
     this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
 
-    combineLatest([this.applicationSettingsFacade.region$, this.licenseFacade.featureProFixedWBS$]).pipe(
-      takeUntil(this.unsubscribe$),
-      switchMap(([region, featureProFixedWBS]) => {
+    combineLatest([this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$]).pipe(
+      takeUntilDestroyed(),
+      switchMap(([companySettings, featureProFixedWBS]) => {
         let tier = Tier.Base;
 
         if (featureProFixedWBS) {
           tier = Tier.Pro;
         }
 
-        return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
+        return this.wbsFacade.getRegionalWbsReferenceDataByTier(companySettings.region, tier);
       })
     ).subscribe((wbsReferanceData) => {
-      this.wbsList = cloneDeep(wbsReferanceData);
+
+      this.wbsList = cloneDeep(wbsReferanceData.map((wbs) => ({
+        id: wbs.id,
+        name: wbs.treeName,
+        industry: wbs.industry
+      })));
 
       this.sortWbsByNameAndIndustry(this.wbsList);
 
-       this.gridOptions.dataSource = new DataSource({
-          store: new ArrayStore({
-            key: 'id',
-            data: this.wbsList
-          }),
-        });
+      this.gridOptions.dataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: this.wbsList
+        }),
       });
+    });
   }
 
-  sortWbsByNameAndIndustry(list: WbsReferenceData[]) {
+  sortWbsByNameAndIndustry(list) {
     list.sort((a, b) => {
       if (a.treeName === b.treeName) {
         return a.industry.localeCompare(b.industry);
       }
       return a.treeName.localeCompare(b.treeName);
     });
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }
