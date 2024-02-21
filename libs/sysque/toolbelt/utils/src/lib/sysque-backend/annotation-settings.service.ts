@@ -7,7 +7,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Observable, of } from "rxjs";
 import { LocalStorageService } from "../local-storage/local-storage.service";
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
-import { Annotation, AnnotationSettings, TagsState } from '../../../../feature/src/lib/models/annotation-settings';
+import { Annotation, AnnotationSettings, DisplayUnit, TagsState } from '../../../../feature/src/lib/models/annotation-settings';
 
 
 @Injectable({
@@ -26,6 +26,17 @@ export class AnnotationSettingsService {
     saveAnnotationSettings(annotationSettings: AnnotationSettings) {
         this.messageHandler.sendRequest(GlobalConstants.SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME, [annotationSettings]);
         return of('OK');
+    }
+
+    getDisplayUnits(): Observable<DisplayUnit> {
+        const result = this.messageHandler.sendRequest(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME) as DisplayUnit;
+        return of(result);
+    }
+
+    getTagLocationPath(): Observable<string> {
+        const result = this.messageHandler.sendRequest(GlobalConstants.GET_TAG_LOCATION_PATH_METHOD_NAME) as string;
+        return of(result);
+
     }
 
     getCableTrayDataFromXml(): Annotation[] {
@@ -168,11 +179,11 @@ export class AnnotationSettingsService {
         }
     }
 
-    setDefaultSelectionToStorageByTabNameAndAnnotationName(tabName: string, annotationName: string, selectionName: string): void {
+    setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation: Annotation, tabName: string, annotationName: string, selectionName: string): void {
         if (tabName === '' || annotationName === '') {
             return;
         }
-        const defaultSelection: Annotation = new Annotation(annotationName);
+        const defaultSelection: Annotation = currentXmlAnnotation ?? new Annotation(annotationName);
         //select the active state for the default selection
         defaultSelection.active = this.getTagsStateFromStorageByTabNameAndAnnotationName(tabName, annotationName);
         this.localStorageService.updateStorage(selectionName, defaultSelection);
@@ -286,7 +297,7 @@ export class AnnotationSettingsService {
         } else if (label === GlobalConstants.SHOW_BORDER){
             annotation.showBorder = value ? GlobalConstants.TRUE : GlobalConstants.FALSE;
         }else if (label === GlobalConstants.PER_SPOOL){
-            annotation.option = GlobalConstants.ONE_ITEM;
+            annotation.option = value? GlobalConstants.ONE_ITEM : '';
         }else{
             return;
         }

@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 // KEEP UNUSED IMPORTS, THEY WILL BE NEEDED WHEN AN OVERRIDE IS ACTIVE
-import { PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
+import { PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, RELATIONSHIP_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { PRICING_MANAGER_HOST_OVERRIDE_URI, PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import { DISTRIBUTOR_INTEGRATION_BASE_URI } from '@hcworkspace/sxui/procurement-projects/tokens';
@@ -14,6 +14,7 @@ import { DISTRIBUTOR_INTEGRATION_BASE_URI } from '@hcworkspace/sxui/procurement-
     //{ provide: PRICING_MANAGER_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'}
     //{ provide: PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'http://localhost:60015'},
     //{ provide: DISTRIBUTOR_INTEGRATION_BASE_URI, useValue: 'http://localhost:50001' },
+    //{ provide: RELATIONSHIP_MANAGER_BASE_URI, useValue: 'http://localhost:6248' }
   ],
 })
 export class AppEndpointModule {}
