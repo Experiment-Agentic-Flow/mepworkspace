@@ -6,7 +6,7 @@ import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regio
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'projects',
+  applicationHome: 'all-estimates',
   applicationId: 'mep',
   production: true,
   region: 'NA',
@@ -39,7 +39,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: false,
     showDistributorStock: false,
     showCurrencySymbol: false,
-    showVendorCode: false,
+    showRelationsAdditionalColumns: false,
   },
   logRocketKey: 'nrtgow/estimationmepstg',
   termsCommonTag: 'MEP-COMMON',
@@ -57,7 +57,6 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   distributorURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
-  relationshipManagerURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
   drawingConvertServerlessURI: '',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',

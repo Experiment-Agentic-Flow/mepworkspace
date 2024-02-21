@@ -1,42 +1,43 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { AutoFittingsComponent } from './auto-fittings.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
+import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
-import { By } from '@angular/platform-browser';
-import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { AutoFittingsComponent } from './auto-fittings.component';
 
 describe('AutoFittingsComponent', () => {
   let component: AutoFittingsComponent;
   let fixture: ComponentFixture<AutoFittingsComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
-    TestBed.configureTestingModule({
+
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, FormsModule, ReactiveFormsModule
+        TranslocoLocaleModule,
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [AutoFittingsComponent, MockComponent(MEPGridComponent), MockComponent(AccordionComponent)],
-      providers: [
-        { provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },
-      ],
+      providers: [{ provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AutoFittingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

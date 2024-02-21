@@ -39,12 +39,14 @@ describe('TakeoffPanelReducer', () => {
       state.isTakeoffPanelBusy = true;
       state.isTakeoffPanelOpen = true;
       state.isInEditMode  = true;
+      state.isInLinkingMode  = true;
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.panelClosed());
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeFalse();
       expect(result.isInEditMode ).toBeFalse();
+      expect(result.isInLinkingMode ).toBeFalse();
     });
   });
 
@@ -65,8 +67,21 @@ describe('TakeoffPanelReducer', () => {
       expect(result.isTakeoffPanelBusy).toBeTrue();
       expect(result.isTakeoffPanelOpen).toBeTrue();
       expect(result.isInEditMode ).toBeFalse();
+      expect(result.isInLinkingMode ).toBeFalse();
     });
   });
+
+  describe('contentLoadingForLinking', () => {
+    it('should open the panel and show as busy and set inLinkingMode to true', () => {
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoadingForLinking({} as any));
+
+      expect(result.isTakeoffPanelBusy).toBeTrue();
+      expect(result.isTakeoffPanelOpen).toBeTrue();
+      expect(result.isInEditMode ).toBeFalse();
+      expect(result.isInLinkingMode ).toBeTrue();
+    });
+  });
+
 
   describe('assemblyLoadingForEdit reducer', () => {
     it('should show the edit assembly panel', () => {
@@ -76,6 +91,7 @@ describe('TakeoffPanelReducer', () => {
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeTrue();
       expect(result.isInEditMode ).toBeTrue();
+      expect(result.isInLinkingMode ).toBeFalse();
     });
   });
 

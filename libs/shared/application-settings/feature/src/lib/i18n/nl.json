@@ -1,0 +1,23 @@
+{
+  "UK": "Verenigd Koninkrijk",
+  "US": "Verenigde Staten",
+  "CA": "Canada",
+  "BE": "België",
+  "NL": "Nederland",
+  "mechanical": "Werktuigbouwkunde",
+  "electrical": "Elektrotechniek",
+  "hvac": "Luchtbehandeling",
+  "regionSelectBoxTitle": "Regio selecteren",
+  "regionSelectBoxText": "Kies uw land",
+  "industrySelectBoxTitle": "Branch selecteren",
+  "industrySelectBoxText": "Kies uw branch",
+  "selectBoxTextReadOnly": "Regio al geselecteerd als ",
+  "title": "Bedrijfsinstellingen",
+  "continue": "Doorgaan",
+  "validationMessage": "U moet een regio selecteren voordat u begint!",
+  "cancel": "Annuleren",
+  "save": "Opslaan",
+  "industryResetSuccessfully": "Branch succesvol hersteld",
+  "industriesResetSuccessfully": "Geselecteerde branch succesvol bijgewerkt",
+  "industryResetError": "Er is een fout opgetreden. Probeer het opnieuw."
+}

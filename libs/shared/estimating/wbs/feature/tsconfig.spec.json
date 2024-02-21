@@ -2,10 +2,10 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../../../../dist/out-tsc",
-    "module": "commonjs",
-    "target": "es2016",
+    "target": "ES2022",
     "types": ["jest"],
     "esModuleInterop": true,
+    "useDefineForClassFields": false,
   },
   "files": ["src/test-setup.ts"],
   "include": ["**/*.spec.ts", "**/*.d.ts"]

@@ -9,5 +9,4 @@ export abstract class TakeoffAssembliesFeatureStateServiceInterface {
   abstract selectedEstimateId$: Observable<string>;
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
-  abstract recommendedProductsEnabled$: Observable<boolean>;
 }

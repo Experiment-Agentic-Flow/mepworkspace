@@ -218,13 +218,13 @@
 
                 <mep-contact-select
                   class="contact-select"
-                  [contacts$]="orderContacts$"
+                  [contacts$]="allContacts$"
                   [allowMultipleSelection]="true"
                   placeholder="{{ t('contactEmailPlaceholder') }}"
                   [selectedContacts]="orderContacts$ | async"
                   (selectedContactsChange)="onSelectedContactsChange($event)"
-                  [hideDropdown]="true"
                   [isRequired]="orderForm.get('isEmailToSupplier').value"
+                  [showCreateContactButton]="false"
                 ></mep-contact-select>
               </div>
             </div>

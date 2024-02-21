@@ -1,15 +1,16 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { DistributorIntegrationConfig } from "../config/distributor-integration.config";
 import { DistributorIntegrationService } from './distributor-integration.service';
+import { DISTRIBUTOR_INTEGRATION_BASE_URI } from '@hcworkspace/sxui/procurement-projects/tokens';
 
 describe('DistributorIntegrationService', () => {
     beforeEach(() => {
-        const config: DistributorIntegrationConfig = <any>{ }
-
         TestBed.configureTestingModule({
           imports: [HttpClientTestingModule],
-          providers: [DistributorIntegrationService, { provide: DistributorIntegrationConfig, useFactory: () => config }]
+          providers: [
+            DistributorIntegrationService, 
+            { provide: DISTRIBUTOR_INTEGRATION_BASE_URI, useFactory: () => 'http://distributor-integration/v3' }
+          ]
         });
     });
 
@@ -20,8 +21,7 @@ describe('DistributorIntegrationService', () => {
 
     describe('getErpRegistrations', () => {
       it('should GET erpRegistrations', () => {
-        const config = TestBed.inject(DistributorIntegrationConfig);
-        config.distributorIntegrationURI = 'http://distributor-integration/v3';
+        const distributorIntegrationURI = TestBed.inject(DISTRIBUTOR_INTEGRATION_BASE_URI);
 
         const httpTestingController = TestBed.inject(HttpTestingController);
         const subject = TestBed.inject(DistributorIntegrationService);
@@ -32,11 +32,11 @@ describe('DistributorIntegrationService', () => {
 
         subject.getErpRegistrations(distributorId, queryType).subscribe((result) => results.push(result));
 
-        const request = httpTestingController.expectOne(`http://distributor-integration/v3/ErpRegistrations?DistributorId=${distributorId}&QueryType=${queryType}`);
+        const request = httpTestingController.expectOne(`${distributorIntegrationURI}/ErpRegistrations?DistributorId=${distributorId}&QueryType=${queryType}`);
         request.flush(1);
 
         expect(request.request.method).toEqual("GET");
-        expect(request.request.url).toEqual(`http://distributor-integration/v3/ErpRegistrations?DistributorId=${distributorId}&QueryType=${queryType}`);
+        expect(request.request.url).toEqual(`${distributorIntegrationURI}/ErpRegistrations?DistributorId=${distributorId}&QueryType=${queryType}`);
       });
     });
 });

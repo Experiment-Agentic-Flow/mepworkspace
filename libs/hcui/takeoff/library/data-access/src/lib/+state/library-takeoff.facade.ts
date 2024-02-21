@@ -4,6 +4,7 @@ import * as LibraryTakeoffAction from './library-takeoff.actions';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Ngrx facade for LibraryTakeoff
@@ -19,5 +20,9 @@ export class LibraryTakeoffFacade {
 
   takeoffLibraryContent(catalog: string, itemId: string) {
     this.store.dispatch(LibraryTakeoffAction.takeoffLibraryContent({ catalog, itemId }));
+  }
+
+  takeoffRecommendedLibraryContent(catalog: string, itemId: string, annotationGroup: AnnotationGroup) {
+    this.store.dispatch(LibraryTakeoffAction.takeoffRecommendedLibraryContent({ catalog, itemId, annotationGroup }));
   }
 }

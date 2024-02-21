@@ -1,4 +1,10 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-services/state.service';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { Observable, Subject, take, takeUntil } from 'rxjs';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 
 
 @Component({
@@ -6,6 +12,46 @@ import { Component, Input, OnInit } from '@angular/core';
   templateUrl: './recommended-takeoff-search.component.html',
   styleUrls: ['./recommended-takeoff-search.component.scss'],
 })
-export class RecommendedTakeoffSearchComponent  {
-  constructor() {}
+export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
+  providerConfigs$: Observable<ContentSearchProviderConfig[]>;
+  destroyed$ = new Subject<void>();
+  showLibraryTakeoffPanel = false;
+  
+  constructor(
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private stateService: TakeoffRecommendedFeatureStateServiceInterface,
+    private libraryTakeoffFacade: LibraryTakeoffFacade,
+  ) {}
+
+  ngOnInit() {
+    this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(takeUntil(this.destroyed$));
+
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {      
+      this.showLibraryTakeoffPanel = false;
+    });
+  }
+
+  onTakeoffClicked(e) {
+    const selectedItem = e.item;
+    const itemId = selectedItem.sourceId;
+    const catalog = selectedItem.source;
+
+    this.stateService.annotationGroups$.pipe(take(1)).subscribe((annotationGroups) => {
+      const annotationGroup = annotationGroups.find((group) => group.id === selectedItem.annotationGroupId);
+      
+      switch (catalog) {
+        case Catalog.Assemblies:
+        case Catalog.AssemblyLibrary:
+          this.showLibraryTakeoffPanel = false;
+          break;
+        default:
+          this.showLibraryTakeoffPanel = true;
+          this.libraryTakeoffFacade.takeoffRecommendedLibraryContent(catalog, itemId, annotationGroup);
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.destroyed$.next();
+  }
 }

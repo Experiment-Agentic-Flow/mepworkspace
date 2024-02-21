@@ -1,14 +1,35 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RecommendedTakeoffSearchComponent } from './recommended-takeoff-search.component';
+import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-services/state.service';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 
 describe('RecommendedTakeoffSearchComponent', () => {
   let component: RecommendedTakeoffSearchComponent;
   let fixture: ComponentFixture<RecommendedTakeoffSearchComponent>;
 
+  const stateService = MockService(TakeoffRecommendedFeatureStateServiceInterface, { 
+    searchProviderConfigs$: EMPTY,
+    annotationGroups$: EMPTY,
+  });
+  
+  const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffFinished$: EMPTY });
+  const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [RecommendedTakeoffSearchComponent],
+      declarations: [
+        RecommendedTakeoffSearchComponent,       
+      ],
+      providers: [
+        { provide: TakeoffRecommendedFeatureStateServiceInterface, useFactory: () => stateService },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
+      ],
     }).compileComponents();
   });
 
@@ -20,5 +41,96 @@ describe('RecommendedTakeoffSearchComponent', () => {
 
   it('should create the app', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should set the providerConfigs$', () => {
+      const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
+      const mockProviderConfigs = [<any>{ providerName: 'test' }];
+      mockStateService.searchProviderConfigs$ = of(mockProviderConfigs);
+
+      fixture = TestBed.createComponent(RecommendedTakeoffSearchComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.providerConfigs$.subscribe((result) => {
+        expect(result).toEqual(mockProviderConfigs);
+      });
+    });
+
+    it('should not show the library takeoff panel if the takeoff has finished', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const takeOffFinishedSubject = new Subject<void>();
+      coreTakeoffFacade.takeoffFinished$ = takeOffFinishedSubject.asObservable();
+
+      fixture = TestBed.createComponent(RecommendedTakeoffSearchComponent);
+      component = fixture.componentInstance;
+      component.showLibraryTakeoffPanel = true;
+      fixture.detectChanges();
+      takeOffFinishedSubject.next();
+
+      expect(component.showLibraryTakeoffPanel).toEqual(false);
+    });
+  });
+
+  describe('onTakeoffClicked', () => {
+    it('should show the library takeoff panel and emit the takeoffRecommendedLibraryContent action when the item selected is an item library item', () => {
+      const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
+      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+      jest.spyOn(libraryTakeoffFacade, 'takeoffRecommendedLibraryContent');
+      const mockAnnotationGroups = [{ id: 'AN_123' }];
+    
+      mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
+      component.showLibraryTakeoffPanel = false;
+      
+      component.onTakeoffClicked({
+        item: { sourceId: '1', source: Catalog.ItemLibrary, annotationGroupId: 'AN_123' }
+      });
+
+      expect(component.showLibraryTakeoffPanel).toEqual(true);
+      expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.ItemLibrary, '1', { id: 'AN_123' });
+    });
+
+    it('should close the library takeoff panel when the item selected is an assembly library item', () => {
+      const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
+      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+      jest.spyOn(libraryTakeoffFacade, 'takeoffRecommendedLibraryContent');
+      const mockAnnotationGroups = [{ id: 'AN_123' }];
+    
+      mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
+      component.showLibraryTakeoffPanel = true;
+      
+      component.onTakeoffClicked({
+        item: { sourceId: '1', source: Catalog.AssemblyLibrary, annotationGroupId: 'AN_123' }
+      });
+
+      expect(component.showLibraryTakeoffPanel).toEqual(false);
+    });
+
+    it('should close the library takeoff panel when the item selected is an assemblies item', () => {
+      const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
+      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+      jest.spyOn(libraryTakeoffFacade, 'takeoffRecommendedLibraryContent');
+      const mockAnnotationGroups = [{ id: 'AN_123' }];
+    
+      mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
+      component.showLibraryTakeoffPanel = true;
+      
+      component.onTakeoffClicked({
+        item: { sourceId: '1', source: Catalog.Assemblies, annotationGroupId: 'AN_123' }
+      });
+
+      expect(component.showLibraryTakeoffPanel).toEqual(false);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe', () => {
+      const unsubscribeSpy = jest.spyOn(component.destroyed$, 'next');
+
+      component.ngOnDestroy();
+
+      expect(unsubscribeSpy).toHaveBeenCalled();
+    });
   });
 });

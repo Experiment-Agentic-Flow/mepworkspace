@@ -8,6 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
 import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
 import { takeUntil } from 'rxjs/operators';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
@@ -28,6 +29,11 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   isAssignPopupVisible$: Observable<boolean>;
   isUploadPopupVisible$: Observable<boolean>;
   isEditPopupVisible$: Observable<boolean>;
+  contractorsCount: MEPToolbarItem = {
+    text: 'Contractor',
+    location: 'before',
+    cssClass: 'contractorsCount'
+  };
 
   private unsubscribe$ = new Subject<void>();
 
@@ -79,6 +85,9 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
       texts: { ok: `${this.translocoService.translate('manageContractors.contractorsListGrid.apply')}` }
     };
     this.gridOptions.onCellClick = this.onCellClick.bind(this);
+    this.gridOptions.onContentReady = (e) => {
+      this.contractorsCount.text = `${e.component.getDataSource().items().length} Contractors`;
+    };
   }
 
   setupGridDataSource(): void {
