@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { EMPTY, of } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
@@ -38,7 +38,7 @@ describe('TakeoffFavoritesStateService', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDevFavouritesNewUX$ = of(false);
     const hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    hcuiEstimatesFacade.selectedEstimate$ = of({} as Estimate);
+    hcuiEstimatesFacade.selectedEstimateRegion$ = of('NA' as Region);
     const expectedConfig = { providerKey: 'favorites' } as any;
     const providerFactory = TestBed.inject(FavoritesContentProvider);
     providerFactory.contentSearchConfig = expectedConfig;
@@ -49,35 +49,33 @@ describe('TakeoffFavoritesStateService', () => {
     expect(configs[0]).toEqual(expectedConfig);
   });
 
-  [
-    DiscriminatorIndustry.Electrical,
-    DiscriminatorIndustry.Mechanical,
-    DiscriminatorIndustry.HVAC,
-  ].forEach((industry) => {
-    it(`should provide new favorite search configuration for ${industry} estimate`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevFavouritesNewUX$ = of(true);
-      const hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      hcuiEstimatesFacade.selectedEstimate$ = of({ industry } as Estimate);
-      const expectedConfig = { providerKey: 'favorites' } as any;
-      const searchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
-      spyOn(searchConfigFactory, 'getSearchConfig').withArgs(industry).and.returnValue(of(expectedConfig));
+  it(`should provide new favorite search configuration for estimate`, () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevFavouritesNewUX$ = of(true);
+    const hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    hcuiEstimatesFacade.selectedEstimateRegion$ = of('NA' as Region);
+    const expectedConfig = { providerKey: 'favorites' } as any;
+    const searchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
+    spyOn(searchConfigFactory, 'getSearchConfig')
+      .withArgs('NA' as Region)
+      .and.returnValue(of(expectedConfig));
 
-      let configs = [];
-      const subject = TestBed.inject(TakeoffFavoritesFeatureStateService);
-      subject.searchProviderConfigs$.subscribe((searchConfigs) => (configs = searchConfigs));
-      expect(configs[0]).toEqual(expectedConfig);
-    });
+    let configs = [];
+    const subject = TestBed.inject(TakeoffFavoritesFeatureStateService);
+    subject.searchProviderConfigs$.subscribe((searchConfigs) => (configs = searchConfigs));
+    expect(configs[0]).toEqual(expectedConfig);
   });
 
   [true, false].forEach((isFavoritesNewUXEnabled) => {
-    it(`should ${isFavoritesNewUXEnabled ? '': 'not'} enable new UX favorites if featureDevFavouritesNewUX feature flag is ${isFavoritesNewUXEnabled}`, () => {
+    it(`should ${
+      isFavoritesNewUXEnabled ? '' : 'not'
+    } enable new UX favorites if featureDevFavouritesNewUX feature flag is ${isFavoritesNewUXEnabled}`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevFavouritesNewUX$ = of(isFavoritesNewUXEnabled);
 
       const emits = [];
       const subject = TestBed.inject(TakeoffFavoritesFeatureStateService);
-      subject.isFavoritesNewUXEnabled$.subscribe((isFavoritesNewUXEnabled) => (emits.push(isFavoritesNewUXEnabled)));
+      subject.isFavoritesNewUXEnabled$.subscribe((isFavoritesNewUXEnabled) => emits.push(isFavoritesNewUXEnabled));
       expect(emits[0]).toEqual(isFavoritesNewUXEnabled);
     });
   });

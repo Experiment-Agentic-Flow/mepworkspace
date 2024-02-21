@@ -11,6 +11,8 @@ import {
 import { map, takeWhile } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { StateService } from '../../application-services/state.service';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
@@ -19,21 +21,26 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   contentSearchConfig: ContentSearchProviderConfig;
   isAlive: boolean;
   isNECAFeatureFlag = false;
+  laborUnits: LaborUnits;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private componentPropertyMapper: ComponentPropertyMapper,
-    private stateService: StateService,
+    private stateService: StateService
   ) {
     this.isAlive = true;
     this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((config) => {
       this.contentSearchConfig = config;
     });
-    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive))
-    .subscribe((result) => {
+
+    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
       this.isNECAFeatureFlag = result;
     });
+
+    this.stateService.selectedEstimate$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
+      this.laborUnits = result?.laborUnits;
+    });    
   }
 
   getContentDetails(itemId: string) {
@@ -45,7 +52,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
           measureType: discoveryItem.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
-          laborHours: discoveryItem.laborHours,
+          laborHours: this.getLaborHours(discoveryItem),
           unitPrice: discoveryItem.unitPrice,
           itemId: itemId,
           manufacturerName: discoveryItem.manufacturerName,
@@ -61,5 +68,14 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
         return item;
       })
     );
+  }
+
+  private getLaborHours(discoveryItem: DiscoveryItem) {
+    let laborHours = discoveryItem.laborHours;
+
+    if ( ! this.isNECAFeatureFlag)
+      return laborHours;
+
+    return discoveryItemMapper.laborHoursFromLaborValue(laborHours, discoveryItem.laborValues, this.laborUnits);
   }
 }

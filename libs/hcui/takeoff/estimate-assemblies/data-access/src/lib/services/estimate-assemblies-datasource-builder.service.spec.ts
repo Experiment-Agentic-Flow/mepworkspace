@@ -12,6 +12,13 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import CustomStore from 'devextreme/data/custom_store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 
+jest.mock('devextreme-aspnet-data-nojquery', () => {
+  return {
+    __esModule: true,
+    ...jest.requireActual('devextreme-aspnet-data-nojquery'),
+  };
+});
+
 describe('EstimateAssembliesDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
 
@@ -24,7 +31,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     const mepToastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -61,12 +68,11 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       errorHandler: (error) => {},
     };
 
-    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
 
     expect(() => estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });
-
-  it('should append token on header before making request', () => {
+  it('should append token on header before making request', async() => {
     const getStore = (options: any) => new CustomStore(options);
     const options: AspNetData.Options = {
       key: 'id',
@@ -77,13 +83,14 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
 
     const estimateLineItemService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
 
-    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
     const stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('123');
+    stateService.accessToken$ = of(accessTokenValue);
 
     estimateLineItemService.getDataSourceConfiguration(null);
     const beforeSendOptions = { headers: <any>{} };
-    createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
+    await createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
 
     expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
   });
@@ -92,14 +99,14 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     it('should set the filter with estimateId', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('123');
-  
+
       const expectedFilterOptions = [
         ['estimateId', '=', '123'],
       ];
-  
+
       const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
       const result = service.getDataSourceConfiguration(null);
-  
+
       expect(result).toBeDefined();
       expect(result.filter()).toEqual(expectedFilterOptions);
     });
@@ -107,7 +114,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     it('getDataSourceConfiguration should set DataSource', () => {
       const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
       const result = service.getDataSourceConfiguration(null);
-  
+
       expect(result).toBeDefined();
     });
   });
@@ -116,11 +123,10 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const toastService = TestBed.inject(MepToastService);
 
-    spyOn(toastService, 'error');
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .withArgs('takeoffEstimateAssembliesDataAccess.changeNotSavedMessage')
-      .and.returnValue('changeNotSavedMessage');
+    jest.spyOn(toastService, 'error');
+    translocoService.translate = jest.fn()
+      .mockReturnValue('translate')
+      .mockReturnValue('changeNotSavedMessage');
 
     const getMockStore = (options: any) => {
       const store = new CustomStore(options);
@@ -128,9 +134,9 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     };
 
     let configuredOptions: AspNetData.Options;
-    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
       configuredOptions = options;
-      return getMockStore(options);
+      return getMockStore(configuredOptions)
     });
 
     const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
@@ -146,7 +152,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
 
   it('should notify with a failed message for non-update request failures', () => {
     const toastService = TestBed.inject(MepToastService);
-    spyOn(toastService, 'error');
+    jest.spyOn(toastService, 'error');
 
     const getMockStore = (options: any) => {
       const store = new CustomStore(options);
@@ -154,9 +160,9 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     };
 
     let configuredOptions: AspNetData.Options;
-    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
       configuredOptions = options;
-      return getMockStore(options);
+      return getMockStore(configuredOptions)
     });
 
     const service: EstimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);

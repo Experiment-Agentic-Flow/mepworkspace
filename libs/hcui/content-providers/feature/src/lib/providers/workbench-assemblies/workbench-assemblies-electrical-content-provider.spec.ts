@@ -17,6 +17,8 @@ import {
   WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { StateService } from '../../application-services/state.service';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('WorkbenchAssembliesElectricalContentProvider', () => {
   beforeEach(() => {
@@ -37,6 +39,11 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
         });
       },
     });
+
+    const stateServiceStub = MockService(StateService, {
+      selectedEstimate$: of({ laborUnits: LaborUnits.TrimbleLabor }),
+      featureNECALabor$: of(false)
+    });    
 
     const workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory, {
       getSearchConfig: (provider: WorkbenchAssembliesProvider) =>
@@ -65,6 +72,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
         { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -670,6 +678,53 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
       expect(emits[0]).toEqual(mockError);
       expect(toastService.error).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('takeoff.assemblyLibraryUnavailable');
+    });
+  
+  
+    describe('Assembly components NECA mapping', () => {
+      [
+        {
+          component: { labor: { value: 3.2, uom: 'E', laborValues: { [LaborUnits.TrimbleLabor]: 3.2, [LaborUnits.NECANormal]: 1, [LaborUnits.NECADifficult]: 2, [LaborUnits.NECAVeryDifficult]: 3} } },
+          expected: { laborHours: 3.2 },
+          assemblyType: AssemblyType.Count,          
+          isNECAFlagEnabled: false,
+          laborUnits: LaborUnits.TrimbleLabor
+        },
+        {
+          component: { labor: { value: 3.2, uom: 'E', laborValues: { [LaborUnits.TrimbleLabor]: 3.2, [LaborUnits.NECANormal]: 1, [LaborUnits.NECADifficult]: 2, [LaborUnits.NECAVeryDifficult]: 3} } },
+          expected: { laborHours: 3.2 },
+          assemblyType: AssemblyType.Count,          
+          isNECAFlagEnabled: true,
+          laborUnits: LaborUnits.TrimbleLabor
+        },
+        {
+          component: { labor: { value: 3.2, uom: 'E',  laborValues: { [LaborUnits.TrimbleLabor]: 3.2, [LaborUnits.NECANormal]: 1, [LaborUnits.NECADifficult]: 2, [LaborUnits.NECAVeryDifficult]: 3} } },
+          expected: { laborHours: 1 },
+          assemblyType: AssemblyType.Count,          
+          isNECAFlagEnabled: true,
+          laborUnits: LaborUnits.NECANormal
+        },
+      ].forEach((testCase: any) => {
+        it(`should maintain a single value of the selected assembly child component when the price & labor uom values differ`, () => {
+          const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+          const assemblyDetail: LengthCountAssemblyDetail = {
+            assemblyId: '42336',
+            name: '100A 480V SERVICE',
+            components: [testCase.component],
+            assemblyType: testCase.assemblyType,
+          };
+          spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').and.returnValue(of(assemblyDetail));
+
+          const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+          const emits: ContentItem[] = [];
+          subject.isNECAFeatureFlag = testCase.isNECAFlagEnabled;
+          subject.laborUnits = testCase.laborUnits;
+
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+          expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
+        });
+      });
     });
   });
 });
