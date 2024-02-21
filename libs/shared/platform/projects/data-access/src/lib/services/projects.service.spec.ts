@@ -4,7 +4,6 @@ import { FSObject } from 'trimble-connect-sdk';
 
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProjectsService } from '../services/projects.service';
-import { take } from 'rxjs';
 
 describe('ProjectsService', () => {
   beforeEach(() => {
