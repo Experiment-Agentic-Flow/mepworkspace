@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -16,11 +16,11 @@ import {
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 
 @Component({
-  selector: 'sysque-manage-mode-panel-frame',
-  templateUrl: './manage-mode-panel-frame.component.html',
-  styleUrls: ['./manage-mode-panel-frame.component.scss'],
+  selector: 'sysque-manage-mode-dest-panel-frame',
+  templateUrl: './manage-mode-dest-panel-frame.component.html',
+  styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
 })
-export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
+export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
   @Input() key: string;
@@ -47,28 +47,36 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
 
   ngAfterViewInit(): void {
+    this.state = this.facade.getManageModeDestinationState();
+    this.system = this.state.selectedSystem;
+    this.state.selectedSystem = undefined;
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.state.fittingList;
     this.fittingsList$ = of(this.state.fittingList);
+    this.defaultCategory = this.state.selectedCategory;
+    this.state.selectedSystem=this.system;
+  
   }
 
   ngOnInit(): void {
-    window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.state = this.isSystemSource
-      ? this.facade.getManageModeSourceState()
-      : this.facade.getManageModeDestinationState();
-    this.systemInfo$ = of(this.state.systemList);
-    this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList = this.state.fittingList;
-    this.fittingsList$ = of(this.state.fittingList);
-    this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
-    ];
-  }
 
+     window.addEventListener('storage', this.storageEventListener.bind(this));     
+     this.menuItems = [
+       { label: 'Create System', disabled: false },
+       { label: 'Rename System', disabled: this.system === '' },
+       { label: 'Remove System', disabled: this.system === '' },
+     ];
+     this.clearFittingsAndCategories();
+     this.systemInfo$ = of(this.state.systemList)
+     this.fittingsList$ = undefined
+     this.categoryList$ = undefined
+     this.fittingsList = undefined
+     this.defaultCategory = undefined
+     this.system = undefined
+     this.state = undefined;
+
+   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   onContextMenuShowing(event) {
@@ -83,8 +91,11 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     e.preventDefault();
   }
 
+
   onValueChanged(e: any) {
+    debugger;
     if (e.value === undefined || e.event === undefined) return;
+    this.clearFittingsAndCategories();
 
     this.state.selectedSystem = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
@@ -124,29 +135,43 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     this.updateState();
   }
 
-  setDefaultCategoryAndFittingList() {
-    this.categoryList$.subscribe((categories) => {
+ 
+  setDefaultCategoryAndFittingList(){
+    this.categoryList$.subscribe(categories => {
       if (categories && categories.length > 0) {
         this.defaultCategory = categories[0].tabName;
-        this.state.selectedCategory = this.defaultCategory;
+        this.state.selectedCategory =  this.defaultCategory;
       }
+
     });
-    if (this.defaultCategory !== undefined) {
-      const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, this.state.selectedCategory);
-      this.state.fittingList = result;
-    }
+    this.fittingsList$ = of(this.facade.notifyGetFittingsListAction(this.state.selectedSystem, this.defaultCategory))
+    this.fittingsList$.subscribe((data) => {
+      data.forEach((item) => {
+        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        this.state.fittingList.push(item);
+      });
+      this.fittingsList = this.state.fittingList;
+    });
     this.updateState();
   }
 
+
+
   onCategoryChanged(e: any) {
+    debugger;
+    if(e.value === undefined || e.event === undefined) return;
+    this.clearFittingsAndCategories();
+
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
-    this.state.fittingList = result;
+    this.state.fittingList = {...result};
     this.fittingsList = result;
+    this.fittingsList$ = of(result);
     this.state.selectedCategory = e.value;
     this.updateState();
   }
+
 
   handleContextMenuItem(item: string) {
     const scope = this.isSystemSource
@@ -195,7 +220,6 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
     ];
 
     const panelStates = [
-      GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE,
       GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE,
     ];
 
@@ -216,8 +240,6 @@ export class ManageModePanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   updateState() {
-    this.isSystemSource
-      ? this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state)
-      : this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
+    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
   }
 }
