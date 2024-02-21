@@ -37,7 +37,9 @@
         [addFittingMode]="true"
         [manageMode]="true"
         [categoryList$]="categoryList$"
-        [fittingsList]="fittingsList$ | async"
+        [fittingsList]="fittingsList"
+        [defaultCategory]="defaultCategory"
+        [selectedSystem]="system"
         (categoryChanged)="onCategoryChanged($event)"
         (fittingListChanged) ="updateFittingList($event)"
       >
