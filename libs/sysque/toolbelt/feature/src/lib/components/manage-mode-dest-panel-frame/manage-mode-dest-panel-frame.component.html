@@ -37,7 +37,7 @@
         [addFittingMode]="true"
         [manageMode]="true"
         [categoryList$]="categoryList$"
-        [fittingsList]="fittingsList"
+        [fittingsList]="fittingsList$ | async"
         (categoryChanged)="onCategoryChanged($event)"
       >
       </sysque-category-scope>
