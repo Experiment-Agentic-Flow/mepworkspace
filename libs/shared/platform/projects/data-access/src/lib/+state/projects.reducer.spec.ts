@@ -317,45 +317,50 @@ describe('Projects Reducer', () => {
   });
 
   describe('getProjectSuccess', () => {
-    it('should set the selected project in state', () => {
-      {
-        initialState.selectedProjectId = undefined;
-        initialState.projects = [
-          { name: 'project-name-1', id: 'project-id-1' } as ProjectResponse,
-        ] as ProjectResponse[];
+    it('should set a new project in state', () => {
+      initialState.selectedProjectId = undefined;
+      initialState.projects = [{ name: 'project-name-1', id: 'project-id-1' } as ProjectResponse] as ProjectResponse[];
 
-        // Act
-        const action = ProjectsActions.getProjectSuccess({
-          project: { name: 'project-name-2', id: 'project-name-2' } as ProjectResponse,
-        });
-        const newState = projectsReducer(initialState, action);
+      // Act
+      const action = ProjectsActions.getProjectSuccess({
+        project: { name: 'project-name-2', id: 'project-id-2' } as ProjectResponse,
+      });
+      const newState = projectsReducer(initialState, action);
 
-        // Assert
-        expect(newState.selectedProjectId).toEqual('project-name-2');
-        expect(newState.selectedProject).toEqual({ name: 'project-name-2', id: 'project-name-2' } as ProjectResponse);
-        expect(newState.projects).toEqual([
-          { name: 'project-name-1', id: 'project-id-1' } as ProjectResponse,
-          { name: 'project-name-2', id: 'project-name-2' } as ProjectResponse,
-        ] as ProjectResponse[]);
-      }
+      // Assert
+      expect(newState.selectedProjectId).toEqual('project-id-2');
+      expect(newState.selectedProject).toEqual({ name: 'project-name-2', id: 'project-id-2' } as ProjectResponse);
+      expect(newState.projects).toEqual([
+        { name: 'project-name-1', id: 'project-id-1' } as ProjectResponse,
+        { name: 'project-name-2', id: 'project-id-2' } as ProjectResponse,
+      ]);
+    });
 
-      {
-        initialState.selectedProjectId = undefined;
-        initialState.projects = [{ name: 'project-name', id: 'project-name' } as ProjectResponse] as ProjectResponse[];
+    it('should set an existing project in state', () => {
+      // if an existing property is not returned from the server then we retain it,
+      // e.g. currentUserRole - see scenario of HON-25434
 
-        // Act
-        const action = ProjectsActions.getProjectSuccess({
-          project: { name: 'project-name', id: 'project-name' } as ProjectResponse,
-        });
-        const newState = projectsReducer(initialState, action);
+      initialState.selectedProjectId = undefined;
+      initialState.projects = [
+        { name: 'project-name', id: 'project-id', currentUserRole: 'ADMIN' } as ProjectResponse,
+      ] as ProjectResponse[];
 
-        // Assert
-        expect(newState.selectedProjectId).toEqual('project-name');
-        expect(newState.selectedProject).toEqual({ name: 'project-name', id: 'project-name' } as ProjectResponse);
-        expect(newState.projects).toEqual([
-          { name: 'project-name', id: 'project-name' } as ProjectResponse,
-        ] as ProjectResponse[]);
-      }
+      // Act
+      const action = ProjectsActions.getProjectSuccess({
+        project: { name: 'project-name', id: 'project-id' } as ProjectResponse,
+      });
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectId).toEqual('project-id');
+      expect(newState.selectedProject).toEqual({
+        name: 'project-name',
+        id: 'project-id',
+        currentUserRole: 'ADMIN',
+      } as ProjectResponse);
+      expect(newState.projects).toEqual([
+        { name: 'project-name', id: 'project-id', currentUserRole: 'ADMIN' } as ProjectResponse,
+      ]);
     });
 
     it('should reset the files and folders', () => {

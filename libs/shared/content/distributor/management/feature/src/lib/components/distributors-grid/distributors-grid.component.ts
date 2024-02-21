@@ -41,7 +41,6 @@ export class DistributorsGridComponent implements OnInit {
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
-    this.setupDatasource();
   }
 
   private setupGridOptions(): MEPGridOptions {
@@ -92,6 +91,7 @@ export class DistributorsGridComponent implements OnInit {
     combineLatest([this.stateService.showRelationsAdditionalColumns$, this.stateService.isSendToERPEnabled$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(async ([areVisible, isSendEnabled]) => {
+        this.showBusy = true;
         this.isErpVendorVisible = areVisible && isSendEnabled;
 
         switch(true) {
@@ -111,6 +111,8 @@ export class DistributorsGridComponent implements OnInit {
               column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField &&
               column.dataField !== this.gridConfig.columnDefinitions.actions.dataField);
         }
+
+        this.setupDatasource();
     });
     options.scrolling.showScrollbar = 'onHover';
     options.remoteOperations = true;
@@ -130,7 +132,6 @@ export class DistributorsGridComponent implements OnInit {
   loadData = (loadOptions): Promise<{ data: RelationshipResponse[], totalCount: number }> => {
     const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
     const pageSize = loadOptions['take'];
-    this.showBusy = true;
 
     this.distributorManagementFacade.loadRelationships(pageNumber, pageSize);
     this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
@@ -273,6 +274,7 @@ export class DistributorsGridComponent implements OnInit {
   }
 
   onEditCompleted() {
+    this.showBusy = true;
     this.loadAllContacts().then((_) => {
       this.mepGrid.dxGrid.instance.getDataSource().reload();
     });

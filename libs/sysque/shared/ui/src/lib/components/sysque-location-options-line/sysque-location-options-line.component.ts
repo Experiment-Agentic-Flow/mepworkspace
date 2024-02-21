@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 
@@ -10,9 +14,14 @@ export class SysqueLocationOptionsLineComponent {
   @Input() label: string;
   @Input() placeholder: string;
   @Input() locationPath$: Observable<string>;
-  @Output() getPath = new EventEmitter<any>();
+  @Output() getPath = new EventEmitter<string>();
+  @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
 
   onClick() {
     this.getPath.emit();
+  }
+
+  onValueChanged($event: string) {
+    this.valueChanged.emit($event);
   }
 }

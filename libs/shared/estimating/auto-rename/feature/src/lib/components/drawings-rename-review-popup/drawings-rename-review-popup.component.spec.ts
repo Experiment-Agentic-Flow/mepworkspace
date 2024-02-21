@@ -1,17 +1,17 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
-import { By } from '@angular/platform-browser';
 
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
-import { DrawingsRenameReviewPopupComponent } from './drawings-rename-review-popup.component';
-import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid/drawings-rename-review-grid.component';
 import { featureScopeName } from '../../transloco.scope';
+import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid/drawings-rename-review-grid.component';
+import { DrawingsRenameReviewPopupComponent } from './drawings-rename-review-popup.component';
 
 describe('DrawingsRenameReviewPopupComponent', () => {
   const SELECTED_RENAME_DRAWINGS_MOCK = [
@@ -40,7 +40,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
     },
   ];
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const drawingsRenameReviewPopupFacadeStub = MockService(DrawingsRenameReviewPopupFacade, {
       isOpen$: EMPTY,
       isRenameDrawingsInProgress$: EMPTY,
@@ -51,16 +51,16 @@ describe('DrawingsRenameReviewPopupComponent', () => {
     });
     const toastServiceStub = MockService(MepToastService);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        MockModule(DxPopupModule)
+        MockModule(DxPopupModule),
       ],
       declarations: [
         DrawingsRenameReviewPopupComponent,
@@ -89,7 +89,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
