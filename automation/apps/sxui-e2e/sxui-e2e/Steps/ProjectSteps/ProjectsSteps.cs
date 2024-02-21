@@ -16,7 +16,7 @@ namespace sxui_e2e.Steps.ProjectSteps
   {
     private static List<ProjectFields> _projectFieldsDataAll;
     private Messages _message;
-    private ProjectDetailPage _projectDetailPage;
+    private ProjectDetailsPage _projectDetailPage;
     private ProjectFields _projectFields;
     private ProjectFields _projectFieldsEdited;
     private ProjectHelper _projectHelper;
@@ -24,7 +24,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
 
-    public ProjectsSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper,
+    public ProjectsSteps(ProjectDetailsPage projectDetailPage, ProjectHelper projectHelper,
                                 ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner)
     {
       _projectDetailPage = projectDetailPage;

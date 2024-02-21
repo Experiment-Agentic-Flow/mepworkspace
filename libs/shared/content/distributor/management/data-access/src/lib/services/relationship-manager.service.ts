@@ -1,5 +1,4 @@
 import { Inject, Injectable } from "@angular/core";
-import { RelationshipManagerConfig } from "../config/relationship-manager.config";
 import { HttpClient } from "@angular/common/http";
 import {
   ContactResponse,
@@ -10,27 +9,25 @@ import {
   UpdateRelationshipRequest
 } from "@hcworkspace/shared/content/distributor/management/model";
 import { Observable, mergeMap, of, retryWhen, throwError, timeout } from "rxjs";
+import { RELATIONSHIP_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RelationshipManagerService{
-  private relationshipManagerURI: string;
 
-  constructor(@Inject(RelationshipManagerConfig) config, private httpClient: HttpClient) {
-    this.relationshipManagerURI = config.relationshipManagerURI;
-  }
+  constructor(@Inject(RELATIONSHIP_MANAGER_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
 
   updateRelationship(relationshipId: string, operations: UpdateRelationshipRequest[]) {
-    return this.httpClient.patch(`${this.relationshipManagerURI}/v1/contractors/relationships/${relationshipId}`, operations, { observe: 'response' });
+    return this.httpClient.patch(`${this.baseUri}/v1/contractors/relationships/${relationshipId}`, operations, { observe: 'response' });
   }
 
   createRelationship(createRelationshipRequest: CreateRelationshipRequest): Observable<string> {
-    return this.httpClient.post<string>(`${this.relationshipManagerURI}/v1/contractors/relationships`, createRelationshipRequest);
+    return this.httpClient.post<string>(`${this.baseUri}/v1/contractors/relationships`, createRelationshipRequest);
   }
 
   deleteRelationship(relationshipId: string) {
-    return this.httpClient.delete(`${this.relationshipManagerURI}/v1/contractors/relationships/${relationshipId}`, { observe: 'response' });
+    return this.httpClient.delete(`${this.baseUri}/v1/contractors/relationships/${relationshipId}`, { observe: 'response' });
   }
 
   getRelationships(pageNumber: number, pageSize: number, status: string): Observable<Paginated<RelationshipResponse>> {
@@ -42,7 +39,7 @@ export class RelationshipManagerService{
     }
 
     const searchParams = new URLSearchParams(paramsObj);
-    const url = `${this.relationshipManagerURI}/v1/contractors/relationships?${searchParams.toString()}`;
+    const url = `${this.baseUri}/v1/contractors/relationships?${searchParams.toString()}`;
 
     return this.httpClient.get<Paginated<RelationshipResponse>>(url)
       .pipe(
@@ -70,16 +67,16 @@ export class RelationshipManagerService{
     }
 
     const searchParams = new URLSearchParams(paramsObj);
-    const url = `${this.relationshipManagerURI}/v1/contractorContacts?${searchParams.toString()}`;
+    const url = `${this.baseUri}/v1/contractorContacts?${searchParams.toString()}`;
 
     return this.httpClient.get<Paginated<ContactResponse>>(url);
   }
 
   createContact(createContactRequest: CreateContactRequest): Observable<string> {
-    return this.httpClient.post<string>(`${this.relationshipManagerURI}/v1/contractorContacts`, createContactRequest);
+    return this.httpClient.post<string>(`${this.baseUri}/v1/contractorContacts`, createContactRequest);
   }
 
   deleteContact(contactId: string) {
-    return this.httpClient.delete(`${this.relationshipManagerURI}/v1/contractorContacts/${contactId}`, { observe: 'response' });
+    return this.httpClient.delete(`${this.baseUri}/v1/contractorContacts/${contactId}`, { observe: 'response' });
   }
 }

@@ -2,6 +2,7 @@ import { Catalog, } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { mapToEstimateLineItem } from './estimate-line-item.mapper';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Estimate Line Item Mapper', () => {
  
@@ -71,9 +72,9 @@ describe('Estimate Line Item Mapper', () => {
         laborQuantity: 5.4,
         laborTotal: 22.5,
         laborValues: {
-          NECANormal: 5.0,
-          NECADifficult: 6.0,
-          NECAVeryDifficult: 7.0,
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0,
         },
       },
       measureType: 'length',
@@ -103,9 +104,9 @@ describe('Estimate Line Item Mapper', () => {
         drawingId: 'draw_123',
         estimateId: 'EST_1234',
         laborValues: {
-          NECANormal: 5.0,
-          NECADifficult: 6.0,
-          NECAVeryDifficult: 7.0,
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0,
         },
       })
     );
