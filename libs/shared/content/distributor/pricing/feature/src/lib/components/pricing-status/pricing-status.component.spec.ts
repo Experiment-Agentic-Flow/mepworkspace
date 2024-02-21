@@ -124,9 +124,9 @@ describe('PricingStatusComponent', () => {
         const statusProgressBar = fixture.debugElement.query(By.css('.status-progress-bar'));
         expect(statusProgressBar).not.toBeNull();
 
-        const progressBarHeading = fixture.debugElement.query(By.css('.progress-bar-value'))
+        const progressBarMessage = fixture.debugElement.query(By.css('.progress-message'))
           .nativeElement as HTMLDivElement;
-        expect(progressBarHeading.innerText).toEqual(progress + ' %');
+        expect(progressBarMessage.innerText).toEqual(progress + ' %');
       });
 
       it('should show progress bar and complete text when 100%', () => {
@@ -136,9 +136,9 @@ describe('PricingStatusComponent', () => {
         const statusProgressBar = fixture.debugElement.query(By.css('.status-progress-bar'));
         expect(statusProgressBar).not.toBeNull();
 
-        const progressBarHeading = fixture.debugElement.query(By.css('.progress-bar-value'))
+        const progressBarMessage = fixture.debugElement.query(By.css('.progress-message'))
           .nativeElement as HTMLDivElement;
-        expect(progressBarHeading.innerText).toEqual(completeText);
+        expect(progressBarMessage.innerText).toEqual(completeText);
       });
     });
 
