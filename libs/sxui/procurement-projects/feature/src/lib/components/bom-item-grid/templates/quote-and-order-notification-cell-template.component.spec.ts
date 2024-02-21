@@ -5,11 +5,11 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { BomBreadcrumbsService } from '../../../services/bom-breadcrumbs.service';
 import { RouterTestingModule } from '@angular/router/testing';
 import { QuoteAndOrderNotificationCellTemplateComponent } from './quote-and-order-notification-cell-template.component';
 import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -38,10 +38,8 @@ class WrapperComponent {
 describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
-      const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
-        projectBreadCrumbs$: EMPTY,
-        myQuotesAndOrdersBreadCrumbs$: EMPTY,
-        orderListBreadCrumbs$: EMPTY
+      const ordersFacadeStub = MockService(OrdersFacade, {
+        ordersBreadcrumbs$: EMPTY,
       });
 
       TestBed.configureTestingModule({
@@ -57,8 +55,8 @@ describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
         ],
         declarations: [WrapperComponent, QuoteAndOrderNotificationCellTemplateComponent],
         providers: [
-          { provide: BomBreadcrumbsService, useFactory: () => bomBreadcrumbsServiceStub },
-          ],
+          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        ]       
       }).compileComponents();
     })
   );
@@ -129,8 +127,8 @@ describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
   }));
 
   it('should navigate to orders page with ids when click no of orders on the bomline', fakeAsync(() => {
-    const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
-    bomBreadcrumbsService.projectBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    ordersFacade.ordersBreadcrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
     const router = TestBed.inject(Router);
     const navigateSpyOn = spyOn(router, 'navigate');
 
@@ -145,7 +143,7 @@ describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
     expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
       queryParams: { ids: ['1', '2'] },
       state: {
-        breadCrumbs: [{ id: 'test-id', name: 'selected-bom', path: '/bom' }],
+        breadcrumbs: [{ id: 'test-id', name: 'selected-bom', path: '/bom' }],
       },
     });
 
@@ -153,8 +151,8 @@ describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
   }));
 
   it('should navigate to quotes page with ids when click no of quotes on the bomline', fakeAsync(() => {
-    const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
-    bomBreadcrumbsService.projectBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    ordersFacade.ordersBreadcrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
     const router = TestBed.inject(Router);
     const navigateSpyOn = spyOn(router, 'navigate');
 
@@ -169,7 +167,7 @@ describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
     expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
       queryParams: { ids: ['3'] },
       state: {
-        breadCrumbs: [{ id: 'test-id', name: 'selected-bom', path: '/bom' }],
+        breadcrumbs: [{ id: 'test-id', name: 'selected-bom', path: '/bom' }],
       },
     });
 

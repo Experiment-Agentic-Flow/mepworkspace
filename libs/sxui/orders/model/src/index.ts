@@ -1,7 +1,6 @@
 export * from './lib/models/create-orders-request';
 export * from './lib/models/create-order-line-view.model';
 export * from './lib/models/update-order-request.model';
-export * from './lib/models/order-email-request.model';
 export * from './lib/models/enum/order-status-enum';
 export * from './lib/models/send-order-request.model';
 export * from './lib/sxui-orders-model.module';

@@ -54,6 +54,7 @@
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
               [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
+              [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
               [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
               [isSaveEditedAssembliesEnabled]="isSaveEditedAssembliesEnabled"
               [(activeToolbarItem)]="activeToolbarItem"
@@ -67,6 +68,7 @@
               (hvacTakeoffClicked)="onTakeoffToolbarHvacTakeoff()"
               (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
               (estimateAssembliesTakeoffClicked)="onTakeoffToolbarEstimateAssembliesTakeoff()"
+              (recommendedTakeoffClicked)="onTakeoffToolbarRecommendedTakeoff()"
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
               [allowCombinePrimaryDrawing]="false"
             >

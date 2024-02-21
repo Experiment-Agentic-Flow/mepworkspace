@@ -13,6 +13,7 @@ import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffEffects } from './library-takeoff.effects';
 import { LibraryTakeoffState, initialState } from './library-takeoff.reducer';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('LibraryTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -56,6 +57,22 @@ describe('LibraryTakeoffEffects', () => {
 
         expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(selectedContent));
       });
+    });
+  });
+
+  describe('recommendedContentLoading$', () => {
+    it('should dispatch a contentLoadingForLinking action when recommended content has been selected for takeoff', () => {
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+
+      actions$.next(LibraryTakeoffAction.takeoffRecommendedLibraryContent({ 
+        catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{ annotations: [{ id: '1'}]} 
+      }));
+
+      const effect = TestBed.inject(LibraryTakeoffEffects);
+      const emits = [];
+      effect.recommendedContentLoading$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingForLinking(selectedContent));
     });
   });
 
@@ -116,6 +133,75 @@ describe('LibraryTakeoffEffects', () => {
     });
   });
 
+  describe('loadRecommendedContent$', () => {
+    it(`should load additional content details from the correct provider and set the annotation group on the itemProps
+    when recommended content has been selected for takeoff`, () => {
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({
+          itemProps: { },
+        })),
+      };
+
+      const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
+      mockStateService.contentProviders$ = of([
+        expectedProvider,
+        { providerKey: 'other-provider', getContentDetails: () => undefined },
+      ] as any);
+
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{ annotations: [{ id: '1'}]} };
+      actions$.next(LibraryTakeoffAction.takeoffRecommendedLibraryContent(selectedContent));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
+
+      // Act
+      effect.loadRecommendedContent$.subscribe();
+
+      // Assert
+      expect(expectedProvider.getContentDetails).toHaveBeenCalled();
+    });
+
+    it('should dispatch a content details loaded action containing the loaded details', () => {
+      const contentDetails = {
+        catalog: 'item-catalog',
+        itemId: 'item-id',
+        catalogNumber: 'cat-no',
+        itemDescription: 'component',
+        measureType: ItemMeasureType.Count,
+        manufacturerName: 'Trimble',
+      };
+
+      const expectedProvider = {
+        providerKey: 'item-catalog',
+        getContentDetails: () => of(contentDetails),
+      };
+
+      const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
+      mockStateService.contentProviders$ = of([expectedProvider] as any);
+   
+      const selectedContent = { catalog: 'item-catalog', itemId: 'item-id', annotationGroup: <any>{ annotations: [{ id: '1'}]} };
+      actions$.next(LibraryTakeoffAction.takeoffRecommendedLibraryContent(selectedContent));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
+
+      const emits = [];
+      effect.loadRecommendedContent$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(LibraryTakeoffAction.contentDetailsLoaded(<any>{
+        content: {
+          catalog: 'item-catalog',
+          itemId: 'item-id',
+          catalogNumber: 'cat-no',
+          itemDescription: 'component',
+          measureType: ItemMeasureType.Count,
+          manufacturerName: 'Trimble',
+          itemProps: { 
+            annotationGroup: selectedContent.annotationGroup 
+          },
+        },
+      }));
+    });
+    
+  });
+
   describe('takeoffDetails$', () => {
     it('should map content details loaded action into takeoff details loaded action', () => {
       const contentDetails = {
@@ -136,6 +222,8 @@ describe('LibraryTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         CoreTakeoffAction.detailsLoaded({
+          count: undefined,
+          isLinked: false,
           details: {
             catalog: 'item-catalog',
             itemId: 'item-id',
@@ -144,7 +232,41 @@ describe('LibraryTakeoffEffects', () => {
             itemType: 'item-type',
             installationType: 'installation-type',
             measureType: ItemMeasureType.Count,
-            manufacturer: 'Trimble',            
+            manufacturer: 'Trimble', 
+          } as any,
+        })
+      );
+    });
+
+    it('should set count to the annotations length and isLinked to true if annotation group in itemProps is not null', () => {
+      const contentDetails = {
+        catalog: 'item-catalog',
+        itemId: 'item-id',
+        catalogNumber: 'cat-no',
+        itemDescription: 'description',
+        itemType: 'item-type',
+        measureType: ItemMeasureType.Count,
+        manufacturerName: 'Trimble',   
+        itemProps: { annotationGroup: { annotations: [{ id: '1' }, { id: '2' }] } },    
+      };
+      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
+
+      const emits = [];
+      effect.takeoffDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.detailsLoaded({
+          count: 2,
+          isLinked: true,
+          details: {
+            catalog: 'item-catalog',
+            itemId: 'item-id',
+            catalogNumber: 'cat-no',
+            description: 'description',
+            itemType: 'item-type',
+            measureType: ItemMeasureType.Count,
+            manufacturer: 'Trimble', 
           } as any,
         })
       );
@@ -178,9 +300,9 @@ describe('LibraryTakeoffEffects', () => {
         laborHours: 1.123,
         laborQuantity: 100,
         laborValues: {
-          NECANormal: 5.0,
-          NECADifficult: 6.0,
-          NECAVeryDifficult: 7.0,
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0,
         },
       };
       actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
@@ -194,9 +316,9 @@ describe('LibraryTakeoffEffects', () => {
           labor: 1.123,
           laborQuantity: 100,
           laborValues: {
-            NECANormal: 5.0,
-            NECADifficult: 6.0,
-            NECAVeryDifficult: 7.0,
+            [LaborUnits.NECANormal]: 5.0,
+            [LaborUnits.NECADifficult]: 6.0,
+            [LaborUnits.NECAVeryDifficult]: 7.0,
           },
         })
       );

@@ -1,12 +1,12 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ConnectViewerFeatureModule } from './connect-viewer-feature.module';
 
 describe('LivecountConnectViewerFeatureModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [ConnectViewerFeatureModule],
     }).compileComponents();
-  }));
+  });
 
   it('should have a module definition', () => {
     expect(ConnectViewerFeatureModule).toBeDefined();

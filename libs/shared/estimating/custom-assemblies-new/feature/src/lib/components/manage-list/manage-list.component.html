@@ -1,0 +1,95 @@
+<div
+  *transloco="let t"
+  class="manage-list-container"
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="medium"
+  mepSpinnerPosition="right"
+>
+  <dx-popup
+    id="manageListPopUp"
+    [width]="400"
+    [height]="'auto'"
+    [(visible)]="isPopUpVisible"
+    [dragEnabled]="false"
+    [showCloseButton]="false"
+    [hideOnOutsideClick]="false"
+    [tabIndex]="-1"
+    title="{{ isEditList ? t('assemblies.manageList.editList') : t('assemblies.manageList.createNewList') }}"
+    [wrapperAttr]="{ class: 'manage-list-dialog' }"
+    (onHiding)="onPopupHiding($event)"
+  >
+    <dxi-toolbar-item toolbar="top" location="after">
+      <button id="closeManageListPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
+        <i #closeIconBtn class="ticons ticons-content_close"></i>
+      </button>
+      <dx-tooltip
+        [target]="closeIconBtn"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('assemblies.manageList.closeButtonTooltip') }}</p>
+        </div>
+      </dx-tooltip>
+    </dxi-toolbar-item>
+
+    <div *dxTemplate="let data of 'content'">
+      <form [formGroup]="manageListForm" id="manageListForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+        <div class="form-group">
+          <label class="theme-input-label theme-input-required-asterisk">{{
+            t('assemblies.manageList.listNameLabel')
+          }}</label>
+          <input
+            id="listName"
+            class="theme-input input-with-clearinput-with-clear"
+            [class.invalid]="showWarningForInvalidListName || invalidListName"
+            name="listName"
+            formControlName="listName"
+            (keypress)="onListNameKeyPress($event)"
+            [placeholder]="t('assemblies.manageList.listNamePlaceholder')"
+            mepClearButton
+            (clearButtonClicked)="onResetError($event)"
+          />
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidListName">
+            {{ t('assemblies.manageList.listNameRequired') }}
+          </label>
+          <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidListName">
+            {{ t(errorKey) }}
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-container" *ngIf="!isEditList">
+            <input
+              type="checkbox"
+              #addTopLevelList
+              id="addTopLevelList"
+              name="addTopLevelList"
+              formControlName="addTopLevelList"
+            />
+            <span> {{ t('assemblies.manageList.addTopLevelList') }}</span>
+          </label>
+        </div>
+      </form>
+    </div>
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-secondary" id="btnCancelNewList" (click)="closePopUp()">
+        {{ t('assemblies.manageList.cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button
+        class="theme-button-primary"
+        id="btnCreateList"
+        form="manageListForm"
+        type="submit"
+        [disabled]="isDisabledSaveButton"
+      >
+        {{ isEditList ? t('assemblies.manageList.save') : t('assemblies.manageList.create') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>

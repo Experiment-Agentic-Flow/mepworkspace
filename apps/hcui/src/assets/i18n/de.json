@@ -556,7 +556,8 @@
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel",
     "estimateItemText": "Benutzerdefinierte Artikel",
-    "ductwork": "Rohrleitungen"
+    "ductwork": "Rohrleitungen",
+    "takeoffAssistant": "[Takeoff Assistant (Beta)]"
   },
   "sharedAnnotationsDataAccess": {
     "split": {

@@ -13,6 +13,8 @@ import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/
 import { UpdateSystemInfoSuccess } from "../toolbelt.actions";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { GlobalConstants } from "../../constants/global-constants";
+import { BooleanObject } from "../../models/boolean-object";
+import { ElectricalSettingsReturnCodes } from "../../models/electrical-settings-return-codes";
 
 describe('SelectSystemFacade', () => {
     let facade: SelectSystemFacade;
@@ -35,6 +37,18 @@ describe('SelectSystemFacade', () => {
         updateRootPath: "",
         treeViewItems: [],
         updatedTreeViewItem: new FittingTreeView(),
+        projectList: [],
+        wireFillList:[],
+        varList:[],
+        processStatus: {value: false } as BooleanObject,
+        isCableTaryType: {value: false } as BooleanObject,
+        dockablePanelList: [],
+        circuitList:[],
+        dockVariables:[false,false],
+        isHangerUpdated : {value: false } as BooleanObject,
+        isClearanceUpdated : {value: false } as BooleanObject,
+        updatedIsOnlyFitting : {value: false } as BooleanObject,
+        updated: {value: false } as BooleanObject
     }
 
     beforeEach(() => {
@@ -68,6 +82,19 @@ describe('SelectSystemFacade', () => {
             updateRootPath: "",
             treeViewItems: [],
             updatedTreeViewItem: new FittingTreeView(),
+            projectList: [],
+            wireFillList:[],
+            varList:[],
+            processStatus: {value: false } as BooleanObject,
+            isCableTaryType: {value: false } as BooleanObject,
+            dockablePanelList: [],
+            circuitList:[],
+            dockVariables:[false,false],
+            isHangerUpdated : {value: false } as BooleanObject,
+            isClearanceUpdated : {value: false } as BooleanObject,
+            updatedIsOnlyFitting : {value: false } as BooleanObject,
+            updated: {value: false } as BooleanObject,
+            invalidShortcut: ElectricalSettingsReturnCodes.Success
         };
         store.setState(store);
     });

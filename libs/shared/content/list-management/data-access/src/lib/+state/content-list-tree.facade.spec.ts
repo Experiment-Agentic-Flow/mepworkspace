@@ -25,16 +25,16 @@ describe('ContentListTreeFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('categoriesUpdated should dispatch categoriesUpdated action', () => {
+  it('loadLists should dispatch loadLists action', () => {
     const storeMock = TestBed.inject(Store);
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListTreeFacade);
     const categories = ['Electrical'];
 
-    subject.categoriesUpdated(categories);
+    subject.loadLists(categories);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.categoriesUpdated({ categories: categories })
+      ContentListManagementActions.loadLists({ categories: categories })
     );
   });
 

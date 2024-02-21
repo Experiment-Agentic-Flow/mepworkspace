@@ -18,8 +18,10 @@ import {
   CheckingPrices,
   ApplyingPrices,
   PricingUpdateFailed,
+  SummaryLoaded,
+  SummaryUnloaded,
 } from './summary.actions';
-import { map, take, mergeMap, switchMap, catchError, withLatestFrom, filter } from 'rxjs/operators';
+import { map, take, mergeMap, switchMap, catchError, withLatestFrom, filter, tap } from 'rxjs/operators';
 import { combineLatest, merge, of } from 'rxjs';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
@@ -37,6 +39,7 @@ import {
   createSignalRHub,
   stopSignalRHub,
 } from 'ngrx-signalr-core';
+import { ManufacturerPriceUpdateStatus } from '../models/manufacturer-price-update-status.model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -60,9 +63,9 @@ export class SummaryEffects {
   summaryLoaded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SummaryActionTypes.SummaryLoaded),
-      switchMap((action: any) => {
+      switchMap((action: SummaryLoaded) => {
         const hub = {
-          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.userId}`,
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
           hubName: this.pricingUpdateSignalrBaseConfig.hubName,
           automaticReconnect: true,
         };
@@ -74,9 +77,9 @@ export class SummaryEffects {
   summaryUnloaded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SummaryActionTypes.SummaryUnloaded),
-      switchMap((action: any) => {
+      switchMap((action: SummaryUnloaded) => {
         const hub = {
-          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.userId}`,
+          url: `${this.pricingUpdateSignalrBaseConfig.url}?groupId=${action.manufacturerPriceUpdateId}`,
           hubName: this.pricingUpdateSignalrBaseConfig.hubName,
           automaticReconnect: true,
         };
@@ -90,25 +93,25 @@ export class SummaryEffects {
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onCheckingPrices$ = hub.on(CheckingPrices.name).pipe(
+        const onCheckingPrices$ = hub.on(ManufacturerPriceUpdateStatus.CheckingPrices).pipe(
           map(() => {
             return new CheckingPrices();
           })
         );
 
-        const onApplyingPrices$ = hub.on(ApplyingPrices.name).pipe(
+        const onApplyingPrices$ = hub.on(ManufacturerPriceUpdateStatus.ApplyingPrices).pipe(
           map(() => {
             return new ApplyingPrices();
           })
         );
 
-        const onPricingUpdateCompleted$ = hub.on(PricingUpdateCompleted.name).pipe(
+        const onPricingUpdateCompleted$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateCompleted).pipe(
           map(() => {
             return new PricingUpdateCompleted();
           })
         );
 
-        const onPricingUpdateFailed$ = hub.on(PricingUpdateFailed.name).pipe(
+        const onPricingUpdateFailed$ = hub.on(ManufacturerPriceUpdateStatus.PricingUpdateFailed).pipe(
           map(() => {
             return new PricingUpdateFailed();
           })
@@ -140,7 +143,7 @@ export class SummaryEffects {
       ofType(SummaryActionTypes.ManufacturerPricingUpdate),
       switchMap((action: any) => {
         return this.lineItemSummaryService
-          .manufacturerPricingUpdate(action.groupId, action.estimateId)
+          .manufacturerPricingUpdate(action.groupId, action.estimateId, action.acceptMockPriceUpdates)
           .pipe(map(() => ({ type: 'NO_ACTION' })));
       })
     )
