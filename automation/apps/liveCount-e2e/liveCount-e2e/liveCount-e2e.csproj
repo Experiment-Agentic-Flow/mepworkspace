@@ -311,6 +311,9 @@
     <None Update="TestData\AnnotationProperties.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\AreaAnnotationData\AreaAnnotationData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\AutoCount\AutoCountProperties.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -439,15 +442,6 @@
     </None>
     <None Update="TestData\TakeoffManager\TakeoffManagerGridColumns\TakeoffManagerGridColumnNames.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedArea\BasicDraw\Imperial.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedArea\BasicDraw\Metric.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedArea\UnlinkedAreaData.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\UnlinkedLength\AddToRun\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
