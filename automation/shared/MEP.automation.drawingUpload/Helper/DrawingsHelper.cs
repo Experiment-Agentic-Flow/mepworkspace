@@ -162,6 +162,18 @@ namespace MEP.automation.drawingUpload.Helper
       }
     }
 
+    public void UploadFromDocumentManagerToJob(string drawingName)
+    {
+      _drawingsPage.ClickAddDrawingsButton();
+      _waitHelper.PowerNap("large");
+      _drawingsPage.ClickRootFolder(0);
+      _waitHelper.PowerNap("large");
+      _drawingsPage.ClickFileItemLabel(0);
+      _waitHelper.PowerNap("large");
+      _drawingsPage.ClickAddDrawingsConfirmButton();
+      WaitForDrawingToBeUploaded(drawingName);
+    }
+
     public void WaitForDrawingToBeUploaded(string drawingName)
     {
       _drawingsPage.WaitForDrawingNameToBeVisible(drawingName);

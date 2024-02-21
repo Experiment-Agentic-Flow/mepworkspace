@@ -30,4 +30,20 @@
     <ProjectReference Include="..\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="ModelFiles\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="ModelFiles\ElementTest.ifc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ModelFiles\TeklaOneSlab.ifc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="ModelFiles\TeklaOneWall.ifc">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

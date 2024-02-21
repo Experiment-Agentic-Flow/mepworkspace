@@ -4,6 +4,7 @@
 <mep-toolbar id="contentListTreeActionToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
 <div class="separator"></div>
 <mep-manage-content-list
+  [categories]="categories"
   [isPopupVisible]="isManageListPopUpVisible"
   [selectedList]="selectedList"
   [isEditModeEnabled]="isEditModeEnabled"
@@ -70,6 +71,7 @@
     [attr.data-test-id]="cell.data.id"
     [attr.data-test-parentId]="cell.data.parentId"
     [attr.data-test-field]="cell.column.dataField"
+    [attr.data-test-isSeeded]="cell.data.isSeeded"
   >
     {{ setCellDescription(cell) }}
   </div>

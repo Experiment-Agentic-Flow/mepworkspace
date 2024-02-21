@@ -34,7 +34,6 @@ export interface IEnvironment {
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly distributorURI: string;
-  readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly trimbleConversionURI: string;
@@ -100,7 +99,7 @@ interface IEnvironmentFeatures {
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
   showCurrencySymbol: boolean;
-  showVendorCode: boolean;
+  showRelationsAdditionalColumns: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -135,7 +134,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectEcomURI = null;
   consumerURI = null;
   distributorURI = null;
-  relationshipManagerURI = null;
   contractorIntegrationURI = null;
   drawingConvertServerlessURI = null;
   trimbleConversionURI = null;

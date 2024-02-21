@@ -1,3 +1,4 @@
+using liveCount_e2e.Pages.Toasts;
 using liveCount_e2e.TestData.TakeoffManager.SelectAnnotation;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -17,14 +18,17 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"TestData/Toast/ToastMessages.json"));
+    private ToastsPage _toastsPage;
     private AnnotationSelectionCoordinates annotationSelectionCoordinates = JsonConvert.DeserializeObject<AnnotationSelectionCoordinates>(File.ReadAllText(@"../../../TestData/TakeoffManager/SelectAnnotation/AnnotationSelectionCoordinates.json"));
 
     public DeleteTakeoffItemStepDefinitions(
       TakeoffManagerTablePage takeoffManagerTablePage,
+      ToastsPage toastsPage,
       CanvasAnnotationHelper canvasAnnotationHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
+      _toastsPage = toastsPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
@@ -39,9 +43,9 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
     [Then(@"the delete confirmation toast should be displayed")]
     public void ThenTheDeleteConfirmationToastShouldBeDisplayed()
     {
-      _takeoffManagerTablePage.WaitForVisibilityOfToastMessage();
-      Assert.Equal(_toastMessages.TakeoffItemDelete, _takeoffManagerTablePage.ReturnToastMessage());
-      _takeoffManagerTablePage.WaitForInvisibilityOfToastMessage();
+      _toastsPage.WaitForVisibilityOfToastMessage();
+      Assert.Equal(_toastMessages.TakeoffItemDelete, _toastsPage.ReturnToastMessage());
+      _toastsPage.WaitForInvisibilityOfToastMessage();
     }
 
     [When(@"clicks the delete button")]

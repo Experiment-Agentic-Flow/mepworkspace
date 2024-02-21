@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SysqueOptionLineVM } from '../../models/sysque-option-line-vm';
 
@@ -7,20 +11,21 @@ import { SysqueOptionLineVM } from '../../models/sysque-option-line-vm';
   styleUrls: ['./sysque-options-line.component.scss'],
 })
 export class SysqueOptionsLineComponent {
-  expandedItem: any = null;
+  expandedItem: SysqueOptionLineVM = null;
   @Input() sysqueOption: SysqueOptionLineVM[];
   @Output() expanded: boolean;
   @Output() enabled: boolean;
-  @Output() itemToggled = new EventEmitter<any>();
-  items: any[] = [];
+  @Output() itemToggled = new EventEmitter<SysqueOptionLineVM>();
+  @Output() switchClicked = new EventEmitter<SysqueOptionLineVM>();
+  items: SysqueOptionLineVM[] = [];
 
   ngOnInit(): void {
     for(let value of this.sysqueOption){
-      this.items.push({title: value.title, content: value.content, expanded: value.expended, enabled: value.enabled});
+      this.items.push({title: value.title, content: value.content, expanded: value.expanded, enabled: value.enabled});
     }
   }
 
-  toggleItem(item: any): void {
+  toggleItem(item: SysqueOptionLineVM): void {
     if (!item.enabled) {
         this.expandedItem.expanded = false;
         return;
@@ -46,5 +51,9 @@ export class SysqueOptionsLineComponent {
     }
 
     this.itemToggled.emit(item);
+  }
+
+  onSwitchClick(item: SysqueOptionLineVM): void {
+    this.switchClicked.emit(item);
   }
 }

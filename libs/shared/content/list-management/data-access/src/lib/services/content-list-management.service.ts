@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ContentList, ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
@@ -9,16 +9,17 @@ import { map } from 'rxjs/operators';
 export class ContentListManagementService {
   constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) {}
 
-  checkListExists(description: string, parentId: string = undefined): Observable<boolean> {
-    const queryParams = new URLSearchParams();
-    queryParams.append('description', description);
+  checkListExists(description: string, categories: string[], parentId: string = undefined): Observable<boolean> {
+    let queryParams = new HttpParams().set('description', description);
+    categories.forEach((category) => (queryParams = queryParams.append('categories', category)));
+
     if (parentId) {
-      queryParams.append('parentId', parentId);
+      queryParams = queryParams.append('parentId', parentId);
     }
 
-    return this.httpClient.get<boolean>(
-      `${this.listManagementBaseURI}/contentlist/lists/listexists?${queryParams.toString()}`
-    );
+    return this.httpClient.get<boolean>(`${this.listManagementBaseURI}/contentlist/lists/listexists`, {
+      params: queryParams,
+    });
   }
 
   addContentList(categories: string[], contentList: ContentList) {
@@ -55,10 +56,10 @@ export class ContentListManagementService {
     return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`);
   }
 
-  moveList(listId: string, newParentId: string): Observable<boolean> {
+  moveList(listId: string, newParentId: string): Observable<void> {
     const body = [{ op: 'replace', path: '/parentId', value: newParentId }];
 
-    return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
+    return this.httpClient.patch<void>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
   }
 
   renameList(listId: string, newDescription: string): Observable<boolean> {

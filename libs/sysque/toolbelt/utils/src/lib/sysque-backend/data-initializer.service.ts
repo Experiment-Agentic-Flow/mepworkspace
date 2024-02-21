@@ -56,8 +56,8 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetRootPath);
     return of(result);
   }
-  getDockVariables(systemName: any) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetDockableVariable, [systemName]);
+  getHangerAndClearanceValues(systemName: any) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetHangerAndClearanceValues, [systemName]);
     return of(result as boolean[]);
   }
 
@@ -66,7 +66,7 @@ export class DataInitializerService {
     return of(result as string[]);
   }
   InitializeProjectList(systemName: string): Observable<string[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectList, [systemName]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectList);
     return of(result as string[]);
   }
 
@@ -80,8 +80,8 @@ export class DataInitializerService {
     return of({ value: result });
   }
 
-  getSystemType(systemName: string) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetSystemsType, [systemName]);
+  CheckPanelSystem(systemName: string) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.CheckPanelSystem, [systemName]);
     return of({ value: result });
   }
 
