@@ -50,7 +50,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   userId: string = undefined;
   selectedEstimateId: string;
   selectedEstimateName: string;
-  projectId$ = this.estimatesFacade.selectedEstimate$.pipe(map((estimate) => estimate.projectId));
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([

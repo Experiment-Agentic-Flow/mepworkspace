@@ -43,7 +43,6 @@
       [wrapperAttr]="{ class: 'request-access-dialog' }"
     >
       <mep-request-connect-access
-        [projectId]="projectId$ | async"
         (close)="toggleAddDrawingModal()"
       ></mep-request-connect-access>
     </dx-popup>

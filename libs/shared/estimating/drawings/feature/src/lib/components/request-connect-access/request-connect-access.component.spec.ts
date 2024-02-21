@@ -11,12 +11,9 @@ describe('RequestConnectAccessComponent', () => {
     projectsFacade = jasmine.createSpyObj('ProjectsFacade', ['requestAccess']);
 
     await TestBed.configureTestingModule({
-      declarations: [ RequestConnectAccessComponent ],
-      providers: [
-        { provide: ProjectsFacade, useValue: projectsFacade }
-      ]
-    })
-    .compileComponents();
+      declarations: [RequestConnectAccessComponent],
+      providers: [{ provide: ProjectsFacade, useValue: projectsFacade }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -27,16 +24,6 @@ describe('RequestConnectAccessComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call requestAccess on ProjectsFacade when requestAccessConnectProject is called', () => {
-    component.projectId = 'testProjectId';
-    spyOn(component.close, 'emit');
-
-    component.requestAccessConnectProject();
-
-    expect(projectsFacade.requestAccess).toHaveBeenCalledWith('testProjectId');
-    expect(component.close.emit).toHaveBeenCalled();
   });
 
   it('should emit close event when onClose is called', () => {

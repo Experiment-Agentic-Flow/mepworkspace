@@ -27,7 +27,7 @@ describe('ProjectsFacade', () => {
     selectedProject: undefined,
     filesAndFolders: [],
     address: undefined,
-    loaded:false
+    loaded: false,
   };
 
   let actions$: ReplaySubject<any>;
@@ -124,17 +124,6 @@ describe('ProjectsFacade', () => {
     subject.getProject(projectId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.getProject(projectId));
-  });
-
-  it('requestAccess should dispatch a requestAccess action', () => {
-    const projectId = 'projectId';
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ProjectsFacade);
-
-    subject.requestAccess(projectId);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.requestAccess(projectId));
   });
 
   it('selectProject should dispatch a selectProject action', () => {

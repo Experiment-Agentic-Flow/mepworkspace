@@ -59,8 +59,4 @@ export class ProjectsService {
   getConnectLicenses() {
     return this.httpClient.get<ConnectLicense[]>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
   }
-
-  requestAccess(projectId: string) {
-    return this.httpClient.post<void>(`${this.projectConfig.connectURI}/projects/${projectId}/access`, {});
-  }
 }
