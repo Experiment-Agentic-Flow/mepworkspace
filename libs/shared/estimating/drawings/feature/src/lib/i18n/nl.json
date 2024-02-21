@@ -1,117 +1,148 @@
 {
-  "save": "Save",
-  "create": "Create",
-  "cancel": "Cancel",
+  "save": "Opslaan",
+  "create": "Aanmaken",
+  "cancel": "Annuleren",
   "drawings": {
-    "deleteDrawing": "Delete drawing",
-    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "cannotDeleteHeader": "Unable to delete drawing",
-    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
-    "dragAndDrop": "Drag and drop your files here OR",
-    "browseFiles": "Browse files",
-    "searchByDrawingName": "Search by drawing name",
-    "uploaded": "Uploaded",
-    "takeOffWithDrawings": "Takeoff with drawings",
-    "takeOffWithoutDrawings": "Takeoff without drawings",
-    "continue": "Continue",
-    "selectSystems": "Next: Systems",
-    "nextTakeOff": "Next: Begin Takeoff",
-    "noScaleSet": "No Scale Set"
+    "deleteDrawing": "Tekening verwijderen",
+    "cannotDeleteMessage": "U kunt deze tekening niet uit deze calculatie verwijderen, omdat er al hoeveelheden of annotaties zijn die zijn geassocieerd met deze tekening.",
+    "cannotDeleteHeader": "Niet in staat om tekening te verwijderen",
+    "sureToDelete": "Weet u zeker dat u de tekening wilt verwijderen \"{{drawingName}}\" ?",
+    "dragAndDrop": "Sleep je bestanden hier of",
+    "browseFiles": "Bestanden doorbladeren",
+    "searchByDrawingName": "Op tekeningnaam zoeken",
+    "uploaded": "Geüpload",
+    "takeOffWithDrawings": "Hoeveelheden bepalen met tekeningen",
+    "takeOffWithoutDrawings": "Hoeveelheden bepalen zonder tekeningen",
+    "continue": "Doorgaan",
+    "selectSystems": "Volgende: Systemen",
+    "nextTakeOff": "Volgende: Start hoeveelheden bepalen",
+    "noScaleSet": "Geen schaal ingesteld"
   },
   "takeoff": {
-    "uploadNewDrawing": "Upload new drawing",
-    "drawingScaleMessage": "You must set your drawing scale before you ",
-    "canBeginTakeoff": "can begin takeoff",
-    "manageDrawingList": "Manage drawing list",
-    "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
-    "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
+    "uploadNewDrawing": "Nieuwe tekening uploaden",
+    "drawingScaleMessage": "U moet uw schaal instellen voordat u",
+    "canBeginTakeoff": "kan beginnen met het bepalen van hoeveelheden",
+    "manageDrawingList": "Tekeningenlijst beheren",
+    "annotateOnDrawingMessage": "U kunt op elk moment annoteren op de tekening, zonder uw schaal in te stellen.",
+    "customDrawingNotification": "Klik om een ​​afstand op de tekening te tekenen. Voer de dimensie van de bekende lengte in.",
     "footer": {
-      "unableToRotate": "Unable to rotate drawing because there are annotations, takeoffs or the drawing has been compared against another",
-      "rotateLeft": "Rotate Left",
-      "rotateRight": "Rotate Right"
+      "unableToRotate": "Het is niet mogelijk om de tekening te roteren omdat er annotaties of hoeveelheden bepaald zijn, of de tekening is al vergeleken met een andere tekening",
+      "rotateLeft": "Draai naar links",
+      "rotateRight": "Draai naar rechts"
     },
     "drawingPopup": {
-      "uploadYourDrawings": "Upload your drawings",
-      "addDrawing": "Add a Drawing",
-      "drawingName": "Drawing Name",
+      "uploadYourDrawings": "Upload uw tekeningen",
+      "addDrawing": "Tekening toevoegen",
+      "drawingName": "Tekeningnaam",
       "drawingCode": "Code",
-      "drawingNameRequired": "Drawing Name is required",
-      "deleteDrawing": "Delete Drawing",
-      "noDrawing": "No Drawings",
-      "uniqueDrawingName": "This drawing Name & Code have already been used",
-      "removeDrawing": "Remove Drawing",
-      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
-      "removeSavedDrawingFirstPart": "You cannot remove drawing",
-      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
+      "drawingNameRequired": "Tekennaam is vereist",
+      "deleteDrawing": "Tekening verwijderen",
+      "noDrawing": "Geen tekeningen",
+      "uniqueDrawingName": "Deze tekeningnaam en -code zijn al gebruikt",
+      "removeDrawing": "Tekening verwijderen",
+      "removeInUseDrawing": "U kunt deze tekening niet verwijderen omdat er al hoeveelheden gelinkt zijn aan deze tekening.",
+      "removeSavedDrawingFirstPart": "U kunt tekening niet verwijderen",
+      "removeSavedDrawingSecondPart": "omdat er al hoeveelheden gelinkt zijn aan deze tekening."
     },
     "drawingScale": {
-      "chooseAScale": "Choose a Scale",
-      "setScale": "Set Scale",
-      "or": "- OR -",
-      "drawScale": "Draw Scale",
-      "dimension": "Dimension",
-      "noScale": "No Scale",
-      "unitOfMeasurement": "Unit of Measurement",
-      "isometricScaleName": "Not To Scale / Isometric",
+      "chooseAScale": "Kies een schaal",
+      "setScale": "Schaal instellen",
+      "or": "- OF -",
+      "drawScale": "Schaal tekenen",
+      "dimension": "Afmeting",
+      "noScale": "Geen schaal",
+      "unitOfMeasurement": "Mee eenheid",
+      "isometricScaleName": "Niet op schaal / isometrisch",
       "meters": "Meter",
-      "feet": "Feet"
+      "feet": "Voet"
     }
+  },
+  "noDrawingList": {
+    "title": "Er zijn geen tekeningen om weer te geven!",
+    "messageAddDrawings": "Klik op Tekeningen toevoegen om uw eerste tekening aan deze lijst toe te voegen.",
+    "messageUploadDrawings": "Klik op Tekeningen uploaden om uw eerste tekening aan deze lijst toe te voegen."
   },
   "newDrawingList": {
     "download": "Download",
-    "name": "Name",
+    "name": "Naam",
     "status": "Status",
-    "scale": "Scale",
-    "uploaded": "Uploaded",
-    "uploadDrawing": "Upload Drawing",
-    "addDrawings": "Add Drawings",
-    "allDrawings": "All Drawings",
-    "unmanagedDrawings": "Unmanaged Drawings",
-    "dateFormat": "MM/dd/yyyy",
-    "search": "Search",
-    "drawingNameRequired": "Drawing name is required",
-    "noScaleSelected": "No Scale Selected",
-    "uniqueNameValidation": "Please enter a unique drawing name",
+    "scale": "Schaal",
+    "uploaded": "Geüpload",
+    "uploadDrawing": "Tekening uploaden",
+    "addDrawings": "Tekeningen toevoegen",
+    "addDrawingsModalTitle": "Tekeningen toevoegen",
+    "addFromFile": "Documentmanager",
+    "allDrawings": "Alle tekeningen",
+    "unmanagedDrawings": "Onbeheerde tekeningen",
+    "upload": "Uploaden",
+    "addDrawingsTo": "Tekeningen toevoegen van de documentmanager aan",
+    "uploadDrawingsTo": "Upload tekeningen naar",
+    "uploadMore": "Meer uploaden",
+    "uploadAreaMessageTop": "Sleep bestanden hier",
+    "uploadAreaMessageSplit": "...of ",
+    "uploadAreaMessageBrowse": "blader",
+    "uploadAreaMessageBottom": "om te uploaden.",
+    "addDrawingsProjectAreaDescription": "Link deze job met een Trimble Connect project, of upload handmatig tekeningen van uw lokale machine.",
+    "selectProjects": "Selecteer project",
+    "selectProjectsDescription": "Om tekeningen te uploaden en ze te gebruiken voor het bepalen van hoeveelheden, moet u deze job associëren met een Trimble Connect-project. Wilt u een bestaand project kiezen of een nieuw project aanmaken?",
+    "createNew": "Nieuw aanmaken",
+    "selectExisting": "Bestaande selecteren",
+    "selectExistingProject": "Bestaand project selecteren",
+    "selectExistingProjectsDescription": "Kies het project waaraan u deze job wilt toevoegen.",
+    "beAwareOnlyProjectsSharedAreVisible": "Houd er rekening mee dat alleen de projecten die u zelf hebt aangemaakt, of degenen die met u zijn gedeeld, zichtbaar zullen zijn.",
+    "selectProject": "Selecteer project",
+    "searchTextForExistingProjects": "Zoeken",
+    "close": "Sluiten",
+    "canSelectMoreFiles": ". U kunt meer dan één bestand tegelijk selecteren.",
+    "afterUploading": ". Na het uploaden kunt u deze tekeningen organiseren in de documentmanager. U kunt meer dan één bestand tegelijk uploaden.",
+    "drawingName": "Tekeningnaam",
+    "drawingsSelected": "tekeningen geselecteerd",
+    "cancel": "Annuleren",
+    "dateFormat": "dd/mm/jjjj",
+    "search": "Zoeken",
+    "drawingNameRequired": "Tekeningnaam is vereist",
+    "noScaleSelected": "Geen schaal geselecteerd",
+    "uniqueNameValidation": "Voer een unieke tekeningnaam in",
     "drawingStatus": {
-      "none": "None",
-      "inProgress": "In Progress",
-      "complete": "Complete"
+      "none": "Geen",
+      "inProgress": "In uitvoering",
+      "complete": "Gereed"
     },
-    "editDrawingStatusError": "Failed to update the drawing status to ",
+    "editDrawingStatusError": "Kan de tekeningstatus niet bijwerken naar",
     "selectContextMenu": {
-      "all": "All",
-      "hasAnnotations": "Has Annotations"
+      "all": "Alle",
+      "hasAnnotations": "Heeft annotaties"
     },
-    "hasAnnotationsTitle": "This drawing contains takeoff annotations",
+    "hasAnnotationsTitle": "Deze tekening bevat annotaties voor het bepalen van hoeveelheden",
     "deleteDrawing": {
-      "ok": "Ok",
-      "cannotDeleteDrawing": "You cannot delete the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please delete all annotations from the drawing in order to delete the drawing"
+      "ok": "OK",
+      "cannotDeleteDrawing": "U kunt de geselecteerde tekening(en) niet verwijderen omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Verwijder alle annotaties van de tekening om de tekening te kunnen verwijderen"
     },
-    "setScale": "Set Scale",
+    "setScale": "Schaal instellen",
     "cannotSetScaleMultipleDrawings": {
-      "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
-      "OkButtonText": "Ok"
+      "message": "U kunt de schaal niet instellen voor de geselecteerde tekening(en) omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Deselecteer de tekeningen die annotaties bevatten om de schaal in te stellen voor meerdere tekeningen",
+      "OkButtonText": "OK"
     },
     "addDrawingsToNotInvitedProjectWarning": {
-      "title": "No Access to Trimble Connect Project",
-      "message": "You are trying to add drawings to a job that has been linked to a Trimble Connect Project. You do currently not have permission to add files to this project.",
-      "disclaimer": "Please contact the project administrators to invite you to this project. When you have been invited to this project then you will be able to add drawings.",
-      "OkButtonText": "Ok"
+      "title": "Geen toegang tot Trimble Connect project",
+      "message": "U probeert tekeningen toe te voegen aan een job die is gekoppeld aan een Trimble Connect project. U heeft momenteel geen toestemming om bestanden aan dit project toe te voegen.",
+      "disclaimer": "Neem contact op met de project administrators om u uit te nodigen voor dit project. Wanneer u voor dit project bent uitgenodigd, kunt u tekeningen toevoegen.",
+      "OkButtonText": "OK"
     }
   },
   "graphicalTakeoff": {
-    "filterList": "Filter list",
-    "searchDrawings": "Search Drawings",
+    "filterList": "Lijst filteren",
+    "searchDrawings": "Tekeningen zoeken",
     "footer": {
-      "scale": "Scale"
+      "scale": "Schaal"
     },
     "drawingScale": {
-      "noScale": "No Scale"
+      "noScale": "Geen schaal"
     },
-    "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings",
-    "isometricMultiPageWarningToast": "You cannot continue the run on an isometric scale drawing. Please select another drawing.",
-    "detachedWindowTooltip": "Open in new tab",
-    "noDrawing": "No drawing"
+    "upload": "Uploaden",
+    "uploadYourDrawingsModalTitle": "Uw tekeningen upploaden",
+    "isometricMultiPageWarningToast": "U kunt de run niet doortekenen op een tekening met isometrische schaal. Selecteer een andere tekening.",
+    "detachedWindowTooltip": "In nieuw tabblad openen ",
+    "noDrawing": "Geen tekening"
   }
 }
