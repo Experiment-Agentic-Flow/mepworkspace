@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { DistributorPriceAltCellTemplateComponent } from "../templates/distributor-price-alt-cell-template.component";
+import { DistributorPriceItemCellTemplateComponent } from "../templates/distributor-price-item-cell-template.component";
 
 @Injectable()
 export class PriceRequestListGridColumnDefinition {
@@ -16,9 +18,6 @@ export class PriceRequestListGridColumnDefinition {
      caption: this.translocoService.translate(`${this.translationBaseSelector}.job`),
      dataField: 'job',
      name: 'groupHeaderJob',
-     allowGrouping: true,
-     allowFiltering: true,
-     allowHeaderFiltering: true,
      columns: [this.id,this.branch,this.requestType,this.requested,this.contractor,this.requestedBy,this.priceColumn,this.items ],
    });
   }
@@ -115,9 +114,6 @@ export class PriceRequestListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.distributorPrice`),
       dataField: 'distributorPrice',
       name: 'groupHeaderDistributorPrice',
-      allowGrouping: true,
-      allowFiltering: true,
-      allowHeaderFiltering: true,
       columns: [ this.mainItem, this.altOnly, this.noPrice, this.noMatch, this.alt ],
     });
   }
@@ -130,7 +126,11 @@ export class PriceRequestListGridColumnDefinition {
     selectedFilterOperation: 'between',
     allowGrouping: true,
     allowFiltering: true,
-    allowHeaderFiltering: true
+    allowHeaderFiltering: true,
+    customCellTemplate: {
+      templateName: 'distributorPriceItemTemplate',
+      component: DistributorPriceItemCellTemplateComponent,
+    },
   });
 
   altOnly = createColumnOptions({
@@ -141,7 +141,11 @@ export class PriceRequestListGridColumnDefinition {
     selectedFilterOperation: 'between',
     allowGrouping: true,
     allowFiltering: true,
-    allowHeaderFiltering: true
+    allowHeaderFiltering: true,
+    customCellTemplate: {
+      templateName: 'distributorPriceItemTemplate',
+      component: DistributorPriceItemCellTemplateComponent,
+    },
   });
 
   noPrice = createColumnOptions({
@@ -152,7 +156,11 @@ export class PriceRequestListGridColumnDefinition {
     selectedFilterOperation: 'between',
     allowGrouping: true,
     allowFiltering: true,
-    allowHeaderFiltering: true
+    allowHeaderFiltering: true,
+    customCellTemplate: {
+      templateName: 'distributorPriceItemTemplate',
+      component: DistributorPriceItemCellTemplateComponent,
+    },
   });
 
   noMatch = createColumnOptions({
@@ -163,13 +171,21 @@ export class PriceRequestListGridColumnDefinition {
     selectedFilterOperation: 'between',
     allowGrouping: true,
     allowFiltering: true,
-    allowHeaderFiltering: true
+    allowHeaderFiltering: true,
+    customCellTemplate: {
+      templateName: 'distributorPriceItemTemplate',
+      component: DistributorPriceItemCellTemplateComponent,
+    },
   });
 
   alt = createColumnOptions({
     caption: this.translocoService.translate(`${this.translationBaseSelector}.alt`),
     dataField: 'alt',
     name: 'alt',
+    customCellTemplate: {
+      templateName: 'distributorPriceAltTemplate',
+      component: DistributorPriceAltCellTemplateComponent,
+    },
   });
 
 }
