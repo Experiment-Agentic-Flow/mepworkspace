@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
@@ -65,7 +65,10 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     isHanger: '',
     isSysQueConnectOn: false,
     offSetType: '',
-    bendType: ''
+    bendType: '',
+    defaultFor: '',
+    position: '',
+    specId: ''
   };
   component: {};
 
@@ -255,7 +258,10 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      defaultFor: '',
+      position: '',
+      specId: ''
     }
     return itemAdedd;
   }

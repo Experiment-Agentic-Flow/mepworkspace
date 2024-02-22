@@ -261,7 +261,10 @@ describe('ResultContainerComponent', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      defaultFor: '',
+      position: '',
+      specId: ''
     };
 
     const item = component.setItemProperties();

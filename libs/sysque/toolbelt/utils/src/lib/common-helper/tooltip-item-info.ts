@@ -9,7 +9,7 @@ export class TooltipItemInfo {
       { header: 'FittingType', value: fittingItem.fittingType, valueAsArray: [] },
       { header: 'Angle', value: fittingItem.angle, valueAsArray: [] },
       { header: 'Connectors', value: fittingItem.connectors, valueAsArray: [] },
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
+      { header: 'Position', value: fittingItem.position, valueAsArray: [] },
       { header: 'Manufacturer', value: fittingItem.manufacturer, valueAsArray: [] },
       { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray: [] },
       { header: 'Shape', value: fittingItem.shape, valueAsArray: [] },

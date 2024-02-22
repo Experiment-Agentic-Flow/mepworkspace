@@ -1,55 +1,55 @@
 {
   "autoRenameSnapshotSelectionPanel": {
-    "title": "Auto Rename",
-    "drawingNameTitle": "Drawing Name",
-    "drawingNameDescription": "Highlight the drawing name on your document",
-    "sheetNumberTitle": "Sheet Number",
-    "sheetNumberDescription": "Highlight the sheet number on your document",
-    "edit": "Edit Selection",
-    "continue": "Continue",
-    "cancel": "Cancel"
+    "title": "Automatisch hernoemen",
+    "drawingNameTitle": "Tekeningnaam",
+    "drawingNameDescription": "Markeer de tekennaam op uw document",
+    "sheetNumberTitle": "Bladnummer",
+    "sheetNumberDescription": "Markeer het bladnummer op uw tekening",
+    "edit": "Selectie bewerken",
+    "continue": "Doorgaan",
+    "cancel": "Annuleren"
   },
   "autoRenameSelectDrawings": {
-    "title": "Select Drawings for Auto Rename",
-    "instructionalTextDescription": "Choose the folders or drawings you wish to run Auto Rename on.",
-    "instructionalTextNote": "*Note - all selected drawings need to have the same location for drawing names & sheet numbers.",
-    "continue": "Continue",
-    "cancel": "Cancel",
+    "title": "Selecteer tekeningen voor automatische hernoemen",
+    "instructionalTextDescription": "Kies de mappen of tekeningen waarop u automatisch hernoemen wilt uitvoeren.",
+    "instructionalTextNote": "*OPMERKING - Alle geselecteerde tekeningen moeten dezelfde locatie hebben voor de tekeningnaam en bladnummer.",
+    "continue": "Doorgaan",
+    "cancel": "Annuleren",
     "grid": {
-      "drawingName": "Drawing Name",
-      "currentDrawing": "Current Drawing"
+      "drawingName": "Tekeningnaam",
+      "currentDrawing": "Huidige tekening"
     }
   },
   "drawingsRenameReview": {
-    "cancel": "Cancel",
-    "instructionalText": "Review the following findings for your drawing rename search. You can manually edit each drawing's name.",
-    "renameDrawings": "Rename Drawings",
-    "renameDrawingsFailure": "A problem occurred attempting to rename drawings",
-    "renameDrawingsSuccess": "Drawing names updated successfully",
-    "title": "Drawing Rename Review",
+    "cancel": "Annuleren",
+    "instructionalText": "Bekijk de volgende resultaten voor het hernoemen van uw tekeningen. U kunt de naam van elke tekening handmatig aanpassen.",
+    "renameDrawings": "Tekeningen hernoemen",
+    "renameDrawingsFailure": "Er is een probleem opgetreden bij hernoemen van tekeningen",
+    "renameDrawingsSuccess": "Tekeningnamen succesvol bijgewerkt",
+    "title": "Tekeninghernoeming controleren",
     "grid": {
-      "pencilTooltip": "Edit Proposed Name",
-      "saveEditTooltip": "Save Edit",
-      "cancelEditTooltip": "Cancel Edit",
-      "noValueValidationMessage": "A name must be entered",
-      "duplicateValueValidationMessage": "Duplicate name, please update",
-      "originalName": "Original Name",
-      "nameBasedOnSearch": "Name Based on Search",
-      "nameNotDetected": "Name not detected"
+      "pencilTooltip": "Voorgestelde naam bewerken",
+      "saveEditTooltip": "Wijziging opslaan",
+      "cancelEditTooltip": "Wijziging annuleren",
+      "noValueValidationMessage": "Een naam moet worden ingevoerd",
+      "duplicateValueValidationMessage": "Dubbele naam. Wijzig a.u.b.",
+      "originalName": "Originele naam",
+      "nameBasedOnSearch": "Op basis van naam zoeken",
+      "nameNotDetected": "Naam niet gedetecteerd"
     },
-    "noDrawingsSelected": "No drawings selected",
-    "drawingSelected": "1 drawing selected",
-    "drawingsSelected": "{{ count }} drawings selected",
-    "noErrors": "No errors",
-    "error": "1 error",
-    "errors": "{{ count }} errors",
-    "progressIndicator": "Detecting drawing names - {{ count }}%"
+    "noDrawingsSelected": "Geen tekeningen geselecteerd",
+    "drawingSelected": "1 tekening geselecteerd",
+    "drawingsSelected": "{{ count }} tekeningen geselecteerd",
+    "noErrors": "Geen fouten",
+    "error": "1 fout",
+    "errors": "{{ count }} fouten",
+    "progressIndicator": "Tekeningnamen detecteren - {{ count }}%"
   },
   "selectSnapshot": {
     "toast": {
-      "cancelButton": "Cancel",
-      "drawingNameContent": "Highlight the drawing name you wish to use for Auto Rename",
-      "sheetNumberContent": "Highlight the sheet number you wish to use for Auto Rename "
+      "cancelButton": "Annuleren",
+      "drawingNameContent": "Markeer de tekeningnaam die u wilt gebruiken voor automatische hernoemen",
+      "sheetNumberContent": "Markeer het bladnummer dat u wilt gebruiken voor automatische hernoeming"
     }
   }
 }
