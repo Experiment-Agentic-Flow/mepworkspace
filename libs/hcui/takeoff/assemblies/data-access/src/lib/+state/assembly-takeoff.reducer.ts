@@ -48,12 +48,24 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyType: action.assembly.assemblyType,
     annotationGroupId: action.assembly.annotationGroupId,
     assemblyItems: action.assembly.items.map((item) => {
-      let totalQuantity = 0;
-      if (typeof action.assembly.count === "number" && ! Number.isNaN(action.assembly.count)) {
-        totalQuantity = (item.quantity * action.assembly.count) / item.frequency;
-      } else {
-        totalQuantity = 0;
+      let totalQuantity = item.totalQuantity ?? 0;
+
+      if (item.measureType === ItemMeasureType.Count) {
+        if (typeof action.assembly.count === "number" && !Number.isNaN(action.assembly.count)) {
+          totalQuantity = (item.quantity * action.assembly.count) / item.frequency;
+        } else {
+          totalQuantity = 0;
+        }
       }
+      
+      if (item.measureType === ItemMeasureType.Length) {
+        if (typeof action.assembly.length === "number" && !Number.isNaN(action.assembly.length)) {
+          totalQuantity = (item.quantity * action.assembly.length) / item.frequency;
+        } else {
+          totalQuantity = 0;
+        }
+      }
+      
       return {
         ...item,
         totalQuantity: totalQuantity,
