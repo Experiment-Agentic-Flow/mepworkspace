@@ -63,7 +63,7 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#buttonAddItem'));
 
       expect(addSelectedButton).not.toBeNull();
     });
@@ -83,7 +83,7 @@ describe('ActionPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#buttonAddItem'));
 
       expect(addSelectedButton).toBeTruthy();
     });
@@ -103,7 +103,7 @@ describe('ActionPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#buttonAddItem'));
 
       expect(addSelectedButton).toBeFalsy();
     });
@@ -114,7 +114,7 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#buttonAddItem'));
 
       expect(addSelectedButton).not.toBeNull();
       expect(addSelectedButton.properties.disabled).toBeTruthy();
@@ -138,7 +138,7 @@ describe('ActionPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#buttonAddItem'));
 
       expect(addSelectedButton.nativeElement.textContent.trim()).toBeTruthy();
     });
@@ -160,7 +160,7 @@ describe('ActionPanelComponent', () => {
       };
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#buttonAddItem'));
 
       expect(addSelectedButton.nativeElement.textContent.trim()).toEqual('custom-action-text');
     });
@@ -183,7 +183,7 @@ describe('ActionPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item')).nativeElement;
+      const addSelectedButton = fixture.debugElement.query(By.css('#buttonAddItem')).nativeElement;
 
       spyOn(subject.addItem, 'emit');
 
@@ -210,7 +210,7 @@ describe('ActionPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item'));
+      const createNewItemButton = fixture.debugElement.query(By.css('#buttonCreateNewItem'));
 
       expect(createNewItemButton).toBeTruthy();
     });
@@ -230,7 +230,7 @@ describe('ActionPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item'));
+      const createNewItemButton = fixture.debugElement.query(By.css('#buttonCreateNewItem'));
 
       expect(createNewItemButton).toBeFalsy();
     });
@@ -251,7 +251,7 @@ describe('ActionPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item')).nativeElement;
+      const createNewItemButton = fixture.debugElement.query(By.css('#buttonCreateNewItem')).nativeElement;
 
       spyOn(subject.createItem, 'emit');
 
