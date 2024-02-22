@@ -13,8 +13,8 @@ Scenario: Create a Favorites List
   Then the new list is created
 
 Examples:
-  | regionIndustry | MyContent  |
-  | USElec         | false      |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
 Scenario: Delete all Favorites List
   Given the estimator for <regionIndustry> has logged in
