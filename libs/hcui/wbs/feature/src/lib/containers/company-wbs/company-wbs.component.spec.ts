@@ -43,6 +43,12 @@ describe('CompanyWbsComponent', () => {
       getRegionalWbsReferenceDataByTier() { },
     };
 
+    const translocoServiceStub = {
+      translate() {
+        return <any>'WorkBreakdown';
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [CompanyWbsComponent, WbsCategoryGridComponentStub],
       providers: [
@@ -67,6 +73,7 @@ describe('CompanyWbsComponent', () => {
           providers: [
             { provide: WbsCategoryGridConfig, useValue: gridConfigStub },
             { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
+            { provide: TranslocoService, useFactory: () => translocoServiceStub },
           ],
         },
       })
@@ -130,7 +137,7 @@ describe('CompanyWbsComponent', () => {
         region: 'UK',
         tier: Tier.Pro,
         treeId: 'treeId',
-        treeName: 'WorkBreakdown',
+        treeName: 'WorkBreakdown1',
       },
       <WbsReferenceData>{
         color: 'red',
@@ -140,7 +147,7 @@ describe('CompanyWbsComponent', () => {
         region: 'UK',
         tier: Tier.Pro,
         treeId: 'treeId',
-        treeName: 'WorkBreakdown1',
+        treeName: 'WorkBreakdown2',
       },
     ];
 
@@ -167,11 +174,18 @@ describe('CompanyWbsComponent', () => {
 
     fixture.detectChanges();
 
-    const wbsList: { id: string; name: string; industry: DiscriminatorIndustry }[] = wbsReferenceData.map((wbs) => ({
-      id: wbs.id,
-      name: wbs.treeName,
-      industry: wbs.industry as DiscriminatorIndustry
-    }));
+    const wbsList: { id: string; name: string; industry: DiscriminatorIndustry }[] = [
+      {
+        id: 'id',
+        name: 'WorkBreakdown',
+        industry: DiscriminatorIndustry.Electrical
+      },
+      {
+        id: 'id',
+        name: 'WorkBreakdown',
+        industry: DiscriminatorIndustry.Mechanical
+      }
+    ];
 
     expect(component.gridOptions).toBeDefined();
     expect(component.wbsList).toEqual(wbsList);
