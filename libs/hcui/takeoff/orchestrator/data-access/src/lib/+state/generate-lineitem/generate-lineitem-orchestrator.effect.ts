@@ -15,6 +15,7 @@ import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
@@ -22,6 +23,7 @@ export class GenerateLineItemOrchestratorEffects {
   constructor(
     private actions$: Actions,
     private coreTakeoffFacade: CoreTakeoffFacade,
+    private libraryTakeoffFacade: LibraryTakeoffFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade,
     private takeoffWbsBuilderService: TakeoffWbsBuilderService,
     private stateService: TakeoffOrchestratorDataAccessStateServiceInterface
@@ -38,6 +40,7 @@ export class GenerateLineItemOrchestratorEffects {
       switchMap((action) => {
         return zip(
           this.coreTakeoffFacade.activeTakeoff$,
+          this.libraryTakeoffFacade.installationType$,
           this.stateService.currentAnnotation$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
@@ -45,10 +48,10 @@ export class GenerateLineItemOrchestratorEffects {
           this.automaticFittingsFacade.isFittingGenerationEnabled$,
           this.automaticFittingsFacade.fittingsSolutions$,
         ).pipe(take(1),
-          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended, isAutoFittingsEnabled, fittingsSolutions]) => {
+          map(([activeTakeoff, installationType, annotationGroup, drawing, estimateId, selectedNodesExtended, isAutoFittingsEnabled, fittingsSolutions]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
-              ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
+              ...mapToEstimateLineItem(activeTakeoff, installationType, drawing, estimateId, action.estimateLineItem),
               annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
               annotationProperties: {
                 annotationSourceName: annotationGroup?.sourceName

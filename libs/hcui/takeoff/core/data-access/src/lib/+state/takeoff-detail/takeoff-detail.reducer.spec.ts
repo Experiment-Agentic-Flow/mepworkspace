@@ -39,7 +39,6 @@ describe('TakeoffDetailReducer', () => {
         itemId: 'item-id',
         catalogNumber: 'catalog-number',
         itemType: 'item-type',
-        installationType: 'installation-type',
         manufacturer: 'manufacturer',
         isAssembly: true
       } as any;

@@ -74,7 +74,6 @@ export class LibraryTakeoffEffects {
             description: action.content.itemDescription,
             itemId: action.content.itemId,
             itemType: action.content.itemType,
-            installationType: action.content.installationType,
             measureType: action.content.measureType,
             manufacturer: action.content.manufacturerName,
           },

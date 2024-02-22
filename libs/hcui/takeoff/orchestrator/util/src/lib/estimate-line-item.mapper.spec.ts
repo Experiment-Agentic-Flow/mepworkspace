@@ -13,7 +13,6 @@ describe('Estimate Line Item Mapper', () => {
       description: 'description',
       itemId: 'item-id',
       itemType: 'item-type',
-      installationType: 'installation-type',
       manufacturer: 'manufacturer',
       pricing: <TakeoffPricing>{
         price: 3.89,
@@ -35,11 +34,16 @@ describe('Estimate Line Item Mapper', () => {
 
     const partialLineItem = { catalog: Catalog.Custom };
 
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+    const installationType = 'installation-type';
+
+    expect(mapToEstimateLineItem(activeTakeoff, installationType, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: '123456',
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
+        componentProperties: {
+          installationType: 'installation-type',
+        },
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
@@ -63,7 +67,6 @@ describe('Estimate Line Item Mapper', () => {
       description: 'description',
       itemId: 'item-id',
       itemType: 'item-type',
-      installationType: 'installation-type',
       manufacturer: 'manufacturer',
       pricing: <TakeoffPricing>{
         price: 3.89,
@@ -90,10 +93,15 @@ describe('Estimate Line Item Mapper', () => {
 
     const partialLineItem = { catalog: Catalog.Custom };
 
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+    const installationType = 'installation-type';
+
+    expect(mapToEstimateLineItem(activeTakeoff, installationType, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
+        componentProperties: {
+          installationType: 'installation-type',
+        },
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
@@ -155,7 +163,7 @@ describe('Estimate Line Item Mapper', () => {
       ],
     };
 
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+    expect(mapToEstimateLineItem(activeTakeoff, 'installation-type', drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: '123456',
         children: [
@@ -229,7 +237,7 @@ describe('Estimate Line Item Mapper', () => {
       ],
     };
 
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+    expect(mapToEstimateLineItem(activeTakeoff, 'installation-type', drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: '123456',
         children: [
@@ -291,11 +299,16 @@ describe('Estimate Line Item Mapper', () => {
 
     const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234' };
 
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+    const installationType = 'installation-type';
+
+    expect(mapToEstimateLineItem(activeTakeoff, installationType, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: 'Line_1234',
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
+        componentProperties: {
+          installationType: 'installation-type',
+        },
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
@@ -336,11 +349,16 @@ describe('Estimate Line Item Mapper', () => {
 
     const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234' };
 
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+    const installationType = 'installation-type';
+
+    expect(mapToEstimateLineItem(activeTakeoff, installationType, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: 'Line_1234',
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
+        componentProperties: {
+          installationType: 'installation-type',
+        },
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
