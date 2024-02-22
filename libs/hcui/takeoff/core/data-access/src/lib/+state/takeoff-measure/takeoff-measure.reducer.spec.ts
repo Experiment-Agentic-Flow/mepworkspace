@@ -270,6 +270,19 @@ describe('TakeoffMeasureReducer', () => {
     });
   });
 
+  describe('takeoffContentLoadingForLinking', () => {
+    it('should set is in linking mode', () => {
+      const result = takeoffMeasureReducer(
+        state,
+        CoreTakeoffAction.contentLoadingForLinking({ catalog: '', itemId: '' })
+      );
+
+      let expectedResult = { ...initialMeasureState, isInLinkingMode: true };
+
+      expect(result).toEqual(jasmine.objectContaining(expectedResult));
+    });
+  });
+
   describe('takeoffDetailsLoaded', () => {
     it('should update the measure type without length and count', () => {
       const result = takeoffMeasureReducer(

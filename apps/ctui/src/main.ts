@@ -55,9 +55,8 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssembliesConfigService,
-  AssetManagerConfig,
   SharedAssembliesDataAccessModule,
-} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
@@ -211,10 +210,6 @@ bootstrapApplication(AppComponent, {
     },
     {
       provide: AssetManagerConfigOld,
-      useFactory: () => new AssetManager(environment.assetURI, environment.topazDiscoveryURI),
-    },
-    {
-      provide: AssetManagerConfig,
       useFactory: () => new AssetManager(environment.assetURI, environment.topazDiscoveryURI),
     },
     { provide: SharedAssembliesStateServiceInterfaceOld, useExisting: CtuiAssembliesStateServiceOld },

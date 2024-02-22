@@ -46,12 +46,111 @@ export class GlobalConstants {
     public static PROJECT_LIST: string = "projectList";
     public static SCOPE: string = "scope";
 
+    //#region Annotation Settings data
+    
+    //local storage keys for annotation settings
+    // all data from xml file
+    public static ANNOTATION_SETTINGS_DATA_FROM_XML_NAME: string = "annotationSettingsDataFromXML";
+
+    public static GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "GetAnnotationSettingsInfo";
+    public static SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "SaveAnnotationSettingsInfo";
+    public static GET_DISPLAY_UNITS_METHOD_NAME: string = "GetDisplayUnits";
+    public static GET_TAG_LOCATION_PATH_METHOD_NAME: string = "GetTagLocationPath";
+
+    // cable tray data selections from local storage
+    public static CABLE_TRAY_SIZE_DATA_SELECTION_NAME = 'cableTraySizeDataSelection';
+    public static CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME = 'cableTrayElevationDataSelection';
+    public static CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME = 'cableTrayItemNumberDataSelection';
+    public static CABLE_TRAY_SPOOL_DATA_SELECTION_NAME = 'cableTraySpoolDataSelection';
+
+    // conduit data selections from local storage
+    public static CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME = 'conduitSettingsSizeDataSelection';
+    public static CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME = 'conduitSettingsElevationDataSelection';
+    public static CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME = 'conduitSettingsItemNumberDataSelection';
+    public static CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME = 'conduitSettingsSpoolDataSelection';
+
+    //tag states from local storage
+    public static CABLE_TRAY_TAGS_STATE = "cableTrayTagsState";
+    public static CONDUIT_SETTINGS_TAGS_STATE = "conduitSettingsTagsState";
+   
+
+    // annotation settings tab names
+    public static CONDUIT_SETTINGS_TAB_NAME: string = "ConduitSettings";
+    public static CABLE_TRAY_TAB_NAME: string = "CableTray";
+
+    // annotation settings tag label names
+    public static SIZE_TAG_NAME: string = "Size Tag";
+    public static ELEVATION_TAG_NAME: string = "Elevation Tag";
+    public static ITEM_NUMBER_TAG_NAME: string = "Item Number Tag";
+    public static SPOOL_TAG_NAME: string = "Spool Tag";
+
+    // annotation settings names from xml
+    public static SIZE_ANNOTATION_NAME: string = "Size";
+    public static ELEVATION_ANNOTATION_NAME: string = "Elevation";
+    public static ITEM_NUMBER_ANNOTATION_NAME: string = "Item No";
+    public static SPOOL_ANNOTATION_NAME: string = "Spool";
+
+    // annotation settings placement label names
+    public static PLACEMENT_LABEL: string = "Placement";
+    public static DEFAULT: string = "Default";
+    public static ABOVE: string = "Above";
+    public static CENTER: string = "Center";
+    public static BELOW: string = "Below";
+
+    // annotation settings offset label names
+    public static OFFSET_LABEL: string = "Offset";
+    public static X_OFFSET: string = "X-Offset";
+    public static Y_OFFSET: string = "Y-Offset";
+
+    // annotation settings occurrence label names
+    public static OCCURRENCE_LABEL: string = "Occurrence";
+    public static AT_SIZE_CHANGE: string = "At Size Change";
+    public static AT_ELEVATION_CHANGE: string = "At Elevation Change";
+    public static UPON_SIZE_OR_DIRECTION_CHANGE: string = "Upon Size or Direction Change";
+    public static PER_SPOOL: string = "Per Spool";
+
+    // annotation settings occurrence label names from xml
+    public static DIRECTION: string = "Direction";
+    public static SIZE_CHANGE: string = "Size Change";
+    public static ELEVATION_CHANGE: string = "Elevation Change";
+    public static ONE_ITEM: string = "One Item";
+
+    // annotation settings properties label names
+    public static PROPERTIES_LABEL: string = "Properties";
+    public static SHOW_LEADER: string = "Show Leader";
+    public static HORIZONTAL_TEXT: string = "Horizontal Text";
+    public static SHOW_BORDER: string = "Show Border";
+
+    // from xml file
+    public static TRUE: string = "True";
+    public static FALSE: string = "False";
+
+    // annotation settings ignore straights under label names
+    public static IGNORE_STRAIGHTS_LABEL: string = "Ignore straights under";
+
+    // annotation settings location label names
+    public static SIZE_LOCATION_LABEL: string = "Size Tag Location";
+    public static ELEVATION_LOCATION_LABEL: string = "Elevation Tag Location";
+    public static ITEM_NUMBER_LOCATION_LABEL: string = "Item Number Tag Location";
+    public static SPOOL_LOCATION_LABEL: string = "Spool Tag Location";
+
+
+    // annotation settings fitting location label names
+    public static SIZE_FITTING_LOCATION_LABEL: string = "Fitting Size Tag Location";
+    public static ELEVATION_FITTINGS_LOCATION_LABEL: string = "Fittings Elevation Tag Location";
+    public static ITEM_NUMBER_FITTINGS_LOCATION_LABEL: string = "Fittings Item Number Tag Location";
+    public static SPOOL_FITTINGS_LOCATION_LABEL: string = "Fittings Spool Tag Location";
+    //#endregion
+
+
 
     // System State Manager Keys
     public static Docked2Fitting: string = "FromDockedModeToAddFittingMode";
     public static Fitting2Docked: string = "FromAddFittingModeToDockedMode";
     public static Fitting2Manage: string = "FromFittingModeToManageMode";
     public static Manage2Fitting: string = "FromManageModeToAddFittingMode";
+    public static GetSystems: string    = "GetSystems";
+    public static HangerSpecification: string    = "hangerSpecifications";
 
     //Keys for message handler
     public static CheckCustomContentFamilies: string = "CheckIfMissingCustomFamilies";
@@ -67,7 +166,6 @@ export class GlobalConstants {
     public static ValidateSelection: string = 'ValidateSelection'
     public static InitializeData: string = 'InitializeData'
     public static ChangeDialogDimensions: string = 'ChangeDialogDimensions'
-    public static GetSystems: string = 'GetSystems'
     public static HangerSpecifications: string = 'hangerSpecifications'
     public static GetCategories: string = 'GetCategories'
     public static OnApplyClick: string = 'OnApplyClick'
@@ -86,6 +184,29 @@ export class GlobalConstants {
     public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
     public static rootPath: string= 'rootPath'
     public static SelectionExists: string = 'SelectionExists'
+    public static DownloadFitting: string = 'DownloadFitting'
+    public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
+    public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
+    public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
+    public static OnApplyShortcutsClick: string = 'OnApplyShortcutsClick'
+    public static LoadSystemModifiersKeys: string = 'LoadSystemModifiersKeys'
+    public static LoadSystem: string = 'LoadSystem'
+    public static OnImportClick: string = 'OnImportClick'
+    public static OnBrowseClick: string = 'OnBrowseClick'
+    public static ChangeHeight: string = 'ChangeHeight'
+    public static OnApplyButtonClick: string = 'OnApplyButtonClick'
+    public static OnToolBeltItemClick: string = 'OnToolBeltItemClick'
+    public static ShowWindow: string = 'ShowWindow'
+    public static OnCloseWindow: string = 'OnCloseWindow'
+    public static OnClosePopupAction: string = 'OnClosePopupAction'
+    public static GetCurateGroups: string = 'GetCurateGroups'
+    public static GetInstallTypes: string = 'GetInstallTypes'
+    public static GetManufacturers: string = 'GetManufacturers'
+    public static GetProductTypes: string = 'GetProductTypes'
+    public static GetSubProductTypes: string = 'GetSubProductTypes'
+    public static GetMaterialTypes: string = 'GetMaterialTypes'
+    public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
+    public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -97,6 +218,18 @@ export class GlobalConstants {
     public static Conduit : string = 'Conduit';
     public static FieldFabConduit: string = 'FieldFabConduit';
     
+    //Keys for right click menu options
+    public static DownloadLatestFitting: string = 'download latest fitting';
+    public static SetAsDefault: string = 'set as default';
+    public static RemoveDefault: string = 'remove default';
+
+    //Keys for messages
+    public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
+    public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
+    public static TitleForDefaultPosition: string = 'Setting default position';
+    public static BodyForUnavailableDefaultPosition: string = ' not available to set Default Position.';
+    public static BodyForNoSystemDef: string = 'No SystemDef available.';
+    public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
 }
 
 // map between routing and the dialog name

@@ -34,13 +34,13 @@ namespace sxui_e2e.Steps
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
+    private SetUpTearDownHelper _setupTearDownHelper;
     private Spinners _spinners;
-    private TearDownHelper _tearDownHelper;
 
     public PricingSteps(BomHelper bOMHelper, PricingHelper pricingHelper, BOMDetailPage bOMDetailPage, BOMListPage bOMListPage,
             PickSuppliersPage pickSuppliersPage, PricingAssertHelper pricingAssertHelper, ProjectHelper projectHelper,
             ScenarioContext scenarioContext, PricingResultsPage pricingResultsPage, PriceHelper pricingSupporter,
-            Spinners spinners, TearDownHelper tearDownHelper)
+            Spinners spinners, SetUpTearDownHelper setUpTearDownHelper)
     {
       _bOMHelper = bOMHelper;
       _pricingHelper = pricingHelper;
@@ -59,7 +59,7 @@ namespace sxui_e2e.Steps
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
       _pricingResultsPage = pricingResultsPage;
       _pricingSupporter = pricingSupporter;
-      _tearDownHelper = tearDownHelper;
+      _setupTearDownHelper = setUpTearDownHelper;
       _spinners = spinners;
     }
 
@@ -149,7 +149,7 @@ namespace sxui_e2e.Steps
     private void DeleteBOMDeleteProject()
     {
       _bOMDetailPage.ClickCheckbox(0);
-      _tearDownHelper.DeleteBomDeleteAllProjects();
+      _setupTearDownHelper.DeleteBomDeleteAllProjects();
     }
   }
 }

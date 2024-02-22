@@ -66,8 +66,8 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       Assert.False(_takeoffManagerTablePage.IsDeleteViewOptionEnabled());
     }
 
-    [When(@"clicks the Delete View button on the confirmation dialog")]
-    public void WhenClicksTheDeleteViewButtonOnTheConfirmationDialog()
+    [When(@"clicks the Delete View button in the confirmation dialog")]
+    public void WhenClicksTheDeleteViewButtonInTheConfirmationDialog()
     {
       _takeoffManagerTablePage.ClickDeleteViewButtonInConfirmationDialog();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();

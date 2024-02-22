@@ -24,6 +24,18 @@
                 {{loadingOptions!.current.maxValue | number: '1.2-2'}} A.</label>
         </div>
 
+        <!--True Power-->
+        <div class="modus-text-input" style="width:160px;" [ngClass]="{'disabled': !hasVoltage()}">
+          <div>
+            <label class="common-content-area-section-header-text">{{ getStringCalculatedTruePower() }}</label>
+          </div>
+          <div class="input-container medium" [ngClass]="{'error' : !isValidTruePower && hasVoltage()}">
+            <input id="truePower" name="calculatedTruePower" placeholder="True Power" [(ngModel)]="calculatedTruePower"
+              (change)="onUpdateTruePower()" />
+          </div>
+          <label *ngIf="!isValidTruePower && hasVoltage()" class="sub-text error">{{getStringCalculatedTruePowerError()}}</label>
+        </div>
+
         <!--Power Factor-->
         <div class="modus-text-input" style="width:170px;">
             <div>

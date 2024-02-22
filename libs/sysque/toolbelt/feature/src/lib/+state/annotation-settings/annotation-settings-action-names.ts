@@ -1,0 +1,14 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+export class AnnotationSettingsActionsNames {
+    static GetAnnotationSettingsFromXMLFile = (): string => '[AnnotationSettings] GetAnnotationSettingsFromXMLFile';
+    static GetAnnotationSettingsFromXMLFileSuccess = (): string => '[AnnotationSettings] GetAnnotationSettingsFromXMLFile Success';
+    static SaveAnnotationSettingsToXmlFile = (): string => '[Annotationsettings] SaveAnnotationSettingsToXmlFile'
+    static SaveAnnotationSettingsToXmlFileSuccess = (): string => '[Annotationsettings] SaveAnnotationSettingsToXmlFile Success'
+    static GetDisplayUnits = (): string => '[AnnotationSettings] GetDisplayUnits';
+    static GetDisplayUnitsSuccess = (): string => '[AnnotationSettings] GetDisplayUnits Success';
+    static GetTagLocationPath = (): string => '[AnnotationSettings] GetTagLocationPath';
+    static GetTagLocationPathSuccess = (): string => '[AnnotationSettings] GetTagLocationPath Success';
+}
