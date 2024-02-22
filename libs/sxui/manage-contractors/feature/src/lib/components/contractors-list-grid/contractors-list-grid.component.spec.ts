@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angul
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { config, of, Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -15,7 +15,6 @@ import {
   DxTemplateModule
 } from 'devextreme-angular';
 import {
-  ContractorConfig,
   ContractorService,
   ManageContractorsFacade
 } from '@hcworkspace/sxui/manage-contractors/data-access';
@@ -46,6 +45,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { DxPromise } from 'devextreme/core/utils/deferred';
 import { By } from '@angular/platform-browser';
+import { CONTRACTOR_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
@@ -219,7 +219,7 @@ describe('ContractorsListGridComponent', () => {
       providers: [
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
         { provide: ContractorService, useFactory: () => contractorServiceStub },
-        [ContractorService, { provide: ContractorConfig, useFactory: () => config }],
+        [ContractorService, { provide: CONTRACTOR_BASE_URI, useFactory: () => 'http://contractorServiceUrl' }],
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub }
       ],
       schemas: [NO_ERRORS_SCHEMA]
