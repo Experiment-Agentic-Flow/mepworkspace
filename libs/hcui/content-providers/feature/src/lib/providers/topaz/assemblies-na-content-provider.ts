@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map, switchMap } from 'rxjs/operators';
+import { take, filter, map, takeWhile, switchMap } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
@@ -20,17 +20,26 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { StateService } from '../../application-services/state.service';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesNAContentProvider implements ContentProvider {
   providerKey = Catalog.Assemblies;
   contentSearchConfig: ContentSearchProviderConfig;
   assemblySearchAdapter: AssemblySearchAdapter;
+  isAlive: boolean;
+  isNECAFeatureFlag = false;
+  laborUnits: LaborUnits;
 
   constructor(
     private assemblySearchService: AssemblySearchService,
     private assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
     private translocoService: TranslocoService,
+    private stateService: StateService   
   ) {
+    this.isAlive = true;    
     this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter([
       {
         property: 'Continent',
@@ -41,6 +50,14 @@ export class AssembliesNAContentProvider implements ContentProvider {
         values: ['Electrical'],
       },
     ]);
+
+    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
+      this.isNECAFeatureFlag = result;
+    });
+
+    this.stateService.selectedEstimate$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
+      this.laborUnits = result?.laborUnits;
+    });    
 
     this.translocoService.events$
       .pipe(
@@ -70,15 +87,15 @@ export class AssembliesNAContentProvider implements ContentProvider {
     ]).pipe(
       switchMap((assembly) => {
         if (assembly[0]) {
-          return of(cloneDeep(assembly[0]));
+          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[0]));
         } else if (assembly[1]) {
-          return of(cloneDeep(assembly[1]));
+          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[1]));
         }
-        return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
+        return this.assemblySearchService.getAssemblyDetails(assemblyId);
       }),
       map((assembly) => {
         const item: ContentItem = {
-          assemblyType: assembly.assemblyType,
+          assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
@@ -144,6 +161,7 @@ export class AssembliesNAContentProvider implements ContentProvider {
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
+          laborValues: this.isNECAFeatureFlag ? component.labor?.laborValues : {},
           catalog: Catalog.Assemblies,
           assemblyItemFrequency: component.frequency,
         }
@@ -176,14 +194,20 @@ export class AssembliesNAContentProvider implements ContentProvider {
   }
 
   private setLaborHours(component) {
+    let laborValues = component.labor?.laborValues;
     let laborHours = 0;
+
     if (component.accubid?.labor) {
       laborHours = component.accubid.labor;
     }
     if (component.labor?.value) {
       laborHours = component.labor.value;
     }
-    return laborHours;
+
+    if ( ! this.isNECAFeatureFlag)
+      return laborHours;
+
+    return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 
   private setMeasureType(component): string {

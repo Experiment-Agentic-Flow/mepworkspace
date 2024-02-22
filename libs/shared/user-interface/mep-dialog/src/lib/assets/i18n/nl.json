@@ -1,0 +1,17 @@
+{
+  "ok": "OK",
+  "permanentlyDeleteItem": "Item permanent verwijderen?",
+  "yesDelete": "Ja, verwijderen",
+  "cancelButton": "Annuleren",
+  "quitEdit": "Bewerken beëindigen?",
+  "warningQuit": "Wijzigingen die je hebt gemaakt, worden niet opgeslagen",
+  "yesQuit": "Ja, afsluiten",
+  "keepEditing": "Blijven bewerken",
+  "quitCreate": "Stoppen met creëren?",
+  "keepCreating": "Blijven creëren",
+  "closeButtonTooltipText": "Sluiten",
+  "cancelWarningMessage": "Weet je zeker dat je wilt annuleren? Alle wijzigingen worden niet opgeslagen",
+  "yesCancel": "Ja, Annuleren",
+  "no": "Nee",
+  "confirmation": "Bevestiging"
+}

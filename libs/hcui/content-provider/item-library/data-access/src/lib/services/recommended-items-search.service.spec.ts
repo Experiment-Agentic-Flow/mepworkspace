@@ -76,7 +76,7 @@ describe('RecommendedItemsSearchService', () => {
       const subject: any = TestBed.inject(RecommendedItemsSearchService);
       let emittedResult = null;
 
-      subject.getRecommendedTakeoffItems('Test source').subscribe((result) => (emittedResult = result));
+      subject.getRecommendedTakeoffItems('Test source', "ag123456").subscribe((result) => (emittedResult = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl = `${estimateLineItemURI}/v2/estimatelineitem/records/items-by-annotationsourcename/Test source`;
@@ -107,6 +107,7 @@ describe('RecommendedItemsSearchService', () => {
             catalogNumber: "CAT_123",
             itemType: "test type",
             size: "3x4x5",
+            annotationGroupId: "ag123456",
           }
         ]
       )

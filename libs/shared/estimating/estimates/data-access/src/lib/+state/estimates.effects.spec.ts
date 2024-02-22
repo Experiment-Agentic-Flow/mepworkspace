@@ -19,7 +19,7 @@ import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -435,33 +435,33 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('-a', {
         a: EstimateActions.editEstimate({
-          estimate: {
+          estimate: <any>{
             id: 'estimate-id-1',
             laborUnits: LaborUnits.MCAALabor,
             region: 'US',
             industry: DiscriminatorIndustry.Mechanical,
             version: 2,
-          } as Estimate,
+          },
         }),
       });
 
       expect(subject.editEstimate$).toBeObservable(
         hot('--(ab)', {
           a: EstimateActions.editEstimateSuccess({
-            estimate: {
+            estimate: <any>{
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
-            } as Estimate,
+            },
             removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborUnits({
-            estimate: {
+            estimate: <any>{
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
               region: 'US',
               industry: DiscriminatorIndustry.Mechanical,
               version: 2,
-            } as Estimate,
+            },
             oldLaborUnits: LaborUnits.TrimbleLabor,
           }),
         })
@@ -482,7 +482,7 @@ describe('EstimatesEffects', () => {
       });
       const serviceStub = TestBed.inject(EstimateDataService);
       spyOn(serviceStub, 'updateEstimate').and.returnValue(
-        cold('-b|', { b: { id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor } as Estimate })
+        cold('-b|', { b: <any>{ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor } })
       );
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
@@ -497,23 +497,23 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('-a', {
         a: EstimateActions.editEstimate({
-          estimate: {
+          estimate: <any>{
             id: 'estimate-id-1',
             laborUnits: LaborUnits.TrimbleLabor,
             region: 'US',
             industry: DiscriminatorIndustry.Mechanical,
             version: 2,
-          } as Estimate,
+          },
         }),
       });
 
       expect(subject.editEstimate$).toBeObservable(
         hot('--(ab)', {
           a: EstimateActions.editEstimateSuccess({
-            estimate: {
+            estimate: <any>{
               id: 'estimate-id-1',
               laborUnits: LaborUnits.TrimbleLabor,
-            } as Estimate,
+            },
             removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
@@ -534,7 +534,7 @@ describe('EstimatesEffects', () => {
         },
       });
       const serviceStub = TestBed.inject(EstimateDataService);
-      spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('-b|', { b: { id: 'estimate-id-1' } as Estimate }));
+      spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id-1' } }));
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -548,22 +548,22 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('-a', {
         a: EstimateActions.editEstimate({
-          estimate: {
+          estimate: <any>{
             id: 'estimate-id-1',
             laborUnits: LaborUnits.MCAALabor,
             region: 'US',
             industry: DiscriminatorIndustry.Mechanical,
             version: 1,
-          } as Estimate,
+          },
         }),
       });
 
       expect(subject.editEstimate$).toBeObservable(
         hot('--(ab)', {
           a: EstimateActions.editEstimateSuccess({
-            estimate: {
+            estimate: <any>{
               id: 'estimate-id-1',
-            } as Estimate,
+            },
             removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
@@ -584,7 +584,7 @@ describe('EstimatesEffects', () => {
         },
       });
       const serviceStub = TestBed.inject(EstimateDataService);
-      spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('-b|', { b: { id: 'estimate-id-1' } as Estimate }));
+      spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id-1' } }));
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -598,22 +598,22 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('-a', {
         a: EstimateActions.editEstimate({
-          estimate: {
+          estimate: <any>{
             id: 'estimate-id-1',
             laborUnits: LaborUnits.TrimbleLabor,
             region: 'US',
             industry: DiscriminatorIndustry.Electrical,
             version: 2,
-          } as Estimate,
+          },
         }),
       });
 
       expect(subject.editEstimate$).toBeObservable(
         hot('--(ab)', {
           a: EstimateActions.editEstimateSuccess({
-            estimate: {
+            estimate: <any>{
               id: 'estimate-id-1',
-            } as Estimate,
+            },
             removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
@@ -634,7 +634,7 @@ describe('EstimatesEffects', () => {
         },
       });
       const serviceStub = TestBed.inject(EstimateDataService);
-      spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('-b|', { b: { id: 'estimate-id-1' } as Estimate }));
+      spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id-1' } }));
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -648,19 +648,19 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('-a', {
         a: EstimateActions.editEstimate({
-          estimate: {
+          estimate: <any>{
             id: 'estimate-id-1',
             region: 'UK',
-          } as Estimate,
+          },
         }),
       });
 
       expect(subject.editEstimate$).toBeObservable(
         hot('--(ab)', {
           a: EstimateActions.editEstimateSuccess({
-            estimate: {
+            estimate: <any>{
               id: 'estimate-id-1',
-            } as Estimate,
+            },
             removeFromActiveEstimates: false,
           }),
           b: EstimateActions.changeLaborSavingStatus({ change: false }),
@@ -678,7 +678,7 @@ describe('EstimatesEffects', () => {
       const subject = TestBed.inject(EstimatesEffects);
 
       actions$ = hot('-a', {
-        a: EstimateActions.editEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
+        a: EstimateActions.editEstimate({ estimate: <any>{ id: 'estimate-id' } }),
       });
 
       expect(subject.editEstimate$).toBeObservable(
@@ -698,13 +698,13 @@ describe('EstimatesEffects', () => {
 
       actions$ = of(
         EstimateActions.editEstimate({
-          estimate: {
+          estimate: <any>{
             id: 'estimate-id',
             laborUnits: LaborUnits.TrimbleLabor,
             region: 'US',
             industry: DiscriminatorIndustry.Electrical,
             version: 2,
-          } as Estimate,
+          },
         })
       );
 

@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -9,13 +9,11 @@ import { EMPTY, of } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffSearchComponent } from './assembly-takeoff-search.component';
-import { contentSearchReducers } from 'libs/shared/content/unified-search/data-access/src/lib/+state/content-search.reducer';
 
 describe('AssemblyTakeoffSearchComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockService(TakeoffAssembliesFeatureStateServiceInterface, {
       searchProviderConfigs$: EMPTY,
-      recommendedProductsEnabled$: EMPTY,
     });
     const assemblyFacade = MockService(AssemblyFacade);
 
@@ -39,57 +37,23 @@ describe('AssemblyTakeoffSearchComponent', () => {
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
       ],
     })
-    .overrideComponent(AssemblyTakeoffSearchComponent, {
-      set: {
-        providers: [
-          {
-            provide: AssemblyFacade,
-            useFactory: () => assemblyFacade,
-          },
-        ],
-      },
-    })
-    .compileComponents();
-  }));
+      .overrideComponent(AssemblyTakeoffSearchComponent, {
+        set: {
+          providers: [
+            {
+              provide: AssemblyFacade,
+              useFactory: () => assemblyFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
-  });
-
-  describe('ngOnInit', () => {
-    it('should set the linkSearch item to visible if user has recommended Products Enabled', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
-      const component = fixture.componentInstance;
-      const stateService: TakeoffAssembliesFeatureStateServiceInterface = TestBed.inject(
-        TakeoffAssembliesFeatureStateServiceInterface
-      );
-
-      component.contentSearchOptions.actions.linkSearchItem.isVisible = false;
-      stateService.recommendedProductsEnabled$ = of(true);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.contentSearchOptions.actions.linkSearchItem.isVisible).toBe(true);
-    });
-
-    it('should set the linkSearch item to not visible if user doesnt have recommended Products Enabled', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
-      const component = fixture.componentInstance;
-      const stateService: TakeoffAssembliesFeatureStateServiceInterface = TestBed.inject(
-        TakeoffAssembliesFeatureStateServiceInterface
-      );
-      
-      component.contentSearchOptions.actions.linkSearchItem.isVisible = true;
-      stateService.recommendedProductsEnabled$ = of(false);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.contentSearchOptions.actions.linkSearchItem.isVisible).toBe(false);
-    });
   });
 
   describe('ngOnDestroy', () => {
@@ -135,8 +99,8 @@ describe('AssemblyTakeoffSearchComponent', () => {
       const takeoffSearchComponent = fixture.debugElement
         .query(By.directive(TakeoffSearchComponent))
         .injector.get(TakeoffSearchComponent);
-      
-      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id'}});
+
+      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id' } });
 
       expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('provider', 'item-id');
     });

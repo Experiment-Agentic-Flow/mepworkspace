@@ -25,26 +25,28 @@
               <div class="col">
                 <div [formGroup]="editRelationshipForm">
                   <div class="form-group custom-theme-form-group">
-                      <label class="theme-input-label">
-                        {{ t('email') }}
-                      </label>
-                        <mep-contact-select
-                          id="email"
-                          class="contact-select"
-                          [isRequired]="false"
-                          [allowMultipleSelection]="true"
-                          [contacts$]="contacts$"
-                          [selectedContacts]="contacts$ | async"
-                          [placeholder]="t('email')"
-                          (selectedContactsChange)="onSelectedContactsChange($event)"
-                          [hideDropdown]="true"
-                        ></mep-contact-select>
-                        <div class="custom-theme-info-label">
-                          <img src="assets/shared/images/info-outline-blue.svg" id="infoIcon">
-                          <span id="infoLabel">
-                            {{ t('infoLabel') }}
-                          </span>
-                        </div>
+                    <label class="theme-input-label">
+                      {{ t('email') }}
+                    </label>
+                      <mep-contact-select
+                        id="email"
+                        class="contact-select"
+                        [isRequired]="false"
+                        [allowMultipleSelection]="true"
+                        [contacts$]="contacts$"
+                        [selectedContacts]="contacts$ | async"
+                        [placeholder]="t('email')"
+                        (selectedContactsChange)="onSelectedContactsChange($event)"
+                        [hideDropdown]="true"
+                      ></mep-contact-select>
+
+                      <!-- NOTE: This will be uncommented after the mep-contact-select component is fixed to allow user to enter emails using comma -->
+                      <!-- <div class="custom-theme-info-label">
+                        <img src="assets/shared/images/info-outline-blue.svg" id="infoIcon">
+                        <span id="infoLabel">
+                          {{ t('infoLabel') }}
+                        </span>
+                      </div> -->
                   </div>
 
                   <div *ngIf="isErpVendorVisible" class="custom-theme-form-group">

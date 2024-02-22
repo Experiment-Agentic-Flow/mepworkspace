@@ -25,43 +25,40 @@ describe('EstimatesFacade', () => {
 
   beforeEach(() => {
     const initialState = {
-      estimates: {
-        loadedEstimates: [
-          <Estimate>{
-            id: 'estimateId',
-            name: 'estname',
-            isDeleted: false,
-            measurementSystem: null,
-            projectId: 'projectId',
-            estimateid: 'estimateid',
-            estimatorName: 'estimatorName',
-            dueDate: null,
-            createdDate: new Date(),
-            laborUnits: LaborUnits.TrimbleLabor,
-            priceUpdateAvailable: null,
-            datePriceUpdateAvailable: new Date(),
-            physicalDrawings: [],
-            currency: null,
-            mcaaLaborChosen: false,
-            region: 'US',
-            industry: 'Mechanical',
-            status: DRAFT,
-            contentLanguage: 'en',
-            isModelBased: true,
-          },
-        ],
-        loaded: false,
-        selectedId: null,
-        selectedEstimateLoaded: false,
-        estimateLaborChangeSaving: false,
-        selectedPhysicalDrawingId: null,
-        estimatesNavigationList: {},
-        isSpinnerVisible: false,
-        isActionResultSuccessfull: false,
-        selectedSubJob: null,
-        loadedEstimate: { id: 'id' } as Estimate,
-      } as EstimatesState,
-    };
+      loadedEstimates: [
+        <Estimate>{
+          id: 'estimateId',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: 'projectId',
+          estimateid: 'estimateid',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: DRAFT,
+          contentLanguage: 'en',
+          isModelBased: true,
+        },
+      ],
+      loaded: false,
+      selectedId: null,
+      selectedEstimateLoaded: false,
+      estimateLaborChangeSaving: false,
+      selectedPhysicalDrawingId: null,
+      estimatesNavigationList: {},
+      isSpinnerVisible: false,
+      isActionResultSuccessfull: false,
+      selectedSubJob: null,
+    } as EstimatesState;
 
     TestBed.configureTestingModule({
       imports: [],
@@ -75,26 +72,6 @@ describe('EstimatesFacade', () => {
 
     store = TestBed.inject(Store) as MockStore<EstimatePartialState>;
     facade = TestBed.inject(EstimatesFacade);
-  });
-
-  describe('loadedEstimate$', () => {
-    it('should return the loadedEstimate', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getLoadedEstimate) {
-          return of({ id: 'id' } as Estimate);
-        }
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
-
-      const emits = [];
-      subject.loadedEstimate$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toEqual({ id: 'id' });
-    });
   });
 
   describe('selectedEstimateId$', () => {

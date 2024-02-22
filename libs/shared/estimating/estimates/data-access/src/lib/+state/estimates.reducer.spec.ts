@@ -7,7 +7,7 @@ import {
   EstimateWithCustomerId,
   LaborUnits,
   EstimateInfo,
-} from '@hcworkspace/shared/estimating/estimates/model';
+  } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 import * as EstimateActions from './estimates.actions';
@@ -57,7 +57,7 @@ describe('Estimates Reducer', () => {
       name: string
     ): EstimateInfo => ({
       id,
-      name: name || `name-${id}`,
+      name: name || `name-${id}`
     });
   });
 
@@ -77,8 +77,10 @@ describe('Estimates Reducer', () => {
 
       const oldState = {
         ...initialState,
-        loadedEstimates: [estimate],
-      };
+        loadedEstimates: [
+         estimate
+       ]
+     };
 
       delete oldState.allEstimatesInfo;
 
@@ -122,8 +124,16 @@ describe('Estimates Reducer', () => {
 
     it('should return set the list of known EstimatesInfo', () => {
       const estimates = [
-        createEstimatesInfo('PRODUCT-AAA', 'name', 'projectId'),
-        createEstimatesInfo('PRODUCT-BBB', 'name', 'projectId'),
+        createEstimatesInfo(
+          'PRODUCT-AAA',
+          'name',
+          'projectId'
+        ),
+        createEstimatesInfo(
+          'PRODUCT-BBB',
+          'name',
+          'projectId'
+        ),
       ];
 
       const action = EstimateActions.loadEstimatesInfoSuccess({ estimates });
@@ -356,28 +366,6 @@ describe('Estimates Reducer', () => {
         ])
       );
     });
-
-    it('should set loadedEstimate with the loaded estimate', () => {
-      const previousState = <EstimatesState>{
-        loadedEstimates: [
-          { id: 'id1', name: 'estimate1' },
-          { id: 'id2', name: 'estimate2' },
-        ],
-        loadedEstimate: null,
-      };
-      const loadedEstimate = {
-        id: 'estimate-id-1',
-        name: 'latest-estimate-1',
-      } as Estimate;
-      const result = reducer(
-        previousState,
-        EstimateActions.loadEstimateSuccess({
-          estimate: loadedEstimate,
-        })
-      );
-
-      expect(result.loadedEstimate).toEqual(loadedEstimate);
-    });
   });
 
   it('should set estimateLaborChangeSaving to false, isSpinnerVisible to false and isActionResultSuccessfull to false on editEstimateFailure', () => {
@@ -497,22 +485,6 @@ describe('Estimates Reducer', () => {
       );
 
       expect(result.pendingUpdate).toEqual({ estimateId: 'not-estimate-id' });
-    });
-
-    it('should set loadedEstimate to null', () => {
-      const previousState = <EstimatesState>{
-        loadedEstimates: [{ id: 'estimate-id', name: 'estimate1', projectId: 'project-id' }],
-        loadedEstimate: {
-          id: 'estimate-id-1',
-          name: 'latest-estimate-1',
-        } as Estimate,
-      };
-      const result = reducer(
-        previousState,
-        EstimateActions.editEstimateSuccess({ estimate: { id: 'estimate-id', projectId: 'project-id' } as Estimate })
-      );
-
-      expect(result.loadedEstimate).toBeNull;
     });
   });
 

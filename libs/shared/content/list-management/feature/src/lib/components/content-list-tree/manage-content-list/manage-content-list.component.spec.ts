@@ -11,10 +11,9 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 describe('ManageContentListComponent', () => {
   let component: ManageContentListComponent;
   let fixture: ComponentFixture<ManageContentListComponent>;
-  let contentListManagementService: ContentListManagementService;
 
   beforeEach(async () => {
-    contentListManagementService = MockService(ContentListManagementService);
+    let contentListManagementService = MockService(ContentListManagementService);
     contentListManagementService.checkListExists = () => of(false);
 
     await TestBed.configureTestingModule({
@@ -30,7 +29,7 @@ describe('ManageContentListComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: ContentListManagementService, useValue: contentListManagementService }],
+      providers: [{ provide: ContentListManagementService, useFactory: () => contentListManagementService }],
       declarations: [ManageContentListComponent],
     }).compileComponents();
   });
@@ -201,31 +200,50 @@ describe('ManageContentListComponent', () => {
       });
     });
 
-    it('should show warning when list description already exists at the root level', () => {
-      contentListManagementService.checkListExists = () => of(true);
-      initializeComponent();
+    describe('list description already exists', () => {
+      it('should show warning when list description already exists at the root level', () => {
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        contentListManagementService.checkListExists = () => of(true);
+        initializeComponent();
+  
+        const listNameControl = component.manageListForm.get('listDescription');
+        listNameControl.setValue('listName');
+  
+        component.onSubmit();
+  
+        expect(listNameControl.errors).toBeDefined();
+        expect(listNameControl.errors.listExits).toBe(true);
+      });
+  
+      it('should show warning when list description already exists at the sub level', () => {
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        contentListManagementService.checkListExists = () => of(true);
+        initializeComponent();
+  
+        const listNameControl = component.manageListForm.get('listDescription');
+        listNameControl.setValue('listName');
+        component.manageListForm.get('addTopLevelList').setValue(false);
+  
+        component.onSubmit();
+  
+        expect(listNameControl.errors).toBeDefined();
+        expect(listNameControl.errors.listExits).toBe(true);
+      });
 
-      const listNameControl = component.manageListForm.get('listDescription');
-      listNameControl.setValue('listName');
-
-      component.onSubmit();
-
-      expect(listNameControl.errors).toBeDefined();
-      expect(listNameControl.errors.listExits).toBe(true);
-    });
-
-    it('should show warning when list description already exists at the sub level', () => {
-      contentListManagementService.checkListExists = () => of(true);
-      initializeComponent();
-
-      const listNameControl = component.manageListForm.get('listDescription');
-      listNameControl.setValue('listName');
-      component.manageListForm.get('addTopLevelList').setValue(false);
-
-      component.onSubmit();
-
-      expect(listNameControl.errors).toBeDefined();
-      expect(listNameControl.errors.listExits).toBe(true);
+      // should also verify 'listId' but the way this works is going to be reworked by HON-24982 so ignoring for now
+      it('should validate a list exists with specified description, list categories', () => {
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        const checkListExistsSpy = jest.spyOn(contentListManagementService, 'checkListExists').mockReturnValue(of(true));
+        initializeComponent();
+        component.categories = ['category1', 'category2'];
+        const listNameControl = component.manageListForm.get('listDescription');
+        listNameControl.setValue('listName');
+        fixture.detectChanges();
+        
+        component.onSubmit();
+  
+        expect(checkListExistsSpy).toHaveBeenCalledWith('listName', ['category1', 'category2'], undefined);
+      });
     });
   });
 });

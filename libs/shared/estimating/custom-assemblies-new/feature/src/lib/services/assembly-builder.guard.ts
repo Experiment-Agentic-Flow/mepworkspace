@@ -11,9 +11,9 @@ export class AssemblyBuilderGuard  {
   constructor(private router: Router, private assembliesFacade: AssembliesFacade) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.assembliesFacade.isCreatorInitialized$.pipe(
-      switchMap((isCreatorInitialized) => {
-        if (isCreatorInitialized) {
+    return this.assembliesFacade.selectedList$.pipe(
+      switchMap((selectedList) => {
+        if (selectedList) {
           return of(true);
         }
 
