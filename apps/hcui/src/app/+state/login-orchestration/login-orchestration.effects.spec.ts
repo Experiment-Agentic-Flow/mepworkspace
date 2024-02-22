@@ -457,7 +457,7 @@ describe('LoginOrchestrationEffects', () => {
         a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
       })
     );
-    expect(routerSpy).toHaveBeenCalledWith(['']);
+    expect(routerSpy).toHaveBeenCalledWith(['all-estimates']);
   });
 
   describe('featureFlagsByGroupSuccess$', () => {

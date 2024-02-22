@@ -16,6 +16,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
   statusMessage = '';
   isProgressBarVisible = false;
   progressBarValue = 0;
+  progressMessage = '';
   id: string;
 
   isVisible$: Observable<boolean>;
@@ -50,6 +51,12 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
 
           if (pricingStatus.isProgressUpdated) {
             this.progressBarValue = arg;
+
+            if (arg !== 100) {
+              this.progressMessage = `${arg} %`;
+            } else {
+              this.progressMessage = this.translocoService.translate('distributorPricing.pricingStatus.complete');
+            }
           }
 
           this.statusHeading = this.translocoService.translate(
