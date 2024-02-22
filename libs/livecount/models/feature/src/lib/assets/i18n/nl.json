@@ -1,0 +1,33 @@
+{
+  "noModelList": {
+    "title": "Er zijn geen modellen om weer te geven!",
+    "message": "Klik op \"Modellen toevoegen\" om uw eerste model aan deze lijst toe te voegen."
+  },
+  "newModelList": {
+    "name": "Naam",
+    "status": "Status",
+    "dateFormat": "dd/mm/jjjj",
+    "uploaded": "Geüpload",
+    "modelStatus": {
+      "none": "Geen",
+      "inProgress": "In uitvoering",
+      "complete": "Gereed"
+    },
+    "addModels": "Modellen toevoegen",
+    "addModelsTo": "Voeg modellen van de documentmanager toe aan",
+    "canSelectMoreFiles": ". U kunt meer dan één bestand tegelijk selecteren.",
+    "modelName": "Modelnaam",
+    "modelsSelected": "modellen geselecteerd",
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "delete": "Verwijderen",
+    "selectContextMenu": {
+      "all": "Alle"
+    },
+    "addModelTakeoffItemsCompleted": "3D Hoeveelheden bepalen voltooid",
+    "addModelTakeoffItemsFailed": "3D Hoeveelheden bepalen mislukt"
+  },
+  "validations": {
+    "modelNameRequiredMessage": "Modelnaam is vereist"
+  }
+}

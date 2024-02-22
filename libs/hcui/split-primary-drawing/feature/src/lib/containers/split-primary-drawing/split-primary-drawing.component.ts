@@ -5,7 +5,7 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -23,11 +23,13 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 })
 export class SplitPrimaryDrawingComponent {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
+  isSpinnerVisible = false;
+  isDrawingCompareMode = false;
+  drawingCompareConfig: DrawingCompareConfig;
 
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
-  isSpinnerVisible = false;
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
   private estimateLineItemId: string;
@@ -162,6 +164,22 @@ export class SplitPrimaryDrawingComponent {
         break;
       }
     }
+  }
+
+  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+    this.isSpinnerVisible = true;
+    this.isDrawingCompareMode = true;
+    this.drawingCompareConfig = config;
+  }
+  
+  onDeactivateDrawingCompareMode(): void {
+    this.isDrawingCompareMode = false;
+    this.drawingCompareConfig = undefined;
+    this.isSpinnerVisible = false;
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
   }
 
   private prepareAnnotationLink() {

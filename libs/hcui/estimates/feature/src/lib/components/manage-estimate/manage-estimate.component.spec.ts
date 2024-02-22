@@ -2060,6 +2060,22 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain(LaborUnits.NECAVeryDifficult);
     });
 
+    it('should not show NECA Labor options on edit when editing and not set to NECA', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
+      stateServiceStub.isUkLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.isNECAFeatureFlag = true;
+
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, false);
+
+      expect(component.allowedLaborUnits).not.toContain(LaborUnits.NECANormal);
+      expect(component.allowedLaborUnits).not.toContain(LaborUnits.NECADifficult);
+      expect(component.allowedLaborUnits).not.toContain(LaborUnits.NECAVeryDifficult);
+    });
+
     it('should show MCAA Labor as an option in Labor Units if NA Mechanical settings on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
@@ -2689,7 +2705,7 @@ describe('ManageEstimateComponent', () => {
     expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
   });
 
-  describe('Create estimate from a template when isCopyFromEstimateEnabled and featureDuplicateEstimate are true and selectedEstimateForCopy is different from doNotCopyFromEstimateOption', () => {
+  describe('Create estimate from a template when isCopyFromEstimateEnabled, featureDuplicateEstimate are true, isNewEstimate and selectedEstimateForCopy is different from doNotCopyFromEstimateOption', () => {
     it('should duplicate the estimate in the same project ', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
@@ -2714,6 +2730,7 @@ describe('ManageEstimateComponent', () => {
       const selectedEstimateId = 'testId';
       component.selectedEstimateForCopy = { id: selectedEstimateId, name: 'Estimate 1' } as HcuiEstimateViewModel;
       component.currentStatus = { type: 'draft', name: 'Draft' };
+      component.isNewEstimate = true;
 
       component.onSubmit();
 
@@ -2746,6 +2763,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
       component.isProjectSelectionEnabled = true;
+      component.isNewEstimate = true;
 
       fixture.detectChanges();
 
@@ -2808,6 +2826,7 @@ describe('ManageEstimateComponent', () => {
         isCreateNewProjectOption: true,
       };
       component.selectedProjectId = undefined;
+      component.isNewEstimate = true;
 
       component.onSubmit();
 

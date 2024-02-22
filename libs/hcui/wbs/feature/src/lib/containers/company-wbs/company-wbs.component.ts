@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -6,6 +7,11 @@ import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/s
 import { WbsCategoryGridConfig } from './configuration/wbs-category-grid-config';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import * as cloneDeep from 'lodash/cloneDeep';
+import { switchMap, combineLatest } from 'rxjs';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-company-wbs',
@@ -15,21 +21,52 @@ import DataSource from 'devextreme/data/data_source';
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
   providers: [WbsCategoryGridConfig, WbsGridColumnDefinition],
 })
-export class CompanyWbsComponent implements OnInit {
+export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
+  wbsList: { id: string; name: string; industry: DiscriminatorIndustry }[];
 
-  constructor(private wbsCategoryGridConfig: WbsCategoryGridConfig) {}
-
-  ngOnInit() {
+  constructor(
+    private wbsCategoryGridConfig: WbsCategoryGridConfig,
+    private wbsFacade: WbsFacade,
+    private wbsStateService: WbsStateService) {
     this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
-    this.gridOptions.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: [
-          { id: '1', name: 'WBS1', industry: 'Electrical' },
-          { id: '2', name: 'WBS2', industry: 'Electrical' },
-        ],
-      }),
+
+    combineLatest([this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$]).pipe(
+      takeUntilDestroyed(),
+      switchMap(([companySettings, featureProFixedWBS]) => {
+        let tier = Tier.Base;
+
+        if (featureProFixedWBS) {
+          tier = Tier.Pro;
+        }
+
+        return this.wbsFacade.getRegionalWbsReferenceDataByTier(companySettings.region, tier);
+      })
+    ).subscribe((wbsReferanceData) => {
+
+      this.wbsList = cloneDeep(wbsReferanceData.map((wbs) => ({
+        id: wbs.id,
+        name: wbs.treeName,
+        industry: wbs.industry
+      })));
+
+      this.sortWbsByNameAndIndustry(this.wbsList);
+
+      this.gridOptions.dataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: this.wbsList
+        }),
+      });
+    });
+  }
+
+  sortWbsByNameAndIndustry(list: { id: string; name: string; industry: DiscriminatorIndustry }[]) {
+    list.sort((a, b) => {
+      if (a.name === b.name) {
+        return a.industry.localeCompare(b.industry);
+      }
+      return a.name.localeCompare(b.name);
     });
   }
 }

@@ -1,0 +1,31 @@
+{
+  "country": "Country",
+  "addressLine1": "Address Line 1",
+  "addressLine2": "Address Line 2",
+  "city": "City",
+  "stateProvince": "State / Province",
+  "postalCode": "Postal Code",
+  "placeholder": {
+    "country": "Select country",
+    "addressLine1": "Enter address 1",
+    "addressLine2": "Enter address 2",
+    "city": "Enter city",
+    "stateProvince": "Select State / Province",
+    "postalCode": "Enter postal code"
+  },
+  "warning": {
+    "required": "Required to sync to ERP",
+    "country": "A country must be entered",
+    "addressLine1": "An address line 1 must be entered",
+    "addressLine2": "An address line 2 must be entered",
+    "city": "A city must be entered",
+    "stateProvince": "A state/province must be entered",
+    "postalCode": "A postal code must be entered",
+    "countryLength": "Country must have less than 128 characters",
+    "addressLine1Length": "Address Line 1 must have less than 55 characters",
+    "addressLine2Length": "Address Line 2 must have less than 55 characters",
+    "cityLength": "City must have between 2 and 30 characters",
+    "postalCodeLength": "Postal Code must have between 5 and 15 characters",
+    "noData": "No Data to Display"
+  }
+}

@@ -41,7 +41,9 @@
         <sysque-location-options-line
              [label]="locationLabel"
              [placeholder]="locationPlaceholder"
-             (valueChanged)="onLocationValueChanged($event)">
+             [locationPath]="locationPath"
+             (valueChanged)="onLocationValueChanged($event)"
+             (getPath)="getTagLocationPath()">
         </sysque-location-options-line>
     </div>
 </div>
