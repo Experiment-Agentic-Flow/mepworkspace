@@ -189,23 +189,8 @@ describe('ResultContainerComponent', () => {
     expect(component.addFittingState.fittingList.length).toBe(1);
     expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ADD_FITTING_SYSTEM_STATE, component.addFittingState);
   });
-
-  it('should set warningMessage to BACKUP_FAMILY if result is BackupFamily', () => {
-    const event = new StorageEvent('storage', { key: 'addToSystemResponse', newValue: JSON.stringify(AddToSystemReturnCodes.BackupFamily) });
-    component.handleStorageEvent(event);
-    expect(component.warningMessage).toBe(GlobalConstants.BACKUP_FAMILY);
-  });
-
-  it('should set warningMessage to empty string when onDismissClick is called', () => {
-    component.warningMessage = 'Some warning message';
-
-    component.onDismissClick();
-
-    expect(component.warningMessage).toBe('');
-  });
-
-  it('should set warningMessage to correct value for each AddToSystemReturnCodes case', () => {
-    component.warningMessage = '';
+  
+  it('should update local storage for each AddToSystemReturnCodes case', () => {
     const cases = [
       { code: AddToSystemReturnCodes.BackupFamily, message: GlobalConstants.BACKUP_FAMILY },
       { code: AddToSystemReturnCodes.NotMetricFamily, message: GlobalConstants.NOT_METRIC_FAMILY },
@@ -231,13 +216,59 @@ describe('ResultContainerComponent', () => {
     ];
 
     cases.forEach(({ code, message }) => {
-      let event = <StorageEvent><unknown> {
-        key: 'addToSystemResponse',
-        newValue: code,
-      }
-      component.handleStorageEvent(event);
+      component.getWarningMessage(code);
 
-      expect(component.warningMessage).toBe(message);
+      expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ADD_TO_SYSTEM_ALERT, message);
     });
+  });
+
+  it('should set item properties', ()=> {
+    component.item = {
+      description: 'Test description',
+      id: 'Test id',
+      isDefault: false,
+      displayPosition: '',
+      image: 'Test image',
+      isEnabled: false,
+      tooltipItems: [],
+      name: 'Test name',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+
+    const item = component.setItemProperties();
+
+    expect(item.description).toBe(component.item.description);
+    expect(item.id).toBe(component.item.id);
+    expect(item.image).toBe(component.item.image);
+    expect(item.name).toBe(component.item.name);
   });
 })

@@ -12,7 +12,6 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ResultItemInformation } from '../../models/result-item-information';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'sysque-result-container',
@@ -26,8 +25,6 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   lastCurateSearchQuery: CurateSearchVm;
   addFittingState = new SysqueElectricalState();
   selectedTab: string;
-  warningMessage: string;
-  alertType = AlertType.Warning;
   value = '0';
   visibility = false;
   item: Item = {
@@ -70,7 +67,6 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     offSetType: '',
     bendType: ''
   };
-  @Output() newAddFittingData = new EventEmitter();
   component: {};
 
   constructor(@Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade, private cdr: ChangeDetectorRef) { }
@@ -180,142 +176,88 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     if (event.newValue === '') {
       return;
     }
+
     let result = parseInt(JSON.parse(event.newValue));
-    switch (result) {
-      case AddToSystemReturnCodes.Success: {
-        const itemAdedd: Item = {
-          description: this.item.description,
-          id: this.item.id,
-          isDefault: false,
-          displayPosition: '',
-          image: this.item.image,
-          isEnabled: false,
-          tooltipItems: [],
-          name: this.item.name,
-          fittingType: '',
-          connectors: '',
-          shape: '',
-          lengthTooltip: '',
-          manufacturer: '',
-          sizeRange: '',
-          serviceType: '',
-          serviceColor: '',
-          bendRadius: '',
-          leadLength: '',
-          angle: '',
-          category: '',
-          unit: '',
-          spacing: '',
-          distFromFittings: '',
-          distFromCouplings: '',
-          distFromBeam: '',
-          diameter: '',
-          depth: '',
-          width: '',
-          errorRodLength: '',
-          errorHangerColor: '',
-          rodDiameter: '',
-          noOverride: false,
-          itemType: '',
-          isEditViewSettings: false,
-          isHanger: '',
-          isSysQueConnectOn: false,
-          offSetType: '',
-          bendType: ''
-        }
-        this.addFittingState.fittingList.push(itemAdedd);
-        this.resultContainerFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
-        break;
-      }
-      case AddToSystemReturnCodes.BackupFamily: {
-        this.warningMessage = GlobalConstants.BACKUP_FAMILY;
-        break;
-      }
-      case AddToSystemReturnCodes.NotMetricFamily: {
-        this.warningMessage = GlobalConstants.NOT_METRIC_FAMILY;
-        break;
-      }
-      case AddToSystemReturnCodes.NotImperialFamily: {
-        this.warningMessage = GlobalConstants.NOT_IMPERIAL_FAMILY;
-        break;
-      }
-      case AddToSystemReturnCodes.FileNotAvailable: {
-        this.warningMessage = GlobalConstants.FILE_NOT_AVAILABLE;
-        break;
-      }
-      case AddToSystemReturnCodes.InternetConnection: {
-        this.warningMessage = GlobalConstants.INTERNET_CONNECTION;
-        break;
-      }
-      case AddToSystemReturnCodes.AlreadyExist: {
-        this.warningMessage = GlobalConstants.ALREADY_EXIST;
-        break;
-      }
-      case AddToSystemReturnCodes.BuildingLayoutTab: {
-        this.warningMessage = GlobalConstants.BUILDING_LAYOUT_TAB;
-        break;
-      }
-      case AddToSystemReturnCodes.AccessoriesCustomContentTab: {
-        this.warningMessage = GlobalConstants.ACCESORIES_CUSTOM_CONTENT_TAB;
-        break;
-      }
-      case AddToSystemReturnCodes.AssembliesTab: {
-        this.warningMessage = GlobalConstants.ASSEMBLIES_TAB;
-        break;
-      }
-      case AddToSystemReturnCodes.CustomContentTab: {
-        this.warningMessage = GlobalConstants.CUSTOM_CONTENT_TAB;
-        break;
-      }
-      case AddToSystemReturnCodes.AccessoriesTab: {
-        this.warningMessage = GlobalConstants.ACCESORIES_TAB;
-        break;
-      }
-      case AddToSystemReturnCodes.ConduitFieldFabTab: {
-        this.warningMessage = GlobalConstants.CONDUIT_FIELD_FAB_TAB;
-        break;
-      }
-      case AddToSystemReturnCodes.LadderCableTrayTab: {
-        this.warningMessage = GlobalConstants.LADDER_CABLE_TRAY_TAB;
-        break;
-      }
-      case AddToSystemReturnCodes.ClearanceFittings: {
-        this.warningMessage = GlobalConstants.CLEARANCE_FITTINGS;
-        break;
-      }
-      case AddToSystemReturnCodes.ChannelCableTray: {
-        this.warningMessage = GlobalConstants.CHANNEL_CABLE_TRAY;
-        break;
-      }
-      case AddToSystemReturnCodes.WireMeshCableTray: {
-        this.warningMessage = GlobalConstants.WIRE_MESH_CABLE_TRAY;
-        break;
-      }
-      case AddToSystemReturnCodes.FamilyNotFound: {
-        this.warningMessage = GlobalConstants.FAMILY_NOT_FOUND;
-        break;
-      }
-      case AddToSystemReturnCodes.UpdatedFamilies: {
-        this.warningMessage = GlobalConstants.UPDATED_FAMILIES;
-        break;
-      }
-      case AddToSystemReturnCodes.Error: {
-        this.warningMessage = GlobalConstants.ERROR;
-        break;
-      }
-      case AddToSystemReturnCodes.WrongTab: {
-        this.warningMessage = GlobalConstants.WRONG_TAB;
-        break;
-      }
-      case AddToSystemReturnCodes.JunctionBox: {
-        this.warningMessage = GlobalConstants.JUNCTION_BOX;
-        break;
-      }
+
+    if (result === 0) {
+      const itemToAdd = this.setItemProperties();
+      this.addFittingState.fittingList.push(itemToAdd);
+      this.resultContainerFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
+    }
+    else {
+      this.getWarningMessage(result);
     }
   }
 
-  onDismissClick() {
-    this.warningMessage = '';
+  getWarningMessage(result: number) {
+    const errorMap = new Map<number, string>([
+      [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
+      [AddToSystemReturnCodes.NotMetricFamily, GlobalConstants.NOT_METRIC_FAMILY],
+      [AddToSystemReturnCodes.NotImperialFamily, GlobalConstants.NOT_IMPERIAL_FAMILY],
+      [AddToSystemReturnCodes.FileNotAvailable, GlobalConstants.FILE_NOT_AVAILABLE],
+      [AddToSystemReturnCodes.InternetConnection, GlobalConstants.INTERNET_CONNECTION],
+      [AddToSystemReturnCodes.AlreadyExist, GlobalConstants.ALREADY_EXIST],
+      [AddToSystemReturnCodes.BuildingLayoutTab, GlobalConstants.BUILDING_LAYOUT_TAB],
+      [AddToSystemReturnCodes.AccessoriesCustomContentTab, GlobalConstants.ACCESORIES_CUSTOM_CONTENT_TAB],
+      [AddToSystemReturnCodes.AssembliesTab, GlobalConstants.ASSEMBLIES_TAB],
+      [AddToSystemReturnCodes.CustomContentTab, GlobalConstants.CUSTOM_CONTENT_TAB],
+      [AddToSystemReturnCodes.AccessoriesTab, GlobalConstants.ACCESORIES_TAB],
+      [AddToSystemReturnCodes.ConduitFieldFabTab, GlobalConstants.CONDUIT_FIELD_FAB_TAB],
+      [AddToSystemReturnCodes.LadderCableTrayTab, GlobalConstants.LADDER_CABLE_TRAY_TAB],
+      [AddToSystemReturnCodes.ClearanceFittings, GlobalConstants.CLEARANCE_FITTINGS],
+      [AddToSystemReturnCodes.ChannelCableTray, GlobalConstants.CHANNEL_CABLE_TRAY],
+      [AddToSystemReturnCodes.WireMeshCableTray, GlobalConstants.WIRE_MESH_CABLE_TRAY],
+      [AddToSystemReturnCodes.FamilyNotFound, GlobalConstants.FAMILY_NOT_FOUND],
+      [AddToSystemReturnCodes.UpdatedFamilies, GlobalConstants.UPDATED_FAMILIES],
+      [AddToSystemReturnCodes.Error, GlobalConstants.ERROR],
+      [AddToSystemReturnCodes.WrongTab, GlobalConstants.WRONG_TAB],
+      [AddToSystemReturnCodes.JunctionBox, GlobalConstants.JUNCTION_BOX]
+    ]);
+    this.resultContainerFacade.updateLocalStorage(GlobalConstants.ADD_TO_SYSTEM_ALERT, errorMap.get(result));
+  }
+
+  setItemProperties(): Item {
+    const itemAdedd: Item = {
+      description: this.item.description,
+      id: this.item.id,
+      isDefault: false,
+      displayPosition: '',
+      image: this.item.image,
+      isEnabled: false,
+      tooltipItems: [],
+      name: this.item.name,
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    }
+    return itemAdedd;
   }
 
   showMoreBtn() {
