@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Annotation, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { map } from 'rxjs';
 
@@ -108,6 +109,6 @@ export class SymbolPointSelectorComponent implements OnChanges {
   }
 
   onManageSymbolPoint() {
-    this.symbolPointsFacade.toggleManageSymbolPoints(true);
+    this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
   }
 }
