@@ -7,7 +7,7 @@ export const ESTIMATE_LINE_ITEM_BASE_URI = new InjectionToken<string>('ESTIMATE_
     const platformServicesURI = inject(PLATFORM_SERVICES_URI);
     const serviceHostOverrideURI = inject(ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE);
 
-    return `${serviceHostOverrideURI || platformServicesURI}/estimatelineitem`;
+    return 'https://localhost:50649/estimatelineitem';
   },
 });
 
