@@ -7,7 +7,7 @@ Scenario: Delete a user-defined view
   And performed a takeoff for a Window-based Item with manually entered quantity values
   And removed the ItemType grouping from the default view, and saved it as a new view
 	When the estimator clicks the View Options button, and selects the Delete View option
-  And clicks the Delete View button on the confirmation dialog
+  And clicks the Delete View button in the confirmation dialog
   Then the delete view confirmation toast is displayed
   And the default view is displayed, and the view is removed from the list of available views
 

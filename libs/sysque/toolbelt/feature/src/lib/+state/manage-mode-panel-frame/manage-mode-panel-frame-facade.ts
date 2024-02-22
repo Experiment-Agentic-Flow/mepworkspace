@@ -9,9 +9,12 @@ import {  InitializeSystemInfo, sendPopupRoutingAction } from "../toolbelt.actio
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
-import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
+import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { selectSystemInfo } from "../tool-belt.selector";
+import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
+import { GlobalConstants } from "../../constants/global-constants";
 
 @Injectable({providedIn:'root'})
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
@@ -111,8 +114,20 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
         
     }
 
+    getFittings(systemName: string, categoryName: string): Item[] {
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    }
+
     selectSystems():Observable<SystemInfo[]>{
        const state = this.stateManager.getAddFittingModeState();
         return of(state.systemList)
+    }
+
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
+        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+    }
+    
+    getLocalStorageUpdate(): Observable<string>{
+        return this.localStorageService.localStorageUpdate$;
     }
 }

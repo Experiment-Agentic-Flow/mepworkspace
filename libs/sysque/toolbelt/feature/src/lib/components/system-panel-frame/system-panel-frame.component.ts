@@ -130,6 +130,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.system = e.value;
     this.checkIfMissingFamilies();
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.isPanelSystem = !this.isPanelSystem;
     if (e.value === undefined) {
       return;
     }
@@ -141,7 +142,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+
   }
 
   onHangertValueChanged(event: any) {
@@ -301,7 +302,7 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   private InitializeSystemTypeInfo(selectedSystem: any) {
-    this.facade.GetHangerAndClearanceValues(selectedSystem);
+    this.facade.getHangerAndClearanceValues(selectedSystem);
     this.facade.checkPanelType(selectedSystem);
     this.dockVars$ = this.facade.selectHangerAndClearanceValues();
     this.dockVars$.subscribe((data) => {
@@ -468,6 +469,7 @@ export class SystemPanelFrameComponent implements OnInit {
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
     ];
+    this.fittingsList = this.facade.getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory);
     if (event && event.key === GlobalConstants.DOCKED_SYSTEM_STATE) {
       this.dockedState = event.newValue && JSON.parse(event.newValue);
     }

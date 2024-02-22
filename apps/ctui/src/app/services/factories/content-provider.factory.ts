@@ -1,16 +1,17 @@
 import { Injectable } from '@angular/core';
 import {
+  DiscoveryNAContentProvider,
   DiscoveryNAElectricalContentProvider,
   DiscoveryNAMechanicalContentProvider,
+  DiscoveryUKContentProvider,
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesFacade as AssembliesFacadeOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, Subject, combineLatest } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
 @Injectable({
@@ -86,59 +87,20 @@ export class ContentProviderFactory {
 
   constructor(
     private licenseFacade: LicenseFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
-    private discoveryNAMechanicalProvider: DiscoveryNAMechanicalContentProvider,
-    private discoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
-    private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider,
-    private assembliesFacade: AssembliesFacade,
+    private discoveryNAProvider: DiscoveryNAContentProvider,
+    private discoveryUKProvider: DiscoveryUKContentProvider,
   ) {
-    this.contentProviders$ = combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
-      this.appSettingsFacade.selectedIndustries$,
-      this.assembliesFacade.selectedRootFolderName$,
-    ]).pipe(
+    this.contentProviders$ = this.licenseFacade.isUkLicenseFlag$.pipe(
       take(1),
-      map(
-        ([isUKLicense, industries, selectedRootFolderName]: [
-          boolean,
-          DiscriminatorIndustry[],
-          DiscriminatorIndustry
-        ]) => {
-          const contentProviders: ContentProvider[] = [];
-          if (isUKLicense) {
-            switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
-              case DiscriminatorIndustry.Electrical: {
-                contentProviders.push(this.discoveryUKElectricalProvider);
-                break;
-              }
-              case DiscriminatorIndustry.Mechanical: {
-                contentProviders.push(this.discoveryUKMechanicalProvider);
-                break;
-              }
-            }
-          } else {
-            switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
-              case DiscriminatorIndustry.Electrical: {
-                contentProviders.push(this.discoveryNAElectricalProvider);
-                break;
-              }
-              case DiscriminatorIndustry.Mechanical: {
-                contentProviders.push(this.discoveryNAMechanicalProvider);
-                break;
-              }
-            }
-          }
-          return contentProviders;
+      map((isUKLicense) => {
+        const contentProviders: ContentProvider[] = [];
+        if (isUKLicense) {
+          contentProviders.push(this.discoveryUKProvider);
+        } else {
+          contentProviders.push(this.discoveryNAProvider);
         }
-      )
+        return contentProviders;
+      })
     );
-  }
-
-  private provideSelectedIndustry(
-    selectedIndustries: DiscriminatorIndustry[],
-    selectedRootFolderName: DiscriminatorIndustry
-  ): DiscriminatorIndustry {
-    return selectedIndustries.some((industry) => industry === selectedRootFolderName) ? selectedRootFolderName : null;
   }
 }

@@ -392,6 +392,9 @@
       "@hcworkspace/shared/estimating/custom-assemblies-new/model": [
         "libs/shared/estimating/custom-assemblies-new/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/tokens": [
+        "libs/shared/estimating/custom-assemblies-new/tokens.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
@@ -561,6 +564,7 @@
       "@hcworkspace/sxui/manage-contractors/data-access": ["libs/sxui/manage-contractors/data-access/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/feature": ["libs/sxui/manage-contractors/feature/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/model": ["libs/sxui/manage-contractors/model/src/index.ts"],
+      "@hcworkspace/sxui/manage-contractors/tokens": ["libs/sxui/manage-contractors/tokens.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
@@ -572,6 +576,7 @@
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
+      "@hcworkspace/sxui/procurement-projects/tokens": ["libs/sxui/procurement-projects/tokens.ts"],
       "@hcworkspace/sxui/quotes-and-orders/feature": ["libs/sxui/quotes-and-orders/feature/src/index.ts"],
       "@hcworkspace/sxui/quotes-and-orders/model": ["libs/sxui/quotes-and-orders/model/src/index.ts"],
       "@hcworkspace/sxui/search/feature": ["libs/sxui/search/feature/src/index.ts"],

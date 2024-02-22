@@ -1,13 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItem, CalculationBaseType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -83,7 +84,14 @@ export class AssemblyContentSearchComponent implements OnInit {
       };
 
       this.assembliesFacade.addTopazItem([topazItem]);
-      this.assembliesFacade.addAssemblyItemIn3D(topazItem);
+
+      const assemblyItem : AssemblyItem = { // TODO - improve
+        id: Guid.create().toString(),
+        topazId: topazItem.id,
+        quantity: 0,
+        base: CalculationBaseType.Count,
+      };
+      this.assembliesFacade.addAssemblyItem(assemblyItem);
     });
   }
 }

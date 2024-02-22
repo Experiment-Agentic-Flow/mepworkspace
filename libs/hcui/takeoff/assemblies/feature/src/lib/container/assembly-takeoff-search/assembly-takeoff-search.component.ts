@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
@@ -13,7 +13,6 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   unsubscribe$ = new Subject<void>();
-  contentSearchOptions = new ContentSearchOptions();
 
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
@@ -22,10 +21,6 @@ export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(take(1));
-
-    this.stateService.recommendedProductsEnabled$.pipe(take(1)).subscribe((isEnabled) => {
-      this.contentSearchOptions.actions.linkSearchItem.isVisible = isEnabled;
-    });
   }
 
   onTakeoffClicked(e) {

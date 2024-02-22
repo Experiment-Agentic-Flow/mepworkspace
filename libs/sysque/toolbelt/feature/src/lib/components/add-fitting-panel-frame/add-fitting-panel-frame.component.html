@@ -5,8 +5,13 @@
     'addFitting-mode':  true ,
   }"
 >
-  <div style="display: flex; height: 30px">
-    <sysque-select-system (valueChanged)="onValueChanged($event)" [systemInfo$]="systemInfo$" [selectedSystem]="addFittingState.selectedSystem"></sysque-select-system>
+  <div style="display: flex; height: 30px;">
+    <sysque-select-system 
+    (valueChanged)="onValueChanged($event)" 
+    [systemInfo$]="systemInfo$"
+    [selectedSystem]="addFittingState.selectedSystem"
+    [panelName]="'addFittingPanel'" 
+     ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
         <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
@@ -35,10 +40,12 @@
     <sysque-category-scope 
       [key]="'adf'"
       [addFittingMode]="true"
+      [selectedSystem]="addFittingState.selectedSystem"
       [manageMode]="false"
       [categoryList$]="categoryList$"
-      [fittingsList]="fittingsList"
+      [fittingsList]="fittingsList$ | async"
       [defaultCategory]="addFittingState.selectedCategory"
+      [key]="'adf'"
       (categoryChanged)="onCategoryChanged($event)"
     >
     </sysque-category-scope>
