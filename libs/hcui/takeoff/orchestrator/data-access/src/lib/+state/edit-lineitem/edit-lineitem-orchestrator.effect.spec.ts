@@ -14,6 +14,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, ReplaySubject, of } from 'rxjs';
 import { EditLineItemOrchestratorEffects } from './edit-lineitem-orchestrator.effect';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 
 describe('EditLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -64,10 +65,15 @@ describe('EditLineItemOrchestratorEffects', () => {
       }),
     } as any;
 
+    let libraryTakeoffFacadeStub = {
+      installationType$: of(''),
+    } as any;
+
     TestBed.configureTestingModule({
       providers: [
         EditLineItemOrchestratorEffects,
         { provide: CoreTakeoffFacade, useFactory: () => MockService(CoreTakeoffFacade, coreTakeoffFacadeStub) },
+        { provide: LibraryTakeoffFacade, useFactory: () => MockService(LibraryTakeoffFacade, libraryTakeoffFacadeStub) },
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
@@ -84,6 +90,7 @@ describe('EditLineItemOrchestratorEffects', () => {
   describe('editEstimateLineItem$', () => {
     it('should dispatch an editAssembly action if an assembly item', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(null);
@@ -113,6 +120,8 @@ describe('EditLineItemOrchestratorEffects', () => {
         measureType: 'count',
       });
 
+      libraryTakeoffFacade.installationType$ = of('installation-type');
+
       const effect = TestBed.inject(EditLineItemOrchestratorEffects);
       const emits = [];
       effect.editEstimateLineItem$.subscribe((action) => emits.push(action));
@@ -133,6 +142,9 @@ describe('EditLineItemOrchestratorEffects', () => {
             sizeString: '1/4',
             sizes: ['1/4', '1/2'],
             catalogNumber: 'catalog-number-1',
+            componentProperties: {
+              installationType: 'installation-type',
+            },
             itemDescription: 'description',
             annotationGroupId: undefined,
             drawingId: 'draw_123456',
@@ -144,10 +156,14 @@ describe('EditLineItemOrchestratorEffects', () => {
 
     it('should only emit once when the action emits regardless of how many times the observables emit', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
       coreTakeoffFacade.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
+
+      const installationTypeBehaviorSubject = new BehaviorSubject(undefined);
+      libraryTakeoffFacade.installationType$ = installationTypeBehaviorSubject.asObservable();
 
       const selectedDrawingBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedDrawing$ = selectedDrawingBehaviorSubject.asObservable();
@@ -185,7 +201,10 @@ describe('EditLineItemOrchestratorEffects', () => {
 
       const selectedEstimateId = 'est_1234';
 
+      const installationType = 'installation-type';
+
       activeTakeoffBehaviorSubject.next(activeTakeoff);
+      installationTypeBehaviorSubject.next(installationType);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
       selectedNodesExtendedBehaviorSubject.next([]);
@@ -210,6 +229,9 @@ describe('EditLineItemOrchestratorEffects', () => {
             sizeString: '1/4',
             sizes: ['1/4', '1/2'],
             catalogNumber: 'catalog-number-1',
+            componentProperties: {
+              installationType: installationType,
+            },
             itemDescription: 'description',
             annotationGroupId: undefined,
             drawingId: 'draw_123456',
@@ -221,6 +243,7 @@ describe('EditLineItemOrchestratorEffects', () => {
       expect(emits.length).toEqual(1);
 
       activeTakeoffBehaviorSubject.next(activeTakeoff);
+      installationTypeBehaviorSubject.next(installationType);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
       selectedNodesExtendedBehaviorSubject.next([]);
@@ -230,6 +253,7 @@ describe('EditLineItemOrchestratorEffects', () => {
 
     it('should dispatch an estimateTakeoffError action if not an assembly item', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(null);
@@ -258,6 +282,8 @@ describe('EditLineItemOrchestratorEffects', () => {
         },
         measureType: 'count',
       });
+
+      libraryTakeoffFacade.installationType$ = of('installation-type');
 
       const effect = TestBed.inject(EditLineItemOrchestratorEffects);
       const emits = [];
