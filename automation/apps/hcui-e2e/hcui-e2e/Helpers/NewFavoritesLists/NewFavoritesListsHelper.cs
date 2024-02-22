@@ -69,6 +69,7 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
         if (nestedListIndex == 0)
         {
           _newFavoritesListsPage.ClickTitleName();
+          _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
           _newFavoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
           Assert.Equal(favoriteListName, _newFavoritesListsPage.NameDisplayedValue());
         }
@@ -177,6 +178,14 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
           continue;
         }
       }
+    }
+
+    public void MoveAList(Common.ToastMessage toastMessage)
+    {
+      _newFavoritesListsPage.DragAndDropFavoriteList();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
+      _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
 
     public void EditAFavoritesList(string favoritesListNameEdited, Common.ToastMessage toastMessage)

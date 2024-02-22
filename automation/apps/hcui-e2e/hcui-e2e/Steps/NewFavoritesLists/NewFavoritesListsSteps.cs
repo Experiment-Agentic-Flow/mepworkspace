@@ -52,7 +52,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     }
 
     [Given(@"selects the menu from (.*)")]
-    public void GivenSelectsTheMenuFromMyContent(bool menu)
+    public void GivenSelectsTheMenuFromMyContent(string menu)
     {
       _commonHelper.SelectMenuFromMyContent(menu);
     }
@@ -122,6 +122,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     {
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(secondFavoriteListName, 0));
       _newFavoritesPage.ClickOnChevron();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(firstFavoriteListName, 1));
     }
 
@@ -160,8 +161,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     {
       WhenTheEstimatorCreatesANewList();
       _newFavoritesListsHelper.CreateFavoritesList(secondFavoriteListName, toastMessageDataList[3]);
-      _newFavoritesPage.DragAndDropFavoriteList();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _newFavoritesListsHelper.MoveAList(toastMessageDataList[9]);
     }
 
     [When(@"the estimator choose to remove a favorite Item Library item")]

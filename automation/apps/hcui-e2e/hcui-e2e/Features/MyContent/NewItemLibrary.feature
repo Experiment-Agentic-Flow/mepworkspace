@@ -13,8 +13,8 @@ Scenario: Create an item
   Then the new list is created
 
 Examples:
-  | regionIndustry | MyContent  |
-  | USElec         | true       |
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
 
 Scenario: Delete all items
   Given the estimator for <regionIndustry> has logged in
@@ -23,8 +23,8 @@ Scenario: Delete all items
   Then all the lists are deleted
 
 Examples:
-  | regionIndustry | MyContent  |
-  | USElec         | true       |
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
 
 Scenario: Edits an item
   Given the estimator for <regionIndustry> has logged in
@@ -33,8 +33,8 @@ Scenario: Edits an item
   Then the list is updated
 
 Examples:
-  | regionIndustry | MyContent  |
-  | USElec         | true       |
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
 
   Scenario: Move items
   Given the estimator for <regionIndustry> has logged in
@@ -42,7 +42,7 @@ Examples:
   When the estimator choose to move the lists
   Then the list is moved
 
-Examples: 
-  | regionIndustry | MyContent  |
-  | USElec         | true       |
+Examples:
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library       |
 
