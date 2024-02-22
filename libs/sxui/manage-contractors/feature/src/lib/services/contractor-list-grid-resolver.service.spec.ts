@@ -51,7 +51,7 @@ describe('ContractorListGridResolverService', () => {
     const emits = [];
     service.resolve().subscribe((result) => emits.push(result));
 
-    actions$.next(ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails: undefined }));
+    actions$.next(ManageContractorsActions.loadAllRelationshipsSuccess({ relationships: undefined }));
 
     expect(emits[0]).toEqual(true);
     expect(spy).toHaveBeenCalled();
@@ -61,7 +61,7 @@ describe('ContractorListGridResolverService', () => {
     const emits = [];
     service.resolve().subscribe((result) => emits.push(result));
 
-    actions$.next(ManageContractorsActions.loadContractorDetailsFailure());
+    actions$.next(ManageContractorsActions.loadAllRelationshipsFailure());
 
     expect(emits[0]).toEqual(false);
   });
