@@ -83,8 +83,6 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void ClickMenuProjects() => ActionsHelper.Click(_byMenuProjects);
 
-    public void ClickNewItemLibraryMenu() => ActionsHelper.Click(_byNewItemLibraryMenu);
-
     public void ClickYesDeleteButton() => ActionsHelper.Click(_byYesDeleteButton);
 
     public int CountOfAllFoldersDisplayed() => ActionsHelper.ReturnCount(_byAllFolderNames, Times.TWO_HUNDRED_MS);
@@ -140,8 +138,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.FIVE_SECONDS);
 
     public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
-
-    public void WaitForNewItemLibraryMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewItemLibraryMenu);
 
     public void WaitForNoItemsCardToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsCard, Times.FIVE_SECONDS);
 

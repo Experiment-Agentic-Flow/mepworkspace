@@ -66,7 +66,6 @@ namespace hcui_e2e.Helpers.Common
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
     private EstimateLineItemData _itemLibrary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
     private ItemLibraryHelper _itemLibraryHelper;
-    private ItemLibraryPage _itemLibraryPage;
     private DrawingsHelper _lcuiDrawingHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
@@ -109,7 +108,6 @@ namespace hcui_e2e.Helpers.Common
       FavoritesListsPage favoritesListsPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
       ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
-      ItemLibraryPage itemLibraryPage,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       NavigationHelper navigationHelper,
       NewFavoritesListsHelper newFavoritesListsHelper,
@@ -136,7 +134,6 @@ namespace hcui_e2e.Helpers.Common
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _hcuiDrawingHelper = hcuiDrawingHelper;
       _itemLibraryHelper = itemLibraryHelper;
-      _itemLibraryPage = itemLibraryPage;
       _lcuiDrawingHelper = lcuiDrawingsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
@@ -795,8 +792,8 @@ namespace hcui_e2e.Helpers.Common
       }
       else
       {
-        _newFavoritesListsPage.WaitForFavoritesListsMenuToBeVisible();
-        _newFavoritesListsPage.ClickFavoritesListsMenu();
+        _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
+        _navigationMenuPage.ClickFavoritesListsMenu();
         _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
         _newFavoritesListsHelper.AddItemsToAFavoritesList(searchItem, toastMessageDataList[5]);
       }
@@ -815,8 +812,8 @@ namespace hcui_e2e.Helpers.Common
       }
       else
       {
-        _newFavoritesListsPage.WaitForFavoritesListsMenuToBeVisible();
-        _newFavoritesListsPage.ClickFavoritesListsMenu();
+        _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
+        _navigationMenuPage.ClickFavoritesListsMenu();
         _newFavoritesListsHelper.CommonMethodToCreateFavoriteList(toastMessageDataList[4], favoriteListName, toastMessageDataList[3]);
         _newFavoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem, toastMessageDataList[5]);
       }
@@ -841,21 +838,48 @@ namespace hcui_e2e.Helpers.Common
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void SelectMenuFromMyContent(bool GoToItemLibrary = false)
+    public void SelectMenuFromMyContent(string menu)
     {
       if (_newFavoritesListsPage.IsMyContentMenuCollapsed())
       {
         _newFavoritesListsPage.ClickMyContentMenu();
       }
-      if (GoToItemLibrary == false)
+
+      Dictionary<string, Action> menuActions = new Dictionary<string, Action>
+    {
+        { "Item Library", () =>
+            {
+                _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
+                _navigationMenuPage.ClickNewItemLibraryMenu();
+            }
+        },
+        { "Favorites Lists", () =>
+            {
+                _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
+                _navigationMenuPage.ClickFavoritesListsMenu();
+            }
+        },
+        { "Assembly Library", () =>
+            {
+                _navigationMenuPage.WaitForAssemblyLibraryMenuToBeVisible();
+                _navigationMenuPage.ClickAssemblyLibraryMenu();
+            }
+        },
+        { "Work Breakdown", () =>
+            {
+                _navigationMenuPage.WaitForWorkBreakdownMenuToBeVisible();
+                _navigationMenuPage.ClickWorkBreakdownMenu();
+            }
+        }
+    };
+
+      if (menuActions.ContainsKey(menu))
       {
-        _newFavoritesListsPage.WaitForFavoritesListsMenuToBeVisible();
-        _newFavoritesListsPage.ClickFavoritesListsMenu();
+        menuActions[menu]();
       }
       else
       {
-        _itemLibraryPage.WaitForNewItemLibraryMenuToBeVisible();
-        _itemLibraryPage.ClickNewItemLibraryMenu();
+        throw new ArgumentException("Invalid menu option");
       }
     }
 

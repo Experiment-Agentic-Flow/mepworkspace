@@ -23,8 +23,8 @@ Scenario: Delete all Favorites List
   Then all the lists are deleted
 
 Examples:
-  | regionIndustry | MyContent  |
-  | USElec         | false      |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
 
 Scenario: Edits a Favorites List
@@ -34,8 +34,8 @@ Scenario: Edits a Favorites List
   Then the list is updated
 
 Examples:
-  | regionIndustry | MyContent  |
-  | USElec         | false      |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
 
   Scenario: Move a List
@@ -45,8 +45,8 @@ Examples:
   Then the list is moved
 
 Examples:
-  | regionIndustry | MyContent  |
-  | USElec         | false      |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
 
 Scenario: Remove a Favorite Trade service Item
@@ -55,8 +55,8 @@ Scenario: Remove a Favorite Trade service Item
   Then the favorite item is removed
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
 Scenario: Remove a Favorite Item Library Item
   Given the estimator for <regionIndustry> has logged in
@@ -64,6 +64,6 @@ Scenario: Remove a Favorite Item Library Item
   Then the favorite item is removed
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 

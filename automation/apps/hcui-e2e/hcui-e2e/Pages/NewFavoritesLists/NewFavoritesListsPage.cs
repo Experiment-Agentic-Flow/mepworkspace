@@ -51,8 +51,6 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public void ClickElectricalFavoritesTab() => ActionsHelper.Click(_byElectricalFavoritesTab);
 
-    public void ClickFavoritesListsMenu() => ActionsHelper.Click(_byNewFavoritesMenu);
-
     public void ClickMechanicalFavoritesTab() => ActionsHelper.Click(_byMechanicalFavoritesTab);
 
     public void ClickModalSubmit() => ActionsHelper.Click(_byModalSubmit);
@@ -122,8 +120,6 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     public void WaitForFavoriteListDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoriteList);
 
     public void WaitForFavoriteListNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoriteList);
-
-    public void WaitForFavoritesListsMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewFavoritesMenu);
 
     public void WaitForFavoritesListsToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewFavoritesMenu);
 
