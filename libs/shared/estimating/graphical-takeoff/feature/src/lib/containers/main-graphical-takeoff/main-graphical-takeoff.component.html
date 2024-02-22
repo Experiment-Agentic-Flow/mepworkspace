@@ -178,6 +178,8 @@
     <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
+  <mep-symbol-point-create> </mep-symbol-point-create>
+
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
     <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
   </div>

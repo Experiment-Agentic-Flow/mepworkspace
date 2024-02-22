@@ -1,9 +1,9 @@
 {
   "linkTakeoff": {
-    "cancel": "Cancel",
-    "linkExistingTakeoffAnnotation": "Link Existing Takeoff Annotation",
-    "linkToEstimating": "Link to Estimating",
-    "linkExistingTakeoffAnnotationToast": "Place new annotations or click Link Existing Takeoff Annotation to link an existing annotation to your item.",
-    "linkToEstimatingToast": "Select an existing takeoff annotation, then click Link to Estimating."
+    "cancel": "Annuleren",
+    "linkExistingTakeoffAnnotation": "Link bestaande hoeveelheid-annotatie",
+    "linkToEstimating": "Link aan calculatie",
+    "linkExistingTakeoffAnnotationToast": "Plaats nieuwe annotaties of klik op Link bestaande hoeveelheid-annotatie om een ​​bestaande annotatie aan uw item te linken.",
+    "linkToEstimatingToast": "Selecteer een bestaande hoeveelheid-annotatie en klik vervolgens op de Link aan calculatie"
   }
 }

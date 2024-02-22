@@ -103,8 +103,6 @@ import {
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ContractorIntegrationConfig,
-  DistributorConfig,
-  RelationshipManagerConfig,
   SharedContentDistributorManagementDataAccessModule,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
@@ -265,7 +263,6 @@ import { buildingDataDataAccessConfig } from './module-configs/building-data-dat
 import { closeoutConfig } from './module-configs/closeout.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
-import { distributorConfig } from './module-configs/disrtibutor.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
@@ -283,7 +280,6 @@ import { myContentDataAccessConfig } from './module-configs/my-content-data-acce
 import { navigationConfig } from './module-configs/navigation.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
@@ -496,14 +492,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useValue: contractorIntegrationConfig,
     },
     {
-      provide: DistributorConfig,
-      useValue: distributorConfig,
-    },
-    {
-      provide: RelationshipManagerConfig,
-      useValue: relationshipManagerConfig,
-    },
-    {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
@@ -634,8 +622,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(
-      distributorConfig,
-      relationshipManagerConfig,
       contractorIntegrationConfig
     ),
     SharedLegacyUiModule,
