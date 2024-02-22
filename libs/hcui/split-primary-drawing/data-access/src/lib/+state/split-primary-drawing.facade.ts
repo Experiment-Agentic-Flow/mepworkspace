@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
+import { switchMap, take } from 'rxjs/operators';
 import * as SplitPrimaryDrawingBroadcastedActions from './split-primary-drawing-broadcast.actions';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
 import { PrimaryDrawingPartialState } from './split-primary-drawing.reducer';
@@ -19,14 +21,12 @@ export class SplitPrimaryDrawingFacade {
   deleteTakeoffFailed$: Observable<{ annotationGroupId: string }>;
   deleteTakeoffCompleted$: Observable<void>;
   cancelTakeoffFromSplitTakeoff$: Observable<void>;
-
   broadcastedSelectAnnotationByEstimateLineItemId$: Observable<{
     payload: {
       selectedLineItemId: string;
     };
   }>;
   takeoffQuantityCleared$: Observable<void>;
-
   selectedLineItemToBeLinked$: Observable<{
     payload: {
       selectedLineItemId: string;
@@ -34,9 +34,10 @@ export class SplitPrimaryDrawingFacade {
       lineItemType: AnnotationGroupType;
     };
   }>;
-
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
   activeTakeoff$ = this.store.select(primaryDrawingQuery.getActiveTakeoff);
+  broadcastSetActiveTakeoff$: Observable<any>;
+  broadcastChangeMeasureType$: Observable<{ payload: { measureType: ItemMeasureType } }>;
 
   constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {
     this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(
@@ -70,6 +71,15 @@ export class SplitPrimaryDrawingFacade {
 
     this.broadcastedSelectAnnotationByEstimateLineItemId$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId)
+    );
+
+    this.broadcastSetActiveTakeoff$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSetActiveTakeoff),
+      switchMap(() => this.store.select(primaryDrawingQuery.getActiveTakeoff).pipe(take(1)))
+    );
+
+    this.broadcastChangeMeasureType$ = this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastChangeMeasureType)
     );
   }
 
