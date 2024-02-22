@@ -186,7 +186,7 @@ export const assemblyTakeoffReducer = createReducer(
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     let measureType = action.item.measureType;
 
-    if (action.inEditMode && state.annotationGroupId){
+    if (action.inEditOrLinkingMode && state.annotationGroupId){
       measureType = state.assemblyType === AssemblyType.Count ? ItemMeasureType.Count 
       : state.assemblyType === AssemblyType.Length ? ItemMeasureType.Length : action.item.measureType
     }
@@ -235,7 +235,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     let measureType = action.item.measureType;
 
-    if (action.inEditMode && state.annotationGroupId){
+    if (action.inEditOrLinkingMode && state.annotationGroupId){
       measureType = state.assemblyType === AssemblyType.Count ? ItemMeasureType.Count 
       : state.assemblyType === AssemblyType.Length ? ItemMeasureType.Length : action.item.measureType
     }

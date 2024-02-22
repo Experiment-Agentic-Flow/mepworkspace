@@ -94,7 +94,7 @@ export class AssemblyTakeoffEffects {
               return AssemblyItemAction.assemblyItemDetailsLoaded(
                 { 
                   item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent), 
-                  inEditMode: action.inEditMode 
+                  inEditOrLinkingMode: action.inEditOrLinkingMode 
                 });
             }),
             catchError((error) => {
