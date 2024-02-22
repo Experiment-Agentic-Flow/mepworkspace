@@ -6,11 +6,12 @@ import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-cable-depth-of-lay-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent],
+  imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './cable-depth-of-lay.ui.html',
   styleUrls: ['./cable-depth-of-lay.ui.scss'],
