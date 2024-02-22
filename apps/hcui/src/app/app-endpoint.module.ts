@@ -29,6 +29,7 @@ import {
 import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/tokens';
 
 @NgModule({
   providers: [
@@ -52,6 +53,7 @@ import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform
     // { provide: COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:59445' },
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
     // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
+    // { provide: CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011'}
   ],
 })
 export class AppEndpointModule {}
