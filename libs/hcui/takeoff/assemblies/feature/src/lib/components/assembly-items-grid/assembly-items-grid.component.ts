@@ -228,7 +228,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   cannotDeletedLinkedAssemblyItem(assemblyItem: AssemblyItem, allItems: AssemblyItem[]): boolean {
-    if ( ! this.featurePreventDeletingRequiredItem || ! this.isInEditMode || ! this.isTakeoffMeasureReadOnly) {
+    if (!this.featurePreventDeletingRequiredItem || !this.isInEditMode || !this.isTakeoffMeasureReadOnly || !this.inLinkingMode) {
       return false;
     }
 
