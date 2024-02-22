@@ -31,6 +31,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
 
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {      
       this.showLibraryTakeoffPanel = false;
+      this.showAssemblyTakeoffPanel = false;
     });
   }
 
