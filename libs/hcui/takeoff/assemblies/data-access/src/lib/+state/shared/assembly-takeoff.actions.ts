@@ -13,7 +13,7 @@ export const assemblySelectedForEdit  = createAction(
 );
 
 export const takeoffRecommendedAssembly  = createAction(
-  '[Assembly Takeoff] Takeoff Assembly',
+  '[Assembly Takeoff] Takeoff Recommended Assembly',
   props<{ catalog: string; itemId: string, annotationGroup: AnnotationGroup }>()
 );
 
