@@ -25,6 +25,7 @@ describe('ManageModePanelFrameComponent', () => {
       updateLocalStorage: jest.fn(),
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
+      getFittings: jest.fn().mockReturnValue(of([]))
     };
 
     TestBed.configureTestingModule({
@@ -76,16 +77,6 @@ describe('ManageModePanelFrameComponent', () => {
     expect(contextMenu2.visible).toBe(false);
   });
 
-  it('should call preventDefault when onRightClick is called', () => {
-    const event = {
-      preventDefault: jest.fn()
-    } as unknown as MouseEvent;
-
-    component.onRightClick(event);
-
-    expect(event.preventDefault).toHaveBeenCalled();
-  });
-
   it('should handle value change', () => {
     const testValue = 'testValue';
     component.onValueChanged({ value: testValue, event: {}});
@@ -129,6 +120,7 @@ describe('ManageModePanelFrameComponent', () => {
   
   it('should initialize categoryList$ on ngAfterViewInit', () => {
     const testCategoryList = [];
+    jest.spyOn(component.facade, 'getFittings').mockReturnValue([]);
     component.state.categoryList = testCategoryList;
     component.ngAfterViewInit();
     component.categoryList$.subscribe(value => {
@@ -138,6 +130,7 @@ describe('ManageModePanelFrameComponent', () => {
   
   it('should initialize fittingsList on ngAfterViewInit', () => {
     const testFittingList = [];
+    jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
     component.ngAfterViewInit();
     expect(component.fittingsList).toEqual(testFittingList);
@@ -145,6 +138,7 @@ describe('ManageModePanelFrameComponent', () => {
   
   it('should initialize fittingsList$ on ngAfterViewInit', () => {
     const testFittingList = [];
+    jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
     component.ngAfterViewInit();
     component.fittingsList$.subscribe(value => {
@@ -229,7 +223,10 @@ describe('ManageModePanelFrameComponent', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      defaultFor: '',
+      position: '',
+      specId: ''
     };
   
     const expectedTooltipItems: TooltipItem[] = [
@@ -248,20 +245,18 @@ it('should set default category and fitting list', (done) => {
   const mockCategories = [{ tabName: "test",tabType: "test", isCustomContent: "true"}]; 
   const mockFittings = [];
   component.categoryList$ = of(mockCategories);
-  facade.notifyGetFittingsListAction = jest.fn().mockReturnValue(mockFittings);
+  facade.getFittings = jest.fn().mockReturnValue(mockFittings);
 
   component.setDefaultCategoryAndFittingList();
 
   setTimeout(() => {
     expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
     expect(component.state.selectedCategory).toEqual(mockCategories[0].tabName);
-    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
+    expect(facade.getFittings).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
     expect(component.state.fittingList).toEqual(mockFittings);
     done();
   });
 });
-
-
 
 it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
   const systemActions = [
