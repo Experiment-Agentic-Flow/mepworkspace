@@ -22,7 +22,9 @@ export const mapToEstimateLineItem = (
     itemDescription: takeoff.description,
     itemId: takeoff.itemId,
     itemType: takeoff.itemType,
-    installationType: takeoff.installationType,
+    componentProperties: {
+      installationType: takeoff.installationType,
+    },
     labor: takeoff.labor.labor,
     laborValues: takeoff.labor.laborValues,
     laborQuantity: takeoff.labor.laborQuantity,

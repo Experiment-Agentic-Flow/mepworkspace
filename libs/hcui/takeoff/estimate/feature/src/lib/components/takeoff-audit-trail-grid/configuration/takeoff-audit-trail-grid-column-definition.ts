@@ -108,7 +108,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   });
 
   installationType = createColumnOptions({
-    dataField: 'installationType',
+    dataField: 'componentProperties.installationType',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.installationType'),
     allowSorting: false,
     allowFiltering: true,

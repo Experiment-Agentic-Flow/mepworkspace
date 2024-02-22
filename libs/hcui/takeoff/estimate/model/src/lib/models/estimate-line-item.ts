@@ -38,7 +38,7 @@ export interface EstimateLineItem {
   manufacturer: string;
   material: string;
   measureType?: ItemMeasureType;
-  installationType?: string;
+  componentProperties?: ComponentProperties;
   netPrice: number;
   origin: Origin;
   priceQuantity: number;
@@ -66,4 +66,8 @@ export interface AssemblyProperties {
 
 export interface AnnotationProperties {
   annotationSourceName?: string;
+}
+
+export interface ComponentProperties {
+  installationType?: string;
 }
