@@ -52,6 +52,5 @@ export const environment: IEnvironment = {
     showRelationsAdditionalColumns: true,
   },
   distributorFilesURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-file',
-  contractorURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
 };

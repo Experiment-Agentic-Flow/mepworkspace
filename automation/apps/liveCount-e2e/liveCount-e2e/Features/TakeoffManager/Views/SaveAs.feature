@@ -28,4 +28,3 @@ Scenario: When there are no modifications to the current view, the "Save As" opt
   And performed a takeoff for a Window-based Item with manually entered quantity values
   When the estimator clicks the View Options button
   Then the Save As option is disabled
-
