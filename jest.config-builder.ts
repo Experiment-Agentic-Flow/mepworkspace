@@ -27,12 +27,19 @@ export default (path: string, override = {}) => {
       [
         'jest-html-reporter',
         {
+          pageTitle: 'Test Report',
+          includeFailureMsg: true,
+          includeSuiteFailure: true,
           outputPath: `${outputDir}/${displayName}.html`,
         },
       ],
       [
         'jest-junit',
         {
+          suiteName: 'Jest tests',
+          uniqueOutputName: false,
+          classNameTemplate: '{classname}-{title}',
+          titleTemplate: '{classname}-{title}',
           outputDirectory: `${jestJunitPath}testreports/${displayName}`,
           outputName: `${displayName}.xml`,
         },
