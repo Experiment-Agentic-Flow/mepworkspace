@@ -1,0 +1,36 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { InjectionToken } from "@angular/core";
+import { Annotation, AnnotationSettings, DisplayUnit } from "libs/sysque/toolbelt/feature/src/lib/models/annotation-settings";
+import { Observable } from "rxjs";
+
+export interface IAnnotationSettingsFacade {
+    getAnnotationSettings(): Observable<AnnotationSettings>;
+    saveAnnotationSettings(annotationSettings: AnnotationSettings): void;
+    getDisplayUnits(): void;
+    getDisplayUnitsFromStore(): Observable<DisplayUnit>;
+    getTagLocationPath(): Observable<string>;
+
+    updateStorage(key: string, value: any): void;
+    getConduitSettingsDataFromXml(): Annotation[];
+    getCableTrayDataFromXml(): Annotation[];
+    getActivePropertyByTagName(name: string, items: Annotation[]): boolean;
+    setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation: Annotation, tabName: string, annotationName: string, selectionName: string): void;
+    getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation;
+    getTagDataFromLocalStorageByTagName(tagName: string): Annotation;
+    getOccurrencePropertyByName(name: string, data: Annotation): boolean;
+    getPropertiesPropertyByName(name: string, data: Annotation): boolean;
+
+    setActiveValueToLocalStorageByTabNameAndTagName(tabName: string, tagName: string, value: string): void;
+    setPlacementValueToStorage(dataObjName: string, value: string): void
+    setOffsetValueToStorage(dataObjName: string, label: string, value: number): void;
+    setOccurrenceValueToStorage(dataObjName: string, value: string): void;
+    setPropertiesValueToStorage(dataObjName: string, label: string, value: boolean): void;
+    setIgnoreStraightsValueToStorage(dataObjName: string, value: number): void;
+    setTagPathValueToStorage(dataObjName: string, value: string): void;
+    setFittingTagPathValueToStorage(dataObjName: string, value: string): void;
+}
+
+export const ANNOTATION_SETTINGS_FACADE_TOKEN = new InjectionToken<IAnnotationSettingsFacade>('ANNOTATION_SETTINGS_FACADE_TOKEN');

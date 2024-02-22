@@ -130,7 +130,8 @@ describe('LandingPageComponent', () => {
       const stateServiceStub = MockService(StateService, {
         orderSummaries$: EMPTY,
         address$: EMPTY,
-        loadOrderSummaries() {}
+        loadOrderSummaries() {},
+        loadAddress() {},
       });
 
       const ordersFacadeStub = MockService(OrdersFacade, {
@@ -234,6 +235,7 @@ describe('LandingPageComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.orderSummaries$ = of(mockOrderSummaries);
       spyOn(stateService, 'loadOrderSummaries');
+      spyOn(stateService, 'loadAddress');
 
       const bomsService = TestBed.inject(BomsService);
       spyOn(bomsService, 'loadAllBoms');
@@ -250,6 +252,7 @@ describe('LandingPageComponent', () => {
 
       expect(stateService.loadOrderSummaries).toHaveBeenCalledWith(currentProject.id, 1, 25);
       expect(bomsService.loadAllBoms).toHaveBeenCalledWith(currentProject.id, 1, 25);
+      expect(stateService.loadAddress).toHaveBeenCalledWith(currentProject.address.text);
     });
 
     using

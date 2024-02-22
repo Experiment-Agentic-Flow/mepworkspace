@@ -55,7 +55,7 @@ describe('HcuiEstimatesFacade', () => {
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
       hasEstimatesWithoutProject: false,
-      loadedEstimate: null,
+      managedEstimate: null,
     };
     TestBed.configureTestingModule({
       imports: [],
@@ -206,6 +206,30 @@ describe('HcuiEstimatesFacade', () => {
       });
 
       expect(emits[0]).toEqual(PendingEstimateMode.Create);
+    });
+  });
+
+  describe('managedEstimate$', () => {
+    it('should return the managed estimate from state', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const estimate = {
+        id: 'estimate-id',
+      } as HcuiEstimate;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === hcuiEstimatesQuery.getManagedEstimate) {
+          return of(estimate);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      const emits = [];
+
+      subject.managedEstimate$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(estimate);
     });
   });
 
@@ -375,15 +399,41 @@ describe('HcuiEstimatesFacade', () => {
     );
   });
 
-  it('should dispatch a unloadEstimate action when unloadEstimate() is called', () => {
+  it('should dispatch a manageEstimate action when manageEstimate() is called', () => {
     const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
     const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
     const subject = TestBed.inject(HcuiEstimatesFacade);
 
-    subject.unloadEstimate();
+    subject.manageEstimate('estimate-id');
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(HcuiEstimateActions.unloadEstimate());
+    expect(action).toEqual(HcuiEstimateActions.manageEstimate({ id: 'estimate-id' }));
+  });
+
+  it('should dispatch a clearManagedEstimate action when clearManagedEstimate() is called', () => {
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+
+    subject.clearManagedEstimate();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(HcuiEstimateActions.clearManagedEstimate());
+  });
+
+  it('should dispatch a editEstimateFromAllEstimatesPage action when editEstimateFromAllEstimatesPage() is called', () => {
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+    const estimate = {
+      id: 'estimate-id',
+    } as Estimate;
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+
+    subject.editEstimateFromAllEstimatesPage(estimate);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
   });
 });

@@ -109,6 +109,48 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
   });
 
+  it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on editEstimateSuccess', () => {
+    const state = {
+      loadedEstimates: [{ id: 'test', projectId: 'project-id' }],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+      allEstimatesInfo: [],
+    };
+
+    const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'test', projectId: 'project-id' } }));
+
+    expect(result.isSpinnerVisible).toEqual(false);
+    expect(result.pendingEstimate).toEqual(null);
+    expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+  });
+
+  it('should update allEstimatesInfo list on editEstimateSuccess', () => {
+    const state = {
+      loadedEstimates: [
+        { id: 'estimateId1', projectId: 'project-id1', name:'estimateName1' },
+        { id: 'estimateId2', projectId: 'project-id2', name:'estimateName2' }
+      ],
+      pendingEstimate: {},
+      pendingEstimateMode: PendingEstimateMode.Create,
+      isSpinnerVisible: true,
+      allEstimatesInfo:  [
+        { id: 'estimateId1', projectId: 'project-id1', name:'estimateName1' },
+        { id: 'estimateId2', projectId: 'project-id2', name:'estimateName2' }
+      ],
+    };
+
+    const allEstimateInfoExpected =  [
+      { id: 'estimateId1', projectId: 'project-id1', name:'estimateNameEdited' },
+      { id: 'estimateId2', projectId: 'project-id2', name:'estimateName2' }
+    ];
+
+    const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'estimateId1', projectId: 'project-id1', name:'estimateNameEdited' } }));
+
+
+    expect(result.allEstimatesInfo).toEqual(allEstimateInfoExpected);
+  });
+
   [
     { initialState: false, currentState: true },
     { initialState: true, currentState: false },
@@ -164,7 +206,7 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(
       <any>initialState,
       HcuiEstimateActions.duplicateEstimateSuccess({
-        duplicateEstimateInformation: { success: true, estimate: estimate }
+        duplicateEstimateInformation: { success: true, estimate: estimate },
       })
     );
 
@@ -289,16 +331,27 @@ describe('HcuiEstimatesReducer', () => {
     const result = reducer(
       <any>state,
       HcuiEstimateActions.duplicateEstimateSuccess({
-        duplicateEstimateInformation: { success: true, estimate: <any>estimate }
+        duplicateEstimateInformation: { success: true, estimate: <any>estimate },
       })
     );
 
     expect(result.allEstimatesInfo).toContain(estimate);
   });
 
-  describe('addProjectNameOnEditEstimateSuccess', () => {
-    it('should update the allEstimatesInfo list containing all estimates after project name was added after an estimated was successfully edited', () => {
+  describe('editEstimateFromAllEstimatesPage', () => {
+    it('editEstimateFromAllEstimatesPage should set isActionResultSuccessfull on false', () => {
       const state = {
+        isActionResultSuccessfull: true,
+      } as HcuiEstimatesState;
+
+      const result = reducer(state, HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate: { id: 'test' } as Estimate}));
+
+      expect(result.isActionResultSuccessfull).toBeFalse();
+    });
+
+    it('editEstimateFromAllEstimatesPageSuccess should set isActionResultSuccessfull true and update the allEstimatesInfo list containing all estimates after project name was added after an estimated was successfully edited', () => {
+      const state = {
+        isActionResultSuccessfull: false,
         allEstimatesInfo: [
           {
             id: 'id1',
@@ -358,27 +411,13 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         state,
-        HcuiEstimateActions.addProjectNameOnEditEstimateSuccess({
+        HcuiEstimateActions.editEstimateFromAllEstimatesPageSuccess({
           estimate: actionEstimate,
         })
       );
 
       expect(result.allEstimatesInfo).toEqual(expectedAllEstimatesInfo);
-    });
-  });
-
-  describe('unloadEstimate', () => {
-    it('should set loadedEstimate to null', () => {
-      const state = {
-        loadedEstimate: {
-          id: 'estimate-id-1',
-          name: 'latest-estimate-1',
-        } as Estimate,
-      } as HcuiEstimatesState;
-
-      const result = reducer(state, HcuiEstimateActions.unloadEstimate());
-
-      expect(result.loadedEstimate).toBeNull;
+      expect(result.isActionResultSuccessfull).toBeTrue();
     });
   });
 
@@ -397,6 +436,37 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.isSpinnerVisible).toEqual(false);
       expect(result.pendingEstimate).toEqual(null);
       expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+    });
+  });
+
+  describe('manageEstimateSuccess', () => {
+    it('should set managedEstimate', () => {
+      const state = {
+        managedEstimate: null,
+      } as HcuiEstimatesState;
+      const estimate = {
+        id: 'estimate-id-1',
+        name: 'latest-estimate-1',
+      } as HcuiEstimate;
+
+      const result = reducer(state, HcuiEstimateActions.manageEstimateSuccess({ managedEstimate: estimate }));
+
+      expect(result.managedEstimate).toEqual(estimate);
+    });
+  });
+
+  describe('clearManagedEstimate', () => {
+    it('should set managedEstimate to null', () => {
+      const state = {
+        managedEstimate: {
+          id: 'estimate-id-1',
+          name: 'latest-estimate-1',
+        } as HcuiEstimate,
+      } as HcuiEstimatesState;
+
+      const result = reducer(state, HcuiEstimateActions.clearManagedEstimate());
+
+      expect(result.managedEstimate).toBeNull;
     });
   });
 });

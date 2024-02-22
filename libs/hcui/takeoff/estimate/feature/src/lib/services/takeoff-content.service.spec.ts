@@ -6,6 +6,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { AssemblyType, Catalog, ContentItemSize, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffContentService', () => {
   beforeEach(() => {
@@ -179,9 +180,9 @@ describe('TakeoffContentService', () => {
           itemType: 'item-type',
           laborHours: 0.03,
           laborValues: {
-            NECANormal: 5.0,
-            NECADifficult: 6.0,
-            NECAVeryDifficult: 7.0,
+            [LaborUnits.NECANormal]: 5.0,
+            [LaborUnits.NECADifficult]: 6.0,
+            [LaborUnits.NECAVeryDifficult]: 7.0,
           },
           manufacturerName: 'item-manufacturer',
           catalogNumber: 'item-catalog-number',
@@ -226,9 +227,9 @@ describe('TakeoffContentService', () => {
               itemType: 'item-type',
               labor: 0.03,
               laborValues: {
-                NECANormal: 5.0,
-                NECADifficult: 6.0,
-                NECAVeryDifficult: 7.0,
+                [LaborUnits.NECANormal]: 5.0,
+                [LaborUnits.NECADifficult]: 6.0,
+                [LaborUnits.NECAVeryDifficult]: 7.0,
               },
               manufacturer: 'item-manufacturer',
               material: 'item-material',
@@ -281,9 +282,9 @@ describe('TakeoffContentService', () => {
                   itemType: 'item-type',
                   labor: 0.03,
                   laborValues: {
-                    NECANormal: 5.0,
-                    NECADifficult: 6.0,
-                    NECAVeryDifficult: 7.0,
+                    [LaborUnits.NECANormal]: 5.0,
+                    [LaborUnits.NECADifficult]: 6.0,
+                    [LaborUnits.NECAVeryDifficult]: 7.0,
                   },
                   manufacturer: 'item-manufacturer',
                   material: 'item-material',

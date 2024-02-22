@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { PricingStatusComponent } from './pricing-status.component';
 import { PricingStatusService } from '../../services/pricing-status.service';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 
 describe('PricingStatusComponent', () => {
@@ -13,12 +13,14 @@ describe('PricingStatusComponent', () => {
   let fixture: ComponentFixture<PricingStatusComponent>;
 
   beforeEach(waitForAsync(() => {
+    const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
+
     const pricingStatusServiceStub = MockService(PricingStatusService, {
-      pricingStatuses$: of(undefined),
+      pricingStatuses$: pricingStatusesSubject.asObservable(),
     });
 
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-      pricingRequestCompleted: () => {},
+      pricingRequestCompleted: () => { },
     });
 
     TestBed.configureTestingModule({
@@ -56,7 +58,7 @@ describe('PricingStatusComponent', () => {
     describe('DistributorPricesRequested', () => {
       beforeEach(() => {
         const pricingStatusService = TestBed.inject(PricingStatusService);
-        pricingStatusService.pricingStatuses$ = of(PricingStatuses.DistributorPricesRequested);
+        pricingStatusService.pricingStatuses$ = of([PricingStatuses.DistributorPricesRequested, undefined]);
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.callFake((key: string) => {
           if (key === 'distributorPricing.pricingStatus.priceReceivingHeader') {
@@ -87,17 +89,68 @@ describe('PricingStatusComponent', () => {
           .nativeElement as HTMLDivElement;
         expect(statusInformationMessage.innerText).toEqual('DistributorPricesRequestedMessage');
       });
+
+      it('should show progress bar', () => {
+        const statusProgressBar = fixture.debugElement.query(By.css('.status-progress-bar'));
+        expect(statusProgressBar).not.toBeNull();
+      });
+    });
+
+    describe('DistributorPricesReceivedProgressUpdated', () => {
+      const progress = 72;
+      const completeText = 'Terminé'
+      const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
+      beforeEach(() => {
+        const pricingStatusService = TestBed.inject(PricingStatusService);
+        pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.callFake((key: string) => {
+          if (key === 'distributorPricing.pricingStatus.complete') {
+            return completeText as any;
+          }
+        });
+        fixture = TestBed.createComponent(PricingStatusComponent);
+        spyOn(fixture.componentInstance.hidden, 'emit');
+        pricingStatusesSubject.next([PricingStatuses.DistributorPricesReceivedProgressUpdated, progress]);
+        fixture.detectChanges();
+      });
+
+      it('should show overlay panel', () => {
+        const statusContainer = fixture.debugElement.query(By.css('.status-container'));
+        expect(statusContainer).not.toBeNull();
+      });
+
+      it('should show progress bar', () => {
+        const statusProgressBar = fixture.debugElement.query(By.css('.status-progress-bar'));
+        expect(statusProgressBar).not.toBeNull();
+
+        const progressBarMessage = fixture.debugElement.query(By.css('.progress-message'))
+          .nativeElement as HTMLDivElement;
+        expect(progressBarMessage.innerText).toEqual(progress + ' %');
+      });
+
+      it('should show progress bar and complete text when 100%', () => {
+        pricingStatusesSubject.next([PricingStatuses.DistributorPricesReceivedProgressUpdated, 100]);
+        fixture.detectChanges();
+
+        const statusProgressBar = fixture.debugElement.query(By.css('.status-progress-bar'));
+        expect(statusProgressBar).not.toBeNull();
+
+        const progressBarMessage = fixture.debugElement.query(By.css('.progress-message'))
+          .nativeElement as HTMLDivElement;
+        expect(progressBarMessage.innerText).toEqual(completeText);
+      });
     });
 
     describe('DistributorPricesReceived', () => {
       beforeEach(() => {
-        const pricingStatusesSubject = new BehaviorSubject(PricingStatuses.DistributorPricesRequested);
+        const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
         const pricingStatusService = TestBed.inject(PricingStatusService);
         pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
         fixture = TestBed.createComponent(PricingStatusComponent);
         fixture.detectChanges();
         spyOn(fixture.componentInstance.hidden, 'emit');
-        pricingStatusesSubject.next(PricingStatuses.DistributorPricesReceived);
+        pricingStatusesSubject.next([PricingStatuses.DistributorPricesReceived, undefined]);
         fixture.detectChanges();
       });
 
@@ -118,7 +171,7 @@ describe('PricingStatusComponent', () => {
     describe('AcceptedItemPricesPublished', () => {
       beforeEach(() => {
         const pricingStatusService = TestBed.inject(PricingStatusService);
-        pricingStatusService.pricingStatuses$ = of(PricingStatuses.AcceptedItemPricesPublished);
+        pricingStatusService.pricingStatuses$ = of([PricingStatuses.AcceptedItemPricesPublished, undefined]);
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.callFake((key: string) => {
           if (key === 'distributorPricing.pricingStatus.updatingPricingHeader') {
@@ -149,20 +202,25 @@ describe('PricingStatusComponent', () => {
           .nativeElement as HTMLDivElement;
         expect(statusInformationMessage.innerText).toEqual('AcceptedItemPricesPublishedMessage');
       });
+
+      it('should not show progress bar', () => {
+        const statusProgressBar = fixture.debugElement.query(By.css('.status-progress-bar'));
+        expect(statusProgressBar).toBeNull();
+      });
     });
 
     describe('ItemPriceUpdatesApplied', () => {
       let distributorPricingFacade: DistributorPricingFacade;
       beforeEach(() => {
         distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-        const pricingStatusesSubject = new BehaviorSubject(PricingStatuses.DistributorPricesRequested);
+        const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
         const pricingStatusService = TestBed.inject(PricingStatusService);
         pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
         spyOn(distributorPricingFacade, 'pricingRequestCompleted');
         fixture = TestBed.createComponent(PricingStatusComponent);
         fixture.detectChanges();
         spyOn(fixture.componentInstance.hidden, 'emit');
-        pricingStatusesSubject.next(PricingStatuses.ItemPriceUpdatesApplied);
+        pricingStatusesSubject.next([PricingStatuses.ItemPriceUpdatesApplied, undefined]);
         fixture.detectChanges();
       });
 
@@ -188,14 +246,14 @@ describe('PricingStatusComponent', () => {
       let distributorPricingFacade: DistributorPricingFacade;
       beforeEach(() => {
         distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-        const pricingStatusesSubject = new BehaviorSubject(PricingStatuses.DistributorPricesRequested);
+        const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
         const pricingStatusService = TestBed.inject(PricingStatusService);
         pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
         spyOn(distributorPricingFacade, 'pricingRequestCompleted');
         fixture = TestBed.createComponent(PricingStatusComponent);
         fixture.detectChanges();
         spyOn(fixture.componentInstance.hidden, 'emit');
-        pricingStatusesSubject.next(PricingStatuses.ItemPriceUpdatesPartiallyApplied);
+        pricingStatusesSubject.next([PricingStatuses.ItemPriceUpdatesPartiallyApplied, undefined]);
         fixture.detectChanges();
       });
 
@@ -221,7 +279,7 @@ describe('PricingStatusComponent', () => {
       (testCase) => {
         describe(`${testCase.status}`, () => {
           let distributorPricingFacade: DistributorPricingFacade;
-          const pricingStatusesSubject = new BehaviorSubject(null);
+          const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
 
           beforeEach(() => {
             distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
@@ -232,7 +290,7 @@ describe('PricingStatusComponent', () => {
             fixture.detectChanges();
             spyOn(fixture.componentInstance.hidden, 'emit');
 
-            pricingStatusesSubject.next(testCase.status);
+            pricingStatusesSubject.next([testCase.status, undefined]);
             fixture.detectChanges();
           });
 

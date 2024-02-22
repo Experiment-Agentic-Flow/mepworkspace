@@ -104,7 +104,6 @@ import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } fro
 import {
   ContractorIntegrationConfig,
   DistributorConfig,
-  RelationshipManagerConfig,
   SharedContentDistributorManagementDataAccessModule,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
@@ -283,7 +282,6 @@ import { myContentDataAccessConfig } from './module-configs/my-content-data-acce
 import { navigationConfig } from './module-configs/navigation.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { relationshipManagerConfig } from './module-configs/realtionship-manager.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
@@ -500,10 +498,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useValue: distributorConfig,
     },
     {
-      provide: RelationshipManagerConfig,
-      useValue: relationshipManagerConfig,
-    },
-    {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
@@ -635,7 +629,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(
       distributorConfig,
-      relationshipManagerConfig,
       contractorIntegrationConfig
     ),
     SharedLegacyUiModule,
