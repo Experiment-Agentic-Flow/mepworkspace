@@ -55,21 +55,25 @@ const automaticFittingsReducer = createReducer(
     connectors: [...state.connectors, action.connector],
     lineSegments: [...state.lineSegments, action.lineSegment],
   })),
-  on(AutomaticFittingsAction.removeLastConnector, (state) => {
-    const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
-    return {
-      ...state,
-      connectors: connectorsAfterUndo,
-      lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
-      connectorToSolve: connectorsAfterUndo[connectorsAfterUndo.length - 1],
-      partialFittingSolutions: state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length - 1),
-    };
-  }),
+  on(
+    AutomaticFittingsAction.removeLastConnector,
+    AutomaticFittingsBroadcastAction.broadcastRemoveLastConnector,
+    (state) => {
+      const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
+      return {
+        ...state,
+        connectors: connectorsAfterUndo,
+        lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
+        connectorToSolve: connectorsAfterUndo[connectorsAfterUndo.length - 1],
+        partialFittingSolutions: state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length - 1),
+      };
+    }
+  ),
   on(AutomaticFittingsAction.setNextConnector, (state, action) => ({
     ...state,
     connectorToSolve: action.nextConnector,
   })),
-  on(AutomaticFittingsAction.clearSolutions, (state) => ({
+  on(AutomaticFittingsAction.clearSolutions, AutomaticFittingsBroadcastAction.broadcastClearSolutions, (state) => ({
     ...state,
     connectors: [],
     lineSegments: [],

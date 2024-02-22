@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
 import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AutomaticFittingsActions } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { AutomaticFittingsToggleActions } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { AutomaticFittingsToggleBroadcastActions } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { AutomaticFittingsBroadcastActions } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import {
+  AutomaticFittingsActions,
+  AutomaticFittingsBroadcastActions,
+  AutomaticFittingsToggleActions,
+  AutomaticFittingsToggleBroadcastActions,
+} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -200,6 +202,32 @@ export class SplitWindowTakeOffOrchestratorEffects {
               groupInformation: action.groupInformation,
             })
           );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  removeLastConnector$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AutomaticFittingsActions.removeLastConnector),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([_, __]) => {
+          return this.broadcastService.publish(AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector());
+        })
+      ),
+    { dispatch: false }
+  );
+
+  clearSolutions$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AutomaticFittingsActions.clearSolutions),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([_, __]) => {
+          return this.broadcastService.publish(AutomaticFittingsBroadcastActions.broadcastClearSolutions());
         })
       ),
     { dispatch: false }

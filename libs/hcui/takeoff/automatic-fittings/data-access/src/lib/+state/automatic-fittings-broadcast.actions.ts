@@ -12,3 +12,7 @@ export const broadcastAddConnector = createAction(
     groupInformation: { id: string; description: string };
   }>()
 );
+
+export const broadcastRemoveLastConnector = createAction('[Automatic Fittings Broadcast] Remove Last Connector');
+
+export const broadcastClearSolutions = createAction('[Automatic Fittings Broadcast] Clear Solutions');
