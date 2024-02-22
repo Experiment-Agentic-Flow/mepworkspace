@@ -156,12 +156,14 @@
 
       .jobs-count {
         padding: 7px 10px;
+        margin: 0;
       }
 
       .column-total-items {
         box-sizing: border-box;
         border-right: 1px solid $col_gray_11;
         padding: 7px 10px;
+        margin: 0;
       }
     }
 
@@ -270,6 +272,6 @@
   border: 1px solid $col_gray_11;
 }
 
-.countJobs {
-  padding: 8px 0px 8px 0px;
+#countJobs {
+  padding: 8px 0;
 }
