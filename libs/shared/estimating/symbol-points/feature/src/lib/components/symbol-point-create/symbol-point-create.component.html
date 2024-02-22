@@ -12,6 +12,9 @@
   [visible]="symbolPointContext().type === SymbolPointContextType.defining"
   [wrapperAttr]="{ class: 'create-symbolPoint' }"
 >
+  <div id="symbolPreviewLabel">
+    {{ t('previewLabel') }}
+  </div>
   <div id="createSymbolGraphicalElement">
     <img id="createSymbolGraphicalElementImage" [src]="imgDataURL" />
   </div>
