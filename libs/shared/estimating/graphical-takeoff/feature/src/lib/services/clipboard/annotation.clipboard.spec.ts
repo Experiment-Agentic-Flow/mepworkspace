@@ -64,14 +64,16 @@ describe('AnnotationClipboard', () => {
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
+    spyOn(navigator.clipboard, 'writeText');
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
