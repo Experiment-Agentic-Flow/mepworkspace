@@ -6,13 +6,15 @@ export default (path: string, override = {}) => {
   // determine route path relative to library. It adds "../" for each directory it needs to go back
   const dirCount = [...path].reduce((acc, x) => (x === '/' ? acc + 1 : acc), 0); // counts the / in the path
   let dirPrefix = '<rootDir>/../../';
+
   for (let i = 0; i < dirCount; i++) {
     dirPrefix += '../';
   }
 
   //@ts-ignore
   const displayName: string = path.replaceAll('/', '-');
-  const outputDir = `${dirPrefix}/testreports/${displayName}`;
+  const outputDir = `${dirPrefix}testreports/${displayName}`;
+  const jestJunitPath = '<rootDir>../../';
 
   return {
     ...baseConfig,
@@ -31,7 +33,7 @@ export default (path: string, override = {}) => {
       [
         'jest-junit',
         {
-          outputDirectory: `${outputDir}/${displayName}`,
+          outputDirectory: `${jestJunitPath}testreports/${displayName}`,
           outputName: `${displayName}.xml`,
         },
       ],
