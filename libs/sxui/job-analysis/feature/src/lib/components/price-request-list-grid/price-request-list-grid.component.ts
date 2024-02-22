@@ -12,6 +12,7 @@ import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from "@hcwork
 import { PriceRequestListGridConfig } from "./configuration/price-request-list-grid.config";
 import { PriceRequestListGridColumnDefinition } from "./configuration/price-request-list-grid-column-definition";
 import { MEPToolbarItem } from "@hcworkspace/shared/user-interface/mep-toolbar";
+import { TranslocoLocaleService } from "@ngneat/transloco-locale";
 
 @Component({
   selector: 'mep-price-request-list-grid',
@@ -39,8 +40,10 @@ export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
   constructor(
     private router: Router,
     private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService,
     private jobAnalysisFacade: JobAnalysisFacade,
-    private gridConfig: PriceRequestListGridConfig
+    private gridConfig: PriceRequestListGridConfig,
+    private priceRequestListGridColumnDefinition: PriceRequestListGridColumnDefinition,
   ) {}
 
   ngOnInit(): void {
@@ -88,6 +91,57 @@ export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
     this.gridOptions.onRowDblClick = this.onRowDoubleClick.bind(this);
     this.gridOptions.onContentReady = (e) => {
       this.countJobs.text = `${e.component.getDataSource().items().length} Jobs`;
+    };
+
+    this.gridOptions.summary = this.setupGridOptionsSummary();
+  }
+
+  private setupGridOptionsSummary() {
+    return {
+      totalItems: [
+        {
+          alignment: 'left' as any,
+          cssClass: 'jobs-count',
+          column: this.priceRequestListGridColumnDefinition.id.dataField,
+          summaryType: 'count',
+          displayFormat: '{0} Jobs',
+        },
+        {
+          alignment: 'right' as any,
+          cssClass: 'column-total-items items-field-count',
+          column: this.priceRequestListGridColumnDefinition.items.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.translocoLocaleService.localizeNumber(e.value, 'decimal'),
+        },
+        {
+          alignment: 'right' as any,
+          cssClass: 'column-total-items items-field-count',
+          column: this.priceRequestListGridColumnDefinition.mainItem.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.translocoLocaleService.localizeNumber(e.value, 'decimal'),
+        },
+        {
+          alignment: 'right' as any,
+          cssClass: 'column-total-items items-field-count',
+          column: this.priceRequestListGridColumnDefinition.altOnly.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.translocoLocaleService.localizeNumber(e.value, 'decimal'),
+        },
+        {
+          alignment: 'right' as any,
+          cssClass: 'column-total-items items-field-count',
+          column: this.priceRequestListGridColumnDefinition.noPrice.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.translocoLocaleService.localizeNumber(e.value, 'decimal'),
+        },
+        {
+          alignment: 'right' as any,
+          cssClass: 'column-total-items items-field-count',
+          column: this.priceRequestListGridColumnDefinition.noMatch.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.translocoLocaleService.localizeNumber(e.value, 'decimal'),
+        },
+      ],
     };
   }
 

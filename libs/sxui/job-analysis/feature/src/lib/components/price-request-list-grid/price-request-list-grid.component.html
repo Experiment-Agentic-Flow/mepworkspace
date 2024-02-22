@@ -3,14 +3,18 @@
     <div class="fx-flex-50 fx-layout-align-start">
       <div id="jobAnalysisHeaderTitle" class="header">{{ t('jobAnalysis') }}</div>
     </div>
+    <div id="jobAnalysisButtons" class="fx-flex-50 fx-layout-align-end">
+      <mep-job-analysis-export-button></mep-job-analysis-export-button>
+      <mep-job-analysis-import-button></mep-job-analysis-import-button>
+    </div>
   </div>
 
   <div id="jobAnalysisListGrid" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
-    <div class="countJobs">{{ countJobs.text }}</div>
+    <div id="countJobs">{{ countJobs.text }}</div>
     <mep-applied-result-filter
       id="job-analysis-list-grid-applied-result-filter"
       [gridOptions]="gridOptions"
     ></mep-applied-result-filter>
-    <mep-grid id="jobAnalysisTableGridDDDDDD" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+    <mep-grid id="jobAnalysisTableGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
   </div>
 </div>
