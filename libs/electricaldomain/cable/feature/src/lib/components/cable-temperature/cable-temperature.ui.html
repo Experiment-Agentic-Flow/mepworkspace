@@ -1,11 +1,12 @@
-<div 
+<div
     *ngIf="{settings: cableThermalSettings$ | async, opts: cableThermalSettingsOptions$ | async, calcValue: calculatedCa$ | async } as cableTemp">
     <div *ngIf="cableTemp.settings !== undefined && cableTemp.opts !== undefined">
-        <div class="cable-temp-container">
+        <div class="cable-temp-container" *transloco="let t">
             <div class="cable-temp-sub-container">
                 <div class="modus-text-input cable-temp-label-inputtext-container">
                     <div class="label-container">
-                        <label class="label-text-normal" style="line-height: 32px;">{{cableTemp.opts.isInGround ? "Ground" : "Ambient"}} temperature (°C)</label>
+                        <label class="label-text-normal" style="line-height: 32px;">{{cableTemp.opts.isInGround ?
+                            t('cable.details.groundTemp') : t('cable.details.ambTemp') }} (°C)</label>
                     </div>
                     <div class="input-container medium"
                         [ngClass]="{'error' : checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature) === false }">
@@ -15,9 +16,8 @@
                             (keyup)="checkApplyBtnStatus()" />
                     </div>
                     <label *ngIf="!checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature)"
-                        class="sub-text error">Temperature should be between
-                        {{cableTemp.opts.temperature.minValue}} °C and {{cableTemp.opts.temperature.maxValue}}
-                        °C</label>
+                        class="sub-text error">{{t('cable.details.errors.temperature',
+                        {min:cableTemp.opts.temperature.minValue, max: cableTemp.opts.temperature.maxValue})}}</label>
                 </div>
 
                 <div class="modus-text-input cable-temp-label-inputtext-container">
@@ -38,8 +38,10 @@
                                 (change)="onUpdateOverrideCa(ca.value)" (keyup)="checkApplyBtnStatus()" />
                         </div>
                         <label *ngIf="!checkIfCaValid(ca.value, cableTemp.opts.overrideCa)"
-                            class="sub-text error">Overriden Ca should be between
-                            {{cableTemp.opts.overrideCa.minValue}} and {{cableTemp.opts.overrideCa.maxValue}}</label>
+                            class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
+                            {deratingFactor:'Ca', min:cableTemp.opts.overrideCa.minValue,
+                            max:cableTemp.opts.overrideCa.maxValue})}}
+                        </label>
                     </div>
                 </div>
 
