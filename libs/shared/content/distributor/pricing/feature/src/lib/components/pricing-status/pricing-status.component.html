@@ -5,7 +5,7 @@
     <span class="status-information-message">{{ statusMessage }}</span>
     <div class="status-progress-bar" *ngIf="isProgressBarVisible">
       <modus-progress-bar min-value="0" max-value="100" [value]="progressBarValue"></modus-progress-bar>
-      <span class="progress-bar-value">{{ progressBarValue + ' %' }}</span>
+      <span class="progress-message">{{ progressMessage }}</span>
     </div>
   </div>
 </div>

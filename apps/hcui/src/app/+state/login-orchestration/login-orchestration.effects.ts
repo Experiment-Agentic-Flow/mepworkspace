@@ -229,7 +229,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
-        this.router.navigate(['']);
+        this.router.navigate(['all-estimates']);
       }),
       switchMap(() =>
         of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))
