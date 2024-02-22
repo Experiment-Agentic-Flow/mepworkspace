@@ -7,6 +7,7 @@ import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './as
 import { Assembly } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
+import test from 'node:test';
 
 describe('AssemblyTakeoffReducer', () => {
   let state: AssemblyTakeoffState;
@@ -108,6 +109,37 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.assemblyItems[1]).toEqual(
         jasmine.objectContaining({ totalQuantity: 0 })
       );
+    });
+
+    [
+      { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: 5, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 10},
+      { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: 0, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
+      { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: NaN, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
+      { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: undefined, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
+      { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: null, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0}, 
+      { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 10},
+      { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: 0, startingTotalQuantity: 25, expectedResult: 0},
+      { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: NaN, startingTotalQuantity: 25, expectedResult: 0},
+      { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: undefined, startingTotalQuantity: 25, expectedResult: 0},
+      { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: null, startingTotalQuantity: 25, expectedResult: 0}, 
+    ].forEach((testCase) => {
+      it(`should calulate the total quantity to ${testCase.expectedResult} if the measuretype is ${testCase.measureType} 
+      and the ${testCase.measureType} is ${testCase.measureType === ItemMeasureType.Count ? testCase.assemblyCount : testCase.assemblyLength }`, () => {
+        const items = <any>[
+          { totalQuantity: testCase.startingTotalQuantity, measureType: testCase.measureType, quantity: testCase.quantity, frequency: testCase.frequency },
+        ];
+
+        const result = assemblyTakeoffReducer(
+          state,
+          AssemblyAction.assemblyLoaded({
+            assembly: { assemblyType: AssemblyType.LengthAndCount, items: items, count: testCase.assemblyCount, length: testCase.assemblyLength } as Assembly,
+          })
+        );
+        expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+        expect(result.assemblyItems[0]).toEqual(
+          jasmine.objectContaining({ totalQuantity: testCase.expectedResult })
+        );      
+      });
     });
   });
 
@@ -894,7 +926,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       const result = assemblyTakeoffReducer(
         testState,
-        AssemblyItemsAction.assemblyCustomItemAdded({ item: { itemId: 'item-id'} as any, inEditMode: false})
+        AssemblyItemsAction.assemblyCustomItemAdded({ item: { itemId: 'item-id'} as any, inEditOrLinkingMode : false})
       );
 
       expect(result.assemblyItems[0].frequency).toEqual(1);
@@ -931,7 +963,7 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: 1,
             itemId: '161718',
           },
-          inEditMode: false
+          inEditOrLinkingMode : false
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -985,7 +1017,7 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: 1,
             itemId: '161718',
           },
-          inEditMode: false
+          inEditOrLinkingMode : false
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1047,7 +1079,7 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            inEditMode: true
+            inEditOrLinkingMode : true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1110,7 +1142,7 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            inEditMode: true
+            inEditOrLinkingMode : true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1175,7 +1207,7 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            inEditMode: true
+            inEditOrLinkingMode : true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1232,7 +1264,7 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: 1,
             itemId: '161718',
           },
-          canAddCountItemsOnly: false
+          inEditOrLinkingMode : false
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1285,7 +1317,7 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: 8,
             itemId: '161718',
           },
-          canAddCountItemsOnly: false
+          inEditOrLinkingMode : false
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1347,7 +1379,7 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            canAddCountItemsOnly: true
+            inEditOrLinkingMode : true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1410,7 +1442,7 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            canAddCountItemsOnly: true
+            inEditOrLinkingMode : true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1475,7 +1507,7 @@ describe('AssemblyTakeoffReducer', () => {
               quantity: 1,
               itemId: '161718',
             },
-            canAddCountItemsOnly: true
+            inEditOrLinkingMode : true
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1530,7 +1562,7 @@ describe('AssemblyTakeoffReducer', () => {
             quantity: null,
             itemId: '161718',
           },
-          canAddCountItemsOnly: false
+          inEditOrLinkingMode : false
         })
       );
       expect(result.assemblyItems).toEqual([
