@@ -9,13 +9,13 @@ import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('EstimateAssembliesTakeoffContainerFacade', () => {
   let store: MockStore<EstimateAssembliesTakeoffPartialState>;
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [EstimateAssembliesTakeoffContainerFacade, provideMockStore({})],
     });
-    
+
     store = TestBed.inject(Store) as MockStore<EstimateAssembliesTakeoffPartialState>;
   });
 
@@ -26,7 +26,7 @@ describe('EstimateAssembliesTakeoffContainerFacade', () => {
   describe('takeoffContentSelected', () => {
     it('should dispatch the contentSelected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       const subject = TestBed.inject(EstimateAssembliesTakeoffContainerFacade);

@@ -3,18 +3,21 @@
  */
 
 import { InjectionToken } from "@angular/core";
-import { Annotation, AnnotationSettings } from "libs/sysque/toolbelt/feature/src/lib/models/annotation-settings";
+import { Annotation, AnnotationSettings, DisplayUnit } from "libs/sysque/toolbelt/feature/src/lib/models/annotation-settings";
 import { Observable } from "rxjs";
 
 export interface IAnnotationSettingsFacade {
     getAnnotationSettings(): Observable<AnnotationSettings>;
     saveAnnotationSettings(annotationSettings: AnnotationSettings): void;
+    getDisplayUnits(): void;
+    getDisplayUnitsFromStore(): Observable<DisplayUnit>;
+    getTagLocationPath(): Observable<string>;
 
     updateStorage(key: string, value: any): void;
     getConduitSettingsDataFromXml(): Annotation[];
     getCableTrayDataFromXml(): Annotation[];
     getActivePropertyByTagName(name: string, items: Annotation[]): boolean;
-    setDefaultSelectionToStorageByTabNameAndAnnotationName(tabName: string, annotationName: string, selectionName: string): void;
+    setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation: Annotation, tabName: string, annotationName: string, selectionName: string): void;
     getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation;
     getTagDataFromLocalStorageByTagName(tagName: string): Annotation;
     getOccurrencePropertyByName(name: string, data: Annotation): boolean;

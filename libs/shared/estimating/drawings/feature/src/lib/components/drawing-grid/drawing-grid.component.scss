@@ -217,3 +217,12 @@
   width: 240px;
   display: block;
 }
+
+::ng-deep .request-access-dialog {
+  & .dx-overlay-content {
+    padding: 10px 0;
+  }
+  & .dx-popup-content {
+    padding-bottom: 6px;
+  }
+}

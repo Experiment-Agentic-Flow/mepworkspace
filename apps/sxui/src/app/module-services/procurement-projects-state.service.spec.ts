@@ -427,4 +427,16 @@ describe('Service: ProjectsSharedStateService', () => {
       expect(emits[0]).toEqual(undefined);
     });
   });
+
+  describe('loadAddress', () => {
+    it('should load the address by uuid', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOn(projectsFacade, 'loadAddress');
+
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+      subject.loadAddress('1');
+
+      expect(projectsFacade.loadAddress).toHaveBeenCalled();
+    })
+  })
 });

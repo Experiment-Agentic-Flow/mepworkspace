@@ -21,7 +21,6 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   featureSaveEditedAssembly$: Observable<boolean>;
   isFavoritesNewUXEnabled$: Observable<boolean>;
-  recommendedProductsEnabled$: Observable<boolean>;
 
   constructor(
     private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory,
@@ -45,7 +44,7 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
         const searchConfigs = isFavouritesNewUX
           ? this.favoriteListsSearchConfigFactory
               .getSearchConfig(
-                selectedEstimate.industry,
+                selectedEstimate.region,
                 Object.values(Catalog).filter(
                   (value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary
                 )
@@ -60,6 +59,5 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
     );
     this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
     this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
-    this.recommendedProductsEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_RecommendedProducts));
   }
 }

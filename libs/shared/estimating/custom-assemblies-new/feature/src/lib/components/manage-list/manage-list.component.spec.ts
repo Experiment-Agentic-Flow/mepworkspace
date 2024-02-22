@@ -10,7 +10,7 @@ import { ManageListComponent } from './manage-list.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('ManageListComponent', () => {
   let component: ManageListComponent;
@@ -143,20 +143,20 @@ describe('ManageListComponent', () => {
       expect(component.closeManageListPopUp.emit).not.toHaveBeenCalledWith(false);
     });
 
-    // it('should emit the value if the form is valid', () => {
-    //   const mockListData = {
-    //     topLevelList: true,
-    //     description: 'listname',
-    //   };
-    //   initializeComponent();
+    it('should emit the value if the form is valid', () => {
+      const mockListData = {
+        topLevelList: true,
+        listName: 'listname',
+      };
+      initializeComponent();
 
-    //   component.manageListForm.get('listName').setValue('listname');
-    //   component.manageListForm.get('addTopLevelList').setValue(true);
-    //   jest.spyOn(component.listAdded, 'emit');
-    //   component.onSubmit();
+      component.manageListForm.get('listName').setValue('listname');
+      component.manageListForm.get('addTopLevelList').setValue(true);
+      jest.spyOn(component.listAdded, 'emit');
+      component.onSubmit();
 
-    //   expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
-    // });
+      expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
+    });
 
     it('should call editList if a list is being edited ', () => {
       initializeComponent();
@@ -184,44 +184,44 @@ describe('ManageListComponent', () => {
   });
 
   describe('addNewList', () => {
-    // it('addNewList should emit new list data for top level list and the list name is trimmed', () => {
-    //   const mockListData = {
-    //     topLevelList: true,
-    //     description: 'listname',
-    //   };
-    //   initializeComponent();
+    it('addNewList should emit new list data for top level list and the list name is trimmed', () => {
+      const mockListData = {
+        topLevelList: true,
+        listName: 'listname',
+      };
+      initializeComponent();
 
-    //   component.manageListForm.get('listName').setValue('listname    ');
-    //   component.manageListForm.get('addTopLevelList').setValue(true);
-    //   jest.spyOn(component.listAdded, 'emit');
+      component.manageListForm.get('listName').setValue('listname    ');
+      component.manageListForm.get('addTopLevelList').setValue(true);
+      jest.spyOn(component.listAdded, 'emit');
 
-    //   component.addNewList();
+      component.addNewList();
 
-    //   expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
-    // });
+      expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
+    });
 
-    // it('addNewList should emit new list data for top subList and the list name is trimmed', () => {
-    //   const mockListData = {
-    //     topLevelList: false,
-    //     description: 'listname',
-    //   };
-    //   initializeComponent();
+    it('addNewList should emit new list data for top subList and the list name is trimmed', () => {
+      const mockListData = {
+        topLevelList: false,
+        listName: 'listname',
+      };
+      initializeComponent();
 
-    //   component.parentList = {
-    //     id: '123',
-    //     parentId: null,
-    //     isSeeded: false,
-    //     description: 'parentname',
-    //     hasChildren: false,
-    //   };
-    //   component.manageListForm.get('listName').setValue('listname   ');
-    //   component.manageListForm.get('addTopLevelList').setValue(false);
-    //   jest.spyOn(component.listAdded, 'emit');
+      component.parentList = {
+        id: '123',
+        parentId: null,
+        isSeeded: false,
+        description: 'parentname',
+        hasChildren: false,
+      };
+      component.manageListForm.get('listName').setValue('listname   ');
+      component.manageListForm.get('addTopLevelList').setValue(false);
+      jest.spyOn(component.listAdded, 'emit');
 
-    //   component.addNewList();
+      component.addNewList();
 
-    //   expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
-    // });
+      expect(component.listAdded.emit).toHaveBeenCalledWith(mockListData);
+    });
   });
 
   describe('onPopupHiding', () => {
@@ -290,15 +290,26 @@ describe('ManageListComponent', () => {
     });
   });
 
-  it('errorKey should be set accordingly when the assembliesFacade.error is not null', () => {
+  it('errorKey should be set accordingly when assembliesFacade.error is not null', () => {
     initializeComponent();
 
     const assembliesFacade = TestBed.inject(AssembliesFacade);
-    const serverError = { error: { errors: { ListName: ['errorMessageKey'] } } };
+    const serverError = 'uniqueListNameRequired';
     assembliesFacade.error$ = of(serverError);
 
     component.ngOnInit();
-    expect(component.errorKey).toEqual('assemblies.manageList.errorMessageKey');
+    expect(component.errorKey).toEqual('assemblies.manageList.uniqueListNameRequired');
+  });
+
+  it('errorKey should be set according to the error message when assembliesFacade.error is not null', () => {
+    initializeComponent();
+
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    const serverError = { message: 'errorMessage' };
+    assembliesFacade.error$ = of(serverError);
+
+    component.ngOnInit();
+    expect(component.errorKey).toEqual('errorMessage');
   });
 
   describe('onResetError', () => {

@@ -5,7 +5,7 @@
 import { Injectable } from "@angular/core";
 
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { GetAnnotationSettingsFromXMLFile, GetAnnotationSettingsFromXMLFileSuccess, SaveAnnotationSettingsToXmlFile, SaveAnnotationSettingsToXmlFileSuccess } from "./annotation-settings-actions";
+import { GetAnnotationSettingsFromXMLFile, GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnits, GetDisplayUnitsSuccess, GetTagLocationPath, GetTagLocationPathSuccess, SaveAnnotationSettingsToXmlFile, SaveAnnotationSettingsToXmlFileSuccess } from "./annotation-settings-actions";
 import { concatMap, map } from "rxjs";
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service';
 
@@ -33,5 +33,27 @@ export class AnnotationSettingsEffects {
                 .pipe(map((data) => data && SaveAnnotationSettingsToXmlFileSuccess({response: data})))
             )
             );
+    });
+
+     getDisplayUnits$ = createEffect(() => {
+        return this.actions$.pipe(
+            ofType(GetDisplayUnits),
+            concatMap(() =>
+                this.annotationSettingService
+                .getDisplayUnits()
+                .pipe(map((data) => data && GetDisplayUnitsSuccess({ response: data })))
+            )
+        );
+     });
+
+    getTagLocationPath$ = createEffect(() => {
+        return this.actions$.pipe(
+            ofType(GetTagLocationPath),
+            concatMap(() =>
+                this.annotationSettingService
+                .getTagLocationPath()
+                .pipe(map((data) => data && GetTagLocationPathSuccess({ response: data })))
+            )
+        );
     });
 }

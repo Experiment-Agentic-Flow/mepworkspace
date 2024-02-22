@@ -11,7 +11,6 @@ import { ListCategories, SplitterConfig } from '@hcworkspace/shared/estimating/c
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
-import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { ListTreeComponent } from '../../components/list-tree/list-tree.component';
@@ -27,7 +26,6 @@ import { featureScopeFactory } from '../../transloco.scope';
     ListTreeComponent,
     AssembliesGridComponent,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
-    SharedContentListManagementFeatureModule,
     AngularSplitModule,
     TranslocoDirective
   ],
@@ -71,10 +69,10 @@ export class AssembliesComponent {
         const categories : ListCategories = {
           rootIdentifier: 'Assemblies',
           region: settings.region
-        }; // TODO - move in one place
+        }; // TODO - to be removed when the industries are removed
 
         this.categories = categories;
-        this.setSelectedCategories(categories, this.selectedIndustry);
+        this.setSelectedCategories(categories);
     });
 
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
@@ -87,17 +85,17 @@ export class AssembliesComponent {
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
-  onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){ //TODO - to be removed when the UI is updated
+  onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){ //TODO - to be removed when the UI is updated to remove the industries
     this.selectedIndustry = selectedIndustry;
 
     const categories : ListCategories = {
       rootIdentifier: 'Assemblies',
       region: this.selectedRegion
-    }; // TODO - move in one place
-    this.setSelectedCategories(categories, selectedIndustry);
+    };
+    this.setSelectedCategories(categories);
   }
 
-  private setSelectedCategories(categories: ListCategories, selectedIndustry: DiscriminatorIndustry) {
+  private setSelectedCategories(categories: ListCategories) {
     this.assembliesFacade.setSelectedCategories(categories);
   }
 }

@@ -1,14 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-
 import { ContractorService } from './contractor.service';
-import { config } from 'rxjs';
-import { BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse, DistributorResponse, Relationship, RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import { 
+  BatchResponse, 
+  ContactResponse, 
+  ContactResponseItem, 
+  ContractorResponse, 
+  DistributorResponse, 
+  Relationship, 
+  RelationshipResponse 
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
-import { ContractorConfig } from '../config/contractor.config';
+import { CONTRACTOR_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 
 describe('ContractorService', () => {
   let service: ContractorService;
@@ -29,7 +35,7 @@ describe('ContractorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ContractorService, { provide: ContractorConfig, useFactory: () => config }],
+      providers: [ContractorService, { provide: CONTRACTOR_BASE_URI, useFactory: () => 'http://contractorServiceUrl' }],
     });
     service = TestBed.inject(ContractorService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -132,30 +138,25 @@ describe('ContractorService', () => {
 
   describe('getContractorDetails', ()=>{
     it('should get contractor details', ()=>{
-      const config = TestBed.inject(ContractorConfig);
-      config.contractorURI = 'http://contractorServiceUrl';
-
+      const contractorURI = TestBed.inject(CONTRACTOR_BASE_URI);
       const subject = TestBed.inject(ContractorService);
-
       const results = [];
 
       var contractorIds = []
       subject.getContractorDetails(contractorIds).subscribe((result)=>results.push(result))
 
-      const request = httpTestingController.expectOne(`http://contractorServiceUrl/v1/contacts`);
+      const request = httpTestingController.expectOne(`${contractorURI}/v1/contacts`);
       request.flush(mockContractorDetails);
 
       expect(results[0]).toEqual(mockContractorDetails);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual(`http://contractorServiceUrl/v1/contacts`);
+      expect(request.request.url).toEqual(`${contractorURI}/v1/contacts`);
       expect(request.request.body).toEqual({userIds: contractorIds})
-
-    })
-  })
+    });
+  });
 
   describe('mapToContractor',()=>{
-
     it('should map to contractor model',()=>{
       var contractors = service.mapToContractor(mockContractorDetails.items, mockDistributors.items, mockRelationships.items);
       expect(contractors.length).toBe(2)
@@ -164,5 +165,5 @@ describe('ContractorService', () => {
       var contractors = service.mapToContractor([], [], []);
       expect(contractors.length).toBe(0)
     });
-  })
-})
+  });
+});
