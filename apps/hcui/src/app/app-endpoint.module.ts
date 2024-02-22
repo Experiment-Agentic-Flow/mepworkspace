@@ -8,8 +8,10 @@ import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/take
 import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/tokens';
 import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/tokens';
 import {
+  DISTRIBUTOR_BASE_URI,
   PROCUREMENT_MANAGER_HOST_OVERRIDE_URI,
   PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI,
+  RELATIONSHIP_MANAGER_BASE_URI,
 } from '@hcworkspace/shared/content/distributor/management/tokens';
 import {
   PRICING_MANAGER_HOST_OVERRIDE_URI,
@@ -53,6 +55,8 @@ import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/to
     // { provide: COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:59445' },
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
     // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
+    // { provide: RELATIONSHIP_MANAGER_BASE_URI, useValue: 'http://localhost:6248' },
+    // { provide: DISTRIBUTOR_BASE_URI, useValue: 'http://localhost:10025' }
     // { provide: CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011'}
   ],
 })
