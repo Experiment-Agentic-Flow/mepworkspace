@@ -56,7 +56,6 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
-  distributorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
   contractorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',

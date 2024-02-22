@@ -113,32 +113,4 @@
       </div>
     </ng-container>
   </div>
-  <dx-popup
-    id="not-invited-to-project-dialog"
-    [height]="'auto'"
-    [width]="'550px'"
-    [dragEnabled]="false"
-    [shading]="true"
-    [hideOnOutsideClick]="true"
-    [showCloseButton]="true"
-    [showTitle]="true"
-    [title]="t('newDrawingList.addDrawingsToNotInvitedProjectWarning.title')"
-    [(visible)]="isNotInvitedToProjectDialogVisible"
-    (onHidden)="toggleNotInvitedToProjectDialog(false)"
-    [wrapperAttr]="{ id: 'not-invited-to-project-dialog-content' }"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <div class="dialog-message">
-        {{ t('newDrawingList.addDrawingsToNotInvitedProjectWarning.message') }}
-      </div>
-      <div class="dialog-message">
-        {{ t('newDrawingList.addDrawingsToNotInvitedProjectWarning.disclaimer') }}
-      </div>
-      <div class="dialog-buttons">
-        <button class="theme-button-primary btn-primary" (click)="toggleNotInvitedToProjectDialog(false)">
-          {{ t('newDrawingList.addDrawingsToNotInvitedProjectWarning.OkButtonText') }}
-        </button>
-      </div>
-    </div>
-  </dx-popup>
 </div>
