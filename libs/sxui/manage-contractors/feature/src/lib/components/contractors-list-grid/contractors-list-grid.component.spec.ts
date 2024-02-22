@@ -411,7 +411,7 @@ describe('ContractorsListGridComponent', () => {
       manageContractorsFacade.getContractorDetails$ = getContractorDetails$.asObservable();
 
       manageContractorsFacade.getContractorDetails$ = of(null);
-      manageContractorsFacade.getAllRelationships$ = of(mockRelationships);
+      manageContractorsFacade.getAllRelationships$ = of(null);
       manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
       component.ngOnInit();
       getContractorDetails$.next(null);
