@@ -108,18 +108,3 @@
     display: none;
   }
 }
-
-::ng-deep #not-invited-to-project-dialog-content {
-  .dialog-message {
-    padding-bottom: 10px;
-    font-size: 14px;
-  }
-
-  .dialog-buttons {
-    display: flex;
-    justify-content: flex-end;
-  }
-  .dx-item.dx-toolbar-item.dx-toolbar-label {
-    max-width: none !important;
-  }
-}

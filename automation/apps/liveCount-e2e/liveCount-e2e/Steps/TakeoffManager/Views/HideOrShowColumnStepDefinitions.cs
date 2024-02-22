@@ -40,9 +40,10 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     }
 
     [Then(@"the current view should turn to Edited state")]
+    [Then(@"the Edited text remains visible next to the view name in the View Selector dropdown")]
     public void ThenTheCurrentViewShouldTurnToEditedState()
     {
-      Assert.True(_takeoffManagerTablePage.IsEditedTagDisplayed());
+      Assert.Contains("Edited", _takeoffManagerTablePage.ReturnViewSelectorDropdownValue());
     }
 
     [When(@"clicks the Apply Changes button")]
