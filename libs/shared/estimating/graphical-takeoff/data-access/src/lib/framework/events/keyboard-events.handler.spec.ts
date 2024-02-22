@@ -1,11 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
+import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
+import { StateService } from '../../application-services/state.service';
 import { KeyboardEventsHandler } from './keyboard-events.handler';
 import { KeyboardEventsProcessor } from './keyboard-events.processor';
 
 describe('KeyboardEventsHandler', () => {
   let service: KeyboardEventsHandler;
+  let imageAnnotationProcessor: ImageAnnotationProcessor;
+  let stateService: StateService;
   beforeEach(() => {
     ActiveCanvas.canvas = <any>{
       getSelectionElement() {
@@ -19,11 +24,21 @@ describe('KeyboardEventsHandler', () => {
       },
     };
 
+    imageAnnotationProcessor = MockService(ImageAnnotationProcessor);
+    spyOnAllFunctions(imageAnnotationProcessor);
+
+    stateService = MockService(StateService, {
+      enableTrimbleConnectProjects$: EMPTY,
+    });
+    spyOnAllFunctions(stateService);
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         KeyboardEventsHandler,
         { provide: KeyboardEventsProcessor, useFactory: () => MockService(KeyboardEventsProcessor) },
+        { provide: ImageAnnotationProcessor, useValue: imageAnnotationProcessor },
+        { provide: StateService, useValue: stateService },
       ],
     });
     service = TestBed.inject(KeyboardEventsHandler);

@@ -476,8 +476,4 @@
   [config]="snackbarService.manageSymbolPointsConfig"
 ></mep-snackbar>
 
-<mep-add-image
-  [isOpen]="isOpenFilesBrowser"
-  (onClose)="isOpenFilesBrowser = false"
-  (onImageUploaded)="onImageUploadedToConnect($event)"
-></mep-add-image>
+<mep-add-image [isOpen]="isOpenFilesBrowser" (onClose)="isOpenFilesBrowser = false"></mep-add-image>

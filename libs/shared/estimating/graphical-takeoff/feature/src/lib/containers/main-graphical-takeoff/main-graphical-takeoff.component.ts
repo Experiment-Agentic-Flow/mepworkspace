@@ -1982,6 +1982,4 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
   }
-
-  onImageUploadedToConnect(connectFileId: string) {}
 }

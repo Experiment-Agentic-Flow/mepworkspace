@@ -8,6 +8,7 @@ import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-se
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 @Injectable({
   providedIn: 'root',
@@ -19,9 +20,11 @@ export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends Stat
   renderSettings$: Observable<CanvasRenderSettings>;
   canvasSettings$: Observable<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;
+  enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
   constructor(
     private licenseFacade: LicenseFacade,
+    private livecountConnectLicenseService: LivecountConnectLicenseService,
     sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     symbolPointsFacade: SymbolPointsFacade
   ) {
