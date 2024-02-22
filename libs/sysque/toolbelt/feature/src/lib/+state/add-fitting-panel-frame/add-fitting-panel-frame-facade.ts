@@ -13,10 +13,10 @@ import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-m
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//tooltip-item-info";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { GlobalConstants } from "../../constants/global-constants";
 
 @Injectable({providedIn:'root'})
 export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
-    tooltipInfo = new TooltipItemInfo();
 
     constructor(private store:Store, private localStorageService:LocalStorageService, private backendService:BackendService, private stateManager: SystemStateManager){
     }
@@ -83,12 +83,16 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
         this.stateManager.setAddFittingState(addFittingState)
     }
 
+    getFittings(systemName: string, categoryName: string): Item[] {
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    }
+
     selectSystems():Observable<SystemInfo[]>{
         const state = this.stateManager.getAddFittingModeState();
         return of(state.systemList)
     }
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
     }
 }

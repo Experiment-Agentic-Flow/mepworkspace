@@ -1,5 +1,5 @@
 <div
-  id="right-click-target-id-{{key}}" (contextmenu)="onRightClick($event)"
+  id="right-click-target-id-{{ key }}"
   style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100%"
   [ngClass]="{
     's-panel-frame': true,
@@ -8,12 +8,12 @@
   }"
 >
   <div style="display: flex; height: 30px">
-    <sysque-select-system 
-      (valueChanged)="onValueChanged($event)" 
-      [systemInfo$]="systemInfo$" 
+    <sysque-select-system
+      (valueChanged)="onValueChanged($event)"
+      [systemInfo$]="systemInfo$"
       [selectedSystem]="system"
-      [panelName]="'manageModePanel'" 
-      ></sysque-select-system>
+      [panelName]="'manageModePanel'"
+    ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
         <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
@@ -23,33 +23,39 @@
       <sysque-context-menu
         #contextMenu
         target="#modus-button"
-        (contextMenuItemSelected)="handleContextMenuItem($event )"
+        (contextMenuItemSelected)="handleContextMenuItem($event)"
         [menuItems]="menuItems"
       ></sysque-context-menu>
     </div>
   </div>
 
   <ng-container style="height: 350px">
-    <sysque-select-category (valueChanged)="onCategoryChanged($event)" [categories$]="categoryList$" [selectedCategory]="defaultCategory"></sysque-select-category>
-   
-      <sysque-category-scope
-        [key]="key"
-        [addFittingMode]="true"
-        [manageMode]="true"
-        [categoryList$]="categoryList$"
-        [fittingsList]="fittingsList$ | async"
-        (categoryChanged)="onCategoryChanged($event)"
-      >
-      </sysque-category-scope>
+    <sysque-select-category
+      (valueChanged)="onCategoryChanged($event)"
+      [categories$]="categoryList$"
+      [selectedCategory]="defaultCategory"
+    ></sysque-select-category>
 
-      <dx-context-menu 
-        class="context-menu"
-        *ngIf="this.key === 'dest'"
-        [dataSource]="destinationMenuItems" 
-        target="#right-click-target-id-{{key}}" 
-        (onShowing)="onContextMenuShowing($event)">
-      </dx-context-menu>
- 
+    <sysque-category-scope
+      [key]="key"
+      [addFittingMode]="true"
+      [manageMode]="true"
+      [categoryList$]="categoryList$"
+      [fittingsList]="fittingsList$ | async"
+      [defaultCategory]="defaultCategory"
+      [selectedSystem]="system"
+      (categoryChanged)="onCategoryChanged($event)"
+    >
+    </sysque-category-scope>
+
+    <dx-context-menu
+      class="context-menu"
+      *ngIf="this.key === 'dest'"
+      [dataSource]="destinationMenuItems"
+      target="#right-click-target-id-{{ key }}"
+      (onShowing)="onContextMenuShowing($event)"
+    >
+    </dx-context-menu>
   </ng-container>
 
   <div
@@ -61,4 +67,3 @@
     <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
   </div>
 </div>
-

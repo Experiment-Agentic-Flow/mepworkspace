@@ -4,7 +4,7 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, filter, tap } from 'node_modules/rxjs/operators';
+import { catchError, filter, tap } from 'rxjs/operators';
 import { combineLatest, concat, forkJoin, of, throwError } from 'rxjs';
 import { concatMap, map, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../../../application-services/state.service';
