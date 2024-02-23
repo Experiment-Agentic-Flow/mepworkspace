@@ -108,10 +108,6 @@ export const environment: IEnvironment = {
     // return 'http://localhost:57009/signalr';
     return 'https://dev-services.trimbleplatform.ninja/signalr';
   },
-  get drawingsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/drawings';
-    //return "http://localhost:29791/drawings";
-  },
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata';
     //return 'https://localhost:50013/estimatedata';

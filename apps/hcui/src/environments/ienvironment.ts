@@ -37,7 +37,6 @@ export interface IEnvironment {
   readonly drawingConvertServerlessURI: string;
   readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
-  readonly drawingsURI: string;
   readonly drawingCompareSettings: {
     drawingCompareAutoURI: string;
     drawingCompareManualURI: string;
@@ -136,7 +135,6 @@ export class IEnvironmentTest implements IEnvironment {
   drawingConvertServerlessURI = null;
   trimbleConversionURI = null;
   trimbleNotificationsURI = null;
-  drawingsURI = null;
   drawingCompareSettings = null;
   estimateDataURI = null;
   estimateDataURIV2 = null;
