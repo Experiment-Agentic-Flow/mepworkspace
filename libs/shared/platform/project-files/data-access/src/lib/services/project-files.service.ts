@@ -36,11 +36,8 @@ export class ProjectFilesService {
       throw 'Failed to upload file to Connect';
     }
 
-    const formData = new FormData();
-    formData.append('file', file);
-
     await firstValueFrom(
-      this.httpClient.put<null>(response.contents[0].url, formData, {
+      this.httpClient.put<null>(response.contents[0].url, file, {
         headers: { skipIntercept: 'true' },
       })
     );
