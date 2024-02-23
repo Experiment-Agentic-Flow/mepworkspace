@@ -48,7 +48,10 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -99,7 +102,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -152,7 +158,10 @@ describe('MenuUpdater', () => {
       rodDiameter: '',
       noOverride: false,
       isEditViewSettings: false,
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -205,7 +214,10 @@ describe('MenuUpdater', () => {
       rodDiameter: '',
       noOverride: false,
       isHanger: '',
-      offSetType: ''
+      offSetType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -259,7 +271,10 @@ describe('MenuUpdater', () => {
       rodDiameter: '',
       noOverride: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -312,7 +327,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: '',
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -365,7 +383,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -417,7 +438,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -471,7 +495,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'offSetType',
-      bendType: 'bendType'
+      bendType: 'bendType',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -527,7 +554,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'offSetType',
-      bendType: 'bendType'
+      bendType: 'bendType',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -583,7 +613,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'saddle',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -637,7 +670,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -689,7 +725,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -742,7 +781,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'offSetType',
-      bendType: 'bendType'
+      bendType: 'bendType',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -797,7 +839,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'offSetType',
-      bendType: 'bendType'
+      bendType: 'bendType',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -852,7 +897,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'saddle',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 

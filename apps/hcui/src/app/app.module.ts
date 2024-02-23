@@ -103,7 +103,6 @@ import {
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ContractorIntegrationConfig,
-  DistributorConfig,
   SharedContentDistributorManagementDataAccessModule,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
@@ -264,7 +263,6 @@ import { buildingDataDataAccessConfig } from './module-configs/building-data-dat
 import { closeoutConfig } from './module-configs/closeout.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
-import { distributorConfig } from './module-configs/disrtibutor.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
@@ -494,10 +492,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useValue: contractorIntegrationConfig,
     },
     {
-      provide: DistributorConfig,
-      useValue: distributorConfig,
-    },
-    {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
@@ -628,7 +622,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(
-      distributorConfig,
       contractorIntegrationConfig
     ),
     SharedLegacyUiModule,

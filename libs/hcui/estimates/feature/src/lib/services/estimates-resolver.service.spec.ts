@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { EstimatesResolverService } from './estimates-resolver.service';
 import { hot } from 'jasmine-marbles';
 import { StateService } from '../application-services/state.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('EstimatesResolverService', () => {
   let subject: EstimatesResolverService;
@@ -21,11 +21,15 @@ describe('EstimatesResolverService', () => {
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
     applicationId$: of(),
+    userId$: of('test'),
+    allUserProjects$: of([]),
+    isProjectsLoaded$: of(true),
+    loadCustomerProjects: () => {},
   };
 
   beforeEach(() => {
     const estimatesFacade = MockService(HcuiEstimatesFacade);
-    spyOnAllFunctions(estimatesFacade)
+    spyOnAllFunctions(estimatesFacade);
 
     TestBed.configureTestingModule({
       providers: [
@@ -39,34 +43,73 @@ describe('EstimatesResolverService', () => {
     subject = TestBed.inject(EstimatesResolverService);
   });
 
-  it('should call loadEstimatesInfo on the estimate facade when feature flag is true', () => {
+  it('should be created', () => {
+    expect(subject).toBeTruthy();
+  });
+
+  it('should emit an error if there is an error when load customer estimates', () => {
+    stateServiceStub.isProjectsLoaded$ = of(false);
+    stateServiceStub.allUserProjects$ = of([]);
+
+    const checkEstimatesError = EstimateActions.loadCustomerEstimatesFailed({ errorMessage: 'error' });
+    actions$ = hot('a', { a: checkEstimatesError });
+
+    const expected$ = hot('#', null, checkEstimatesError);
+
+    expect(subject.resolve()).toBeObservable(expected$);
+  });
+
+  it('should emit success when customer estimates are loaded successful ', () => {
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    actions$ = hot('-a', { a: EstimateActions.loadCustomerEstimatesSuccess({ allEstimates: [] }) });
+    const expected$ = hot('-(b|)', { b: true });
+    stateServiceStub.featureFlagData$ = of({ TruEst_DEV_DuplicateEstimate: true } as FeatureToggleData);
+    stateServiceStub.isProjectsLoaded$ = of(true);
+    stateServiceStub.allUserProjects$ = of([]);
+    const estimateSubject = TestBed.inject(EstimatesResolverService);
+
+    expect(estimateSubject.resolve()).toBeObservable(expected$);
+    expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalled();
+  });
+
+  it('should call loadCustomerEstimates from the estimate facade when user projects are loaded', () => {
+    const userProjects = [
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ];
+
+    stateServiceStub.featureFlagData$ = of({ TruEst_DEV_DuplicateEstimate: true } as FeatureToggleData);
+    stateServiceStub.isProjectsLoaded$ = of(true);
+    stateServiceStub.allUserProjects$ = of(userProjects);
     const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     subject.resolve();
-    stateServiceStub.featureFlagData$ = of({ TruEst_DEV_DuplicateEstimate: true });
 
-    expect(estimateFacade.loadEstimatesInfo).toHaveBeenCalled();
+    expect(estimateFacade.loadCustomerEstimates).toHaveBeenCalledWith(userProjects);
   });
 
-  it('should emit success if load estimates info successful', () => {
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+  it('should not call loadCustomerEstimates from the estimate facade when user projects are not loaded', () => {
+    const userProjects = [
+      {
+        id: 'test1',
+        name: 'Test 1',
+      },
+      {
+        id: 'test2',
+        name: 'Test 2',
+      },
+    ];
 
-    actions$ = hot('-a', { a: EstimateActions.loadEstimatesInfoSuccess({ estimates: [] })});
+    stateServiceStub.isProjectsLoaded$ = of(false);
+    stateServiceStub.allUserProjects$ = of(userProjects);
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
+    subject.resolve();
 
-    const expected$ = hot('-(b|)', { b: true });
-
-    expect(subject.resolve()).toBeObservable(expected$);
-    expect(estimatesFacade.loadEstimatesInfo).toHaveBeenCalled();
-  });
-
-  it('should emit an error if there is an error loading all estimates info', () => {
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-
-    const loadEstimatesInfoError = EstimateActions.loadEstimatesInfoFailure({ error: Error('error') });
-    actions$ = hot('a', { a: loadEstimatesInfoError });
-
-    const expected$ = hot('#', null, loadEstimatesInfoError);
-
-    expect(subject.resolve()).toBeObservable(expected$);
-    expect(estimatesFacade.loadEstimatesInfo).toHaveBeenCalled();
+    expect(estimateFacade.loadCustomerEstimates).not.toHaveBeenCalled();
   });
 });
