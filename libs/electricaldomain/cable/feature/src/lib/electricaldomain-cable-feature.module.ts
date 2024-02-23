@@ -1,12 +1,9 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { CableOldComponent } from './components/cable/cable.old.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-
 import { CableTypeComponent } from './components/cable-type/cable-type.component';
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
 import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
@@ -25,17 +22,9 @@ import { GroupedCablesComponent } from './components/grouped-cables/grouped-cabl
 import { CableArrangementComponent } from './components/cable-arrangement/cable-arrangement.component';
 import { CableSupportComponent } from './components/cable-support/cable-support.component';
 
-export const cableRoutes: Route[] = [
-  {
-    path: '',
-    component: CableOldComponent,
-  },
-];
-
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(cableRoutes),
     FormsModule,
     ReactiveFormsModule,
     MatIconModule,
@@ -47,7 +36,6 @@ export const cableRoutes: Route[] = [
     CableSupportComponent,
   ],
   declarations: [
-    CableOldComponent,
     CableTypeComponent,
     CableEuroClassComponent,
     CableInstallationMethodComponent,
@@ -63,6 +51,5 @@ export const cableRoutes: Route[] = [
     CableComplianceRuleComponent,
   ],
 
-  exports: [CableOldComponent],
 })
 export class ElectricaldomainCableFeatureModule {}
