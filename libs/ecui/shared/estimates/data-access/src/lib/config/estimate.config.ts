@@ -6,6 +6,5 @@ export class EstimatesConfig {
   estimateTotalsURI: string;
   estimateItemURI: string;
   estimateDataURI: string;
-  drawingsURI: string;
   applicationId: string;
 }

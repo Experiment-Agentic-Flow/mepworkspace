@@ -31,9 +31,6 @@ export const environment = {
   estimateTotalsURI: 'https://stg-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://stg-services.trimbleplatform.ninja/constructestimateitem',
-  get drawingsURI() {
-    return 'https://stg-services.trimbleplatform.ninja/drawings';
-  },
   get drawingConvertServerlessURI() {
     return '';
   },
