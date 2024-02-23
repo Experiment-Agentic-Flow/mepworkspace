@@ -16,7 +16,7 @@ export default (path: string, override = {}) => {
   const outputDir = `${dirPrefix}testreports/${displayName}`;
   const jestJunitPath = '<rootDir>../../';
 
-  return {
+  const config = {
     ...baseConfig,
     displayName,
     setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
@@ -47,4 +47,8 @@ export default (path: string, override = {}) => {
     ],
     ...override,
   };
+
+  console.log('***************** Jest config', config);
+
+  return config;
 };
