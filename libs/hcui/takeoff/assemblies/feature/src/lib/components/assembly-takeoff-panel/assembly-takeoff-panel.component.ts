@@ -26,8 +26,8 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.currency$ = this.stateService.currency$;
 
-    this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$.pipe().subscribe((isLinkingMode) => {
-      this.inLinkingMode = isLinkingMode;
+    this.takeoffPanelFacade.isInLinkingMode$.pipe().subscribe((isInLinkingMode) => {
+      this.inLinkingMode = isInLinkingMode;
     });
   }
 

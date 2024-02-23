@@ -293,8 +293,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   onSaving(e: { cancel: boolean; changes: { key: {assemblyItemId: string }; data: Partial<AssemblyItem>}[]}) {
     const change = e.changes[0];
-
     if (change) {
+
       const changeKeys = Object.keys(change.data);
       e.cancel = true;
       if (changeKeys.includes(this.columnDefinitions.howOften.dataField)) {
