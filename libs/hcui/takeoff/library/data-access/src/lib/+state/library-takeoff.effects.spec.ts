@@ -330,9 +330,7 @@ describe('LibraryTakeoffEffects', () => {
         contentCatalog: 'catalog',
         availableSizes: [{ size: '1x1', unitPrice: 1, laborHours: 0 }],
         itemSize: '1x1',
-        componentProperties: {
-          installationType: 'installation-type'
-        }
+        installationType: 'installation-type'
       } as LibraryTakeoffState;
 
       const storeMock = TestBed.inject(MockStore);
