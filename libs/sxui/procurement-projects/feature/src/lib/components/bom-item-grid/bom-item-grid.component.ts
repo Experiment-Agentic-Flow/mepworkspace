@@ -49,6 +49,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('showItemsSelected', { static: true }) showItemsSelected: TemplateRef<any>;
   @ViewChild('divider', { static: true }) divider: TemplateRef<any>;
+  @ViewChild('moreActionsMenu', { static: true }) moreActionsMenu: TemplateRef<any>;
   @ViewChild('addItemsButton', { static: true }) addItemsButton: TemplateRef<any>;
   @Input() selectedBom: BomModel;
 
@@ -70,11 +71,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   isBusy = false;
   isGridLoadPanelDisabled = true;
   displayEditDialog = false;
+  displayCopyDialog = false;
   selectedBomLinesCount : number;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   private canDeleteBomLines: BomItemDeleteModalEnum = BomItemDeleteModalEnum.Forbidden;
   assignProjectPopupVisible: boolean = false;
   manageProjectPopupVisible: boolean = false;
+  disabled: Observable<boolean>;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -379,6 +382,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   };
 
   private setupToolbarOptions() {
+    this.disabled = this.selectedRows$.pipe(map((rows) => !rows.length));
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
@@ -414,7 +418,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
               )
             )
           ),
-        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length === 0))
+        disableItem$: this.disabled
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -441,7 +445,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
               )
             )
           ),
-        disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length)),
+        disableItem$: this.disabled
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id:'moreActionsMenu',
+        htmlTemplateRef: this.moreActionsMenu
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -691,8 +700,16 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       });
   }
 
+  copyBtnClick() {
+    this.displayCopyDialog = true;
+  }
+
   onCloseEditDialogPopup() {
     this.displayEditDialog = false;
+  }
+
+  onCloseCopyDialogPopup() {
+    this.displayCopyDialog = false;
   }
 
   onEditCompleted() {
@@ -727,6 +744,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       );
       this.isBusy = false;
     });
+  }
+
+  onCopyCompleted() {
+    this.mepGrid.dxGrid?.instance.deselectAll();
   }
 
   private mapOrderItemsFromSelectedRows(itemsWithComponentId) {
