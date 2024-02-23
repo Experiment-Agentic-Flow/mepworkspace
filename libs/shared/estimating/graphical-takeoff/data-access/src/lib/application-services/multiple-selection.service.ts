@@ -7,14 +7,7 @@ import { StateService } from './state.service';
   providedIn: 'root',
 })
 export class MultipleSelectionService {
-  canSelectMultipleAnnotationGroups$ = combineLatest([
-    this.stateService.canSelectMultipleAnnotationGroups$,
-    this.activeCanvasService.nextTakeoff$,
-  ]).pipe(
-    map(([canSelectMultipleAnnotationGroups, nextTakeoff]) => {
-      return canSelectMultipleAnnotationGroups && !nextTakeoff;
-    })
-  );
+  canSelectMultipleAnnotationGroups$ = this.activeCanvasService.nextTakeoff$.pipe(map((nextTakeoff) => !nextTakeoff));
 
   constructor(private activeCanvasService: ActiveCanvasService, private stateService: StateService) {}
 }
