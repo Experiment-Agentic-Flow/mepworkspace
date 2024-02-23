@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatListModule } from '@angular/material/list';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { DistributionBoardEntity, DistributionBoardFacade, ViewDistributionBoard, getDbOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { Observable, Subscription } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 @Component({
   selector: 'mep-distributionboard',
@@ -15,5 +18,42 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
     RouterModule],
   templateUrl: './distributionboard.component.html',
   styleUrls: ['./distributionboard.component.scss'],
+  //providers: [ {provide: DistributionBoardFacade}]
 })
-export class DistributionboardComponent {}
+export class DistributionBoardComponent implements OnInit {
+
+  projectId: string;
+  dbId: string;
+  distributionBoard: ViewDistributionBoard;
+  isLoaded$: Observable<boolean>;
+  isApplying$: Observable<boolean>;
+  isApplyEnabled$: Observable<boolean>;
+  
+  /**
+   *
+   */
+  constructor(private distributionBoardFacade: DistributionBoardFacade, route: ActivatedRoute) {
+    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
+    this.dbId = route.snapshot.paramMap.get('dbId') ?? '';
+    this.distributionBoard = {} as ViewDistributionBoard;
+    this.isLoaded$ = distributionBoardFacade.isLoaded$;
+    this.isApplying$ = distributionBoardFacade.applying$;
+    this.isApplyEnabled$ = distributionBoardFacade.applyEnabled$;
+  }
+
+   ngOnInit(): void {
+    this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
+    //this.store.dispatch(getDbOptions({projectId: this.projectId, dbId: this.dbId}));
+    this.distributionBoardFacade.distributionBoard$.pipe().subscribe(db => {
+      if (db !== null && db !== undefined) {
+        this.distributionBoard = db;
+      }
+    });
+  }
+
+  saveDb(): void {
+    console.log("Saving cable..")
+    console.log(this.distributionBoard);
+    this.distributionBoardFacade.applyDbChanges(this.projectId, this.dbId, this.distributionBoard);
+  }
+}
