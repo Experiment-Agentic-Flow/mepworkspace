@@ -47,6 +47,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewNameTextInputSaveAsPopup = By.CssSelector("input[placeholder=\"Enter View Name\"]");
     private By _byViewOptionDeleteView = By.XPath("//span[contains(text(), \"Delete View\")]//ancestor::div[2]");
     private By _byViewOptionSaveAs = By.XPath("//span[contains(text(), \"Save As\")]//ancestor::div[2]");
+    private By _byViewOptionSaveChanges = By.XPath("//span[contains(text(), \"Save Changes\")]//ancestor::div[2]");
     private By _byViewOptionsButton = By.CssSelector("dx-button[aria-label=\"more-horizontal\"]");
     private By _byViewOptionsDiscardChanges = By.XPath("//span[contains(text(), \"Discard Changes\")]//ancestor::div[2]");
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
@@ -164,7 +165,21 @@ namespace MEP.automation.quantityTakeoff.Pages
       }
     }
 
-    public bool IsSaveViewOptionEnabled()
+    public bool IsSaveChangesOptionEnabled()
+    {
+      string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveChanges, "aria-disabled");
+
+      if (ariaDisabled == "true")
+      {
+        return false;
+      }
+      else
+      {
+        return true;
+      }
+    }
+
+    public bool IsSaveAsOptionEnabled()
     {
       string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveAs, "aria-disabled");
 
@@ -238,6 +253,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void SelectFirstItemInTheTakeoffManagerTable() => ActionsHelper.Click(_byItemGrabber);
 
     public void SelectSaveAsFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionSaveAs);
+
+    public void SelectSaveChangesFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionSaveChanges);
 
     public void WaitForItemTypeDropDownCellToBeVisible() => WaitHelper.WaitUntilAllElementsArePresent(_byItemTypeSelected);
 

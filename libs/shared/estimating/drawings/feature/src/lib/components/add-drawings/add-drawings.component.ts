@@ -44,7 +44,6 @@ export class AddDrawingsComponent implements OnDestroy {
     uploadSuccessIcon: boolean;
   }[] = [];
   rootFolderId: string;
-  isNotInvitedToProjectDialogVisible: boolean;
   fileName: string;
 
   readonly drawingsFilesOrFolders$ = combineLatest([
@@ -92,9 +91,6 @@ export class AddDrawingsComponent implements OnDestroy {
     });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      if (!selectedProject) {
-        this.toggleNotInvitedToProjectDialog(true);
-      }
       this.stateService.getFilesAndFolders();
       this.rootFolderId = selectedProject?.rootId;
     });
@@ -179,9 +175,5 @@ export class AddDrawingsComponent implements OnDestroy {
     this.uploadInProgress = false;
     this.uploadMoreEnabled = false;
     this.filesToUpload = [];
-  }
-
-  toggleNotInvitedToProjectDialog(visible: boolean) {
-    this.isNotInvitedToProjectDialogVisible = visible;
   }
 }
