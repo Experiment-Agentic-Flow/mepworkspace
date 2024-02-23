@@ -32,11 +32,9 @@ describe('Estimate Line Item Mapper', () => {
       name: 'Test Drawing',
     };
 
-    const partialLineItem = { catalog: Catalog.Custom };
+    const partialLineItem = { catalog: Catalog.Custom, componentProperties: { installationType: 'installation-type' } };
 
-    const installationType = 'installation-type';
-
-    expect(mapToEstimateLineItem(activeTakeoff, installationType, drawing, 'EST_1234', partialLineItem)).toEqual(
+    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: '123456',
         catalog: Catalog.Custom,
@@ -47,7 +45,6 @@ describe('Estimate Line Item Mapper', () => {
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
-        installationType: 'installation-type',
         labor: 3,
         laborQuantity: 5.4,
         manufacturer: 'manufacturer',
@@ -91,11 +88,9 @@ describe('Estimate Line Item Mapper', () => {
       name: 'Test Drawing',
     };
 
-    const partialLineItem = { catalog: Catalog.Custom };
+    const partialLineItem = { catalog: Catalog.Custom, componentProperties: { installationType: 'installation-type' } };
 
-    const installationType = 'installation-type';
-
-    expect(mapToEstimateLineItem(activeTakeoff, installationType, drawing, 'EST_1234', partialLineItem)).toEqual(
+    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
@@ -105,7 +100,6 @@ describe('Estimate Line Item Mapper', () => {
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
-        installationType: 'installation-type',
         labor: 3,
         laborQuantity: 5.4,
         manufacturer: 'manufacturer',
@@ -163,7 +157,7 @@ describe('Estimate Line Item Mapper', () => {
       ],
     };
 
-    expect(mapToEstimateLineItem(activeTakeoff, 'installation-type', drawing, 'EST_1234', partialLineItem)).toEqual(
+    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: '123456',
         children: [
@@ -237,7 +231,7 @@ describe('Estimate Line Item Mapper', () => {
       ],
     };
 
-    expect(mapToEstimateLineItem(activeTakeoff, 'installation-type', drawing, 'EST_1234', partialLineItem)).toEqual(
+    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: '123456',
         children: [
@@ -297,11 +291,9 @@ describe('Estimate Line Item Mapper', () => {
       name: 'Test Drawing',
     };
 
-    const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234' };
+    const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234', componentProperties: { installationType: 'installation-type' } };
 
-    const installationType = 'installation-type';
-
-    expect(mapToEstimateLineItem(activeTakeoff, installationType, drawing, 'EST_1234', partialLineItem)).toEqual(
+    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: 'Line_1234',
         catalog: Catalog.Custom,
@@ -347,11 +339,9 @@ describe('Estimate Line Item Mapper', () => {
 
     const drawing = null;
 
-    const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234' };
+    const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234', componentProperties: { installationType: 'installation-type' } };
 
-    const installationType = 'installation-type';
-
-    expect(mapToEstimateLineItem(activeTakeoff, installationType, drawing, 'EST_1234', partialLineItem)).toEqual(
+    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: 'Line_1234',
         catalog: Catalog.Custom,

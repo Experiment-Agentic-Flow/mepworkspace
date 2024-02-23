@@ -6,7 +6,6 @@ import { Guid } from 'guid-typescript';
 
 export const mapToEstimateLineItem = (
   takeoff: ActiveTakeoff,
-  installationType: string,
   drawing: Drawing,
   estimateId,
   estimateLineItem: Partial<EstimateLineItem>
@@ -23,9 +22,7 @@ export const mapToEstimateLineItem = (
     itemDescription: takeoff.description,
     itemId: takeoff.itemId,
     itemType: takeoff.itemType,
-    componentProperties: {
-      installationType: installationType,
-    },
+    componentProperties: estimateLineItem.componentProperties,
     labor: takeoff.labor.labor,
     laborValues: takeoff.labor.laborValues,
     laborQuantity: takeoff.labor.laborQuantity,
