@@ -76,11 +76,11 @@ describe('Estimates Reducer', () => {
       );
 
       const oldState = {
-         ...initialState,
-         loadedEstimates: [
-          estimate
-        ]
-      };
+        ...initialState,
+        loadedEstimates: [
+         estimate
+       ]
+     };
 
       delete oldState.allEstimatesInfo;
 

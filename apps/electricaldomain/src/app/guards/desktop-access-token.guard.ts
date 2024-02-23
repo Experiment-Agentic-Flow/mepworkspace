@@ -15,7 +15,7 @@ export class DesktopAccessTokenGuard  {
   buildTree(): Observable<UrlTree> {
     const url = 'login';
     const tree: UrlTree = this.router.parseUrl(url);
-    localStorage.setItem('returnUrl', this.window.location.pathname);
+    localStorage.setItem('returnUrl', this.window.location.pathname + this.window.location.search);
     return of(tree);
   }
 
