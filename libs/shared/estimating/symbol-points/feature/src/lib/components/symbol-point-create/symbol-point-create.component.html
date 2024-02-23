@@ -1,0 +1,30 @@
+<dx-popup
+  id="symbolPointCreatePopup"
+  *transloco="let t; read: 'symbolPoints'"
+  [height]="'auto'"
+  [width]="'auto'"
+  [showTitle]="true"
+  title="{{ t('createSymbolTitle') }}"
+  [dragEnabled]="false"
+  [shading]="true"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="true"
+  [visible]="symbolPointContext().type === SymbolPointContextType.defining"
+  [wrapperAttr]="{ class: 'create-symbolPoint' }"
+>
+  <div id="symbolPreviewLabel">
+    {{ t('previewLabel') }}
+  </div>
+  <div id="createSymbolGraphicalElement">
+    <img id="createSymbolGraphicalElementImage" [src]="imgDataURL" />
+  </div>
+
+  <div class="dialog-buttons">
+    <button id="createSymbolCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
+      {{ t('cancelButton') }}
+    </button>
+    <button id="createSymbolButton" type="button" class="theme-button-primary">
+      {{ t('createSymbolButton') }}
+    </button>
+  </div>
+</dx-popup>

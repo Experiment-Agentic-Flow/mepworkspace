@@ -107,6 +107,7 @@ describe('Hcui Estimates Selectors', () => {
         pendingEstimate: null,
         pendingEstimateMode: null,
         hasEstimatesWithoutProject: false,
+        managedEstimate: null
       },
     };
   });
@@ -176,6 +177,14 @@ describe('Hcui Estimates Selectors', () => {
       const result = hcuiEstimatesQuery.getDuplicateEstimateInformation(storeState);
 
       expect(result).toEqual(duplicateEstimateInformation);
+    });
+
+    it('should return the estimate from state', () => {
+      const estimate = { id: 'estimate-id' } as HcuiEstimate;
+      storeState.estimates.managedEstimate = estimate;
+      const result = hcuiEstimatesQuery.getManagedEstimate(storeState);
+
+      expect(result).toEqual(estimate);
     });
   });
 });
