@@ -1,17 +1,17 @@
+using hcui_e2e.Pages.Estimates;
 using MEP.automation.authentication.Helper;
-using MEP.automation.core.Configuration;
 using MEP.automation.core;
+using MEP.automation.core.Configuration;
+using MEP.automation.core.Helpers;
+using MEP.automation.project.Pages;
+using OpenQA.Selenium;
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
-using Xunit.Abstractions;
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
-using MEP.automation.project.Pages;
 using TechTalk.SpecFlow.Infrastructure;
-using System.IO;
-using OpenQA.Selenium;
+using Xunit.Abstractions;
 
 namespace hcui_e2e.Hooks
 {
@@ -21,7 +21,6 @@ namespace hcui_e2e.Hooks
     private FeatureContext _featureContext;
     private ISpecFlowOutputHelper _specFlowOutputHelper;
     private ITestOutputHelper _outputHelper;
-    private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
     private static WebDriverManager _webDriverManager;
@@ -61,7 +60,7 @@ namespace hcui_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
-        var _projectsPage = new ProjectsPage(webDriverManager);
+        var _estimatesPage = new EstimatesPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
@@ -71,24 +70,24 @@ namespace hcui_e2e.Hooks
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
-          _projectsPage.WaitUntilCreateButtonVisible();
+          _estimatesPage.WaitUntilCreateEstimateButtonVisible();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else
         {
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-          _projectsPage.WaitUntilCreateButtonVisible();
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates");
+          _estimatesPage.WaitUntilCreateEstimateButtonVisible();
         }
       }
 
-      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects")
+      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates")
       {
-        var _projectsPage = new ProjectsPage(webDriverManager);
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+        var _estimatesPage = new EstimatesPage(webDriverManager);
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates");
         WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        waitHelper.WaitUntilUrlContains("projects");
-        _projectsPage.WaitUntilCreateButtonVisible();
+        waitHelper.WaitUntilUrlContains("all-estimates");
+        _estimatesPage.WaitUntilCreateEstimateButtonVisible();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
