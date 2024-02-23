@@ -49,6 +49,7 @@ export default (path: string, override = {}) => {
   };
 
   console.log('***************** Jest config', config);
+  console.log('***************** Jest Junit config', config.reporters[2][1]);
 
   return config;
 };
