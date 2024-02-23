@@ -14,9 +14,11 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     #region By locators
 
     private By _byAddListButton = By.Id("addListButton");
+    private By _byCancelNewList = By.Id("btnCancelNewList");
     private By _byChevron = By.CssSelector(".dx-treelist-icon-container");
     private By _byCreateListButton = By.Id("btnCreateList");
     private By _byDeleteListButton = By.Id("deleteListButton");
+    private By _byEditButton = By.Id("editListButton");
     private By _byElectricalFavoritesTab = By.Id("ElectricalBtn");
     private By _byFavoriteList = By.CssSelector("[data-test-field = 'description']");
     private By _byGreenToastMessage = By.Id("toastSuccess");
@@ -29,20 +31,12 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     private By _byNewFavoritesMenu = By.Id("menuNewFavorites");
     private By _byNoData = By.CssSelector(".dx-treelist-nodata");
     private By _bySecondFavoriteList = By.CssSelector("[data-test-row = '1']");
-    private By _byEditButton = By.Id("editListButton");
-    private By _byCancelNewList = By.Id("btnCancelNewList");
 
     #endregion By locators
 
     #region Methods
 
     public void ClickAddListButton() => ActionsHelper.Click(_byAddListButton);
-
-    public void RenameListName(string editedName)
-    {
-      ActionsHelper.Clear(_byListName);
-      ActionsHelper.SendKeys(_byListName, editedName);
-    }
 
     public void ClickCreateListButton()
     {
@@ -57,13 +51,11 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public void ClickElectricalFavoritesTab() => ActionsHelper.Click(_byElectricalFavoritesTab);
 
-    public void ClickFavoritesListsLink() => ActionsHelper.Click(_byNewFavoritesMenu);
-
     public void ClickMechanicalFavoritesTab() => ActionsHelper.Click(_byMechanicalFavoritesTab);
 
-    public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
-
     public void ClickModalSubmit() => ActionsHelper.Click(_byModalSubmit);
+
+    public void ClickMyContentMenu() => ActionsHelper.Click(_byMenuMyContent);
 
     public void ClickNameDisplayed(int i)
     {
@@ -95,7 +87,7 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public bool IsCreateListButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateListButton, Times.ONE_SECOND);
 
-    public bool IsMyContentMenuIsCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
+    public bool IsMyContentMenuCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
 
     public string MechanicalIndustryDisplayed() => ActionsHelper.ReturnText(_byMechanicalFavoritesTab, index: 0, Times.FIVE_SECONDS);
 
@@ -103,31 +95,37 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public string NestedFavoriteNameDisplayed() => ActionsHelper.ReturnText(_byFavoriteList, index: 1);
 
+    public void RenameListName(string editedName)
+    {
+      ActionsHelper.Clear(_byListName);
+      ActionsHelper.SendKeys(_byListName, editedName);
+    }
+
     public string ReturnTextForFavoriteListName() => ActionsHelper.ReturnText(_byFavoriteList, index: 0);
 
     public string ReturnTextForNoData() => ActionsHelper.ReturnText(_byNoData, index: 0);
 
     public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
 
-    public void WaitForFavoriteListNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoriteList);
-
-    public void WaitForEditButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditButton);
-
-    public void WaitForCreateButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateListButton);
-
-    public void WaitForCancelNewListButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelNewList);
-
     public void WaitForCancelButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byModalCancel);
 
     public void WaitForCancelButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byModalCancel);
 
+    public void WaitForCancelNewListButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelNewList);
+
+    public void WaitForCreateButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateListButton);
+
+    public void WaitForEditButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditButton);
+
     public void WaitForFavoriteListDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoriteList);
+
+    public void WaitForFavoriteListNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoriteList);
 
     public void WaitForFavoritesListsToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewFavoritesMenu);
 
-    public void WaitForFavoritesMenuToBeDisplayed() => WaitHelper.WaitUntilElementIsClickable(_byNewFavoritesMenu);
-
     public void WaitForFavoritesNameInputToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byListName);
+
+    public void WaitForGreenToastMessageToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
 
     public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
 
