@@ -328,4 +328,48 @@ describe(ModelsEffects.name, () => {
       );
     });
   });
+  describe('modelsLoaded$', () => {
+    it('should dispatch loadModelsProperties', () => {
+      actions = hot('-a-|', { a: ModelsActions.modelsLoaded({ models: [model] }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.loadModelsProperties({ modelIds: [model.connectFileId] }),
+      });
+      expect(effects.modelsLoaded$).toBeObservable(expected);
+    });
+  });
+
+  describe('loadModelProperties$', () => {
+    it('should dispatch modelsPropertiesLoaded', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const response = {
+        items: [
+          {
+            idx: 0,
+            name: 'pset',
+            props: [
+              {
+                name: 'prop1',
+                type: 'lengthMeasure',
+                format: 'date-time',
+                nullable: false,
+              },
+            ],
+          },
+        ],
+        offset: 0,
+        offsetNext: 0,
+        total: 0,
+        count: 0,
+      };
+      const serviceSpy = spyOn(serviceStub, 'loadModelsProperties').and.returnValue(of(response));
+      actions = hot('-a-|', {
+        a: ModelsActions.loadModelsProperties({ modelIds: [model.connectFileId] }),
+      });
+      const expected = hot('-a-|', {
+        a: ModelsActions.modelsPropertiesLoaded({ properties: ['prop1,pset'] }),
+      });
+      expect(effects.loadModelProperties$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
