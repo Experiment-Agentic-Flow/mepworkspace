@@ -26,7 +26,8 @@ import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { TakeoffAutomaticFittingService, TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
@@ -128,10 +129,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-
-    combineLatest([this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$, this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$])   
+    combineLatest([
+      this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$,
+      this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isTakeoffPanelOpenForEdit,isTakeoffPanelOpenForLinking]) => {
+      .subscribe(([isTakeoffPanelOpenForEdit, isTakeoffPanelOpenForLinking]) => {
         this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
       });
 
