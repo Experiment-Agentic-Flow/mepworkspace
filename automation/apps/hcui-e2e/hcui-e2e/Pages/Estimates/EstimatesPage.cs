@@ -89,6 +89,7 @@ namespace hcui_e2e.Pages.Estimates
     public string ReturnTextForEstimateIndustry(int index) => ActionsHelper.ReturnText(_byEstimateIndustry, index: index);
     public string ReturnTextForEstimateSubmitDateTime(int index) => ActionsHelper.ReturnText(_byEstimateSubmitDateTime, index: index);
 
+    public void WaitUntilCreateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
     #endregion Methods
   }
