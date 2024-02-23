@@ -9,22 +9,35 @@ namespace sxui_e2e.Pages
     {
     }
 
-    #region By Locators
+    #region Locators
 
-    private By _byBOMDeleteItem = By.Id("bom-delete-item");
+    private By _byBomDeleteItem = By.Id("bom-delete-item");
     private By _byBreadcrumbBOMName = By.Id("bomName");
     private By _byBreadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
     private By _byBreadcrumbDropdownItem = By.CssSelector(".breadcrumb-ellipsis-item");
     private By _byBreadcrumbProjectName = By.Id("projectName");
     private By _byButtonAddItems = By.Id("bomOpenSearchPage");
     private By _byButtonClose = By.Id("modalCancel");
+    private By _byButtonCopyItems = By.Id("copyItems");
+    private By _byButtonCreateQuote = By.Id("bomOpenQuotePage");
     private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byButtonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _byButtonOrder = By.Id("bomOpenOrderPage");
     private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byCheckboxChecked = By.CssSelector(".dx-checkbox-checked");
     private By _byColumnGrouping = By.Id("columnGroupingContainer");
-    private By _byCreateQuoteButton = By.Id("bomOpenQuotePage");
+    private By _byItemsSelected = By.Id("showItemsSelected");
+    private By _byKebabMenu = By.Id("kebabMenu");
+    private By _byModalButtonYesDelete = By.Id("modalSubmit");
+    private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
+    private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
+    private By _byStatusBackground = By.CssSelector(".status-background");
+    private By _byUpdatingPricingPopup = By.Id("updatingPricing");
+
+    #endregion Locators
+
+    #region grid locators
+
     private By _byGridFieldCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byGridFieldItemDescription = By.CssSelector("[data-test-field='description']");
     private By _byGridFieldManufacturerName = By.CssSelector("[data-test-field='manufacturerName']");
@@ -33,20 +46,14 @@ namespace sxui_e2e.Pages
     private By _byGridFieldRequiredQuantity = By.CssSelector("[data-test-field='requiredQuantity']");
     private By _byGridFieldSupplierName = By.CssSelector("[data-test-field='supplierName']");
     private By _byGridFieldSupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
-    private By _byItemsSelected = By.Id("showItemsSelected");
-    private By _byModalButtonYesDelete = By.Id("modalSubmit");
-    private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
-    private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
-    private By _byStatusBackground = By.CssSelector(".status-background");
-    private By _byUpdatingPricingPopup = By.Id("updatingPricing");
 
-    #endregion By Locators
+    #endregion grid locators
 
     #region Methods
 
     public void ClickAddNewItemsButton() => ActionsHelper.Click(_byButtonAddItems);
 
-    public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_byBOMDeleteItem);
+    public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_byBomDeleteItem);
 
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_byBreadcrumbDropdown);
 
@@ -54,9 +61,13 @@ namespace sxui_e2e.Pages
 
     public void ClickCloseButton() => ActionsHelper.Click(_byButtonClose);
 
-    public void ClickCreateQuoteButton() => ActionsHelper.Click(_byCreateQuoteButton);
+    public void ClickCopyItemsToAnotherBomButton() => ActionsHelper.Click(_byButtonCopyItems);
+
+    public void ClickCreateQuoteButton() => ActionsHelper.Click(_byButtonCreateQuote);
 
     public void ClickGetPricesButton() => ActionsHelper.Click(_byButtonGetPricesButton);
+
+    public void ClickKebabMenu() => ActionsHelper.Click(_byKebabMenu);
 
     public void ClickOrderButton() => ActionsHelper.Click(_byButtonOrder);
 
@@ -92,7 +103,7 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilAddItemsButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonAddItems);
 
-    public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byBOMDeleteItem);
+    public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byBomDeleteItem);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
@@ -106,7 +117,7 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
-    public void WaitUntilCreateQuoteButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byCreateQuoteButton);
+    public void WaitUntilCreateQuoteButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byButtonCreateQuote);
 
     public void WaitUntilGetPricesButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_byButtonGetPricesButton);
 
