@@ -1,5 +1,5 @@
 <div class="cable-type-container" *ngIf="{typeId: cableTypeId$ | async , opt: cableTypeIdOpts$ | async} as cblType">
-    <label class="cable-type-label cable-type-label-text" style="flex: none;">Cable Type</label>
+    <label *transloco="let t" class="cable-type-label cable-type-label-text" style="flex: none;">{{t('cable.details.cableType')}}</label>
     <div class="cable-type-input-and-button-container" *ngIf="cblType !== undefined && cblType.typeId !== undefined">
         <!--*NgIf here can cause delays in loading CableType field-->
         <div class="cable-type-input-and-button-frame">

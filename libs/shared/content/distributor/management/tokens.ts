@@ -62,3 +62,22 @@ export const RELATIONSHIP_MANAGER_HOST_OVERRIDE_URI = new InjectionToken<string>
     factory: () => '',
   }
 );
+
+export const DISTRIBUTOR_BASE_URI = new InjectionToken<string>('DISTRIBUTOR_BASE_URI', {
+  providedIn: 'root',
+  factory: () => {
+    const serviceHostOverrideURI = inject(DISTRIBUTOR_HOST_OVERRIDE_URI);
+    const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
+    let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/supplier-xchange`;
+
+    return `${serviceHostOverrideURI || cloudApiURI}/distributor`;
+  },
+});
+
+export const DISTRIBUTOR_HOST_OVERRIDE_URI = new InjectionToken<string>(
+  'DISTRIBUTOR_HOST_OVERRIDE_URI',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);
