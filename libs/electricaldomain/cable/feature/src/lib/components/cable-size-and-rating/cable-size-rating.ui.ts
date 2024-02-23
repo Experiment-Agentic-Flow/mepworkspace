@@ -5,11 +5,12 @@ import { Observable } from 'rxjs';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-cable-size-rating-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule],
+  imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-size-rating.ui.html',
   styleUrls: ['./cable-size-rating.ui.scss'],
 })

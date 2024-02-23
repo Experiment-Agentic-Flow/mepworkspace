@@ -23,8 +23,11 @@ export class SymbolPointsOverviewComponent {
   }
 
   tabs: { id: SymbolPointLevel; label: string }[] = [];
+
   dataSource: DataSource = new DataSource({});
+
   selectedSymbolPointIds: string[] = [];
+  
   hasItemsDataSource = false;
 
   constructor(
