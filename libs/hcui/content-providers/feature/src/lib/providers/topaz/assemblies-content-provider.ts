@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs/operators';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
+  Assembly,
   AssemblyType,
   Catalog,
   ContentItem,
@@ -17,19 +16,14 @@ import {
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
 import { StateService } from '../../application-services/state.service';
-import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
+import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
-@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
-export class AssembliesContentProvider implements ContentProvider {
-  providerKey = Catalog.Assemblies;
-  contentSearchConfig: ContentSearchProviderConfig;
+@Injectable({ providedIn: 'root' })
+export class AssembliesContentProvider implements ContentProvider<Assembly> {
+  providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
   isNECAFeatureFlag = false;
 
-  constructor(
-    private assemblySearchService: AssemblySearchService,
-    private stateService: StateService,
-    private componentPropertyMapper: ComponentPropertyMapper
-  ) {
+  constructor(private assemblySearchService: AssemblySearchService, private stateService: StateService) {
     this.stateService.featureNECALabor$.pipe(takeUntilDestroyed()).subscribe((result) => {
       this.isNECAFeatureFlag = result;
     });
@@ -52,7 +46,9 @@ export class AssembliesContentProvider implements ContentProvider {
           size: undefined,
           unitPrice: undefined,
           catalog: Catalog.Assemblies,
-          itemType: assembly.group,
+          itemProps: {
+            itemType: assembly.group,
+          },
         };
 
         const assemblyType =

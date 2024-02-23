@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Assembly, Component, ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
@@ -22,7 +22,8 @@ import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsFeatureStateService extends StateService {
   applicationSettings$: Observable<ApplicationSettings>;
-  componentProviders$: Observable<ContentProvider[]>;
+  assemblyProviders$: Observable<ContentProvider<Assembly>[]>;
+  componentProviders$: Observable<ContentProvider<Component>[]>;
   isUkLicense$: Observable<boolean>;
 
   constructor(
@@ -37,13 +38,8 @@ export class FavoriteListsFeatureStateService extends StateService {
     private assembliesContentProvider: AssembliesContentProvider
   ) {
     super();
-
-    this.componentProviders$ = of([
-      this.discoveryNAProvider,
-      this.discoveryUKProvider,
-      this.itemLibraryProvider,
-      this.assembliesContentProvider,
-    ]);
+    this.assemblyProviders$ = of([this.assembliesContentProvider]);
+    this.componentProviders$ = of([this.discoveryNAProvider, this.discoveryUKProvider, this.itemLibraryProvider]);
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
   }

@@ -83,13 +83,26 @@ describe('FavoriteListsFeatureStateService', () => {
     });
   });
 
+  describe('assemblyProviders$', () => {
+    it('should provide a list of all the available assembly providers', () => {
+      const expectedProviders = [
+        TestBed.inject(AssembliesContentProvider),
+      ];
+
+      const subject = TestBed.inject(FavoriteListsFeatureStateService);
+      let actualProviders;
+      subject.assemblyProviders$.subscribe((providers) => (actualProviders = providers));
+
+      expect(actualProviders).toEqual(expectedProviders);
+    });
+  });
+
   describe('componentProviders$', () => {
-    it('should provide a list of all the available content providers', () => {
+    it('should provide a list of all the available component providers', () => {
       const expectedProviders = [
         TestBed.inject(DiscoveryNAContentProvider),
         TestBed.inject(DiscoveryUKContentProvider),
         TestBed.inject(ItemLibraryContentProvider),
-        TestBed.inject(AssembliesContentProvider),
       ];
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
