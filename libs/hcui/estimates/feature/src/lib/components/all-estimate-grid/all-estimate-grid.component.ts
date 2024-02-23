@@ -1,8 +1,9 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import cloneDeep from 'lodash/cloneDeep';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { filter, take, withLatestFrom } from 'rxjs';
@@ -21,17 +22,18 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   hideEditEstimateButton = false;
   private readonly destroy: DestroyRef = inject(DestroyRef);
   isDataLoaded: boolean = false;
-  isCreateEstimatePopUpVisible: boolean;
+  isManageEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
   isNewEstimate: boolean;
   user: string;
+  projectId: string;
   selectedEstimateId: string;
 
   constructor(
     private gridConfig: AllEstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private stateService: StateService,
-    private route: ActivatedRoute,
+    private route: ActivatedRoute
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -55,6 +57,16 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.isDataLoaded = true;
       });
 
+    this.estimatesFacade.managedEstimate$
+      .pipe(
+        filter((managedEstimate) => !!managedEstimate),
+        takeUntilDestroyed(this.destroy)
+      )
+      .subscribe((managedEstimate: HcuiEstimate) => {
+        this.setManageEstimateFormFields(managedEstimate);
+        this.isManageEstimatePopUpVisible = true;
+      });
+      
     this.estimatesFacade.selectedEstimateLoaded$.pipe(
       filter((selectedEstimateLoaded) => {
         return selectedEstimateLoaded === true && !!this.selectedEstimateId
@@ -63,20 +75,31 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     ).subscribe(() => {
       this.estimatesFacade.selectEstimate(this.selectedEstimateId);
     })
-
     this.user = this.route.snapshot.data['user'];
   }
 
   onCreateEstimate() {
     this.isNewEstimate = true;
     this.estimateViewModel = new HcuiEstimateViewModel(this.user);
-    this.isCreateEstimatePopUpVisible = true;
+    this.isManageEstimatePopUpVisible = true;
+  }
+
+  onEditEstimate(estimate: HcuiEstimateViewModel) {
+    this.estimatesFacade.manageEstimate(estimate.id);
   }
 
   onClosePopup() {
-    this.isCreateEstimatePopUpVisible = false;
+    this.isManageEstimatePopUpVisible = false;
+    this.isNewEstimate = false;
+    this.estimatesFacade.clearManagedEstimate();
   }
 
+  private setManageEstimateFormFields(estimate: HcuiEstimate) {
+    const selectedEstimate = cloneDeep(estimate);
+    this.estimateViewModel = selectedEstimate;
+    this.projectId = selectedEstimate.projectId;
+  }
+  
   onRowDblClick(estimate: HcuiEstimateViewModel) {
     this.selectedEstimateId = estimate.id;
     this.estimatesFacade.loadAllEstimateData(estimate.id);

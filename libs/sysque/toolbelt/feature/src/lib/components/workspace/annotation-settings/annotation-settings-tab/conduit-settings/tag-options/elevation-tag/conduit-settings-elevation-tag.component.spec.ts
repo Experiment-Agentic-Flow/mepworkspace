@@ -10,7 +10,8 @@ import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { Guid } from 'guid-typescript';
-import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
+import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
+import { of } from 'rxjs';
 
 describe('ConduitSettingsElevationTagComponent', () => {
   let component: ConduitSettingsElevationTagComponent;
@@ -48,6 +49,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
     ignoreLength: '10'
   }
   const mockAnnotationSettingsFacade = {
+    getDisplayUnitsFromStore : jest.fn().mockReturnValue(of(DisplayUnit.Metric)),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(conduitSettingsElevationDataSelection),
     getOccurrencePropertyByName: jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName: jest.fn().mockReturnValue(true),
@@ -59,7 +61,8 @@ describe('ConduitSettingsElevationTagComponent', () => {
     setPropertiesValueToStorage: jest.fn(),
     setIgnoreStraightsValueToStorage: jest.fn(),
     setTagPathValueToStorage: jest.fn(),
-    setFittingTagPathValueToStorage: jest.fn()
+    setFittingTagPathValueToStorage: jest.fn(),
+    getTagLocationPath: jest.fn().mockReturnValue(of('test'))
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -147,7 +150,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
 
   it('should have a value ignoreStraightsItems', () => {
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 10, isMetric: false }
+      { label: '', value: 10, isMetric: true }
     ]);
   });
 
@@ -205,7 +208,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
   it('should set ignoreStraightsItems', () => {
     component.loadData(xmlAnnotation);
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: false }
+      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true }
     ]);
   });
 
@@ -249,5 +252,23 @@ describe('ConduitSettingsElevationTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setFittingTagPathValueToStorage');
     component.onFittingsLocationValueChanged('test');
     expect(mockAnnotationSettingsFacade.setFittingTagPathValueToStorage).toHaveBeenCalled();
+  });
+
+  it('should call getTagLocationPath', () => {
+    jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');
+    component.getTagLocationPath();
+    expect(mockAnnotationSettingsFacade.getTagLocationPath).toHaveBeenCalled();
+  });
+
+  it('should call getFittingsTagLocationPath', () => {
+    jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');
+    component.getFittingsTagLocationPath();
+    expect(mockAnnotationSettingsFacade.getTagLocationPath).toHaveBeenCalled();
+  });
+
+  it('should call ngOnDestroy', () => {
+    jest.spyOn(component, 'ngOnDestroy');
+    component.ngOnDestroy();
+    expect(component.ngOnDestroy).toHaveBeenCalled();
   });
 });
