@@ -5,7 +5,6 @@ import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
 export class EstimatesConfig {
   estimateDataURI: string;
   estimateDataURIV2: string;
-  drawingsURI: string;
   applicationId: string;
   licenseFeatures?: Feature[];
 }

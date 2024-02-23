@@ -21,7 +21,6 @@ export const environment: IEnvironment = {
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata',
   estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
-  drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',

@@ -12,6 +12,7 @@ import {
   UploadRequest,
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Observable, forkJoin } from 'rxjs';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
@@ -21,20 +22,21 @@ import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config'
 export class DrawingsService {
   constructor(
     @Inject(ANNOTATIONS_BASE_URI) private annotationsBaseUri,
+    @Inject(DRAWINGS_BASE_URI) private drawingsBaseUri,
     private drawingsConfig: DrawingsDataAccessConfig,
     private httpClient: HttpClient
   ) {}
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
-    return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
+    return this.httpClient.get<Drawing[]>(`${this.drawingsBaseUri}/drawing/list/${estimateId}`);
   }
 
   saveDocumentToConvert(documentToConvert: DocumentToConvert) {
-    return this.httpClient.put<DocumentToConvert>(`${this.drawingsConfig.drawingsURI}/document`, documentToConvert);
+    return this.httpClient.put<DocumentToConvert>(`${this.drawingsBaseUri}/document`, documentToConvert);
   }
 
   deleteDrawing(drawingId: string) {
-    return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`);
+    return this.httpClient.delete(`${this.drawingsBaseUri}/drawing/${drawingId}`);
   }
 
   deleteDrawings(drawingIds: string[]) {
@@ -42,7 +44,7 @@ export class DrawingsService {
       headers: new HttpHeaders(),
       body: drawingIds,
     };
-    return this.httpClient.delete(this.drawingsConfig.drawingsURI + '/drawing', httpOptions);
+    return this.httpClient.delete(this.drawingsBaseUri + '/drawing', httpOptions);
   }
 
   /**
@@ -50,13 +52,13 @@ export class DrawingsService {
    */
   updateCustomerForDrawingsOfEstimate(estimateId: string) {
     return this.httpClient.post<{ drawingsUpdatedCount: number }>(
-      `${this.drawingsConfig.drawingsURI}/drawing/updateCustomer/${estimateId}`,
+      `${this.drawingsBaseUri}/drawing/updateCustomer/${estimateId}`,
       {}
     );
   }
 
   updateDrawingName(drawingId: string, newName: string) {
-    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`, [
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/name', value: newName },
     ]);
   }
@@ -67,7 +69,7 @@ export class DrawingsService {
     originalDrawingNewName: string,
     revisedDrawingMatrix: TransformMatrix
   ) {
-    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/drawingcompare/${revisedDrawingId}`, [
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/drawingcompare/${revisedDrawingId}`, [
       { op: 'replace', path: '/name', value: originalDrawingNewName },
       { op: 'replace', path: '/id', value: originalDrawingId },
       { op: 'replace', path: '/transformMatrix', value: revisedDrawingMatrix },
@@ -79,42 +81,42 @@ export class DrawingsService {
   }
 
   updateDrawingOrder(drawingId: string, newOrder: number) {
-    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`, [
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/order', value: newOrder },
     ]);
   }
 
   updateDrawingScale(drawingId: string, newScaleId: any) {
-    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`, [
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/scaleId', value: newScaleId },
     ]);
   }
 
   updateDrawingStatus(drawingId: string, status: StatusType) {
-    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`, [
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/status', value: status },
     ]);
   }
 
   updateDrawingFullScale(drawingId: string, newScale: Scale) {
-    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/scale/${drawingId}`, [
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/scale/${drawingId}`, [
       { op: 'replace', path: '/scale', value: newScale },
       { op: 'replace', path: '/scaleId', value: newScale.id },
     ]);
   }
 
   updateMultipleDrawingsFullScale(drawingIds: string[], scale: Scale) {
-    return this.httpClient.post(`${this.drawingsConfig.drawingsURI}/drawing/scale`, { scale, drawingIds });
+    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/scale`, { scale, drawingIds });
   }
 
   updateDrawingRotation(drawingId: string, rotation: any) {
-    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`, [
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/rotation', value: rotation },
     ]);
   }
 
   saveLegend(drawingId: string, legend: Legend) {
-    return this.httpClient.patch(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`, [
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/legend', value: legend },
     ]);
   }
@@ -164,30 +166,28 @@ export class DrawingsService {
   drawingNameExists(estimateId: string, drawingName: string) {
     const encodedDrawingName = encodeURIComponent(drawingName);
     return this.httpClient.get<boolean>(
-      `${this.drawingsConfig.drawingsURI}/drawing/records/exists` +
-        `?estimateId=${estimateId}` +
-        `&name=${encodedDrawingName}`
+      `${this.drawingsBaseUri}/drawing/records/exists` + `?estimateId=${estimateId}` + `&name=${encodedDrawingName}`
     );
   }
 
   restoreDrawing(drawingId: string) {
-    return this.httpClient.post<boolean>(`${this.drawingsConfig.drawingsURI}/drawing/restore/${drawingId}`, {});
+    return this.httpClient.post<boolean>(`${this.drawingsBaseUri}/drawing/restore/${drawingId}`, {});
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay) {
-    return this.httpClient.post<DrawingOverlay>(`${this.drawingsConfig.drawingsURI}/overlay`, overlay);
+    return this.httpClient.post<DrawingOverlay>(`${this.drawingsBaseUri}/overlay`, overlay);
   }
 
   replaceDrawingOverlay(overlay: DrawingOverlay) {
-    return this.httpClient.post<DrawingOverlay>(`${this.drawingsConfig.drawingsURI}/overlay/replace`, overlay);
+    return this.httpClient.post<DrawingOverlay>(`${this.drawingsBaseUri}/overlay/replace`, overlay);
   }
 
   updateDrawingOverlay(overlay: DrawingOverlay) {
-    return this.httpClient.post<DrawingOverlay>(`${this.drawingsConfig.drawingsURI}/overlay/update`, overlay);
+    return this.httpClient.post<DrawingOverlay>(`${this.drawingsBaseUri}/overlay/update`, overlay);
   }
 
   swapDrawingOverlay(overlay: DrawingOverlay) {
-    return this.httpClient.patch<DrawingOverlay[]>(`${this.drawingsConfig.drawingsURI}/overlay/swap`, {
+    return this.httpClient.patch<DrawingOverlay[]>(`${this.drawingsBaseUri}/overlay/swap`, {
       initialDrawingId: overlay.initialDrawingId,
       revisedDrawingId: overlay.revisedDrawingId,
       estimateId: overlay.estimateId,
@@ -195,14 +195,14 @@ export class DrawingsService {
   }
 
   getDrawingOverlays(estimateId: string) {
-    return this.httpClient.get<DrawingOverlay[]>(`${this.drawingsConfig.drawingsURI}/overlay/${estimateId}`);
+    return this.httpClient.get<DrawingOverlay[]>(`${this.drawingsBaseUri}/overlay/${estimateId}`);
   }
 
   deleteDrawingOverlay(drawingOverlayId: string) {
-    return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/overlay/${drawingOverlayId}`);
+    return this.httpClient.delete(`${this.drawingsBaseUri}/overlay/${drawingOverlayId}`);
   }
 
   deleteAllAssociatedOverlaysForDrawing(drawingId: string) {
-    return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/overlay/drawing/${drawingId}`);
+    return this.httpClient.delete(`${this.drawingsBaseUri}/overlay/drawing/${drawingId}`);
   }
 }
