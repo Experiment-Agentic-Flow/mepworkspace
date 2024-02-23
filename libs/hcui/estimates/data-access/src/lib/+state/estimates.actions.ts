@@ -1,4 +1,4 @@
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -69,3 +69,18 @@ export const loadCustomerEstimatesFailed = createAction(
   '[Estimates] Load Customer Estimates Failed',
   props<{ errorMessage: string }>()
 );
+
+export const manageEstimate = createAction('[Estimates] Manage Estimate', props<{ id: string }>());
+
+export const manageEstimateSuccess = createAction('[Estimates] Manage Estimate Success', props<{ managedEstimate: Estimate }>());
+
+export const manageEstimateFailure = createAction('[Estimates] Manage Estimate Failure', props<{ error: any }>());
+
+export const clearManagedEstimate = createAction('[Estimates] Clear Managed Estimate');
+
+export const editEstimateFromAllEstimatesPage = createAction('[Estimates] Edit Estimate From All Estimates Page', props<{ estimate: Estimate }>());
+
+export const editEstimateFromAllEstimatesPageSuccess = createAction('[Estimates] Edit Estimate From All Estimates Page Success', props<{ estimate: HcuiEstimate }>());
+
+export const editEstimateFromAllEstimatesPageFailure = createAction('[Estimates] Edit Estimate From All Estimates Page Failure', props<{ error: any }>());
+

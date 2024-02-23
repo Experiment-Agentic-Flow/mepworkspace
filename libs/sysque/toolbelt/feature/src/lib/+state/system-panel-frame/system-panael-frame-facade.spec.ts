@@ -14,6 +14,7 @@ import { BackendService } from '../../../../../utils/src/lib/sysque-backend/back
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 
 import { PanelDetails } from '../../models/panel-detail';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
@@ -23,6 +24,9 @@ describe('SystemPanelFrameFacade', () => {
   let backendServiceMock = <BackendService><unknown>{
     downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+    messageHandler: {
+      sendRequest: jest.fn(),
+    },
   }
 
   beforeEach(() => {
@@ -162,6 +166,9 @@ describe('SystemPanelFrameFacade', () => {
       isSysQueConnectOn: false,
       offSetType: '',
       bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: '5'
     };
 
     const result = facade.getTooltipItemInfo(item);
@@ -171,7 +178,7 @@ describe('SystemPanelFrameFacade', () => {
         expect.objectContaining({ header: 'FittingType', value: item.fittingType, valueAsArray: [] }),
         expect.objectContaining({ header: 'Angle', value: item.angle, valueAsArray: [] }),
         expect.objectContaining({ header: 'Connectors', value: item.connectors, valueAsArray: [] }),
-        expect.objectContaining({ header: 'Position', value: item.displayPosition, valueAsArray: [] }),
+        expect.objectContaining({ header: 'Position', value: item.position, valueAsArray: [] }),
         expect.objectContaining({ header: 'Manufacturer', value: item.manufacturer, valueAsArray: [] }),
         expect.objectContaining({ header: 'Sizes', value: item.sizeRange, valueAsArray: [] }),
         expect.objectContaining({ header: 'Shape', value: item.shape, valueAsArray: [] }),
@@ -288,7 +295,7 @@ describe('SystemPanelFrameFacade', () => {
     const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.GetHangerAndClearanceValues(systemName);
+    facade.getHangerAndClearanceValues(systemName);
 
     expect(dispatchSpy).toHaveBeenCalledWith(GetHangerAndClearanceValues({ systemName }));
   });
@@ -346,7 +353,7 @@ describe('SystemPanelFrameFacade', () => {
     });
   });
 
-  it('should call backendService.downloadMissingFamilies and return the result', () => {
+  it('should call backendService.downloadUnreferencedFamilies and return the result', () => {
     const system: string = "testSystem";
     const spy = jest.spyOn(facade, 'downloadUnreferencedFamilies').mockReturnValue(true);
 
@@ -364,5 +371,60 @@ describe('SystemPanelFrameFacade', () => {
 
     expect(spy).toHaveBeenCalled();
     expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+  });
+
+  it('should send request in backend service when getFittings is called', () => {
+    const result: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const mockResult: Item[] = [result];
+    const systemName: string = 'system';
+    const categoryName: string = 'category';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+
+    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(expectedResult).toEqual(mockResult);
   });
 });

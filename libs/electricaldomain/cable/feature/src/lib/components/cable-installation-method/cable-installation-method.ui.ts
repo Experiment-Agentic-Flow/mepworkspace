@@ -6,11 +6,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-cable-installation-method-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-installation-method.ui.html',
   styleUrls: ['./cable-installation-method.ui.scss'],
 })
