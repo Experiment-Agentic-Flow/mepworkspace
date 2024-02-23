@@ -7,13 +7,14 @@ import { FormsModule } from '@angular/forms';
 import { MatSelect, MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { Observable, of } from 'rxjs';
 import { CableEuroClassification, CableEuroClassificationOptions, CableFacade, EuroClass } from '@hcworkspace/electricaldomain/cable/data-access';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 defineCustomElements();
 @Component({
   selector: 'mep-cable-euro-class-ui',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-euro-class.ui.html',
   styleUrls: ['./cable-euro-class.ui.scss'],
 })
