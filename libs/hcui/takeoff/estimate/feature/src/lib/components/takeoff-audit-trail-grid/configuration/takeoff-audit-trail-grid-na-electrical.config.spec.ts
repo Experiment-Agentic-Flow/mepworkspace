@@ -109,8 +109,8 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         key: Catalog.Assemblies,
         translation: 'source.Assemblies'
       },
-      { 
-        key: Catalog.Custom, 
+      {
+        key: Catalog.Custom,
         translation: 'source.EstimateItems',
       },
       {
@@ -137,12 +137,16 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         key: Catalog.EstimateAssembly,
         translation: 'source.EstimateAssembly',
       },
+      {
+        key: Catalog.TopazComponent,
+        translation: 'source.TopazComponent',
+      },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
     config.isEditAssemblyAfterTOEnabled = true;
     const result = config.getSourceFilterValues();
-   
+
     expect(result).toEqual(expectedSourceFilterValues);
   });
 
@@ -152,8 +156,8 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         key: Catalog.Assemblies,
         translation: 'source.Assemblies'
       },
-      { 
-        key: Catalog.Custom, 
+      {
+        key: Catalog.Custom,
         translation: 'source.Custom',
       },
       {
@@ -180,12 +184,16 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
         key: Catalog.EstimateAssembly,
         translation: 'source.EstimateAssembly',
       },
+      {
+        key: Catalog.TopazComponent,
+        translation: 'source.TopazComponent',
+      },
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
     config.isEditAssemblyAfterTOEnabled = false;
     const result = config.getSourceFilterValues();
-   
+
     expect(result).toEqual(expectedSourceFilterValues);
   });
 });

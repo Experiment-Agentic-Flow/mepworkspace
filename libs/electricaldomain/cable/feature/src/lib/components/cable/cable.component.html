@@ -1,7 +1,7 @@
-<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen>
+<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen *transloco="let t">
     <div style="width:100%">
         <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
-            <span class="common-toolbar-text">Cable Settings</span>
+            <span class="common-toolbar-text">{{t('cable.window.headerTitle')}}</span>
             <span class="common-toolbar-spacer"></span>
         </mat-toolbar>
     </div>
@@ -12,23 +12,23 @@
                 <mat-nav-list>
                     <mat-list-item id="cableOverviewTab" routerLink="overview" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        Overview
+                        {{ t('cable.navigation.overview')}}
                     </mat-list-item>
                     <mat-list-item id="cableDetailsTab" routerLink="details" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        Details
+                        {{ t('cable.navigation.details')}}
                     </mat-list-item>
                     <mat-list-item id="cableConnectionTab" routerLink="connection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        Connection
+                        {{ t('cable.navigation.connection')}}
                     </mat-list-item>
                     <mat-list-item id="cableGroupingTab" routerLink="grouping" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        Grouping
+                        {{ t('cable.navigation.grouping')}}
                     </mat-list-item>
                     <mat-list-item id="cableProtectionTab" routerLink="protection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        Protection
+                        {{ t('cable.navigation.protection')}}
                     </mat-list-item>
                 </mat-nav-list>
             </mat-sidenav>
@@ -46,9 +46,9 @@
                 [disabled]="!(isApplyEnabled$ | async)">
                 <span *ngIf="(isApplying$ | async)">
                     <modus-spinner color="white" size=".5rem"></modus-spinner>
-                    &nbsp;Applying...
+                    &nbsp;{{t('cable.window.applyingState')}}...
                 </span>
-                <span *ngIf="!(isApplying$ | async)">Apply</span>
+                <span *ngIf="!(isApplying$ | async)">{{t('cable.window.applyBtn')}}</span>
             </button>
         </div>
     </div>

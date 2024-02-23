@@ -54,6 +54,8 @@ export class GlobalConstants {
 
     public static GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "GetAnnotationSettingsInfo";
     public static SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "SaveAnnotationSettingsInfo";
+    public static GET_DISPLAY_UNITS_METHOD_NAME: string = "GetDisplayUnits";
+    public static GET_TAG_LOCATION_PATH_METHOD_NAME: string = "GetTagLocationPath";
 
     // cable tray data selections from local storage
     public static CABLE_TRAY_SIZE_DATA_SELECTION_NAME = 'cableTraySizeDataSelection';
@@ -182,6 +184,29 @@ export class GlobalConstants {
     public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
     public static rootPath: string= 'rootPath'
     public static SelectionExists: string = 'SelectionExists'
+    public static DownloadFitting: string = 'DownloadFitting'
+    public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
+    public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
+    public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
+    public static OnApplyShortcutsClick: string = 'OnApplyShortcutsClick'
+    public static LoadSystemModifiersKeys: string = 'LoadSystemModifiersKeys'
+    public static LoadSystem: string = 'LoadSystem'
+    public static OnImportClick: string = 'OnImportClick'
+    public static OnBrowseClick: string = 'OnBrowseClick'
+    public static ChangeHeight: string = 'ChangeHeight'
+    public static OnApplyButtonClick: string = 'OnApplyButtonClick'
+    public static OnToolBeltItemClick: string = 'OnToolBeltItemClick'
+    public static ShowWindow: string = 'ShowWindow'
+    public static OnCloseWindow: string = 'OnCloseWindow'
+    public static OnClosePopupAction: string = 'OnClosePopupAction'
+    public static GetCurateGroups: string = 'GetCurateGroups'
+    public static GetInstallTypes: string = 'GetInstallTypes'
+    public static GetManufacturers: string = 'GetManufacturers'
+    public static GetProductTypes: string = 'GetProductTypes'
+    public static GetSubProductTypes: string = 'GetSubProductTypes'
+    public static GetMaterialTypes: string = 'GetMaterialTypes'
+    public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
+    public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -193,6 +218,18 @@ export class GlobalConstants {
     public static Conduit : string = 'Conduit';
     public static FieldFabConduit: string = 'FieldFabConduit';
     
+    //Keys for right click menu options
+    public static DownloadLatestFitting: string = 'download latest fitting';
+    public static SetAsDefault: string = 'set as default';
+    public static RemoveDefault: string = 'remove default';
+
+    //Keys for messages
+    public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
+    public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
+    public static TitleForDefaultPosition: string = 'Setting default position';
+    public static BodyForUnavailableDefaultPosition: string = ' not available to set Default Position.';
+    public static BodyForNoSystemDef: string = 'No SystemDef available.';
+    public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
 }
 
 // map between routing and the dialog name

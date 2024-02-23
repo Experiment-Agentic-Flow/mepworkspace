@@ -7,13 +7,14 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { ListStatusMode, UiContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ListStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Component({
   selector: 'mep-manage-list',
@@ -51,7 +52,7 @@ export class ManageListComponent implements OnInit, OnDestroy, OnChanges {
 
   manageListForm: FormGroup;
   isOnSubmit = false;
-  parentList: UiContentList;
+  parentList: ContentList;
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
@@ -76,8 +77,14 @@ export class ManageListComponent implements OnInit, OnDestroy, OnChanges {
 
     this.assembliesFacade.error$.pipe(takeUntil(this.unsubscribe$)).subscribe((serverError) => {
       if (serverError) {
-        const listNameError = serverError.error?.errors?.ListName;
-        this.errorKey = listNameError?.length ? `assemblies.manageList.${listNameError[0]}` : null;
+        // TODO It is not clear when the 'invalidListName' message is shown (if ever), since the new service doesn't have restrictions on the list name
+        if (serverError === 'uniqueListNameRequired') {
+          // Specific behavior in the effects
+          this.errorKey = 'assemblies.manageList.uniqueListNameRequired';
+        } else {
+          // Generic behavior, handled by the catchError workflow
+          this.errorKey = serverError.message ? serverError.message : null;
+        }
       }
     });
 

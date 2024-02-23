@@ -44,12 +44,12 @@ export class SummaryFacade {
 
   constructor(private store: Store<SummaryPartialState>) {}
 
-  summaryLoaded(userId: string) {
-    this.store.dispatch(new SummaryLoaded(userId));
+  summaryLoaded(manufacturerPriceUpdateId: string) {
+    this.store.dispatch(new SummaryLoaded(manufacturerPriceUpdateId));
   }
 
-  summaryUnloaded(userId: string) {
-    this.store.dispatch(new SummaryUnloaded(userId));
+  summaryUnloaded(manufacturerPriceUpdateId: string) {
+    this.store.dispatch(new SummaryUnloaded(manufacturerPriceUpdateId));
   }
 
   manufacturerPricingUpdate(groupId: string, estimateId: string, acceptMockPriceUpdates: boolean) {

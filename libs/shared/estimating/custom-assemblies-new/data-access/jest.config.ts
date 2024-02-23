@@ -1,40 +1,12 @@
-import baseConfig from '../../../../../jest.config';
+import jestConfigBuilder from '../../../../../jest.config-builder';
 
-const libName = "shared-estimating-custom-assemblies-new-data-access";
-const workspacePath = "../../../../../"; // Same as baseConfig
-const jestJunitPath = "../../";
-
-const { pathsToModuleNameMapper } = require('ts-jest');
-const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
-
-export default {
-  ...baseConfig,
-  setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
-  coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
+export default jestConfigBuilder('shared/estimating/custom-assemblies-new/data-access', {
   coverageThreshold: {
     global: {
-      statements: 78,
-      branches: 65,
-      functions: 71,
-      lines: 80
+      statements: 94,
+      branches: 91,
+      functions: 91,
+      lines: 94
     }
   },
-
-  reporters: [
-    'default',
-    [
-      'jest-html-reporter',
-      {
-        outputPath: `<rootDir>${workspacePath}testreports/${libName}/${libName}.html`,
-      }
-    ],
-    [
-      'jest-junit',
-      {
-        outputDirectory: `<rootDir>${jestJunitPath}testreports/${libName}`,
-        outputName: `${libName}.xml`,
-      }
-    ]
-  ]
-};
+});

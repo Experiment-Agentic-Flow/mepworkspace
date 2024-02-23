@@ -34,5 +34,9 @@
   //Green Toast Message after successfully editing a Favorite list name
   {
     "Message": "The list was successfully renamed"
+  },
+  //Green Toast Message after successfully moving a list
+  {
+    "Message": "List was successfully moved"
   }
 ]

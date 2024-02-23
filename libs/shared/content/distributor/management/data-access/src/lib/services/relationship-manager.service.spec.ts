@@ -1,8 +1,8 @@
 import { TestBed, fakeAsync, tick } from "@angular/core/testing";
-import { RelationshipManagerConfig } from "../config/relationship-manager.config";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
 import { RelationshipManagerService } from "./relationship-manager.service";
 import { ContactResponse, CreateContactRequest, CreateRelationshipRequest, Paginated, RelationshipResponse, RelationshipStatus, UpdateRelationshipRequest } from "@hcworkspace/shared/content/distributor/management/model";
+import { RELATIONSHIP_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('RelationshipManagerService', () => {
   const mockContacts = {
@@ -63,13 +63,11 @@ describe('RelationshipManagerService', () => {
   } as any;
 
   beforeEach(() => {
-    const config: RelationshipManagerConfig = <any>{};
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         RelationshipManagerService,
-        { provide: RelationshipManagerConfig, useFactory: () => config }
+        { provide: RELATIONSHIP_MANAGER_BASE_URI, useFactory: () => 'http://relationshipmanager' }
       ]
     });
   });
@@ -81,31 +79,29 @@ describe('RelationshipManagerService', () => {
 
   describe('updateRelationship', () => {
     it('should update relationship', () => {
-      const config: RelationshipManagerConfig = TestBed.inject(RelationshipManagerConfig);
-        const relationshipId = '1';
-        config.relationshipManagerURI = 'http://relationshipmanager';
+      const relationshipId = '1';
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
 
-        const httpTestingController = TestBed.inject(HttpTestingController);
-        const subject = TestBed.inject(RelationshipManagerService);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(RelationshipManagerService);
 
-        const results = [];
+      const results = [];
 
-        const operations = [{op: 'add', path: '/erpVendorCode', value: 'newValue' }] as UpdateRelationshipRequest[]
-        subject.updateRelationship(relationshipId, operations).subscribe((result) => results.push(result));
+      const operations = [{op: 'add', path: '/erpVendorCode', value: 'newValue' }] as UpdateRelationshipRequest[]
+      subject.updateRelationship(relationshipId, operations).subscribe((result) => results.push(result));
 
-        const request = httpTestingController.expectOne(`http://relationshipmanager/v1/contractors/relationships/${relationshipId}`);
-        request.flush(true);
+      const request = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractors/relationships/${relationshipId}`);
+      request.flush(true);
 
-        expect(results[0]).toBeTruthy();
-        expect(request.request.method).toEqual('PATCH');
-        expect(request.request.url).toEqual(`http://relationshipmanager/v1/contractors/relationships/${relationshipId}`);
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('PATCH');
+      expect(request.request.url).toEqual(`${relationshipManagerURI}/v1/contractors/relationships/${relationshipId}`);
     });
   });
 
   describe('createRelationship', () => {
     it('should create relationship succesfully', () => {
-      const config: RelationshipManagerConfig = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(RelationshipManagerService);
@@ -119,17 +115,16 @@ describe('RelationshipManagerService', () => {
 
       subject.createRelationship(createRelationshipRequest).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://relationshipmanager/v1/contractors/relationships');
+      const request = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractors/relationships`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://relationshipmanager/v1/contractors/relationships');
+      expect(request.request.url).toEqual(`${relationshipManagerURI}/v1/contractors/relationships`);
     });
 
     it('should receive an error on create relationship operation', () => {
-      const config: RelationshipManagerConfig = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
 
       const subject = TestBed.inject(RelationshipManagerService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -147,13 +142,13 @@ describe('RelationshipManagerService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne('http://relationshipmanager/v1/contractors/relationships');
+      const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractors/relationships`);
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('POST');
-      expect(req.request.url).toEqual('http://relationshipmanager/v1/contractors/relationships');
+      expect(req.request.url).toEqual(`${relationshipManagerURI}/v1/contractors/relationships`);
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
@@ -164,8 +159,7 @@ describe('RelationshipManagerService', () => {
   describe('deleteRelaionship', () => {
     it('should delete relationship', () => {
       const relationshipId = '1';
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(RelationshipManagerService);
@@ -173,19 +167,18 @@ describe('RelationshipManagerService', () => {
       const results = [];
       subject.deleteRelationship(relationshipId).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://relationshipmanager/v1/contractors/relationships/${relationshipId}`);
+      const request = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractors/relationships/${relationshipId}`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual(`http://relationshipmanager/v1/contractors/relationships/${relationshipId}`);
+      expect(request.request.url).toEqual(`${relationshipManagerURI}/v1/contractors/relationships/${relationshipId}`);
     });
   });
 
   describe('getRelationships', () => {
     it('should return paginated relationships when was provided only pageNumber and pageSize', () => {
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
 
       const pageNumber = 2;
       const pageSize = 10;
@@ -203,7 +196,7 @@ describe('RelationshipManagerService', () => {
         emits = data.items;
       });
 
-      const req = httpTestingController.expectOne(`http://relationshipmanager/v1/contractors/relationships?PageNumber=${pageNumber}&PageSize=${pageSize}`);
+      const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractors/relationships?PageNumber=${pageNumber}&PageSize=${pageSize}`);
       req.flush(dummyRelationships);
       expect(emits).toEqual(dummyRelationships.items);
       expect(req.request.method).toEqual('GET');
@@ -211,9 +204,7 @@ describe('RelationshipManagerService', () => {
     });
 
     it('should provide an empty object when the response is 204 and has no response payload', () => {
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const relationshipManagerService: RelationshipManagerService = TestBed.inject(RelationshipManagerService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -222,16 +213,14 @@ describe('RelationshipManagerService', () => {
         emits = [];
       });
 
-      const req = httpTestingController.expectOne('http://relationshipmanager/v1/contractors/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractors/relationships?PageNumber=1&PageSize=100`);
       req.flush(null);
       expect(emits).toEqual([]);
       httpTestingController.verify();
     });
 
     it('should receive an error on getting relationships', () => {
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const relationshipManagerService: RelationshipManagerService = TestBed.inject(RelationshipManagerService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -242,13 +231,13 @@ describe('RelationshipManagerService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne('http://relationshipmanager/v1/contractors/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractors/relationships?PageNumber=1&PageSize=100`);
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual('http://relationshipmanager/v1/contractors/relationships?PageNumber=1&PageSize=100');
+      expect(req.request.url).toEqual(`${relationshipManagerURI}/v1/contractors/relationships?PageNumber=1&PageSize=100`);
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
@@ -256,9 +245,7 @@ describe('RelationshipManagerService', () => {
     });
 
     it('should retry the request ONCE when a timeout occurs on getting relationships', fakeAsync(() => {
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const relationshipManagerService: RelationshipManagerService = TestBed.inject(RelationshipManagerService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -270,20 +257,18 @@ describe('RelationshipManagerService', () => {
       });
 
       tick(15001); // First request timeout
-      let requests = httpTestingController.match('http://relationshipmanager/v1/contractors/relationships?PageNumber=1&PageSize=100');
+      let requests = httpTestingController.match(`${relationshipManagerURI}/v1/contractors/relationships?PageNumber=1&PageSize=100`);
       expect(requests[0].cancelled).toBeTruthy();
       expect(requests[1]).toBeDefined();
 
       tick(15001); // Second request timeout
-      requests = httpTestingController.match('http://relationshipmanager/v1/contractors/relationships?PageNumber=1&PageSize=100');
+      requests = httpTestingController.match(`${relationshipManagerURI}/v1/contractors/relationships?PageNumber=1&PageSize=100`);
       expect(requests.length).toEqual(0);
       expect(errors.length).toEqual(1);
     }));
 
     it('should return paginated relationships when was provided pageNumber, pageSize and status', () => {
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const dummyRelationships: Paginated<RelationshipResponse> = <any>{
         items: mockRelationships
       };
@@ -295,7 +280,7 @@ describe('RelationshipManagerService', () => {
         emits = data.items;
       });
 
-      const req = httpTestingController.expectOne('http://relationshipmanager/v1/contractors/relationships?PageNumber=1&PageSize=100&Status=Approved');
+      const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractors/relationships?PageNumber=1&PageSize=100&Status=Approved`);
       req.flush(dummyRelationships);
       expect(emits).toEqual(dummyRelationships.items);
       httpTestingController.verify();
@@ -304,9 +289,7 @@ describe('RelationshipManagerService', () => {
 
   describe('getContacts', () => {
     it('should return paginated contacts when was provided only pageNumber and pageSize', () => {
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const pageNumber = 2;
       const pageSize = 10;
       const dummyContacts: Paginated<ContactResponse> = <any>{
@@ -323,7 +306,7 @@ describe('RelationshipManagerService', () => {
         emits = data.items;
       });
 
-      const req = httpTestingController.expectOne(`http://relationshipmanager/v1/contractorContacts?PageNumber=${pageNumber}&PageSize=${pageSize}`);
+      const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractorContacts?PageNumber=${pageNumber}&PageSize=${pageSize}`);
       req.flush(dummyContacts);
       expect(emits).toEqual(dummyContacts.items);
       expect(req.request.method).toEqual('GET');
@@ -331,9 +314,7 @@ describe('RelationshipManagerService', () => {
     });
 
     it('should provide an empty object when the response is 204 and has no response payload', () => {
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const relationshipManagerService: RelationshipManagerService = TestBed.inject(RelationshipManagerService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -342,16 +323,14 @@ describe('RelationshipManagerService', () => {
         emits = [];
       });
 
-      const req = httpTestingController.expectOne('http://relationshipmanager/v1/contractorContacts?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractorContacts?PageNumber=1&PageSize=100`);
       req.flush(null);
       expect(emits).toEqual([]);
       httpTestingController.verify();
     });
 
     it('should receive an error on getting contacts', () => {
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const relationshipManagerService: RelationshipManagerService = TestBed.inject(RelationshipManagerService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -362,13 +341,13 @@ describe('RelationshipManagerService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne('http://relationshipmanager/v1/contractorContacts?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractorContacts?PageNumber=1&PageSize=100`);
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual('http://relationshipmanager/v1/contractorContacts?PageNumber=1&PageSize=100');
+      expect(req.request.url).toEqual(`${relationshipManagerURI}/v1/contractorContacts?PageNumber=1&PageSize=100`);
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
@@ -376,9 +355,7 @@ describe('RelationshipManagerService', () => {
     });
 
     it('should return paginated contacts for a distributorId when was provided pageNumber, pageSize and distributorId', () => {
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const dummyContacts: Paginated<RelationshipResponse> = <any>{
         items: mockContacts
       };
@@ -390,7 +367,7 @@ describe('RelationshipManagerService', () => {
         emits = data.items;
       });
 
-      const req = httpTestingController.expectOne('http://relationshipmanager/v1/contractorContacts?PageNumber=1&PageSize=100&DistributorId=1');
+      const req = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractorContacts?PageNumber=1&PageSize=100&DistributorId=1`);
       req.flush(dummyContacts);
       expect(emits).toEqual(dummyContacts.items);
       httpTestingController.verify();
@@ -400,29 +377,25 @@ describe('RelationshipManagerService', () => {
   describe('deleteContact', () => {
     it('should delete contact', () => {
       const contactId = '1';
-      const config = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(RelationshipManagerService);
 
       const results = [];
       subject.deleteContact(contactId).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://relationshipmanager/v1/contractorContacts/${contactId}`);
+      const request = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractorContacts/${contactId}`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual(`http://relationshipmanager/v1/contractorContacts/${contactId}`);
+      expect(request.request.url).toEqual(`${relationshipManagerURI}/v1/contractorContacts/${contactId}`);
     });
   });
 
   describe('createContact', () => {
     it('should create contact succesfully', () => {
-      const config: RelationshipManagerConfig = TestBed.inject(RelationshipManagerConfig);
-      config.relationshipManagerURI = 'http://relationshipmanager';
-
+      const relationshipManagerURI = TestBed.inject(RELATIONSHIP_MANAGER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(RelationshipManagerService);
 
@@ -434,12 +407,12 @@ describe('RelationshipManagerService', () => {
 
       subject.createContact(createContactRequest).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://relationshipmanager/v1/contractorContacts');
+      const request = httpTestingController.expectOne(`${relationshipManagerURI}/v1/contractorContacts`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://relationshipmanager/v1/contractorContacts');
+      expect(request.request.url).toEqual(`${relationshipManagerURI}/v1/contractorContacts`);
     });
   });
 })
