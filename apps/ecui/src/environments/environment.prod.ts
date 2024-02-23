@@ -31,9 +31,7 @@ export const environment = {
   estimateTotalsURI: 'https://services.trimbleplatform.com/estimatetotals',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   estimateItemURI: 'https://services.trimbleplatform.com/constructestimateitem',
-  get drawingsURI() {
-    return 'https://services.trimbleplatform.com/drawings';
-  },
+
   get drawingConvertServerlessURI() {
     return '';
   },
