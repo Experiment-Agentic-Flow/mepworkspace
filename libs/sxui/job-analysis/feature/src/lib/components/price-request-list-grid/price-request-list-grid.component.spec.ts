@@ -1,12 +1,18 @@
 import { ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 import { PriceRequestListGridComponent } from './price-request-list-grid.component';
 import { EMPTY, of } from 'rxjs';
 import { DxDataGridModule } from 'devextreme-angular';
 import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
+import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { StateService } from "@hcworkspace/sxui/procurement-projects/feature";
+import { By } from "@angular/platform-browser";
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import mockData from "../../assets/json/mockdata.json";
+import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 
 describe('PriceRequestListGridComponent', () => {
   let component: PriceRequestListGridComponent;
@@ -45,6 +51,19 @@ describe('PriceRequestListGridComponent', () => {
     getJobsByPriceRequestIdErrorMessage$: EMPTY,
   });
 
+  const stateServiceStub = MockService(StateService, {
+    applicationName: 'app-name',
+    isCreateOrdersFailure$: EMPTY,
+    isCreateOrdersSuccess$: EMPTY,
+    isPublishItemsForDistributorPricingSuccess$: EMPTY,
+    isPublishItemsForDistributorPricingFailure$: EMPTY,
+    sessionToken$: EMPTY,
+    userId$: EMPTY,
+    isDigitalOrdersEnabled$: of(false),
+    createOrders: () => { },
+    publishItemsForDistributorPricing: () => { },
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -55,13 +74,20 @@ describe('PriceRequestListGridComponent', () => {
              defaultLang: 'en',
           }
         }),
+        TranslocoLocaleModule,
         DxDataGridModule
       ],
-      declarations: [PriceRequestListGridComponent],
+      declarations: [
+        PriceRequestListGridComponent,
+        MockComponent(MEPGridComponent)
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: Router, useFactory: () => routerStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
 
@@ -159,6 +185,30 @@ describe('PriceRequestListGridComponent', () => {
           expect(component.endDate).toEqual(changeEvent.component.option());
         }
       }));
+    });
+  });
+  describe('onDateFilterPreparing', () => {
+    it('should update the countJobs text with the number of items in the grid', () => {
+      const fixture = TestBed.createComponent(PriceRequestListGridComponent);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      // const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mockEvent = <any>{
+        component: {
+          getDataSource() {
+            return {
+              items() {
+                return mockData.jobAnalysisMockData;
+              },
+            };
+          },
+        },
+      };
+
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      fixture.detectChanges();
+      const countJobsElement = fixture.debugElement.query(By.css('#countJobs')).nativeElement;
+      expect(countJobsElement.innerText).toEqual('11 Jobs');
     });
   });
 });
