@@ -31,27 +31,27 @@ namespace sxui_e2e.Steps
     private BomHelper _bOMHelper;
     private BOMListPage _bOMListPage;
     private BOMResults _bOMResults500Items;
-    private BOMResults _bOMResultsAddItem;
     private BOMResults _bOMResultsAccubidAnywhere;
     private BOMResults _bOMResultsAccubidClassic;
+    private BOMResults _bOMResultsAddItem;
     private BOMResults _bOMResultsAutoBid;
     private BOMResults _bOMResultsContractMaster;
+    private BOMResults _bOMResultsDeleteBomItem;
     private BOMResults _bOMResultsExcelEstimateTemplate;
     private BOMResults _bOMResultsExcelModelTemplate;
     private BOMResults _bOMResultsSysqueFabrication;
-    private BOMResults _bOMResultsDeleteBomItem;
     private Messages _messages;
     private PricingHelper _pricingHelper;
-    private SearchHelper _searchHelper;
     private ProjectDetailsPage _projectDetailPage;
-    private ProjectsPage _projectsPage;
     private ProjectDetailsData _projectDetailsData;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
+    private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
+    private SearchFields _searchFields;
+    private SearchHelper _searchHelper;
     private SetUpTearDownHelper _setUpTearDownHelper;
     private Spinners _spinner;
-    private SearchFields _searchFields;
 
     public BOMSteps(BomHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
       ProjectDetailsPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
@@ -141,22 +141,20 @@ namespace sxui_e2e.Steps
       _setUpTearDownHelper.DeleteBomDeleteAllProjects();
     }
 
+    [Then(@"the BOM is created with the copied items")]
+    public void ThenTheBOMIsCreatedWithTheCopiedItems()
+    {
+      //assert BOM Detail page for all 3 items
+      //delete both BOMs
+      //delete all projects
+    }
+
     [Then(@"the BOM is deleted")]
     public void ThenTheBOMIsDeleted()
     {
       Assert.Equal(_messages.NoDataMessage, _bOMListPage.ReturnTextBomListNoDataElement());
       Assert.Equal(_projectDetailsData.NumberOfBomsAfterDelete, _bOMHelper.ValidateProjectHasNoBom());
       Assert.Equal(_messages.NoDataMessage, _projectDetailPage.ReturnTextBomGridContainerNoData());
-      _projectHelper.DeleteAllProjects();
-    }
-
-    [Then(@"the item is deleted from the BOM")]
-    public void ThenTheItemIsDeletedFromTheBOM()
-    {
-      Assert.Equal(_bOMResultsDeleteBomItem.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
-      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
-      _projectsPage.ClickProjectsLink();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -176,6 +174,15 @@ namespace sxui_e2e.Steps
       _setUpTearDownHelper.DeleteBomDeleteAllProjects();
     }
 
+    [Then(@"the item is deleted from the BOM")]
+    public void ThenTheItemIsDeletedFromTheBOM()
+    {
+      Assert.Equal(_bOMResultsDeleteBomItem.ExpectedNumberOfItems, _bOMDetailPage.ReturnItemCount());
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
+      _projectsPage.ClickProjectsLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectHelper.DeleteAllProjects();
+    }
 
     [When(@"BOM pricing is initiated")]
     public void WhenBOMPricingIsInitiated()
@@ -183,6 +190,29 @@ namespace sxui_e2e.Steps
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOMAndInitiatePricing();
       _pricingHelper.PickSuppliers();
+    }
+
+    [When(@"the user adds an item to a BOM")]
+    public void WhenTheUserAddsAnItemToABOM()
+    {
+      _setUpTearDownHelper.SetupProjectBOMAndValidation(_bOMFieldsAccubidClassic, _projectFields);
+      _bOMDetailPage.ClickAddNewItemsButton();
+      _searchHelper.EnterSearch(_searchFields.SearchInput);
+      _searchHelper.WaitForBOMDetailPageToLoad();
+    }
+
+    [When(@"the user copies items from a BOM to a new BOM")]
+    public void WhenTheUserCopiesItemsFromABOMToANewBOM()
+    {
+      _setUpTearDownHelper.SetupProjectAndBOM(_bOMFieldsAccubidClassic, _projectFields);
+      _bOMDetailPage.ClickCheckbox(1);
+      _bOMDetailPage.ClickCheckbox(2);
+      _bOMDetailPage.ClickCheckbox(3);
+      _bOMDetailPage.ClickKebabMenu();
+      _bOMDetailPage.ClickCopyItemsToAnotherBomButton();
+      // Click Create New tab
+      // Enter BOM name, Project name, and description
+      // Click Create BOM
     }
 
     [When(@"the user creates a BOM from the BOM List page")]
@@ -244,27 +274,18 @@ namespace sxui_e2e.Steps
       _bOMHelper.DeleteBOMByDeleteAllBOMItems();
     }
 
-    [When(@"the user deletes an item from a BOM")]
-    public void WhenTheUserDeletesAnItemFromABOM()
-    {
-      SetupBOM(_bOMFieldsAccubidClassic);
-      _bOMHelper.DeleteFirstItemFromBOM();
-    }
-
-    [When(@"the user adds an item to a BOM")]
-    public void WhenTheUserAddsAnItemToABOM()
-    {
-      SetupBOM(_bOMFieldsAccubidClassic);
-      _bOMDetailPage.ClickAddNewItemsButton();
-      _searchHelper.EnterSearch(_searchFields.SearchInput);
-      _searchHelper.WaitForBOMDetailPageToLoad();
-    }
-
     [When(@"the user deletes a BOM from a project")]
     public void WhenTheUserDeletesABOMFromAProject()
     {
       _setUpTearDownHelper.SetupProjectBOMAndValidation(_bOMFieldsAccubidClassic, _projectFields);
       _bOMHelper.DeleteBOMFromProject(_scenarioContext.ScenarioInfo.Title);
+    }
+
+    [When(@"the user deletes an item from a BOM")]
+    public void WhenTheUserDeletesAnItemFromABOM()
+    {
+      _setUpTearDownHelper.SetupProjectBOMAndValidation(_bOMFieldsAccubidClassic, _projectFields);
+      _bOMHelper.DeleteFirstItemFromBOM();
     }
 
     private void AssertBom(BOMResults bomResults, bool checkProjectName = true)
@@ -278,16 +299,6 @@ namespace sxui_e2e.Steps
       Assert.Equal(bomResults.ExpectedRequiredQuantity, _bOMDetailPage.ReturnRequiredQuantity(0));
       Assert.Equal(bomResults.ExpectedOrderedQuantity, _bOMDetailPage.ReturnOrderedQuantity(0));
       Assert.Equal(bomResults.ExpectedOutstandingQuantity, _bOMDetailPage.ReturnOutstandingQuantity(0));
-    }
-
-    private void SetupBOM(BOMCreation bOMCreation)
-    {
-      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
-      _bOMHelper.CreateBOM(bOMCreation);
-      _bOMDetailPage.WaitUntilCheckBoxClickable();
-      _bOMDetailPage.ClickCheckbox(0);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _bOMDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }
   }
 }
