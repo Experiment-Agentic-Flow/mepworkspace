@@ -44,7 +44,7 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
         const searchConfigs = isFavouritesNewUX
           ? this.favoriteListsSearchConfigFactory
               .getSearchConfig(
-                selectedEstimate.industry,
+                selectedEstimate.region,
                 Object.values(Catalog).filter(
                   (value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary
                 )

@@ -1,10 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { Annotation, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
+import {
+  SymbolPoint,
+  SymbolPointContext,
+  SymbolPointContextType,
+} from '@hcworkspace/shared/estimating/symbol-points/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
@@ -38,6 +43,7 @@ describe('SymbolPointSelectorComponent', () => {
 
     symbolPointsFacade = MockService(SymbolPointsFacade, {
       selectedSymbolPoints$: of(mockSymbolPoints),
+      activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
     });
 
     TestBed.configureTestingModule({
@@ -238,11 +244,11 @@ describe('SymbolPointSelectorComponent', () => {
     it('should have called symbolPointsFacade.toggleManageSymbolPoints', () => {
       createComponent();
 
-      const toggleManageSymbolPointsSpy = jest.spyOn(symbolPointsFacade, 'toggleManageSymbolPoints');
+      const toggleManageSymbolPointsSpy = jest.spyOn(symbolPointsFacade.activeContext, 'set');
 
       component.onManageSymbolPoint();
 
-      expect(toggleManageSymbolPointsSpy).toHaveBeenCalledWith(true);
+      expect(toggleManageSymbolPointsSpy).toHaveBeenCalledWith({ type: SymbolPointContextType.drawing });
     });
   });
 });

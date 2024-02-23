@@ -8,7 +8,7 @@ import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
 import { FAVORITE_LISTS_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsSearchConfigFactory {
@@ -24,7 +24,7 @@ export class FavoriteListsSearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(industry: DiscriminatorIndustry, sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(region: Region, sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
@@ -32,7 +32,7 @@ export class FavoriteListsSearchConfigFactory {
       this.columnFactory.getColumns(),
     ]).pipe(
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
-        const listCategories = [this.FAVORITES_CATEGORY, industry];
+        const listCategories = [this.FAVORITES_CATEGORY, region];
         const config = {
           searchAdapter: this.listManagementSearchAdapterFactory.createAdapter(listCategories, sourceFilters),
           providerName,

@@ -35,6 +35,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
 
+  AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
@@ -50,6 +51,27 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateId: string;
   selectedEstimateName: string;
 
+  addDrawingsMode: AddDrawingsMode;
+  readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
+    this.stateService.enableTrimbleConnectProjects$,
+    this.estimatesFacade.selectedEstimate$,
+    this.stateService.selectedProject$,
+  ]).pipe(
+    map(([enableTrimbleConnectProjects, selectedEstimate, selectedProject]) => {
+      if (!enableTrimbleConnectProjects) {
+        return AddDrawingsMode.UploadDrawings;
+      }
+      if (!selectedEstimate?.projectId || selectedEstimate.projectId === NO_PROJECT) {
+        return AddDrawingsMode.AddDrawingsWithoutConnect;
+      }
+      if (!selectedProject) {
+        // known issue, project request popup does not appear for admins, they can get access via other means anyway
+        return AddDrawingsMode.RequestProjectAccess;
+      }
+      return AddDrawingsMode.AddDrawings;
+    })
+  );
+
   private readonly uploadButtonId = 'new-drawing-list-upload-button';
   uploadButtonElement: HTMLElement;
 
@@ -62,7 +84,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
-  enableTrimbleConnectProjects: boolean;
   isAddDrawingsModalVisible = false;
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
@@ -75,16 +96,15 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private scalesService: ScalesService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private stateService: StateService,
+    private readonly stateService: StateService,
     private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableState) => {
-      this.enableTrimbleConnectProjects = enableState;
-    });
-
     this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
+    });
+    this.addDrawingsMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((mode) => {
+      this.addDrawingsMode = mode;
     });
   }
 
@@ -587,7 +607,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private getDrawingUploadToolbarItem(): MEPToolbarItem {
-    return this.enableTrimbleConnectProjects
+    return this.addDrawingsMode !== AddDrawingsMode.UploadDrawings
       ? {
           ...defaultCreateToolbarItem,
           id: 'add-drawings-button',
@@ -602,7 +622,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private getNoDrawingsMessage(): string {
-    return this.enableTrimbleConnectProjects
+    return this.addDrawingsMode !== AddDrawingsMode.UploadDrawings
       ? this.translocoService.translate(`${featureScopeName}.noDrawingList.messageAddDrawings`)
       : this.translocoService.translate(`${featureScopeName}.noDrawingList.messageUploadDrawings`);
   }
@@ -610,4 +630,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
+}
+
+export enum AddDrawingsMode {
+  UploadDrawings,
+  AddDrawingsWithoutConnect,
+  AddDrawings,
+  RequestProjectAccess,
 }
