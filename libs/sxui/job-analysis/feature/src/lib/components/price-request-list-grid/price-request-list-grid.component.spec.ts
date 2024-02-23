@@ -30,21 +30,6 @@ describe('PriceRequestListGridComponent', () => {
   ];
   const routerStub = MockService(Router);
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate(value: any) {
-      return value;
-    },
-    getActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['ro-ro'],
-      defaultLang: 'ro-ro',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
-
   const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
     isCrossReferencePopUpVisible$: of(false),
     jobs$: of(null),
@@ -85,7 +70,6 @@ describe('PriceRequestListGridComponent', () => {
       providers: [
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
         provideTranslocoLocale(),
       ],
@@ -187,12 +171,9 @@ describe('PriceRequestListGridComponent', () => {
       }));
     });
   });
-  describe('onDateFilterPreparing', () => {
+  describe('onContentReady', () => {
     it('should update the countJobs text with the number of items in the grid', () => {
-      const fixture = TestBed.createComponent(PriceRequestListGridComponent);
-
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      // const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
         component: {
           getDataSource() {

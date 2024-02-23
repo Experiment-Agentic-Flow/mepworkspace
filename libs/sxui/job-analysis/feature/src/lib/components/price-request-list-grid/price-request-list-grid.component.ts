@@ -6,7 +6,6 @@ import DataSource from 'devextreme/data/data_source';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import mockData from './../../assets/json/mockdata.json';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 import { PriceRequestListGridConfig } from "./configuration/price-request-list-grid.config";
