@@ -31,7 +31,7 @@ import Connection from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 import { ObjectUtils } from './utilities.object';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { LocalizationUtilities } from './localization-utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -47,7 +47,7 @@ export default class Utilities implements OnDestroy {
     private decoration: Decoration,
     private activeCanvasService: ActiveCanvasService,
     private stateService: StateService,
-    private translocoLocaleService: TranslocoLocaleService
+    private localizationUtilities: LocalizationUtilities
   ) {
     this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
       Utilities.borderOverride = setting?.showOutline
@@ -564,22 +564,22 @@ export default class Utilities implements OnDestroy {
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
       if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
-          const objectAreaFormatted: string = this.translocoLocaleService.localizeNumber(object.area, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
 
           ActiveCanvas.circleAreaText.set({
             left: object.left,
             top: object.top,
-            text: Config.area + ': ' + objectAreaFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.area + ': ' + objectAreaFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
         }
 
         if (!!object.length) {
-          const objectLengthFormatted: string = this.translocoLocaleService.localizeNumber(object.length, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const objectLengthFormatted = this.localizationUtilities.localizeNumber(object.length);
           ActiveCanvas.circleLengthText.set({
             left: object.left,
             top: object.top + 25,
-            text: Config.perimeter + ': ' + objectLengthFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.perimeter + ': ' + objectLengthFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.circleLengthText);
         }
@@ -589,21 +589,21 @@ export default class Utilities implements OnDestroy {
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
       if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
-          const objectAreaFormatted: string = this.translocoLocaleService.localizeNumber(object.area, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
           ActiveCanvas.rectangleAreaText.set({
             left: object.left,
             top: object.top,
-            text: Config.area + ': ' + objectAreaFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.area + ': ' + objectAreaFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
         }
 
         if (!!object.length) {
-          const objectLengthFormatted: string = this.translocoLocaleService.localizeNumber(object.length, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const objectLengthFormatted = this.localizationUtilities.localizeNumber(object.length);
           ActiveCanvas.rectangleLengthText.set({
             left: object.left,
             top: object.top + 25,
-            text: Config.perimeter + ': ' + objectLengthFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.perimeter + ': ' + objectLengthFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
         }
@@ -653,8 +653,8 @@ export default class Utilities implements OnDestroy {
       if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
         debugger;
         if (!obj.decorations) { 
-          const objectLengthFormatted = this.translocoLocaleService.localizeNumber(obj.length, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-          const lengthText = !obj.isIsometric ? objectLengthFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
+          const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
+          const lengthText = !obj.isIsometric ? objectLengthFormatted : obj.isoText;
           const lengthTextObj = this.decoration.drawLengthText(lengthText, { groupType: obj.groupType });
           this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }

@@ -15,7 +15,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Calculate from './calculate';
 import { ObjectUtils } from './utilities.object';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { LocalizationUtilities } from './localization-utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -24,7 +24,7 @@ export default class Decoration {
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
-    private translocoLocaleService: TranslocoLocaleService
+    private localizationUtilities: LocalizationUtilities
     ) {
     }
 
@@ -260,21 +260,21 @@ export default class Decoration {
     let text: string;
     switch (decoration.specialType) {
       case DecorationSpecialTypes.lengthDecoration: {
-        const objectLengthFormatted: string = this.translocoLocaleService.localizeNumber(object.length, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const objectLengthFormatted: string = this.localizationUtilities.localizeNumber(object.length);
         // update to current object length
-        text = objectLengthFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation;
+        text = objectLengthFormatted;
         break;
       }
       case DecorationSpecialTypes.areaDecoration: {
-        const objectAreaFormatted: string = this.translocoLocaleService.localizeNumber((object as FabricObjectWith<'area'>).area, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const objectAreaFormatted: string = this.localizationUtilities.localizeNumber((object as FabricObjectWith<'area'>).area);
         // update to current object area
-        text = objectAreaFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation;
+        text = objectAreaFormatted;
         break;
       }
       case DecorationSpecialTypes.adderDecoration: {
-        const objectAdderFormatted: string = this.translocoLocaleService.localizeNumber((object as FabricObjectWith<'adder'>).adder, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const objectAdderFormatted: string = this.localizationUtilities.localizeNumber((object as FabricObjectWith<'adder'>).adder);
         // update to current object elevation
-        text = objectAdderFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation;
+        text = objectAdderFormatted;
         break;
       }
       case DecorationSpecialTypes.elevationDecoration:

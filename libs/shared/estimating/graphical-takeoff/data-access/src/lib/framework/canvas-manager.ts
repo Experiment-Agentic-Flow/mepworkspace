@@ -104,7 +104,7 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { LocalizationUtilities } from './core/localization-utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -147,6 +147,7 @@ export class CanvasManager {
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
     private autocountFacade: AutocountFacade,
+    private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
     private connection: Connection,
@@ -157,6 +158,7 @@ export class CanvasManager {
     private dialogService: MepDialogService,
     private drawingCompareProcessor: DrawingCompareProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
+    private localizationUtilities: LocalizationUtilities,
     private objectEventsHandler: ObjectEventsHandler,
     private objectFactory: ObjectFactory,
     private panZoomEventsHandler: PanZoomEventsHandler,
@@ -164,8 +166,6 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private translocoLocaleService: TranslocoLocaleService,
-    private calculate: Calculate
   ) {
     fabricExtensionsService.initialize();
 
@@ -307,9 +307,9 @@ export class CanvasManager {
       }
 
       if (object.type === 'line' && object.groupType === 'dimensionLine') {
-        var objectLengthFormatted: string = _this.translocoLocaleService.localizeNumber(object.area, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });;
+        var objectLengthFormatted = _this.localizationUtilities.localizeNumber(object.area);
         var lengthText = _this.decoration.drawLengthText(
-          objectLengthFormatted + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          objectLengthFormatted,
           null
         );
         _this.decoration.attach(object, lengthText, true);
@@ -443,7 +443,7 @@ export class CanvasManager {
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       // workspace annotations
       new RectangularWorkspaceAnnotationTool(this.annotationObjectStyler, this.utilities),
-      new PolygonWorkspaceAnnotationTool(this.workspaceUtil, this.utilities, this.translocoLocaleService),
+      new PolygonWorkspaceAnnotationTool(this.workspaceUtil, this.utilities, this.localizationUtilities),
 
       // takeoff annotations
       new ManualCountTakeoffAnnotationTool(
@@ -466,7 +466,7 @@ export class CanvasManager {
       new AutoCountTakeoffAnnotationTool(this.dataSerializer, this.decoration, this.objectFactory, this.utilities),
 
       // not (strictly) takeoff annotations
-      new PolygonAnnotationTool(this.dataSerializer, this.workspaceUtil, this.utilities, this.translocoLocaleService, this.calculate),
+      new PolygonAnnotationTool(this.dataSerializer, this.workspaceUtil, this.utilities, this.localizationUtilities, this.calculate),
       new RectangleAnnotationTool(this.workspaceUtil, this.utilities),
       new CircleAnnotationTool(this.objectFactory, this.workspaceUtil, this.utilities),
       new NoteAnnotationTool(this.utilities),

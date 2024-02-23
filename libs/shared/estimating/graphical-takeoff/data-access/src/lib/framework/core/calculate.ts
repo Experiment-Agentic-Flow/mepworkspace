@@ -3,16 +3,17 @@ import { FabricDecoration } from '@hcworkspace/shared/estimating/graphical-takeo
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { CanvasBackgroundManager } from './canvas-background.manager';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Injectable } from '@angular/core';
 
-// @Injectable({
-//   providedIn: 'root',
-// })
+import { LocalizationUtilities } from './localization-utilities';
+
+@Injectable({
+  providedIn: 'root',
+})
 export default class Calculate {
 
   constructor(
-    private translocoLocaleService: TranslocoLocaleService
+    private localizationUtilities: LocalizationUtilities
     ) {}
 
   static getMagnitudeBetweenPoints(x1: number, y1: number, x2: number, y2: number): number {
@@ -168,11 +169,11 @@ export default class Calculate {
     polygon.area = area;
 
     if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
-      const areaFormatted: string = this.translocoLocaleService.localizeNumber(area, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const areaFormatted = this.localizationUtilities.localizeNumber(area);
       ActiveCanvas.polygonAreaText.set({
         left: polygonCenter.x + 25,
         top: polygonCenter.y + 25,
-        text: `${Config.area}: ${areaFormatted}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
+        text: `${Config.area}: ${areaFormatted}`,
       });
 
       if (ActiveCanvas.polygonAreaText.canvas === ActiveCanvas.canvas) {
@@ -216,11 +217,11 @@ export default class Calculate {
 
     // render the perimeter text on the object
     if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
-      const calcLengthFormatted: string = this.translocoLocaleService.localizeNumber(calcLength, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const calcLengthFormatted = this.localizationUtilities.localizeNumber(calcLength);
       ActiveCanvas.polygonLengthText.set({
         left: polygonCenter.x,
         top: polygonCenter.y,
-        text: `${Config.perimeter}: ${calcLengthFormatted}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
+        text: `${Config.perimeter}: ${calcLengthFormatted}`,
       });
 
       if (ActiveCanvas.polygonLengthText.canvas === ActiveCanvas.canvas) {
