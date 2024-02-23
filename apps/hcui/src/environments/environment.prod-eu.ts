@@ -54,7 +54,6 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
-  distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
