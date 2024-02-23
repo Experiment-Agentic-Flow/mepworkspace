@@ -70,7 +70,30 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     position: '',
     specId: ''
   };
-  component: {};
+  errorMap = new Map<number, string>([
+    [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
+    [AddToSystemReturnCodes.NotMetricFamily, GlobalConstants.NOT_METRIC_FAMILY],
+    [AddToSystemReturnCodes.NotImperialFamily, GlobalConstants.NOT_IMPERIAL_FAMILY],
+    [AddToSystemReturnCodes.FileNotAvailable, GlobalConstants.FILE_NOT_AVAILABLE],
+    [AddToSystemReturnCodes.InternetConnection, GlobalConstants.INTERNET_CONNECTION],
+    [AddToSystemReturnCodes.AlreadyExist, GlobalConstants.ALREADY_EXIST],
+    [AddToSystemReturnCodes.BuildingLayoutTab, GlobalConstants.BUILDING_LAYOUT_TAB],
+    [AddToSystemReturnCodes.AccessoriesCustomContentTab, GlobalConstants.ACCESORIES_CUSTOM_CONTENT_TAB],
+    [AddToSystemReturnCodes.AssembliesTab, GlobalConstants.ASSEMBLIES_TAB],
+    [AddToSystemReturnCodes.CustomContentTab, GlobalConstants.CUSTOM_CONTENT_TAB],
+    [AddToSystemReturnCodes.AccessoriesTab, GlobalConstants.ACCESORIES_TAB],
+    [AddToSystemReturnCodes.ConduitFieldFabTab, GlobalConstants.CONDUIT_FIELD_FAB_TAB],
+    [AddToSystemReturnCodes.LadderCableTrayTab, GlobalConstants.LADDER_CABLE_TRAY_TAB],
+    [AddToSystemReturnCodes.ClearanceFittings, GlobalConstants.CLEARANCE_FITTINGS],
+    [AddToSystemReturnCodes.ChannelCableTray, GlobalConstants.CHANNEL_CABLE_TRAY],
+    [AddToSystemReturnCodes.WireMeshCableTray, GlobalConstants.WIRE_MESH_CABLE_TRAY],
+    [AddToSystemReturnCodes.FamilyNotFound, GlobalConstants.FAMILY_NOT_FOUND],
+    [AddToSystemReturnCodes.UpdatedFamilies, GlobalConstants.UPDATED_FAMILIES],
+    [AddToSystemReturnCodes.Error, GlobalConstants.ERROR],
+    [AddToSystemReturnCodes.WrongTab, GlobalConstants.WRONG_TAB],
+    [AddToSystemReturnCodes.JunctionBox, GlobalConstants.JUNCTION_BOX],
+    [AddToSystemReturnCodes.BuildingLayoutFamily, GlobalConstants.BUILDING_LAYOUT_FAMILY]
+  ]);
 
   constructor(@Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade, private cdr: ChangeDetectorRef) { }
 
@@ -193,30 +216,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   getWarningMessage(result: number) {
-    const errorMap = new Map<number, string>([
-      [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
-      [AddToSystemReturnCodes.NotMetricFamily, GlobalConstants.NOT_METRIC_FAMILY],
-      [AddToSystemReturnCodes.NotImperialFamily, GlobalConstants.NOT_IMPERIAL_FAMILY],
-      [AddToSystemReturnCodes.FileNotAvailable, GlobalConstants.FILE_NOT_AVAILABLE],
-      [AddToSystemReturnCodes.InternetConnection, GlobalConstants.INTERNET_CONNECTION],
-      [AddToSystemReturnCodes.AlreadyExist, GlobalConstants.ALREADY_EXIST],
-      [AddToSystemReturnCodes.BuildingLayoutTab, GlobalConstants.BUILDING_LAYOUT_TAB],
-      [AddToSystemReturnCodes.AccessoriesCustomContentTab, GlobalConstants.ACCESORIES_CUSTOM_CONTENT_TAB],
-      [AddToSystemReturnCodes.AssembliesTab, GlobalConstants.ASSEMBLIES_TAB],
-      [AddToSystemReturnCodes.CustomContentTab, GlobalConstants.CUSTOM_CONTENT_TAB],
-      [AddToSystemReturnCodes.AccessoriesTab, GlobalConstants.ACCESORIES_TAB],
-      [AddToSystemReturnCodes.ConduitFieldFabTab, GlobalConstants.CONDUIT_FIELD_FAB_TAB],
-      [AddToSystemReturnCodes.LadderCableTrayTab, GlobalConstants.LADDER_CABLE_TRAY_TAB],
-      [AddToSystemReturnCodes.ClearanceFittings, GlobalConstants.CLEARANCE_FITTINGS],
-      [AddToSystemReturnCodes.ChannelCableTray, GlobalConstants.CHANNEL_CABLE_TRAY],
-      [AddToSystemReturnCodes.WireMeshCableTray, GlobalConstants.WIRE_MESH_CABLE_TRAY],
-      [AddToSystemReturnCodes.FamilyNotFound, GlobalConstants.FAMILY_NOT_FOUND],
-      [AddToSystemReturnCodes.UpdatedFamilies, GlobalConstants.UPDATED_FAMILIES],
-      [AddToSystemReturnCodes.Error, GlobalConstants.ERROR],
-      [AddToSystemReturnCodes.WrongTab, GlobalConstants.WRONG_TAB],
-      [AddToSystemReturnCodes.JunctionBox, GlobalConstants.JUNCTION_BOX]
-    ]);
-    this.resultContainerFacade.updateLocalStorage(GlobalConstants.ADD_TO_SYSTEM_ALERT, errorMap.get(result));
+    this.resultContainerFacade.updateLocalStorage(GlobalConstants.ADD_TO_SYSTEM_ALERT, this.errorMap.get(result));
   }
 
   setItemProperties(): Item {
