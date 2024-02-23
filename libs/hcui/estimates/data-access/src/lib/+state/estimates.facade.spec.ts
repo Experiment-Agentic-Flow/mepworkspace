@@ -247,6 +247,19 @@ describe('HcuiEstimatesFacade', () => {
         HcuiEstimateActions.checkEstimatesWithoutProject()
       );
     });
+
+    it('should dispatch a loadAllEstimateData action when loadAllEstimateData is called', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => { });
+      const expectedEstimateId = '123456';
+
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      subject.loadAllEstimateData(expectedEstimateId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.loadAllEstimateData({ id: expectedEstimateId })
+      );
+    });
   });
 
   [

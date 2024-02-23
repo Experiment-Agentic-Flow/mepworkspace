@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { EstimateActions, EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -28,7 +28,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
+      translate() { },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -56,7 +56,7 @@ describe('HcuiEstimatesEffects', () => {
       providers: [
         HcuiEstimatesEffects,
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
+        { provide: ToastService, useFactory: () => MockService(ToastService, { success() { }, error() { } }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade) },
@@ -64,8 +64,8 @@ describe('HcuiEstimatesEffects', () => {
           provide: HcuiEstimatesFacade,
           useFactory: () =>
             MockService(HcuiEstimatesFacade, <any>{
-              setFinalPricingCheckInProgress: () => {},
-              raiseApiError: () => {},
+              setFinalPricingCheckInProgress: () => { },
+              raiseApiError: () => { },
               get allEstimates$() {
                 return EMPTY;
               },
@@ -198,7 +198,8 @@ describe('HcuiEstimatesEffects', () => {
         projectInfo: { projectId: '11' },
         userId: '123',
       },
-      { isNewProject: true,
+      {
+        isNewProject: true,
         projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
         userId: '123'
       },
@@ -456,7 +457,7 @@ describe('HcuiEstimatesEffects', () => {
 
     it('should call loadCustomerEstimatesSuccess and set projectName to Project without access when projectId is not in userProjects list ', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const spyTransloco= spyOn(translocoService, 'translate').withArgs('mepEstimates.projectWithoutAccess').and.returnValue('Project without access');
+      const spyTransloco = spyOn(translocoService, 'translate').withArgs('mepEstimates.projectWithoutAccess').and.returnValue('Project without access');
 
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
@@ -530,6 +531,67 @@ describe('HcuiEstimatesEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
+  });
+
+  describe('loadAllEstimateData$', () => {
+    it('should call estimate data service and return estimate data for the provided estimate id', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+
+      const requestedEstimateId = '123456';
+      const expectedEstimate =
+        {
+          id: '123456',
+          name: 'estimate',
+          projectName: 'project',
+          projectId: 'test',
+          estimatorName: 'test',
+          dueDate: new Date(),
+          createdDate: new Date(),
+          status: 'Draft',
+          isDeleted: false,
+          estimateid: '',
+          measurementSystem: MeasurementSystem.MetricScale,
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: false,
+          datePriceUpdateAvailable: null,
+          physicalDrawings: null,
+          currency: null,
+          mcaaLaborChosen: false,
+          region: null,
+          industry: null,
+          contentLanguage: null,
+          isModelBased: false
+        } as Estimate;
+
+      const serviceSpy = spyOn(serviceStub, 'getEstimate').and.returnValue(of(expectedEstimate));
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.loadAllEstimateData({ id: requestedEstimateId }),
+      });
+      subject.loadAllEstimateData$.subscribe();
+      expect(subject.loadAllEstimateData$).toBeObservable(
+        hot('a', { a: HcuiEstimateActions.loadAllEstimateDataSuccess({ estimate: expectedEstimate }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  it('should call estimate data service and return loadAllEstimateDataFailure in case of an error', () => {
+    const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+    const subject = TestBed.inject(HcuiEstimatesEffects);
+
+    const requestedEstimateId = '123456';
+    const errorMessage = { message: 'Server error' };
+    const serviceSpy = spyOn(serviceStub, 'getEstimate').and.returnValue(throwError(errorMessage));
+
+    actions$ = hot('a', {
+      a: HcuiEstimateActions.loadAllEstimateData({ id: requestedEstimateId }),
+    });
+
+    expect(subject.loadAllEstimateData$).toBeObservable(
+      hot('a', { a: HcuiEstimateActions.loadAllEstimateDataFailure({ error: errorMessage }) })
+    );
+    expect(serviceSpy).toHaveBeenCalledTimes(1);
   });
 
 });
