@@ -13,9 +13,6 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends StateService {
-  canSelectMultipleAnnotationGroups$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MultipleSelectAnnotations)
-  );
   renderSettings$: Observable<CanvasRenderSettings>;
   canvasSettings$: Observable<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;
