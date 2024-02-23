@@ -431,7 +431,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       } else if (this.isEstimateFromAllEstimatesPage) {
         this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
-        this.estimateFacade.editEstimate(this.estimateViewModel);
+        this.estimateFacade.editEstimate(this.estimateViewModel, (this.projectId != this.estimateViewModel.projectId && this.projectId !=  NO_PROJECT));
       }
     }
   }
