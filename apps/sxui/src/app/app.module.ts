@@ -36,7 +36,6 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
 
 import {
   ContractorIntegrationConfig,
-  DistributorConfig,
   SharedContentDistributorManagementDataAccessModule,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
@@ -91,8 +90,6 @@ import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
-import { distributorConfig } from './module-configs/distributor.config';
-import { contractorConfig } from './module-configs/contractor.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
@@ -118,10 +115,7 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
-import {
-  ContractorConfig,
-  SxuiManageContractorsDataAccessModule,
-} from '@hcworkspace/sxui/manage-contractors/data-access';
+import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
@@ -205,14 +199,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       useValue: jobContentsConfig,
     },
     {
-      provide: ContractorConfig,
-      useValue: contractorConfig,
-    },
-    {
-      provide: DistributorConfig,
-      useValue: distributorConfig,
-    },
-    {
       provide: DistributorFilesConfig,
       useValue: distributorFilesConfig,
     },
@@ -278,7 +264,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(
-      distributorConfig,
       contractorIntegrationConfig
     ),
     SxuiProcurementProjectsFeatureModule,
@@ -286,7 +271,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     SxuiManageContractorsFeatureModule,
-    SxuiManageContractorsDataAccessModule.forRoot(contractorConfig),
+    SxuiManageContractorsDataAccessModule,
     SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
     SxuiJobAnalysisFeatureModule,

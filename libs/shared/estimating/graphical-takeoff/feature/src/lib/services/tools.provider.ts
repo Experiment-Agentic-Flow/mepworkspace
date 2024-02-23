@@ -466,6 +466,28 @@ export class ToolsProvider {
     };
   }
 
+  get customSymbolPoint(): CanvasCommand {
+    const id = 'canvasToolCustomSymbolPoint';
+    return {
+      id: id,
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      invisible: true,
+      tool: {
+        name: TOOLS.patternSearch,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+        secondarySearchArea: null,
+        source: id,
+      },
+      enabled: true,
+      active: false,
+    };
+  }
+
   get autoRenameDrawing(): CanvasCommand {
     const id = 'canvasToolAutoRenameDrawing';
     return {
