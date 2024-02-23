@@ -127,14 +127,10 @@ describe('ProjectFilesService', () => {
         // Expect the PUT request with the URL from the response and the file to be uploaded
         const putRequest = httpTestingController.expectOne('put-url-example');
         expect(putRequest.request.method).toEqual('PUT');
-        expect(putRequest.request.body).toBeInstanceOf(FormData);
-        expect(putRequest.request.body.has('file')).toBe(true);
-
-        // Get the file from the FormData object in the PUT request
-        const formData = putRequest.request.body as FormData;
-        const uploadedFile = formData.get('file') as File;
 
         //Assert the file details
+        const uploadedFile = putRequest.request.body as File;
+        expect(uploadedFile).toBeInstanceOf(File);
         expect(uploadedFile.name).toEqual(fileName);
         expect(uploadedFile.type).toEqual(fileType);
 
