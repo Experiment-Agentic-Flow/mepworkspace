@@ -166,6 +166,7 @@ export class GlobalConstants {
     public static ERROR: string = "Family cannot be null";
     public static WRONG_TAB: string = "Please add content to the correct tab";
     public static JUNCTION_BOX: string = "Please add only junction boxes to 'Accessories' tab.";
+    public static BUILDING_LAYOUT_FAMILY: string = "This is not valid building data family.";
     //#endregion
 
     // System State Manager Keys

@@ -24,5 +24,6 @@ export enum AddToSystemReturnCodes{
     UpdatedFamilies = 18,
     Error = 19,
     WrongTab = 20,
-    JunctionBox = 21
+    JunctionBox = 21,
+    BuildingLayoutFamily = 22,
 }
