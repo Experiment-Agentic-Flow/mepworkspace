@@ -105,65 +105,36 @@ export class AssemblyLibrarySearchService {
   getAssemblyDetails(assemblyId): Observable<any> {
     return this.getAssembly(assemblyId).pipe(
       switchMap((assembly) => {
-        const componentList = assembly.components.map((component) => component.componentId);
-        return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
-          map((items) => {
-            const assemblyComponents = assembly.components.map((component) =>
-              this.mapItemDetailsToAssemblyComponent(
-                items.find((x) => x.componentId === component.componentId),
-                component
-              )
-            );
-
-            assembly.components = assemblyComponents;
-            return assembly;
-          })
-        );
+        return this.loadAssemblyComponentDetails(assembly);
       })
     );
   }
 
-  mapItemDetailsToAssemblyComponent(itemDetails: DiscoveryItemResponse, assemblyComponentSummary) {
-    if (!itemDetails) {
-      throw new Error('item details not found');
-    }
-    const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(itemDetails);
+  // given an assembly, reload it components as discoveryItems and remap 
+  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
+    const componentList = assembly.components.map((component) => component.componentId);
+    return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
+      map((items) => {
+        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
+        return assembly;
+      })
+    );
+  }
+  
+  mapItemDetailsToAssemblyComponents(disoveryItems: DiscoveryItemResponse[], components: LengthCountAssemblyComponent[]) {
+    return components.map((component) => {
+      // NOTE: This comment and the line that follows will be obsolete soon
+      // As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
+      component.calculationType = 'Count';
 
-    let mappedData = <LengthCountAssemblyComponent>{};
-
-    mappedData.componentId = itemDetails.componentId;
-    mappedData.componentName = discoveryItemMapper.componentSize(itemDetails);
-    //As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
-    //This is to stop being unable to commit takeoff
-    mappedData.calculationType = 'Count';
-    mappedData.quantity = assemblyComponentSummary.quantity;
-    mappedData.frequency = assemblyComponentSummary.frequency;
-    mappedData.catalogNumber = itemDetails.references.catalogNumber;
-    mappedData.productName = itemDetails.product.name;
-    mappedData.componentGroup = itemDetails.componentGroup;
-    mappedData.productClass = itemDetails.product.class;
-    mappedData.productType = itemDetails.product.type;
-    mappedData.productLine = itemDetails.product.line;
-    mappedData.material = itemDetails.attributes.material;
-    mappedData.manufacturerName = itemDetails.product.manufacturerName;
-
-    mappedData.pricing = <any>{
-      provider: 'traser',
-      list: Number(priceLaborDetail.unitPrice),
-      uomQuantity: Number(priceLaborDetail.priceQuantity),
-      currency: priceLaborDetail.currency,
-    };
-
-    mappedData.labor = <any>{
-      provider: 'accubid',
-      value: Number(priceLaborDetail.laborHours),
-      uomQuantity: Number(priceLaborDetail.laborQuantity),
-    };
-
-    return mappedData;
+      return discoveryItemMapper.mapFromDiscoveryItemResponse(
+        disoveryItems.find((x) => x.componentId === component.componentId),
+        component
+      )
+    });    
   }
 
-  getAssembly(assemblyId): Observable<any> {
+  getAssembly(assemblyId): Observable<LengthCountAssemblyDetail> {
     return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assembly/${assemblyId}`);
   }
 }

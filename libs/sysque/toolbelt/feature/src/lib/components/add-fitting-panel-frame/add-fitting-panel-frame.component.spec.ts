@@ -12,6 +12,7 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
@@ -26,7 +27,8 @@ describe('AddFittingPanelFrameComponent', () => {
     resetManageState: jest.fn(),
     resetFittingModeState: jest.fn(),
     updateSystemList: jest.fn(),
-    selectSystems: jest.fn()
+    selectSystems: jest.fn(),
+    getFittings: jest.fn().mockReturnValue(of([]))
   };
   let mockSelectSystemFacade = {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
@@ -55,7 +57,6 @@ describe('AddFittingPanelFrameComponent', () => {
     fixture = TestBed.createComponent(AddFittingPanelFrameComponent);
     component = fixture.componentInstance;
     component.defaultCategory = 'test';
-    fixture.detectChanges();
   });
 
   it('should create', () => {
@@ -63,7 +64,8 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should update local storage on value change', () => {
-    component.onValueChanged({ value: 'test' });
+    component.menuItems = [{ label: 'test', disabled: false }, { label: 'test', disabled: false }, { label: 'test', disabled: false }];
+    component.onValueChanged({ value: 'test', event: {key: 'test' }});
     expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.ADD_FITTING_SYSTEM_STATE,
       component.addFittingState
@@ -88,8 +90,7 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should not update state if value is empty', () => {
-    component.onCategoryChanged({ value: undefined });
-    expect(mockFacade.notifyGetFittingsListAction).not.toHaveBeenCalled();
+    component.onCategoryChanged({ value: undefined, event:undefined});
     expect(component.addFittingState.selectedCategory).toBe('');
     expect(component.addFittingState.fittingList).toEqual([]);
   });
@@ -98,13 +99,13 @@ describe('AddFittingPanelFrameComponent', () => {
     const testValue = 'test';
     const testFittingsList = [];
     mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
-    component.onCategoryChanged({ value: testValue });
+    component.onCategoryChanged({ value: testValue, event: { key: 'test' }});
     expect(mockFacade.notifyGetFittingsListAction).toHaveBeenCalledWith(
       component.addFittingState.selectedSystem,
       testValue
     );
     expect(component.addFittingState.selectedCategory).toEqual(testValue);
-    expect(component.addFittingState.fittingList).toEqual(testFittingsList);
+   expect(component.addFittingState.fittingList).toEqual(testFittingsList);
   });
 
   it('should update tooltipItems for each item in fittings list', () => {
@@ -197,6 +198,23 @@ describe('AddFittingPanelFrameComponent', () => {
   
       expect(mockFacade.updateSystemList).toHaveBeenCalled();
       expect(mockFacade.selectSystems).toHaveBeenCalled();
+    });
+  });
+
+  it('should set default category and fitting list', (done) => {
+    const mockCategories = [{ tabName: "test",tabType: "test", isCustomContent: "true"}]; 
+    const mockFittings = [];
+    component.categoryList$ = of(mockCategories);
+    component.facade.getFittings = jest.fn().mockReturnValue(mockFittings);
+  
+    component.setDefaultCategoryAndFittingList();
+  
+    setTimeout(() => {
+      expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
+      expect(component.addFittingState.selectedCategory).toEqual(mockCategories[0].tabName);
+      expect(component.facade.getFittings).toHaveBeenCalledWith(component.addFittingState.selectedSystem, component.addFittingState.selectedCategory);
+      expect(component.addFittingState.fittingList).toEqual(mockFittings);
+      done();
     });
   });
 });

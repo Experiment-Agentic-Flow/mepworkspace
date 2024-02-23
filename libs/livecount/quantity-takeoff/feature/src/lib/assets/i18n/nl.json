@@ -1,0 +1,130 @@
+{
+  "columnHeaders": {
+    "itemDescription": "Itembeschrijving",
+    "itemType": "Item Type",
+    "origin": "Oorsprong",
+    "documentName": "Documentnaam",
+    "count": "Aantal",
+    "length": "Lengte",
+    "width": "Breedte",
+    "height": "Hoogte",
+    "netVolume": "Netto volume",
+    "grossVolume": "Bruto volume",
+    "bottomSurfaceArea": "Oppervlakte onderzijde",
+    "topSurfaceArea": "Oppervlakte bovenzijde",
+    "endsSurfaceArea": "Oppervlakte kopse kant",
+    "netReferenceSideSurfaceArea": "Netto oppervlakte eerste zijde",
+    "netOppositeReferenceSideSurfaceArea": "Netto oppervlakte tweede zijde",
+    "referenceSideOpeningSurfaceArea": "Oppervlakte opening eerste zijde",
+    "oppositeReferenceSideOpeningSurfaceArea": "Oppervlakte opening tweede zijde",
+    "perimeter": "Omtrek",
+    "edgePerimeter": "Omtrek vloer",
+    "netBottomSurfaceArea": "Netto oppervlakte onderzijde",
+    "netTopSurfaceArea": "Netto oppervlakte bovenzijde",
+    "edgeSurfaceArea": "Oppervlakte zijkant",
+    "holeCount": "Aantal openingen",
+    "holePerimeter": "Omtrek opening",
+    "holeSurfaceArea": "Oppervlakte opening",
+    "referenceSideSurfaceArea": "Oppervlakte eerste zijde",
+    "oppositeReferenceSideSurfaceArea": "Oppervlakte tweede zijde",
+    "verticalSurfaceArea": "Oppervlakte verticale zijde",
+    "elementSurfaceArea": "Element oppervlakte",
+    "surfaceArea": "Oppervlakte",
+    "floorSurfaceArea": "Oppervlakte vloer",
+    "treadSurfaceArea": "Oppervlakte aantrede",
+    "sideSurfaceArea": "Oppervlakte zijkant",
+    "verticalMullions": "Lengte stijl",
+    "horizontalMullions": "Lengte dorpel"
+  },
+  "itemTypes": {
+    "other": "Overig",
+    "beam": "Balk",
+    "column": "Kolom",
+    "curtainWall": "Vliesgevel",
+    "door": "Deur",
+    "objectType": "Object",
+    "opening": "Opening",
+    "railing": "Reling",
+    "rebar": "Wapening",
+    "roof": "Dak",
+    "room": "Kamer",
+    "slab": "Vloer",
+    "stair": "Trap",
+    "surface": "Oppervlak",
+    "wall": "Muur",
+    "window": "Raam"
+  },
+  "validations": {
+    "itemDescription": {
+      "isRequired": "Itembeschrijving is vereist"
+    },
+    "itemType": {
+      "isRequired": "Itemtype is vereist"
+    }
+  },
+  "addTakeoff": {
+    "addTakeoffButtonText": "Hoeveelheid toevoegen",
+    "addTakeoffPanel": {
+      "panelHeader": "Nieuw item met hoeveelheid",
+      "itemDescription": "Itembeschrijving",
+      "itemType": "Elementtype",
+      "itemDescriptionPlaceHolder": "Beschrijving",
+      "itemTypePlaceHolder": "Elementtype selecteren",
+      "cancel": "Annuleren",
+      "addTakeoff": "Hoeveelheid toevoegen",
+      "takeoffQuantities": {
+        "header": "Hoeveelheden",
+        "count": "Aantal",
+        "length": "Lengte",
+        "width": "Breedte",
+        "height": "Hoogte",
+        "perimeter": "Omtrek",
+        "elementSurfaceArea": "Element oppervlakte",
+        "netVolume": "Netto volume",
+        "grossVolume": "Bruto volume",
+        "bottomSurfaceArea": "Oppervlakte onderzijde",
+        "topSurfaceArea": "Oppervlakte bovenzijde",
+        "endsSurfaceArea": "Oppervlakte kopse kant",
+        "netReferenceSideSurfaceArea": "Netto oppervlakte eerste zijde",
+        "netOppositeReferenceSideSurfaceArea": "Netto oppervlakte tweede zijde",
+        "referenceSideOpeningSurfaceArea": "Oppervlakte opening eerste zijde",
+        "oppositeReferenceSideOpeningSurfaceArea": "Oppervlakte opening tweede zijde",
+        "edgePerimeter": "Omtrek vloer",
+        "netBottomSurfaceArea": "Netto oppervlakte onderzijde",
+        "netTopSurfaceArea": "Netto oppervlakte bovenzijde",
+        "edgeSurfaceArea": "Oppervlakte zijkant",
+        "holeCount": "Aantal openingen",
+        "holePerimeter": "Omtrek opening",
+        "holeSurfaceArea": "Oppervlakte opening",
+        "referenceSideSurfaceArea": "Oppervlakte eerste zijde",
+        "oppositeReferenceSideSurfaceArea": "Oppervlakte tweede zijde",
+        "verticalSurfaceArea": "Oppervlakte verticale zijde",
+        "surfaceArea": "Oppervlakte",
+        "floorSurfaceArea": "Oppervlakte vloer",
+        "treadSurfaceArea": "Oppervlakte aantrede",
+        "sideSurfaceArea": "Oppervlakte zijkant",
+        "verticalMullions": "Lengte stijl",
+        "horizontalMullions": "Lengte dorpel"
+      }
+    }
+  },
+  "deleteTakeoff": {
+    "deleteItem": "Item verwijderen",
+    "deleteSuccessful": "Succesvol verwijderd",
+    "deleteFailed": "Kon niet worden verwijderd"
+  },
+  "takeoffManager": {
+    "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
+  },
+  "linkedAnnotation": "Deze waarde is gelinkt aan een annotatie en kan alleen worden bewerkt op de tekening.",
+  "views": {
+    "defaultView": "Standaard",
+    "viewSavedSuccessfully": "Uw weergave \"{{viewName}}\" is opgeslagen.",
+    "viewUpdatedSuccessfully": "Wijzigingen zijn opgeslagen in \"{{viewName}}\" weergave."
+  },
+  "origin": {
+    "manual": "Handmatig",
+    "model3D": "3D model"
+  },
+  "columnOptions": "Kolomopties"
+}

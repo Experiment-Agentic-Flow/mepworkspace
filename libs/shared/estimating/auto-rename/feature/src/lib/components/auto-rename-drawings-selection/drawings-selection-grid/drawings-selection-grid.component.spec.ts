@@ -1,15 +1,15 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
-import { DrawingsSelectionGridComponent } from './drawings-selection-grid.component';
-import { DrawingsSelectionGridConfig } from './configuration/drawings-selection-grid.config';
 import { By } from '@angular/platform-browser';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { DrawingsSelectionGridConfig } from './configuration/drawings-selection-grid.config';
+import { DrawingsSelectionGridComponent } from './drawings-selection-grid.component';
 
 describe('DrawingsSelectionGridComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const gridConfigMock = {
       getGridOptions() {
         return {
@@ -21,7 +21,7 @@ describe('DrawingsSelectionGridComponent', () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [DrawingsSelectionGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         {
@@ -41,7 +41,7 @@ describe('DrawingsSelectionGridComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(DrawingsSelectionGridComponent);
@@ -59,7 +59,7 @@ describe('DrawingsSelectionGridComponent', () => {
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
     expect(mepGrid.gridOptions.selectedRowKeys).toEqual(['1']);
-  })
+  });
 
   describe('Grid Configuration', () => {
     let fixture: ComponentFixture<DrawingsSelectionGridComponent>;
@@ -115,7 +115,7 @@ describe('DrawingsSelectionGridComponent', () => {
 
       mepGrid.gridOptions.onSelectionChanged({ selectedRowKeys: ['id-1'] } as any);
 
-      expect(component.drawingImagesSelected.emit).toHaveBeenCalledWith( ['id-1']);
+      expect(component.drawingImagesSelected.emit).toHaveBeenCalledWith(['id-1']);
     });
   });
 

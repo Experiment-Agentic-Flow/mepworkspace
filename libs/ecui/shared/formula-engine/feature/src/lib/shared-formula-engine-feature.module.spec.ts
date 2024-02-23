@@ -1,4 +1,4 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SharedFormulaEngineFeatureModule } from './shared-formula-engine-feature.module';
 
 describe('SharedFormulaEngineFeatureModule', () => {
