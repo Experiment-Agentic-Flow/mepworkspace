@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionboardDetailsComponent } from './distributionboard-details.component';
+import { DistributionBoardDetailsComponent } from './distributionboard-details.component';
 
 describe('DistributionboardDetailsComponent', () => {
-  let component: DistributionboardDetailsComponent;
-  let fixture: ComponentFixture<DistributionboardDetailsComponent>;
+  let component: DistributionBoardDetailsComponent;
+  let fixture: ComponentFixture<DistributionBoardDetailsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionboardDetailsComponent],
+      imports: [DistributionBoardDetailsComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DistributionboardDetailsComponent);
+    fixture = TestBed.createComponent(DistributionBoardDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

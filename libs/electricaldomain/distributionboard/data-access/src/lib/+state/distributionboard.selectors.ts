@@ -1,41 +1,14 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import {
-  DISTRIBUTIONBOARD_FEATURE_KEY,
-  DistributionboardState,
-  distributionboardAdapter,
-} from './distributionboard.reducer';
+import { DISTRIBUTIONBOARD_FEATURE_KEY,  DistributionBoardState } from './distributionboard.reducer';
 
 // Lookup the 'Distributionboard' feature state managed by NgRx
-export const selectDistributionboardState =
-  createFeatureSelector<DistributionboardState>(DISTRIBUTIONBOARD_FEATURE_KEY);
+export const getDbState = createFeatureSelector<DistributionBoardState>(DISTRIBUTIONBOARD_FEATURE_KEY);
 
-const { selectAll, selectEntities } = distributionboardAdapter.getSelectors();
+export const projectId = createSelector(getDbState, (state: DistributionBoardState) => state.projectId);
+export const dbId = createSelector(getDbState, (state: DistributionBoardState) => state.dbId);
+export const distributionBoard = createSelector(getDbState, (state: DistributionBoardState) => state.currentState);
+export const isLoaded = createSelector(getDbState, (state: DistributionBoardState) => state.loaded);
+export const phase = createSelector(getDbState, (state: DistributionBoardState) => state.currentState?.phase);
 
-export const selectDistributionboardLoaded = createSelector(
-  selectDistributionboardState,
-  (state: DistributionboardState) => state.loaded
-);
-
-export const selectDistributionboardError = createSelector(
-  selectDistributionboardState,
-  (state: DistributionboardState) => state.error
-);
-
-export const selectAllDistributionboard = createSelector(
-  selectDistributionboardState,
-  (state: DistributionboardState) => selectAll(state)
-);
-
-export const selectDistributionboardEntities = createSelector(
-  selectDistributionboardState,
-  (state: DistributionboardState) => selectEntities(state)
-);
-
-export const selectSelectedId = createSelector(
-  selectDistributionboardState,
-  (state: DistributionboardState) => state.selectedId
-);
-
-export const selectEntity = createSelector(selectDistributionboardEntities, selectSelectedId, (entities, selectedId) =>
-  selectedId ? entities[selectedId] : undefined
-);
+export const isApplyEnabled = createSelector(getDbState, (state: DistributionBoardState) => state.isApplyEnabled);
+export const isApplying = createSelector(getDbState, (state: DistributionBoardState) => state.isApplying);
