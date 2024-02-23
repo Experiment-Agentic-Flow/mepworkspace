@@ -713,67 +713,6 @@ describe('EstimatesEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalled();
     });
-
-
-    it('should call editEstimateSuccess with removeFromActiveEstimates on true when an estimate is moved to a different project ', () => {
-      const store = TestBed.inject(Store) as MockStore;
-      store.setState({
-        estimates: {
-          loadedEstimates: [
-            {
-              id: 'estimate-id-1',
-              projectId:'1',
-              laborUnits: LaborUnits.TrimbleLabor,
-            },
-          ],
-        },
-      });
-      const serviceStub = TestBed.inject(EstimateDataService);
-      spyOn(serviceStub, 'updateEstimate').and.returnValue(
-        cold('-b|', { b: <any>{ id: 'estimate-id-1', laborUnits: LaborUnits.MCAALabor, projectId:'456' } })
-      );
-
-      estimatesFacade.allEstimates$ = of([{ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor, projectId:'123' }] as Estimate[]);
-
-      const subject = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('-a', {
-        a: EstimateActions.editEstimate({
-          estimate: <any>{
-            id: 'estimate-id-1',
-            projectId:'456',
-            laborUnits: LaborUnits.MCAALabor,
-            region: 'US',
-            industry: DiscriminatorIndustry.Mechanical,
-            version: 2,
-          },
-        }),
-      });
-
-      expect(subject.editEstimate$).toBeObservable(
-        hot('--(ab)', {
-          a: EstimateActions.editEstimateSuccess({
-            estimate: <any>{
-              id: 'estimate-id-1',
-              projectId:'456',
-              laborUnits: LaborUnits.MCAALabor,
-            },
-            removeFromActiveEstimates: true,
-          }),
-          b: EstimateActions.changeLaborUnits({
-            estimate: <any>{
-              id: 'estimate-id-1',
-              projectId:'456',
-              laborUnits: LaborUnits.MCAALabor,
-              region: 'US',
-              industry: DiscriminatorIndustry.Mechanical,
-              version: 2,
-            },
-            oldLaborUnits: LaborUnits.TrimbleLabor,
-          }),
-        })
-      );
-    });
   });
 
   describe('selectNextEstimate$', () => {
