@@ -3,7 +3,7 @@ import { ContentListItemResolver, ResolvedListItem } from '@hcworkspace/shared/c
 import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 @Injectable()
 export class FavoritesListItemResolver implements ContentListItemResolver {
@@ -12,28 +12,40 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
   constructor(private stateService: StateService) {}
 
   resolveItem(itemProvider: string, itemId: string): Observable<ResolvedListItem> {
-    return this.stateService.componentProviders$.pipe(
-      map((providers) => providers.find((p) => p.providerKey === itemProvider)),
-      switchMap((provider) => {
-        if (!provider) {
-          throw new Error(
-            `No provider matching key ${itemProvider} was found. Check the ContentProvider has been registered with the DI container`
-          );
-        }
-        return provider.getContentDetails(itemId).pipe(
-          map((item) => {
-            if (!item) return null;
+    if (itemProvider === TOPAZ_ASSEMBLIES_PROVIDER_KEY) {
+      return this.stateService.assemblyProviders$.pipe(
+        map((providers) => providers.find((p) => p.providerKey === itemProvider)),
+        switchMap((provider) => {
+          return provider.getContentDetails(itemId).pipe(
+            map((item) => {
+              if (!item) return null;
 
-            if (itemProvider === Catalog.Assemblies) {
+              const { itemType } = item.itemProps || {};
               return {
                 description: item.itemDescription,
                 sourceIdentifier: item.itemId,
                 source: provider.providerKey,
                 itemProps: {
-                  itemType: item.itemType,
+                  itemType,
                 },
               } as ResolvedListItem;
-            } else {
+            })
+          );
+        })
+      );
+    } else {
+      return this.stateService.componentProviders$.pipe(
+        map((providers) => providers.find((p) => p.providerKey === itemProvider)),
+        switchMap((provider) => {
+          if (!provider) {
+            throw new Error(
+              `No provider matching key ${itemProvider} was found. Check the ContentProvider has been registered with the DI container`
+            );
+          }
+          return provider.getContentDetails(itemId).pipe(
+            map((item) => {
+              if (!item) return null;
+
               const { catalogNumber, size, itemType, manufacturerName } = item.itemProps || {};
               return {
                 description: item.itemDescription,
@@ -46,10 +58,10 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
                   manufacturerName,
                 },
               } as ResolvedListItem;
-            }
-          })
-        );
-      })
-    );
+            })
+          );
+        })
+      );
+    }
   }
 }

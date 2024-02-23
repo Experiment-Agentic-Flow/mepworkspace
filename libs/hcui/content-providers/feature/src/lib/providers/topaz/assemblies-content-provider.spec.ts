@@ -44,61 +44,6 @@ describe('AssembliesContentProvider', () => {
   });
 
   describe('getContentDetails', () => {
-    it('should call getAssemblyDetails', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
-      const searchService = TestBed.inject(AssemblySearchService);
-      const assemblyDetails: LengthCountAssemblyDetail = {
-        assemblyId: '42336',
-        name: '100A 480V SERVICE',
-        components: [
-          <any>{
-            itemDescription: 'Test1',
-            itemId: '99',
-          },
-        ],
-        assemblyType: AssemblyType.Count,
-      };
-      searchService.getAssemblyDetails = jasmine
-        .createSpy('getAssemblyDetails')
-        .and.returnValue(of(assemblyDetails));
-
-      const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-      expect(searchService.getAssemblyDetails).toHaveBeenCalled();
-    });
-
-    it('should lookup the details of the selected assembly from cached search results if available', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
-      const searchService = TestBed.inject(AssemblySearchService);      
-      const assemblyDetails: AssemblyDetail = {
-        assemblyId: '42336',
-        name: '100A 480V SERVICE',
-        components: [
-          <any>{
-            itemDescription: 'Test1',
-            itemId: '99',
-          },
-        ],
-      };
-
-      searchService.getAssemblyDetails = jasmine
-        .createSpy('getAssemblyDetails')
-        .and.returnValue(of(assemblyDetails));
-              
-      const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-      expect(emits[0]).toEqual(
-        jasmine.objectContaining({
-          itemId: assemblyDetails.assemblyId,
-          catalog: Catalog.Assemblies,
-          itemDescription: assemblyDetails.name,
-          measureType: ItemMeasureType.Count,
-        })
-      );
-    });
-
     [
       {
         assemblyType: null,
@@ -140,7 +85,7 @@ describe('AssembliesContentProvider', () => {
       it(
         'should lookup the details of the selected assembly(' +
           testCase.assemblyType +
-          ') from cachedLengthCountSearchResults if available and not available into cachedSearchResults',
+          ')',
         () => {
           const subject = TestBed.inject(AssembliesContentProvider);
           const searchService = TestBed.inject(AssemblySearchService);           
@@ -186,39 +131,7 @@ describe('AssembliesContentProvider', () => {
       );
     });
 
-    it('should NOT modify the cached search result', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
-      const searchService = TestBed.inject(AssemblySearchService);          
-      const assemblyDetails: AssemblyDetail = {
-        assemblyId: '42336',
-        name: '100A 480V SERVICE',
-        components: [
-          <any>{
-            itemDescription: 'Test1',
-            itemId: '99',
-            traser: {
-              uom: 'E',
-              column3Price: 10,
-            },
-            accubid: {
-              uom: 'C', // this variance will cause the traser.column3Price to be updated
-            },
-          },
-        ],
-      };
-
-      searchService.getAssemblyDetails = jasmine
-      .createSpy('getAssemblyDetails')
-      .and.returnValue(of(assemblyDetails));
-      
-      
-      const emits = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-      expect(assemblyDetails.components[0].traser.column3Price).toEqual(10);
-    });
-
-    it('should lookup the details of the selected assembly from the assembly service when no cached result exists', () => {
+    it('should lookup the details of the selected assembly from the assembly service', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
       const searchService = TestBed.inject(AssemblySearchService);
 
