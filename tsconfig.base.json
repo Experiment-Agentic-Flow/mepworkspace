@@ -417,6 +417,7 @@
       "@hcworkspace/shared/estimating/drawings/feature": ["libs/shared/estimating/drawings/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/model": ["libs/shared/estimating/drawings/model/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/ui": ["libs/shared/estimating/drawings/ui/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawings/tokens": ["libs/shared/estimating/drawings/tokens.ts"],
       "@hcworkspace/shared/estimating/estimates/data-access": [
         "libs/shared/estimating/estimates/data-access/src/index.ts"
       ],
