@@ -64,10 +64,6 @@ describe('EditLineItemOrchestratorEffects', () => {
       }),
     } as any;
 
-    let libraryTakeoffFacadeStub = {
-      installationType$: of(''),
-    } as any;
-
     TestBed.configureTestingModule({
       providers: [
         EditLineItemOrchestratorEffects,
@@ -189,8 +185,6 @@ describe('EditLineItemOrchestratorEffects', () => {
 
       const selectedEstimateId = 'est_1234';
 
-      const installationType = 'installation-type';
-
       activeTakeoffBehaviorSubject.next(activeTakeoff);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
@@ -216,9 +210,6 @@ describe('EditLineItemOrchestratorEffects', () => {
             sizeString: '1/4',
             sizes: ['1/4', '1/2'],
             catalogNumber: 'catalog-number-1',
-            componentProperties: {
-              installationType: installationType,
-            },
             itemDescription: 'description',
             annotationGroupId: undefined,
             drawingId: 'draw_123456',
