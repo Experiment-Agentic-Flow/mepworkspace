@@ -69,6 +69,11 @@
       "preparingBomTable": "Preparing BOM table...   {{count}}%",
       "viewBom": "View BOM"
     },
+    "allBomsGrid": {
+      "bomName": "BOM Name",
+      "project": "Project",
+      "lastUpdated":"Last Updated"
+    },
     "bomGrid": {
       "manufacturer": "Manufacturer",
       "catalogNumber": "Catalog Number",
@@ -171,7 +176,8 @@
       "selectedItems": "items selected",
       "footerTextBeginning": "Click on",
       "footerTextLink": "Get Prices",
-      "footerTextEnding": "to update supplier and prices"
+      "footerTextEnding": "to update supplier and prices",
+      "copyItems": "Copy items to another BOM"
     },
     "assignProjectPopup": {
       "title": "Assign to Project",
@@ -195,6 +201,10 @@
   "quotesAndOrders":"Quotes & Orders",
   "quoteAndOrder":"Quote / Order",
   "createBomDialog": {
+    "bomName": "BOM Name",
+    "bomNamePlaceholder": "Enter BOM Name",
+    "bomDescription": "BOM Description",
+    "bomDescriptionPlaceholder": "Enter BOM Description",
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
     "costCode": "Cost Code",
@@ -231,6 +241,7 @@
   "updateBomLineSuccess": "The bom line was successfully updated",
   "updateBomLineFailure": "Failed to update the bom line",
   "loadBomLinesFailure": "Failed to load bom lines",
+  "loadBomsFailure": "Failed to load boms",
   "notMatched": "Items not matched",
   "editBomLineDialog": {
     "title": "Edit BOM Item(s)",
@@ -243,5 +254,14 @@
     "save":"Save",
     "cancel":"Cancel"
   },
-  "dialogTitle": "Original Item"
+  "dialogTitle": "Original Item",
+  "copyItemsDialog": {
+    "title": "Copy BOM Items",
+    "copy": "Copy Items to BOMs",
+    "cancel": "Cancel",
+    "allBomsTab": "All BOMs",
+    "createNewTab": "Create New",
+    "copyInfoMessage": "Select the BOM(s) to copy these items to.",
+    "createInfoMessage": "Create a new BOM from all slected items."
+  }
 }
