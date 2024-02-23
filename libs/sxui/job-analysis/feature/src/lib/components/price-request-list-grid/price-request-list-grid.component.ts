@@ -35,7 +35,6 @@ export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
     cssClass: 'countJobs',
   };
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @ViewChild('grid') dxGrid: DxDataGridComponent;
 
   constructor(
     private router: Router,
