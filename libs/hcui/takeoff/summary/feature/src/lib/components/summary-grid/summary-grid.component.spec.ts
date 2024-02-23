@@ -883,6 +883,46 @@ describe('SummaryGridComponent', () => {
     });
   });
 
+  describe('Labor User Defined Cell Icon Notifications', () => {
+    it('should show cell icon notification if labor is user defined', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.labor.dataField = 'labor';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.labor.dataField },
+        data: {
+          labor: 1.23,
+          laborManuallyChanged: true,
+        },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should NOT show cell icon notification if labor is not user defined', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.labor.dataField = 'labor';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.labor.dataField },
+        data: {
+          labor: 1.23,
+          laborManuallyChanged: false,
+        },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+  });
+
   describe('Net Price Cell Icon Notifications', () => {
     it('should show when the net price is user-defined', () => {
       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
