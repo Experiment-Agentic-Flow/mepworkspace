@@ -10,7 +10,6 @@ import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../applic
 import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 
 @Injectable()
 export class EditLineItemOrchestratorEffects {
@@ -18,7 +17,6 @@ export class EditLineItemOrchestratorEffects {
   constructor(
     private actions$: Actions,
     private coreTakeoffFacade: CoreTakeoffFacade,
-    private libraryTakeoffFacade: LibraryTakeoffFacade,
     private takeoffWbsBuilderService: TakeoffWbsBuilderService,
     private stateService: TakeoffOrchestratorDataAccessStateServiceInterface
   ) {}
@@ -34,15 +32,14 @@ export class EditLineItemOrchestratorEffects {
       switchMap((action) => {
         return zip(
           this.coreTakeoffFacade.activeTakeoff$,
-          this.libraryTakeoffFacade.installationType$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
           this.stateService.selectedNodesExtended$, 
         ).pipe(take(1),
-          map(([activeTakeoff, installationType, drawing, estimateId, selectedNodesExtended]) => {
+          map(([activeTakeoff, drawing, estimateId, selectedNodesExtended]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
-              ...mapToEstimateLineItem(activeTakeoff, installationType, drawing, estimateId, action.estimateLineItem),
+              ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
               annotationGroupId: action.estimateLineItem.annotationGroupId || undefined,
             };
 

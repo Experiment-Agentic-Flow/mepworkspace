@@ -15,7 +15,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, ReplaySubject, of } from 'rxjs';
 import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchestrator.effect';
-import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -79,7 +78,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       providers: [
         GenerateLineItemOrchestratorEffects,
         { provide: CoreTakeoffFacade, useFactory: () => MockService(CoreTakeoffFacade, coreTakeoffFacadeStub) },
-        { provide: LibraryTakeoffFacade, useFactory: () => MockService(LibraryTakeoffFacade, libraryTakeoffFacadeStub) },
         {
           provide: AutomaticFittingsFacade,
           useFactory: () => MockService(AutomaticFittingsFacade, automaticFittingsFacadeStub),
@@ -100,7 +98,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   describe('generateEstimateLineItem$', () => {
     it('should dispatch the createLineItem action if auto fitting are enabled line item is length based but the length was entered manually and not drawn on the canvas', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
@@ -132,8 +129,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         measureType: 'length',
       });
 
-      libraryTakeoffFacade.installationType$ = of('installation-type');
-
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
       const emits = [];
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
@@ -142,6 +137,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -167,7 +165,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should dispatch the createLineItemsAnnotations action if auto fitting are enabled but line item is count based', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
@@ -202,8 +199,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         measureType: 'count',
       });
 
-      libraryTakeoffFacade.installationType$ = of('installation-type');
-
       autoFittings.isFittingGenerationEnabled$ = of(true);
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
@@ -214,6 +209,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -250,7 +248,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should dispatch the createLineItemsAnnotations action if auto fittings are not enabled', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
@@ -284,8 +281,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         measureType: 'length',
       });
 
-      libraryTakeoffFacade.installationType$ = of('installation-type');
-
       autoFittings.isFittingGenerationEnabled$ = of(false);
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
@@ -296,6 +291,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -328,7 +326,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should add wbs data to the line item and child line items if a wbs node was selected', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
       const takeoffWbsBuilderService = TestBed.inject(TakeoffWbsBuilderService);
@@ -377,8 +374,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         measureType: 'length',
       });
 
-      libraryTakeoffFacade.installationType$ = of('installation-type');
-
       autoFittings.isFittingGenerationEnabled$ = of(false);
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
@@ -389,6 +384,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
       expect(takeoffWbsBuilderService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
@@ -438,15 +436,11 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should only emit once when the action emits regardless of how many times the observables emit', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
       coreTakeoffFacade.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
-
-      const installationTypeBehaviorSubject = new BehaviorSubject(undefined);
-      libraryTakeoffFacade.installationType$ = installationTypeBehaviorSubject.asObservable();
 
       const currentAnnotationBehaviorSubject = new BehaviorSubject(undefined);
       stateService.currentAnnotation$ = currentAnnotationBehaviorSubject.asObservable();
@@ -500,10 +494,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       const selectedEstimateId = 'est_1234';
 
-      const installationType = 'installation-type';
-
       activeTakeoffBehaviorSubject.next(activeTakeoff);
-      installationTypeBehaviorSubject.next(installationType);
       currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
@@ -520,6 +511,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -533,7 +527,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               sizes: ['1/4', '1/2'],
               catalogNumber: 'catalog-number-1',
               componentProperties: {
-                installationType: installationType,
+                installationType: 'installation-type',
               },
               itemDescription: 'description',
               annotationGroupId: 'ann_12345',
@@ -552,7 +546,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       expect(emits.length).toEqual(1);
 
       activeTakeoffBehaviorSubject.next(activeTakeoff);
-      installationTypeBehaviorSubject.next(installationType);
       currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
@@ -566,7 +559,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createLineItem action if a non assembly item', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(null);
@@ -596,8 +588,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         measureType: 'count',
       });
 
-      libraryTakeoffFacade.installationType$ = of('installation-type');
-
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
       const emits = [];
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
@@ -607,6 +597,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
         isAssembly: false,
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -632,7 +625,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createAssembly action if an assembly item', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
@@ -663,8 +655,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         measureType: 'count',
       });
 
-      libraryTakeoffFacade.installationType$ = of('installation-type');
-
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
       const emits = [];
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
@@ -674,6 +664,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
         isAssembly: true,
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -699,7 +692,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should dispatch createLineItemsAnnotations when AF toggle is enabled, AF preview is enabled and has a length based annotation drawn on the canvas', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const drawingId = 'draw_123';
       const estimateId = 'est_456';
@@ -751,8 +743,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       autoFittings.isFittingGenerationEnabled$ = of(true);
 
-      libraryTakeoffFacade.installationType$ = of('installation-type');
-
       const fittingSolution1: Partial<EstimateLineItem> = {
         id: '45x',
         annotationId: drawnAnnotations[1].id,
@@ -780,6 +770,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
