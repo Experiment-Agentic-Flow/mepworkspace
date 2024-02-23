@@ -223,14 +223,25 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
           return;
         }
 
-        projects.forEach((project) => {
-          if (project.id == selectedEstimateProjectId) {
-            this.projectsFacade.getProject(selectedEstimateProjectId);
+        if (projects?.length !== 0) {
+          let projectFound = false;
+          projects.forEach((project) => {
+            if (project.id == selectedEstimateProjectId) {
+              this.projectsFacade.selectProject(selectedEstimateProjectId);
+              projectFound = true;
+              return;
+            }
+          });
+          if(projectFound){
             return;
           }
-        })
-        //this.projectsFacade.getProject(selectedEstimateProjectId);
-        this.projectsFacade.selectProject(PROJECT_WITHOUT_ACCESS);
+          else{
+            this.projectsFacade.selectProject(PROJECT_WITHOUT_ACCESS);
+            return;
+          }
+        }
+
+        this.projectsFacade.getProject(selectedEstimateProjectId);
       });
   }
 

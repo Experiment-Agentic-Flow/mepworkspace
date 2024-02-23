@@ -3,7 +3,7 @@ import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import * as HcuiEstimateActions from './estimates.actions';
-import { reducer } from './estimates.reducer';
+import { hcuiInitialState, reducer } from './estimates.reducer';
 
 describe('HcuiEstimatesReducer', () => {
   it('should set estimatesForProjectStatus to pending on DeleteAllEstimatesForProject', () => {
@@ -147,7 +147,7 @@ describe('HcuiEstimatesReducer', () => {
 
     const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'estimateId1', projectId: 'project-id1', name:'estimateNameEdited' } }));
 
-    
+
     expect(result.allEstimatesInfo).toEqual(allEstimateInfoExpected);
   });
 
@@ -332,5 +332,41 @@ describe('HcuiEstimatesReducer', () => {
     );
 
     expect(result.allEstimatesInfo).toContain(estimate);
+  });
+
+  it('should set selectedEstimateLoaded to false on loadAllEstimateData', () => {
+    const expectedEstimateId = '1223';
+    let state = hcuiInitialState;
+    state.selectedEstimateLoaded = true;
+
+    const action = HcuiEstimateActions.loadAllEstimateData({ id: expectedEstimateId });
+    const result = reducer(state, action);
+
+    expect(result.selectedEstimateLoaded).toBeFalsy();
+  });
+
+  it('should set selectedEstimateLoaded to true on loadAllEstimateDataSuccess', () => {
+    const expectedEstimate = {
+      id: '123'
+    } as Estimate;
+
+    const action = HcuiEstimateActions.loadAllEstimateDataSuccess({estimate: expectedEstimate});
+    const result = reducer(hcuiInitialState, action);
+
+    expect(result.selectedEstimateLoaded).toBeTruthy();
+  });
+
+  it('should set loadedEstimates on loadAllEstimateDataSuccess', () => {
+    const expectedEstimate = {
+      id: '123'
+    } as Estimate;
+    const expectedLoadedEstimates = [
+      expectedEstimate
+    ];
+
+    const action = HcuiEstimateActions.loadAllEstimateDataSuccess({estimate: expectedEstimate});
+    const result = reducer(hcuiInitialState, action);
+
+    expect(result.loadedEstimates).toEqual(expectedLoadedEstimates);
   });
 });
