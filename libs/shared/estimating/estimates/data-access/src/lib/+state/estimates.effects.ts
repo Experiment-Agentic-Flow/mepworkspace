@@ -103,13 +103,17 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       switchMap(([action, estimates]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
+            const estimate = estimates.find((estimate) => estimate.id === action.estimate.id);
+            //this is needed to ensure that the UI list of estimates is updated when an estimate is moved to a different project
+            const removeFromActiveEstimates = Boolean(action.removeFromActiveEstimates) || estimate?.projectId !== action.estimate.projectId;
+
             const emits: Action[] = [
               EstimateActions.editEstimateSuccess({
                 estimate: data,
-                removeFromActiveEstimates: Boolean(action.removeFromActiveEstimates),
+                removeFromActiveEstimates: removeFromActiveEstimates,
               }),
             ];
-            const estimate = estimates.find((estimate) => estimate.id === action.estimate.id);
+
             if (
               action.estimate.region === 'US' &&
               action.estimate.industry === DiscriminatorIndustry.Mechanical &&
