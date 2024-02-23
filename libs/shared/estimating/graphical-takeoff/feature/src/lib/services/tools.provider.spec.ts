@@ -49,6 +49,13 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('Custom SymbolPoint', () => {
+    it('should define the pattern search tool source as the id of the tool', () => {
+      const tool = toolsProvider.customSymbolPoint;
+      expect(tool.tool.source).toEqual(tool.id);
+    });
+  });
+
   describe('rectangleWorkspace', () => {
     it('should define a style label', () => {
       const tool = toolsProvider.rectangularWorkspaceAnnotation;

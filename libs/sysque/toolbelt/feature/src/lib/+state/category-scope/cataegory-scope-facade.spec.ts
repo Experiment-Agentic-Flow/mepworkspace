@@ -2,6 +2,8 @@ import { BehaviorSubject } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
@@ -13,7 +15,11 @@ describe('CategoryScopeFacade', () => {
       localStorageUpdate$: new BehaviorSubject<string>('test'),
     };
     backendServiceMock = {
-      downloadFitting: jest.fn()
+      downloadFitting: jest.fn(),
+      setRemoveDefaultFitting: jest.fn(),
+      messageHandler: {
+        sendRequest: jest.fn(),
+      },
     }
     facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock);
   });
@@ -62,7 +68,10 @@ describe('CategoryScopeFacade', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -114,7 +123,10 @@ describe('CategoryScopeFacade', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -167,7 +179,10 @@ describe('CategoryScopeFacade', () => {
       rodDiameter: '',
       noOverride: false,
       isEditViewSettings: false,
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -220,7 +235,10 @@ describe('CategoryScopeFacade', () => {
       rodDiameter: '',
       noOverride: false,
       isHanger: '',
-      offSetType: ''
+      offSetType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
 
@@ -273,7 +291,10 @@ describe('CategoryScopeFacade', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     }
     const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
@@ -330,11 +351,90 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item);
 
     expect(result.length).toBeGreaterThan(0);
+  });
+
+  it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
+    const itemName: string = 'name';
+    const menuItemFitting: MenuItemsFittingsConfig = {
+      selectedSystem: 'system',
+      selectedCategory: 'category'
+    };
+    const isDefault: boolean = true;
+
+    facade.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+
+    expect(backendServiceMock.setRemoveDefaultFitting).toHaveBeenCalled();
+  });
+
+  it('should send request in backend service when getFittings is called', () => {
+    const result: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isEnabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const mockResult: Item[] = [result];
+    const systemName: string = 'system';
+    const categoryName: string = 'category';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+
+    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(expectedResult).toEqual(mockResult);
+  });
+
+  it('should trigger localStorageUpdate$ with MANAGE_MODE_DESTINATION_SYSTEM_STATE', () => {
+    jest.spyOn(localStorageServiceMock.localStorageUpdate$, 'next');
+
+    facade.getLocalStorageUpdateForManageDest();
+
+    expect(localStorageServiceMock.localStorageUpdate$.next).toHaveBeenCalledWith(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
   });
 });
