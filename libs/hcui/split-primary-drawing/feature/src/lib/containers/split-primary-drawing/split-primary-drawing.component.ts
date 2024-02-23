@@ -11,7 +11,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
@@ -171,7 +171,7 @@ export class SplitPrimaryDrawingComponent {
     this.isDrawingCompareMode = true;
     this.drawingCompareConfig = config;
   }
-  
+
   onDeactivateDrawingCompareMode(): void {
     this.isDrawingCompareMode = false;
     this.drawingCompareConfig = undefined;
