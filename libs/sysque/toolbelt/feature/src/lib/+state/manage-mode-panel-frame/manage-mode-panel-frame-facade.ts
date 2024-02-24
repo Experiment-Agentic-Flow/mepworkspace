@@ -15,11 +15,19 @@ import { selectSystemInfo } from "../tool-belt.selector";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
 import { GlobalConstants } from "../../constants/global-constants";
+import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
+import { ManageModeReceiveController } from "../../receive-controllers/manage-fitting-receive-controller";
 
 @Injectable({providedIn:'root'})
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
 
-    constructor(private store:Store, private localStorageService:LocalStorageService,private backendService:BackendService, private stateManager: SystemStateManager){}
+    constructor(private store:Store, private localStorageService:LocalStorageService,private backendService:BackendService, private stateManager: SystemStateManager,
+        private readonly receiveMessageService: ReceiveMessageHandler){
+            this.receiveMessageService.registerController(new ManageModeReceiveController(localStorageService));
+        }
+    getLocalStorageUpdateForcopiedFitting(): Item[] {
+        return this.localStorageService.getStorage("srcCopiedFitting");
+    }
 
     selectSystemsForDestination(): Observable<SystemInfo[]> {
         return this.stateManager.selectSystemsForDestination();

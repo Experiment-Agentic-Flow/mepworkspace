@@ -16,20 +16,21 @@
       <div *ngIf="showDialog" class="loading-overlay">
         <dx-dialog>
           <div class="dialog-content">
-            <p class="dialog-title">Already Exists</p>
+            <p class="dialog-title">Replace Item(s)</p>
             <p class="dialog-body">{{warningMessage}}</p>
           </div>
           <span>
             <modus-checkbox class="replaceCheckBox" (checkboxClick)="onReplaceAll($event)" 
-            [label]="'ReplaceAll'"></modus-checkbox>
+            [label]="'Do this for additional occurances'"></modus-checkbox>
           </span>
           <div class="button-grid">
-            <button class="button-no"  (click)="onCancelClick()">Cancel</button>
-            <button class="button-yes-no" (click)="onReplaceClick()">Replace</button>
+            <button class="button-cancel"  (click)="onCancelClick()">Cancel</button>
+            <button class="button-proceed" (click)="onReplaceClick()">Proceed</button>
           </div>
         </dx-dialog>
-      <div [ngClass]="{ 'v-line': true, 'v-line-manage-mode': true }" ></div>
       </div>
+      <div [ngClass]="{ 'v-line': true, 'v-line-manage-mode': true }" ></div>
+     
       <div>
         <div class="container-label">
           <label class="label">Destination System</label>

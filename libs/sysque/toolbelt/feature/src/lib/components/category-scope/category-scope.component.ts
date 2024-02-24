@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -15,7 +15,7 @@ import { GlobalConstants } from '../../constants/global-constants';
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
 })
-export class CategoryScopeComponent {
+export class CategoryScopeComponent{
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
@@ -48,8 +48,11 @@ export class CategoryScopeComponent {
   // because will be used in the clearTimeout-browser-function 
   tooltipTimeout: any; 
   showTooltip: boolean = true;
+  copiedFitting: string[] = [];
 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
+  
+    
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   @ViewChild(DxSelectBoxComponent) dxSelectBox: DxSelectBoxComponent;
@@ -115,6 +118,8 @@ export class CategoryScopeComponent {
   }
 
   onContextMenuItemClick($event, item: Item, i: number) {
+    debugger;
+    console.log(i);
     switch ($event.itemData.text.toLowerCase()) {
       case GlobalConstants.DownloadLatestFitting: {
         this.downloadFittingLogic(item, i);
@@ -128,13 +133,21 @@ export class CategoryScopeComponent {
         }
         break;
       }
-    }
+      case GlobalConstants.Copy:  {
+        debugger;
+        this.setStyle("copy",item);
+        this.fittingListChanged.emit(item);
+        console.log(item);
+      }
+      break;
   }
+}
 
   //#region Download fitting logic
 
   downloadFittingLogic(item: Item, i: number) {
     this.setDialogProperties(item.description);
+   
     this.downloadProgress = 10;
     const intervalId = setInterval(() => {
       this.zone.run(() => {
@@ -151,6 +164,51 @@ export class CategoryScopeComponent {
         }
       });
     }, 1500);
+    
+  }
+
+  setStyle(value:string,item: Item)
+  {
+    this.copiedFitting=this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
+    this.copiedFitting= [];
+    console.log("s_"+item.displayPosition+"-src");
+    const img=document.getElementById("s_"+item.displayPosition+"-src");
+   if(value=="copy")
+    {
+      this.copiedFitting.push("s_"+item.displayPosition);
+      img.style.border="1px solid red";
+    }
+    this.categoryFacade.updateLocalStorage("copiedFitting",this.copiedFitting);
+    
+  }
+  resetStyle(item: Item,cancel: boolean)
+  {
+    debugger;
+    const fititng=this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
+    if(cancel)
+    {
+      fititng.findIndex((element)=>{
+        const pos=element.split("s_");
+        if(pos[1]==item.displayPosition)
+        {
+          fititng.splice(0,1);
+          this.categoryFacade.updateLocalStorage("copiedFitting",fititng);
+        }
+      });
+      const img=document.getElementById("s_"+item.displayPosition+"-src");
+      img.style.border="none";
+      return;
+    }
+    else
+    {
+    
+    fititng.forEach(element => {
+    const img=document.getElementById(element);
+    img.style.border="none";
+    });
+    this.categoryFacade.updateLocalStorage("copiedFitting",[]);
+  
+  }
   }
 
   setDialogProperties(itemDescription: string) {
@@ -209,7 +267,9 @@ export class CategoryScopeComponent {
   }
 
   casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean){
+    debugger;
     item.isDefault = isDefault;
+   //  this.setStyle("download");
     this.updateFittingsList();
   }
 

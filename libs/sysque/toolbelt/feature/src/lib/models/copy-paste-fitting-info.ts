@@ -6,4 +6,6 @@ export class CopyPasteFittingStatusInfo
     item :Item
     isReplace: boolean;
     isReplaceAll: boolean;
+    srcSelectedSystem: string;
+    destSelectedSystem: string;
 }

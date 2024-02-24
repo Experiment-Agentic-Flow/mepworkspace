@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -10,14 +10,18 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { Observable } from 'rxjs';
 import { ManageModeSrcPanelFrameComponent } from '../manage-mode-src-panel-frame/manage-mode-src-panel-frame.component';
 import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info';
+import {
+  IManageModePanelFrameFacade,
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
+} from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 
 @Component({
   selector: 'sysque-manage-mode',
   templateUrl: './manage-mode.component.html',
   styleUrls: ['./manage-mode.component.scss'],
 })
-export class ManageModeComponent  {
- 
+export class ManageModeComponent implements OnInit {
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
   @Output() replaceStatus = new EventEmitter<boolean[]>();
   @Input() isManageMode: boolean = false;
@@ -29,27 +33,46 @@ export class ManageModeComponent  {
   destinationStateCategoryList$: Observable<TabDescription[]>;
 
   addFittingMode = true;
-  warningMessage: string ='';
+  warningMessage: string = '';
   showAlert = false;
   replaceAll = false;
-  replace= false;
+  replace = false;
   showDialog = false;
   alertType = AlertType.Warning;
-  pasteFitting:CopyPasteFittingStatusInfo[] = [];
-  fiitngName: string="";
-  @ViewChild(ManageModeSrcPanelFrameComponent) child: ManageModeSrcPanelFrameComponent;
+  pasteFitting: CopyPasteFittingStatusInfo[] = [];
+  duplicateItemList: CopyPasteFittingStatusInfo[];
+  duplicateListIndex = 0;
+  fiitngName: string = '';
+  currentItem: Item;
+  @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
+  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
+  ngOnInit(): void {
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+  }
   onDoneClick() {
     this.notifyDoneClick.emit();
+  }
+  public handleStorageEvent(event: StorageEvent): void {
+    debugger;
+    if (event.key === 'duplicateFittingUpdate') {
+      if (event.newValue === '') {
+        return;
+      }
+      const response = JSON.parse(event.newValue);
+      if (response) {
+        this.onShowDuplicateError(this.duplicateItemList);
+        console.log('duplicateFittingUpdate', response);
+      }
+    }
   }
 
   onPasteError(event: string) {
     console.log('Paste warning', event);
-      this.warningMessage = event;
-      this.alertType = AlertType.Warning;
-      this.showAlert = true;
-      this.showDialog = false;
-    
+    this.warningMessage = event;
+    this.alertType = AlertType.Warning;
+    this.showAlert = true;
+    this.showDialog = false;
   }
   onDismissClick() {
     this.warningMessage = '';
@@ -57,52 +80,55 @@ export class ManageModeComponent  {
     this.showAlert = false;
   }
   onShowDuplicateError(event: CopyPasteFittingStatusInfo[]) {
-  debugger;
-  this.pasteFitting=event;
+  
+    if(this.duplicateItemList  && this.duplicateListIndex>this.duplicateItemList.length-1){
+      this.facade.updateLocalStorage('replaceFittingUpdate', this.pasteFitting);
+      this.duplicateItemList = null;
+      return;
+    }
+    if (!this.duplicateItemList) {
+      this.facade.updateLocalStorage('replaceFittingUpdate', []);
+      this.duplicateItemList = event;
+      this.pasteFitting = event;
+    }
+
     this.showAlert = false;
-    if(!this.replaceAll)
-    {
-   event.forEach(async (ele) => {
-   while(!ele.isReplace)
-   {
-    await this.checkfName(ele);
-   }
-    });
-   
-  }
- 
-  }
-  async checkfName(ele: CopyPasteFittingStatusInfo)
-  {
-    
-    while(!this.showDialog)
-    {
-      this.fiitngName = ele.fittingName;
-      this.warningMessage= "'" + ele.fittingName + "' is already exists, do you want to replace?";
-      this.showDialog = true;
+    if (!this.replaceAll) {
+      {
+        this.fiitngName = this.duplicateItemList[this.duplicateListIndex].fittingName;
+        this.currentItem = this.duplicateItemList[this.duplicateListIndex].item;
+        // Do you wish to replace the items in [System Name] with the selected items from [System Name]
+        this.warningMessage = "Do you wish to replace the items in"+ [this.duplicateItemList[this.duplicateListIndex].destSelectedSystem] +
+        "with the selected items from "+[this.duplicateItemList[this.duplicateListIndex].srcSelectedSystem]
+          "'" ;        
+        this.showDialog = true;
+        this.duplicateListIndex++;
+      }
     }
   }
 
   onReplaceClick() {
     debugger;
     this.showDialog = false;
-   let indexToUpdate = this.pasteFitting.findIndex(item => item.fittingName === this.fiitngName);
-    this.pasteFitting[0].isReplace = true;
-   // this.child.onReplaceStatus([true, false]);
+    let indexToUpdate = this.pasteFitting.findIndex((item) => item.fittingName === this.fiitngName);
    
+    this.pasteFitting[indexToUpdate].isReplace = true;
+    // this.facade.updateLocalStorage('replaceFittingUpdate', this.pasteFitting);
+    this.child.onReplaceStatus([false, true]);
   }
 
   onCancelClick() {
+    debugger;
     this.showDialog = false;
+    this.child.removeFitting(this.currentItem);
   }
   onReplaceAll(event: any) {
     {
       debugger;
-      this.replaceAll=true;
+      this.replaceAll = true;
       this.showDialog = false;
-      this.pasteFitting.forEach(x=>x.isReplaceAll=true);
-     // this.child.onReplaceStatus([false, true]);
+      this.pasteFitting.forEach((x) => (x.isReplaceAll = true));
+      this.child.onReplaceStatus([false, true]);
     }
   }
-
 }
