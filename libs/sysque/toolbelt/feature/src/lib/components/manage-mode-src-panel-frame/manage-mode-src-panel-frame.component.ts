@@ -92,6 +92,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.defaultCategory = undefined
     this.system = undefined
     this.state = undefined;
+    this.selectedFitting=[];
+    this.facade.updateLocalStorage('srcCopiedFitting', []);
    }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -102,109 +104,24 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       }
     });
   }
-  onReplaceStatus(event: boolean[]) {
-    this.replace = event[0];
-    this.replaceAll = event[1];
-    this.messageHandler.sendRequest('UpdateReplaceStatus', [this.replace, this.replaceAll]);
-    this.onPasteEventLogic();
-  }
-  onContextMenuItemClick(e: any) {
-    
-    debugger;
-    console.log(e);
-    this.warnigmsg = '';
-    this.destState = this.facade.getManageModeDestinationState();
-    this.sourceState = this.facade.getManageModeSourceState();
-    this.selectedFitting = [];
-    if (this.validatePasteScenario(this.destState, this.sourceState) === false) {
-      this.pasteError.emit(this.warnigmsg);
-    } else {
-      this.checkIfExists();
-      if (!this.ifExists) {
-        this.onPasteEventLogic();
-      }
-    }
-  }
-
+ 
+  
   updateFittingList(e: Item) {
     debugger;
+   this.selectedFitting= this.facade.getLocalStorageUpdateForcopiedFitting();
+   
+   
     this.selectedFitting.push(e);
-    this.facade.updateLocalStorage('srcFitting', this.selectedFitting);
+    this.facade.updateLocalStorage('srcCopiedFitting', this.selectedFitting);
   }
-
-  onPasteEventLogic() {
-    this.messageHandler.sendRequest('ExecutePaste');
-    const newdestState = this.facade.getManageModeDestinationState();
-    newdestState.fittingList.push(...this.pasteinfo.FItem);
-
-    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, newdestState);
-    this.systemInfo$ = of(newdestState.systemList);
-    this.categoryList$ = of(newdestState.categoryList);
-    this.fittingsList = newdestState.fittingList;
-    this.fittingsList$ = of(newdestState.fittingList);
-    this.selectedFitting = [];
-  }
-
-  private validatePasteScenario(destState: SysqueElectricalState, sourceState: SysqueElectricalState): boolean {
-    if (destState.selectedSystem == sourceState.selectedSystem) {
-      this.warnigmsg = 'Fittings are copied from selected system, Please paste in another system.';
-      this.warningTitle = 'Cannot Paste in same system...';
-      this.showAlert = true;
-      return false;
-    }
-    if (sourceState.selectedCategory != 'IsCustomContent') {
-      if (sourceState.selectedCategory != destState.selectedCategory) {
-        this.warningTitle = 'Cannot Paste in different tab...';
-        this.warnigmsg =
-          "Fittings belongs to '" +
-          sourceState.selectedCategory +
-          "' Tab, Please paste in '" +
-          sourceState.selectedCategory +
-          "' Tab.";
-        return false;
-      }
-    } else {
-      if (destState.selectedCategory != 'IsCustomContent') {
-        this.warningTitle = 'Cannot Paste in different tab...';
-        this.warnigmsg = 'Fittings belongs to CustomContent Tab, Please paste in CustomContent Tab.';
-        return false;
-      }
-    }
-    this.pasteinfo.SrcSystemName = this.sourceState.selectedSystem;
-    this.pasteinfo.DestSystemName = this.destState.selectedSystem;
-    this.pasteinfo.SrcCategory = this.sourceState.selectedCategory;
-    this.pasteinfo.DestCategory = this.destState.selectedCategory;
-    this.pasteinfo.FItem = this.localStorageService.getStorage('srcFitting');
-    if (this.categories.includes(SystemCategories[this.pasteinfo.SrcCategory])) {
-      const response = this.messageHandler.sendRequest('CheckClearanceType');
-      if (!response) {
-        this.warningTitle = 'Cannot Paste in different type trays...';
-        this.warnigmsg = 'Clearance and non-Clearance type fittings/tray cannot be in the same system.';
-        return false;
-      }
-    }
-
-    return true;
-  }
-
-  private checkIfExists() {
-    debugger;
-    const replaceResponse : CopyPasteFittingStatusInfo[] = this.messageHandler.sendRequest('CheckIfAlreadyExists', [this.pasteinfo]);
-    if (replaceResponse.length>0) {
-      this.warnigmsg = "'" + this.sourceState.fittingList[0].name + "' is already exists, do you want to replace?";
-      const msgInfo: string[] = [this.warnigmsg, 'Already exists'];
-      this.ifExists = true;
-     
-      this.showDuplicateError.emit(replaceResponse);
-     
-    }
-  }
+  
   onRightClick(e: MouseEvent) {
     e.preventDefault();
   }
 
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
+   
     this.clearFittingsAndCategories();
 
     this.state.selectedSystem = e.value;
@@ -224,6 +141,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.categoryList$ = of([]);
+    this.facade.updateLocalStorage("copiedFitting",[]);
+    this.facade.updateLocalStorage("srcCopiedFitting",[]);
+    this.facade.updateLocalStorage("replaceFittingUpdate",[]);
   }
 
   private initializeSystem(selectedSystem: any) {
@@ -321,6 +241,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+     
     ];
 
     const panelStates = [
@@ -341,6 +262,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       this.fittingsList$ = of([]);
       this.fittingsList = [];
     }
+
+   
   }
 
   updateState() {

@@ -49,6 +49,7 @@ export interface IManageModePanelFrameFacade {
   getFittings(systemName: string, categoryName: string): Item[];
 
   getLocalStorageUpdate(): Observable<string>;
+  getLocalStorageUpdateForcopiedFitting(): Item[];
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(

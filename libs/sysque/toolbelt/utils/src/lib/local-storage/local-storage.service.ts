@@ -21,5 +21,18 @@ export class LocalStorageService {
     
   }
 
+  updateDispatchLocalStorage(key: string, newValue: any) {
+    const oldValue = localStorage.getItem(key);
+    localStorage.setItem(key, JSON.stringify(newValue));
+  
+    const storageEvent = new StorageEvent('storage', {
+      key: key,
+      oldValue: oldValue,
+      newValue: JSON.stringify(newValue)
+    });
+  
+    window.dispatchEvent(storageEvent);
+  }
+
 
 }

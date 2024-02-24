@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, HostListener, Inject, Input, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, HostListener, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -19,6 +19,7 @@ import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-st
 import { PasteFittingInfo } from '../../models/paste-fitting-info';
 import { SystemCategories } from '../../models/system-categories';
 import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info';
+import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 
 
 @Component({
@@ -36,7 +37,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   @Output() pasteError: EventEmitter<string> = new EventEmitter<string>();
   @Output() showDuplicateError: EventEmitter<CopyPasteFittingStatusInfo[]> = new EventEmitter<CopyPasteFittingStatusInfo[]>();
    sourceState: SysqueElectricalState = new SysqueElectricalState();
- 
+ replaceFitting:CopyPasteFittingStatusInfo [] = [];
   categoryList$: Observable<TabDescription[]>;
   fittingsList$: Observable<Item[]>;
   systemInfo$: Observable<SystemInfo[]>;
@@ -59,11 +60,11 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   destSystem: string;
   warnigmsg: string = '';
   warningTitle: string = '';
-  selectedFitting: Item[] = [];
   showAlert = false;
   pasteinfo: PasteFittingInfo = new PasteFittingInfo();
   categories = SystemCategories.getSystemCategories().slice(2, 7);
   ifExists: boolean = false;
+  @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade,
   public messageHandler: DotNetRequestMessageService,
   public localStorageService: LocalStorageService) {}
@@ -115,13 +116,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     console.log(event);
     this.warnigmsg = '';
     this.sourceState = this.facade.getManageModeSourceState();
-    this.selectedFitting = [];
     if (this.validatePasteScenario(this.state, this.sourceState) === false) {
       this.pasteError.emit(this.warnigmsg);
     } else {
       this.checkIfExists();
       if (!this.ifExists) {
-        this.onPasteEventLogic();
+        this.onPasteEventLogic(this.replaceFitting);
       }
     }
   }
@@ -129,29 +129,53 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   onReplaceStatus(event: boolean[]) {
     this.replace = event[0];
     this.replaceAll = event[1];
-    this.messageHandler.sendRequest('UpdateReplaceStatus', [this.replace, this.replaceAll]);
-    this.onPasteEventLogic();
-  }
+      
+    this.localStorageService.updateDispatchLocalStorage('duplicateFittingUpdate', true);
     
-  updateFittingList(e: Item) {
-    debugger;
-    this.selectedFitting.push(e);
-    this.facade.updateLocalStorage('srcFitting', this.selectedFitting);
+    this.replaceFitting =this.localStorageService.getStorage('replaceFittingUpdate');
+    if( this.replaceFitting.length>0 )
+    {
+    this.onPasteEventLogic(this.replaceFitting);
+    }
+    
   }
+ removeFitting(item: Item) {
+ debugger;
+  const index = this.pasteinfo.FItem.findIndex((i) => i.name === item.name);
+    if (index !== -1) {
+      this.pasteinfo.FItem.splice(index, 1);
+      this.categoryScope.resetStyle(item,true);
+     const srcCopied= this.localStorageService.getStorage('srcCopiedFitting');
+      const srcCopiedIndex = srcCopied.findIndex((i) => i.name === item.name);
+      if (srcCopiedIndex !== -1) {
+        srcCopied.splice(srcCopiedIndex, 1);
+      }
+      this.facade.updateLocalStorage('srcCopiedFitting', srcCopied);
+      this.localStorageService.updateDispatchLocalStorage('duplicateFittingUpdate', true);
+    }
+ }
   
-  onPasteEventLogic() {
-    debugger;
-    this.messageHandler.sendRequest('ExecutePaste');
+  onPasteEventLogic(replaceFitting:CopyPasteFittingStatusInfo[]) {
+    const item: Item[] = [];
+    this.facade.updateLocalStorage('pasteFitting', false);
+    this.messageHandler.sendRequest('ExecutePaste',[replaceFitting]);
    
+   const list= replaceFitting.filter((fitting) => {
+      fitting.isReplace = true;
+    });
+list.forEach((fitting) => {
+ this.pasteinfo.FItem.filter(() => list.includes(fitting));});
     this.state.fittingList.push(...this.pasteinfo.FItem);
   this.updateState();
-  this.facade.saveChanges(GlobalConstants.DestManage2Docked)
-    // this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
+
     this.systemInfo$ = of(  this.state.systemList);
     this.categoryList$ = of(  this.state.categoryList);
     this.fittingsList =   this.state.fittingList;
     this.fittingsList$ = of(  this.state.fittingList);
-    this.selectedFitting = [];
+    this.categoryScope.resetStyle(item[0],false);
+    this.facade.updateLocalStorage('pasteFitting', true);
+    this.facade.updateLocalStorage('srcCopiedFitting', []);
+    this.facade.updateLocalStorage('replaceFittingUpdate', []);
   }
   
   private validatePasteScenario(destState: SysqueElectricalState, sourceState: SysqueElectricalState): boolean {
@@ -183,7 +207,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.pasteinfo.DestSystemName = this.state.selectedSystem;
     this.pasteinfo.SrcCategory = this.sourceState.selectedCategory;
     this.pasteinfo.DestCategory = this.state.selectedCategory;
-    this.pasteinfo.FItem = this.localStorageService.getStorage('srcFitting');
+    this.pasteinfo.FItem = this.localStorageService.getStorage('srcCopiedFitting');
     if (this.categories.includes(SystemCategories[this.pasteinfo.SrcCategory])) {
       const response = this.messageHandler.sendRequest('CheckClearanceType');
       if (!response) {
@@ -206,6 +230,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
      
       this.showDuplicateError.emit(replaceResponse);
      
+    }
+    else{
+      this.ifExists = false;
     }
   }
   onRightClick(e: MouseEvent) {
@@ -232,6 +259,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.categoryList$ = of([]);
+ 
   }
 
   private initializeSystem(selectedSystem: any) {

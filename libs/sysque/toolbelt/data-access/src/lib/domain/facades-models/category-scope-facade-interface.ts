@@ -17,6 +17,8 @@ export interface ICategoryScopeFacade {
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];
     setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes;
     getLocalStorageUpdateForManageDest(): void;
+    updateLocalStorage(key:string,value:any): void
+    getLocalStorageUpdateForCopiedFitting(): string[]
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

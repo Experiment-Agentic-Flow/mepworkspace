@@ -24,6 +24,10 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
     }
+    updateLocalStorage(key:string,value:any): void {
+         this.localStorageService.updateStorage(key, value);
+    }
+
 
     menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any{
         return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName);
@@ -47,5 +51,9 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
     getLocalStorageUpdateForManageDest(): void {
         this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
+    }
+
+    getLocalStorageUpdateForCopiedFitting(): string[] {
+       return this.localStorageService.getStorage("copiedFitting");
     }
 }

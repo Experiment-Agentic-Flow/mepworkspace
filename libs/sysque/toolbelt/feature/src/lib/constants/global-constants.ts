@@ -221,6 +221,7 @@ export class GlobalConstants {
     public static DownloadLatestFitting: string = 'download latest fitting';
     public static SetAsDefault: string = 'set as default';
     public static RemoveDefault: string = 'remove default';
+    public static Copy : string = 'copy';
 
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
