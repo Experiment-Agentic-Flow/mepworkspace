@@ -1,7 +1,5 @@
-// https://dev-supply-chain.mepdevelopment.net/contractor/swagger/index.html
-
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import {
   BatchResponse,
   ContactResponseItem,
@@ -10,22 +8,18 @@ import {
   Relationship
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Observable } from 'rxjs';
-import { ContractorConfig } from '../config/contractor.config';
-
-
-const defaultVersion = 'v1';
+import { CONTRACTOR_BASE_URI } from "@hcworkspace/sxui/manage-contractors/tokens";
 
 @Injectable({
   providedIn: 'root'
 })
 export class ContractorService {
 
-  constructor(private httpClient: HttpClient, private config: ContractorConfig) {
-  }
+  constructor(@Inject(CONTRACTOR_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
 
   getContractorDetails(contractorIds: string[]): Observable<BatchResponse<ContactResponseItem>> {
     const body = { userIds: contractorIds };
-    const url = `${this.config.contractorURI}/${defaultVersion}/contacts`;
+    const url = `${this.baseUri}/v1/contacts`;
     return this.httpClient.post<BatchResponse<ContactResponseItem>>(url, body);
   }
 
@@ -34,10 +28,10 @@ export class ContractorService {
 
     distributorsBranches.forEach(distributorBranch => {
       const distributorId = distributorBranch.id;
-      const distributorRelationships = relationships.filter(x => x.relationship.distributor.id === distributorId);
+      const distributorRelationships = relationships?.filter(x => x.relationship.distributor.id === distributorId);
 
       distributorRelationships.forEach(relationship => {
-        const contractorDetail = contractorDetails.find(x => x.item.contractor.id === relationship.relationship.contractor.id);
+        const contractorDetail = contractorDetails?.find(x => x.item.contractor.id === relationship.relationship.contractor.id);
 
         if (contractorDetail !== undefined) {
           const contractor = new Contractor();

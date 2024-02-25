@@ -120,6 +120,7 @@
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
+      "@hcworkspace/hcui/closeout/tokens": ["libs/hcui/closeout/tokens.ts"],
       "@hcworkspace/hcui/content-provider/building-data/data-access": [
         "libs/hcui/content-provider/building-data/data-access/src/index.ts"
       ],
@@ -392,6 +393,9 @@
       "@hcworkspace/shared/estimating/custom-assemblies-new/model": [
         "libs/shared/estimating/custom-assemblies-new/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/tokens": [
+        "libs/shared/estimating/custom-assemblies-new/tokens.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
@@ -561,6 +565,7 @@
       "@hcworkspace/sxui/manage-contractors/data-access": ["libs/sxui/manage-contractors/data-access/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/feature": ["libs/sxui/manage-contractors/feature/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/model": ["libs/sxui/manage-contractors/model/src/index.ts"],
+      "@hcworkspace/sxui/manage-contractors/tokens": ["libs/sxui/manage-contractors/tokens.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],

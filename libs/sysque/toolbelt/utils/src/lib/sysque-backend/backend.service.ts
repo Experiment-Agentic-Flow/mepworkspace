@@ -14,7 +14,7 @@ import { ElectricalSettingsInformation } from 'libs/sysque/toolbelt/feature/src/
 import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
-import { MenuItemsFittingsConfig } from '../../../../data-access/src/lib/domain/menu-items-fittings-config';
+import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
 
 @Injectable({

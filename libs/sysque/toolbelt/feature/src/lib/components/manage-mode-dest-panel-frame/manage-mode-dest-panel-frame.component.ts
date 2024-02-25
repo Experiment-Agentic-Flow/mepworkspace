@@ -79,6 +79,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.defaultCategory = this.state.selectedCategory;
     this.state.selectedSystem = this.system;
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+    this.fittingsList$ = of(this.fittingsList);
   }
 
   ngOnInit(): void {
@@ -99,6 +100,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.getLocalStorageUpdate().subscribe((data) => {
       if (data === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
         this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+        this.fittingsList$ = of(this.fittingsList);
       }
     });
    }
@@ -290,11 +292,15 @@ list.forEach((fitting) => {
       }
 
     });
-    this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
-    this.fittingsList.forEach(item => {
-      item.tooltipItems = this.facade.getTooltipItemInfo(item);
+    this.fittingsList$ = of(this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory));
+    this.state.fittingList = [];
+    this.fittingsList$.subscribe((data) => {
+      data.forEach((item) => {
+        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        this.state.fittingList.push(item);
+      });
+      this.fittingsList = this.state.fittingList;
     });
-    this.state.fittingList = this.fittingsList;
     this.updateState();
   }
 
