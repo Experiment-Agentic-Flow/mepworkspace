@@ -134,7 +134,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         const searchConfigs = isFavouritesNewUX
           ? this.favoriteListsSearchConfigFactory
               .getSearchConfig(
-                selectedEstimate.industry,
+                selectedEstimate.region,
                 Object.values(Catalog).filter(
                   (value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary
                 )
@@ -147,7 +147,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         return searchConfigs;
       })
     );
-    this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
     this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;

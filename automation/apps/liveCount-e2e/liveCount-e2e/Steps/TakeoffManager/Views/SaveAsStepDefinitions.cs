@@ -35,6 +35,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       _toastsPage = toastsPage;
     }
 
+    [Given(@"hidden the Count column from the user-defined view")]
     [Given(@"hidden the Count column from the Default view")]
     public void GivenHiddenTheCountColumnFromTheDefaultView()
     {
@@ -45,12 +46,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     public void ThenTheCountColumnIsStillHiddenFromTheDefaultView()
     {
       Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
-    }
-
-    [Then(@"the Edited text is displayed next to the Default view in the View Selector dropdown")]
-    public void ThenTheEditedTextIsDisplayedNextToTheDefaultViewInTheViewSelectorDropdown()
-    {
-      Assert.True(_takeoffManagerTablePage.IsEditedTagDisplayed());
     }
 
     [Then(@"the newly created view is selected in the View Selector dropdown, and the Count column is hidden")]
@@ -73,7 +68,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     [Then(@"the Save As option is disabled")]
     public void ThenTheSaveAsOptionIsDisabled()
     {
-      Assert.False(_takeoffManagerTablePage.IsSaveViewOptionEnabled());
+      Assert.False(_takeoffManagerTablePage.IsSaveAsOptionEnabled());
     }
 
     [Then(@"the view creation success toast is displayed, and the new view is available in the My Views list")]

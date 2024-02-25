@@ -1,12 +1,11 @@
 import { TestBed, getTestBed } from "@angular/core/testing";
-import { DistributorConfig } from "../config/distributor.config";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
 import { DistributorService } from "./distributor.service";
 import { Paginated, SearchedDistributor } from "@hcworkspace/shared/content/distributor/management/model";
+import { DISTRIBUTOR_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('DistributorService', () => {
   let injector: TestBed;
-  const config: DistributorConfig = <any>{};
   const uri = 'http://distributorUri';
 
   beforeEach(() => {
@@ -14,11 +13,10 @@ describe('DistributorService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         DistributorService,
-        { provide: DistributorConfig, useFactory: () => config }
+        { provide: DISTRIBUTOR_BASE_URI, useFactory: () => uri }
       ]
     });
 
-    config.distributorURI = uri;
     injector = getTestBed();
   });
 

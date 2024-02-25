@@ -18,7 +18,7 @@ import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assemb
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;

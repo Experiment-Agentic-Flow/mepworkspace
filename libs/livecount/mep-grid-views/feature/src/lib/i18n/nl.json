@@ -1,0 +1,36 @@
+{
+  "views": {
+    "viewOptions": "Opties bekijken",
+    "saveAs": "Opslaan als",
+    "deleteView": "Weergave verwijderen",
+    "discardChanges": "Wijzigingen ongedaan maken",
+    "saveChanges": "Wijzigingen opslaan"
+  },
+  "manageView": {
+    "saveNewView": "Nieuwe weergave opslaan"
+  },
+  "createView": {
+    "name": "Weergavenaam",
+    "enterName": "Weergavenaam invoeren",
+    "nameRequired": "Naam is vereist",
+    "saveView": "Weergave opslaan",
+    "cancel": "Annuleren"
+  },
+  "discardDialog": {
+    "discardChanges": "Wijzigingen ongedaan maken",
+    "alertMessage": "Weet u zeker dat u wijzigingen in de weergave '{{viewName}}' wilt weggooien? Dit kan niet ongedaan gemaakt worden.",
+    "cancel": "Annuleren"
+  },
+  "deleteDialog": {
+    "deleteView": "Weergave verwijderen",
+    "alertMessage": "Weet u zeker dat u de weergave '{{viewName}}' wilt verwijderen? Dit kan niet ongedaan gemaakt worden.",
+    "cancel": "Annuleren",
+    "viewDeleted": "Uw weergave '{{viewName}}' is verwijderd."
+  },
+  "viewSelector": {
+    "label": "Weergaves",
+    "edited": "Bewerkt",
+    "systemViews": "Applicatieweergaven",
+    "myViews": "Mijn weergaves"
+  }
+}

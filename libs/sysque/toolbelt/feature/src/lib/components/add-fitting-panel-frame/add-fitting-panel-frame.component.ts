@@ -49,6 +49,7 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
     this.fittingsList$ = of(this.addFittingState.fittingList)
     this.categoryList$ = of(this.addFittingState.categoryList)
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+    this.fittingsList$ = of(this.fittingsList);
   }
 
   ngOnInit(): void {
@@ -117,11 +118,15 @@ export class AddFittingPanelFrameComponent  implements OnInit,  AfterViewInit {
       }
 
     });
-    this.fittingsList = this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory);
-    this.fittingsList.forEach(item => {
-      item.tooltipItems = this.facade.getTooltipItemInfo(item);
+    this.fittingsList$ = of(this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory));
+    this.addFittingState.fittingList = [];
+    this.fittingsList$.subscribe((data) => {
+      data.forEach((item) => {
+        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        this.addFittingState.fittingList.push(item);
+      });
+      this.fittingsList = this.addFittingState.fittingList;
     });
-    this.addFittingState.fittingList = this.fittingsList;
     this.updateState();
   }
 

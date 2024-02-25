@@ -71,9 +71,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.system = this.state.selectedSystem;
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList$ = of(this.state.fittingList);
     this.defaultCategory = this.state.selectedCategory;
     this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+    this.fittingsList$ = of(this.fittingsList);
   }
 
   ngOnInit(): void {
@@ -174,11 +174,15 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       }
 
     });
-    this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
-    this.fittingsList.forEach(item => {
-      item.tooltipItems = this.facade.getTooltipItemInfo(item);
+    this.fittingsList$ = of(this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory));
+    this.state.fittingList = [];
+    this.fittingsList$.subscribe((data) => {
+      data.forEach((item) => {
+        item.tooltipItems = this.facade.getTooltipItemInfo(item);
+        this.state.fittingList.push(item);
+      });
+      this.fittingsList = this.state.fittingList;
     });
-    this.state.fittingList = this.fittingsList;
     this.updateState();
   }
 
@@ -200,7 +204,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   handleContextMenuItem(item: string) {
     const scope = this.isSystemSource
       ? GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE
-      : GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE;
+      : GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE;
     this.facade.updateLocalStorage('scope', scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {

@@ -10,7 +10,7 @@ import { ManageListComponent } from './manage-list.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('ManageListComponent', () => {
   let component: ManageListComponent;

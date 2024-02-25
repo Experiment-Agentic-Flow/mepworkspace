@@ -6,7 +6,7 @@ import { InjectionToken } from "@angular/core";
 import { BehaviorSubject, Observable } from "rxjs";
 import { Item } from "../item";
 import { TooltipItem } from "../tooltip-item";
-import { MenuItemsFittingsConfig } from "../menu-items-fittings-config";
+import { MenuItemsFittingsConfig } from "../../../../../feature/src/lib/models/menu-items-fittings-config";
 import { FittingDefaultReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-default-return-codes";
 
 export interface ICategoryScopeFacade {

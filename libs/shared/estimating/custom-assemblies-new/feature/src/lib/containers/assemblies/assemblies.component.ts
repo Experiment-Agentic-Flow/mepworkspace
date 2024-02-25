@@ -11,7 +11,6 @@ import { ListCategories, SplitterConfig } from '@hcworkspace/shared/estimating/c
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
-import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { ListTreeComponent } from '../../components/list-tree/list-tree.component';
@@ -27,7 +26,6 @@ import { featureScopeFactory } from '../../transloco.scope';
     ListTreeComponent,
     AssembliesGridComponent,
     SharedEstimatingUserInterfaceIndustryToolbarModule,
-    SharedContentListManagementFeatureModule,
     AngularSplitModule,
     TranslocoDirective
   ],
