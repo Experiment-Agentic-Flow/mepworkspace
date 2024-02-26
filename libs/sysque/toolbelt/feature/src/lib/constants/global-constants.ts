@@ -28,12 +28,14 @@ export class GlobalConstants {
     public static SYSTEM_INFO: string = "systemInfo";
     public static DOCKED_SYSTEM_STATE: string = "dockedSystemState";
     public static ADD_FITTING_SYSTEM_STATE: string = "addFittingSystemState";
+    public static ADD_FITTING_INFO: string = "addToSystemResponse";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
     public static DOCKABLE_CIRCUIT: string =  'dockableCircuit'
+    public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
@@ -142,7 +144,30 @@ export class GlobalConstants {
     public static SPOOL_FITTINGS_LOCATION_LABEL: string = "Fittings Spool Tag Location";
     //#endregion
 
-
+    // add to system messages 
+    public static BACKUP_FAMILY: string = "Can't use backup family";
+    public static NOT_METRIC_FAMILY: string = "Please verify whether family is in Metric or not before adding";
+    public static NOT_IMPERIAL_FAMILY: string = "Please verify whether family is in Imperial or not before adding";
+    public static FILE_NOT_AVAILABLE: string = "File not available";
+    public static INTERNET_CONNECTION: string = "Connection to the internet is not detected and it is required";
+    public static ALREADY_EXIST: string = "This fitting is already present in selected system";
+    public static BUILDING_LAYOUT_TAB: string = "Please add content to 'BuildingLayout' tab";
+    public static ACCESORIES_CUSTOM_CONTENT_TAB: string = "Please add content to 'Accessories / CustomContent' tab";
+    public static ASSEMBLIES_TAB: string = "Please add content to 'Assemblies' tab";
+    public static CUSTOM_CONTENT_TAB: string = "Please add content to 'CustomContent' tab";
+    public static ACCESORIES_TAB: string = "Please add content to 'Accessories' tab";
+    public static CONDUIT_FIELD_FAB_TAB: string = "Please add content to 'Conduit/FieldFab' tab";
+    public static LADDER_CABLE_TRAY_TAB: string = "Please add content to 'Ladder Cable Tray' tab";
+    public static CLEARANCE_FITTINGS: string = "Clearance and non-Clearance type fittings/tray cannot be in the same system";
+    public static CHANNEL_CABLE_TRAY: string = "Please add content to 'Channel Cable Tray' tab";
+    public static WIRE_MESH_CABLE_TRAY: string = "Please add content to 'Wire Mesh Cable Tray / BusWay / WireWay' tab";
+    public static FAMILY_NOT_FOUND: string = "Family not found";
+    public static UPDATED_FAMILIES: string = "Please use updated families and try again";
+    public static ERROR: string = "Family cannot be null";
+    public static WRONG_TAB: string = "Please add content to the correct tab";
+    public static JUNCTION_BOX: string = "Please add only junction boxes to 'Accessories' tab.";
+    public static BUILDING_LAYOUT_FAMILY: string = "This is not valid building data family.";
+    //#endregion
 
     // System State Manager Keys
     public static Docked2Fitting: string = "FromDockedModeToAddFittingMode";

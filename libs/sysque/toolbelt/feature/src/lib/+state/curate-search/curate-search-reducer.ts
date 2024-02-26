@@ -23,31 +23,27 @@ export const initialCurateSearchState: CurateSearchState = {
     subProductTypes: [],
   },
 }
-   
 
 export const CurateSearchReducer = createReducer(
   initialCurateSearchState,
 
-on(showAddFittingResultPanelAction, (state, action) => ({
-  ...state,
-  showAddFittingResultPanel: action.mode,
-})),
+  on(showAddFittingResultPanelAction, (state, action) => ({
+    ...state,
+    showAddFittingResultPanel: action.mode,
+  })),
 
-on(searchForCurateSearchActionSuccess, (state, action) => ({
-  ...state,
-  curateSearchResult: addCurateSearchResult(state, action.response, action.resetIndex),
-  lastCurateSearchQuery: action.lastCurateSearchQuery,
+  on(searchForCurateSearchActionSuccess, (state, action) => ({
+    ...state,
+    curateSearchResult: addCurateSearchResult(state, action.response, action.resetIndex),
+    lastCurateSearchQuery: action.lastCurateSearchQuery,
 
-})),
+  })),
 
-on(getCurateSearchOptionsActionSuccess, (state, action) => ({
-  ...state,
-  curateSearchOptions: action.response,
+  on(getCurateSearchOptionsActionSuccess, (state, action) => ({
+    ...state,
+    curateSearchOptions: action.response,
 
-})),
-
-);
-
+  })));
 
 export function addCurateSearchResult(state: CurateSearchState, response: ResultInformation[], resetIndex: boolean): ResultInformation[] {
   var oldResult = state.curateSearchResult;
@@ -57,6 +53,3 @@ export function addCurateSearchResult(state: CurateSearchState, response: Result
   oldResult?.forEach(element => { response.push(element) });
   return response;
 }
-
-
-
