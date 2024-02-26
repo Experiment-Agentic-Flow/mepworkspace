@@ -2401,6 +2401,44 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  it('should replace the existing group in annotationGroups with the updated one, if it already exists', () => {
+    const newAnnotationGroup: AnnotationGroup = {
+      id: 'groupId1',
+      annotations: [],
+      drawingId: '222',
+      estimateId: '333',
+      estimateLineItemId: '999',
+    };
+    const currentState = {
+      annotationGroups: [
+        {
+          id: 'groupId1',
+          estimateLineItemId: 'takeoffId_1',
+          annotations: [],
+          description: null,
+        },
+        {
+          id: 'groupId2',
+          estimateLineItemId: 'takeoffId_1',
+          annotations: [],
+          description: null,
+        },
+      ],
+      currentAnnotation: {
+        id: '112',
+      },
+    } as AnnotationsState;
+
+    const action = annotationsActions.saveAnnotationGroupBySagaSuccess(newAnnotationGroup);
+
+    const result: AnnotationsState = annotationsReducer(currentState, action);
+
+    expect(result).toBeDefined();
+    expect(result.annotationGroups.length).toEqual(2);
+    expect(result.annotationGroups[1]).toEqual(newAnnotationGroup);
+    expect(result.currentAnnotation).toBeNull();
+  });
+
   it('should set the saved annotation in annotationGroups and currentAnnotation to null on saveAnnotationGroupBySagaSuccess', () => {
     const newAnnotationGroup: AnnotationGroup = {
       id: '111',

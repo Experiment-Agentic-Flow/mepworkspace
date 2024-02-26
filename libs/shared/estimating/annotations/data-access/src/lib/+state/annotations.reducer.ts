@@ -171,9 +171,12 @@ export function annotationsReducer(
     }
 
     case saveAnnotationGroupBySagaSuccess.type: {
+      //To allow for linking during takeoff
+      const annotationGroups = state.annotationGroups.filter((group) => group.id !== action.payload.id);
+
       state = {
         ...state,
-        annotationGroups: [...state.annotationGroups, action.payload],
+        annotationGroups: [...annotationGroups, action.payload],
         annotationsSaved: buildAnnotationsSaved([action.payload.id], action.payload.drawingId, []),
         currentAnnotation: null,
       };

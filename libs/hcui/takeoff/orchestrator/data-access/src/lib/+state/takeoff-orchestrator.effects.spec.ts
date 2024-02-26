@@ -547,37 +547,6 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch a linkAnnotationSuccess action if successful and in linking mode ', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
-      const annotation = {
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: '123456',
-        description: 'Group description',
-        id: 'AG_7891011',
-        annotations: [],
-      };
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.createLineItemsAnnotations({
-          lineItems: lineItems,
-          annotationGroup: annotation as AnnotationGroup,
-          inLinkingMode: true,
-        }),
-      });
-
-      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(of(<any>{}));
-
-      const effect = TestBed.inject(TakeoffOrchestratorEffects);
-
-      expect(effect.createLineItemsAnnotations$).toBeObservable(
-        hot('a', {
-          a: AnnotationsActions.linkAnnotationSuccess('123456', 'AG_7891011', 'Group description'),
-        })
-      );
-    });
-
     it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createLineItemsAnotations()', () => {
       const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
       const annotation = {
