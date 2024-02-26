@@ -1,11 +1,11 @@
 <div 
     *ngIf="{settings: inGroudProperties$ | async, opts: inGroudPropertiesOptions$ | async, calcValue: calculatedCd$ | async } as inGroudProperties">
     <div *ngIf="inGroudProperties.settings !== undefined && inGroudProperties.opts !== undefined && inGroudProperties.opts.depthOfLay.available">
-        <div class="correction-factor-container">
+        <div class="correction-factor-container" *transloco="let t">
             <div class="correction-factor-sub-container">
                 <div class="modus-text-input correction-factor-label-inputtext-container">
                     <div class="label-container">
-                        <label class="label-text-normal" style="line-height: 32px;">Depth of Lay (m)</label>
+                        <label class="label-text-normal" style="line-height: 32px;">{{t('cable.details.depthOfLay')}} (m)</label>
                     </div>
                     <div class="input-container medium"
                         [ngClass]="{'error' : checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay) === false }">
@@ -15,8 +15,7 @@
                             (keyup)="checkApplyBtnStatus()" />
                     </div>
                     <label *ngIf="!checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay)"
-                        class="sub-text error">Depth of Lay should be between
-                        {{inGroudProperties.opts.depthOfLay.minValue}} m and {{inGroudProperties.opts.depthOfLay.maxValue}} m</label>
+                        class="sub-text error">{{t('cable.details.errors.depthOfLay', {min: inGroudProperties.opts.depthOfLay.minValue, max: inGroudProperties.opts.depthOfLay.maxValue})}}</label>
                 </div>
 
                 <div class="modus-text-input correction-factor-label-inputtext-container">
@@ -37,8 +36,8 @@
                                 (change)="onUpdateOverrideCd(cd.value)" (keyup)="checkApplyBtnStatus()" />
                         </div>
                         <label *ngIf="!checkIfCdValid(cd.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"
-                            class="sub-text error">Overriden Cd should be between
-                            {{inGroudProperties.opts.overrideCd.minValue}} and {{inGroudProperties.opts.overrideCd.maxValue}}</label>
+                            class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cd', min: inGroudProperties.opts.overrideCd.minValue,
+                            max: inGroudProperties.opts.overrideCd.maxValue})}}</label>
                     </div>
                 </div>
 

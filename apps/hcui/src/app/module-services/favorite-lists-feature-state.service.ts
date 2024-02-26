@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Assembly, Component, ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
@@ -11,15 +11,19 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { switchMap } from 'rxjs/operators';
 import {
+  AssembliesContentProvider,
   DiscoveryNAContentProvider,
   DiscoveryUKContentProvider,
   ItemLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
+import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
+import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsFeatureStateService extends StateService {
   applicationSettings$: Observable<ApplicationSettings>;
-  componentProviders$: Observable<ContentProvider[]>;
+  assemblyProviders$: Observable<ContentProvider<Assembly>[]>;
+  componentProviders$: Observable<ContentProvider<Component>[]>;
   isUkLicense$: Observable<boolean>;
 
   constructor(
@@ -27,17 +31,15 @@ export class FavoriteListsFeatureStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+    private topazAssembliesSearchConfigFactory: TopazAssembliesSearchConfigFactory,
     private discoveryNAProvider: DiscoveryNAContentProvider,
     private discoveryUKProvider: DiscoveryUKContentProvider,
-    private itemLibraryProvider: ItemLibraryContentProvider
+    private itemLibraryProvider: ItemLibraryContentProvider,
+    private assembliesContentProvider: AssembliesContentProvider
   ) {
     super();
-
-    this.componentProviders$ = of([
-      this.discoveryNAProvider,
-      this.discoveryUKProvider,
-      this.itemLibraryProvider,
-    ]);
+    this.assemblyProviders$ = of([this.assembliesContentProvider]);
+    this.componentProviders$ = of([this.discoveryNAProvider, this.discoveryUKProvider, this.itemLibraryProvider]);
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
   }
@@ -55,9 +57,19 @@ export class FavoriteListsFeatureStateService extends StateService {
           : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
 
         if (isUKLicense) {
-          configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.UK));
+          configs.push(
+            ...[
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.UK),
+              this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.UK),
+            ]
+          );
         } else {
-          configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.NA));
+          configs.push(
+            ...[
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.NA),
+              this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.NA),
+            ]
+          );
         }
 
         industries.forEach((industry) => {

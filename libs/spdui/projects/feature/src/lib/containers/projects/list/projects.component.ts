@@ -2,14 +2,14 @@ import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/cor
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-    MEPToolbarItem,
-    defaultCreateToolbarItem,
-    defaultSelectToolbarItem,
+  MEPToolbarItem,
+  defaultCreateToolbarItem,
+  defaultSelectToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 
 @Component({
@@ -68,8 +68,7 @@ export class ProjectsComponent implements OnInit {
 
     if (this.isNoProjectSelected$.value) {
       this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
-    }
-    else {
+    } else {
       this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProject'));
     }
   }

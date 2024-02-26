@@ -1,15 +1,15 @@
 <div class="inst-method-container" *ngIf="{setting: instMethod$ | async, opts: instMethodOpts$ | async} as instMethod">
     <div class="inst-method-section-header" *ngIf="instMethod.opts !== undefined && instMethod.setting !== undefined">
-        <div class="inst-method-section-label-container">
-            <label class="inst-method-section-label-text">Installation Method</label>
+        <div class="inst-method-section-label-container" *transloco="let t">
+            <label class="inst-method-section-label-text">{{t('cable.details.installationMethod')}}</label>
         </div>
     </div>
 
     <div class="inst-method-content-container">
         <div class="details-section-dropdown-container" style="flex-direction: column;"
             *ngIf="instMethod.opts?.id !== undefined && instMethod.setting?.id !== undefined">
-            <div class="details-section-dropdown-header-container">
-                <label class="details-section-dropdown-header-label-text">Method</label>
+            <div class="details-section-dropdown-header-container" *transloco="let t">
+                <label class="details-section-dropdown-header-label-text">{{t(('cable.details.method'))}}</label>
             </div>
             <div class="inst-method-dropdown-position-container">
                 <div class="details-section-dropdown-container">
