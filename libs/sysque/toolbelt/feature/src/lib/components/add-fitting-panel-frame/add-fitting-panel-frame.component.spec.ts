@@ -12,6 +12,7 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
@@ -26,7 +27,8 @@ describe('AddFittingPanelFrameComponent', () => {
     resetManageState: jest.fn(),
     resetFittingModeState: jest.fn(),
     updateSystemList: jest.fn(),
-    selectSystems: jest.fn()
+    selectSystems: jest.fn(),
+    getFittings: jest.fn().mockReturnValue(of([]))
   };
   let mockSelectSystemFacade = {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
@@ -196,6 +198,23 @@ describe('AddFittingPanelFrameComponent', () => {
   
       expect(mockFacade.updateSystemList).toHaveBeenCalled();
       expect(mockFacade.selectSystems).toHaveBeenCalled();
+    });
+  });
+
+  it('should set default category and fitting list', (done) => {
+    const mockCategories = [{ tabName: "test",tabType: "test", isCustomContent: "true"}]; 
+    const mockFittings = [];
+    component.categoryList$ = of(mockCategories);
+    component.facade.getFittings = jest.fn().mockReturnValue(mockFittings);
+  
+    component.setDefaultCategoryAndFittingList();
+  
+    setTimeout(() => {
+      expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
+      expect(component.addFittingState.selectedCategory).toEqual(mockCategories[0].tabName);
+      expect(component.facade.getFittings).toHaveBeenCalledWith(component.addFittingState.selectedSystem, component.addFittingState.selectedCategory);
+      expect(component.addFittingState.fittingList).toEqual(mockFittings);
+      done();
     });
   });
 });

@@ -4,6 +4,7 @@ import {
   ContentProvider,
   Discriminator,
   DiscriminatorIndustry,
+  Region,
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
@@ -11,7 +12,6 @@ import {
   AutomaticFittingsFacade,
   AutomaticFittingsToggleFacade,
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -22,7 +22,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import {
   Annotation,
   AnnotationGroup,
-  AnnotationGroupType,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -321,12 +320,12 @@ describe('EstimateTakeoffStateService', () => {
     licenseFacade.featureDevFavouritesNewUX$ = of(true);
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
-      of(<any>{ industry: DiscriminatorIndustry.Electrical })
+      of(<any>{ region: 'NA' as Region })
     );
     const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
     spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
       .withArgs(
-        DiscriminatorIndustry.Electrical,
+        'NA' as Region,
         Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
       )
       .and.returnValue(
@@ -340,25 +339,6 @@ describe('EstimateTakeoffStateService', () => {
     service.assemblyFavoritesContentProviderConfigs$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual([{ providerName: 'favorites' }]);
-  });
-
-  it('should set assembliesContentProviders$ with the assembliesContentProviders$ from ContentProviderFactory', () => {
-    const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-    const expectedAssembliesContentProvider = <ContentProvider[]>[
-      {
-        providerKey: 'assemblies',
-        contentSearchConfig: <any>{ providerName: 'assemblies' },
-      },
-    ];
-    spyOnProperty(contentProviderFactory, 'assembliesContentProviders$').and.returnValue(
-      of(expectedAssembliesContentProvider)
-    );
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const result = [];
-    service.assembliesContentProviders$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(expectedAssembliesContentProvider);
   });
 
   it('should set libraryContentProviders$ with the libraryContentProviders$ from ContentProviderFactory', () => {

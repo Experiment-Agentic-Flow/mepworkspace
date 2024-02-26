@@ -23,6 +23,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
+  isSaveEditedAssembliesEnabled: boolean;
 
   private selectedEstimateId: string;
   private userId: string;
@@ -71,6 +72,8 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
         return isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
       })
     );
+
+    this.stateService.featureSaveEditedAssembly$.pipe(take(1)).subscribe((feature) => this.isSaveEditedAssembliesEnabled = feature);
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
       .pipe(take(1))

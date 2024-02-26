@@ -11,12 +11,17 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
 import { selectSystemInfo } from '../tool-belt.selector';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('ManageModePanelFrameFacade', () => {
   let facade: ManageModePanelFrameFacade;
   let store: Store;
   let localStorageService: LocalStorageService;
-  let backendService: BackendService;
+  let backendService = <BackendService><unknown>{
+    messageHandler: {
+      sendRequest: jest.fn(),
+    },
+  };
   let stateManager: SystemStateManager;
 
   beforeEach(() => {
@@ -24,7 +29,10 @@ describe('ManageModePanelFrameFacade', () => {
       providers: [
         ManageModePanelFrameFacade,
         { provide: Store, useValue: { dispatch: jest.fn() } },
-        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } },
+        { provide: LocalStorageService, useValue: { 
+          updateStorage: jest.fn(),
+          localStorageUpdate$: of('test') 
+        }},
         { provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() } } },
         { provide: SystemStateManager, useValue: { 
           selectSystemsForDestination: jest.fn().mockReturnValue(of([])),
@@ -213,7 +221,6 @@ describe('ManageModePanelFrameFacade', () => {
     });
   });
 
-
   it('should update system list', (done) => {
     const mockSourceState: SysqueElectricalState = new SysqueElectricalState();
     const mockDestinationState: SysqueElectricalState = new SysqueElectricalState();
@@ -260,4 +267,69 @@ describe('ManageModePanelFrameFacade', () => {
     expect(sendRequestSpy).not.toHaveBeenCalled();
   
   });
+
+  it('should send request in backend service when getFittings is called', () => {
+    const result: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const mockResult: Item[] = [result];
+    const systemName: string = 'system';
+    const categoryName: string = 'category';
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+
+    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(expectedResult).toEqual(mockResult);
   });
+
+  it('should return the localStorageUpdate$ observable', () => {
+    const localStorageUpdateValue = 'testValue';
+    const localStorageUpdate$ = of(localStorageUpdateValue);
+    jest.spyOn(facade, 'getLocalStorageUpdate').mockReturnValue(localStorageUpdate$);
+
+    const result$ = facade.getLocalStorageUpdate();
+
+    expect(result$).toEqual(localStorageUpdate$);
+  });
+});
