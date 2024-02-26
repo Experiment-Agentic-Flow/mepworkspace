@@ -50,6 +50,11 @@
   font-size: 18px;
 }
 
+#warningIcon {
+  color: #AB1F26;
+  font-size: 22px;
+}
+
 .info-container {
   display: flex;
   flex-direction: row;
@@ -71,4 +76,26 @@
 
 .margin-right-12 {
   margin-right: 12px;
+}
+
+#count {
+  margin-right: 15px;
+  font-family: 'Open Sans';
+  font-size: 12px;
+  font-weight: 400;
+}
+
+#warningMessage {
+  margin-right: 15px;
+  font-family: 'Open Sans';
+  font-size: 14px;
+  font-weight: 700;
+  color: #AB1F26;
+}
+
+.warning-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
 }

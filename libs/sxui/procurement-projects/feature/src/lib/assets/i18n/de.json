@@ -107,6 +107,10 @@
         "tooltip": "To edit a BOM line, select item(s) first",
         "text": "Edit"
       },
+      "moreActionsButton": {
+        "noItemSelected": "Select item(s) first",
+        "moreThenMax": "Select 100 items or less"
+      },
       "pricing": {
         "getPrice": "Preise erhalten",
         "selectToGetPrice": "To get prices, select item(s) first",
@@ -236,6 +240,7 @@
     "state": "State / Province"
   },
   "createBomFailure": "The BOM {{bomName}} was not successfully created",
+  "createBomSuccess": "The BOM {{bomName}} was successfully created",
   "updateBomLinesSuccess": "The bom lines were successfully updated",
   "updateBomLinesFailure": "Failed to update the bom lines",
   "updateBomLineSuccess": "The bom line was successfully updated",
@@ -262,6 +267,11 @@
     "allBomsTab": "All BOMs",
     "createNewTab": "Create New",
     "copyInfoMessage": "Select the BOM(s) to copy these items to.",
-    "createInfoMessage": "Create a new BOM from all slected items."
+    "createInfoMessage": "Create a new BOM from all slected items.",
+    "selectedBom": "BOM Selected",
+    "warningMessage": "A maximum of 10 BOMs can be selected",
+    "errorMessage": "Failed to copy items to bom",
+    "successMessageBoms": "Items successfully copied to selected BOMs.",
+    "successMessageBom": "Items successfully copied to BOM <b>{{bomName}}</b>."
   }
 }
