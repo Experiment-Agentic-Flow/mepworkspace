@@ -19,6 +19,7 @@ export * from './lib/server/annotation-domain/annotations/circle-annotation';
 export * from './lib/server/annotation-domain/annotations/common-annotation-props';
 export * from './lib/server/annotation-domain/annotations/dimension-annotation';
 export * from './lib/server/annotation-domain/annotations/freehand-highlighter-annotation';
+export * from './lib/server/annotation-domain/annotations/image-annotation';
 export * from './lib/server/annotation-domain/annotations/length-takeoff-annotation';
 export * from './lib/server/annotation-domain/annotations/line-highlighter-annotation';
 export * from './lib/server/annotation-domain/annotations/linked-view-annotation';

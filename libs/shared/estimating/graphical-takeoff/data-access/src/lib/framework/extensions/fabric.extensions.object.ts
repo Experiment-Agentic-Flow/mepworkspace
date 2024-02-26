@@ -13,6 +13,7 @@ export class FabricExtensionsObject {
           'baseStroke',
           'baseStrokeDashArray',
           'baseVertexStroke',
+          'connectFileId',
           'connectionIds',
           'counted',
           'detailScale',

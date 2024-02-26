@@ -1,14 +1,14 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_TYPE,
   FabricAnnotation,
   FabricObjectWith,
   MiscFabricGroupType,
+  MiscFabricType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -82,7 +82,7 @@ export default class Utilities implements OnDestroy {
     this.setObjectSelectionStyle(object);
 
     switch (object.type) {
-      case CANVAS_OBJECT_TYPE.circle: {
+      case AnnotationType.circle: {
         if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
           object.hasControls = !object.locked;
           object.hasRotatingPoint = !object.locked;
@@ -100,7 +100,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.amorphousVertex: {
+      case AnnotationType.amorphousVertex: {
         object.hasBorders = true;
         object.hasControls = false;
         object.lockRotation = true;
@@ -111,7 +111,8 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.rect: {
+      case AnnotationType.rectangle:
+      case AnnotationType.connectImage: {
         object.hasControls = object.hasBorders = !object.locked;
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
@@ -119,15 +120,15 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.group: {
+      case MiscFabricType.group: {
         object.hasControls = object.hasBorders = true;
         object.perPixelTargetFind = false;
         object.lockScalingX = false;
         object.lockScalingY = false;
         break;
       }
-      case CANVAS_OBJECT_TYPE.triangle:
-      case CANVAS_OBJECT_TYPE.polyVertex: {
+      case AnnotationType.triangle:
+      case MiscFabricType.polyVertex: {
         object.hasControls = false;
         object.lockRotation = true;
         object.lockScalingX = true;
@@ -137,7 +138,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.line: {
+      case AnnotationType.line: {
         object.lockRotation = true;
         object.lockScalingX = true;
         object.lockScalingY = true;
@@ -147,12 +148,12 @@ export default class Utilities implements OnDestroy {
         object.perPixelTargetFind = true;
         break;
       }
-      case CANVAS_OBJECT_TYPE.path: {
+      case AnnotationType.path: {
         object.hasControls = object.hasBorders = false;
         object.lockMovementY = object.lockMovementX = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.stickyNote: {
+      case AnnotationType.note: {
         object.hasControls = object.hasBorders = !object.locked;
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
@@ -160,7 +161,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.rectangleWorkspace: {
+      case AnnotationType.rectangularWorkspace: {
         object.hasControls = object.hasBorders = !object.locked;
         object.objectCaching = false;
         object.hasRotatingPoint = !object.locked;
@@ -170,7 +171,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.polygonWorkspace: {
+      case AnnotationType.polygonWorkspace: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -180,7 +181,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.polygon: {
+      case AnnotationType.polygon: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -204,7 +205,7 @@ export default class Utilities implements OnDestroy {
     object.selectable = this.canObjectBeSelected(object);
 
     // TODO: verify linked view by type?
-    if (object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
+    if (object.groupType === AnnotationGroupType.linkedView) {
       object.lockRotation = true;
       object.lockScalingX = true;
       object.lockScalingY = true;
