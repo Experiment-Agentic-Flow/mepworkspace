@@ -2,7 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/data-access/src/lib/domain/menu-items-fittings-config';
+import { MenuItemsFittingsConfig } from "../../models/menu-items-fittings-config";
 import { GlobalConstants } from '../../constants/global-constants';
 
 describe('CategoryScopeFacade', () => {
