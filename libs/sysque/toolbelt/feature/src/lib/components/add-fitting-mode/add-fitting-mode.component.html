@@ -22,6 +22,10 @@
 
     </div>
     <div class="done-scope">
+      <div style="margin-top: 10px; width: 370px;">
+        <sysque-alert class="info-bar" [alertType]="alertType" [message]="warningMessage" [isDissmisible]="true" [showAlertName]="true"
+          *ngIf="warningMessage" (closeButtonClicked)="onDismissClick()"></sysque-alert>
+      </div>
       <div class="ds-1">
         <div class="ds-2">
           <div class="ds-3">
