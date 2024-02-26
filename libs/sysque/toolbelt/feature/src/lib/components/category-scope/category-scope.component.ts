@@ -169,14 +169,22 @@ export class CategoryScopeComponent{
 
   setStyle(value:string,item: Item)
   {
-    this.copiedFitting=this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
     this.copiedFitting= [];
+    this.copiedFitting=this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
+   
     console.log("s_"+item.displayPosition+"-src");
     const img=document.getElementById("s_"+item.displayPosition+"-src");
+    const img1=document.getElementById("s_"+item.displayPosition+"-src-d");
    if(value=="copy")
     {
       this.copiedFitting.push("s_"+item.displayPosition);
-      img.style.border="1px solid red";
+    
+   
+      img.style.opacity="0.5";
+
+      
+      img.style.border="2px solid rgba(0, 0, 0, 0.22)";
+      img1.style.backgroundColor="#f3f3f3";
     }
     this.categoryFacade.updateLocalStorage("copiedFitting",this.copiedFitting);
     
@@ -187,24 +195,26 @@ export class CategoryScopeComponent{
     const fititng=this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
     if(cancel)
     {
-      fititng.findIndex((element)=>{
-        const pos=element.split("s_");
-        if(pos[1]==item.displayPosition)
-        {
-          fititng.splice(0,1);
-          this.categoryFacade.updateLocalStorage("copiedFitting",fititng);
-        }
-      });
+     const fIndex=fititng.findIndex(()=>"s_"+item.displayPosition);
+     fititng.splice(fIndex,1);
+     this.categoryFacade.updateLocalStorage("copiedFitting",fititng);
       const img=document.getElementById("s_"+item.displayPosition+"-src");
+      const img1=document.getElementById("s_"+item.displayPosition+"-src-d");
       img.style.border="none";
+      img1.style.backgroundColor="transparent";
+      img.style.opacity="unset";
       return;
     }
     else
     {
     
     fititng.forEach(element => {
-    const img=document.getElementById(element);
+    const img=document.getElementById(element+"-src");
+    const img1=document.getElementById(element+"-src-d");
+    
     img.style.border="none";
+    img1.style.backgroundColor="transparent";
+    img.style.opacity="unset";
     });
     this.categoryFacade.updateLocalStorage("copiedFitting",[]);
   

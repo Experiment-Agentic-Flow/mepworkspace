@@ -125,14 +125,26 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       if (!this.ifExists) {
         this.onPasteEventLogic(this.replaceFitting);
       }
+      // const srcCopied= this.localStorageService.getStorage('srcCopiedFitting');
+      // if(srcCopied.length>0){
+      //    this.onPasteEventLogic([]);
+      // }
     }
   }
 
-  onReplaceStatus(event: boolean[]) {
-    this.replace = event[0];
-    this.replaceAll = event[1];
-      
+  onReplaceStatus() {
     this.localStorageService.updateDispatchLocalStorage('duplicateFittingUpdate', true);
+    
+    this.replaceFitting =this.localStorageService.getStorage('replaceFittingUpdate');
+    if( this.replaceFitting.length>0 )
+    {
+    this.onPasteEventLogic(this.replaceFitting);
+    }
+    
+  }
+
+  onReplaceAllStatus() {
+    this.localStorageService.updateDispatchLocalStorage('duplicateFittingUpdate', false);
     
     this.replaceFitting =this.localStorageService.getStorage('replaceFittingUpdate');
     if( this.replaceFitting.length>0 )
@@ -158,6 +170,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
  }
   
   onPasteEventLogic(replaceFitting:CopyPasteFittingStatusInfo[]) {
+    debugger;
     const item: Item[] = [];
     this.facade.updateLocalStorage('pasteFitting', false);
     this.messageHandler.sendRequest('ExecutePaste',[replaceFitting]);
@@ -167,7 +180,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     });
 list.forEach((fitting) => {
  this.pasteinfo.FItem.filter(() => list.includes(fitting));});
-    this.state.fittingList.push(...this.pasteinfo.FItem);
+ this.pasteinfo.FItem.forEach((fitting) => {
+  if(this.state.fittingList.findIndex((i) => i.name === fitting.name) === -1){
+    this.state.fittingList.push(fitting);
+ }
+});
+   
   this.updateState();
 
     this.systemInfo$ = of(  this.state.systemList);
@@ -362,6 +380,7 @@ list.forEach((fitting) => {
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+     
     ];
 
     const panelStates = [
@@ -382,6 +401,9 @@ list.forEach((fitting) => {
       this.categoryList$ = of([]);
       this.fittingsList$ = of([]);
       this.fittingsList = [];
+    }
+    if (event && event.key== "replaceFittingUpdate" && event.newValue !== event.oldValue &&  event.newValue!=="[]") {
+      this.onPasteEventLogic(JSON.parse(event.newValue));
     }
   }
 
