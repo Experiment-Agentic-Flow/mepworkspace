@@ -457,7 +457,7 @@ describe('SystemPanelFrameComponent', () => {
           id: '123',
           isDefault: false,
           image: '',
-          isEnabled: false,
+          isDisabled: false,
           tooltipItems: [],
           name: 'Test Name',
           category: 'Test Category',

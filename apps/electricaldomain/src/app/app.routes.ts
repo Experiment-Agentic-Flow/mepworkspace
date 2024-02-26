@@ -13,7 +13,6 @@ import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/l
 import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
 import { CableOverviewComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-overview/cable-overview.component';
 import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
-import { CableOldComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.old.component';
 import { LoadConnectionComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
 import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
 import { LoadVoltageDropComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-voltage-drop/load-voltage-drop.component';
@@ -75,15 +74,6 @@ export const appRoutes: Route[] = [
       //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       //     menuType: menuType.home,
       //     menuItemIds: ['menuProjects'],
-    },
-    canActivate : [DesktopAccessTokenGuard]
-  },
-  {
-    path: 'cableold/:projectId/:cableId',
-    loadChildren: () => import('@hcworkspace/electricaldomain/cable/feature').then((m) => m.ElectricaldomainCableFeatureModule),
-    data: {
-      routeTranslationKey: 'cableold',
-      component: CableOldComponent
     },
     canActivate : [DesktopAccessTokenGuard]
   },

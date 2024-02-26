@@ -5,13 +5,14 @@ import { CableFacade, ComplianceRule, ComplianceRuleOptions } from '@hcworkspace
 import { Observable } from 'rxjs';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 
 defineCustomElements();
 
 @Component({
   selector: 'mep-cable-compliance-rule-ui',
   standalone: true,
-  imports: [CommonModule, MatChipsModule, MatIconModule],
+  imports: [CommonModule, MatChipsModule, MatIconModule, TranslocoDirective],
   templateUrl: './cable-compliance-rule.ui.html',
   styleUrls: ['./cable-compliance-rule.ui.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -21,7 +22,7 @@ export class CableComplianceRuleUi {
   complianceRules$: Observable<ComplianceRule | undefined>;
   complianceRulesOptions$: Observable<ComplianceRuleOptions | undefined>;
 
-  constructor(private cableFacade: CableFacade) {
+  constructor(private cableFacade: CableFacade, private tlService: TranslocoService) {
     this.complianceRulesOptions$ = cableFacade.fetchedComplianceRulesOptions$;
     this.complianceRules$ = cableFacade.complianceRules$;
   }
@@ -38,7 +39,8 @@ export class CableComplianceRuleUi {
     return false;
   }
 
-  getComplianceDesc(cmpRule: ComplianceRule, opts: ComplianceRuleOptions): string { return this.isCompliant(cmpRule, opts) ? "Compliant" : "Non Compliant"; }
+  getComplianceDesc(cmpRule: ComplianceRule, opts: ComplianceRuleOptions): string { return this.isCompliant(cmpRule, opts) ? this.tlService.translate("cable.details.compliant") : 
+                                                                                                                             this.tlService.translate("cable.details.nonCompliant"); }
 
   isConcealedInWall(opts: ComplianceRuleOptions): boolean {
     return opts.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203.available &&
@@ -61,19 +63,19 @@ export class CableComplianceRuleUi {
 
   compliesTo5226201Or5226204(cmpRule: ComplianceRule): boolean { return cmpRule.concealedInCeilingsOrFloorsComplianceRule.compliesTo5226201Or5226204; }
 
-  onCheckBox201_204(isChecked: boolean, cmpRule: ComplianceRule, opts: ComplianceRuleOptions): void { 
+  onCheckBox201_204(isChecked: boolean, cmpRule: ComplianceRule, opts: ComplianceRuleOptions): void {
     cmpRule.concealedInCeilingsOrFloorsComplianceRule.compliesTo5226201Or5226204 = isChecked;
     this.cableFacade.updateComplies201204(isChecked);
   }
 
-  onCheckBox202_203(isChecked: boolean, cmpRule: ComplianceRule, opts: ComplianceRuleOptions): void { 
-    cmpRule.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203 = isChecked; 
-    this.cableFacade.updateComplies202203(isChecked); 
+  onCheckBox202_203(isChecked: boolean, cmpRule: ComplianceRule, opts: ComplianceRuleOptions): void {
+    cmpRule.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203 = isChecked;
+    this.cableFacade.updateComplies202203(isChecked);
   }
 
-  onCheckBox204(isChecked: boolean, cmpRule: ComplianceRule, opts: ComplianceRuleOptions): void { 
+  onCheckBox204(isChecked: boolean, cmpRule: ComplianceRule, opts: ComplianceRuleOptions): void {
     cmpRule.concealedInWallsOrPartitionsComplianceRule.compliesTo5226204 = isChecked;
-    this.cableFacade.updateComplies204(isChecked); 
+    this.cableFacade.updateComplies204(isChecked);
   }
 
 }
