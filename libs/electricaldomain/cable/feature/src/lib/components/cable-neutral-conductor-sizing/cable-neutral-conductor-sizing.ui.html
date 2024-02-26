@@ -1,10 +1,10 @@
 <div *ngIf="{setting: neutralSizeConductor$ | async, opts: neutralSizeConductorOpts$ | async} as nsc">
-
+<ng-container *transloco="let t">
     <div class="neutral-size-container" *ngIf="nsc.opts.showReducedNeutralSizeSettings">
         <div class="details-section-header-container">
             <div class="details-section-header-label-icon-sub-container">
                 <div class="details-section-header-label-icon-container">
-                    <label class="details-section-header-label-text">Neutral Conductor Sizing</label>
+                    <label class="details-section-header-label-text">{{t('cable.details.neutralConductorSizing')}}</label>
 
                     <mat-icon id="neutralConductorSizingInfo" class="modus-icons details-section-help-icon" matTooltip="This is a tooltip"
                         matTooltipClass="large-tooltip">help
@@ -18,7 +18,7 @@
             <div class="details-section-dropdown-container" style="flex-direction: column;"
                 *ngIf="nsc.opts?.reducedNeutral !== undefined && nsc.setting?.reducedNeutral !== undefined && nsc.opts.reducedNeutral.available">
                 <div class="details-section-dropdown-header-container">
-                    <label class="details-section-dropdown-header-label-text">Method</label>
+                    <label class="details-section-dropdown-header-label-text">{{t('cable.details.method')}}</label>
                 </div>
                 <div class="details-section-dropdown-container">
                     <div class="details-section-dropdown-input-container">
@@ -35,7 +35,7 @@
             <div class="details-section-dropdown-container" style="flex-direction: column;"
                 *ngIf="nsc.opts?.reducedNeutralSizeId !== undefined && nsc.setting?.reducedNeutralSizeId !== undefined">
                 <div class="details-section-dropdown-header-container">
-                    <label class="details-section-dropdown-header-label-text">Size</label>
+                    <label class="details-section-dropdown-header-label-text">{{t('cable.details.size')}}</label>
                 </div>
                 <div class="details-section-dropdown-container">
                     <div class="details-section-dropdown-input-container"
@@ -54,5 +54,5 @@
             </div>
         </div>
     </div>
-
+</ng-container>
 </div>
