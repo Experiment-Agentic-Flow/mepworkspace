@@ -1,0 +1,67 @@
+import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
+import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Observable } from 'rxjs';
+import * as AutoRenameActions from './auto-rename.actions';
+import { Actions, ofType } from '@ngrx/effects';
+import * as AutoRenameSelectors from './auto-rename.selectors';
+
+/**
+ * `AutoRenameApiImpl` exposes auto rename state as defined by the API interface
+ *
+ * The state can be injected by using the AutoRenameApi abstract type it extends
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class AutoRenameApiImpl extends AutoRenameApi {
+  isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
+  autoRenameCancelled$: Observable<void>;
+  autoRenameCompleted$: Observable<void>;
+  snapshotSelectionStarted$: Observable<void>;
+  snapshotSelectionCancelled$: Observable<void>;
+
+  startAutoRename(activeDrawingImage: DrawingImage): void {
+    this.store.dispatch(AutoRenameActions.autoRenameStarted({ activeDrawingImage }));
+  }
+
+  cancelAutoRename(): void {
+    this.store.dispatch(AutoRenameActions.autoRenameCancelled());
+  }
+
+  snapshotTaken(coordinates: PatternSearchArea): void {
+    this.store.dispatch(AutoRenameActions.snapshotTaken({ coordinates }));
+  }
+
+  constructor(private store: Store, private actions$: Actions) {
+    super();
+    // This could be replaced with a status e.g. awaitingSnapshot
+    this.isAutoRenameSnapshotPanelOpen$ = this.store.select(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen);
+
+    // The event streams below are being used as a mechanism to propagate feature events without having to
+    // go through the component heirachy. For example when the "cancel" button is clicked in the panel we
+    // would need to propagate that event up to the container expose via an output. 
+    // 
+    // We could however declare state to represent these. 
+    // For example a "autoRenameStatus" that would have values such as: "started", "awaitingSnapshot", "completed" etc.
+    // The consumer would subscribe to this rename status and react accordngly and avoid the need to use the action stream.
+    this.autoRenameCancelled$ = this.actions$.pipe(
+      ofType(AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked)
+    );
+    this.autoRenameCompleted$ = this.actions$.pipe(ofType(AutoRenameActions.renameDrawingsSuccess));
+    this.snapshotSelectionStarted$ = this.actions$.pipe(
+      ofType(
+        AutoRenameActions.autoRenameStarted,
+        AutoRenameActions.drawingNameSnapshotAreaSelected,
+        AutoRenameActions.drawingNameSnapshotEditSelectionClicked,
+        AutoRenameActions.sheetNumberSnapshotAreaSelected,
+        AutoRenameActions.sheetNumberSnapshotEditSelectionClicked
+      )
+    );
+    this.snapshotSelectionCancelled$ = this.actions$.pipe(
+      ofType(AutoRenameActions.snapshotSelectionSnackbarCancelClicked)
+    );
+  }
+}

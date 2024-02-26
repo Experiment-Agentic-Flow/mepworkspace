@@ -33,7 +33,7 @@ import {
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutoCountReviewInGridComponent,
@@ -340,7 +340,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSerializer: AnnotationSerializer,
     private autocountFacade: AutocountFacade,
-    private autoRenameFacade: AutoRenameFacade,
+    private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
@@ -1025,7 +1025,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.showManualRenameDrawing = true;
         break;
       case RenameMenuOptions.AutoRename:
-        this.autoRenameFacade.autoRenameStarted({
+        this.autoRenameApi.startAutoRename({
           id: this.activeDrawing.id,
           name: this.activeDrawing.name,
           imageUrl: this.activeDrawing.pngPath,
@@ -1285,7 +1285,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
             break;
           }
           case this.toolsProvider.autoRenameDrawing.id: {
-            this.autoRenameFacade.snapshotTaken(patternSearchArea);
+            this.autoRenameApi.snapshotTaken(patternSearchArea);
             break;
           }
           case this.toolsProvider.customSymbolPoint.id: {
@@ -1563,34 +1563,34 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private prepareAutoRenameCancelled(): void {
-    this.autoRenameFacade.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    this.autoRenameApi.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.resetActiveTool();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
     });
   }
 
   private prepareAutoRenameCompleted(): void {
-    this.autoRenameFacade.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    this.autoRenameApi.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
       this.drawingsFacade.loadAll(this.selectedEstimateId);
     });
   }
 
   private prepareAutoRenameSnapshotAreaSelected(): void {
-    this.autoRenameFacade.snapshotAreaSelected$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    this.autoRenameApi.snapshotSelectionStarted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.activateAutoRenameDrawingTool();
     });
   }
 
   private prepareAutoRenameSnapshotSelectionCancelled(): void {
-    this.autoRenameFacade.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    this.autoRenameApi.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.resetActiveTool();
     });
   }
 
   private cancelAutoRename(): void {
     this.resetActiveTool();
-    this.autoRenameFacade.autoRenameCancelled();
+    this.autoRenameApi.cancelAutoRename();
   }
 
   private toggleDebugToolsPanel() {

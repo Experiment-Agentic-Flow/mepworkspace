@@ -1,5 +1,4 @@
 export * from './lib/config/auto-rename.config';
-export * from './lib/+state/auto-rename.facade';
 export * from './lib/+state/auto-rename-drawings-container.facade';
 export * from './lib/+state/auto-rename-snapshot-selection-panel.facade';
 export * from './lib/+state/auto-rename-drawings-selection.facade';
