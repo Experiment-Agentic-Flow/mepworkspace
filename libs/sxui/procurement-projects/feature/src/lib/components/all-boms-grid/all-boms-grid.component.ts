@@ -1,7 +1,7 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ViewChild } from "@angular/core";
 import { AllBomsGridConfig } from "./configuration/all-boms-grid-config";
 import { AllBomsGidColumnDefinition } from "./configuration/all-boms-grid-column-definition";
-import { MEPGridOptions, createScrollOptions, createSelectionOptions } from "@hcworkspace/shared/user-interface/mep-grid";
+import { MEPGridComponent, MEPGridOptions, createScrollOptions, createSelectionOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { filter, take } from "rxjs";
 import { TranslocoService } from "@ngneat/transloco";
@@ -15,6 +15,7 @@ import { ToastService } from "@hcworkspace/shared/legacy/utils-common";
   providers: [AllBomsGridConfig, AllBomsGidColumnDefinition]
 })
 export class AllBomsGridComponent implements OnInit {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedBomsCount: number;
   isBusy = false;
@@ -47,6 +48,9 @@ export class AllBomsGridComponent implements OnInit {
       showCheckBoxesMode: 'always',
       allowSelectAll: true,
     });
+
+    //event handler
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged;
   }
 
   setupDataSource(): void {
@@ -54,10 +58,14 @@ export class AllBomsGridComponent implements OnInit {
 
     this.loadAllBoms().then((boms) => {
       this.isBusy = false;
-
+      
       if(boms.length === 0) {
         this.gridOptions.noDataText = this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.noData');
       } else {
+        this.projectsFacade.selectedBom$.pipe(take(1)).subscribe((selectedBom) => {
+          boms = boms.filter((bom) => bom.id !== selectedBom.id);
+        });
+        
         this.gridOptions.dataSource = boms;
       }
     });
@@ -92,4 +100,8 @@ export class AllBomsGridComponent implements OnInit {
       });
     });
   }
+
+  onSelectionChanged = (event) => {
+    this.projectsFacade.selectedBoms(event.selectedRowsData || [])
+  };
 }

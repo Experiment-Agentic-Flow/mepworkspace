@@ -44,7 +44,29 @@
   bottom: 17px;
 }
 
+.margin-top-10 {
+  margin-top: 10px;
+}
+
+.theme-input {
+  border-radius: 4px;
+}
+
+:host ::ng-deep {
+  .dx-texteditor-input {
+    min-height: 32px !important;
+  }
+
+  .dx-state-hover {
+    border-color: #7D808D !important;
+  }
+}
+
 ::ng-deep .dx-placeholder {
   color: gray !important;
   font-size: 13px !important;
+}
+
+::ng-deep .dx-popup-wrapper .dx-popup-normal {
+  padding: 4px 0 !important;
 }

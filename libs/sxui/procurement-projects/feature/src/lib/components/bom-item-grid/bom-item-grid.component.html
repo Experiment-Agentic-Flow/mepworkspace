@@ -22,8 +22,7 @@
     </mep-edit-bom-line-dialog>
 
     <mep-copy-items-dialog
-      (close)="onCloseCopyDialogPopup()"
-      (copyCompleted)="onCopyCompleted()"
+      (closeEvent)="onCloseCopyDialogPopup($event)"
       [isPopUpVisible]="displayCopyDialog">
     </mep-copy-items-dialog>
 
@@ -96,12 +95,12 @@
 </ng-template>
 
 <ng-template #moreActionsMenu>
-  <div *transloco="let t; read: 'procurementProjects.projectDetails.bomGrid'">
+  <div #target *transloco="let t; read: 'procurementProjects.projectDetails.bomGrid'">
     <button 
       id="moreActionsBtn" 
       type="menu" 
       [matMenuTriggerFor]="actionsMenu" 
-      [disabled]="disabled | async"
+      [disabled]="disabled"
       class="theme-input-icon ticons ticons-more_vert action-icon">
     </button>
 
@@ -111,6 +110,12 @@
         <span id="copyText" class="menu-item-text">{{ t('copyItems')}}</span>
       </button>
     </mat-menu>
+
+    <dx-tooltip *ngIf="getMoreActionsBtnTooltip() as tooltip" [target]="target" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <div *dxTemplate="let data of 'content'">
+        <span>{{ tooltip }}</span>
+      </div>
+    </dx-tooltip>
   </div>
 </ng-template>
 

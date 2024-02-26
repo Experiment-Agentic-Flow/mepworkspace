@@ -27,9 +27,16 @@
           <span id="infoText">{{ t('copyInfoMessage') }}</span>
         </div>
 
-        <all-boms-grid></all-boms-grid>
+        <all-boms-grid #allBomsGrid></all-boms-grid>
 
         <div class="fx-layout-row fx-layout-align-end-center margins">
+          <div *ngIf="countOfselectedBoms > 10" class="warning-container">
+            <i id="warningIcon" class="ticons ticons-info_outline small-icon"></i>
+            <span id="warningMessage">{{ t('warningMessage') }}</span>
+          </div>
+          
+          <span id="count">{{ countOfselectedBoms }} {{ t('selectedBom') }}</span>
+
           <dxi-toolbar-item class="margin-right-12" toolbar="bottom" location="after">
             <button class="theme-button-outline" id="btnCancel" (click)="closePopUp()">
               {{ t('cancel') }}
@@ -37,7 +44,7 @@
           </dxi-toolbar-item>
 
           <dxi-toolbar-item toolbar="bottom" location="after">
-            <button class="theme-button-primary" id="btnCopy" [disabled]="isDisabled" type="submit">
+            <button class="theme-button-primary" id="btnCopy" [disabled]="countOfselectedBoms === 0 || countOfselectedBoms > 10" (click)="onCopyClick()">
               {{ t('copy') }}
             </button>
           </dxi-toolbar-item>
@@ -45,7 +52,7 @@
       </div>
 
       <div [ngClass]="{ 'hidden-data': allBomsTabActive }">
-        <add-new-bom></add-new-bom>
+        <add-new-bom #addNewBom (createEvent)="onCreateEvent($event)" (cancelEvent)="closePopUp()"></add-new-bom>
       </div>
     </div>
   </dx-popup>
