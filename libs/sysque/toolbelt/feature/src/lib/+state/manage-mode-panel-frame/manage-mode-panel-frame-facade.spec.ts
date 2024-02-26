@@ -277,7 +277,7 @@ describe('ManageModePanelFrameFacade', () => {
       displayPosition: '',
       position: '',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       specId: '',
       name: '',

@@ -17,7 +17,7 @@ export class PanelDialog implements PopupDialog {
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 613;
-    sysquePopupConfig.height = 444;
+    sysquePopupConfig.height = 450;
     sysquePopupConfig.componentTitle = "Apply Panel / Circuit ID";
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;

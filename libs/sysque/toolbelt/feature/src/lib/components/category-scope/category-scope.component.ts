@@ -9,6 +9,7 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-items-fittings-config';
 import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
+import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -122,11 +123,16 @@ export class CategoryScopeComponent {
       case GlobalConstants.SetAsDefault:
       case GlobalConstants.RemoveDefault: {
         this.setRemoveDefaultLogic($event, item, i);
-        if(this.key === 'src'){
-          this.categoryFacade.getLocalStorageUpdateForManageDest();
-        }
         break;
       }
+      case GlobalConstants.Enable:
+      case GlobalConstants.Disable: {
+        this.enableDisableFittingLogic($event, item, i);
+        break;
+      }
+    }
+    if(this.key === 'src'){
+      this.categoryFacade.getLocalStorageUpdateForManageDest();
     }
   }
 
@@ -177,7 +183,7 @@ export class CategoryScopeComponent {
 
   //#endregion
 
-  //#region Set/Remove default logic
+  //#region Set/Remove default & enable/disable logic
 
   setRemoveDefaultLogic($event, item: Item, i: number){
     if(!item.name || !this.defaultCategory || !this.selectedSystem){
@@ -197,11 +203,11 @@ export class CategoryScopeComponent {
         break;
       }
       case FittingDefaultReturnCodes.NoSystemDef:{
-        this.caseNoSystemDef();
+        this.caseNoSystemDefDefault();
         break;
       }
       case FittingDefaultReturnCodes.Error: {
-        this.caseError();
+        this.caseErrorDefault();
         break;
       }
     }
@@ -225,16 +231,59 @@ export class CategoryScopeComponent {
     this.dialogBody = itemName + GlobalConstants.BodyForUnavailableDefaultPosition;
   }
 
-  caseNoSystemDef(){
+  caseNoSystemDefDefault(){
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForNoSystemDef;
   }
 
-  caseError(){
+  caseErrorDefault(){
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForErrorDefaultPosition;
+  }
+
+  //#endregion
+
+  //#region Enable/Disable logic
+
+  enableDisableFittingLogic($event, item: Item, i: number){
+    if(!item.name || !this.defaultCategory || !this.selectedSystem){
+      return;
+    }
+    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem };
+    const result: FittingEnableDisableReturnCodes =  this.categoryFacade.enableDisableFitting(menuItemsFittingsConfig, item.name);
+    switch (result) {
+      case FittingEnableDisableReturnCodes.Enable:
+      case FittingEnableDisableReturnCodes.Disable: {
+        this.casesEnableOrDisable();
+        break;
+      }
+      case FittingEnableDisableReturnCodes.NoSystemDef:{
+        this.caseNoSystemDefEnableDisable();
+        break;
+      }
+      case FittingEnableDisableReturnCodes.Error: {
+        this.caseErrorEnableDisable();
+        break;
+      }
+    }
+  }
+
+  casesEnableOrDisable(){
+    this.updateFittingsList();
+  }
+
+  caseNoSystemDefEnableDisable(){
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
+    this.dialogBody = GlobalConstants.BodyForNoSystemDef;
+  }
+
+  caseErrorEnableDisable(){
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
+    this.dialogBody = GlobalConstants.BodyForErrorDisableEnablePosition;
   }
 
   //#endregion
