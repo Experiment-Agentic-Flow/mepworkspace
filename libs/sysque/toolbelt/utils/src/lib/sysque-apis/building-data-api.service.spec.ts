@@ -97,8 +97,6 @@ describe('BuildingDataApiService', () => {
     store = TestBed.inject(Store);
   });
 
- 
-
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
@@ -106,34 +104,29 @@ describe('BuildingDataApiService', () => {
   it('should get fitting data by query', async () => {
     service.apiDomain ="localhost";
     const mockQuery = new QueryParams();
-    service.GetFittingDataByQuery(mockQuery ,0, true, true).then((result) => {
+    service.GetFittingDataByQuery(mockQuery ,0, true).then((result) => {
       expect(result).toEqual(mockResponse.data.documents);
-     
     });
-
   });
 
   it('should get fitting data by query', async () => {
     service.apiDomain ="localhost";
     const mockQuery = new QueryParams();
-    service.GetFittingDataByQuery(mockQuery ,0, true, false).then((result) => {
+    service.GetFittingDataByQuery(mockQuery ,0, false).then((result) => {
       expect(result).toEqual(mockResponse.data.documents);
-     
     });
-
   });
 
   it('should get fitting data by query', async () => {
     service.apiDomain ="localhost";
     const mockQuery = new QueryParams();
-    service.GetFittingDataByQuery(mockQuery ,0, false, false).then((result) => {
+    service.GetFittingDataByQuery(mockQuery ,0, false).then((result) => {
       expect(result).toEqual(mockResponse.data.documents);
      
     });
 
   });
 
-  
   it('should return the correct sizes when fittingSize.decSizes is not null', async () => {
     const fittingEntryId = 123;
     const mockResponse = {
@@ -151,8 +144,6 @@ describe('BuildingDataApiService', () => {
     expect(result).toEqual(expectedSizes);
   });
 
-
-
   it('should return the correct sizes when fittingSize.decSizes is not null', async () => {
     const fittingEntryId = 123;
     const mockResponse = {
@@ -169,7 +160,6 @@ describe('BuildingDataApiService', () => {
 
     expect(result).toEqual(expectedSizes);
   });
-
 
   it('should remove the specified character from the end of the string', () => {
     const inputString = 'helloooo';
@@ -191,8 +181,6 @@ describe('BuildingDataApiService', () => {
     expect(result).toEqual(expectedString);
   });
 
-
-
   it('should return an empty string when the input string is an empty string', () => {
     const inputString = '';
     const charToRemove = 'o';
@@ -202,6 +190,4 @@ describe('BuildingDataApiService', () => {
 
     expect(result).toEqual(expectedString);
   });
-
-
 });

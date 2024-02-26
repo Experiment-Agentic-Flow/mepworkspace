@@ -368,11 +368,11 @@ describe('EstimatesFacade', () => {
   it('editEstimate should dispatch EditEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
 
-    facade.editEstimate(<Estimate>{ id: '1' });
+    facade.editEstimate(<Estimate>{ id: '1' }, true);
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' } }));
+    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' }, removeFromActiveEstimates: true},));
   });
 
   it('selectEstimate should dispatch a selectEstimate action', () => {
