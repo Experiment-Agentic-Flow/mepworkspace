@@ -28,12 +28,14 @@ export class GlobalConstants {
     public static SYSTEM_INFO: string = "systemInfo";
     public static DOCKED_SYSTEM_STATE: string = "dockedSystemState";
     public static ADD_FITTING_SYSTEM_STATE: string = "addFittingSystemState";
+    public static ADD_FITTING_INFO: string = "addToSystemResponse";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
     public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
     public static DOCKABLE_CIRCUIT: string =  'dockableCircuit'
+    public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
@@ -150,7 +152,30 @@ export class GlobalConstants {
     public static SELECTED_TAG_WRONG_CATEGORY: string = "Selected Tag is not of the Correct Category.";
     //#endregion
 
-
+    // add to system messages 
+    public static BACKUP_FAMILY: string = "Can't use backup family";
+    public static NOT_METRIC_FAMILY: string = "Please verify whether family is in Metric or not before adding";
+    public static NOT_IMPERIAL_FAMILY: string = "Please verify whether family is in Imperial or not before adding";
+    public static FILE_NOT_AVAILABLE: string = "File not available";
+    public static INTERNET_CONNECTION: string = "Connection to the internet is not detected and it is required";
+    public static ALREADY_EXIST: string = "This fitting is already present in selected system";
+    public static BUILDING_LAYOUT_TAB: string = "Please add content to 'BuildingLayout' tab";
+    public static ACCESORIES_CUSTOM_CONTENT_TAB: string = "Please add content to 'Accessories / CustomContent' tab";
+    public static ASSEMBLIES_TAB: string = "Please add content to 'Assemblies' tab";
+    public static CUSTOM_CONTENT_TAB: string = "Please add content to 'CustomContent' tab";
+    public static ACCESORIES_TAB: string = "Please add content to 'Accessories' tab";
+    public static CONDUIT_FIELD_FAB_TAB: string = "Please add content to 'Conduit/FieldFab' tab";
+    public static LADDER_CABLE_TRAY_TAB: string = "Please add content to 'Ladder Cable Tray' tab";
+    public static CLEARANCE_FITTINGS: string = "Clearance and non-Clearance type fittings/tray cannot be in the same system";
+    public static CHANNEL_CABLE_TRAY: string = "Please add content to 'Channel Cable Tray' tab";
+    public static WIRE_MESH_CABLE_TRAY: string = "Please add content to 'Wire Mesh Cable Tray / BusWay / WireWay' tab";
+    public static FAMILY_NOT_FOUND: string = "Family not found";
+    public static UPDATED_FAMILIES: string = "Please use updated families and try again";
+    public static ERROR: string = "Family cannot be null";
+    public static WRONG_TAB: string = "Please add content to the correct tab";
+    public static JUNCTION_BOX: string = "Please add only junction boxes to 'Accessories' tab.";
+    public static BUILDING_LAYOUT_FAMILY: string = "This is not valid building data family.";
+    //#endregion
 
     // System State Manager Keys
     public static Docked2Fitting: string = "FromDockedModeToAddFittingMode";
@@ -192,6 +217,30 @@ export class GlobalConstants {
     public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
     public static rootPath: string= 'rootPath'
     public static SelectionExists: string = 'SelectionExists'
+    public static DownloadFitting: string = 'DownloadFitting'
+    public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
+    public static EnableDisableFitting: string = 'EnableDisableFitting'
+    public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
+    public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
+    public static OnApplyShortcutsClick: string = 'OnApplyShortcutsClick'
+    public static LoadSystemModifiersKeys: string = 'LoadSystemModifiersKeys'
+    public static LoadSystem: string = 'LoadSystem'
+    public static OnImportClick: string = 'OnImportClick'
+    public static OnBrowseClick: string = 'OnBrowseClick'
+    public static ChangeHeight: string = 'ChangeHeight'
+    public static OnApplyButtonClick: string = 'OnApplyButtonClick'
+    public static OnToolBeltItemClick: string = 'OnToolBeltItemClick'
+    public static ShowWindow: string = 'ShowWindow'
+    public static OnCloseWindow: string = 'OnCloseWindow'
+    public static OnClosePopupAction: string = 'OnClosePopupAction'
+    public static GetCurateGroups: string = 'GetCurateGroups'
+    public static GetInstallTypes: string = 'GetInstallTypes'
+    public static GetManufacturers: string = 'GetManufacturers'
+    public static GetProductTypes: string = 'GetProductTypes'
+    public static GetSubProductTypes: string = 'GetSubProductTypes'
+    public static GetMaterialTypes: string = 'GetMaterialTypes'
+    public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
+    public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -203,6 +252,22 @@ export class GlobalConstants {
     public static Conduit : string = 'Conduit';
     public static FieldFabConduit: string = 'FieldFabConduit';
     
+    //Keys for right click menu options
+    public static DownloadLatestFitting: string = 'download latest fitting';
+    public static SetAsDefault: string = 'set as default';
+    public static RemoveDefault: string = 'remove default';
+    public static Enable: string = 'enable';
+    public static Disable: string = 'disable';
+
+    //Keys for messages
+    public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
+    public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
+    public static TitleForDefaultPosition: string = 'Setting default position';
+    public static BodyForUnavailableDefaultPosition: string = ' not available to set Default Position.';
+    public static BodyForNoSystemDef: string = 'No SystemDef available.';
+    public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
+    public static TitleForDisableEnablePosition: string = 'Enable/disable position';
+    public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
 }
 
 // map between routing and the dialog name

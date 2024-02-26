@@ -72,10 +72,10 @@ describe('ApplyPanelDataComponent', () => {
   });
 
   it('Should save data with update height', () => {
-    component.height = 490;
+    component.height = 500;
     component.saveData();
 
-    expect(component.height).toBe(490);
+    expect(component.height).toBe(500);
   });
 
   it('should call windowResize method of panelDataFacade and update height', () => {
@@ -123,7 +123,7 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.circuitCheck).toEqual([]);
     expect(component.isWarning).toBe(false);
     expect(getCircuitDataSpy).toHaveBeenCalled();
-    expect(windowResizeSpy).toHaveBeenCalledWith(440);
+    expect(windowResizeSpy).toHaveBeenCalledWith(450);
   });
 
   it('should getCircuitData and update circuitList when project and panel are selected', () => {
@@ -273,6 +273,20 @@ describe('ApplyPanelDataComponent', () => {
       AlertType.Warning
     );
   });
+  it('should handle storage event and show success alert when receiving success response', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.PANEL_DATA_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.Success),
+    });
+    const showSuccessAlertSpy = jest.spyOn(component, 'showSuccessAlert');
+  
+    // Act
+    component.handleStorageEvent(event);
+  
+    // Assert
+    expect(showSuccessAlertSpy).toHaveBeenCalled();
+  });
   it('should show structure selection required alert when receiving no selection response', () => {
     const response = JSON.stringify(PanelCircuitDataReturnCodes.NoSelection);
     const localStorageUpdateSpy = jest.spyOn(mockPanelDataFacade, 'localStorageUpdate');
@@ -339,14 +353,14 @@ describe('ApplyPanelDataComponent', () => {
     component.showSysqueAlert(message, AlertType.Warning);
 
     // Assert
-    expect(component.height).toBe(490);
+    expect(component.height).toBe(500);
     expect(component.warningMessage).toBe(message);
     expect(component.alertType).toBe(AlertType.Warning);
   });
 
   it('should resize window and clear warning message on dismiss click', () => {
     // Arrange
-    const alertHeight = 440;
+    const alertHeight =450;
     const windowResizeSpy = jest.spyOn(component, 'windowResize');
 
     // Act

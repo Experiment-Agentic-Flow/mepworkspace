@@ -11,6 +11,7 @@
   <div id="symbol-points-content" *ngIf="hasItemsDataSource; else showNoItems">
     <section *transloco="let t; read: 'symbolPoints'">
       <dx-list
+        #symbolPointList
         id="symbolPointsList"
         [dataSource]="dataSource"
         [searchEnabled]="true"

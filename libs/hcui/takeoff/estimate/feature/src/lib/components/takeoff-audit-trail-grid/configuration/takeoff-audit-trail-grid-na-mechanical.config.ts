@@ -28,7 +28,7 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
     });
     this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
       this.isEditAssemblyAfterTOEnabled = enabled;
-    });    
+    });
   }
 
   private getGridColumns() {
@@ -36,6 +36,7 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
+      this.columnDefinitions.installationType,
       this.columnDefinitions.manufacturer,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
@@ -60,10 +61,10 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
         key: Catalog.BuildingData,
         translation: this.translocoService.translate(`source.${Catalog.BuildingData}`),
       },
-      { key: Catalog.Custom, 
-        translation: !this.isEditAssemblyAfterTOEnabled 
-          ? this.translocoService.translate(`source.${Catalog.Custom}`) 
-          : this.translocoService.translate(`source.EstimateItems`),       
+      { key: Catalog.Custom,
+        translation: !this.isEditAssemblyAfterTOEnabled
+          ? this.translocoService.translate(`source.${Catalog.Custom}`)
+          : this.translocoService.translate(`source.EstimateItems`),
         },
       {
         key: Catalog.ItemLibrary,
@@ -79,10 +80,14 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
       },
       {
         key: Catalog.CustomAssembly,
-        translation: !this.isEditAssemblyAfterTOEnabled 
-          ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`) 
-          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`)              
-      },      
+        translation: !this.isEditAssemblyAfterTOEnabled
+          ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`)
+          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`)
+      },
+      {
+        key: Catalog.TopazComponent,
+        translation: this.translocoService.translate(`source.${Catalog.TopazComponent}`),
+      },
     ];
     return sourceFilterValues;
   }

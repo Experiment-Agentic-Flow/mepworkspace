@@ -13,6 +13,7 @@ import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffEffects } from './library-takeoff.effects';
 import { LibraryTakeoffState, initialState } from './library-takeoff.reducer';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('LibraryTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -297,9 +298,9 @@ describe('LibraryTakeoffEffects', () => {
         laborHours: 1.123,
         laborQuantity: 100,
         laborValues: {
-          NECANormal: 5.0,
-          NECADifficult: 6.0,
-          NECAVeryDifficult: 7.0,
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0,
         },
       };
       actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
@@ -313,9 +314,9 @@ describe('LibraryTakeoffEffects', () => {
           labor: 1.123,
           laborQuantity: 100,
           laborValues: {
-            NECANormal: 5.0,
-            NECADifficult: 6.0,
-            NECAVeryDifficult: 7.0,
+            [LaborUnits.NECANormal]: 5.0,
+            [LaborUnits.NECADifficult]: 6.0,
+            [LaborUnits.NECAVeryDifficult]: 7.0,
           },
         })
       );
@@ -329,6 +330,7 @@ describe('LibraryTakeoffEffects', () => {
         contentCatalog: 'catalog',
         availableSizes: [{ size: '1x1', unitPrice: 1, laborHours: 0 }],
         itemSize: '1x1',
+        installationType: 'installation-type'
       } as LibraryTakeoffState;
 
       const storeMock = TestBed.inject(MockStore);
@@ -347,6 +349,9 @@ describe('LibraryTakeoffEffects', () => {
               catalog: 'catalog',
               sizeString: '1x1',
               sizes: ['1x1'],
+              componentProperties: {
+                installationType: 'installation-type'
+              }
             },
           } as any)
         )

@@ -15,10 +15,6 @@ describe('MultipleSelectionService', () => {
       nextTakeoff$: EMPTY,
     });
 
-    stateService = MockService(StateService, {
-      canSelectMultipleAnnotationGroups$: EMPTY,
-    });
-
     TestBed.configureTestingModule({
       providers: [
         MultipleSelectionService,
@@ -31,7 +27,6 @@ describe('MultipleSelectionService', () => {
   describe('canSelectMultipleAnnotationGroups$', () => {
     it('should return false if add takeoff is active', (done) => {
       activeCanvasService.nextTakeoff$ = of({ takeoffId: 'takeoff-id' } as NextTakeoff);
-      stateService.canSelectMultipleAnnotationGroups$ = of(true);
 
       multipleSelectionService = TestBed.inject(MultipleSelectionService);
 
@@ -43,20 +38,17 @@ describe('MultipleSelectionService', () => {
         });
     });
 
-    [true, false].forEach((value) => {
-      it(`should return ${value} if add takeoff is not active and feature flag value is ${value}`, (done) => {
+      it('should return true if add takeoff is not active', (done) => {
         activeCanvasService.nextTakeoff$ = of(null);
-        stateService.canSelectMultipleAnnotationGroups$ = of(value);
 
         multipleSelectionService = TestBed.inject(MultipleSelectionService);
 
         multipleSelectionService.canSelectMultipleAnnotationGroups$
           .pipe(take(1))
           .subscribe((canSelectMultipleAnnotationGroups) => {
-            expect(canSelectMultipleAnnotationGroups).toBe(value);
+            expect(canSelectMultipleAnnotationGroups).toBe(true);
             done();
           });
       });
-    });
   });
 });
