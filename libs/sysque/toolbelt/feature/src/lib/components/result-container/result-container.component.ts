@@ -6,7 +6,10 @@ import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angula
 import { Subscription } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
-import { IResultContainerFacade, RESULT_CONTAINER_FACADE_TOKEN } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/result-container-facade-interface';
+import {
+  IResultContainerFacade,
+  RESULT_CONTAINER_FACADE_TOKEN,
+} from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/result-container-facade-interface';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ResultItemInformation } from '../../models/result-item-information';
@@ -68,7 +71,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     bendType: '',
     defaultFor: '',
     position: '',
-    specId: ''
+    specId: '',
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -92,10 +95,13 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     [AddToSystemReturnCodes.Error, GlobalConstants.ERROR],
     [AddToSystemReturnCodes.WrongTab, GlobalConstants.WRONG_TAB],
     [AddToSystemReturnCodes.JunctionBox, GlobalConstants.JUNCTION_BOX],
-    [AddToSystemReturnCodes.BuildingLayoutFamily, GlobalConstants.BUILDING_LAYOUT_FAMILY]
+    [AddToSystemReturnCodes.BuildingLayoutFamily, GlobalConstants.BUILDING_LAYOUT_FAMILY],
   ]);
 
-  constructor(@Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade, private cdr: ChangeDetectorRef) { }
+  constructor(
+    @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.subscribeToLocalStorageUpdates();
@@ -103,13 +109,13 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     this.subscribeToSelectorChanges();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.resultContainerFacade.notifySelectorChange$.subscribe((data) => {
-      this.selectedTab = data
+      this.selectedTab = data;
       if (data === GlobalConstants.SELECTED_TAB_CURATE_SEARCH) {
-
-        this.resultContainerFacade.selectCurateSearchResult().subscribe((data) => { this.resultInformation = data ?? [] });
+        this.resultContainerFacade.selectCurateSearchResult().subscribe((data) => {
+          this.resultInformation = data ?? [];
+        });
       }
       if (data === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
-
         this.resultInformation = [];
       }
     });
@@ -151,16 +157,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   subscribeToLastCurateSearchQuery() {
-    this.resultContainerFacade.selectLastCurateSearchQuery().subscribe(
-      (data) => (this.lastCurateSearchQuery = data)
-    );
+    this.resultContainerFacade.selectLastCurateSearchQuery().subscribe((data) => (this.lastCurateSearchQuery = data));
   }
 
   subscribeToSelectorChanges() {
     this.resultContainerFacade.notifySelectorChange$.subscribe(() => {
-      this.resultContainerFacade.result$.subscribe(
-        (data) => (this.resultInformation = data ?? [])
-      );
+      this.resultContainerFacade.result$.subscribe((data) => (this.resultInformation = data ?? []));
     });
   }
 
@@ -177,21 +179,26 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       ImageResult: '',
       Path: item.Path,
       FittingId: item.FittingId,
-      FittingIdNumber: item.FittingIdNumber
-    }
+      FittingIdNumber: item.FittingIdNumber,
+    };
 
     this.item.description = itemInfo.NameResult;
     this.item.id = itemInfo.FittingIdNumber;
     this.item.image = itemInfo.ImagePath;
     this.item.name = itemInfo.NameResult;
 
-    this.addFittingState.categoryList.forEach(element => {
+    this.addFittingState.categoryList.forEach((element) => {
       if (element.tabName === this.addFittingState.selectedCategory) {
         isCustomContent = element.isCustomContent;
       }
     });
 
-    this.resultContainerFacade.addToSystem(itemInfo, this.addFittingState.selectedSystem, this.addFittingState.selectedCategory, isCustomContent);
+    this.resultContainerFacade.addToSystem(
+      itemInfo,
+      this.addFittingState.selectedSystem,
+      this.addFittingState.selectedCategory,
+      isCustomContent
+    );
   }
 
   handleStorageEvent(event: StorageEvent): void {
@@ -209,8 +216,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       const itemToAdd = this.setItemProperties();
       this.addFittingState.fittingList.push(itemToAdd);
       this.resultContainerFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
-    }
-    else {
+    } else {
       this.getWarningMessage(result);
     }
   }
@@ -261,8 +267,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       bendType: '',
       defaultFor: '',
       position: '',
-      specId: ''
-    }
+      specId: '',
+    };
     return itemAdedd;
   }
 
