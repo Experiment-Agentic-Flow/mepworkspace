@@ -158,6 +158,13 @@ namespace sxui_e2e.Steps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the BOM is updated with the copied items")]
+    public void ThenTheBOMIsUpdatedWithTheCopiedItems()
+    {
+      //assert BOM Detail page for all 3 items
+      //_setUpTearDownHelper.DeleteBomDeleteAllProjects();
+    }
+
     [Then(@"the item is added to the BOM")]
     public void ThenTheItemIsAddedToTheBOM()
     {
@@ -199,6 +206,19 @@ namespace sxui_e2e.Steps
       _bOMDetailPage.ClickAddNewItemsButton();
       _searchHelper.EnterSearch(_searchFields.SearchInput);
       _searchHelper.WaitForBOMDetailPageToLoad();
+    }
+
+    [When(@"the user copies items from a BOM to a BOM")]
+    public void WhenTheUserCopiesItemsFromABOMToABOM()
+    {
+      _setUpTearDownHelper.SetupProjectAndBOM(_bOMFieldsAccubidClassic, _projectFields);
+      _bOMDetailPage.ClickCheckbox(1);
+      _bOMDetailPage.ClickCheckbox(2);
+      _bOMDetailPage.ClickCheckbox(3);
+      _bOMDetailPage.ClickKebabMenu();
+      _bOMDetailPage.ClickCopyItemsToAnotherBomButton();
+      // Select BOM
+      _bOMDetailPage.ClickCopyItemsToBOMsButton();
     }
 
     [When(@"the user copies items from a BOM to a new BOM")]
