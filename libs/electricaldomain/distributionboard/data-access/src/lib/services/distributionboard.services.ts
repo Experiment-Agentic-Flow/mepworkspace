@@ -14,20 +14,21 @@ export class DistributionBoardService {
     constructor(private httpClient: HttpClient, @Inject(DbDataAccessConfig) private env: DbDataAccessConfig) {  }
 
     getDbOptions(projectId: string, dbId: string): Observable<DistributionBoardEntity> {
+        console.log('%cGetDBOptions URL:', 'background: black; color: Orange');
         var url = `${this.env.distributionBoardLogic_URI}/${DB_ENDPOINT}/${projectId}/${dbId}`;
         console.log(url);
         return this.httpClient.get<DistributionBoardEntity>(url);
     }
     
     getDbOptionsWithCurrentState(projectId: string, dbId: string, currentState: ViewDistributionBoard): Observable<DistributionBoardEntity> {
-        // console.log('%cGetCableOptionsWithCurrentState URL:', 'background: black; color: Orange');
+        console.log('%cGetDBOptionsWithCurrentState URL:', 'background: black; color: Orange');
         var url = `${this.env.distributionBoardLogic_URI}/${DB_ENDPOINT}/${projectId}/${dbId}`;
         console.log(url);
         return this.httpClient.post<DistributionBoardEntity>(url, currentState);
     }
     
     applyDbChanges(projectId: string, dbId: string, proposedState: ViewDistributionBoard): Observable<ApplyResponse> {
-        console.log('%cApplyCableChanges URL:', 'background: black; color: Orange');
+        console.log('%cApplyDBChanges URL:', 'background: black; color: Orange');
         var url = `${this.env.distributionBoardLogic_URI}/${DB_ENDPOINT}/apply/${projectId}/${dbId}`;
         console.log(url);
         return this.httpClient.post<ApplyResponse>(url, proposedState);
