@@ -58,6 +58,18 @@ const reducer = createReducer(
     applyErrors: applyResponse.errors
   })),
   on(DistributionBoardActions.applyDbChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true, isApplyEnabled: false, isApplying: false })),
+
+  on(DistributionBoardActions.setPhase, (state, { phase }) => ({...state,
+    distributionBoardEntity:
+      {...state.distributionBoardEntity,
+        currentState:
+        {
+          ...state.distributionBoardEntity?.currentState, 
+          phase: phase
+        }
+      }
+    })),
+
 );
 
 export function distributionBoardReducer(state: DistributionBoardState | undefined, action: Action) {

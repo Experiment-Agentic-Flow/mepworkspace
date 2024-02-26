@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -7,6 +7,9 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DistributionBoardEntity, DistributionBoardFacade, ViewDistributionBoard, getDbOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+
+defineCustomElements();
 
 @Component({
   selector: 'mep-distributionboard',
@@ -18,7 +21,7 @@ import { Store } from '@ngrx/store';
     RouterModule],
   templateUrl: './distributionboard.component.html',
   styleUrls: ['./distributionboard.component.scss'],
-  //providers: [ {provide: DistributionBoardFacade}]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class DistributionBoardComponent implements OnInit {
 
@@ -43,7 +46,6 @@ export class DistributionBoardComponent implements OnInit {
 
    ngOnInit(): void {
     this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
-    //this.store.dispatch(getDbOptions({projectId: this.projectId, dbId: this.dbId}));
     this.distributionBoardFacade.distributionBoard$.pipe().subscribe(db => {
       if (db !== null && db !== undefined) {
         this.distributionBoard = db;

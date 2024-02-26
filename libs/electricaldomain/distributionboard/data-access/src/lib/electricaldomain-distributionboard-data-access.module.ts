@@ -22,7 +22,8 @@ import { DbDataAccessConfig } from './config/db.config';
   ],
   providers: [DistributionBoardFacade],
 })
-export class ElectricaldomainDistributionBoardDataAccessModule {static forRoot(config: DbDataAccessConfig): ModuleWithProviders<ElectricaldomainDistributionBoardDataAccessModule> {
+export class ElectricaldomainDistributionBoardDataAccessModule 
+{static forRoot(config: DbDataAccessConfig): ModuleWithProviders<ElectricaldomainDistributionBoardDataAccessModule> {
   return {
     ngModule: ElectricaldomainDistributionBoardDataAccessModule,
     providers: [{ provide: DbDataAccessConfig, useValue: config }]
