@@ -171,9 +171,87 @@ describe('PriceRequestListGridComponent', () => {
       }));
     });
   });
-  describe('onContentReady', () => {
+
+  it('should clear the filter on the grid instance', () => {
+    const dxGridSpy = jasmine.createSpyObj('dxDataGridComponent', ['clearFilter']);
+    dxGridSpy.instance = {
+      getDataSource() {
+        return {
+          store: () => ({
+            load: () => Promise.resolve([]),
+          }),
+        };
+      },
+    };
+
+    component.mepGrid = {
+      dxGrid: {
+        instance: dxGridSpy
+      }
+    } as any;
+
+    component.ngAfterViewInit();
+    expect(component.mepGrid?.dxGrid?.instance?.clearFilter).toHaveBeenCalled();
+  });
+
+
+  describe('Grid Configuration', () => {
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    });
+
+    it('should set gridOptions properties', () => {
+      expect(mepGrid.gridOptions.wordWrapEnabled).toBeTrue();
+      expect(mepGrid.gridOptions.remoteOperations).toBeFalse();
+      expect(mepGrid.gridOptions.allowColumnResizing).toBeTrue();
+      expect(mepGrid.gridOptions.allowColumnReordering).toBeFalse();
+      expect(mepGrid.gridOptions.rowAlternationEnabled).toBeFalse();
+      expect(mepGrid.gridOptions.showBorders).toBeTrue();
+      expect(mepGrid.gridOptions.showColumnLines).toBeTrue();
+      expect(mepGrid.gridOptions.columnAutoWidth).toBeTrue();
+      expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalse();
+      expect(mepGrid.gridOptions.scrolling.columnRenderingMode).toEqual('standard');
+      expect(mepGrid.gridOptions.scrolling.mode).toEqual('standard');
+      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+      expect(mepGrid.gridOptions.paging.enabled).toBeTrue();
+      expect(mepGrid.gridOptions.toolbarOptions.visible).toBeTrue();
+      expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toBeTrue();
+      expect(mepGrid.gridOptions.filterRow.visible).toBeTrue();
+      expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
+      expect(mepGrid.gridOptions.headerFilter.texts.ok).toEqual('jobAnalysis.jobAnalysisListGrid.apply');
+      expect(mepGrid.gridOptions.noDataText).toEqual('jobAnalysis.jobAnalysisListGrid.noData');
+    });
+
+    it('should customize text for items', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[1].customizeText({ value: 82 });
+
+      expect(result).toEqual('82');
+    });
+    it('should customize text for mainItem', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[2].customizeText({ value: 114 });
+
+      expect(result).toEqual('114');
+    });
+    it('should customize text for altOnly', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[3].customizeText({ value: 125 });
+
+      expect(result).toEqual('125');
+    });
+    it('should customize text for noPrice', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[4].customizeText({ value: 133 });
+
+      expect(result).toEqual('133');
+    });
+    it('should customize text for noMatch', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[5].customizeText({ value: 146 });
+
+      expect(result).toEqual('146');
+    });
+
     it('should update the countJobs text with the number of items in the grid', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const mockEvent = <any>{
         component: {
           getDataSource() {

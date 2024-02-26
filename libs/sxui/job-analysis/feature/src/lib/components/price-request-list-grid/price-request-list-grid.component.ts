@@ -76,8 +76,8 @@ export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.paging.enabled = true;
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.filterRow.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.filterRow.visible = true;
     this.gridOptions.headerFilter = {
       visible: true,
       texts: { ok: `${this.translocoService.translate(`${this.translationBaseSelector}.apply`)}` },
