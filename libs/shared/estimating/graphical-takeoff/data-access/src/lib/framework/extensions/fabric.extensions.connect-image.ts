@@ -12,12 +12,6 @@ export class FabricExtensionsConnectImage {
   initialize() {
     const projectFilesCache = this.projectFilesCache;
 
-    const placeholderImageUrl = 'http://localhost:4200/assets/images/jobImage.png';
-    let placeholderImage: HTMLImageElement;
-    fabric.util.loadImage(placeholderImageUrl, (img) => {
-      placeholderImage = img;
-    });
-
     const extension: Partial<fabric.ConnectImage> = {
       type: AnnotationType.connectImage,
       groupType: AnnotationGroupType.image,
@@ -33,14 +27,17 @@ export class FabricExtensionsConnectImage {
     };
 
     function _setImageFromConnectFileId(obj: fabric.ConnectImage) {
+      // set placeholder style
+      obj.strokeWidth = 1;
+      obj.stroke = '#bdbdbd';
+      obj.backgroundColor = '#f1f1f6';
+
       if (!obj.connectFileId) {
-        _setImageElement(obj, placeholderImage);
         return;
       }
 
       const connectImageUrl = projectFilesCache.getUrlFromCacheOrCallback(obj.connectFileId);
       if (!connectImageUrl) {
-        _setImageElement(obj, placeholderImage);
         projectFilesCache.cacheImageUrl(obj.connectFileId).then((url) => {
           _setImageFromUrl(obj, url);
         });
@@ -51,6 +48,11 @@ export class FabricExtensionsConnectImage {
     }
 
     function _setImageElement(obj: fabric.ConnectImage, img: HTMLImageElement) {
+      // remove placeholder style
+      delete obj.strokeWidth;
+      delete obj.stroke;
+      delete obj.backgroundColor;
+
       obj.setElement(img);
       obj._requestRerender();
     }
