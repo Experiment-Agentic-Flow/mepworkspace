@@ -34,6 +34,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -93,6 +94,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
+    private autoRenameApi: AutoRenameApi,
     private canvasManager: CanvasManager,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
@@ -277,7 +279,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.onToggleSpinner(false);
       });
 
-    this.stateService.isAutoRenameSnapshotPanelOpen$
+    this.autoRenameApi.isAutoRenameSnapshotPanelOpen$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isAutoRenameSnapshotPanelOpen) => {
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
