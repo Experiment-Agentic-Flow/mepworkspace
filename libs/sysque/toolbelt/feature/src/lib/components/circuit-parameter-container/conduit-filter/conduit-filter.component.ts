@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Conduit, Customer } from '../circuit-parameter-container.component';
+import { Conduit } from '../circuit-parameter-container.component';
 
 @Component({
   selector: 'sysque-conduit-filter',
@@ -37,12 +37,15 @@ export class ConduitFilterComponent {
   onAddConduit(e: any) {
     console.log(e);
   }
+
   onFocusFromOutEvent(e: any) {
     this.conduitTxtFrom = e.target.value;
   }
+
   onFocusToOutEvent(e: any) {
     this.conduitTxtTo = e.target.value;
   }
+
   saveConduit(e: any) {
     this.conduitsList.push({
       ConduitFrom: this.conduitTxtFrom,

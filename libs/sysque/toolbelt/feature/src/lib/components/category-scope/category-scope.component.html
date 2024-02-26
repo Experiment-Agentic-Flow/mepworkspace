@@ -36,7 +36,7 @@
       <modus-button button-style="borderless" id="modus-button-{{ key }}-{{ i }}">
         <div style="background-color: transparent" id="s_{{ item.displayPosition }}-{{ key }}-d">
         <img
-          [style.border]="item.isDefault ? '2px solid #005FB8' : 'none'"
+          [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
           id="s_{{ item.displayPosition }}-{{ key }}"
           [src]="item.image === '' ? 'assets/img/unavailable-content.png' : 'data:image/png;base64,' + item.image"
           class="img-borderless"

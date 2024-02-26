@@ -6,13 +6,9 @@ import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
-
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import {
-  IManageModePanelFrameFacade,
-  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
-} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
@@ -45,7 +41,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     { label: 'Rename System', disabled: this.system === '' },
     { label: 'Remove System', disabled: this.system === '' },
   ];
-  destinationMenuItems: any[] = [ { text: 'Paste' } ];
+  destinationMenuItems: any[] = [{ text: 'Paste' }];
   isContextMenuVisible: boolean = this.system != '';
   fittingsList: Item[];
   tooltipItems: TooltipItem[] = [];
@@ -86,11 +82,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     ];
     this.clearFittingsAndCategories();
     this.systemInfo$ = of(this.state.systemList);
-    this.fittingsList$ = undefined
-    this.categoryList$ = undefined
-    this.fittingsList = undefined
-    this.defaultCategory = undefined
-    this.system = undefined
+    this.fittingsList$ = undefined;
+    this.categoryList$ = undefined;
+    this.fittingsList = undefined;
+    this.defaultCategory = undefined;
+    this.system = undefined;
     this.state = undefined;
     this.selectedFitting=[];
     this.facade.updateLocalStorage('srcCopiedFitting', []);
@@ -137,7 +133,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.setDefaultCategoryAndFittingList();
   }
 
-   clearFittingsAndCategories() {
+  clearFittingsAndCategories() {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.categoryList$ = of([]);
@@ -166,13 +162,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.updateState();
   }
 
-  setDefaultCategoryAndFittingList(){
-    this.categoryList$.subscribe(categories => {
+  setDefaultCategoryAndFittingList() {
+    this.categoryList$.subscribe((categories) => {
       if (categories && categories.length > 0) {
         this.defaultCategory = categories[0].tabName;
-        this.state.selectedCategory =  this.defaultCategory;
+        this.state.selectedCategory = this.defaultCategory;
       }
-
     });
     this.fittingsList$ = of(this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory));
     this.state.fittingList = [];
@@ -187,13 +182,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   onCategoryChanged(e: any) {
-    if(e.value === undefined || e.event === undefined) return;
+    if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
 
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
-    this.state.fittingList = {...result};
+    this.state.fittingList = { ...result };
     this.fittingsList = result;
     this.fittingsList$ = of(result);
     this.state.selectedCategory = e.value;
@@ -248,9 +243,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
      
     ];
 
-    const panelStates = [
-      GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE,
-    ];
+    const panelStates = [GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE];
 
     if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state = event.newValue && JSON.parse(event.newValue);
