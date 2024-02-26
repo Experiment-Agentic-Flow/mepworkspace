@@ -186,6 +186,7 @@ export class GlobalConstants {
     public static SelectionExists: string = 'SelectionExists'
     public static DownloadFitting: string = 'DownloadFitting'
     public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
+    public static EnableDisableFitting: string = 'EnableDisableFitting'
     public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
     public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
     public static OnApplyShortcutsClick: string = 'OnApplyShortcutsClick'
@@ -222,6 +223,8 @@ export class GlobalConstants {
     public static DownloadLatestFitting: string = 'download latest fitting';
     public static SetAsDefault: string = 'set as default';
     public static RemoveDefault: string = 'remove default';
+    public static Enable: string = 'enable';
+    public static Disable: string = 'disable';
 
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
@@ -230,6 +233,8 @@ export class GlobalConstants {
     public static BodyForUnavailableDefaultPosition: string = ' not available to set Default Position.';
     public static BodyForNoSystemDef: string = 'No SystemDef available.';
     public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
+    public static TitleForDisableEnablePosition: string = 'Enable/disable position';
+    public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
 }
 
 // map between routing and the dialog name
