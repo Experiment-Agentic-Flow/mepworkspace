@@ -5,7 +5,11 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AnnotationGroup, AnnotationGroupType, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  DrawingCompareConfig,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -99,7 +103,7 @@ export class SplitPrimaryDrawingComponent {
 
     //createRunOnTakeoffStarted
     this.primaryDrawingFacade.broadcastSetActiveTakeoff$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
-      if (!(<any>takeoff).isInEditMode) {
+      if (!takeoff.isInEditMode) {
         const takeoffTool = this.getTakeoffTool(takeoff.measureType, takeoff.itemDescription);
         this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       }
@@ -125,7 +129,7 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.broadcastChangeMeasureType$
       .pipe(withLatestFrom(this.primaryDrawingFacade.activeTakeoff$), takeUntilDestroyed())
       .subscribe(([action, takeoff]) => {
-        if (!(<any>takeoff).isInEditMode) {
+        if (!takeoff.isInEditMode) {
           const takeoffTool = this.getTakeoffTool(takeoff.measureType, takeoff.itemDescription);
           this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
         }

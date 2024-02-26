@@ -36,7 +36,14 @@ export class SplitPrimaryDrawingFacade {
   }>;
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
   activeTakeoff$ = this.store.select(primaryDrawingQuery.getActiveTakeoff);
-  broadcastSetActiveTakeoff$: Observable<any>;
+  broadcastSetActiveTakeoff$: Observable<{
+    estimateLineItemId: string;
+    measureType: ItemMeasureType;
+    itemDescription: string;
+    takeoffIdValue: string;
+    isAssembly: boolean;
+    isInEditMode: boolean;
+  }>;
   broadcastChangeMeasureType$: Observable<{ payload: { measureType: ItemMeasureType } }>;
 
   constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {
