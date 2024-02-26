@@ -18,7 +18,7 @@ import { AnnotationStyleComponent } from '../annotation-style/annotation-style.c
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
 import { StateService } from '../../application-services/state.service';
 
-fdescribe('AnnotationPropertiesComponent', () => {
+describe('AnnotationPropertiesComponent', () => {
   let component: AnnotationPropertiesComponent;
   let fixture: ComponentFixture<AnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
