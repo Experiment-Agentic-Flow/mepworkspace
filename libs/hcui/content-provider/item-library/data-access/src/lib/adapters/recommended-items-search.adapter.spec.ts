@@ -5,9 +5,10 @@ import { of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { RecommendedItemsSearchAdapter } from './recommended-items-search.adapter';
 import { AnnotationViewModel } from '../models/annotation-view.model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvas, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 describe('RecommendedItemsSearchAdapter', () => {
+  ActiveCanvas.canvas = <any>{ discardActiveObject: () => {} };
   beforeEach(async () => {
 
     const recommendedItemsSearchService = MockService(RecommendedItemsSearchService);
@@ -63,9 +64,29 @@ describe('RecommendedItemsSearchAdapter', () => {
       expect(emits[0]).toEqual({ data: [{ description: 'Test item' }] });
     });
 
+    it('should set the selectionInProgres flag to false when recommendedItems have loaded', () => {
+      const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
+      spyOn(recommendedItemsSearchService, "getRecommendedTakeoffItems").and.returnValue(of([<any>{ description: 'Test item' }]));
+      const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+
+      const emits = [];
+      subject.selectionInProgress = true;
+      subject
+        .runSearchQuery({
+          searchTerm: '',
+          filters: <any>[{ filterKey: 'abc123' }, { filterKey: 'Duplex standard', id: 'ag123456' }],
+        })
+        .subscribe((results) => emits.push(results));
+
+      expect(recommendedItemsSearchService.getRecommendedTakeoffItems).toHaveBeenCalledWith('Duplex standard','ag123456');
+      expect(emits[0]).toEqual({ data: [{ description: 'Test item' }] });
+      expect(subject.selectionInProgress).toEqual(false);
+    });
+
     it('should select the annotation group on the canvas that matches the  selected annotation group id', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(canvasManager, "selectObjectsByGroupId");
+      spyOn(ActiveCanvas.canvas, "discardActiveObject");
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
       spyOn(recommendedItemsSearchService, "getRecommendedTakeoffItems").and.returnValue(of([<any>{ description: 'Test item' }]));
       const subject = TestBed.inject(RecommendedItemsSearchAdapter);
@@ -79,7 +100,28 @@ describe('RecommendedItemsSearchAdapter', () => {
         .subscribe((results) => emits.push(results));
 
       expect(canvasManager.selectObjectsByGroupId).toHaveBeenCalledWith('ag123456', false);
-     
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+    });
+
+    it('should not select the annotation group on the canvas if selection already in progress', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      spyOn(canvasManager, "selectObjectsByGroupId");
+      spyOn(ActiveCanvas.canvas, "discardActiveObject");
+      const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
+      spyOn(recommendedItemsSearchService, "getRecommendedTakeoffItems").and.returnValue(of([<any>{ description: 'Test item' }]));
+      const subject = TestBed.inject(RecommendedItemsSearchAdapter);
+
+      const emits = [];
+      subject.selectionInProgress = true;
+      subject
+        .runSearchQuery({
+          searchTerm: '',
+          filters: <any>[{ filterKey: 'abc123' }, { filterKey: 'Duplex standard', id: 'ag123456' }],
+        })
+        .subscribe((results) => emits.push(results));
+
+      expect(canvasManager.selectObjectsByGroupId).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
     });
 
     [

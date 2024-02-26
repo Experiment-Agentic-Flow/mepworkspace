@@ -7,10 +7,9 @@ import {
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Observable, of } from 'rxjs';
 import { map, mergeMap, toArray } from 'rxjs/operators';
-import { Guid } from 'guid-typescript';
 import { RecommendedItemsSearchService } from '../services/recommended-items-search.service';
 import { AnnotationViewModel } from '../models/annotation-view.model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvas, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
@@ -19,6 +18,7 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
   keywordSearchSupported = false;
   resultsFilteringSupported = false;
   categorySearchLevel?: 'leaf' | 'all' = 'all';
+  selectionInProgress = false;
 
   constructor(
     private recommendedItemsSearchService: RecommendedItemsSearchService,
@@ -33,11 +33,16 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
     }
 
     if (filter?.filterKey) {
-      this.canvasManager.selectObjectsByGroupId(filter.id, false);
+      if (!this.selectionInProgress){
+        ActiveCanvas.canvas.discardActiveObject();
+        this.canvasManager.selectObjectsByGroupId(filter.id, false);
+        this.selectionInProgress = true;
+      }
       return this.recommendedItemsSearchService.getRecommendedTakeoffItems(filter.filterKey, filter.id).pipe(
         mergeMap((r) => r),
         toArray(),
         map((results) => {
+          this.selectionInProgress = false;
           return { data: results };
         })
       );
