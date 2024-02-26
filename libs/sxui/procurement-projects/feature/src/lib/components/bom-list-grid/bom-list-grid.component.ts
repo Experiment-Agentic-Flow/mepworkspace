@@ -268,8 +268,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
             title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTitle`),
             isBomDeleteAllowed: true,
             message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom&LinkedMessage`, { bomName: this.selectedBom.name }),
-            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBom&Linked`),
-            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`),
+            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
+            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.noCancel`),
             isMainButtonRed: true
           }
           this.displayDeleteDialog = true;
@@ -280,9 +280,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
             title: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTitle`),
             isBomDeleteAllowed: true,
             message: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomPermanently`, { bomName: this.selectedBom.name }),
-            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTitle`),
-            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.cancel`),
-            isMainButtonRed: false
+            buttonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.yesDelete`),
+            secondaryButtonTitle: this.translocoService.translate(`${this.bomListGridTranslationKey}.noCancel`),
+            isMainButtonRed: true
           }
           this.displayDeleteDialog = true;
           break;

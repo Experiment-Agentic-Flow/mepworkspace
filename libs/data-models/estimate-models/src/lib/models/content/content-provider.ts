@@ -9,7 +9,7 @@ export interface ContentProvider<T = any> {
   /**
    * @deprecated Search configuration is marked for removal
    */
-  contentSearchConfig: ContentSearchProviderConfig;
+  contentSearchConfig?: ContentSearchProviderConfig;
 
   getContentDetails: (itemId: string) => Observable<ContentItem<T>>;
 }
