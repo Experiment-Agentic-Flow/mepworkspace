@@ -44,6 +44,8 @@ export class ManageModeComponent implements OnInit {
   duplicateListIndex = 0;
   fiitngName: string = '';
   currentItem: Item;
+  srcSelectedSystem: string;
+  destSelectedSystem: string;
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
@@ -63,6 +65,8 @@ export class ManageModeComponent implements OnInit {
       if (response) {
         this.onShowDuplicateError(this.duplicateItemList);
         console.log('duplicateFittingUpdate', response);
+      } else {
+        this.replaceAll = false;
       }
     }
   }
@@ -80,27 +84,36 @@ export class ManageModeComponent implements OnInit {
     this.showAlert = false;
   }
   onShowDuplicateError(event: CopyPasteFittingStatusInfo[]) {
-  
-    if(this.duplicateItemList  && this.duplicateListIndex>this.duplicateItemList.length-1){
+    if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
       this.facade.updateLocalStorage('replaceFittingUpdate', this.pasteFitting);
       this.duplicateItemList = null;
+      this.duplicateListIndex = 0;
       return;
     }
     if (!this.duplicateItemList) {
       this.facade.updateLocalStorage('replaceFittingUpdate', []);
       this.duplicateItemList = event;
       this.pasteFitting = event;
+      this.replaceAll = false;
     }
 
     this.showAlert = false;
     if (!this.replaceAll) {
       {
+        debugger;
         this.fiitngName = this.duplicateItemList[this.duplicateListIndex].fittingName;
         this.currentItem = this.duplicateItemList[this.duplicateListIndex].item;
+        this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSelectedSystem;
+        this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSelectedSystem;
         // Do you wish to replace the items in [System Name] with the selected items from [System Name]
-        this.warningMessage = "Do you wish to replace the items in"+ [this.duplicateItemList[this.duplicateListIndex].destSelectedSystem] +
-        "with the selected items from "+[this.duplicateItemList[this.duplicateListIndex].srcSelectedSystem]
-          "'" ;        
+        this.warningMessage =
+          'Do you wish to replace the items in' +
+          '<b>[' +
+          [this.duplicateItemList[this.duplicateListIndex].destSelectedSystem] +
+          ']</b>' +
+          'with the selected items from ' +
+          [this.duplicateItemList[this.duplicateListIndex].srcSelectedSystem];
+        ("'");
         this.showDialog = true;
         this.duplicateListIndex++;
       }
@@ -109,26 +122,40 @@ export class ManageModeComponent implements OnInit {
 
   onReplaceClick() {
     debugger;
+    if (this.replaceAll) {
+      this.replaceAllCheck();
+    } else {
+      this.replaceCheck();
+    }
+  }
+
+  private replaceCheck() {
     this.showDialog = false;
     let indexToUpdate = this.pasteFitting.findIndex((item) => item.fittingName === this.fiitngName);
-   
+
     this.pasteFitting[indexToUpdate].isReplace = true;
-    // this.facade.updateLocalStorage('replaceFittingUpdate', this.pasteFitting);
-    this.child.onReplaceStatus([false, true]);
+    this.child.onReplaceStatus();
   }
 
   onCancelClick() {
     debugger;
     this.showDialog = false;
+    let indexToUpdate = this.pasteFitting.findIndex((item) => item.fittingName === this.fiitngName);
+    this.pasteFitting[indexToUpdate].isCancel = true;
     this.child.removeFitting(this.currentItem);
   }
   onReplaceAll(event: any) {
     {
-      debugger;
+      console.log('Replace All', event);
       this.replaceAll = true;
-      this.showDialog = false;
-      this.pasteFitting.forEach((x) => (x.isReplaceAll = true));
-      this.child.onReplaceStatus([false, true]);
     }
+  }
+
+  private replaceAllCheck() {
+    this.replaceAll = true;
+    this.showDialog = false;
+    this.pasteFitting.forEach((x) => (x.isReplaceAll = true));
+    this.facade.updateLocalStorage('replaceFittingUpdate', this.pasteFitting);
+    this.child.onReplaceAllStatus();
   }
 }

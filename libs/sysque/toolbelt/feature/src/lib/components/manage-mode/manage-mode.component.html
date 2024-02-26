@@ -17,8 +17,10 @@
         <dx-dialog>
           <div class="dialog-content">
             <p class="dialog-title">Replace Item(s)</p>
-            <p class="dialog-body">{{warningMessage}}</p>
+            <p class="dialog-body">Do you wish to replace the items [{{fiitngName}}] in  <b><span>[{{srcSelectedSystem}}]</span></b>
+              with the selected items from <b><span>[{{destSelectedSystem}}]</span></b></p>
           </div>
+         
           <span>
             <modus-checkbox class="replaceCheckBox" (checkboxClick)="onReplaceAll($event)" 
             [label]="'Do this for additional occurances'"></modus-checkbox>

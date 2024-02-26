@@ -85,7 +85,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
     }
 
     updateLocalStorage(key: string, value: any) {
-        this.localStorageService.updateStorage(key, value);
+        this.localStorageService.updateDispatchLocalStorage(key, value);
     }
 
     sendPopupRoutingAction(route:string, width:number, height:number){
