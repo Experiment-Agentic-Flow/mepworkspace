@@ -240,7 +240,6 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
             return;
           }
         }
-
         this.projectsFacade.getProject(selectedEstimateProjectId);
       });
   }
