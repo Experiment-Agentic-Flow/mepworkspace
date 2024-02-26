@@ -50,12 +50,9 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   azureSignalRConnectionInfoURI: '', // no prod-eu url yet
-  closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
-  distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
-  relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',

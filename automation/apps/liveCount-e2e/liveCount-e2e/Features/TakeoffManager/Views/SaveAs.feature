@@ -21,11 +21,10 @@ Scenario: Exit the Save New View dialog without saving
   And enters a name for the new view, and clicks the Cancel button in the Save New View dialog
   Then the new view is not created and is not available in the list of available views
   But the Count column is still hidden from the Default view
-  And the Edited text is displayed next to the Default view in the View Selector dropdown
+  And the Edited text remains visible next to the view name in the View Selector dropdown
 
 Scenario: When there are no modifications to the current view, the "Save As" option should be inactive.
   Given the estimator for LcSelenium has logged in
   And performed a takeoff for a Window-based Item with manually entered quantity values
   When the estimator clicks the View Options button
   Then the Save As option is disabled
-

@@ -1,6 +1,5 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { CurateSearchVm } from '../../../models/curate-search-vm';
-
 import { Observable, Subscription } from 'rxjs';
 import { CURATE_SEARCH_FACADE_TOKEN ,ICurateSearchFacade} from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/curate-search-facade-interface';
 
@@ -22,11 +21,10 @@ export class CurateSearchComponent implements OnInit {
   isSearchButtonDisabled: boolean = true;
   showClearButton = true;
   decodedImage: string | ArrayBuffer | null = null;
-  constructor( @Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade) {
-  }
+
+  constructor( @Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade) { }
 
   ngOnInit(): void {
-
     this.curateSearchOptions$ = this.curateSearchFacade.getCreateSearchOptions(); 
     this.curateSearchOptionsSub = this.curateSearchOptions$.subscribe((data) => {
       this.groups = data.groups;
@@ -63,8 +61,7 @@ export class CurateSearchComponent implements OnInit {
   }
 
   onSearchClick() {
-    this.curateSearchFacade.notifySearchFor(this.curateSearchVm, true, 0);
-
+    this.curateSearchFacade.notifySearchFor(this.curateSearchVm, 0);
   }
 
   setSearchButtonVisibility() {

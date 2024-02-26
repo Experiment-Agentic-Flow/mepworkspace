@@ -1,11 +1,11 @@
 {
   "views": {
-    "views": "Views",
-    "newViewLabel": "Save Current View",
-    "newViewPlaceholder": "Enter name",
-    "newViewSaveButton": "Save",
-    "viewFilterPlaceholder": "Search name",
-    "invalidViewName": "Please enter a unique name",
-    "deleteView": "Delete"
+    "views": "Weergaves",
+    "newViewLabel": "Huidige weergave opslaan",
+    "newViewPlaceholder": "Voer naam in",
+    "newViewSaveButton": "Opslaan",
+    "viewFilterPlaceholder": "Naam zoeken",
+    "invalidViewName": "Voer een unieke naam in",
+    "deleteView": "Verwijderen"
   }
 }

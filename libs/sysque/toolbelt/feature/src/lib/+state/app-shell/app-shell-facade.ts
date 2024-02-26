@@ -17,7 +17,6 @@ import { selectAddFittingMode, selectInvalidShortcut, selectSysquePopup, selectS
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
-import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 
 @Injectable({
@@ -26,7 +25,7 @@ import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-
 export class AppShellFacade implements IAppShellFacade {
   constructor(public store: Store, public localStorageService: LocalStorageService, public readonly receiveMessageHandler: ReceiveMessageHandler, public backendService: BackendService)
    {
-    this.receiveMessageHandler.registerController(new ApplyIdReceiveController());
+    this.receiveMessageHandler.registerController(new ApplyIdReceiveController(localStorageService));
   }
 
   dispatchShowSysquePopupAction(action: any) {
