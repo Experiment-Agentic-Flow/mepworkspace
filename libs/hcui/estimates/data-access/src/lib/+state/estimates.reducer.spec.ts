@@ -3,7 +3,7 @@ import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import * as HcuiEstimateActions from './estimates.actions';
-import { HcuiEstimatesState, reducer } from './estimates.reducer';
+import { HcuiEstimatesState, hcuiInitialState, reducer } from './estimates.reducer';
 
 describe('HcuiEstimatesReducer', () => {
   it('should set estimatesForProjectStatus to pending on DeleteAllEstimatesForProject', () => {
@@ -373,7 +373,7 @@ describe('HcuiEstimatesReducer', () => {
 
     expect(result.loadedEstimates).toEqual(expectedLoadedEstimates);
   });
-  
+
   describe('editEstimateFromAllEstimatesPage', () => {
     it('editEstimateFromAllEstimatesPage should set isActionResultSuccessfull on false', () => {
       const state = {
