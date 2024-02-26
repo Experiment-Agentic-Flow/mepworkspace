@@ -11,15 +11,16 @@ import {
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { AnnotationDetailsComponent } from './annotation-details.component';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-describe('AnnotationDetailsComponent', () => {
+fdescribe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
   let fixture: ComponentFixture<AnnotationDetailsComponent>;
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -28,6 +29,15 @@ describe('AnnotationDetailsComponent', () => {
 
   const scalesServiceStub: Partial<ScalesService> = {
     scales$: of([<Scale>{ id: 'test' }, <Scale>{ id: 'noScale', scaleType: ScaleType.NoScale }]),
+  };
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
   };
 
   beforeEach(async () => {
@@ -69,6 +79,7 @@ describe('AnnotationDetailsComponent', () => {
              defaultLang: 'en',
           }
         }),
+        TranslocoLocaleModule,
         NgSelectModule, FormsModule, ReactiveFormsModule
       ],
       declarations: [AnnotationDetailsComponent],
@@ -77,6 +88,7 @@ describe('AnnotationDetailsComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: StateService, useValue: stateService },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ],
     }).compileComponents();
 
@@ -217,6 +229,12 @@ describe('AnnotationDetailsComponent', () => {
 
   it('should include all state scales + calibrated scale when the drawing scale is ISO', (done) => {
     stateService.isCurrentDrawingScaleIsometric$ = of(true);
+    const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('sharedAnnotations.canvas.calibratedScaleName')
+          .and.returnValue('Scale Name');
 
     createComponent();
 
@@ -224,7 +242,7 @@ describe('AnnotationDetailsComponent', () => {
       expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
         { id: 'noScale', scaleType: ScaleType.NoScale },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedAnnotations.canvas.calibratedScaleName' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'Scale Name' },
       ]);
       done();
     });
@@ -232,13 +250,19 @@ describe('AnnotationDetailsComponent', () => {
 
   it('should include all state scales + calibrated scale - iso scale when the drawing scale is not ISO', (done) => {
     stateService.isCurrentDrawingScaleIsometric$ = of(false);
+    const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('sharedAnnotations.canvas.calibratedScaleName')
+          .and.returnValue('Scale Name');
 
     createComponent();
 
     component.scales$.subscribe((scales) => {
       expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'sharedAnnotations.canvas.calibratedScaleName' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'Scale Name' },
       ]);
       done();
     });
