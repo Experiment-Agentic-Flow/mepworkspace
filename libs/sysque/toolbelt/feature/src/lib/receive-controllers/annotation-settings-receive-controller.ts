@@ -1,9 +1,10 @@
+import { LocalStorageService } from "@hcworkspace/sysque/toolbelt/utils";
 import { AnnotationSettingsReturnCodes } from "../models/annotation-settings-codes";
-import { BaseReceiveController } from "./base-receive-controller";
 
 export class AnnotationSettingsReceiveController {
+    constructor(private localStorageService: LocalStorageService) {}
     
     public ApplyDataResult(response: AnnotationSettingsReturnCodes): void {
-        BaseReceiveController.updateLocalStorage('applyDataResponse', JSON.stringify(response));
+        this.localStorageService.updateDispatchLocalStorage('applyDataResponse', JSON.stringify(response));
     }
 }
