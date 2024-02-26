@@ -12,6 +12,8 @@ export interface PrimaryDrawingState {
     measureType: ItemMeasureType;
     itemDescription: string;
     takeoffIdValue: string;
+    isAssembly: boolean;
+    isInEditMode: boolean;
   };
 }
 

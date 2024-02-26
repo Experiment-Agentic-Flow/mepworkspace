@@ -4,6 +4,7 @@ import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawi
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
@@ -54,7 +55,8 @@ export class SplitWindowTakeOffOrchestratorEffects {
               estimateLineItemId: action.details.itemId,
               measureType: action.details.measureType,
               takeoffIdValue: takeoffStarted.id,
-              isInEditMode: (<any>takeoffStarted).isInEditMode,
+              isAssembly: action.details.isAssembly,
+              isInEditMode: (takeoffStarted as ActiveTakeoff & { isInEditMode: boolean }).isInEditMode,
             })
           );
         })

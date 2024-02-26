@@ -52,6 +52,8 @@ describe('PrimaryDrawingFacade', () => {
       estimateLineItemId: '1',
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
+      takeoffIdValue: '2',
+      isInEditMode: true,
     };
 
     spyOn(store, 'select').and.callFake((selector) => {
@@ -135,6 +137,47 @@ describe('PrimaryDrawingFacade', () => {
 
     expect(emits[0]).toEqual({
       type: '[Split Primary Drawing Broadcast] Select Annotation By Estimate Line Item Id',
+      payload: mockPayload,
+    });
+  });
+
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSetActiveTakeoff and broadcastSetActiveTakeoff$ should select getActiveTakeoff from store', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const expectedActiveTakeoff = {
+      estimateLineItemId: '11',
+      measureType: ItemMeasureType.Length,
+      itemDescription: 'description1',
+      takeoffIdValue: '22',
+      isInEditMode: false,
+    };
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === primaryDrawingQuery.getActiveTakeoff) {
+        return of(expectedActiveTakeoff);
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    facade.broadcastSetActiveTakeoff$.subscribe((completed) => emits.push(completed));
+
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastSetActiveTakeoff(expectedActiveTakeoff));
+
+    expect(emits[0]).toEqual(expectedActiveTakeoff);
+  });
+
+  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastChangeMeasureType and broadcastChangeMeasureType$ should return the action', () => {
+    facade = TestBed.inject(SplitPrimaryDrawingFacade);
+    const emits = [];
+
+    facade.broadcastChangeMeasureType$.subscribe((selectedLineItem) => emits.push(selectedLineItem));
+
+    const mockPayload = {
+      measureType: ItemMeasureType.Count,
+    };
+    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastChangeMeasureType(mockPayload));
+
+    expect(emits[0]).toEqual({
+      type: '[Split Primary Drawing Broadcast] Change Measure Type',
       payload: mockPayload,
     });
   });
