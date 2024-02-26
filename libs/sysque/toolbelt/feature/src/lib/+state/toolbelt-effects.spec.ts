@@ -139,7 +139,7 @@ describe('ToolbeltEffects', () => {
         isDefault: false,
         displayPosition: 'test',
         image: 'test',
-        isEnabled: false,
+        isDisabled: false,
         connectors: 'test',
         shape: 'test',
         lengthTooltip: 'test',
