@@ -33,12 +33,15 @@ export class ConduitFilterComponent {
   onAddConduit(e: any) {
     console.log(e);
   }
+
   onFocusFromOutEvent(e: any) {
     this.conduitTxtFrom = e.target.value;
   }
+
   onFocusToOutEvent(e: any) {
     this.conduitTxtTo = e.target.value;
   }
+
   saveConduit(e: any) {
     this.conduitsList.push({
       conduitFrom: this.conduitTxtFrom,
