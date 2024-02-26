@@ -232,7 +232,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       isDefault: false,
       displayPosition: '',
       image: this.item.image,
-      isEnabled: false,
+      isEnabled: boolean,
       tooltipItems: [],
       name: this.item.name,
       fittingType: '',

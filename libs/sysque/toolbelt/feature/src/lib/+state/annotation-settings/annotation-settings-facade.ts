@@ -22,7 +22,7 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     private localStorageService: LocalStorageService,
     private annotationSettingsService: AnnotationSettingsService,
     private readonly receiveMessageService: ReceiveMessageHandler) {
-      this.receiveMessageService.registerController(new AnnotationSettingsReceiveController());
+      this.receiveMessageService.registerController(new AnnotationSettingsReceiveController( localStorageService));
      }
 
   getAnnotationSettings(): Observable<AnnotationSettings> {
