@@ -435,4 +435,20 @@ describe('HcuiEstimateGridComponent', () => {
       expect(component.autoCreateEstimateMode).toBeFalsy();
     });
   });
+
+  describe('onRowDblClick', () => {
+    it('it should trigger a selectEstimate action', () => {
+      const expectedEstimate = {
+        id: '123587'
+      } as HcuiEstimateViewModel;
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const estimateSelectSpy = spyOn(estimatesFacade, 'selectEstimate');
+      const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
+      const component = testFixture.componentInstance;
+
+      component.onRowDblClick(expectedEstimate);
+
+      expect(estimateSelectSpy).toHaveBeenCalledOnceWith(expectedEstimate.id);
+    });
+  });
 });
