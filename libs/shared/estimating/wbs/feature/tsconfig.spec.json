@@ -5,8 +5,8 @@
     "target": "ES2022",
     "types": ["jest"],
     "esModuleInterop": true,
-    "useDefineForClassFields": false,
+    "useDefineForClassFields": false
   },
-  "files": ["src/test-setup.ts"],
+  "files": ["src/test.ts"],
   "include": ["**/*.spec.ts", "**/*.d.ts"]
 }

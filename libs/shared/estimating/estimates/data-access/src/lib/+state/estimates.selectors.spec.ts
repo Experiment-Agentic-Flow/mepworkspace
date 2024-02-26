@@ -2,7 +2,6 @@ import {
   Estimate,
   MeasurementSystem,
   DRAFT,
-  EstimateWithCustomerId,
   LaborUnits,
   EstimateInfo,
 } from '@hcworkspace/shared/estimating/estimates/model';

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
 import { Observable, Subscription } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
@@ -20,7 +20,7 @@ import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settin
   templateUrl: './electrical-settings.component.html',
   styleUrls: ['./electrical-settings.component.scss'],
 })
-export class ElectricalSettingsComponent implements OnInit {
+export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   @Input() data: ElectricalSettingsInfo;
   @Input() visible: boolean;
   @Input() applicationTitle: string;
@@ -105,6 +105,15 @@ export class ElectricalSettingsComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    if (this.electricalSettingInformationSub) {
+      this.electricalSettingInformationSub.unsubscribe();
+    }
+    if (this.electricalSettingChangesSub) {
+      this.electricalSettingChangesSub.unsubscribe();
+    }
+  }
+
   setDefaultModifierShortcuts(item: ElectricalSettingsShortcutInformation) {
     if (item.modifiers != '') {
       item.defaultModifier = item.modifiers;
@@ -168,7 +177,7 @@ export class ElectricalSettingsComponent implements OnInit {
   onValueChanged(key: string, item: any, event: any) {
     this.isApplyButtonClicked = false;
     this.isApplyButtonDisabled = false;
-    if(this.isRevertButtonClicked){
+    if (this.isRevertButtonClicked) {
       return;
     }
     if (!this.selectedValueMap[item.optionMenu]) {
