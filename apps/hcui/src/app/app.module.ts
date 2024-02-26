@@ -243,6 +243,7 @@ import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-delete.orchestrator.effects';
 import { SplitWindowLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-link-unlink.orchestrator.effects';
+import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff-automatic-fittings.orchestrator.effects';
 import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff.orchestrator.effects';
 import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
@@ -522,7 +523,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: TakeoffEstimateAssembliesDataAccessStateServiceInterface,
       useExisting: TakeoffEstimateAssembliesDataAccessStateService,
     },
-    { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService  },
+    { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
@@ -590,6 +591,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       SplitWindowLinkUnlinkOrchestratorEffects,
       SplitWindowTakeOffOrchestratorEffects,
       SplitWindowUpdateOrchestratorEffects,
+      SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
@@ -621,9 +623,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedSymbolPointsDataAccessModule,
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
-    SharedContentDistributorManagementDataAccessModule.forRoot(
-      contractorIntegrationConfig
-    ),
+    SharedContentDistributorManagementDataAccessModule.forRoot(contractorIntegrationConfig),
     SharedLegacyUiModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),

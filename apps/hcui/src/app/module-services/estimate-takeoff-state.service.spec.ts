@@ -8,10 +8,6 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import {
-  AutomaticFittingsFacade,
-  AutomaticFittingsToggleFacade,
-} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -19,12 +15,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  Annotation,
-  AnnotationGroup,
-  LengthTakeoffCircleAnnotation,
-  LengthTakeoffLineAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -51,8 +42,6 @@ describe('EstimateTakeoffStateService', () => {
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
   let annotationsFacadeStub: AnnotationsFacade;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
-  let automaticFittingsFacade: AutomaticFittingsFacade;
-  let automaticFittingsToggleFacade: AutomaticFittingsToggleFacade;
 
   beforeEach(() => {
     const contentProviderFactoryStub = <any>{
@@ -191,11 +180,6 @@ describe('EstimateTakeoffStateService', () => {
     spyOnAllFunctions(splitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
 
-    automaticFittingsFacade = MockService(AutomaticFittingsFacade);
-    spyOnAllFunctions(automaticFittingsFacade);
-
-    automaticFittingsToggleFacade = MockService(AutomaticFittingsToggleFacade);
-
     TestBed.configureTestingModule({
       providers: [
         EstimateTakeoffStateService,
@@ -254,8 +238,6 @@ describe('EstimateTakeoffStateService', () => {
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
-        { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
-        { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
       ],
     });
   });
@@ -319,9 +301,7 @@ describe('EstimateTakeoffStateService', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDevFavouritesNewUX$ = of(true);
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
-      of(<any>{ region: 'NA' as Region })
-    );
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>{ region: 'NA' as Region }));
     const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
     spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
       .withArgs(
@@ -781,22 +761,6 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  it('should set currentAnnotation$ with the currentAnnotation$ from AnnotationsFacade', () => {
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
-
-    annotationsFacadeStub.currentAnnotation$ = of(annotation);
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const result = [];
-    service.currentAnnotation$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(annotation);
-  });
-
   describe('isAnnotationGroupUpdated$', () => {
     [true, false].forEach((testcase) => {
       it('should set isAnnotationGroupUpdated$ from isAnnotationGroupUpdated', () => {
@@ -1050,37 +1014,5 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('addConnector should call addConnector from automaticFittingsFacade', () => {
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const connector = { id: 'id', connectionIds: [] } as LengthTakeoffCircleAnnotation;
-    const line = { id: '1' } as LengthTakeoffLineAnnotation;
-    const currentAnnotationId = 'test-id';
-    const currentAnnotationDescription = 'test-description';
-
-    service.addConnector(currentAnnotationId, currentAnnotationDescription, connector, line);
-
-    expect(automaticFittingsFacade.addConnector).toHaveBeenCalledTimes(1);
-    expect(automaticFittingsFacade.addConnector).toHaveBeenCalledWith(connector, line, {
-      id: currentAnnotationId,
-      description: currentAnnotationDescription,
-    });
-  });
-
-  it('removeLastConnector should call removeLastConnector from automaticFittingsFacade', () => {
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    service.removeLastConnector();
-
-    expect(automaticFittingsFacade.removeLastConnector).toHaveBeenCalledTimes(1);
-  });
-
-  it('clearSolutionsFromState should call clearSolutionsFromState from automaticFittingsFacade', () => {
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    service.clearSolutionsFromState();
-
-    expect(automaticFittingsFacade.clearSolutionsFromState).toHaveBeenCalledTimes(1);
   });
 });
