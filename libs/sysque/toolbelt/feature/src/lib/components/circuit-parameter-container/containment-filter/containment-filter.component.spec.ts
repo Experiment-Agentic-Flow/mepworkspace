@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ContainmentFilterComponent } from './containment-filter.component';
+import { ContainmentsInfo } from '../../../models/containtment-info';
 
 describe('ContainmentFilterComponent', () => {
   let component: ContainmentFilterComponent;
@@ -63,19 +64,24 @@ describe('ContainmentFilterComponent', () => {
 
   it('should add a new containment to the containment list', () => {
     // Arrange
-    const event = 'test event';
-    component.containmentTxtFrom = 'from';
-    component.containmentTxtTo = 'to';
-    component.circuitName = 'circuit';
+    component.containmentList = [];
+    const containments: ContainmentsInfo[] = [
+      {
+        containmentFrom: '1',
+        containmentTo: '2',
+        circuitName: 'test circuit',
+      },
+    ];
+
+    component.containmentTxtFrom = '1';
+    component.containmentTxtTo = '2';
+    component.circuitName = 'test circuit';
+
 
     // Act
-    component.saveConduit(event);
+    component.saveConduit(null);
 
     // Assert
-    expect(component.containmentList).toContainEqual({
-      ContainmentFrom: 'from',
-      ContainmentTo: 'to',
-      CircuitName: 'circuit',
-    });
+    expect(component.containmentList).toEqual(containments)
   });
 });
