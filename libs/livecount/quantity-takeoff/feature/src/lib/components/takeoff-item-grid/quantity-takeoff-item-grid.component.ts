@@ -242,7 +242,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
         this.updateGridState();
-        this.updateVisibleAndHiddenList();
       });
 
     this.stateService.createdView$

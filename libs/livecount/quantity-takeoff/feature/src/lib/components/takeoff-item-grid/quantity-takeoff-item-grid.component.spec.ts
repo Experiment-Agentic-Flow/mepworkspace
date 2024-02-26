@@ -736,7 +736,6 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   it('should show success toast when annotation group deleted successfully', () => {
-    debugger;
     createComponent();
     const translocoService = TestBed.inject(TranslocoService);
     const toastService = TestBed.inject(MepToastService);
@@ -1170,7 +1169,6 @@ describe('TakeoffItemGridComponent', () => {
     });
 
     it('should apply the hidden and visible columns settings on Apply changes', () => {
-      debugger;
       createComponent();
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
 
@@ -1183,7 +1181,6 @@ describe('TakeoffItemGridComponent', () => {
       expect(setGridEditedSpy).not.toHaveBeenCalledWith(true);
     });
     it('should apply the hidden and visible columns settings for 3D Model properties on Apply changes', () => {
-      debugger;
       createComponent();
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
 
@@ -1200,28 +1197,6 @@ describe('TakeoffItemGridComponent', () => {
       expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
       expect(setGridEditedSpy).toHaveBeenCalledWith(true);
     });
-    // it('should remove the column configuration', () => {
-    //   createComponent();
-    //   component.mepGrid.dxGrid = <any>{
-    //     instance: {
-    //       getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
-    //         { name: 'itemDescription', caption: 'Item Description' },
-    //         { name: 'itemType', caption: 'Item Type' },
-    //         { name: 'propertyName,pset', caption: 'propertyName' },
-    //       ]),
-    //     },
-    //   };
-    //   component.onApplyChanges({
-    //     visibleList: [
-    //       { name: 'itemDescription', caption: 'Item Description' },
-    //       { name: 'propertyName,pset', caption: 'propertyName,pset' },
-    //     ],
-    //   });
-    //   //const columnNames = ['itemDescription', 'itemType'];
-    //   //component.removeColumnConfiguration(columnNames);
-
-    //   //expect(component.mepGrid.dxGrid?.instance.deleteColumn).toHaveBeenCalled();
-    // });
   });
 
   it('should update the hidden and visible columns settings on panel close', () => {
