@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DistributionboardPhaseComponent } from '../distributionboard-phase/distributionboard-phase.component';
 
 @Component({
   selector: 'mep-distributionboard-details',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, DistributionboardPhaseComponent],
   templateUrl: './distributionboard-details.component.html',
   styleUrls: ['./distributionboard-details.component.scss'],
 })
-export class DistributionBoardDetailsComponent {}
+export class DistributionBoardDetailsComponent { }

@@ -4,6 +4,7 @@ import { select, Store, Action } from '@ngrx/store';
 import * as DistributionBoardActions from './distributionboard.actions';
 import * as DistributionBoardSelectors from './distributionboard.selectors';
 import { ViewDistributionBoard } from './distributionboard.models';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class DistributionBoardFacade {
@@ -14,6 +15,7 @@ export class DistributionBoardFacade {
   distributionBoard$ = this.store.pipe(select(DistributionBoardSelectors.distributionBoard));
   isLoaded$ = this.store.pipe(select(DistributionBoardSelectors.isLoaded));
   phase$ = this.store.pipe(select(DistributionBoardSelectors.phase));
+  phaseOptions$ = this.store.pipe(select(DistributionBoardSelectors.phaseOptions));
   applyEnabled$ = this.store.pipe(select(DistributionBoardSelectors.isApplyEnabled));
   applying$ = this.store.pipe(select(DistributionBoardSelectors.isApplying));
 
@@ -24,5 +26,9 @@ export class DistributionBoardFacade {
 
   applyDbChanges(projectId: string, dbId: string, distributionBoard: ViewDistributionBoard): void {
     this.store.dispatch(DistributionBoardActions.applyDbChanges({projectId, dbId, distributionBoard}));
+  }
+
+  updatePhase(phase: Phase) : void {
+    this.store.dispatch(DistributionBoardActions.setPhase({phase}));
   }
 }

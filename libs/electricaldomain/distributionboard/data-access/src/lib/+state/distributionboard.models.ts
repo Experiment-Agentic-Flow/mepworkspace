@@ -16,11 +16,11 @@ export interface ViewDistributionBoard {
   discriminator?: string;
   description?: string;
   phase?: Phase;
-  hasNeutral: boolean;
+  hasNeutral?: boolean;
   function?: string;
   modelNo?: string;
   location?: string;
-  noOfWays: number;
+  noOfWays?: number;
 }
 
 export interface DistributionBoardOptions {

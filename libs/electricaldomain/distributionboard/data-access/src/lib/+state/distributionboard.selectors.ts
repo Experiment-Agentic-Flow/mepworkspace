@@ -6,9 +6,10 @@ export const getDbState = createFeatureSelector<DistributionBoardState>(DISTRIBU
 
 export const projectId = createSelector(getDbState, (state: DistributionBoardState) => state.projectId);
 export const dbId = createSelector(getDbState, (state: DistributionBoardState) => state.dbId);
-export const distributionBoard = createSelector(getDbState, (state: DistributionBoardState) => state.currentState);
+export const distributionBoard = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState);
 export const isLoaded = createSelector(getDbState, (state: DistributionBoardState) => state.loaded);
-export const phase = createSelector(getDbState, (state: DistributionBoardState) => state.currentState?.phase);
+export const phase = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.phase);
+export const phaseOptions = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.phase);
 
 export const isApplyEnabled = createSelector(getDbState, (state: DistributionBoardState) => state.isApplyEnabled);
 export const isApplying = createSelector(getDbState, (state: DistributionBoardState) => state.isApplying);
