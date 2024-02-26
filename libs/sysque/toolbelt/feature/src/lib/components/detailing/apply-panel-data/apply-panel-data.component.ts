@@ -63,6 +63,7 @@ export class ApplyPanelDataComponent implements OnInit {
   selectedCircuit: CircuitList[] = [];
   warningMessage: string;
   alertType: string;
+  showDismissBtn: boolean = true;
 
   constructor(
     @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,

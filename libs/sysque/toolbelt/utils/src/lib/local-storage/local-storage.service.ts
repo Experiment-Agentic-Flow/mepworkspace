@@ -33,6 +33,4 @@ export class LocalStorageService {
   
     window.dispatchEvent(storageEvent);
   }
-
-
 }
