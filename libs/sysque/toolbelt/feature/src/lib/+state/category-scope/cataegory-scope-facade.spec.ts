@@ -17,6 +17,7 @@ describe('CategoryScopeFacade', () => {
     backendServiceMock = {
       downloadFitting: jest.fn(),
       setRemoveDefaultFitting: jest.fn(),
+      enableDisableFitting: jest.fn(),
       messageHandler: {
         sendRequest: jest.fn(),
       },
@@ -38,7 +39,7 @@ describe('CategoryScopeFacade', () => {
       image: 'image',
       fittingType: "FieldFabConduit",
       isEditViewSettings: false,
-      isEnabled: false,
+      isDisabled: false,
       isSysQueConnectOn: false,
       itemType: 'ElectricalTypeItems',
       name: "Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE",
@@ -95,7 +96,7 @@ describe('CategoryScopeFacade', () => {
       isDefault: false,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -153,7 +154,7 @@ describe('CategoryScopeFacade', () => {
       isDefault: false,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       connectors: '',
@@ -201,7 +202,7 @@ describe('CategoryScopeFacade', () => {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
       shape: "Conduit",
-      isEnabled: false,
+      isDisabled: false,
       isEditViewSettings: false,
       fittingType: "MultiPort",
       bendType: '',
@@ -261,7 +262,7 @@ describe('CategoryScopeFacade', () => {
       image: '',
       fittingType: "FieldFabConduit",
       isEditViewSettings: false,
-      isEnabled: false,
+      isDisabled: false,
       isSysQueConnectOn: false,
       itemType: 'ElectricalTypeItems',
       name: "Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE",
@@ -319,7 +320,7 @@ describe('CategoryScopeFacade', () => {
       isDefault: false,
       displayPosition: 'Position',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: 'Fitting type',
@@ -384,7 +385,7 @@ describe('CategoryScopeFacade', () => {
       displayPosition: '',
       position: '',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       specId: '',
       name: '',
@@ -436,5 +437,17 @@ describe('CategoryScopeFacade', () => {
     facade.getLocalStorageUpdateForManageDest();
 
     expect(localStorageServiceMock.localStorageUpdate$.next).toHaveBeenCalledWith(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
+  });
+
+  it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
+    const itemName: string = 'name';
+    const menuItemFitting: MenuItemsFittingsConfig = {
+      selectedSystem: 'system',
+      selectedCategory: 'category'
+    };
+
+    facade.enableDisableFitting(menuItemFitting, itemName);
+
+    expect(backendServiceMock.enableDisableFitting).toHaveBeenCalled();
   });
 });
