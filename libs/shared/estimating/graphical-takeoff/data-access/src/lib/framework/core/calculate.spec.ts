@@ -6,8 +6,14 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Calculate from './calculate';
 import { CanvasBackgroundManager } from './canvas-background.manager';
+import { TestBed } from '@angular/core/testing';
+import { LocalizationUtilities } from './localization-utilities';
+import { MockService } from 'ng-mocks';
 
 describe('Calculate', () => {
+  let calculate: Calculate;
+  let localizationUtilities: LocalizationUtilities;
+
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     spyOn(ActiveCanvas.polygonAreaText, 'set');
@@ -25,6 +31,18 @@ describe('Calculate', () => {
       { x: 0, y: 100 },
       { x: 50, y: 50 },
     ]);
+
+    localizationUtilities = MockService(LocalizationUtilities);
+    spyOnAllFunctions(localizationUtilities);
+
+    calculate = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: LocalizationUtilities,
+          useValue: localizationUtilities,
+        },
+      ],
+    }).inject(Calculate);
   });
 
   describe('setAndRenderPolygonArea()', () => {
@@ -43,7 +61,9 @@ describe('Calculate', () => {
           { x: 0, y: 100 },
           { x: 50, y: 50 },
         ]);
-        Calculate.setAndRenderPolygonArea(polygon);
+        (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('2500.00ft');
+
+        calculate.setAndRenderPolygonArea(polygon);
 
         expect(ActiveCanvas.polygonAreaText.set).toHaveBeenCalledWith({
           left: 50,
@@ -56,7 +76,7 @@ describe('Calculate', () => {
       it('should remove area text before adding if it is already on the canvas', () => {
         ActiveCanvas.polygonAreaText.canvas = ActiveCanvas.canvas;
 
-        Calculate.setAndRenderPolygonArea(polygon);
+        calculate.setAndRenderPolygonArea(polygon);
 
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas.polygonAreaText);
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jasmine.Spy);
@@ -69,7 +89,7 @@ describe('Calculate', () => {
       });
 
       it('should not set area text', () => {
-        Calculate.setAndRenderPolygonArea(polygon);
+        calculate.setAndRenderPolygonArea(polygon);
 
         expect(ActiveCanvas.polygonAreaText.set).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
@@ -78,7 +98,7 @@ describe('Calculate', () => {
 
     it('should not set area for polygon if it is in group', () => {
       polygon.group = new fabric.Group();
-      Calculate.setAndRenderPolygonArea(polygon);
+      calculate.setAndRenderPolygonArea(polygon);
 
       expect(ActiveCanvas.polygonAreaText.set).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
@@ -101,7 +121,8 @@ describe('Calculate', () => {
           { x: 0, y: 100 },
           { x: 50, y: 50 },
         ]);
-        Calculate.setAndRenderPolygonPerimeter(polygon);
+        (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('241.42ft');
+        calculate.setAndRenderPolygonPerimeter(polygon);
 
         expect(ActiveCanvas.polygonLengthText.set).toHaveBeenCalledWith({
           left: 25,
@@ -114,7 +135,7 @@ describe('Calculate', () => {
       it('should remove perimeter text before adding if it is already on the canvas', () => {
         ActiveCanvas.polygonLengthText.canvas = ActiveCanvas.canvas;
 
-        Calculate.setAndRenderPolygonPerimeter(polygon);
+        calculate.setAndRenderPolygonPerimeter(polygon);
 
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas.polygonLengthText);
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jasmine.Spy);
@@ -127,7 +148,7 @@ describe('Calculate', () => {
       });
 
       it('should not set area text', () => {
-        Calculate.setAndRenderPolygonPerimeter(polygon);
+        calculate.setAndRenderPolygonPerimeter(polygon);
 
         expect(ActiveCanvas.polygonLengthText.set).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
@@ -136,7 +157,7 @@ describe('Calculate', () => {
 
     it('should not set perimeter for polygon if it is in group', () => {
       polygon.group = new fabric.Group();
-      Calculate.setAndRenderPolygonPerimeter(polygon);
+      calculate.setAndRenderPolygonPerimeter(polygon);
 
       expect(ActiveCanvas.polygonLengthText.set).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
