@@ -21,6 +21,7 @@ describe('PrimaryDrawing Selectors', () => {
         measureType: ItemMeasureType.Count,
         itemDescription: 'description',
         takeoffIdValue: '2',
+        isAssembly: false,
         isInEditMode: true,
       },
     });
@@ -29,6 +30,7 @@ describe('PrimaryDrawing Selectors', () => {
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
       takeoffIdValue: '2',
+      isAssembly: false,
       isInEditMode: true,
     });
   });

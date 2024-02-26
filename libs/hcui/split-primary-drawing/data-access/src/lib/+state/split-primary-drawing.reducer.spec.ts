@@ -40,6 +40,7 @@ describe('PrimaryDrawingReducer', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'description1',
           takeoffIdValue: '22',
+          isAssembly: false,
           isInEditMode: false,
         },
       },
@@ -48,6 +49,7 @@ describe('PrimaryDrawingReducer', () => {
         measureType: ItemMeasureType.Count,
         itemDescription: 'description',
         takeoffIdValue: '2',
+        isAssembly: true,
         isInEditMode: true,
       })
     );
@@ -57,6 +59,7 @@ describe('PrimaryDrawingReducer', () => {
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
       takeoffIdValue: '2',
+      isAssembly: true,
       isInEditMode: true,
     });
   });
@@ -70,6 +73,7 @@ describe('PrimaryDrawingReducer', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'description1',
           takeoffIdValue: '22',
+          isAssembly: false,
           isInEditMode: false,
         },
       },
@@ -83,6 +87,7 @@ describe('PrimaryDrawingReducer', () => {
       measureType: ItemMeasureType.Count,
       itemDescription: 'description1',
       takeoffIdValue: '22',
+      isAssembly: false,
       isInEditMode: false,
     });
   });
