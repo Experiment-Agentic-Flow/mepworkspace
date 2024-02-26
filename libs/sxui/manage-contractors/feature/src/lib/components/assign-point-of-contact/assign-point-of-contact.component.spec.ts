@@ -441,7 +441,10 @@ describe('AssignPointOfContactComponent', () => {
       component.ngOnInit();
       component.newlyAddedUsersCopy = [mockAssignedContacts[0]];
       component.updatedUsersCopy = [mockAssignedContacts[0]];
+      component.assignPopupData = mockData;
+      component.relationshipStatus = RelationshipStatusEnum.Rejected;
       isUpdateDistributorContactsSuccess$.next(true);
+      component.relationshipStatusUpdated = true;
       tick();
 
       expect(component.showSpinner).toBe(false);
