@@ -12,7 +12,7 @@ import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { GlobalConstants } from "../../constants/global-constants";
-import { MenuItemsFittingsConfig } from "libs/sysque/toolbelt/feature/src/lib/models/menu-items-fittings-config";
+import { MenuItemsFittingsConfig } from "../../models/menu-items-fittings-config";
 import { FittingDefaultReturnCodes } from "../../models/fitting-default-return-codes";
 
 @Injectable({
