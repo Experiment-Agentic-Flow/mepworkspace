@@ -1,5 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimateInfo, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, EstimateWithCustomerId, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import * as EstimateActions from './estimates.actions';
@@ -26,6 +26,7 @@ export interface EstimatesState {
     systemOfMeasurement?: MeasurementSystem;
     industry?: DiscriminatorIndustry;
   };
+  availableLaborUnits: LaborUnits[];
 }
 
 export interface EstimatePartialState {
@@ -45,6 +46,7 @@ export const initialState: EstimatesState = {
   isActionResultSuccessfull: false,
   selectedSubJob: null,
   nextEstimate: null,
+  availableLaborUnits: [],
 };
 
 const estimatesReducer = createReducer(
@@ -117,6 +119,7 @@ const estimatesReducer = createReducer(
     ...state,
     isSpinnerVisible: true,
     isActionResultSuccessfull: false,
+    // availableLaborUnits: state.availableLaborUnits,
   })),
   on(EstimateActions.createEstimateSuccess, (state, action) => ({
     ...state,
@@ -125,6 +128,7 @@ const estimatesReducer = createReducer(
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
+    // availableLaborUnits: action.estimate.availableLaborUnits,
   })),
   on(EstimateActions.createEstimateFailure, (state) => ({
     ...state,

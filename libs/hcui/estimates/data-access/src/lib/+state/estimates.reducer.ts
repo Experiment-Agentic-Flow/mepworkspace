@@ -74,6 +74,7 @@ const estimatesReducer = createReducer(
       ...state.allEstimatesInfo,
       { id: action.estimate.id, name: action.estimate.name, projectId: action.estimate.projectId },
     ],
+    // availableLaborUnits: action.estimate.availableLaborUnits,
   })),
   on(EstimateActions.editEstimateSuccess, (state, action) => {
     const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
