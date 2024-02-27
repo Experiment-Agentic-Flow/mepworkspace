@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -18,6 +19,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../../application-services/state.service';
@@ -31,8 +33,6 @@ import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
-import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('Utilities', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -529,6 +529,25 @@ describe('Utilities', () => {
       const object = {
         type: CANVAS_OBJECT_TYPE.rect,
         groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for unlocked image', () => {
+      const object = {
+        type: AnnotationType.connectImage,
+        groupType: AnnotationGroupType.image,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
