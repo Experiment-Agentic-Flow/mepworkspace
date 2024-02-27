@@ -8,7 +8,7 @@ export interface Item {
     displayPosition: string
     position: string
     image: string
-    isEnabled: boolean
+    isDisabled: boolean
     tooltipItems: TooltipItem[]
     tooltipVisible?: boolean
     specId: string

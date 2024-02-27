@@ -216,7 +216,7 @@ describe('ManageModePanelFrameComponent', () => {
       id: '',
       isDefault: false,
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       category: '',
