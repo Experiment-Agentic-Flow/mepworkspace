@@ -348,7 +348,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.closeAndDisableBottomPanel();
 
-      if (!(<any>takeoff).isInEditMode) {
+      if (!(<any>takeoff).isInEditMode && !(<any>takeoff).isInLinkingMode) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
       }
       this.takeoffAutomaticFittingService.initFittingsGeneration(takeoff.measureType, takeoff.isAssembly === true);
