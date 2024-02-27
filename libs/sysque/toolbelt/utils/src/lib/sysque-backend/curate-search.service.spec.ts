@@ -23,29 +23,22 @@ buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([]));
 describe('CurateSearchService', () => {
   let service: CurateSearchService;
 
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         CurateSearchService,
         { provide: BackendService, useValue: backendService },
         { provide: BuildingDataApiService, useValue: buildDataApiService },
-    
+
       ],
     });
     service = TestBed.inject(CurateSearchService);
   });
 
-  /**
-   * constructor
-   */
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  /**
-   * getCurateSearchOption
-   */
   describe('getCurateSearchOption', () => {
     it('should return the correct result', (done) => {
       service.getCurateSearchOption().subscribe((result) => {
@@ -63,21 +56,14 @@ describe('CurateSearchService', () => {
     });
   });
 
-  /**
-   * getFittingDataByQuery with empty result
-   */
+
   it('should return the correct result when there are no results', async () => {
     const mockQuery = new CurateSearchVm();
-   // const spy = jest.spyOn(store, 'dispatch');
-
-    const result = await service.getFittingDataByQuery(mockQuery, true,0);
+    const result = await service.getFittingDataByQuery(mockQuery, true, 0);
 
     expect(result).toEqual([]);
   });
 
-  /**
-   * getFittingDataByQuery with result
-   */
   it('should return the correct result when there are results with base64Image', async () => {
     const document: DocumentResult = {
       _id: 'mockId',
@@ -134,14 +120,11 @@ describe('CurateSearchService', () => {
     mockResultInfo.ManufacturerResult = 'string';
     mockResultInfo.NameResult = 'string';
 
-    service.getFittingDataByQuery(mockQuery, false,0).then((result) => {
+    service.getFittingDataByQuery(mockQuery, false, 0).then((result) => {
       expect(result).toEqual([mockResultInfo]);
     });
   });
 
-  /**
-   * getResultInformation
-   */
   it('should return the correct result when there are results with base64Image', async () => {
     const document: DocumentResult = {
       _id: 'mockId',
@@ -188,7 +171,7 @@ describe('CurateSearchService', () => {
     buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([document]));
 
     const base64Image = 'assets/img/ItemImage.png';
-    
+
     const mockResultInfo = new ResultInformation();
 
     mockResultInfo.Path = base64Image;
@@ -197,13 +180,11 @@ describe('CurateSearchService', () => {
     mockResultInfo.FittingIdNumber = 'string';
     mockResultInfo.ManufacturerResult = 'string';
     mockResultInfo.NameResult = 'string';
-    service.getResultInformation(document).then((result) => { 
-    expect(result).toEqual(mockResultInfo);
+    service.getResultInformation(document).then((result) => {
+      expect(result).toEqual(mockResultInfo);
     });
   }),
-    /**
-     * get discipline
-     */
+
     it.each([
       { installType: '', componentGroup: '', productDisciplineId: 2, excepted: Discipline.PlumbingPiping },
       { installType: '', componentGroup: '', productDisciplineId: 4, excepted: Discipline.Electrical },
@@ -221,75 +202,72 @@ describe('CurateSearchService', () => {
       }
     );
 
+  it('should return the correct result for productDisciplineID', async () => {
+    const mockQuery = new CurateSearchVm();
+    mockQuery.productDisciplineID = [0, 1]
 
-    it('should return the correct result for productDisciplineID', async () => {
-      const mockQuery = new CurateSearchVm();
-      mockQuery.productDisciplineID =[0,1]
-  
-      service.getFittingDataByQuery(mockQuery, true,0).then((result) => {
-        expect(result.length).toEqual(2);
-      });
+    service.getFittingDataByQuery(mockQuery, true, 0).then((result) => {
+      expect(result.length).toEqual(2);
     });
+  });
 
+  it('should return the correct data source when sizes are provided', () => {
+    const sizes = ['size1', 'size2', 'size3'];
+    const expectedDataSource = [
+      { text: 'Add to System' },
+      { text: 'Sizes', items: [{ text: 'size1' }, { text: 'size2' }, { text: 'size3' }] }
+    ];
 
+    const result = service.getDataSource(sizes);
 
-    it('should return the correct data source when sizes are provided', () => {
-      const sizes = ['size1', 'size2', 'size3'];
-      const expectedDataSource = [
-        { text: 'Add to System' },
-        { text: 'Sizes', items: [{ text: 'size1' }, { text: 'size2' }, { text: 'size3' }] }
-      ];
-  
-      const result = service.getDataSource(sizes);
-  
-      expect(result).toEqual(expectedDataSource);
-    });
+    expect(result).toEqual(expectedDataSource);
+  });
 
-    it('should return the correct result information from tree view folder items', async () => {
-      const treeViewItems = [{
-        id: '1',
-        text: 'label1',
-        expanded: false,
-        isFolder: true,
-        scheduleID: '123',
-        image: 'image1',
-        fittingIDNumber: '123',
-        fittingEntryID: 0,
-        manufacturerName: 'manufacturer1',
-        items: [
-          {
-            id: '1_1',
-            text: 'label1_1',
-            expanded: false,
-            isFolder: false,
-            scheduleID: '123',
-            image: 'image1',
-            fittingIDNumber: '123',
-            fittingEntryID: 0,
-            manufacturerName: 'manufacturer1',
-            items: [],
-          },
-        ],
-      }] as FittingTreeView[];
-    
-      const result = await service.getResultInformationFromTreeViewFolderItems(treeViewItems);
-    
-      const expectedInformation = [{
-        Discipline: 0,
-        FittingId: 0,
-        FittingIdNumber: '123',
-        ManufacturerResult: 'manufacturer1',
-        NameResult: 'label1',
-        Path: "data:image/png;base64,image1",
-        sizes: [{
-          text: 'Add to System',
-        },
+  it('should return the correct result information from tree view folder items', async () => {
+    const treeViewItems = [{
+      id: '1',
+      text: 'label1',
+      expanded: false,
+      isFolder: true,
+      scheduleID: '123',
+      image: 'image1',
+      fittingIDNumber: '123',
+      fittingEntryID: 0,
+      manufacturerName: 'manufacturer1',
+      items: [
         {
-          text: 'Sizes',
-          items: []
-        }],
-      }];
-      expect(result).toEqual(expectedInformation);
-    });
-  
+          id: '1_1',
+          text: 'label1_1',
+          expanded: false,
+          isFolder: false,
+          scheduleID: '123',
+          image: 'image1',
+          fittingIDNumber: '123',
+          fittingEntryID: 0,
+          manufacturerName: 'manufacturer1',
+          items: [],
+        },
+      ],
+    }] as FittingTreeView[];
+
+    const result = await service.getResultInformationFromTreeViewFolderItems(treeViewItems);
+
+    const expectedInformation = [{
+      Discipline: 0,
+      FittingId: 0,
+      FittingIdNumber: '123',
+      ManufacturerResult: 'manufacturer1',
+      NameResult: 'label1',
+      Image: "image1",
+      ImagePath: "data:image/png;base64,image1",
+      sizes: [{
+        text: 'Add to System',
+      },
+      {
+        text: 'Sizes',
+        items: []
+      }],
+    }];
+    expect(result).toEqual(expectedInformation);
+  });
 });

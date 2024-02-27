@@ -15,6 +15,7 @@ describe('LibraryTakeoffFacade', () => {
   const initialState: LibraryTakeoffState = {
     contentCatalog: undefined,
     itemSize: undefined,
+    installationType: undefined,
     availableSizes: [],
   };
 
@@ -75,5 +76,21 @@ describe('LibraryTakeoffFacade', () => {
 
     expect(emits[0]).toEqual(state.itemSize);
     expect(getSelectedSizeSpy).toHaveBeenCalled();
+  });
+
+  it('installationType$ should return installationType value', () => {
+    const state = { installationType: 'installationType' };
+    const getInstallationTypeSpy = spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === LibraryTakeoffQuery.getLibraryTakeoffState) {
+        return of(state);
+      }
+    });
+    const subject = TestBed.inject(LibraryTakeoffFacade);
+
+    const emits = [];
+    subject.installationType$.subscribe((installationType) => emits.push(installationType));
+
+    expect(emits[0]).toEqual(state.installationType);
+    expect(getInstallationTypeSpy).toHaveBeenCalled();
   });
 });
