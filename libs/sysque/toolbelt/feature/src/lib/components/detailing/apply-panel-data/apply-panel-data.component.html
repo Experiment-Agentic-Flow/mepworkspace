@@ -60,7 +60,7 @@
         [showAlertName]="true"
         [alertType]="alertType"
         [message]="warningMessage"
-        [isDissmisible]="true"
+        [isDissmisible]="showDismissBtn"
         *ngIf="warningMessage"
         (closeButtonClicked)="onDismissClick()"
       ></sysque-alert>
