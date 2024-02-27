@@ -111,7 +111,7 @@
         <div class="annotation-details">
           <label>{{ t('totalLengthWithoutAdders') }}: </label>
           <span class="annotation-detail-value">
-            {{ adderInfo.countedLengthWithoutAdders | number: '1.0-2' }} {{ annotationLengthUom }}
+            {{ adderInfo.countedLengthWithoutAdders | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }} {{ annotationLengthUom }}
           </span>
         </div>
       </ng-container>

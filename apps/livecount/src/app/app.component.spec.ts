@@ -369,7 +369,7 @@ describe('AppComponent', () => {
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('nl-NL');
     });
 
-    it('it should set locale to en-US when unknows region is set in application settings', () => {
+    it('it should set locale to en-US when unknow region is set in application settings', () => {
       const fixture = TestBed.createComponent(AppComponent);
 
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
