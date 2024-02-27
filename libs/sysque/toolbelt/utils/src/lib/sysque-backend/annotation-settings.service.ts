@@ -45,7 +45,7 @@ export class AnnotationSettingsService {
     }
 
     applyData(selectedTab: AnnotationSettingsTabType): Observable<string> {
-        const result = this.messageHandler.sendRequest(GlobalConstants.APPLY_DATA_METHOD_NAME, [selectedTab]);
+        this.messageHandler.sendRequest(GlobalConstants.APPLY_DATA_METHOD_NAME, [selectedTab]);
         return of('OK');
     }
 

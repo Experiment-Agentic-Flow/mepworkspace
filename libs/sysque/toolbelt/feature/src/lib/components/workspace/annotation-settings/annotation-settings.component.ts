@@ -81,10 +81,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
 
   apply() {
     let selectedTab = AnnotationSettingsTabType.CableTray;
-    this.childComponents.forEach((child) => {
-      selectedTab = child.selectedTab;
-    });
-
+    selectedTab = this.childComponents.first.selectedTab;
     this.annotationSettingsFacade.saveAnnotationSettings(this.CollectDataToSaveInXmlFile());
 
     //apply to selection if the current selection is valid based on the selected tab
