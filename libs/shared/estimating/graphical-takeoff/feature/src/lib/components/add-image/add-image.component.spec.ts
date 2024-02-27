@@ -85,14 +85,14 @@ describe('AddImageComponent', () => {
     });
 
     it('should upload file to connect', async () => {
-      createComponent();
-
       const file = new File([], 'file.png');
       const input = {
         value: 'File list',
         files: [file] as any,
       } as HTMLInputElement;
       const event = { target: input as EventTarget } as Event;
+
+      createComponent();
 
       await component.onOpenFiles(event);
 
@@ -100,14 +100,32 @@ describe('AddImageComponent', () => {
     });
 
     it('should reset input value', async () => {
-      createComponent();
-
       const file = new File([], 'file.png');
       const input = {
         value: 'File list',
         files: [file] as any,
       } as HTMLInputElement;
       const event = { target: input as EventTarget } as Event;
+
+      createComponent();
+
+      await component.onOpenFiles(event);
+
+      expect(input.value).toEqual('');
+    });
+
+    it('should reset input value when upload file failed', async () => {
+      const file = new File([], 'file.png');
+      const input = {
+        value: 'File list',
+        files: [file] as any,
+      } as HTMLInputElement;
+      const event = { target: input as EventTarget } as Event;
+      imageAnnotationProcessor.uploadFile = jasmine
+        .createSpy('ImageAnnotationProcessor.uploadFile')
+        .and.returnValue(new Error('Failed to upload file'));
+
+      createComponent();
 
       await component.onOpenFiles(event);
 

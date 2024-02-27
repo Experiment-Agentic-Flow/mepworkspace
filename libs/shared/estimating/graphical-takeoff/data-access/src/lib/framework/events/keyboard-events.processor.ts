@@ -1,7 +1,11 @@
 import { Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { distinctUntilChanged } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveRun from '../+state/active-run';
+import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
+import { StateService } from '../../application-services/state.service';
 import Constants, { CURSORS } from '../config/constants';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
@@ -12,6 +16,16 @@ import { UncountUtils } from '../core/utilities.uncount';
   providedIn: 'root',
 })
 export class KeyboardEventsProcessor {
+  private enableTrimbleConnectProjects: boolean;
+
+  constructor(private imageAnnotationProcessor: ImageAnnotationProcessor, private stateService: StateService) {
+    this.stateService.enableTrimbleConnectProjects$
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((enableTrimbleConnectProjects) => {
+        this.enableTrimbleConnectProjects = enableTrimbleConnectProjects;
+      });
+  }
+
   onKeyDown(e) {
     this.monitorHotkeys(e);
 
@@ -62,6 +76,17 @@ export class KeyboardEventsProcessor {
     ActiveKeys.keys.alt = false;
     if (ActiveRun.inProgress) {
       Utilities.setCursors(CURSORS.activeTool, CURSORS.activeTool);
+    }
+  }
+
+  uploadFile(e: ClipboardEvent) {
+    if (!this.enableTrimbleConnectProjects) {
+      return;
+    }
+
+    const clipboardItem = e.clipboardData.items[0];
+    if (clipboardItem?.kind === 'file') {
+      this.imageAnnotationProcessor.uploadFile(clipboardItem.getAsFile());
     }
   }
 }

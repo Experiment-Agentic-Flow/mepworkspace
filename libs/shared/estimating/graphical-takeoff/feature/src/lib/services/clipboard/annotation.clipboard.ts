@@ -59,7 +59,7 @@ export class AnnotationClipboard {
     // We also handle pasting images on Ctrl+V. If we don't overwrite the clipboard with text after copying an
     // annotation, when the user presses Ctrl+V we would end up pasting both the annotation and the image from
     // clipboard.
-    navigator.clipboard.writeText('Copied Annotation'); // TODO: translate?
+    navigator.clipboard.writeText('Copied Annotation');
   }
 
   canCopy() {
