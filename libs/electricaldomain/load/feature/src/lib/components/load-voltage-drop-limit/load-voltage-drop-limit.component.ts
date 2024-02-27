@@ -129,19 +129,21 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   uiLimitVoltDropApplied(isFedBySupply: boolean, limitVoltDropApplied: number | null, decimalPlaces: number): any {
     return isFedBySupply
       ? limitVoltDropApplied === null
-        ? "N\\A"
+        ? this.getStringNotApplicable()
         : decimalPlaceFormatter(limitVoltDropApplied, decimalPlaces)
       : "";
   }
 
   uiWiringSystemLength(wiringSystemLength: number | null, decimalPlaces: number): any {
-    return wiringSystemLength === null ? "N\\A" : decimalPlaceFormatter(wiringSystemLength, decimalPlaces);
+    return wiringSystemLength === null 
+    ? this.getStringNotApplicable()
+    : decimalPlaceFormatter(wiringSystemLength, decimalPlaces);
   }
 
   uiExtraAllowance(isFedBySupply: boolean, extraAllowance: number | null, decimalPlaces: number): any {
     return isFedBySupply
       ? extraAllowance === null
-        ? "N\\A"
+        ? this.getStringNotApplicable()
         : decimalPlaceFormatter(extraAllowance, decimalPlaces)
       : "";
   }
@@ -149,7 +151,7 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   uiTotalAllowance(isFedBySupply: boolean, totalAllowance: number | null, decimalPlaces: number): any {
     return isFedBySupply
       ? totalAllowance === null
-        ? "N\\A"
+        ? this.getStringNotApplicable()
         : decimalPlaceFormatter(totalAllowance, decimalPlaces)
       : "";
   }
@@ -220,5 +222,13 @@ export class LoadVoltageDropLimitComponent implements OnInit {
 
     // nl string
     //return "Tolerantie totale spanningsverlies (%)";
+  }
+
+  getStringNotApplicable(): string {
+    // en string
+    return "N/A";
+
+    // nl string
+    //return "N.v.t.";
   }
 }
