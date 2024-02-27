@@ -103,6 +103,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       switchMap(([action, estimates]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
+
             const emits: Action[] = [
               EstimateActions.editEstimateSuccess({
                 estimate: data,
