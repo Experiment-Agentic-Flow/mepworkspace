@@ -1,38 +1,77 @@
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
-import * as DistributionboardActions from './distributionboard.actions';
-import { DistributionboardEntity } from './distributionboard.models';
+import * as DistributionBoardActions from './distributionboard.actions';
+import { DistributionBoardEntity } from './distributionboard.models';
+import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
-export const DISTRIBUTIONBOARD_FEATURE_KEY = 'distributionboard';
+export const DISTRIBUTIONBOARD_FEATURE_KEY = 'db';
 
-export interface DistributionboardState extends EntityState<DistributionboardEntity> {
-  selectedId?: string | number; // which Distributionboard record has been selected
-  loaded: boolean; // has the Distributionboard list been loaded
-  error?: string | null; // last known error (if any)
+export interface DistributionBoardState extends DistributionBoardEntity, ButtonStatus {
+  projectId?: string | undefined;
+  dbId?: string;
+  loaded: boolean;
+  error?: string | null;
+  distributionBoardEntity?: DistributionBoardEntity
 }
 
-export interface DistributionboardPartialState {
-  readonly [DISTRIBUTIONBOARD_FEATURE_KEY]: DistributionboardState;
+export interface DistributionBoardPartialState {
+  readonly [DISTRIBUTIONBOARD_FEATURE_KEY]: DistributionBoardState;
 }
 
-export const distributionboardAdapter: EntityAdapter<DistributionboardEntity> =
-  createEntityAdapter<DistributionboardEntity>();
-
-export const initialDistributionboardState: DistributionboardState = distributionboardAdapter.getInitialState({
+export const initialDistributionBoardState: DistributionBoardState = {
   // set initial required properties
   loaded: false,
-});
+  isApplyEnabled: false,
+  isApplying: false
+};
 
 const reducer = createReducer(
-  initialDistributionboardState,
-  on(DistributionboardActions.initDistributionboard, (state) => ({ ...state, loaded: false, error: null })),
-  on(DistributionboardActions.loadDistributionboardSuccess, (state, { distributionboard }) =>
-    distributionboardAdapter.setAll(distributionboard, { ...state, loaded: true })
-  ),
-  on(DistributionboardActions.loadDistributionboardFailure, (state, { error }) => ({ ...state, error }))
+  initialDistributionBoardState,
+  
+  on(DistributionBoardActions.getDbOptions, (state) => ({ ...state, loaded: false, error: null, isApplyEnabled: false })),
+  on(DistributionBoardActions.getDbOptionsSuccess, (state, { projectId, dbId, distributionBoard }) => ({
+    ...state,
+    projectId: projectId,
+    dbId: dbId,
+    loaded: true,
+    isApplyEnabled: true,
+    distributionBoardEntity: distributionBoard
+  })),
+  on(DistributionBoardActions.getDbOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true, isApplyEnabled: false })),
+
+  on(DistributionBoardActions.updateDbOptions, (state) => ({ ...state, loaded: false, error: null, isApplyEnabled: false })),
+  on(DistributionBoardActions.updateDbOptionsSuccess, (state, { distributionBoard }) => ({
+    ...state,
+    loaded: true,
+    distributionBoardEntity: distributionBoard,
+    isApplyEnabled: true
+  })),
+  on(DistributionBoardActions.updateDbOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true, isApplyEnabled: false })),
+
+  on(DistributionBoardActions.applyDbChanges, (state) => ({ ...state, loaded: false, error: null, isApplyEnabled: false, isApplying: true })),
+  on(DistributionBoardActions.applyDbChangesSuccess, (state, { applyResponse }) => ({
+    ...state,
+    loaded: true,
+    isApplyEnabled: true,
+    isApplying: false,
+    applySuccess: applyResponse.success,
+    applyErrors: applyResponse.errors
+  })),
+  on(DistributionBoardActions.applyDbChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true, isApplyEnabled: false, isApplying: false })),
+
+  on(DistributionBoardActions.setPhase, (state, { phase }) => ({...state,
+    distributionBoardEntity:
+      {...state.distributionBoardEntity,
+        currentState:
+        {
+          ...state.distributionBoardEntity?.currentState, 
+          phase: phase
+        }
+      }
+    })),
+
 );
 
-export function distributionboardReducer(state: DistributionboardState | undefined, action: Action) {
+export function distributionBoardReducer(state: DistributionBoardState | undefined, action: Action) {
   return reducer(state, action);
 }
