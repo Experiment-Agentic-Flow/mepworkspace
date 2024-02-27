@@ -7,7 +7,7 @@ Scenario: Copy Paste a linked area annotation with default layer and style on sa
   When the estimator upload a single page drawing and draws a linked area annotation on default layer with default style
   And the estimator copy and pastes the linked area annotation on same drawing
   And the estimator selects the area at pasted location
-  Then the estimator validates the unlinked area annotation drawn
+  Then the estimator validates the unlinked area annotation pasted
 
   Examples: 
     | unitOfMeasure                | 
@@ -20,7 +20,7 @@ Scenario: Copy Paste a linked area annotation with custom layer and style on sam
   When the estimator upload a single page drawing and draws a linked area annotation on custom layer with custom style 
   And the estimator copy and pastes the linked area annotation on same drawing
   And the estimator selects the area at pasted location
-  Then the estimator validates the unlinked area annotation drawn
+  Then the estimator validates the unlinked area annotation pasted
   And the estimator deletes the custom style
 
   Examples: 
@@ -33,7 +33,7 @@ Scenario: Copy Paste a linked area annotation on different drawing default layer
   Given the estimator for LcSelenium has logged in
   When the estimator uploads a multi page drawing and draws a linked area annotation on default layer with default style
   And the estimator copy and pastes the linked area annotation on different drawing
-  Then the estimator validates the unlinked area annotation drawn
+  Then the estimator validates the unlinked area annotation pasted
 
   Examples: 
     | unitOfMeasure                | 
@@ -45,7 +45,7 @@ Scenario: Copy Paste a linked area annotation on different drawing with custom l
   Given the estimator for LcSelenium has logged in
   When the estimator uploads a multi page drawing and draws a linked area annotation on custom layer with custom style 
   And the estimator copy and pastes the linked area annotation on different drawing
-  Then the estimator validates the unlinked area annotation drawn
+  Then the estimator validates the unlinked area annotation pasted
 
   Examples: 
     | unitOfMeasure                | 

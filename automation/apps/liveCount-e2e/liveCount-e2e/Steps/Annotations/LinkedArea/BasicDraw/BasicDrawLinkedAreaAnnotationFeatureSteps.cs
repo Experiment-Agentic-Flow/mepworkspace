@@ -33,6 +33,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       private static CommonAnnotationData _expectedAnnotationType;
       private static CommonAnnotationData _expectedLinkState;
       private static CommonAnnotationData _expectedStyleData;
+      private static CommonAnnotationData _expectedUnlinkState;
       private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
 
       #endregion Common Annotation Data
@@ -79,6 +80,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _customStyleData = common[16];
         _expectedAnnotationType = common[1];
         _expectedLinkState = common[13];
+        _expectedUnlinkState = common[14];
         _assertHelper = assertHelper;
         _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
         _canvasSetupHelper = canvasSetupHelper;
@@ -97,6 +99,15 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
         _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
         _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+        _assertHelper.AreaAssertHelper(_expectedAreaData);
+      }
+
+      [Then(@"the estimator validates the unlinked area annotation pasted")]
+      public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationPasted()
+      {
+        _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+        _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+        _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkState);
         _assertHelper.AreaAssertHelper(_expectedAreaData);
       }
 
