@@ -368,17 +368,21 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.loadPreviousIndustry();
 
     if (this.isProjectSelectionEnabled) {
-      const selectedProject = this.selectedProjectId
+      const userProject = this.selectedProjectId
         ? this.projects.find((item) => item.id === this.selectedProjectId)
         : null;
-      if (!selectedProject && this.selectedProjectId) {
-        const projectWithoutAccessOption :Partial<ProjectResponse>=  {
+      const isProjectWithoutAccess: boolean =
+        !userProject && this.selectedProjectId && this.selectedProjectId !== NO_PROJECT;
+
+
+      if (isProjectWithoutAccess) {
+        const projectWithoutAccess: Partial<ProjectResponse> = {
           id: this.selectedProjectId,
-          name: this.translocoService.translateObject('mepEstimates.projectWithoutAccess'),
+          name: this.translocoService.translate('mepEstimates.projectWithoutAccess'),
         };
-        this.selectedProject = projectWithoutAccessOption;
+        this.selectedProject = projectWithoutAccess;
       } else {
-        this.selectedProject = selectedProject;
+        this.selectedProject = userProject;
       }
     }
   }

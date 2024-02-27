@@ -1,5 +1,5 @@
 import { getDebugNode } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -14,13 +14,16 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
 
 describe('ManageEstimateComponent', () => {
+  let component: ManageEstimateComponent;
+  let fixture: ComponentFixture<ManageEstimateComponent>;
+
   beforeEach(async () => {
     const allUserProjects = [
       {
@@ -106,10 +109,14 @@ describe('ManageEstimateComponent', () => {
     spyOn(_localStorage, 'setItem');
   });
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(ManageEstimateComponent);
-    const component = fixture.componentInstance;
+  function initComponent() {
+    fixture = TestBed.createComponent(ManageEstimateComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
+  }
+
+  it('should create', () => {
+    initComponent();
     expect(component).toBeTruthy();
   });
 
@@ -125,10 +132,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: value.industry });
         stateServiceStub.isUkLicense$ = of(value.isUKLicense);
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-
-        fixture.detectChanges();
+        initComponent();
 
         expect(component.isMechanicalNA).toEqual(value.result);
       });
@@ -530,9 +534,7 @@ describe('ManageEstimateComponent', () => {
   describe('Methods', () => {
     describe('closePopUp', () => {
       it('should call closeEstimatePopUp', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         spyOn(component.close, 'emit');
 
         component.closePopUp();
@@ -541,9 +543,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should reset the values in the form', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         component.closePopUp();
 
@@ -557,9 +557,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set currentStatus and currentIndustry to null', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         component.closePopUp();
 
@@ -568,9 +566,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set currentLaborUnit to null', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         component.closePopUp();
 
@@ -578,9 +574,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set isOnSubmit to false', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         component.isOnSubmit = true;
         component.closePopUp();
@@ -616,9 +610,7 @@ describe('ManageEstimateComponent', () => {
 
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         const expectedResult = 'UsScale';
 
@@ -632,9 +624,7 @@ describe('ManageEstimateComponent', () => {
 
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
@@ -650,9 +640,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set currentStatus to default values', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
@@ -673,9 +661,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set currentIndustry to the first industry in the availableIndustriesList', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         component.statuses = [
           { type: 'draft', name: 'Draft' },
@@ -782,9 +768,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set projectSelector to createNewProject when projectSelection is enabled', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.isProjectSelectionEnabled = true;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
@@ -799,9 +783,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set projectSelector to undefined when projectSelection is disabled', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.isProjectSelectionEnabled = false;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
@@ -830,9 +812,7 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
         const userId = 'userId1';
         stateServiceStub.userId$ = of(userId);
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.featureDuplicateEstimate = true;
 
         const _localStorage = Object.getPrototypeOf(localStorage);
@@ -848,9 +828,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set estimateSelector to doNotCopyFromEstimateOption when copyFromEstimate and featureDuplicateEstimate are enabled', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.featureDuplicateEstimate = true;
 
         component.setDefaultValues();
@@ -859,9 +837,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should set estimateSelector to undefined when copyFromEstimate or featureDuplicateEstimate is disabled', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.featureDuplicateEstimate = false;
 
         component.setDefaultValues();
@@ -982,7 +958,7 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('mapViewModelToFormFields', () => {
-      it('should set form fileds based on estimateViewModel fields', () => {
+      it('should set form fields based on estimateViewModel fields', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translateObject')
           .withArgs('mepEstimates.status' as any)
@@ -994,9 +970,7 @@ describe('ManageEstimateComponent', () => {
           .withArgs('mepEstimates.estimates.doNotCopy' as any)
           .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
 
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.estimateViewModel.name = 'testEstimate';
         component.estimateViewModel.estimateid = 'testId';
@@ -1045,76 +1019,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.selectedProject.id).toEqual('2');
       });
 
-      it('should set form fileds based on estimateViewModel fields and set projectWithoutAccess on selectedProject if the project is not found in the projects of the user', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.status' as any)
-          .and.returnValue({ won: 'Won' } as any)
-          .withArgs('mepEstimates.selectProject' as any)
-          .and.returnValue('Select project' as any)
-          .withArgs('mepEstimates.createNewProject' as any)
-          .and.returnValue('Create project' as any)
-          .withArgs('mepEstimates.estimates.doNotCopy' as any)
-          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any)
-          .withArgs('mepEstimates.projectWithoutAccess' as any)
-          .and.returnValue('Project without access' as any);
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
-        component.estimateViewModel.name = 'testEstimate';
-        component.estimateViewModel.estimateid = 'testId';
-        component.estimateViewModel.status = 'Won';
-        const date = new Date();
-        component.estimateViewModel.dueDate = date;
-        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
-        component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-        component.isProjectSelectionEnabled = true;
-        component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
-        component.projects = [
-          {
-            id: '1',
-            name: 'test',
-            description: '',
-            startDate: '',
-            endDate: '',
-          },
-          {
-            id: '2',
-            name: 'test2',
-            description: '',
-            startDate: '',
-            endDate: '',
-          },
-        ] as ProjectResponse[];
-        component.selectedProjectId = '3';
-        const projectWithoutAccessOption: Partial<ProjectResponse> = {
-          id: '3',
-          name: 'Project without access',
-        }
-
-        component.mapViewModelToFormFields();
-
-        expect(component.estimateForm.controls['estimateName'].value).toEqual('testEstimate');
-        expect(component.estimateForm.controls['estimateId'].value).toEqual('testId');
-        expect(component.currentStatus).toEqual({ type: 'won', name: 'Won' });
-        expect(component.estimateForm.controls['submitDate'].value).toEqual(date);
-        expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
-        expect(component.estimateForm.controls['measurementUnits'].value).toEqual('MetricScale');
-
-        expect(component.availableIndustries).toEqual([
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-        ]);
-        expect(component.currentIndustry).toEqual({
-          type: DiscriminatorIndustry.Electrical,
-          name: 'mepEstimates.industry.electrical',
-        });
-
-        expect(component.selectedProject.id).toEqual(projectWithoutAccessOption.id);
-        expect(component.selectedProject.name).toEqual(projectWithoutAccessOption.name);
-      });
-
-      it('should set form fileds based on estimateViewModel fields - no projectId set', () => {
+      it('should set form fields based on estimateViewModel fields - no projectId set', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translateObject')
           .withArgs('mepEstimates.status' as any)
@@ -1125,9 +1030,7 @@ describe('ManageEstimateComponent', () => {
           .and.returnValue('Create project' as any)
           .withArgs('mepEstimates.estimates.doNotCopy' as any)
           .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.estimateViewModel.name = 'testEstimate';
         component.estimateViewModel.estimateid = 'testId';
@@ -1173,6 +1076,123 @@ describe('ManageEstimateComponent', () => {
           type: DiscriminatorIndustry.Electrical,
           name: 'mepEstimates.industry.electrical',
         });
+      });
+
+      it('should set selectedProject in the Select Project dropdown of the form with the user project to which the edited estimation belongs if the selectedProject is found in the projects of the user', () => {
+        initComponent();
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.estimateid = 'testId';
+        component.estimateViewModel.status = 'Won';
+        const date = new Date();
+        component.estimateViewModel.dueDate = date;
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+        component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+        component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
+        component.isProjectSelectionEnabled = true;
+        component.projects = [
+          {
+            id: '1',
+            name: 'test1',
+          },
+          {
+            id: '2',
+            name: 'test2',
+          },
+        ] as ProjectResponse[];
+        component.selectedProjectId = '1';
+
+        component.mapViewModelToFormFields();
+
+        expect(component.selectedProject.id).toEqual('1');
+        expect(component.selectedProject.name).toEqual('test1');
+      });
+
+      it('should not set any selectedProject in the Select Project dropdown of the form if the edited estimation does not belong to any project', () => {
+        initComponent();
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.estimateid = 'testId';
+        component.estimateViewModel.status = 'Won';
+        const date = new Date();
+        component.estimateViewModel.dueDate = date;
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+        component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+        component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
+        component.isProjectSelectionEnabled = true;
+        component.projects = [
+          {
+            id: '1',
+            name: 'test1',
+          },
+          {
+            id: '2',
+            name: 'test2',
+          },
+        ] as ProjectResponse[];
+        component.selectedProjectId = 'noproject';
+
+        component.mapViewModelToFormFields();
+
+        expect(component.selectedProject).toBeUndefined();
+      });
+
+      it('should set selectedProject in the Select Project dropdown of the form with Project without access if the edited estimation belongs to a project that is not found in the projects of the user', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        spyOn(translateService, 'translateObject')
+          .withArgs('mepEstimates.createNewProject' as any)
+          .and.returnValue({} as any)
+          .withArgs('mepEstimates.estimates.doNotCopy' as any)
+          .and.returnValue({} as any)
+          .withArgs('mepEstimates.status' as any)
+          .and.returnValue({} as any);
+        const translateSpy = spyOn(translateService, 'translate')
+          .withArgs('mepEstimates.estimates.editEstimate', undefined, 'en')
+          .and.returnValue('')
+          .withArgs('mepEstimates.industry.mechanical')
+          .and.returnValue('')
+          .withArgs('mepEstimates.industry.electrical')
+          .and.returnValue('')
+          .withArgs('mepEstimates.cancel', undefined, 'en')
+          .and.returnValue('')
+          .withArgs('mepEstimates.estimates.save', undefined, 'en')
+          .and.returnValue('')
+          .withArgs('mepEstimates.projectWithoutAccess')
+          .and.returnValue('Project without access');
+
+        initComponent();
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.estimateid = 'testId';
+        component.estimateViewModel.status = 'Won';
+        const date = new Date();
+        component.estimateViewModel.dueDate = date;
+        component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+        component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+        component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
+        component.isProjectSelectionEnabled = true;
+        component.projects = [
+          {
+            id: '1',
+            name: 'test',
+          },
+          {
+            id: '2',
+            name: 'test2',
+          },
+        ] as ProjectResponse[];
+        component.selectedProjectId = '3';
+        const projectWithoutAccessOption: Partial<ProjectResponse> = {
+          id: '3',
+          name: 'Project without access',
+        };
+
+        component.mapViewModelToFormFields();
+
+        expect(component.selectedProject.id).toEqual(projectWithoutAccessOption.id);
+        expect(component.selectedProject.name).toEqual(projectWithoutAccessOption.name);
+        expect(translateSpy).toHaveBeenCalledWith('mepEstimates.projectWithoutAccess');
       });
     });
 
@@ -1316,7 +1336,6 @@ describe('ManageEstimateComponent', () => {
         expect(editEstimateFromAllEstimatesPageSpy).toHaveBeenCalled();
       });
 
-
       it('should call mapFormFieldsToViewModel() for isNewEstimate', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
@@ -1328,9 +1347,7 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.featureFlagData$ = of(<any>{
           TruEst_DEV_DuplicateEstimate: false,
         });
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         component.statuses = [
           { type: 'draft', name: 'Draft' },
@@ -1357,9 +1374,7 @@ describe('ManageEstimateComponent', () => {
           () => {}
         );
 
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = true;
@@ -1380,10 +1395,7 @@ describe('ManageEstimateComponent', () => {
         const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
           () => {}
         );
-
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = false;
@@ -1418,9 +1430,7 @@ describe('ManageEstimateComponent', () => {
       });
 
       it('should show the component when isNewEstimate and featureDuplicateEstimate are true', () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
         component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.estimateViewModel.name = 'testEstimate';
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
