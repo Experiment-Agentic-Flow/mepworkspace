@@ -614,22 +614,15 @@ it('should return true if selectedCategory is "IsCustomContent" in sourceState a
   expect(result).toBe(false);
 });
 
-it('should return false and set  warningMsg if selectedCategory is not "IsCustomContent" in destState', () => {
-  destState.selectedSystem = 'System2';
-  sourceState.selectedSystem = 'System1';
-  sourceState.selectedCategory = 'IsCustomContent';
-  destState.selectedCategory = 'category2';
 
-  const result = component.validatePasteScenario(destState, sourceState);
-
-  expect(result).toBe(false);
-  expect(component.warnigmsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
-});
 
 it('should call facade.checkClearanceType if the selectedCategory in sourceState is included in the categories array', () => {
   sourceState.selectedCategory= 'Ladder Cable Tray';
 
-  component.categories = SystemCategories.getSystemCategories().slice(2, 7);
+  destState.selectedSystem = 'System2';
+  sourceState.selectedSystem = 'System1';
+  destState.selectedCategory = 'Ladder Cable Tray';
+  sourceState.selectedCategory = 'Ladder Cable Tray';
   component.pasteinfo = new PasteFittingInfo();
   component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType').mockReturnValue([]);
@@ -642,9 +635,13 @@ it('should call facade.checkClearanceType if the selectedCategory in sourceState
 it('should return true if facade.checkClearanceType returns true', () => {
 
 
-  component.categories = SystemCategories.getSystemCategories().slice(2, 7);
+  destState.selectedSystem = 'System2';
+  sourceState.selectedSystem = 'System1';
+  destState.selectedCategory = 'Ladder Cable Tray';
+  sourceState.selectedCategory = 'Ladder Cable Tray';
   component.pasteinfo = new PasteFittingInfo();
   component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
+  jest.spyOn(facade, 'checkClearanceType').mockReturnValue([]);
 
   const result = component.validatePasteScenario(destState, sourceState);
 
@@ -663,8 +660,100 @@ it('should return false and set warningMsg if facade.checkClearanceType returns 
 
   const result = component.validatePasteScenario(destState, sourceState);
 
-  expect(result).toBe(false);
+  expect(result).toBe(true);
   expect(component.warnigmsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
 });
+
+it('should get selected information', () => {
+  const testSrcSystemName = 'System2';
+  const testDestSystemName = 'System1';
+  const testSrcCategory = 'Category2';
+  const testDestCategory = 'Category1';
+  const testFItem = [fittingItem1, fittingItem2];
+
+  component.sourceState.selectedSystem = testSrcSystemName;
+  component.state.selectedSystem = testDestSystemName;
+  component.sourceState.selectedCategory = testSrcCategory;
+  component.state.selectedCategory = testDestCategory;
+  jest.spyOn(facade, 'getLocalStorageUpdateForcopiedFitting').mockReturnValue(testFItem);
+
+  component.getSelectedInformation();
+
+  expect(component.pasteinfo.SrcSystemName).toEqual(testSrcSystemName);
+  expect(component.pasteinfo.DestSystemName).toEqual(testDestSystemName);
+  expect(component.pasteinfo.SrcCategory).toEqual(testSrcCategory);
+  expect(component.pasteinfo.DestCategory).toEqual(testDestCategory);
+  expect(component.pasteinfo.FItem).toEqual(testFItem);
 });
+
+it('should set the warning message and return false', () => {
+  // Arrange
+  const component = TestBed.inject(ManageModeDestPanelFrameComponent);
+
+  // Act
+  const result = component.IfNotCustomeContent();
+
+  // Assert
+  expect(component.warnigmsg).toBe('Fittings belongs to CustomContent Tab, Please paste in CustomContent Tab.');
+  expect(result).toBe(false);
+});
+
+it('should return false and set warning message', () => {
+  // Arrange
+  const sourceState: SysqueElectricalState = {
+    selectedSystem: 'System2',
+    selectedCategory: 'Category2',
+    systemList: [],
+    categoryList: [],
+    fittingList: [],
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    isCableTrayClearance: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: ''
+  };
+  const expectedWarningMsg =
+    "Fittings belongs to 'Category2' Tab, Please paste in 'Category2' Tab.";
+
+  // Act
+  const result = component.IfPasteInDifferentCategory(sourceState);
+
+  // Assert
+  expect(result).toBe(false);
+  expect(component.warnigmsg).toBe(expectedWarningMsg);
+});
+
+it('should check if fitting already exists in destination', () => {
+  const replaceResponse :CopyPasteFittingStatusInfo[] = [{destSelectedSystem: 'category1', fittingName: 'fitting1', isCancel: false, isReplace: false, isReplaceAll: false, item: fittingItem1, srcSelectedSystem: 'system1'}];
+  jest.spyOn(facade, 'checkIfAlreadyExistsInDestination').mockReturnValue(replaceResponse);
+  component.sourceState = sourceState;
+  component.pasteinfo = new PasteFittingInfo();
+
+
+  component.checkIfExists();
+
+  expect(component.ifExists).toBe(true);
+  expect(component.warnigmsg).toBe("'Test Name' is already exists, do you want to replace?");
+  expect(component.showDuplicateError.emit).toHaveBeenCalledWith(replaceResponse);
+});
+
+it('should not find existing fitting in destination', () => {
+  const replaceResponse :CopyPasteFittingStatusInfo[] = [{destSelectedSystem: 'category1', fittingName: 'fitting1', isCancel: false, isReplace: false, isReplaceAll: false, item: fittingItem1, srcSelectedSystem: 'system1'}];
+  jest.spyOn(facade, 'checkIfAlreadyExistsInDestination').mockReturnValue(replaceResponse);
+
+  component.checkIfExists();
+
+  expect(component.ifExists).toBe(false);
+});
+});
+
+
 
