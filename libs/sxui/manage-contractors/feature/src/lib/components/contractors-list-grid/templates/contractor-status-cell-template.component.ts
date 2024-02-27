@@ -1,5 +1,14 @@
-import { Component } from '@angular/core';
-import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  Contractor,
+  RelationshipStatusEnum,
+  UpdateRelationshipDetailsRequest
+} from '@hcworkspace/sxui/manage-contractors/model';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { Subject } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-contractor-status-cell-template',
@@ -8,6 +17,7 @@ import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/mod
       *dxTemplate="let cell of 'statusTemplate'"
       [attr.data-test-row]='cell.rowIndex'
       [attr.data-test-field]='cell.column.dataField'
+      (click)="onCellClick(cell?.data)"
       class='status-wrapper'
     >
       <ng-select
@@ -17,6 +27,7 @@ import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/mod
         [clearable]='false'
         [ngModelOptions]='{ standalone: true }'
         [(ngModel)]='cell.data.status'
+        (change)="updateRelationshipStatus(cell.data)"
         [ngClass]="{
           rejected: cell.data.status === 'Rejected',
           approved: cell.data.status === 'Approved',
@@ -25,16 +36,52 @@ import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/mod
         [attr.data-test-field]="'relationshipStatus'"
       >
         <ng-option id='selectedRelationshipStatus' *ngFor='let status of statusList | keyvalue'
-                   [value]='status.value'>{{ status.key }}</ng-option>
+                   [value]='status.value'>{{ status.key }}
+        </ng-option>
       </ng-select>
     </div>
   `
 })
-export class ContractorStatusCellTemplateComponent {
-  selectedStatus!: string;
+export class ContractorStatusCellTemplateComponent implements OnInit, OnDestroy {
   statusList = RelationshipStatusEnum;
-  selectedClass: string = '';
+  private readonly unsubscribe$ = new Subject<void>();
+  initialStatus: RelationshipStatusEnum;
+  private contractorData: Contractor;
 
-  constructor() {
+  constructor(private manageContractorsFacade: ManageContractorsFacade,
+              private translocoService: TranslocoService,
+              private toastService: MepToastService) {
+
+  }
+
+  ngOnInit() {
+    this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(this.translocoService.translate('distributorManagement.updateRelationshipFailure'), null, 2000);
+
+      this.contractorData.status = JSON.parse(JSON.stringify(this.initialStatus));
+    });
+
+    this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.success(this.translocoService.translate('distributorManagement.updateRelationshipSuccess'), null, 2000);
+    });
+  }
+
+  onCellClick(contractor: Contractor): void {
+    this.contractorData = contractor;
+    this.initialStatus = JSON.parse(JSON.stringify(contractor.status));
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+
+  updateRelationshipStatus(contractor: Contractor): void {
+    const action: UpdateRelationshipDetailsRequest = {
+      op: 'add',
+      path: '/Status',
+      value: contractor.status
+    };
+
+    this.manageContractorsFacade.updateRelationshipDetails(contractor.relationshipId, [action]);
   }
 }
