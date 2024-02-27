@@ -12,11 +12,7 @@ import { LocalStorageService } from '../local-storage/local-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class CurateSearchService {
-  constructor(
-    private backendService: BackendService,
-    private buildDataApiService: BuildingDataApiService,
-    private localStorageService:LocalStorageService
-  ) { }
+  constructor(private backendService: BackendService, private buildDataApiService: BuildingDataApiService, private localStorageService: LocalStorageService) { }
 
   getCurateSearchOption(): Observable<any> {
     const groups$ = this.backendService.getCurateGroups();
@@ -44,11 +40,7 @@ export class CurateSearchService {
     );
   }
 
-  public async getFittingDataByQuery(
-    fittingDataQuery: CurateSearchVm,
-    resetIndex: boolean,
-    resultcount: number
-  ): Promise<ResultInformation[]> {
+  public async getFittingDataByQuery(fittingDataQuery: CurateSearchVm, resetIndex: boolean, resultcount: number): Promise<ResultInformation[]> {
     this.localStorageService.updateStorage('resultLength', 1);
     let count = 100;
     const resultInformation: ResultInformation[] = [];
@@ -83,9 +75,9 @@ export class CurateSearchService {
       while (true) {
         var isFirstIteration = page <= 0;
         resetIndex = page <= 0 ? resetIndex : false;
-        const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, resetIndex, isFirstIteration);
+        const result = await this.buildDataApiService.GetFittingDataByQuery(query, resultcount, isFirstIteration);
         for (const doc of result) {
-         
+
           if (doc.base64Image !== null || doc.base64Image !== undefined) {
             const resultInfo = await this.getResultInformation(doc);
             if (resultInfo) {
@@ -105,13 +97,12 @@ export class CurateSearchService {
 
         page++;
       }
-      if(queryIndex == queries.length - 1){
+      if (queryIndex == queries.length - 1) {
         this.localStorageService.updateStorage('resultLength', 100);
         this.localStorageService.updateStorage('resultState', true);
 
       }
     });
-
     return resultInformation;
   }
 
@@ -125,9 +116,12 @@ export class CurateSearchService {
     const resultInfo: ResultInformation = new ResultInformation();
 
     if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline)) {
+      let path: string = fittingData.catalogLocation;
       resultInfo.ManufacturerResult = fittingData.manufacturerName;
       resultInfo.NameResult = fittingData.sysQueLongDescription;
-      resultInfo.Path = `data:image/png;base64,${fittingData.base64Image}`;
+      resultInfo.Path = path.substring(1);;
+      resultInfo.ImagePath = `data:image/png;base64,${fittingData.base64Image}`;
+      resultInfo.Image = fittingData.base64Image;
       resultInfo.Discipline = discipline;
       resultInfo.FittingId = fittingData.fittingEntryID;
       resultInfo.FittingIdNumber = fittingData.fittingIDNumber;
@@ -176,7 +170,6 @@ export class CurateSearchService {
     return disciplineMap.get(productDisciplineId) || Discipline.None;
   }
 
-
   getFittingSizes(documents: ResultInformation[]): Promise<ResultInformation[]> {
     documents.forEach(async (doc) => {
       this.buildDataApiService.getSizeData(doc.FittingId).then((data) => {
@@ -184,8 +177,8 @@ export class CurateSearchService {
 
       })
     });
-    return Promise.all(documents);
 
+    return Promise.all(documents);
   }
 
   getResultInformationFromTreeViewFolderItems(treeViewItems: FittingTreeView[]): Promise<ResultInformation[]> {
@@ -202,7 +195,8 @@ export class CurateSearchService {
     let resultInformation = new ResultInformation();
     resultInformation.ManufacturerResult = treeViewItem.manufacturerName;
     resultInformation.NameResult = treeViewItem.text;
-    resultInformation.Path = 'data:image/png;base64,' + treeViewItem.image;
+    resultInformation.ImagePath = 'data:image/png;base64,' + treeViewItem.image;
+    resultInformation.Image = treeViewItem.image;
     resultInformation.Discipline = Discipline.None;
     resultInformation.FittingId = treeViewItem.fittingEntryID;
     resultInformation.FittingIdNumber = treeViewItem.fittingIDNumber;
@@ -211,5 +205,4 @@ export class CurateSearchService {
     console.log(resultInformation);
     return resultInformation;
   }
-
 }

@@ -47,6 +47,7 @@ export class DiscoveryNAMechanicalContentProvider implements ContentProvider {
               manufacturerName: discoveryItem.manufacturerName,
               catalogNumber: discoveryItem.catalogNumber,
               itemType: discoveryItem.itemType,
+              installationType: discoveryItem.installationType,
               priceQuantity: discoveryItem.priceQuantity,
               laborQuantity: discoveryItem.laborQuantity,
               catalog: TOPAZ_COMPONENT_PROVIDER_KEY,

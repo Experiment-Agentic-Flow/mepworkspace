@@ -230,7 +230,8 @@
       "itemsFilteredOn": "Articles filtrés par",
       "clear": "Supprimer",
       "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
-      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur"
+      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur",
+      "summaryUserLaborTooltip": "Travail défini par l'utilisateur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",

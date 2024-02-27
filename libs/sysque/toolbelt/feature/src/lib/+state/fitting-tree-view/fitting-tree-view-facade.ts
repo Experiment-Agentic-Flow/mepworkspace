@@ -15,7 +15,6 @@ export class FittingTreeViewFacade implements IFittingTreeViewFacade {
   constructor(private store: Store,  @Inject(ADD_FITTING_TAB_FACADE_TOKEN)  private addFittingTabFacade: IAddFittingTabFacade, public localStorageService: LocalStorageService) {}
 
   GetResultInformationFromTreeViewFolder(validItems: FittingTreeView[]) {
-
     this.store.dispatch(GetResultInformationFromTreeViewFolder({ treeViewItems: validItems }));
   }
 
@@ -26,13 +25,11 @@ export class FittingTreeViewFacade implements IFittingTreeViewFacade {
   }
 
   getTreeViewItems(): any {
-
     return this.store.select(selectTreeViewItems);
   }
 
   updateSelectorForResult(){
     this.addFittingTabFacade.notifySelectorChange.next('treeView');
-
   }
 
   getLocalStorageUpdate():BehaviorSubject<string>{
