@@ -218,7 +218,7 @@ describe('BomListGridComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'addNewBreadcrumb');
 
-      fixture = TestBed.createComponent(BomListGridComponent);      
+      fixture = TestBed.createComponent(BomListGridComponent);
 
       fixture.detectChanges();
 
@@ -232,7 +232,7 @@ describe('BomListGridComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'setOrdersBreadcrumbs');
 
-      fixture = TestBed.createComponent(BomListGridComponent);      
+      fixture = TestBed.createComponent(BomListGridComponent);
 
       fixture.detectChanges();
 
@@ -804,7 +804,7 @@ describe('BomListGridComponent', () => {
       expect(component.displayDeleteDialog).toBeTruthy();
       expect(component.deleteBomDialogProperties.isBomDeleteAllowed).toBeTruthy();
       expect(component.deleteBomDialogProperties.title).toEqual('Delete BOM');
-      expect(component.deleteBomDialogProperties.isMainButtonRed).toBeFalsy();
+      expect(component.deleteBomDialogProperties.isMainButtonRed).toBeTruthy();
     }));
 
     it('should call loadBomLinesByBomId on loadAllBomLines call only ones', fakeAsync(() => {

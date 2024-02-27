@@ -7,8 +7,6 @@ import { SystemInfo } from '../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../data-access/src/lib/domain/tab-description';
 Inject({ providedIn: 'root' });
 export class SystemStateManager {
-   
-
   stateChangeTrigger: BehaviorSubject<string> = new BehaviorSubject<string>('');
   dockedModeState!: SysqueElectricalState;
   addFittingModeState!: SysqueElectricalState;
@@ -71,7 +69,7 @@ export class SystemStateManager {
     this.manageModeSourceState = state && JSON.parse(state) ;
     this.addFittingModeState = this.manageModeSourceState;
     localStorage.setItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE,JSON.stringify(this.addFittingModeState));
-   this.resetManageMode();
+    this.resetManageMode();
   }
 
   resetFittingMode() {
@@ -96,8 +94,6 @@ export class SystemStateManager {
     this.addFittingModeState = state && JSON.parse(state) ;
     return this.addFittingModeState;
   }
-
-
 
   getManageModeDestinationState(): SysqueElectricalState {
     const state = localStorage.getItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) ?? null;
@@ -140,27 +136,26 @@ export class SystemStateManager {
     const state =  localStorage.getItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE)??null;
     this.manageModeDestinationState = state && JSON.parse(state) ;
     return of(this.manageModeDestinationState?.categoryList);  
-}
-selectCategoriesForSource(): Observable<TabDescription[]> {
-  const state =  localStorage.getItem(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE)??null;
-  this.manageModeSourceState = state && JSON.parse(state) ;
-  return of(this.manageModeSourceState?.categoryList);  
-}
+  }
+  selectCategoriesForSource(): Observable<TabDescription[]> {
+    const state =  localStorage.getItem(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE)??null;
+    this.manageModeSourceState = state && JSON.parse(state) ;
+    return of(this.manageModeSourceState?.categoryList);  
+  }
 
-setDockedState(state: SysqueElectricalState) {
-  localStorage.setItem(GlobalConstants.DOCKED_SYSTEM_STATE, JSON.stringify(state));
-}
+  setDockedState(state: SysqueElectricalState) {
+    localStorage.setItem(GlobalConstants.DOCKED_SYSTEM_STATE, JSON.stringify(state));
+  }
 
-setAddFittingState(addFittingState: SysqueElectricalState) {
-  localStorage.setItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE, JSON.stringify(addFittingState));
-}
+  setAddFittingState(addFittingState: SysqueElectricalState) {
+    localStorage.setItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE, JSON.stringify(addFittingState));
+  }
 
-setManageModeSourceState(manageModeState: SysqueElectricalState) {
-  localStorage.setItem(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, JSON.stringify(manageModeState));
-}
+  setManageModeSourceState(manageModeState: SysqueElectricalState) {
+    localStorage.setItem(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, JSON.stringify(manageModeState));
+  }
 
-setManageModeDestinationState(manageModeState: SysqueElectricalState) {
-  localStorage.setItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, JSON.stringify(manageModeState));
-}
-
+  setManageModeDestinationState(manageModeState: SysqueElectricalState) {
+    localStorage.setItem(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, JSON.stringify(manageModeState));
+  }
 }

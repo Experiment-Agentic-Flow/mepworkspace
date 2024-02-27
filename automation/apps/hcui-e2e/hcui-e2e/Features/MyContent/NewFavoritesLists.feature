@@ -8,39 +8,46 @@ Tests for FavouritesNewUX
 
 Scenario: Create a Favorites List
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates a new favorites list
-  Then the new favorites list is created
+  And selects the menu from <MyContent>
+  When the estimator creates a new list
+  Then the new list is created
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
 Scenario: Delete all Favorites List
   Given the estimator for <regionIndustry> has logged in
-  When the estimator deletes all new favorites lists
-  Then all the new favorites lists are deleted
+  And selects the menu from <MyContent>
+  When the estimator deletes all the lists
+  Then all the lists are deleted
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
+
 
 Scenario: Edits a Favorites List
   Given the estimator for <regionIndustry> has logged in
-  When the estimator edits a new Favorites List
-  Then the new favorites list is updated
+  And selects the menu from <MyContent>
+  When the estimator edits a List
+  Then the list is updated
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
+
 
   Scenario: Move a List
   Given the estimator for <regionIndustry> has logged in
-  When the estimator choose to move the favorite lists
-  Then the favorite list is moved
+  And selects the menu from <MyContent>
+  When the estimator choose to move the lists
+  Then the list is moved
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
+
 
 Scenario: Remove a Favorite Trade service Item
   Given the estimator for <regionIndustry> has logged in
@@ -48,8 +55,8 @@ Scenario: Remove a Favorite Trade service Item
   Then the favorite item is removed
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
 Scenario: Remove a Favorite Item Library Item
   Given the estimator for <regionIndustry> has logged in
@@ -57,6 +64,6 @@ Scenario: Remove a Favorite Item Library Item
   Then the favorite item is removed
 
 Examples:
-  | regionIndustry |
-  | USElec         |
+  | regionIndustry | MyContent            |
+  | USElec         | Favorites Lists      |
 
