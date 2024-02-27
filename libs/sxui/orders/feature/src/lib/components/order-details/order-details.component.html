@@ -156,7 +156,7 @@
                 <div id="accountNo" class="order-field-value">{{ order.accountNumber }}&nbsp;</div>
               </div>
 
-              <div *ngIf="!isQuote" class="fx-flex-19 order-details-column" #vendorCode>
+              <div *ngIf="!isQuote" class="fx-flex-19 order-details-column" #tooltipTarget>
                 <label
                   class="theme-input-label margin-bottom-8"
                   [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
@@ -165,9 +165,9 @@
                     {{ t('vendorCode') }}
                 </label>
 
-                <input id="vendorCode" class="theme-input" name="vendorCode" formControlName="vendorCode"/>
+                <div id="vendorCode" class="order-field-value" name="vendorCode">{{vendorCode}}&nbsp;</div>
 
-                <dx-tooltip *ngIf="isSyncSubmitted" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                <dx-tooltip *ngIf="isSyncSubmitted" [target]="tooltipTarget" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
                   {{ t('orderItems.requiredWarning') }}
                 </dx-tooltip>
 

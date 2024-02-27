@@ -38,7 +38,7 @@ export class ContainmentFilterComponent {
     onFocusToOutEvent(e: any) {
         this.containmentTxtTo = e.target.value;
     }
-    saveConduit(e: any) {
+    saveContainment(e: any) {
         this.containmentList.push({
             containmentFrom: this.containmentTxtFrom,
             containmentTo: this.containmentTxtTo,

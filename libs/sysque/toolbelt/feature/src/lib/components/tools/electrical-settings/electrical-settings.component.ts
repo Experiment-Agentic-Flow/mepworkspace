@@ -77,7 +77,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     },
   ];
 
-  constructor(@Inject(ELECTRICAL_SETTINGS_FACADE_TOKEN) private electricalSettingsFacade: IElectricalSettingsFacade) {}
+  constructor(@Inject(ELECTRICAL_SETTINGS_FACADE_TOKEN) private electricalSettingsFacade: IElectricalSettingsFacade,private cdr:ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.electricalSettingsFacade.showWindow();
