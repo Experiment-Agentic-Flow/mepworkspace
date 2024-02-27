@@ -1,21 +1,20 @@
-import { Component, EventEmitter, Input, Output, OnInit, ViewChild } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { ConvertOptions } from '../../../models/convert-options-info';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ConvertSystemInfo } from '../../../models/convertsystemInfo';
 import { ConvertOptionReturnCodes } from '../../../models/placecoupling-return-codes';
 import { PlaceCouplingReceiveController } from '../../../receive-controllers/placecoupling-request-controller';
-
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { SystemState } from '../../../models/system-state';
-import { Router } from '@angular/router';
 import { BackendService } from '../../../../../../utils/src/lib/sysque-backend/backend.service';
-import { BaseReceiveController } from '../../../receive-controllers/base-receive-controller';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { CheckBoxConfig } from '@hcworkspace/sysque/shared/ui';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
-import { PanelDetails } from '../../../models/panel-detail';
 import { ConvertOptionState } from '../../../models/convert-option-state';
 
 @Component({
@@ -54,13 +53,7 @@ export class ConvertOptionsComponent implements OnInit {
     'Values of shared project parameters',
   ];
   warningMessage: string;
-  constructor(
-    public messageHandler: DotNetRequestMessageService,
-    public localStorageService: LocalStorageService,
-
-    private readonly receiveMessageHandler: ReceiveMessageHandler,
-    public service: BackendService
-  ) {
+  constructor(public messageHandler: DotNetRequestMessageService, public localStorageService: LocalStorageService, private readonly receiveMessageHandler: ReceiveMessageHandler, public service: BackendService) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
   }
@@ -78,22 +71,21 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    const isMatchedKey =event.key=== GlobalConstants.PLACECOUPLING_RESPONSE || event.key === GlobalConstants.CONVERTSYSTEM_RESPONSE
-    const newEventValue=JSON.parse(event.newValue) === ''
-    if(!isMatchedKey|| newEventValue)
-    {
+    const isMatchedKey = event.key === GlobalConstants.PLACECOUPLING_RESPONSE || event.key === GlobalConstants.CONVERTSYSTEM_RESPONSE
+    const newEventValue = JSON.parse(event.newValue) === ''
+    if (!isMatchedKey || newEventValue) {
       return;
     }
     this.showAlertForConvertSystem(event)
-      this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
-      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
-      this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, this.msgcontent);
-    }
-  
+    this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
+    this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+    this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, this.msgcontent);
+  }
+
   showAlertForConvertSystem(event: StorageEvent) {
-    const response:  ConvertOptionReturnCodes = JSON.parse(event.newValue);
+    const response: ConvertOptionReturnCodes = JSON.parse(event.newValue);
     switch (response) {
-    
+
       case ConvertOptionReturnCodes.Success:
         this.componentAlertTitle = '';
         this.msgcontent = '';
@@ -111,7 +103,7 @@ export class ConvertOptionsComponent implements OnInit {
       case ConvertOptionReturnCodes.NoSelectionCt:
         this.msgcontent = 'Please select at least one CableTray.';
         break;
-     case ConvertOptionReturnCodes.CableTrayTypeRequired:
+      case ConvertOptionReturnCodes.CableTrayTypeRequired:
         this.componentAlertTitle = 'CableTray Type Required.';
         this.msgcontent = 'This CableTray Type is not Available.';
         break;
@@ -126,7 +118,7 @@ export class ConvertOptionsComponent implements OnInit {
 
   closeWindow() {
     this.visible = false;
-    const response = this.messageHandler.sendRequest(GlobalConstants.CloseBtnClick);
+    this.messageHandler.sendRequest(GlobalConstants.CloseBtnClick);
     this.ngOnDestroy();
     this.close.emit();
   }
@@ -168,26 +160,27 @@ export class ConvertOptionsComponent implements OnInit {
 
   onRetainValueChanged(event: any) {
     this.isRetain = event.detail;
-    const response = this.messageHandler.sendRequest(GlobalConstants.UpdateRetainValue, [this.isRetain]);
+    this.messageHandler.sendRequest(GlobalConstants.UpdateRetainValue, [this.isRetain]);
   }
+
   onIgonreValueChanged(event: any) {
     this.isIgnore = event.detail;
-    const response = this.messageHandler.sendRequest(GlobalConstants.UpdateRetainValue, [this.isIgnore]);
+    this.messageHandler.sendRequest(GlobalConstants.UpdateRetainValue, [this.isIgnore]);
   }
 
   ValidateSelection() {
-    this.GetDockableVariables();    
+    this.GetDockableVariables();
     this.localStorageService.updateStorage(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
     this.localStorageService.updateStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
     this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, '');
     const response = this.messageHandler.sendRequest(GlobalConstants.ValidateSelection, [this.convertOptionState]);
     if (response != null) {
-      this.updateResponse(response );
+      this.updateResponse(response);
     }
   }
 
-   GetDockableVariables() {
+  GetDockableVariables() {
     this.convertOptionState.selectedSystem = this.dockedState?.selectedSystem;
     this.convertOptionState.cableTrayNumberText = this.dockedState?.cableTrayNumberText as SysqueNumberBoxVM[];
     this.convertOptionState.checkBoxConfigs = this.dockedState?.checkBoxConfigs as CheckBoxConfig[];
@@ -198,25 +191,25 @@ export class ConvertOptionsComponent implements OnInit {
     this.convertOptionState.projectAndPanelName = this.dockedState?.projectAndPanelName as string[];
     this.convertOptionState.projectName = this.dockedState?.projectName;
     this.convertOptionState.wirefillSpec = this.dockedState?.wirefillSpec;
-    this.convertOptionState.selectedCategory=this.dockedState?.selectedCategory;
+    this.convertOptionState.selectedCategory = this.dockedState?.selectedCategory;
   }
 
   updateResponse(response) {
     switch (response) {
       case ConvertOptionReturnCodes.NoSelection:
         this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
-      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
-      this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Please Select at least one System.');
-      break;
+        this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+        this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Please Select at least one System.');
+        break;
       case ConvertOptionReturnCodes.IsWireMeshAndClearance:
         this.componentAlertTitle = this.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE);
-      this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
-      this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
-      break;
+        this.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+        this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
+        break;
       default:
         this.service.onShowWindow();
-      this.initializeData();
-    }   
+        this.initializeData();
+    }
   }
 
   initializeData() {

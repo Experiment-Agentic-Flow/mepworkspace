@@ -32,7 +32,7 @@ export class ContentFilterFactory {
           },
         ] as Array<AssemblyPropertyFilter>;
 
-        case TopazAssembliesProvider.MechanicalUK:
+      case TopazAssembliesProvider.MechanicalUK:
         return [
           {
             property: 'Continent',
@@ -41,6 +41,30 @@ export class ContentFilterFactory {
           {
             property: 'TradeDiscipline',
             values: ['Mechanical'],
+          },
+        ] as Array<AssemblyPropertyFilter>;
+
+      case TopazAssembliesProvider.NA:
+        return [
+          {
+            property: 'Continent',
+            values: ['NA'],
+          },
+          {
+            property: 'TradeDiscipline',
+            values: ['Electrical'],
+          },
+        ] as Array<AssemblyPropertyFilter>;
+
+      case TopazAssembliesProvider.UK:
+        return [
+          {
+            property: 'Continent',
+            values: ['UK'],
+          },
+          {
+            property: 'TradeDiscipline',
+            values: ['Electrical', 'Mechanical'],
           },
         ] as Array<AssemblyPropertyFilter>;
 

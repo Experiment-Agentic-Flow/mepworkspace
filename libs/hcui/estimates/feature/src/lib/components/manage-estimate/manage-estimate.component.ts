@@ -1,10 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import {
-  Discriminator,
-  DiscriminatorIndustry,
-  Region,
-} from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
@@ -35,6 +31,7 @@ import { StateService } from '../../application-services/state.service';
 export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
+  @Input() isEstimateFromAllEstimatesPage: boolean;
   @Input() projectId: string;
   @Input() estimateViewModel: HcuiEstimateViewModel;
   @Input() isProjectSelectionEnabled = false;
@@ -260,7 +257,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     if (this.featureDuplicateEstimate) {
-
       this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
 
       if (this.lastDuplicateEstimateId) {
@@ -375,7 +371,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       const selectedProject = this.selectedProjectId
         ? this.projects.find((item) => item.id === this.selectedProjectId)
         : null;
-      this.selectedProject = selectedProject;
+      if (!selectedProject && this.selectedProjectId) {
+        const projectWithoutAccessOption :Partial<ProjectResponse>=  {
+          id: this.selectedProjectId,
+          name: this.translocoService.translateObject('mepEstimates.projectWithoutAccess'),
+        };
+        this.selectedProject = projectWithoutAccessOption;
+      } else {
+        this.selectedProject = selectedProject;
+      }
     }
   }
 
@@ -424,8 +428,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
         this.estimateFacade.createEstimate(this.estimateViewModel);
+      } else if (this.isEstimateFromAllEstimatesPage) {
+        this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
-        this.estimateFacade.editEstimate(this.estimateViewModel);
+        let removeFromActiveEstimates = this.projectId != this.estimateViewModel.projectId && this.projectId != NO_PROJECT;
+        this.estimateFacade.editEstimate(this.estimateViewModel, removeFromActiveEstimates);
       }
     }
   }

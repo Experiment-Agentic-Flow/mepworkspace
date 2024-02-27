@@ -1,6 +1,7 @@
 import { InjectionToken } from "@angular/core";
-import { ResultInformation } from "@hcworkspace/sysque/toolbelt/feature";
+import { ResultInformation, SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
 import { CurateSearchVm } from "libs/sysque/toolbelt/feature/src/lib/models/curate-search-vm";
+import { ResultItemInformation } from "libs/sysque/toolbelt/feature/src/lib/models/result-item-information";
 import { BehaviorSubject, Observable } from "rxjs";
 
 export interface IResultContainerFacade{
@@ -12,7 +13,9 @@ export interface IResultContainerFacade{
   selectCurateSearchResult(): Observable<ResultInformation[]>;
   getLocalStorageUpdate(): Observable<string>;
   getLocalStorageItem(key:string):string;
-
+  getAddFittingState(): SysqueElectricalState;
+  updateLocalStorage(key: string, value: any): void;
+  addToSystem(itemInfo: ResultItemInformation, selectedSystem: string, selectedCategory: string, isCustomContent: string): void;
 }
 
 export const RESULT_CONTAINER_FACADE_TOKEN = new InjectionToken<IResultContainerFacade>('RESULT_CONTAINER_FACADE_TOKEN ');

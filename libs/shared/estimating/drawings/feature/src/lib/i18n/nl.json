@@ -128,6 +128,13 @@
       "message": "U probeert tekeningen toe te voegen aan een job die is gekoppeld aan een Trimble Connect project. U heeft momenteel geen toestemming om bestanden aan dit project toe te voegen.",
       "disclaimer": "Neem contact op met de project administrators om u uit te nodigen voor dit project. Wanneer u voor dit project bent uitgenodigd, kunt u tekeningen toevoegen.",
       "OkButtonText": "OK"
+    },
+    "requestAccess": {
+      "title": "Toegang vragen",
+      "message1": "Om tekeningen aan deze job toe te voegen, heeft u machtigingen voor het bijbehorende",
+      "message2": " nodig. Neem contact op met de projectbeheerder om u uit te nodigen voor het Trimble Connect Project.",
+      "trimbleConnect": " Trimble Connect-project",
+      "cancelButtonText": "Sluiten"
     }
   },
   "graphicalTakeoff": {

@@ -8,17 +8,18 @@ import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/
 import { FormsModule } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatChipsModule } from '@angular/material/chips';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 defineCustomElements();
 
 @Component({
   selector: 'mep-cable-length-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule],
+  imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective],
   templateUrl: './cable-length.ui.html',
   styleUrls: ['./cable-length.ui.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
-})
+  })
 export class CableLengthUi {
 
   length$: Observable<CableLength | undefined>;
@@ -43,7 +44,7 @@ export class CableLengthUi {
 
   updateOverrideDesignAllowance(overrideVal: boolean, cableLength: CableLength): void {
     cableLength.shouldOverrideDesignAllowance = overrideVal;
-    if(!overrideVal){
+    if (!overrideVal) {
       cableLength.overrideDesignAllowance = 0;
     }
     this.updateCableLength(cableLength);

@@ -6,7 +6,8 @@ import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimati
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxListModule } from 'devextreme-angular';
+import { DxListModule, DxPopupModule } from 'devextreme-angular';
+import { SymbolPointCreateComponent } from './components/symbol-point-create/symbol-point-create.component';
 import { SymbolPointSelectorComponent } from './components/symbol-point-selector/symbol-point-selector.component';
 import { SymbolPointsOverviewComponent } from './components/symbol-points-overview/symbol-points-overview.component';
 import { featureScopeFactory } from './transloco.scope';
@@ -14,6 +15,7 @@ import { featureScopeFactory } from './transloco.scope';
 @NgModule({
   imports: [
     CommonModule,
+    DxPopupModule,
     FormsModule,
     SharedCanvasFrameworkFeatureModule,
     TranslocoModule,
@@ -23,8 +25,8 @@ import { featureScopeFactory } from './transloco.scope';
     SharedSymbolPointsDataAccessModule,
     FormsModule,
   ],
-  declarations: [SymbolPointsOverviewComponent, SymbolPointSelectorComponent],
-  exports: [SymbolPointsOverviewComponent, SymbolPointSelectorComponent],
+  declarations: [SymbolPointsOverviewComponent, SymbolPointSelectorComponent, SymbolPointCreateComponent],
+  exports: [SymbolPointsOverviewComponent, SymbolPointSelectorComponent, SymbolPointCreateComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
