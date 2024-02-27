@@ -98,12 +98,12 @@
           <label>{{ t('adders') }}: </label>
           <ul>
             <li *ngFor="let adder of adderInfo.adders">
-              {{ adder.count }}
+              {{ adder.count | translocoDecimal }}
               @
-              {{ adder.value }}
+              {{ adder.value | translocoDecimal }}
               {{ annotationLengthUom }}
               =
-              {{ adder.count * adder.value }}
+              {{ adder.count * adder.value | translocoDecimal }}
               {{ annotationLengthUom }}
             </li>
           </ul>

@@ -71,7 +71,6 @@ describe('AppComponent', () => {
       applicationSettings$: of(<CompanySettings>{}),
     };
 
-
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
