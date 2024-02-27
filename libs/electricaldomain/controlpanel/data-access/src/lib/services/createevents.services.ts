@@ -64,6 +64,22 @@ export class CreateEventService {
                 };
                 break;
             }
+            case "DistributionBoard": {
+                componentEnd = "AddDistributionBoardToProject";
+                body = {
+                    "ProjectId": projectId,
+                    "Name": "New Distribution board",
+                    "Discriminator": "DistributionBoard",
+                    "Description": "Load - 1_Desc_New",
+                    "Phase": 4,
+                    "hasNeutral": false,
+                    "Function": "Test",
+                    "ModelNo": "Test",
+                    "Location": "Test",
+                    "NoOfWays": 10
+                };
+                break;
+            }
             default: {
                 throw new Error(`Unrecognised component type ${componentType}`);
             }
