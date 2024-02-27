@@ -92,12 +92,11 @@ describe('RecommendedTakeoffSearchComponent', () => {
       component.showAssemblyTakeoffPanel = true;
       
       component.onTakeoffClicked({
-        item: { sourceId: '1', source: Catalog.ItemLibrary, annotationGroupId: 'AN_123' }
+        item: { sourceId: '1', source: Catalog.TopazComponent, annotationGroupId: 'AN_123' }
       });
 
       expect(component.showLibraryTakeoffPanel).toEqual(true);
-      expect(component.showAssemblyTakeoffPanel).toEqual(false);
-      expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.ItemLibrary, '1', { id: 'AN_123' });
+      expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.TopazComponent, '1', { id: 'AN_123' });
       expect(mockStateService.setCurrentAnnotationGroup).toHaveBeenCalledWith({ id: 'AN_123' });
     });
 

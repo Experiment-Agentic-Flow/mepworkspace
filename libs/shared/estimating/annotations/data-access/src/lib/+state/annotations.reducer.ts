@@ -170,16 +170,7 @@ export function annotationsReducer(
       break;
     }
 
-    case saveAnnotationGroupBySagaSuccess.type: {
-      state = {
-        ...state,
-        annotationGroups: [...state.annotationGroups, action.payload],
-        annotationsSaved: buildAnnotationsSaved([action.payload.id], action.payload.drawingId, []),
-        currentAnnotation: null,
-      };
-      break;
-    }
-
+    case saveAnnotationGroupBySagaSuccess.type:
     case saveNonTakeoffAnnotationsSuccess.type: {
       const annotationGroups = [...state.annotationGroups];
       const oldIndex = annotationGroups.findIndex((a) => a.id === action.payload.id);

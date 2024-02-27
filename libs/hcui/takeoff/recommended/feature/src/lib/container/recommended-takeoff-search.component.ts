@@ -52,12 +52,12 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
           this.stateService.setCurrentAnnotationGroup(annotationGroup);
           this.assemblyTakeoffFacade.takeoffRecommendedAssembly(catalog, itemId, annotationGroup);
           break;
-        default:
-          this.showAssemblyTakeoffPanel = false;
+        case Catalog.TopazComponent:
           this.showLibraryTakeoffPanel = true;
-
           this.stateService.setCurrentAnnotationGroup(annotationGroup);
           this.libraryTakeoffFacade.takeoffRecommendedLibraryContent(catalog, itemId, annotationGroup);
+        default:
+          break;
       }
     });
   }
