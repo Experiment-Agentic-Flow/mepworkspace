@@ -22,11 +22,11 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitPrimaryDrawingComponent } from './split-primary-drawing.component';
-import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('SplitPrimaryDrawingComponent', () => {
   let component: SplitPrimaryDrawingComponent;
@@ -287,130 +287,11 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(canvasManagerService.cancelRun).toHaveBeenCalledOnceWith(true);
     });
 
-    it('should call canvas manager setTakeoffTool with Count takeoff when starting takeoff with measure type count and is a digital drawing', () => {
-      initComponent();
-
-      const estimateLineItemId = '1';
-      const takeoffIdValue = '2';
-
-      const activeTakeOff = {
-        estimateLineItemId,
-        measureType: ItemMeasureType.Count,
-        itemDescription: 'test',
-        takeoffIdValue,
-        isAssembly: true,
-        isInEditMode: true,
-      };
-
-      const expectedTakeoffTool = {
-        ...toolsProvider.manualCountTakeoffAnnotation,
-        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
-      };
-
-      (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
-        id: '1',
-        isDigitalDrawing: true,
-      } as Drawing);
-
-      (
-        splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
-          estimateLineItemId: string;
-          measureType: ItemMeasureType;
-          itemDescription: string;
-          takeoffIdValue: string;
-          isAssembly: boolean;
-          isInEditMode: boolean;
-        }>
-      ).next(activeTakeOff);
-
-      expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
-    });
-
-    it('should call canvas manager setTakeoffTool with Count takeoff when starting takeoff with measure type length and is a digital drawing', () => {
-      initComponent();
-
-      const estimateLineItemId = '1';
-      const takeoffIdValue = '2';
-
-      const activeTakeOff = {
-        estimateLineItemId,
-        measureType: ItemMeasureType.Length,
-        itemDescription: 'test',
-        takeoffIdValue,
-        isAssembly: true,
-        isInEditMode: true,
-      };
-
-      const expectedTakeoffTool = {
-        ...toolsProvider.lengthTakeoffAnnotation,
-        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
-      };
-
-      (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
-        id: '1',
-        isDigitalDrawing: true,
-      } as Drawing);
-
-      (
-        splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
-          estimateLineItemId: string;
-          measureType: ItemMeasureType;
-          itemDescription: string;
-          takeoffIdValue: string;
-          isAssembly: boolean;
-          isInEditMode: boolean;
-        }>
-      ).next(activeTakeOff);
-
-      expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
-    });
-
-    [{ estimateLineItemId: null }, { estimateLineItemId: '' }].forEach((testCase) => {
-      it('should call canvas manager setTakeoffTool with length measure type and use takeoffIdValue if estimateLineItemId is empty', () => {
+    describe('setRunOnTakeoffStarted', () => {
+      it('should call canvas manager setTakeoffTool with Count takeoff when starting takeoff with measure type count and is a digital drawing', () => {
         initComponent();
 
-        const estimateLineItemId = testCase.estimateLineItemId;
-        const takeoffIdValue = '2';
-
-        const activeTakeOff = {
-          estimateLineItemId,
-          measureType: ItemMeasureType.Length,
-          itemDescription: 'test',
-          takeoffIdValue,
-          isAssembly: true,
-          isInEditMode: true,
-        };
-
-        const expectedTakeoffTool = {
-          ...toolsProvider.lengthTakeoffAnnotation,
-          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
-        };
-
-        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
-          id: '1',
-          isDigitalDrawing: true,
-        } as Drawing);
-
-        (
-          splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
-            estimateLineItemId: string;
-            measureType: ItemMeasureType;
-            itemDescription: string;
-            takeoffIdValue: string;
-            isAssembly: boolean;
-            isInEditMode: boolean;
-          }>
-        ).next(activeTakeOff);
-
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, takeoffIdValue);
-      });
-    });
-
-    [{ estimateLineItemId: null }, { estimateLineItemId: '' }].forEach((testCase) => {
-      it('should call canvas manager setTakeoffTool with count measure type and use takeoffIdValue if estimateLineItemId is empty', () => {
-        initComponent();
-
-        const estimateLineItemId = testCase.estimateLineItemId;
+        const estimateLineItemId = '1';
         const takeoffIdValue = '2';
 
         const activeTakeOff = {
@@ -443,41 +324,201 @@ describe('SplitPrimaryDrawingComponent', () => {
           }>
         ).next(activeTakeOff);
 
-        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, takeoffIdValue);
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
       });
-    });
 
-    it('should NOT call canvas manager setTakeoffTool when starting takeoff and is NOT digital drawing', () => {
-      initComponent();
+      it('should call canvas manager setTakeoffTool with Count takeoff when starting takeoff with measure type length and is a digital drawing', () => {
+        initComponent();
 
-      const estimateLineItemId = '1';
+        const estimateLineItemId = '1';
+        const takeoffIdValue = '2';
 
-      const activeTakeOff = {
-        estimateLineItemId,
-        measureType: ItemMeasureType.Length,
-        itemDescription: 'test',
-        takeoffIdValue: 'testId',
-        isAssembly: true,
-        isInEditMode: true,
-      };
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Length,
+          itemDescription: 'test',
+          takeoffIdValue,
+          isAssembly: true,
+          isInEditMode: true,
+        };
 
-      (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
-        id: '1',
-        isDigitalDrawing: false,
-      } as Drawing);
+        const expectedTakeoffTool = {
+          ...toolsProvider.lengthTakeoffAnnotation,
+          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
+        };
 
-      (
-        splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
-          estimateLineItemId: string;
-          measureType: ItemMeasureType;
-          itemDescription: string;
-          takeoffIdValue: string;
-          isAssembly: boolean;
-          isInEditMode: boolean;
-        }>
-      ).next(activeTakeOff);
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
 
-      expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
+        (
+          splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            takeoffIdValue: string;
+            isAssembly: boolean;
+            isInEditMode: boolean;
+          }>
+        ).next(activeTakeOff);
+
+        expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, estimateLineItemId);
+      });
+
+      [{ estimateLineItemId: null }, { estimateLineItemId: '' }].forEach((testCase) => {
+        it('should call canvas manager setTakeoffTool with length measure type and use takeoffIdValue if estimateLineItemId is empty', () => {
+          initComponent();
+
+          const estimateLineItemId = testCase.estimateLineItemId;
+          const takeoffIdValue = '2';
+
+          const activeTakeOff = {
+            estimateLineItemId,
+            measureType: ItemMeasureType.Length,
+            itemDescription: 'test',
+            takeoffIdValue,
+            isAssembly: true,
+            isInEditMode: true,
+          };
+
+          const expectedTakeoffTool = {
+            ...toolsProvider.lengthTakeoffAnnotation,
+            tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'test' },
+          };
+
+          (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+            id: '1',
+            isDigitalDrawing: true,
+          } as Drawing);
+
+          (
+            splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+              estimateLineItemId: string;
+              measureType: ItemMeasureType;
+              itemDescription: string;
+              takeoffIdValue: string;
+              isAssembly: boolean;
+              isInEditMode: boolean;
+            }>
+          ).next(activeTakeOff);
+
+          expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, takeoffIdValue);
+        });
+      });
+
+      [{ estimateLineItemId: null }, { estimateLineItemId: '' }].forEach((testCase) => {
+        it('should call canvas manager setTakeoffTool with count measure type and use takeoffIdValue if estimateLineItemId is empty', () => {
+          initComponent();
+
+          const estimateLineItemId = testCase.estimateLineItemId;
+          const takeoffIdValue = '2';
+
+          const activeTakeOff = {
+            estimateLineItemId,
+            measureType: ItemMeasureType.Count,
+            itemDescription: 'test',
+            takeoffIdValue,
+            isAssembly: true,
+            isInEditMode: true,
+          };
+
+          const expectedTakeoffTool = {
+            ...toolsProvider.manualCountTakeoffAnnotation,
+            tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
+          };
+
+          (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+            id: '1',
+            isDigitalDrawing: true,
+          } as Drawing);
+
+          (
+            splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+              estimateLineItemId: string;
+              measureType: ItemMeasureType;
+              itemDescription: string;
+              takeoffIdValue: string;
+              isAssembly: boolean;
+              isInEditMode: boolean;
+            }>
+          ).next(activeTakeOff);
+
+          expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, takeoffIdValue);
+        });
+      });
+
+      it('should NOT call canvas manager setTakeoffTool when starting takeoff and is NOT digital drawing', () => {
+        initComponent();
+
+        const estimateLineItemId = '1';
+
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Length,
+          itemDescription: 'test',
+          takeoffIdValue: 'testId',
+          isAssembly: true,
+          isInEditMode: true,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: false,
+        } as Drawing);
+
+        (
+          splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            takeoffIdValue: string;
+            isAssembly: boolean;
+            isInEditMode: boolean;
+          }>
+        ).next(activeTakeOff);
+
+        expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
+      });
+
+      [
+        { measureType: ItemMeasureType.Length, isAssembly: true },
+        { measureType: ItemMeasureType.Count, isAssembly: false },
+      ].forEach((testCase) => {
+        it(`should call takeoffAutomaticFittingService.initFittingsGeneration on setTakeoffTool when starting takeoff with measureType:${testCase.measureType}, isAssembly:${testCase.isAssembly}`, () => {
+          initComponent();
+
+          const activeTakeOff = {
+            estimateLineItemId: '1',
+            measureType: testCase.measureType,
+            itemDescription: 'test',
+            takeoffIdValue: 'testId',
+            isAssembly: testCase.isAssembly,
+            isInEditMode: true,
+          };
+
+          (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+            id: '1',
+            isDigitalDrawing: false,
+          } as Drawing);
+
+          (
+            splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+              estimateLineItemId: string;
+              measureType: ItemMeasureType;
+              itemDescription: string;
+              takeoffIdValue: string;
+              isAssembly: boolean;
+              isInEditMode: boolean;
+            }>
+          ).next(activeTakeOff);
+
+          expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
+            testCase.measureType,
+            activeTakeOff.isAssembly
+          );
+        });
+      });
     });
 
     it('should close the spinner when link LineItem to Annotation failed', () => {
@@ -529,7 +570,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(results[0]).toBe(selectedLineItemId);
     });
 
-    describe('takeoffQuantityCleared', () => {
+    describe('resetRunOnTakeoffQuantityCleared', () => {
       it('should reset takeoff on count cleared from panel and create a new annotation group', () => {
         initComponent();
 
@@ -685,25 +726,44 @@ describe('SplitPrimaryDrawingComponent', () => {
           expect(canvasManagerService.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, takeoffIdValue);
         });
       });
-    });
 
-    describe('broadcastSetActiveTakeoff', () => {
-      it('should call setTakeoffTool from canvasManager when takeoff not inEditMode and call takeoffAutomaticFittingService.initFittingsGeneration', () => {
-        const takeoff={estimateLineItemId,
-          measureType: ItemMeasureType.Length,
+      it('should call takeoffAutomaticFittingService.clearSolutions() on count cleared from panel', () => {
+        initComponent();
+
+        const activeTakeOff = {
+          estimateLineItemId: '1',
+          measureType: ItemMeasureType.Count,
           itemDescription: 'test',
-          takeoffIdValue,
+          takeoffIdValue: '2',
           isAssembly: true,
-          isInEditMode: true,};
+          isInEditMode: true,
+        };
+        const expectedTakeoffTool = {
+          ...toolsProvider.manualCountTakeoffAnnotation,
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
+        };
 
-          const expectedTakeoffTool = {
-            ...toolsProvider.manualCountTakeoffAnnotation,
-            tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test' },
-          };
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: false,
+        } as Drawing);
+        (
+          splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            takeoffIdValue: string;
+            isAssembly: boolean;
+            isInEditMode: boolean;
+          }>
+        ).next(activeTakeOff);
+
+        (splitPrimaryDrawingFacade.takeoffQuantityCleared$ as BehaviorSubject<void>).next(null);
+
+        expect(takeoffAutomaticFittingService.clearSolutions).toHaveBeenCalled();
       });
     });
   });
-
 
   describe('beforeUnloadHandler', () => {
     it('should call primaryDrawingFacade.combinePrimaryDrawing', () => {
@@ -871,47 +931,47 @@ describe('SplitPrimaryDrawingComponent', () => {
     });
   });
 
-    describe('currentAnnotation$', () => {
-      it('it should call primaryDrawingFacade.setCurrentAnnotationGroup on currentAnnotation changed', () => {
-        initComponent();
-        let annotation = {
-          id: 'test-group-id',
-          estimateLineItemId: 'test-takeoff-id',
-          annotations: [],
-          sourceName: 'recepticle',
-        } as AnnotationGroup;
+  describe('currentAnnotation$', () => {
+    it('it should call primaryDrawingFacade.setCurrentAnnotationGroup on currentAnnotation changed', () => {
+      initComponent();
+      let annotation = {
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+        sourceName: 'recepticle',
+      } as AnnotationGroup;
 
-        (primaryDrawingStateService.currentAnnotation$ as BehaviorSubject<AnnotationGroup>).next(annotation);
+      (primaryDrawingStateService.currentAnnotation$ as BehaviorSubject<AnnotationGroup>).next(annotation);
 
-        expect(splitPrimaryDrawingFacade.setCurrentAnnotationGroup).toHaveBeenCalledOnceWith(annotation);
-      });
+      expect(splitPrimaryDrawingFacade.setCurrentAnnotationGroup).toHaveBeenCalledOnceWith(annotation);
+    });
+  });
+
+  describe('onCanvasCallback', () => {
+    it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is false', () => {
+      initComponent();
+      const data = { isExternal: false };
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
+
+      expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
     });
 
-    describe('onCanvasCallback', () => {
-      it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is false', () => {
-        initComponent();
-        const data = { isExternal: false };
-        component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
+    it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is undefined and groupId is defined', () => {
+      initComponent();
+      const data = { isExternal: undefined, groupId: '1' };
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
 
-        expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
-      });
-
-      it('should call primaryDrawingFacade.cancelTakeoff when data isExternal is undefined and groupId is defined', () => {
-        initComponent();
-        const data = { isExternal: undefined, groupId: '1' };
-        component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
-
-        expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
-      });
-
-      it('should not call primaryDrawingFacade.cancelTakeoff when data isExternal is true', () => {
-        initComponent();
-        const data = { isExternal: true };
-        component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
-
-        expect(splitPrimaryDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
-      });
+      expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
     });
+
+    it('should not call primaryDrawingFacade.cancelTakeoff when data isExternal is true', () => {
+      initComponent();
+      const data = { isExternal: true };
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
+
+      expect(splitPrimaryDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
+    });
+  });
 
   describe('onActivateDrawingCompareMode', () => {
     it('should set the drawing config and set the spinner and drawing compare flag to true', () => {
