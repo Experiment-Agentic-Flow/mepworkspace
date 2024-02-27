@@ -40,6 +40,7 @@ export const length = createSelector(getCableState, (state: CableState) => state
 export const size = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.size);
 export const complianceRules = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.complianceRules);
 export const inGroundProperties = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.inGroundProperties);
+export const thermalInsulation = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.thermalInsulation);
 
 export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);
