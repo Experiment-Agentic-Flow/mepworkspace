@@ -4,7 +4,6 @@
 
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AlertType } from '../../enums/alert-types';
-import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 
 @Component({
   selector: 'sysque-add-new-specification',
@@ -28,7 +27,7 @@ export class SysQueAddNewSpecification {
     alertHeight = 338;
     nonAlertHeight = 282;
 
-    constructor(public localStorageService: LocalStorageService) {
+    constructor() {
         this.dragEnabled = true;
         this.visible = true;
     }
