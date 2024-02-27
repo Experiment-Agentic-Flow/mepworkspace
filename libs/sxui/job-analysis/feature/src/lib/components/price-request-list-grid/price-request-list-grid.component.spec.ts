@@ -1,12 +1,18 @@
 import { ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 import { PriceRequestListGridComponent } from './price-request-list-grid.component';
 import { EMPTY, of } from 'rxjs';
 import { DxDataGridModule } from 'devextreme-angular';
 import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
+import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { StateService } from "@hcworkspace/sxui/procurement-projects/feature";
+import { By } from "@angular/platform-browser";
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import mockData from "../../assets/json/mockdata.json";
+import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 
 describe('PriceRequestListGridComponent', () => {
   let component: PriceRequestListGridComponent;
@@ -24,25 +30,23 @@ describe('PriceRequestListGridComponent', () => {
   ];
   const routerStub = MockService(Router);
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate(value: any) {
-      return value;
-    },
-    getActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['ro-ro'],
-      defaultLang: 'ro-ro',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
-
   const jobAnalysisFacadeStub = MockService(JobAnalysisFacade, {
     isCrossReferencePopUpVisible$: of(false),
     jobs$: of(null),
     getJobsByPriceRequestIdErrorMessage$: EMPTY,
+  });
+
+  const stateServiceStub = MockService(StateService, {
+    applicationName: 'app-name',
+    isCreateOrdersFailure$: EMPTY,
+    isCreateOrdersSuccess$: EMPTY,
+    isPublishItemsForDistributorPricingSuccess$: EMPTY,
+    isPublishItemsForDistributorPricingFailure$: EMPTY,
+    sessionToken$: EMPTY,
+    userId$: EMPTY,
+    isDigitalOrdersEnabled$: of(false),
+    createOrders: () => { },
+    publishItemsForDistributorPricing: () => { },
   });
 
   beforeEach(async () => {
@@ -55,13 +59,19 @@ describe('PriceRequestListGridComponent', () => {
              defaultLang: 'en',
           }
         }),
+        TranslocoLocaleModule,
         DxDataGridModule
       ],
-      declarations: [PriceRequestListGridComponent],
+      declarations: [
+        PriceRequestListGridComponent,
+        MockComponent(MEPGridComponent)
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: Router, useFactory: () => routerStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
 
@@ -159,6 +169,105 @@ describe('PriceRequestListGridComponent', () => {
           expect(component.endDate).toEqual(changeEvent.component.option());
         }
       }));
+    });
+  });
+
+  it('should clear the filter on the grid instance', () => {
+    const dxGridSpy = jasmine.createSpyObj('dxDataGridComponent', ['clearFilter']);
+    dxGridSpy.instance = {
+      getDataSource() {
+        return {
+          store: () => ({
+            load: () => Promise.resolve([]),
+          }),
+        };
+      },
+    };
+
+    component.mepGrid = {
+      dxGrid: {
+        instance: dxGridSpy
+      }
+    } as any;
+
+    component.ngAfterViewInit();
+    expect(component.mepGrid?.dxGrid?.instance?.clearFilter).toHaveBeenCalled();
+  });
+
+
+  describe('Grid Configuration', () => {
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    });
+
+    it('should set gridOptions properties', () => {
+      expect(mepGrid.gridOptions.wordWrapEnabled).toBeTrue();
+      expect(mepGrid.gridOptions.remoteOperations).toBeFalse();
+      expect(mepGrid.gridOptions.allowColumnResizing).toBeTrue();
+      expect(mepGrid.gridOptions.allowColumnReordering).toBeFalse();
+      expect(mepGrid.gridOptions.rowAlternationEnabled).toBeFalse();
+      expect(mepGrid.gridOptions.showBorders).toBeTrue();
+      expect(mepGrid.gridOptions.showColumnLines).toBeTrue();
+      expect(mepGrid.gridOptions.columnAutoWidth).toBeTrue();
+      expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalse();
+      expect(mepGrid.gridOptions.scrolling.columnRenderingMode).toEqual('standard');
+      expect(mepGrid.gridOptions.scrolling.mode).toEqual('standard');
+      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+      expect(mepGrid.gridOptions.paging.enabled).toBeTrue();
+      expect(mepGrid.gridOptions.toolbarOptions.visible).toBeTrue();
+      expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toBeTrue();
+      expect(mepGrid.gridOptions.filterRow.visible).toBeTrue();
+      expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
+      expect(mepGrid.gridOptions.headerFilter.texts.ok).toEqual('jobAnalysis.jobAnalysisListGrid.apply');
+      expect(mepGrid.gridOptions.noDataText).toEqual('jobAnalysis.jobAnalysisListGrid.noData');
+    });
+
+    it('should customize text for items', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[1].customizeText({ value: 82 });
+
+      expect(result).toEqual('82');
+    });
+    it('should customize text for mainItem', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[2].customizeText({ value: 114 });
+
+      expect(result).toEqual('114');
+    });
+    it('should customize text for altOnly', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[3].customizeText({ value: 125 });
+
+      expect(result).toEqual('125');
+    });
+    it('should customize text for noPrice', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[4].customizeText({ value: 133 });
+
+      expect(result).toEqual('133');
+    });
+    it('should customize text for noMatch', () => {
+      const result = mepGrid.gridOptions.summary.totalItems[5].customizeText({ value: 146 });
+
+      expect(result).toEqual('146');
+    });
+
+    it('should update the countJobs text with the number of items in the grid', () => {
+      const mockEvent = <any>{
+        component: {
+          getDataSource() {
+            return {
+              items() {
+                return mockData.jobAnalysisMockData;
+              },
+            };
+          },
+        },
+      };
+
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      fixture.detectChanges();
+      const countJobsElement = fixture.debugElement.query(By.css('#countJobs')).nativeElement;
+      expect(countJobsElement.innerText).toEqual('11 Jobs');
     });
   });
 });

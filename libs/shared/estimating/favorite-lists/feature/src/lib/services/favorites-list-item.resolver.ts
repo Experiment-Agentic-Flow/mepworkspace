@@ -3,42 +3,65 @@ import { ContentListItemResolver, ResolvedListItem } from '@hcworkspace/shared/c
 import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 @Injectable()
 export class FavoritesListItemResolver implements ContentListItemResolver {
   scope = 'Favorites';
-  
-  constructor(private stateService: StateService) {
-  }
+
+  constructor(private stateService: StateService) {}
 
   resolveItem(itemProvider: string, itemId: string): Observable<ResolvedListItem> {
-    return this.stateService.componentProviders$.pipe(
-      map((providers) => providers.find((p) => p.providerKey === itemProvider)),
-      switchMap((provider) => {
-        if (!provider) {
-          throw new Error(
-            `No provider matching key ${itemProvider} was found. Check the ContentProvider has been registered with the DI container`
+    if (itemProvider === TOPAZ_ASSEMBLIES_PROVIDER_KEY) {
+      return this.stateService.assemblyProviders$.pipe(
+        map((providers) => providers.find((p) => p.providerKey === itemProvider)),
+        switchMap((provider) => {
+          return provider.getContentDetails(itemId).pipe(
+            map((item) => {
+              if (!item) return null;
+
+              const { itemType } = item.itemProps || {};
+              return {
+                description: item.itemDescription,
+                sourceIdentifier: item.itemId,
+                source: provider.providerKey,
+                itemProps: {
+                  itemType,
+                },
+              } as ResolvedListItem;
+            })
           );
-        }
-        return provider.getContentDetails(itemId).pipe(
-          map((item) => {
-            if(!item) return null;
-            
-            const { catalogNumber, size, itemType, manufacturerName } = item.itemProps || {};
-            return {
-              description: item.itemDescription,
-              sourceIdentifier: item.itemId,
-              source: provider.providerKey,
-              itemProps: {
-                catalogNumber,
-                size,
-                itemType,
-                manufacturerName,
-              },
-            } as ResolvedListItem;
-          })
-        );
-      })
-    );
+        })
+      );
+    } else {
+      return this.stateService.componentProviders$.pipe(
+        map((providers) => providers.find((p) => p.providerKey === itemProvider)),
+        switchMap((provider) => {
+          if (!provider) {
+            throw new Error(
+              `No provider matching key ${itemProvider} was found. Check the ContentProvider has been registered with the DI container`
+            );
+          }
+          return provider.getContentDetails(itemId).pipe(
+            map((item) => {
+              if (!item) return null;
+
+              const { catalogNumber, size, itemType, manufacturerName } = item.itemProps || {};
+              return {
+                description: item.itemDescription,
+                sourceIdentifier: item.itemId,
+                source: provider.providerKey,
+                itemProps: {
+                  catalogNumber,
+                  size,
+                  itemType,
+                  manufacturerName,
+                },
+              } as ResolvedListItem;
+            })
+          );
+        })
+      );
+    }
   }
 }

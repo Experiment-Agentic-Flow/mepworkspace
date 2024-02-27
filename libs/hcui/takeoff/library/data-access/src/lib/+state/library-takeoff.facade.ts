@@ -13,9 +13,11 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/anno
 @Injectable({ providedIn: 'root' })
 export class LibraryTakeoffFacade {
   selectedSize$: Observable<string>;
+  installationType$: Observable<string>;
   
   constructor(private store: Store<any>) {
     this.selectedSize$ = this.store.select(LibraryTakeoffQuery.getLibraryTakeoffState).pipe(map((s) => s.itemSize));
+    this.installationType$ = this.store.select(LibraryTakeoffQuery.getLibraryTakeoffState).pipe(map((s) => s.installationType));
   }
 
   takeoffLibraryContent(catalog: string, itemId: string) {
