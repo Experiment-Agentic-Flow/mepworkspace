@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, forkJoin, of } from 'rxjs';
 import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { ModelsFacade } from './models.facade';
 
 @Injectable()
 export class ModelsEffects {
@@ -150,11 +151,12 @@ export class ModelsEffects {
     )
   );
 
-  modelsLoaded$ = createEffect(() =>
+  modelsListUpdated$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.modelsLoaded),
-      switchMap((_action) => {
-        return of(ModelsActions.loadModelsProperties({ modelIds: _action.models.map((model) => model.connectFileId) }));
+      ofType(ModelsActions.modelsLoaded, ModelsActions.add3DModelTakeoffItemsSuccess, ModelsActions.deleteModelSuccess),
+      withLatestFrom(this.modelsFacade.models$),
+      switchMap(([_action, models]) => {
+        return of(ModelsActions.loadModelsProperties({ modelIds: models.map((model) => model.connectFileId) }));
       })
     )
   );
@@ -191,5 +193,5 @@ export class ModelsEffects {
       })
     );
   }
-  constructor(private actions$: Actions, private modelsService: ModelsService) {}
+  constructor(private actions$: Actions, private modelsService: ModelsService, private modelsFacade: ModelsFacade) {}
 }

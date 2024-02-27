@@ -146,5 +146,13 @@ describe('Models Reducer', () => {
 
       expect(result.properties.length).toBe(1);
     });
+
+    it('should set properties as undefined', () => {
+      const state = { properties: [] };
+      const action = ModelsActions.loadModelsProperties({ modelIds: ['123'] });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.properties).toBeUndefined();
+    });
   });
 });
