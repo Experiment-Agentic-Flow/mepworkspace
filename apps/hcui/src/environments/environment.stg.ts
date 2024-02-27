@@ -57,8 +57,6 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contractorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
-  drawingConvertServerlessURI: '',
-  trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.stage.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',

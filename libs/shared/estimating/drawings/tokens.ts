@@ -15,3 +15,18 @@ export const DRAWINGS_HOST_URI_OVERRIDE = new InjectionToken<string>('DRAWINGS_H
   providedIn: 'root',
   factory: () => '',
 });
+
+export const CONVERSION_BASE_URI = new InjectionToken<string>('CONVERSION_BASE_URI', {
+  providedIn: 'root',
+  factory: () => {
+    const platformServiceURI = inject(PLATFORM_SERVICES_URI);
+    const serviceHostOverrideURI = inject(CONVERSION_HOST_URI_OVERRIDE);
+
+    return `${serviceHostOverrideURI || platformServiceURI}/conversion`;
+  },
+});
+
+export const CONVERSION_HOST_URI_OVERRIDE = new InjectionToken<string>('CONVERSION_HOST_URI_OVERRIDE', {
+  providedIn: 'root',
+  factory: () => '',
+});

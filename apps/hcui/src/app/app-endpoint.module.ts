@@ -24,7 +24,10 @@ import {
   MEASUREMENT_REPORT_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { PATTERN_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/autocount/tokens';
-import { DRAWINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/drawings/tokens';
+import {
+  CONVERSION_HOST_URI_OVERRIDE,
+  DRAWINGS_HOST_URI_OVERRIDE,
+} from '@hcworkspace/shared/estimating/drawings/tokens';
 import {
   COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE,
   COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE,
@@ -39,6 +42,7 @@ import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform
     // { provide: ANNOTATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:12485' },
     // { provide: ANNOTATION_STYLES_HOST_URI_OVERRIDE, useValue: 'https://localhost:36713' },
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
+    // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
     // { provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
     // { provide: MEASUREMENT_REPORT_HOST_URI_OVERRIDE, useValue: 'https://localhost:50020' },
     // { provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },

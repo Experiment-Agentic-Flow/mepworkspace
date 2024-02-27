@@ -35,10 +35,8 @@ export const environment = {
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
-  drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   azureSignalRConnectionInfoURI: 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection',
-  trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
   get drawingCompareSettings() {
     return {

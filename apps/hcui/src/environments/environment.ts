@@ -97,13 +97,6 @@ export const environment: IEnvironment = {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
   },
-  get drawingConvertServerlessURI() {
-    return 'https://dev-mepplatform.azure-api.net/conversionserverless';
-  },
-  get trimbleConversionURI() {
-    // return 'http://localhost:47162';
-    return 'https://dev-services.trimbleplatform.ninja/conversion';
-  },
   get trimbleNotificationsURI() {
     // return 'http://localhost:57009/signalr';
     return 'https://dev-services.trimbleplatform.ninja/signalr';

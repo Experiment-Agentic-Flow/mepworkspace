@@ -121,18 +121,6 @@ export class DrawingsService {
     ]);
   }
 
-  requestUploadDrawings(request: UploadRequest) {
-    const body = [];
-    for (let index = 0; index < request.files.length; index++) {
-      const filename = request.files[index].name;
-      body.push(filename);
-    }
-    return this.httpClient.post<UploadRequestResponse[]>(
-      `${this.drawingsConfig.drawingsConvertServerlessURI}/UploadRequest/?estimate-id=${request.estimateId}&convert-to=${request.convertTo}`,
-      body
-    );
-  }
-
   uploadDrawings(response: UploadRequestResponse[], files: File[]) {
     const requests = new Array<Observable<HttpEvent<any>>>();
 
@@ -155,12 +143,6 @@ export class DrawingsService {
     }
 
     return forkJoin(requests);
-  }
-
-  queryUploadedDrawing(conversionId: string, estimateId: string) {
-    return this.httpClient.get(
-      `${this.drawingsConfig.drawingsConvertServerlessURI}/GetConversionRecords/?estimate-id=${estimateId}&conversion-id=${conversionId}`
-    );
   }
 
   drawingNameExists(estimateId: string, drawingName: string) {
