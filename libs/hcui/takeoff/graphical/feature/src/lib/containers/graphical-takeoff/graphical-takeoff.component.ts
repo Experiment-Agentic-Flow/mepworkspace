@@ -86,6 +86,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   disableGraphicalTakeoff = false;
   isSaveEditedAssembliesEnabled: boolean;
 
+  private shouldSetNextTakeoffAfterDrawingChange$ = new Subject<boolean>();
+
   constructor(
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
@@ -107,7 +109,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
-      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+      .subscribe((selectedDrawing) => {
+        this.activeDrawing = selectedDrawing;
+      });
 
     this.setDetailWhenIsLinkToEstimateStep();
     this.closeAndOpenBottomPanelDuringReviewOnDrawing();
@@ -128,10 +132,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-
-    combineLatest([this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$, this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$])   
+    combineLatest([
+      this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$,
+      this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isTakeoffPanelOpenForEdit,isTakeoffPanelOpenForLinking]) => {
+      .subscribe(([isTakeoffPanelOpenForEdit, isTakeoffPanelOpenForLinking]) => {
         this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
       });
 
@@ -300,6 +306,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         canDraw: false,
       });
     });
+
+    this.shouldSetNextTakeoffAfterDrawingChange$
+      .pipe(withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
+      .subscribe(([isDrawingChanged, takeoff]) => {
+        if (isDrawingChanged && takeoff?.id) {
+          this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
+          this.takeoffAutomaticFittingService.clearSolutions();
+        }
+      });
   }
 
   private splitPrimaryDrawingWindow() {
@@ -547,21 +562,33 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   // Happens when a drawing is changed from within the main graphical takeoff component.
   /* TODO: This function needs revisiting; should we listen to active drawing change separately? I don't think we need to listen to this output */
   onHandleOnCanvasDrawingChanged({ drawingId, isScaleSet, isDigitalDrawing, drawingName }) {
-    if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
-      return;
+    if (isScaleSet && isDigitalDrawing) {
+      this.shouldSetNextTakeoffAfterDrawingChange$.next(true);
     }
+
+    // if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
+    //   return;
+    // }
 
     this.isScaleSet = isScaleSet;
-    this.closeAndDisableBottomPanel();
+    //this.closeAndDisableBottomPanel();
 
-    if (isScaleSet || !isDigitalDrawing) {
-      if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
-        this.onTakeOffToolbarAuditTrail();
-        this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
-        this.activeToolbarItem = ToolbarOptions.AuditTrail;
-      }
-      this.openAndEnableBottomPanel();
+    if (!isScaleSet && isDigitalDrawing) {
+      this.onTakeOffToolbarAuditTrail();
+      this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+      this.activeToolbarItem = ToolbarOptions.AuditTrail;
     }
+
+    //  this.openAndEnableBottomPanel();
+
+    // if (isScaleSet || !isDigitalDrawing) {
+    //   if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
+    //     this.onTakeOffToolbarAuditTrail();
+    //     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+    //     this.activeToolbarItem = ToolbarOptions.AuditTrail;
+    //   }
+    //   this.openAndEnableBottomPanel();
+    // }
   }
 
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
