@@ -43,7 +43,7 @@ import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackb
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { TakeoffAutomaticFittingService, TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
@@ -53,6 +53,7 @@ import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -329,7 +330,7 @@ describe('GraphicalTakeoffComponent', () => {
       { isTakeoffPanelOpenForEdit: false, isTakeoffPanelOpenForLinking: true, expected: true},
       { isTakeoffPanelOpenForEdit: true, isTakeoffPanelOpenForLinking: true, expected: true},
     ].forEach((testCase) => {
-      it(`should set to ${testCase.expected} if isTakeoffPanelOpenForEdit is ${testCase.isTakeoffPanelOpenForEdit} 
+      it(`should set to ${testCase.expected} if isTakeoffPanelOpenForEdit is ${testCase.isTakeoffPanelOpenForEdit}
       and isTakeoffPanelOpenForLinking is ${testCase.isTakeoffPanelOpenForLinking} `, () => {
         const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
         takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(testCase.isTakeoffPanelOpenForEdit);
