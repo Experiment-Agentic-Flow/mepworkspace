@@ -327,7 +327,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.name = this.trimString(this.getControlValue('estimateName'));
     this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
-    // this.estimateViewModel.availableLaborUnits = this.allowedLaborUnits;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnRegion();
     this.estimateViewModel.status = this.currentStatus.type as EstimateStatus;
