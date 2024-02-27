@@ -25,6 +25,7 @@ export abstract class StateService {
   abstract isGridViewUpdated$: Observable<boolean>;
   abstract isApplicationSettingsGroupExists$: Observable<boolean>;
   abstract activeDrawing$: Observable<Drawing>;
+  abstract model3DProperties$: Observable<string[]>;
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
   abstract deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds: string[]);

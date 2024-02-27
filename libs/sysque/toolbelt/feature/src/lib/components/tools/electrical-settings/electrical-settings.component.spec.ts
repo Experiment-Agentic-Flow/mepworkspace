@@ -342,6 +342,7 @@ describe('ElectricalSettingsComponent', () => {
       expect(item.key1).toBe('');
       expect(item.key2).toBe('');
     });
+    expect(component.isApplyButtonClicked).toBe(false);
     expect(component.isRevertButtonClicked).toBe(true);
   });
 

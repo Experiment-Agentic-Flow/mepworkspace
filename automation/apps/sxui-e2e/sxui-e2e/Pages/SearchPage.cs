@@ -11,7 +11,7 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _byButtonAddItem = By.Id("add-search-item");
+    private By _byButtonAddItem = By.Id("buttonAddItem");
     private By _byButtonSearch = By.Id("btnSearch");
     private By _byGridCheckBox = By.CssSelector(".dx-checkbox-icon");
     private By _byInputSearch = By.Id("contentSearchInput");

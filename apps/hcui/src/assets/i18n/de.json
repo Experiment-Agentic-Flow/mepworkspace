@@ -230,7 +230,8 @@
       "itemsFilteredOn": "Artikel gefiltert nach",
       "clear": "Löschen",
       "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
-      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer"
+      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer",
+      "summaryUserLaborTooltip": "Labor set by user"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",

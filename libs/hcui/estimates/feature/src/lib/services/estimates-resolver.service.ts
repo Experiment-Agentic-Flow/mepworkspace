@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { merge, of, throwError } from 'rxjs';
-import { filter, mapTo, switchMap, take } from 'rxjs/operators';
+import { Observable, merge, of, throwError } from 'rxjs';
+import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimatesResolverService  {
+  estimates$: Observable<any>;
+
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private estimateDataService: StateService,
@@ -17,19 +18,34 @@ export class EstimatesResolverService  {
   ) {}
 
   resolve() {
-    this.estimateDataService.featureFlagData$.pipe(
-      filter(featureFlagData => !!featureFlagData?.TruEst_DEV_DuplicateEstimate),
-      take(1)).subscribe(() => this.estimatesFacade.loadEstimatesInfo());
+    this.estimateDataService.isProjectsLoaded$
+      .pipe(
+        filter((loaded) => loaded),
+        withLatestFrom(this.estimateDataService.allUserProjects$, this.estimateDataService.featureFlagData$,)
+      )
+      .subscribe(([, allUserProjects, featureFlagData]) => {
+        if (!!featureFlagData?.TruEst_DEV_DuplicateEstimate) {
+          this.estimatesFacade.loadCustomerEstimates(allUserProjects);
+        }
+      });
 
     const duplicateEstimateFlagDisabled$ = this.estimateDataService.featureFlagData$.pipe(
-      filter(featureFlagData => !featureFlagData?.TruEst_DEV_DuplicateEstimate),
+      filter((featureFlagData) => !featureFlagData?.TruEst_DEV_DuplicateEstimate),
       take(1),
       switchMap(() => of(true))
     );
 
-    const success$ = this.actions$.pipe(ofType(EstimateActions.loadEstimatesInfoSuccess), mapTo(true));
+    const success$ =
+      this.estimatesFacade.loaded$ ||
+      this.actions$.pipe(
+        ofType(EstimateActions.loadCustomerEstimatesSuccess),
+        map(() => true)
+      );
 
-    const error$ = this.actions$.pipe(ofType(EstimateActions.loadEstimatesInfoFailure), switchMap((error) => throwError(error)));
+    const error$ = this.actions$.pipe(
+      ofType(EstimateActions.loadCustomerEstimatesFailed),
+      switchMap((error) => throwError(() => error))
+    );
 
     return merge(duplicateEstimateFlagDisabled$, success$, error$).pipe(take(1));
   }
