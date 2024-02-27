@@ -5,7 +5,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { AddNewBomModel, BomLineInterface, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { forkJoin, map, take } from 'rxjs';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'add-new-bom',
@@ -20,7 +20,7 @@ export class AddNewBomComponent implements OnInit {
   projects: ProjectResponse[] = [];
 
   @Output() createEvent: EventEmitter<string> = new EventEmitter();
-  @Output() cancelEvent: EventEmitter<string> = new EventEmitter();
+  @Output() cancelEvent: EventEmitter<boolean> = new EventEmitter();
 
   get bomNameControl() {
     return this.addBomForm?.get('bomName');
@@ -109,6 +109,8 @@ export class AddNewBomComponent implements OnInit {
 
     this.projectsFacade.isAddNewBomLinesFailure$.pipe(take(1)).subscribe((_) => {
       this.showSpinner = false;
+      this.projectsFacade.deleteBom(bomId);
+      
       this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomFailure`, { bomName }), null, 4000);
     });
 

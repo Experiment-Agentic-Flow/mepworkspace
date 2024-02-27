@@ -1,18 +1,18 @@
 import { Component, OnInit, ViewChild } from "@angular/core";
 import { AllBomsGridConfig } from "./configuration/all-boms-grid-config";
-import { AllBomsGidColumnDefinition } from "./configuration/all-boms-grid-column-definition";
+import { AllBomsGridColumnDefinition } from "./configuration/all-boms-grid-column-definition";
 import { MEPGridComponent, MEPGridOptions, createScrollOptions, createSelectionOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { filter, take } from "rxjs";
 import { TranslocoService } from "@ngneat/transloco";
 import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
-import { ToastService } from "@hcworkspace/shared/legacy/utils-common";
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 @Component({
   selector: 'all-boms-grid',
   templateUrl: './all-boms-grid.component.html',
   styleUrls: ['./all-boms-grid.component.scss'],
-  providers: [AllBomsGridConfig, AllBomsGidColumnDefinition]
+  providers: [AllBomsGridConfig, AllBomsGridColumnDefinition]
 })
 export class AllBomsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -23,7 +23,7 @@ export class AllBomsGridComponent implements OnInit {
   constructor(
     private gridConfig: AllBomsGridConfig, 
     private projectsFacade: SxuiProjectsFacade,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
@@ -60,7 +60,7 @@ export class AllBomsGridComponent implements OnInit {
       this.isBusy = false;
       
       if(boms.length === 0) {
-        this.gridOptions.noDataText = this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.noData');
+        this.gridOptions.noDataText = this.translocoService.translateObject('procurementProjects.projectDetails.bomListGrid.noData');
       } else {
         this.projectsFacade.selectedBom$.pipe(take(1)).subscribe((selectedBom) => {
           boms = boms.filter((bom) => bom.id !== selectedBom.id);
@@ -102,6 +102,6 @@ export class AllBomsGridComponent implements OnInit {
   }
 
   onSelectionChanged = (event) => {
-    this.projectsFacade.selectedBoms(event.selectedRowsData || [])
+    this.projectsFacade.selectedBoms(event?.selectedRowsData || [])
   };
 }

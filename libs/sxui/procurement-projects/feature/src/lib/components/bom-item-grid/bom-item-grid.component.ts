@@ -807,7 +807,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private onSelectionChanged = (event) => {
     this.selectedRows$.next(event.selectedRowsData || []);
-    this.disabled = !(event.selectedRowsData.length > 0 && event.selectedRowsData.length <= GENERAL_CONSTANTS.LIMIT_ITEMS);
+    this.disabled = !(event.selectedRowsData?.length > 0 && event.selectedRowsData?.length <= GENERAL_CONSTANTS.LIMIT_ITEMS);
   };
 
   private onGetPricesClicked() {

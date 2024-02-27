@@ -3,7 +3,7 @@ import { createColumnOptions, getDateFormatter } from "@hcworkspace/shared/user-
 import { TranslocoService } from "@ngneat/transloco";
 
 @Injectable()
-export class AllBomsGidColumnDefinition {
+export class AllBomsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   bomName = createColumnOptions({
@@ -35,7 +35,6 @@ export class AllBomsGidColumnDefinition {
     dataType: 'date',
     format: getDateFormatter(false, this.translocoService.getActiveLang()),
     dataField: 'lastUpdatedDate',
-    name: 'lastUpdatedDate',
     cssClass: 'read-only-cell'
   });
 }
