@@ -50,7 +50,7 @@ export class SelectEstimateComponent implements OnInit {
   }
 
   private setDataFromPreviousSelectedEstimateOnDuplicate() {
-    if (this.selectedEstimateForCopy?.id?.length >= 0 && this.selectedEstimateForCopy.name == undefined) {
+    if (this.selectedEstimateForCopy?.id && this.selectedEstimateForCopy.name == null) {
       const duplicatedEstimate = this.allEstimates.find((element) => element.id === this.selectedEstimateForCopy.id);
       if (duplicatedEstimate) {
         this.selectedEstimateForCopy.name = duplicatedEstimate.name;
