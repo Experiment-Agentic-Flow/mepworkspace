@@ -153,12 +153,13 @@ describe('Content Search Reducer', () => {
     });
   });
 
-  describe('clearState, searchCancelled, searchProviderSelected, filterCategoriesSelected', () => {
+  describe('clearState, searchCancelled, searchProviderSelected, filterCategoriesSelected, loadFilterCategoriesSuccess', () => {
     [
       SearchActions.clearState(),
       SearchActions.searchCancelled(),
       SearchProviderActions.searchProviderSelected({ providerId: 'provider-id' }),
       SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: ['1'] }),
+      SearchFilterActions.loadFilterCategoriesSuccess({filters:[]}),
     ].forEach((action) => {
       it('should reset the entire search state to default', () => {
         const initialState: SearchState = <any>{
