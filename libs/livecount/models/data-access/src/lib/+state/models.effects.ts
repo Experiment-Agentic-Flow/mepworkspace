@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { Observable, forkJoin, of } from 'rxjs';
 import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { ModelsFacade } from './models.facade';
 
 @Injectable()
 export class ModelsEffects {
@@ -149,5 +150,48 @@ export class ModelsEffects {
       })
     )
   );
-  constructor(private actions$: Actions, private modelsService: ModelsService) {}
+
+  modelsListUpdated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.modelsLoaded, ModelsActions.add3DModelTakeoffItemsSuccess, ModelsActions.deleteModelSuccess),
+      withLatestFrom(this.modelsFacade.models$),
+      switchMap(([_action, models]) => {
+        return of(ModelsActions.loadModelsProperties({ modelIds: models.map((model) => model.connectFileId) }));
+      })
+    )
+  );
+
+  loadModelProperties$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.loadModelsProperties),
+      switchMap((_action) => {
+        return this.modelProperties(_action.modelIds).pipe(
+          map((properties) => {
+            return ModelsActions.modelsPropertiesLoaded({ properties });
+          })
+        );
+      })
+    )
+  );
+  private modelProperties(modelIds: string[]): Observable<string[]> {
+    // use forkJoin to combine multiple observables into one
+    return forkJoin(modelIds.map((modelId) => this.modelsService.loadModelsProperties(modelId))).pipe(
+      // use map to transform the properties array into a string array
+      map((propertiesArray) => {
+        let propertiesNames: string[] = [];
+        propertiesArray.forEach((properties) => {
+          properties.items.forEach((psets) => {
+            psets.props.forEach((property) => {
+              let value = property.name + ',' + psets.name;
+              if (!propertiesNames.includes(value)) {
+                propertiesNames.push(value);
+              }
+            });
+          });
+        });
+        return propertiesNames;
+      })
+    );
+  }
+  constructor(private actions$: Actions, private modelsService: ModelsService, private modelsFacade: ModelsFacade) {}
 }

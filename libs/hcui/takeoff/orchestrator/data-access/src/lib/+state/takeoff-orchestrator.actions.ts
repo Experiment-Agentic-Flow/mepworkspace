@@ -32,7 +32,7 @@ export const takeoffError = createAction(
 
 export const createLineItemsAnnotations = createAction(
   '[TakeoffOrchestrator] Create Line Items Annotations',
-  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
+  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup, inLinkingMode?: boolean }>()
 );
 
 export const unlinkLineItemAnnotation = createAction(
