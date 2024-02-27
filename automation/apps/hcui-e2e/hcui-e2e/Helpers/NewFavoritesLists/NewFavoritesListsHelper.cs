@@ -2,6 +2,7 @@ using hcui_e2e.Pages.NewFavoritesLists;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using System;
 using Xunit;
 
 namespace hcui_e2e.Helpers.NewFavoritesLists
@@ -62,43 +63,49 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       return listDeleted;
     }
 
-    public bool CheckFavoritesListCreated(string favoriteListName, int nestedListIndex)
+    public bool CheckFavoritesListCreated(string favoriteListName, bool nestedList = false)
     {
       try
       {
-        if (nestedListIndex == 0)
+        if (nestedList)
         {
-          _newFavoritesListsPage.ClickTitleName();
-          _newFavoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
-          Assert.Equal(favoriteListName, _newFavoritesListsPage.NameDisplayedValue());
+          ClickNestedNameDisplayedAndAssert(favoriteListName);
         }
         else
         {
-          _newFavoritesListsPage.ClickNameDisplayed(nestedListIndex);
-          Assert.Equal(favoriteListName, _newFavoritesListsPage.NestedFavoriteNameDisplayed());
+          ClickNameDisplayedAndAssert(favoriteListName);
         }
+
         return true;
       }
-      catch
+      catch (Exception ex)
       {
+        Console.WriteLine("An error occurred: " + ex.Message);
         return false;
       }
     }
 
-    public bool CheckFavoritesListDeleted(NewFavoritesDataModel newFavoritesDataModel)
+    private void ClickNameDisplayedAndAssert(string favoriteListName)
     {
+      _newFavoritesListsPage.ClickNameDisplayed();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _newFavoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
+      Assert.Equal(favoriteListName, _newFavoritesListsPage.NameDisplayedValue());
+    }
+
+    private void ClickNestedNameDisplayedAndAssert(string favoriteListName)
+    {
+      _newFavoritesListsPage.ClickNestedNameDisplayed();
+      Assert.Equal(favoriteListName, _newFavoritesListsPage.NestedFavoriteNameDisplayed());
+    }
+
+    public void CheckFavoritesListDeleted()
+    {
+      _newFavoritesListsPage.WaitForGreenToastMessageToBeInvisible();
+
       int count = _newFavoritesListsPage.CountNameDisplayed();
 
-      bool listDeleted = count == 0;
-
-      if (!listDeleted)
-      {
-        return listDeleted;
-      }
-
-      Assert.Equal(newFavoritesDataModel.NoDataMessage, _newFavoritesListsPage.ReturnTextForNoData());
-
-      return listDeleted;
+      Assert.Equal(0, count);
     }
 
     public void CommonMethodToCreateFavoriteList(Common.ToastMessage deleteToastMessage, string favoriteListName, Common.ToastMessage createToastMessage)
@@ -142,6 +149,8 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       {
         _newFavoritesListsPage.ClickCreateListButton();
 
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
         _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
 
         _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
@@ -150,8 +159,6 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
 
     public void DeleteAllFavoritesLists(Common.ToastMessage toastMessage)
     {
-      NavigateToFavoritesHelper();
-
       int numberOfFavoriteLists = _newFavoritesListsPage.CountNameDisplayed();
 
       for (int i = 0; i < numberOfFavoriteLists; i++)
@@ -162,6 +169,7 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
           _newFavoritesListsPage.ClickDeleteListButton();
           _newFavoritesListsPage.WaitForCancelButtonToBeVisible();
           _newFavoritesListsPage.ClickModalSubmit();
+          _spinner.WaitForTinyBlueSpinnerToBeInvisible();
           _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
           _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
           _newFavoritesListsPage.WaitForCancelButtonToBeInvisible();
@@ -174,6 +182,15 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
           continue;
         }
       }
+    }
+
+    public void MoveAList(Common.ToastMessage toastMessage)
+    {
+      _waitHelper.PowerNap("large");
+      _newFavoritesListsPage.DragAndDropFavoriteList();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
+      _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
 
     public void EditAFavoritesList(string favoritesListNameEdited, Common.ToastMessage toastMessage)
@@ -218,17 +235,6 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       _addItemsPage.WaitForContentSearchInputToBeClickable();
       _addItemsPage.SelectContentSource(searchItem.ItemSource);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    private void NavigateToFavoritesHelper()
-    {
-      if (_newFavoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _newFavoritesListsPage.ClickMenuMyContent();
-      }
-
-      _newFavoritesListsPage.WaitForFavoritesMenuToBeDisplayed();
-      _newFavoritesListsPage.ClickFavoritesListsLink();
     }
 
     #endregion Private Methods

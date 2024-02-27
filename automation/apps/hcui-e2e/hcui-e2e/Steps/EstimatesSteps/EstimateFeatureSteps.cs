@@ -22,12 +22,13 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private ProjectHelper _projectHelper;
     private WaitHelper _waitHelper;
     private AuditTrailPage _auditTrailPage;
-    private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
-    private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[1];
+    private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[0];
+    private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[1];
     private CommonHelper _commonHelper;
-    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[3];
-    private CreateEstimateDataModel _createEstimateBasedOnTemplateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[4];
-    private List<CreateEstimateDataModel> _estimateDataList = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"));
+    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[3];
+    private CreateEstimateDataModel _createEstimateBasedOnTemplateData1 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[4];
+    private CreateEstimateDataModel _createEstimateBasedOnTemplateData2 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[5];
+    private List<CreateEstimateDataModel> _estimateDataList = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"));
 
     public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper)
     {
@@ -210,20 +211,29 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimateHelper.NavigateToEstimates();
     }
 
-    [When(@"the estimator creates an estimate based on existing estimate")]
-    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimate()
+    [When(@"the estimator creates an estimate based on existing estimate with same estimate details")]
+    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimateWithSameEstimateDetails()
     {
-      string templateEstimateName = _estimatesPage.ReturnTextForEstimateName(0);
-      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData, templateEstimateName);
+      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData1, _templateEstimateData);
     }
 
-    [Then(@"the estimate is created with expected details")]
-    public void ThenTheEstimateIsCreatedWithExpectedDetails()
+    [When(@"the estimator creates an estimate based on existing estimate with different estimate details")]
+    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimateWithDifferentEstimateDetails()
     {
-      _estimateHelper.NavigateToEstimates();
-      string estimateName = _estimatesPage.ReturnTextForEstimateName(1);
-      string estimateId = _estimatesPage.ReturnTextForEstimateId(1);
-      _estimateHelper.VerifyRowInEstimateGrid(estimateName, estimateId,_createEstimateBasedOnTemplateData);
+      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData2, _templateEstimateData);
+    }
+
+    [Then(@"the estimate is created with the same estimate details as existing")]
+    public void ThenTheEstimateIsCreatedWithTheSameEstimateDetailsAsExisting()
+    {
+      _estimateHelper.VerifyRowInEstimateGrid(_createEstimateBasedOnTemplateData1);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the estimate is created with different estimate details from existing")]
+    public void ThenTheEstimateIsCreatedWithDifferentEstimateDetailsFromExisting()
+    {
+      _estimateHelper.VerifyRowInEstimateGrid(_createEstimateBasedOnTemplateData2);
       _projectHelper.DeleteAllProjects();
     }
 
