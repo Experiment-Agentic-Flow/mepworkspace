@@ -49,7 +49,6 @@ export const environment: IEnvironment = {
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
-  closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',

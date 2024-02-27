@@ -2,7 +2,7 @@ import { ContractorService, ManageContractorsFacade } from '@hcworkspace/sxui/ma
 import { AfterContentChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contractor, DistributorResponse, Relationship } from '@hcworkspace/sxui/manage-contractors/model';
-import { Observable, Subject, withLatestFrom } from 'rxjs';
+import { combineLatest, Observable, Subject, withLatestFrom } from 'rxjs';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
@@ -93,34 +93,35 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   setupGridDataSource(): void {
     this.showLoader = true;
 
-    this.manageContractorsFacade.getContractorDetails$
+    combineLatest(this.manageContractorsFacade.getContractorDetails$, this.manageContractorsFacade.getAllRelationships$)
       .pipe(
         takeUntil(this.unsubscribe$),
         withLatestFrom(
-          this.manageContractorsFacade.getAllRelationships$,
-          this.manageContractorsFacade.getContractorDetails$,
           this.manageContractorsFacade.getDistributorBranches$
         )
-      ).subscribe(([, relationships, contractorDetails, distributorsBranches]) => {
-      if (!contractorDetails?.items.length) {
+      ).subscribe(([contractorsData, distributorsBranches]) => {
+      const contractorDetails = contractorsData[0];
+      const relationships = contractorsData[1];
+
+      if (!relationships?.items.length && !contractorDetails?.items.length) {
         this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
         this.showLoader = false;
       } else {
         this.contractors = [
           ...this.contractorService.mapToContractor(
-            contractorDetails.items,
+            contractorDetails?.items,
             distributorsBranches.items,
-            relationships.items
+            relationships?.items
           )
         ];
 
         this.relationships = relationships?.items;
         this.distributorsBranches = distributorsBranches?.items;
+        this.gridOptions.dataSource = this.contractors;
+
         this.showLoader = false;
       }
     });
-
-    this.gridOptions.dataSource = this.contractors;
   }
 
   onUpdate(data): void {

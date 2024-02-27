@@ -73,10 +73,6 @@ export const environment: IEnvironment = {
   get authorizationURI() {
     return 'https://dev-services.trimbleplatform.ninja/authorizations';
   },
-  get closeoutURI() {
-    return 'https://dev-services.trimbleplatform.ninja/closeouts';
-    //return "http://localhost:50011/closeouts";
-  },
   get connectEcomURI() {
     return 'https://ecom.stage.connect.trimble.com/v1/';
   },

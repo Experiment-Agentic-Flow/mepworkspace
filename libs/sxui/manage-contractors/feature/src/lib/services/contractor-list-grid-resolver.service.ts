@@ -17,8 +17,8 @@ export class ContractorListGridResolverService {
   resolve() {
     this.contractorListGridService.loadAllDistributors();
 
-    const success$ = this.actions$.pipe(ofType(ManageContractorsActions.loadContractorDetailsSuccess), mapTo(true));
-    const error$ = this.actions$.pipe(ofType(ManageContractorsActions.loadContractorDetailsFailure), mapTo(false));
+    const success$ = this.actions$.pipe(ofType(ManageContractorsActions.loadAllRelationshipsSuccess), mapTo(true));
+    const error$ = this.actions$.pipe(ofType(ManageContractorsActions.loadAllRelationshipsFailure), mapTo(false));
 
     // Return false to stop the resolver getting into a continual loop
     return merge(success$, error$).pipe(take(1));

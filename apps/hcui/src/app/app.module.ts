@@ -258,7 +258,6 @@ import { assembliesConfig } from './module-configs/assemblies.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
-import { closeoutConfig } from './module-configs/closeout.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { estimatesConfig } from './module-configs/estimates.config';
@@ -560,10 +559,9 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiContentProviderItemLibraryDataAccessModule.forRoot(myContentDataAccessConfig),
     HcuiContentProviderBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiContentProviderBuildingDataFeatureModule,
-    HcuiContentProviderItemLibraryFeatureModule,
+    HcuiContentProviderItemLibraryFeatureModule,    
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
-    HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
     HcuiProjectsDataAccessModule,
