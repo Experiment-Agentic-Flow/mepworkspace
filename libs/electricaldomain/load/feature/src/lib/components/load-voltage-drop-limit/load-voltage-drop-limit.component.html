@@ -17,6 +17,67 @@
                     </mat-chip-list>
                 </div>
             </div>
+            <!-- 2nd row when Voltage Drop Limit type is Global Limit -->
+            <div *ngIf="isApplyGlobalLimit(voltageDrop.settings!.useGlobalLimit)" class="row">
+                <!-- 1st column -->
+                <div class="common-nav-list-item" style="padding-top:8px; padding-left:25px;">
+                    <!-- Limit Volt Drop Applied -->
+                    <div *ngIf="showLimitVoltDropApplied(voltageDrop.opts!.limitVoltDropApplied)">
+                        <div class="modus-text-input" style="width:210px;" [ngClass]="{'disabled' : true}">
+                            <div>
+                                <label class="label-text-normal">{{getStringLimitVoltDropApplied()}}</label>
+                            </div>
+                            <div class="input-container medium">
+                                <input #limitPercentage id="limitVoltDropApplied" inputmode="text" type="text" maxlength="10"
+                                    name="limitVoltDropApplied"
+                                    [value]="uiLimitVoltDropApplied(voltageDrop.opts!.isFedBySupply, voltageDrop.opts!.limitVoltDropAppliedValue, voltageDrop.opts!.limitVoltDropApplied!.decimalPlaces)" />
+                            </div>
+                        </div>
+                    </div>
+                
+                    <!-- Wiring System Length  -->
+                    <div *ngIf="showWiringSystemLength(voltageDrop.opts!.wiringSystemLength)">
+                        <div class="modus-text-input" style="width:210px;" [ngClass]="{'disabled' : true}">
+                            <div>
+                                <label class="label-text-normal">{{getStringWiringSystemLength()}}</label>
+                            </div>
+                            <div class="input-container medium">
+                                <input #limitPercentage id="wiringSystemLength" inputmode="text" type="text" maxlength="10"
+                                    name="wiringSystemLength"
+                                    [value]="uiWiringSystemLength(voltageDrop.opts!.wiringSystemLengthValue, voltageDrop.opts!.wiringSystemLength!.decimalPlaces)" />
+                            </div>
+                        </div>
+                    </div>
+                
+                    <!-- Extra Allowance -->
+                    <div *ngIf="showExtraAllowance(voltageDrop.opts!.extraAllowance)">
+                        <div class="modus-text-input" style="width:210px;" [ngClass]="{'disabled' : true}">
+                            <div>
+                                <label class="label-text-normal">{{getStringExtraAllowance()}}</label>
+                            </div>
+                            <div class="input-container medium">
+                                <input #limitPercentage id="extraAllowance" inputmode="text" type="text" maxlength="10"
+                                    name="extraAllowance"
+                                    [value]="uiExtraAllowance(voltageDrop.opts!.isFedBySupply, voltageDrop.opts!.extraAllowanceValue, voltageDrop.opts!.extraAllowance!.decimalPlaces)" />
+                            </div>
+                        </div>
+                    </div>
+                
+                    <!-- Total Allowance -->
+                    <div *ngIf="showTotalAllowance(voltageDrop.opts!.totalAllowance)">
+                        <div class="modus-text-input" style="width:220px;" [ngClass]="{'disabled' : true}">
+                            <div>
+                                <label class="label-text-normal">{{getStringTotalAllowance()}}</label>
+                            </div>
+                            <div class="input-container medium">
+                                <input #limitPercentage id="totalAllowance" inputmode="text" type="text" maxlength="10"
+                                    name="totalAllowance"
+                                    [value]="uiTotalAllowance(voltageDrop.opts!.isFedBySupply, voltageDrop.opts!.totalAllowanceValue, voltageDrop.opts!.totalAllowance!.decimalPlaces)" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <!-- 2nd row when Voltage Drop Limit type is Specific Limit -->
             <div *ngIf="isDefineSpecificLimit(voltageDrop.settings!.useGlobalLimit)" class="row">
                 <!-- 1st column -->
