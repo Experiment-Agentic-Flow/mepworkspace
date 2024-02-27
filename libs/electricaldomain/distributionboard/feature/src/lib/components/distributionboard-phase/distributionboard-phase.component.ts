@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DistributionBoardFacade } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { Phase, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -11,8 +11,9 @@ import { PhaseComponent } from '@hcworkspace/electricaldomain/common/components/
   imports: [CommonModule, PhaseComponent],
   templateUrl: './distributionboard-phase.component.html',
   styleUrls: ['./distributionboard-phase.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class DistributionboardPhaseComponent {
+export class DistributionBoardPhaseComponent {
 
   phase$: Observable<Phase | undefined>;
   phaseOptions$: Observable<SelectionOptions<Phase> | undefined>;
