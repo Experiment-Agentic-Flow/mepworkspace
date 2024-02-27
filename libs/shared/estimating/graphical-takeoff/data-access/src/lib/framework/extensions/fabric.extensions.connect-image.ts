@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ProjectFilesCache } from '@hcworkspace/shared/platform/project-files/data-access';
 import { fabric } from 'fabric';
+import { FabricExtensionsConnectImageCache } from './fabric.extensions.connect-image.cache';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FabricExtensionsConnectImage {
-  constructor(private projectFilesCache: ProjectFilesCache) {}
+  constructor(private cache: FabricExtensionsConnectImageCache) {}
 
   initialize() {
-    const projectFilesCache = this.projectFilesCache;
+    const cache = this.cache;
 
     const extension: Partial<fabric.ConnectImage> = {
       type: AnnotationType.connectImage,
@@ -36,15 +36,15 @@ export class FabricExtensionsConnectImage {
         return;
       }
 
-      const connectImageUrl = projectFilesCache.getUrlFromCacheOrCallback(obj.connectFileId);
-      if (!connectImageUrl) {
-        projectFilesCache.cacheImageUrl(obj.connectFileId).then((url) => {
-          _setImageFromUrl(obj, url);
+      const connectImage = cache.getImageFromCache(obj.connectFileId);
+      if (!connectImage) {
+        cache.cacheImage(obj.connectFileId).then((img) => {
+          _setImageElement(obj, img);
         });
         return;
       }
 
-      _setImageFromUrl(obj, connectImageUrl);
+      _setImageElement(obj, connectImage);
     }
 
     function _setImageElement(obj: fabric.ConnectImage, img: HTMLImageElement) {
@@ -55,12 +55,6 @@ export class FabricExtensionsConnectImage {
 
       obj.setElement(img);
       obj._requestRerender();
-    }
-
-    function _setImageFromUrl(obj: fabric.ConnectImage, url: string) {
-      fabric.util.loadImage(url, (img) => {
-        _setImageElement(obj, img);
-      });
     }
 
     fabric.ConnectImage = fabric.util.createClass(fabric.Image, extension);

@@ -1,0 +1,74 @@
+import { Injectable } from '@angular/core';
+import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
+import { RequestUtils } from '../utils/request-utils';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class FabricExtensionsConnectImageCache {
+  private readonly cachedImagesByConnectFileId = new Map<string, HTMLImageElement>();
+
+  private readonly cacheRemovalTimeoutIdsByConnectFileId = new Map<string, number>();
+  private readonly CACHE_REMOVAL_TIMEOUT_MS = 15 /* minutes */ * 60 * 1000;
+
+  constructor(
+    private imageService: ImageService,
+    private projectFilesFacade: ProjectFilesFacade,
+    private requestUtils: RequestUtils
+  ) {}
+
+  getImageFromCache(connectFileId: string): HTMLImageElement | undefined {
+    const cachedImage = this.cachedImagesByConnectFileId.get(connectFileId);
+    if (!cachedImage) {
+      return undefined;
+    }
+
+    this.removeFromCacheLater(connectFileId);
+    return cachedImage;
+  }
+
+  async cacheImage(connectFileId: string) {
+    const img = this.getImageFromCache(connectFileId);
+    if (img) {
+      // already cached
+      return img;
+    }
+
+    await this._cacheImageUrl(connectFileId);
+    return this.cachedImagesByConnectFileId.get(connectFileId);
+  }
+
+  private async _cacheImageUrl(connectFileId: string) {
+    await this.requestUtils.honorInProgress(`ProjectFilesCache._cacheImageUrl.${connectFileId}`, async () => {
+      const { url } = await this.projectFilesFacade.getConnectFileDownloadUrl(connectFileId);
+      const img = await this.imageService.loadImage(url);
+
+      this.cachedImagesByConnectFileId.set(connectFileId, img);
+
+      this.removeFromCacheLater(connectFileId);
+    });
+  }
+
+  private removeFromCacheLater(connectFileId: string) {
+    // The HTMLImageElement objects stored here will take up browser memory. Since the user can interact with an
+    // unlimited number of images in a session, it makes sense to remove them from the cache after a while.
+    //
+    // Removing the image from cache 15 minutes (CACHE_REMOVAL_TIMEOUT_MS) after it was last accessed seems like a
+    // reasonable default. We don't have data about how many and how large the images are, so we can't make a more
+    // informed decision at the moment.
+
+    const existingTimeoutId = this.cacheRemovalTimeoutIdsByConnectFileId.get(connectFileId);
+    if (existingTimeoutId) {
+      clearTimeout(existingTimeoutId);
+      this.cacheRemovalTimeoutIdsByConnectFileId.delete(connectFileId);
+    }
+
+    const removalTimeoutId = setTimeout(() => {
+      this.cachedImagesByConnectFileId.delete(connectFileId);
+      this.cacheRemovalTimeoutIdsByConnectFileId.delete(connectFileId);
+    }, this.CACHE_REMOVAL_TIMEOUT_MS);
+
+    this.cacheRemovalTimeoutIdsByConnectFileId.set(connectFileId, removalTimeoutId);
+  }
+}
