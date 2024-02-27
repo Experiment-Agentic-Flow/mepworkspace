@@ -18,6 +18,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   hasEstimatesWithoutProject?: boolean;
   duplicateEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
+  managedEstimate?: Estimate;
 }
 
 export interface EstimatesPartialState {
@@ -30,7 +31,8 @@ export const hcuiInitialState: HcuiEstimatesState = {
   pendingEstimate: null,
   pendingEstimateMode: PendingEstimateMode.None,
   hasEstimatesWithoutProject: false,
-  duplicateEstimateInformation: null
+  duplicateEstimateInformation: null,
+  managedEstimate: null
 };
 
 const estimatesReducer = createReducer(
@@ -44,9 +46,7 @@ const estimatesReducer = createReducer(
     loadedEstimates: [
       ...state.loadedEstimates.filter((estimate) => (estimate as HcuiEstimate).projectId !== action.projectId),
     ],
-    allEstimatesInfo: [
-      ...state.allEstimatesInfo.filter((estimate) => estimate.projectId !== action.projectId), 
-    ],
+    allEstimatesInfo: [...state.allEstimatesInfo.filter((estimate) => estimate.projectId !== action.projectId)],
     estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
   })),
   on(HcuiEstimateActions.deleteAllEstimatesForProjectFailure, (state) => ({
@@ -70,7 +70,10 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
-    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.estimate.id, name: action.estimate.name, projectId: action.estimate.projectId}],
+    allEstimatesInfo: [
+      ...state.allEstimatesInfo,
+      { id: action.estimate.id, name: action.estimate.name, projectId: action.estimate.projectId },
+    ],
   })),
   on(EstimateActions.editEstimateSuccess, (state, action) => {
     const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
@@ -86,7 +89,7 @@ const estimatesReducer = createReducer(
   }),
   on(HcuiEstimateActions.setHasEstimatesWithoutProject, (state, action) => ({
     ...state,
-    hasEstimatesWithoutProject: action.hasEstimatesWithoutProject
+    hasEstimatesWithoutProject: action.hasEstimatesWithoutProject,
   })),
   on(HcuiEstimateActions.duplicateEstimate, (state) => ({
     ...state,
@@ -97,7 +100,14 @@ const estimatesReducer = createReducer(
     ...state,
     duplicateEstimateInformation: action.duplicateEstimateInformation,
     loadedEstimates: [...state.loadedEstimates, action.duplicateEstimateInformation.estimate],
-    allEstimatesInfo: [...state.allEstimatesInfo, {id: action.duplicateEstimateInformation.estimate.id, name: action.duplicateEstimateInformation.estimate.name, projectId: action.duplicateEstimateInformation.estimate.projectId}],
+    allEstimatesInfo: [
+      ...state.allEstimatesInfo,
+      {
+        id: action.duplicateEstimateInformation.estimate.id,
+        name: action.duplicateEstimateInformation.estimate.name,
+        projectId: action.duplicateEstimateInformation.estimate.projectId,
+      },
+    ],
     selectedId: action.duplicateEstimateInformation.estimate.id,
     selectedProjectId: action.duplicateEstimateInformation.estimate.projectId,
     selectedPhysicalDrawingId: null,
@@ -116,6 +126,29 @@ const estimatesReducer = createReducer(
     allEstimatesInfo: action.allEstimates,
     loaded: true,
   })),
+  on(HcuiEstimateActions.manageEstimateSuccess, (state, action) => ({
+    ...state,
+    managedEstimate: action.managedEstimate,
+  })),
+  on(HcuiEstimateActions.clearManagedEstimate, (state, action) => ({
+    ...state,
+    managedEstimate: null,
+  })),
+  on(HcuiEstimateActions.editEstimateFromAllEstimatesPage, (state, action) => ({
+    ...state,
+    isActionResultSuccessfull: false,
+  })),
+  on(HcuiEstimateActions.editEstimateFromAllEstimatesPageSuccess, (state, action) => {
+    const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
+      item.id === action.estimate.id ? { ...item, ...action.estimate } : item
+    );
+
+    return {
+      ...state,
+      allEstimatesInfo: updatedAllEstimatesInfo,
+      isActionResultSuccessfull: true,
+    };
+  }),
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {

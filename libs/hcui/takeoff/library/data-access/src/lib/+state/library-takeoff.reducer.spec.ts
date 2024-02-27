@@ -80,6 +80,16 @@ describe('LibraryTakeoffReducer', () => {
 
       expect(result.itemSize).toEqual('1x1');
     });
+
+    it('should set the installation type', () => {
+      const installationType = 'type';
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { installationType: installationType } } as any)
+      );
+
+      expect(result.installationType).toEqual(installationType);
+    });
   });
 
   describe('sizeSelected', () => {

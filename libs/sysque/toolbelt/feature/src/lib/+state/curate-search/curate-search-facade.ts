@@ -13,10 +13,9 @@ import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from "../../../../
     {providedIn:'root'}
 )
 export class CurateSearchFacade implements ICurateSearchFacade{
-    constructor(private store: Store, @Inject(ADD_FITTING_TAB_FACADE_TOKEN)  private addFittingTabFacade: IAddFittingTabFacade){
-        
-    }
-    notifySearchFor(curateSearchVm: CurateSearchVm,reset:boolean,  count:number) {
+    constructor(private store: Store, @Inject(ADD_FITTING_TAB_FACADE_TOKEN)  private addFittingTabFacade: IAddFittingTabFacade){}
+
+    notifySearchFor(curateSearchVm: CurateSearchVm, count:number) {
         this.store.dispatch(searchForCurateSearchAction({ query: curateSearchVm, resetIndex: true, count:count }));
         this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
     } 

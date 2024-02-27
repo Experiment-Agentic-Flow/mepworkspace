@@ -9,6 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
+import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -23,6 +24,7 @@ describe('CategoryScopeComponent', () => {
     setRemoveDefaultFitting: jest.fn().mockReturnValue(FittingDefaultReturnCodes.SetAsDefault),
     getTooltipItemInfo: jest.fn().mockReturnValue([]),
     getLocalStorageUpdateForManageDest: jest.fn(),
+    enableDisableFitting: jest.fn().mockReturnValue(FittingEnableDisableReturnCodes.Enable),
   };
 
   const fittingItem1: Item = {
@@ -40,7 +42,7 @@ describe('CategoryScopeComponent', () => {
     id: '123',
     isDefault: false,
     image: '',
-    isEnabled: false,
+    isDisabled: false,
     tooltipItems: [],
     lengthTooltip: '10',
     name: 'Test Name',
@@ -85,7 +87,7 @@ describe('CategoryScopeComponent', () => {
     id: '123',
     isDefault: false,
     image: '',
-    isEnabled: false,
+    isDisabled: false,
     tooltipItems: [],
     lengthTooltip: '10',
     name: 'Test Name',
@@ -271,7 +273,7 @@ describe('CategoryScopeComponent', () => {
       isDefault: false,
       displayPosition: '',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -328,7 +330,7 @@ describe('CategoryScopeComponent', () => {
       isDefault: false,
       displayPosition: '',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -382,7 +384,7 @@ describe('CategoryScopeComponent', () => {
       isDefault: false,
       displayPosition: '',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -512,11 +514,11 @@ describe('CategoryScopeComponent', () => {
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
     jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultReturnCodes.NoSystemDef);
-    jest.spyOn(component, 'caseNoSystemDef');
+    jest.spyOn(component, 'caseNoSystemDefDefault');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
 
-    expect(component.caseNoSystemDef).toHaveBeenCalled();
+    expect(component.caseNoSystemDefDefault).toHaveBeenCalled();
   });
 
   it('should handle SetRemoveDefaultStatesReturnCodes.Error', () => {
@@ -525,11 +527,11 @@ describe('CategoryScopeComponent', () => {
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
     jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultReturnCodes.Error);
-    jest.spyOn(component, 'caseError');
+    jest.spyOn(component, 'caseErrorDefault');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
 
-    expect(component.caseError).toHaveBeenCalled();
+    expect(component.caseErrorDefault).toHaveBeenCalled();
   });
 
   it('should set isMenuUpdated to false when onDocumentRightClick is called', () => {
@@ -576,6 +578,78 @@ describe('CategoryScopeComponent', () => {
     component.updateTootltip(itemDescription, i);
 
     expect(component.fittingsList[i].tooltipItems.length).toBeGreaterThan(0);
+  });
+
+  it('should handle "enable"', () => {
+    component.fittingsList = [fittingItem1];
+    component.fittingsList = [fittingItem1];
+    component.key = 'src';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+    jest.spyOn(component, 'enableDisableFittingLogic');
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle "disable"', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Disable } };
+    const index = 0;
+    jest.spyOn(component, 'enableDisableFittingLogic');
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+  });
+
+  it('should handle FittingEnableDisableReturnCodes.SetAsDefault or FittingEnableDisableReturnCodes.RemoveAsDefault', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(FittingEnableDisableReturnCodes.Enable);
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue([fittingItem1]);
+    jest.spyOn(component, 'casesEnableOrDisable');
+    jest.spyOn(component, 'updateFittingsList');
+
+    component.enableDisableFittingLogic(event, fittingItem1, index);
+
+    expect(component.casesEnableOrDisable).toHaveBeenCalled();
+  });
+
+  it('should handle FittingEnableDisableReturnCodes.NoSystemDef', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(FittingEnableDisableReturnCodes.NoSystemDef);
+    jest.spyOn(component, 'caseNoSystemDefEnableDisable');
+
+    component.enableDisableFittingLogic(event, fittingItem1, index);
+
+    expect(component.caseNoSystemDefEnableDisable).toHaveBeenCalled();
+  });
+
+  it('should handle FittingEnableDisableReturnCodes.Error', () => {
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(FittingEnableDisableReturnCodes.Error);
+    jest.spyOn(component, 'caseErrorEnableDisable');
+
+    component.enableDisableFittingLogic(event, fittingItem1, index);
+
+    expect(component.caseErrorEnableDisable).toHaveBeenCalled();
   });
 
   //#region manage mode styling tests

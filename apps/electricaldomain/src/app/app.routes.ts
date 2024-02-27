@@ -1,11 +1,11 @@
 import { Route } from '@angular/router';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import {
-  DistributionboardComponent,
-  DistributionboardDetailsComponent,
-  DistributionboardEarthingComponent,
-  DistributionboardLoadingMethodComponent,
-  DistributionboardProtectionComponent
+  DistributionBoardComponent,
+  DistributionBoardDetailsComponent,
+  DistributionBoardEarthingComponent,
+  DistributionBoardLoadingMethodComponent,
+  DistributionBoardProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
 import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
@@ -13,7 +13,6 @@ import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/l
 import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
 import { CableOverviewComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-overview/cable-overview.component';
 import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
-import { CableOldComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.old.component';
 import { LoadConnectionComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
 import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
 import { LoadVoltageDropComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-voltage-drop/load-voltage-drop.component';
@@ -79,15 +78,6 @@ export const appRoutes: Route[] = [
     canActivate : [DesktopAccessTokenGuard]
   },
   {
-    path: 'cableold/:projectId/:cableId',
-    loadChildren: () => import('@hcworkspace/electricaldomain/cable/feature').then((m) => m.ElectricaldomainCableFeatureModule),
-    data: {
-      routeTranslationKey: 'cableold',
-      component: CableOldComponent
-    },
-    canActivate : [DesktopAccessTokenGuard]
-  },
-  {
     path: 'cable/:projectId/:cableId',
     //loadChildren: () => import('libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component').then((m) => m.CableComponent),
     component: CableComponent,
@@ -113,12 +103,12 @@ export const appRoutes: Route[] = [
   {
     path: 'db/:projectId/:dbId',
     //loadComponent: () => import('libs/electricaldomain/load/feature/src/lib/components/load/load.component').then(mod => mod.LoadComponent),
-    component: DistributionboardComponent,
+    component: DistributionBoardComponent,
     children: [
-      { path: "details", component: DistributionboardDetailsComponent },
-      { path: "boardloadingmethod", component: DistributionboardLoadingMethodComponent },
-      { path: "earthing", component: DistributionboardEarthingComponent },
-      { path: "protection", component: DistributionboardProtectionComponent },
+      { path: "details", component: DistributionBoardDetailsComponent },
+      { path: "boardloadingmethod", component: DistributionBoardLoadingMethodComponent },
+      { path: "earthing", component: DistributionBoardEarthingComponent },
+      { path: "protection", component: DistributionBoardProtectionComponent },
     ],
     canActivate : [DesktopAccessTokenGuard]
   }
