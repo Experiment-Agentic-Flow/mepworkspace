@@ -26,7 +26,7 @@ describe('AboutDialog', () => {
     const aboutInfo = sysquePopupConfig.data as AboutInfo;
     expect(aboutInfo.companyName).toEqual('Trimble Inc');
     expect(aboutInfo.productName).toEqual('SysQue Electrical');
-    expect(aboutInfo.copyrights).toEqual('© Copyright 2023, Trimble Inc.');
+    expect(aboutInfo.copyrights).toEqual('© Copyright 2024, Trimble Inc.');
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {
