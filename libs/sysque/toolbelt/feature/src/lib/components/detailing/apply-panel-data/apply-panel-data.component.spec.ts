@@ -25,6 +25,7 @@ describe('ApplyPanelDataComponent', () => {
     localStorageUpdate: jest.fn(),
     closeWindow: jest.fn().mockReturnValue(of(true)),
     applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),
+    
   };
   const mockToolbeltFacade = {
     showWindow: jest.fn().mockReturnValue(of(true)),
@@ -279,7 +280,7 @@ describe('ApplyPanelDataComponent', () => {
       key: GlobalConstants.PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.Success),
     });
-    const showSuccessAlertSpy = jest.spyOn(component, 'showSuccessAlert');
+    const showSuccessAlertSpy = jest.spyOn(component, 'showSysqueAlert');
   
     // Act
     component.handleStorageEvent(event);

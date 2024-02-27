@@ -253,6 +253,10 @@ export class GlobalConstants {
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
 
+    //keys for copy fittings
+
+    public static CopiedFitting : string="copiedFitting";
+
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
     public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';

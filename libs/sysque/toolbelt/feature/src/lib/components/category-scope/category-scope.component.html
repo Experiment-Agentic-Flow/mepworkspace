@@ -33,7 +33,7 @@
       *ngFor="let item of fittingsList; let i = index"
     >
     
-      <modus-button button-style="borderless" id="modus-button-{{ key }}-{{ i }}">
+      <modus-button button-style="borderless" id="modus-button-{{ key }}-{{ i }}" [disabled]="item.isDisabled">
         <div style="background-color: transparent" id="s_{{ item.displayPosition }}-{{ key }}-d">
         <img
           [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
