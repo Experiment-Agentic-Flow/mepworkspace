@@ -21,7 +21,7 @@ this.actions$.pipe(
   ofType(CableActions.getCableOptions),
   switchMap(
     action => {
-      return this.cableService$.getCableOptions(action.projectId, action.cableId).pipe(
+      return this.cableService$.getCableOptions(action.projectId, action.cableId, action.lang).pipe(
         map(
           (response: CableEntity) => {
             return CableActions.getCableOptionsSuccess({

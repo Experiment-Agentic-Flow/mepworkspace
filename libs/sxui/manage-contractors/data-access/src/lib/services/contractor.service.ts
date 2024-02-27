@@ -28,10 +28,10 @@ export class ContractorService {
 
     distributorsBranches.forEach(distributorBranch => {
       const distributorId = distributorBranch.id;
-      const distributorRelationships = relationships.filter(x => x.relationship.distributor.id === distributorId);
+      const distributorRelationships = relationships?.filter(x => x.relationship.distributor.id === distributorId);
 
       distributorRelationships.forEach(relationship => {
-        const contractorDetail = contractorDetails.find(x => x.item.contractor.id === relationship.relationship.contractor.id);
+        const contractorDetail = contractorDetails?.find(x => x.item.contractor.id === relationship.relationship.contractor.id);
 
         if (contractorDetail !== undefined) {
           const contractor = new Contractor();

@@ -4,6 +4,7 @@ import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
 import * as cloneDeep from 'lodash/cloneDeep';
+import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 describe('FavoritesListItemResolver', () => {
   beforeEach(() => {
@@ -98,7 +99,7 @@ describe('FavoritesListItemResolver', () => {
       const item = {
         itemDescription: 'description',
         itemId: 'item-id',
-        itemProps: undefined
+        itemProps: undefined,
       };
       spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
       stateService.componentProviders$ = of([provider]);
@@ -125,7 +126,7 @@ describe('FavoritesListItemResolver', () => {
     it('should return a null when no item was found', () => {
       const stateService = TestBed.inject(StateService);
       const provider = { providerKey: 'provider', getContentDetails: () => of(null) } as any;
-      
+
       stateService.componentProviders$ = of([provider]);
       const subject = TestBed.inject(FavoritesListItemResolver);
 
@@ -135,6 +136,74 @@ describe('FavoritesListItemResolver', () => {
 
       // Assert
       expect(result).toEqual(null);
+    });
+
+    it('should return a null when no assembly was found', () => {
+      const stateService = TestBed.inject(StateService);
+      const provider = { providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY, getContentDetails: () => of(null) } as any;
+
+      stateService.assemblyProviders$ = of([provider]);
+      const subject = TestBed.inject(FavoritesListItemResolver);
+
+      // Act
+      let result;
+      subject.resolveItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
+
+      // Assert
+      expect(result).toEqual(null);
+    });
+
+    it('should return a mapped list item with props for assemblies', () => {
+      const stateService = TestBed.inject(StateService);
+      const provider = { providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY, getContentDetails: () => {} } as any;
+      const item = {
+        itemDescription: 'description',
+        itemId: 'item-id',
+        itemProps: { itemType: 'item-type' },
+      };
+      spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
+      stateService.assemblyProviders$ = of([provider]);
+      const subject = TestBed.inject(FavoritesListItemResolver);
+
+      // Act
+      let result;
+      subject
+        .resolveItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id')
+        .subscribe((resolvedItem) => (result = resolvedItem));
+
+      // Assert
+      expect(result).toEqual({
+        description: item.itemDescription,
+        itemProps: { itemType: item.itemProps.itemType },
+        source: provider.providerKey,
+        sourceIdentifier: item.itemId,
+      });
+    });
+
+    it('should item type as undefined when return assembly details return empty item props', () => {
+      const stateService = TestBed.inject(StateService);
+      const provider = { providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY, getContentDetails: () => {} } as any;
+      const item = {
+        itemDescription: 'description',
+        itemId: 'item-id',
+      };
+      spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
+      stateService.assemblyProviders$ = of([provider]);
+      const subject = TestBed.inject(FavoritesListItemResolver);
+
+      // Act
+      let result;
+      subject
+        .resolveItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id')
+        .subscribe((resolvedItem) => (result = resolvedItem));
+
+      // Assert
+      expect(result).toEqual({
+        description: item.itemDescription,
+        itemProps: { itemType: undefined },
+        source: provider.providerKey,
+        sourceIdentifier: item.itemId,
+      });
     });
   });
 });

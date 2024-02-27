@@ -11,6 +11,7 @@ import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { switchMap, combineLatest } from 'rxjs';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
+import { TranslocoService } from '@ngneat/transloco';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -28,7 +29,8 @@ export class CompanyWbsComponent {
   constructor(
     private wbsCategoryGridConfig: WbsCategoryGridConfig,
     private wbsFacade: WbsFacade,
-    private wbsStateService: WbsStateService) {
+    private wbsStateService: WbsStateService,
+    private translocoService: TranslocoService,) {
     this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
 
     combineLatest([this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$]).pipe(
@@ -46,7 +48,7 @@ export class CompanyWbsComponent {
 
       this.wbsList = cloneDeep(wbsReferanceData.map((wbs) => ({
         id: wbs.id,
-        name: wbs.treeName,
+        name: this.translocoService.translate('workBreakdownStructure.treeNames.' + wbs.treeName),
         industry: wbs.industry
       })));
 
