@@ -16,7 +16,7 @@ describe('TooltipItemInfo', () => {
           isDefault: false,
           displayPosition: 'Position',
           image: '',
-          isEnabled: false,
+          isDisabled: false,
           tooltipItems: [],
           name: '',
           fittingType: 'Fitting type',

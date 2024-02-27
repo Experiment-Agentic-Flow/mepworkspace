@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionboardEarthingComponent } from './distributionboard-earthing.component';
+import { DistributionBoardEarthingComponent } from './distributionboard-earthing.component';
 
 describe('DistributionboardEarthingComponent', () => {
-  let component: DistributionboardEarthingComponent;
-  let fixture: ComponentFixture<DistributionboardEarthingComponent>;
+  let component: DistributionBoardEarthingComponent;
+  let fixture: ComponentFixture<DistributionBoardEarthingComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionboardEarthingComponent],
+      imports: [DistributionBoardEarthingComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DistributionboardEarthingComponent);
+    fixture = TestBed.createComponent(DistributionBoardEarthingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
