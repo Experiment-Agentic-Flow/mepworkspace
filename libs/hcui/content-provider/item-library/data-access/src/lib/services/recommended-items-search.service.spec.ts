@@ -32,15 +32,22 @@ describe('RecommendedItemsSearchService', () => {
   });
 
   describe('getAnnotationSourceNames()', () => {
-    it('should return a sorted array of annotations by sourcename a- z and then count from state', () => {
-      const mockAnotation1 = <any>{ id: 'abc123', sourceName: 'Duplex 456', annotations: [{ item: 1 }, { item: 2 }] };
-      const mockAnotation2 = <any>{ id: 'abc456', sourceName: null, annotations: [{ item: 1 }] };
-      const mockAnotation3 = <any>{ id: 'abc789', sourceName: undefined, annotations: [{ item: 1 }] };
-      const mockAnotation4 = <any>{ id: 'abc1011', sourceName: "", annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }] };
-      const mockAnotation5 = <any>{ id: 'abc1213', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }] };
-      const mockAnotation6 = <any>{ id: 'abc1415', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }] };
+    it('should return a sorted array of unlinked annotations by sourcename a- z and then count from state', () => {
+      const mockAnotation1 = <any>{ id: 'abc123', sourceName: 'Duplex 456', annotations: [{ item: 1 }, { item: 2 }], estimateLineItemId: null };
+      const mockAnotation2 = <any>{ id: 'abc456', sourceName: null, annotations: [{ item: 1 }], estimateLineItemId: undefined };
+      const mockAnotation3 = <any>{ id: 'abc789', sourceName: undefined, annotations: [{ item: 1 }], estimateLineItemId: '' };
+      const mockAnotation4 = <any>{ id: 'abc1011', sourceName: "", annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: null};
+      const mockAnotation5 = <any>{ id: 'abc1213', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: undefined};
+      const mockAnotation6 = <any>{ id: 'abc1415', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }], estimateLineItemId: ''};
+      const mockAnotation7 = <any>{ id: 'abc1012', sourceName: "", annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: '123' };
+      const mockAnotation8 = <any>{ id: 'abc1213', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 3 }, { item: 4 }], estimateLineItemId: '567'};
+      const mockAnotation9 = <any>{ id: 'abc1416', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }], estimateLineItemId: '8910'  };
 
-      const mockAnnotationList = [mockAnotation5, mockAnotation2, mockAnotation3, mockAnotation6, mockAnotation4, mockAnotation1];
+      const mockAnnotationList = [
+        mockAnotation7, mockAnotation8, mockAnotation9, 
+        mockAnotation5, mockAnotation2, mockAnotation3, 
+        mockAnotation6, mockAnotation4, mockAnotation1
+      ];
 
       const stateService = TestBed.inject(StateService);
       stateService.annotationGroups$ = of(mockAnnotationList);
@@ -71,7 +78,7 @@ describe('RecommendedItemsSearchService', () => {
   });
 
   describe('getRecommendedTakeoffItems', () => {
-    it('should return a list of recommended estimate line items', () => {
+    it('should return a distinct list by itemId of recommended estimate line items', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(RecommendedItemsSearchService);
       let emittedResult = null;
@@ -86,6 +93,16 @@ describe('RecommendedItemsSearchService', () => {
       request.flush([
         {
           id: "123456",
+          itemId: "654321",
+          catalog: Catalog.ItemLibrary,
+          itemDescription: "Recommended Item description",
+          manufacturer: "ELEC Ltd",
+          catalogNumber: "CAT_123",
+          itemType: "test type",
+          sizeString: "3x4x5",
+        },
+        {
+          id: "7891011",
           itemId: "654321",
           catalog: Catalog.ItemLibrary,
           itemDescription: "Recommended Item description",
