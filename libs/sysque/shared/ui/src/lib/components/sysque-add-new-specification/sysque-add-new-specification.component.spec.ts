@@ -22,7 +22,9 @@ describe('SysqueAddNewSpecificationComponent', () => {
 
     it('should call the validateImportButton method', () => {
         jest.spyOn(component, 'validateAddButton');
+
         component.onUserInputChanged();
+        
         expect(component.validateAddButton).toHaveBeenCalled();
     });
 
