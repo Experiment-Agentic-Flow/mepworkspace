@@ -27,7 +27,6 @@ export interface IEnvironment {
   readonly assetsURI: string;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
-  readonly closeoutURI: string;
   readonly connectURI: string;
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
@@ -121,7 +120,6 @@ export class IEnvironmentTest implements IEnvironment {
   assetsURI = null;
   authenticationURI = null;
   authorizationURI = null;
-  closeoutURI = null;
   connectURI = null;
   connectLicensesURI = null;
   connectEcomURI = null;

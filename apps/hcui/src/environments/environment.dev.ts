@@ -50,7 +50,6 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   assembliesURI: 'https://dev-services.trimbleplatform.ninja/assemblyservices',
   assetsURI: 'https://dev-services.trimbleplatform.ninja/asset',
-  closeoutURI: 'https://dev-services.trimbleplatform.ninja/closeouts',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',

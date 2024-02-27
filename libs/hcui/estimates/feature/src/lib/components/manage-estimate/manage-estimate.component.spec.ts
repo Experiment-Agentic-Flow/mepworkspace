@@ -1266,13 +1266,53 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel.name = 'EstimatorName';
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = false;
-
+        component.estimateViewModel.projectId ='bbb';
+        component.projectId = 'bbb';
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
 
         component.onSubmit();
 
         expect(createEstimateSpy).not.toHaveBeenCalled();
-        expect(editEstimateSpy).toHaveBeenCalled();
+        expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, false );
+      });
+
+      it('should call editEstimate from EstimatesFacade with removeFromActiveEstimates on true if the form is valid and change the project', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical],
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_DuplicateEstimate: false,
+        });
+
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
+        const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
+
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+        component.estimateViewModel.name = 'EstimatorName';
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.isNewEstimate = false;
+        component.estimateViewModel.projectId ='aaa';
+        component.projectId = 'bbb';
+        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+
+        component.onSubmit();
+
+        expect(createEstimateSpy).not.toHaveBeenCalled();
+        expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel,true );
       });
 
       it('should call editEstimateFromAllEstimatesPage from EstimatesFacade if the form is valid and an estimate from all estimates page is edited', () => {

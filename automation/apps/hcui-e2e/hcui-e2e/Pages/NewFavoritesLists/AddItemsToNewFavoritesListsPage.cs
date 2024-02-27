@@ -14,7 +14,7 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     #region By locators
 
     private By _byaddItemButton = By.Id("addContentListItem");
-    private By _byAddSearchItem = By.Id("add-search-item");
+    private By _byAddSearchItem = By.Id("buttonAddItem");
     private By _byAddToListButtonDisabled = By.CssSelector(".theme-button-primary action-item btn-disabled");
     private By _byBeginYourSearchImg = By.Id("beginYourSearchImg");
     private By _byBtnSearch = By.Id("btnSearch");
