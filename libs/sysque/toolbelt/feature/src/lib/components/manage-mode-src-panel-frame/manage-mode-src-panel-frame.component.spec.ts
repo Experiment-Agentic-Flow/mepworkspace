@@ -14,7 +14,6 @@ import { QueryList } from '@angular/core';
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
-
   beforeEach(() => {
     facade = {
       getManageModeSourceState: jest.fn().mockReturnValue(new SysqueElectricalState()),
@@ -25,7 +24,8 @@ describe('ManageModePanelFrameComponent', () => {
       updateLocalStorage: jest.fn(),
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
-      getFittings: jest.fn().mockReturnValue(of([]))
+      getFittings: jest.fn().mockReturnValue(of([])),
+      getLocalStorageUpdateForcopiedFitting: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -276,5 +276,58 @@ it('should call updateSystemList and selectSystems when storage event key is in 
     expect(facade.selectSystems).toHaveBeenCalled();
   });
 });
+it('should update fitting list', () => {
+  const e: Item = {
+    fittingType: 'testFittingType',
+    angle: "45",
+    connectors: 'connector1',
+    displayPosition: 'Top',
+    manufacturer: 'testManufacturer',
+    sizeRange: '1-2',
+    shape: 'Round',
+    lengthTooltip: '5',
+    serviceType: 'Type2',
+    serviceColor: 'Red',
+    leadLength: '3',
+    bendRadius: '1',
+    description: 'testDescription',
+    id: 'testId',
+    isDefault: false,
+    image: 'testImage',
+    isDisabled: false,
+    tooltipItems: [],
+    name: 'testName',
+    category: 'testCategory',
+    unit: 'testUnit',
+    spacing: 'testSpacing',
+    distFromFittings: 'testDistFromFittings',
+    distFromCouplings: 'testDistFromCouplings',
+    distFromBeam: 'testDistFromBeam',
+    diameter: 'testDiameter',
+    depth: 'testDepth',
+    width: 'testWidth',
+    errorRodLength: 'testErrorRodLength',
+    errorHangerColor: 'testErrorHangerColor',
+    rodDiameter: 'testRodDiameter',
+    noOverride: false,
+    itemType: 'testItemType',
+    isEditViewSettings: false,
+    isHanger: 'testIsHanger',
+    isSysQueConnectOn: false,
+    offSetType: 'testOffsetType',
+    bendType: 'testBendType',
+    defaultFor: 'testDefaultFor',
+    position: 'testPosition',
+    specId: 'testSpecId'
+  };
+  component.selectedFitting=[];
+  jest.spyOn(component.facade, 'getLocalStorageUpdateForcopiedFitting').mockReturnValue([]);
+  const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
+
+  component.updateFittingList(e);
+  expect(component.selectedFitting).toEqual([e]);
+  expect(updateLocalStorageSpy).toHaveBeenCalledWith('srcCopiedFitting', [ e]);
+});
+
 
 });

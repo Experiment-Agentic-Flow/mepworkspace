@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild, ViewChildren } from '@angular/core';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -15,6 +15,7 @@ import {
   MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
   selector: 'sysque-manage-mode',
@@ -46,7 +47,7 @@ export class ManageModeComponent implements OnInit {
   currentItem: Item;
   srcSelectedSystem: string;
   destSelectedSystem: string;
-  @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
+  @ViewChildren(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
   ngOnInit(): void {
@@ -56,15 +57,13 @@ export class ManageModeComponent implements OnInit {
     this.notifyDoneClick.emit();
   }
   public handleStorageEvent(event: StorageEvent): void {
-    debugger;
-    if (event.key === 'duplicateFittingUpdate') {
+    if (event.key === GlobalConstants.DuplicateFittingUpdate) {
       if (event.newValue === '') {
         return;
       }
       const response = JSON.parse(event.newValue);
       if (response) {
         this.onShowDuplicateError(this.duplicateItemList);
-        console.log('duplicateFittingUpdate', response);
       } else {
         this.replaceAll = false;
       }
@@ -72,7 +71,6 @@ export class ManageModeComponent implements OnInit {
   }
 
   onPasteError(event: string) {
-    console.log('Paste warning', event);
     this.warningMessage = event;
     this.alertType = AlertType.Warning;
     this.showAlert = true;
@@ -85,13 +83,13 @@ export class ManageModeComponent implements OnInit {
   }
   onShowDuplicateError(event: CopyPasteFittingStatusInfo[]) {
     if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
-      this.facade.updateLocalStorage('replaceFittingUpdate', this.pasteFitting);
+      this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, this.pasteFitting);
       this.duplicateItemList = null;
       this.duplicateListIndex = 0;
       return;
     }
     if (!this.duplicateItemList) {
-      this.facade.updateLocalStorage('replaceFittingUpdate', []);
+      this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, []);
       this.duplicateItemList = event;
       this.pasteFitting = event;
       this.replaceAll = false;
@@ -99,29 +97,22 @@ export class ManageModeComponent implements OnInit {
 
     this.showAlert = false;
     if (!this.replaceAll) {
-      {
-        debugger;
-        this.fiitngName = this.duplicateItemList[this.duplicateListIndex].fittingName;
-        this.currentItem = this.duplicateItemList[this.duplicateListIndex].item;
-        this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSelectedSystem;
-        this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSelectedSystem;
-        // Do you wish to replace the items in [System Name] with the selected items from [System Name]
-        this.warningMessage =
-          'Do you wish to replace the items in' +
-          '<b>[' +
-          [this.duplicateItemList[this.duplicateListIndex].destSelectedSystem] +
-          ']</b>' +
-          'with the selected items from ' +
-          [this.duplicateItemList[this.duplicateListIndex].srcSelectedSystem];
-        ("'");
-        this.showDialog = true;
-        this.duplicateListIndex++;
-      }
+      this.getAlertInfo();
+    }
+  }
+
+  getAlertInfo() {
+    {
+      this.fiitngName = this.duplicateItemList[this.duplicateListIndex].fittingName;
+      this.currentItem = this.duplicateItemList[this.duplicateListIndex].item;
+      this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSelectedSystem;
+      this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSelectedSystem;
+      this.showDialog = true;
+      this.duplicateListIndex++;
     }
   }
 
   onReplaceClick() {
-    debugger;
     if (this.replaceAll) {
       this.replaceAllCheck();
     } else {
@@ -129,7 +120,7 @@ export class ManageModeComponent implements OnInit {
     }
   }
 
-  private replaceCheck() {
+  replaceCheck() {
     this.showDialog = false;
     let indexToUpdate = this.pasteFitting.findIndex((item) => item.fittingName === this.fiitngName);
 
@@ -138,7 +129,6 @@ export class ManageModeComponent implements OnInit {
   }
 
   onCancelClick() {
-    debugger;
     this.showDialog = false;
     let indexToUpdate = this.pasteFitting.findIndex((item) => item.fittingName === this.fiitngName);
     this.pasteFitting[indexToUpdate].isCancel = true;
@@ -146,16 +136,15 @@ export class ManageModeComponent implements OnInit {
   }
   onReplaceAll(event: any) {
     {
-      console.log('Replace All', event);
       this.replaceAll = true;
     }
   }
 
-  private replaceAllCheck() {
+  replaceAllCheck() {
     this.replaceAll = true;
     this.showDialog = false;
     this.pasteFitting.forEach((x) => (x.isReplaceAll = true));
-    this.facade.updateLocalStorage('replaceFittingUpdate', this.pasteFitting);
+    this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, this.pasteFitting);
     this.child.onReplaceAllStatus();
   }
 }
