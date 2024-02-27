@@ -7,7 +7,7 @@
   align-items: center;
   border-radius: 7px;
   background-blend-mode: overlay;
-  background: #F6F6F6;
+  background: #f6f6f6;
   box-shadow: 0px 21px 21px 0px rgba(0, 0, 0, 0.15), 0px 32px 64px 0px rgba(0, 0, 0, 0.19);
 }
 
@@ -61,8 +61,8 @@
   margin-right: 28px;
   overflow-y: auto;
   border-radius: 7px 7px 0px 0px;
-  align-items: center; 
-  line-height: 20px; 
+  align-items: center;
+  line-height: 20px;
 }
 
 ::ng-deep .dx-switch.dx-state-hover .dx-switch-handle:before {
@@ -107,10 +107,9 @@
 }
 
 .error-icon {
-  position: relative;
   color: red;
   cursor: pointer;
-  gap: 5px;
+  margin-left: 10px;
 }
 
 ::ng-deep .dx-switch-container {
@@ -152,31 +151,38 @@
   margin: 0;
 }
 
-
 .keyboard-shortcuts-content {
   display: flex;
   justify-content: space-between;
-  align-items: center; 
+  align-items: center;
   gap: 5px;
   margin-right: 30px;
   margin-bottom: 30px;
   margin-top: 20px;
 }
 
+.error-hidden {
+  visibility: hidden;
+}
+
+.error-visible {
+  visibility: visible;
+}
+
 .feature-shortcut {
   display: flex;
   width: 602px;
-  
+
   text-align: center;
   justify-content: space-between;
-  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
   font-feature-settings: 'init' on, 'fina' on;
   font-family: $primary-font;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
-  align-items: center; 
-  line-height: 20px; 
+  align-items: center;
+  line-height: 20px;
 }
 
 .preferences-container {
@@ -197,7 +203,7 @@
 
 .switch-elements {
   display: flex;
-  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
   font-feature-settings: 'rclt' off;
   font-family: $primary-font;
   font-size: 14px;
@@ -211,7 +217,7 @@
 }
 
 .description-container {
-  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
   font-feature-settings: 'rclt' off;
   font-family: $primary-font;
   font-size: 14px;
@@ -230,10 +236,10 @@
   gap: 18px;
   border-radius: 7px 7px 0px 0px;
   &:not(:last-child) {
-    margin-left: 10px; 
+    margin-left: 10px;
   }
   &:not(:first-child) {
-    margin-left: 10px; 
+    margin-left: 10px;
   }
 }
 
@@ -249,7 +255,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
   font-feature-settings: 'rclt' off;
   font-family: $primary-font;
   padding: 0px 4px 0px 10px;
@@ -278,7 +284,7 @@
   justify-content: center;
   align-items: center;
   border-radius: 4px;
-  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.90));
+  color: var(--light-fill-color-text-primary, rgba(0, 0, 0, 0.9));
   text-align: center;
   font-feature-settings: 'rclt' off;
   font-family: $primary-font;
@@ -316,11 +322,11 @@
     margin-right: 20px;
     border-radius: 4px;
     border: 1px solid var(--light-elevation-accent-control-border, rgba(255, 255, 255, 0.08));
-    background: #005FB8;
+    background: #005fb8;
   }
 
   .apply-container ::content {
-    color: var(--light-fill-color-text-on-accent-primary, #FFF);
+    color: var(--light-fill-color-text-on-accent-primary, #fff);
     text-align: center;
     font-feature-settings: 'rclt' off;
     font-family: $primary-font;
@@ -345,7 +351,7 @@
   cursor: pointer;
 }
 
-.switch-input:checked+.switch-label {
+.switch-input:checked + .switch-label {
   background-color: #4caf50;
 }
 
@@ -362,6 +368,6 @@
   transition: 0.3s;
 }
 
-.switch-input:checked+.switch-label:before {
+.switch-input:checked + .switch-label:before {
   left: calc(100% - 20px);
 }

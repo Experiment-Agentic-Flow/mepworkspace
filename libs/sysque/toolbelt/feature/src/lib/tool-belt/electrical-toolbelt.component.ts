@@ -11,7 +11,6 @@ import {
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
-import { BooleanInput } from '@angular/cdk/coercion';
 import { BooleanObject } from '../models/boolean-object';
 
 @Component({
@@ -34,7 +33,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   processStatus$: Observable<BooleanObject>;
   dockedState = new SysqueElectricalState();
   selectedCategory: string = '';
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) { }
+  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {}
 
   ngOnInit(): void {
     this.initializeProcessOnlyStatus();

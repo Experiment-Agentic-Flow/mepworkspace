@@ -120,6 +120,7 @@
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
+      "@hcworkspace/hcui/closeout/tokens": ["libs/hcui/closeout/tokens.ts"],
       "@hcworkspace/hcui/content-provider/building-data/data-access": [
         "libs/hcui/content-provider/building-data/data-access/src/index.ts"
       ],

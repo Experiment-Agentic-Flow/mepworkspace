@@ -47,6 +47,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     pageSize: this.defaultPageSize
   };
   relationshipStatus: string;
+  relationshipStatusUpdated: boolean;
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -141,7 +142,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      if (!this.updatedUsersCopy.length && !this.deletedUsers.length || (!this.deletedUsers.length && isEqual(this.updatedUsersCopy, this.newlyAddedUsersCopy))) {
+      if (!this.updatedUsersCopy.length && !this.deletedUsers.length || (this.statusChanged && this.relationshipStatusUpdated) || (!this.deletedUsers.length && isEqual(this.updatedUsersCopy, this.newlyAddedUsersCopy))) {
         this.showSpinner = false;
         this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
           ),
@@ -191,6 +192,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (!this.updatedUsersCopy.length && !this.deletedUsers.length && !this.newlyAddedUsersCopy.length) {
         this.showSpinner = false;
+        this.relationshipStatusUpdated = true;
         this.toastService.success(this.translocoService.translate('distributorManagement.updateRelationshipSuccess'), null, 2000);
         this.onAssignPopUpClose();
       }
