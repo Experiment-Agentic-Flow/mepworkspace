@@ -3,7 +3,7 @@
  */
 
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
-import { Observable, of } from "rxjs";
+import { Observable } from "rxjs";
 import { ImportScheduleState } from "./import-schedule-reducer";
 import { ImportScheduleFacade } from "./import-schedule-facade";
 import { ImportScheduleReturnCodes } from "../../models/import-schedule-return-codes";
@@ -13,6 +13,7 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { ImportScheduleReceiveController } from "../../receive-controllers/import-schedule-receive-controller";
 import { selectFileName } from "./import-schedule-selector";
 import { ChangeDialogHeight, ImportScheduleClick } from "./import-schedule-actions";
+import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 
 describe('ImportScheduleFacade', () => {
     let actions$: Observable<any>;
@@ -24,6 +25,9 @@ describe('ImportScheduleFacade', () => {
         folderPath: 'test',
         statusCode: ImportScheduleReturnCodes.Success
     }
+    let localStorageService = <LocalStorageService><unknown>{
+        updateDispatchLocalStorage: jest.fn()
+    }
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -34,16 +38,17 @@ describe('ImportScheduleFacade', () => {
                 {
                     provide: ReceiveMessageHandler,
                     useValue: {
-                        registerController: jest.fn(() => new ImportScheduleReceiveController()),
+                        registerController: jest.fn(() => new ImportScheduleReceiveController(localStorageService)),
                     }
                 },
+                { provide: LocalStorageService, useValue: localStorageService },
                 provideMockStore({ initialState })],
         });
         store = TestBed.inject(MockStore);
 
         messageService = TestBed.inject(ReceiveMessageHandler);
 
-        facade = new ImportScheduleFacade(store, messageService);
+        facade = new ImportScheduleFacade(store, messageService, localStorageService);
 
         state = {
             fileName: 'initial file name'

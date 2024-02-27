@@ -6,13 +6,17 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { BackendService } from './backend.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { FileOrFolder } from '@hcworkspace/sysque/toolbelt/feature';
+import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
+import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { convertFileOrFolderItemToTreeView } from '../file-folder.utils';
 import { DownloadFamiliesReturnCodes } from '../../../../feature/src/lib/models/download-families-return-codes';
 import { ElectricalSettingsInformation } from '../../../../feature/src/lib/models/electrical-settings-information';
 import { ElectricalSettingsShortcuts } from '../../../../feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsStatusChanges } from '../../../../feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsReturnCodes } from '../../../../feature/src/lib/models/electrical-settings-return-codes';
+import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
+import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
+import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -100,7 +104,6 @@ describe('BackendService', () => {
     service.getProductTypes();
     expect(spy).toHaveBeenCalledWith('GetProductTypes');
   });
-
 
   it('should send GetSubProductTypes notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
@@ -386,5 +389,34 @@ describe('BackendService', () => {
     });
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should send setRemoveDefaultFitting notification with the correct parameters', () => {
+    const itemName: string = 'name';
+    const menuItemFitting: MenuItemsFittingsConfig = {
+      selectedSystem: 'system',
+      selectedCategory: 'category'
+    };
+    const isDefault: boolean = true;
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(FittingDefaultReturnCodes.SetAsDefault);
+
+    const result = service.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+
+    expect(spy).toHaveBeenCalledWith('SetRemoveDefaultFitting', [itemName, menuItemFitting, isDefault]);
+    expect(result).toBe(FittingDefaultReturnCodes.SetAsDefault);
+  });
+
+  it('should send enableDisableFitting notification with the correct parameters', () => {
+    const itemName: string = 'name';
+    const menuItemFitting: MenuItemsFittingsConfig = {
+      selectedSystem: 'system',
+      selectedCategory: 'category'
+    };
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(FittingEnableDisableReturnCodes.Enable);
+
+    const result = service.enableDisableFitting(menuItemFitting, itemName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemFitting, itemName]);
+    expect(result).toBe(FittingEnableDisableReturnCodes.Enable);
   });
 });

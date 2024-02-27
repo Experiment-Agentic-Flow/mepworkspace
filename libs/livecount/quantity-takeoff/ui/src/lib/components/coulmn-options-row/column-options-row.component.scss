@@ -14,8 +14,17 @@
   font-size: 14px;
   font-weight: 700;
   padding-top: 10px;
+  margin-right: 20px;
 }
 
 .image-button {
   @include trimble-toolbar-icon-wrapper;
+}
+
+.output {
+  font-size: 10px;
+  color: black;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: #cbcdd6;
 }

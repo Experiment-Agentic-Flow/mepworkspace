@@ -73,6 +73,9 @@ export class TakeoffContentService {
       drawingId: drawingId,
       estimateId: estimateId,
       itemType: contentItem.itemType,
+      componentProperties: {
+        installationType: contentItem.installationType
+      },
       labor: contentItem.laborHours,
       manufacturer: contentItem.manufacturerName,
       catalogNumber: contentItem.catalogNumber,
