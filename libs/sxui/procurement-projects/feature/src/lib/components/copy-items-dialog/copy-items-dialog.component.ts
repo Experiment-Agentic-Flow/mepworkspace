@@ -99,8 +99,8 @@ export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
           this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.errorMessage`));
         });
 
-        this.projectsFacade.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-          selectedBoms.shift();
+        this.projectsFacade.isAddNewBomLinesSuccess$.pipe(take(1)).subscribe((_) => {
+          selectedBoms = selectedBoms.filter((bom) => bom.id !== selectedBom.id);
           this.projectsFacade.selectedBoms(selectedBoms);
 
           if(selectedBoms.length === 0) {
