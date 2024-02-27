@@ -52,7 +52,6 @@ namespace hcui_e2e.TestData
     public string Tax { get; set; }
     public string Overhead { get; set; }
     public string Markup { get; set; }
-    public string AdjustedTotal { get; set; }
     public string EquipCostInFooter { get; set; }
     public string TotalCostInFooter { get; set; }
     public string ProjectTotal { get; set; }

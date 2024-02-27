@@ -1,0 +1,122 @@
+using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Pages.Closeout;
+using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
+using MEP.automation.project.Helper;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace hcui_e2e.Steps.CloseoutSteps
+{
+  [Binding]
+  public class RentalEquipmentSteps
+  {
+    private RentalEquipmentHelper _rentalEquipmentHelper;
+    private RentalEquipmentPage _rentalEquipmentPage;
+    private NavigationHelper _navigationHelper;
+    private ProjectHelper _projectHelper;
+    private WaitHelper _waitHelper;
+    private List<EstimateLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CloseoutData.json"));
+    private int index = 1;
+
+    public RentalEquipmentSteps(ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper)
+    {
+      _projectHelper = projectHelper;
+      _rentalEquipmentHelper = rentalEquipmentHelper;
+      _rentalEquipmentPage = rentalEquipmentPage;
+      _waitHelper = waitHelper;
+      _navigationHelper = navigationHelper;
+    }
+
+    [Then(@"deleted item price should not be shown in the Final Pricing page")]
+    public void ThenDeletedItemPriceShouldNotBeShownInTheFinalPricingPage()
+    {
+      _rentalEquipmentHelper.NavigateToFinalPricingPage();
+      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
+      Assert.Equal(closeoutDataList[4].ProjectTotal, _rentalEquipmentPage.ReturnProjectTotal(index));
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"Final Pricing page shows the edited Rental Equipment price")]
+    public void ThenFinalPricingPageShowsTheEditedRentalEquipmentPrice()
+    {
+      _rentalEquipmentHelper.NavigateToFinalPricingPage();
+      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
+      Assert.Equal(closeoutDataList[3].ProjectTotal, _rentalEquipmentPage.ReturnProjectTotal(index));
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"Final Pricing page shows the Rental Equipment details")]
+    public void ThenFinalPricingPageShowsTheRentalEquipmentDetails()
+    {
+      _rentalEquipmentHelper.NavigateToFinalPricingPage();
+      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
+      Assert.Equal(closeoutDataList[1].ProjectTotal, _rentalEquipmentPage.ReturnProjectTotal(index));
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"navigate back to the Rental Equipment page")]
+    public void ThenNavigateBackToTheRentalEquipmentPage()
+    {
+      Assert.Equal(_navigationHelper.GetExpectedUrl("/estimate-closeout/rental-equipment"), _navigationHelper.GetCurrentUrl());
+      _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the footer is updated to show the total price")]
+    public void ThenTheFooterIsUpdatedToShowTheTotalPrice()
+    {
+      Assert.Equal(closeoutDataList[0].EquipCostInFooter, _rentalEquipmentPage.ReturnInitialCostInFooter());
+      Assert.Equal(closeoutDataList[0].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
+    }
+
+    [Then(@"the footer should show the new edited total price")]
+    public void ThenTheFooterShouldShowTheNewEditedTotalPrice()
+    {
+      Assert.Equal(closeoutDataList[2].EquipCostInFooter, _rentalEquipmentPage.ReturnInitialCostInFooter());
+      Assert.Equal(closeoutDataList[2].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
+    }
+
+    [Then(@"the item should be deleted from grid with footer price updated")]
+    public void ThenTheItemShouldBeDeletedFromGridWithFooterPriceUpdated()
+    {
+      Assert.Equal(2, _rentalEquipmentPage.ReturnNoOfRowsInGrid());
+      Assert.Equal(closeoutDataList[4].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
+    }
+
+    [When(@"the estimator adds a new Rental Equipment")]
+    public void WhenTheEstimatorAddsANewRentalEquipment()
+    {
+      _rentalEquipmentPage.ClickAddRentalEquipmentButton();
+      _rentalEquipmentHelper.AddRentalItemData();
+      _waitHelper.PowerNap("large");
+    }
+
+    [When(@"the estimator clicks the delete icon for an item")]
+    public void WhenTheEstimatorClicksTheDeleteIconForAnItem()
+    {
+      _rentalEquipmentPage.ClickAddRentalEquipmentButton();
+      _rentalEquipmentHelper.AddRentalItemData();
+      _rentalEquipmentPage.DeleteEquipmentRow();
+      _waitHelper.PowerNap("large");
+    }
+
+    [When(@"the estimator clicks view text within the Rental Equipment section")]
+    public void WhenTheEstimatorClicksViewTextWithinTheRentalEquipmentSection()
+    {
+      _rentalEquipmentPage.ClickViewlinkinRentalEquipment(0);
+    }
+
+    [When(@"the estimator edits an item within the grid")]
+    public void WhenTheEstimatorEditsAnItemWithinTheGrid()
+    {
+      _rentalEquipmentPage.ClickAddRentalEquipmentButton();
+      _rentalEquipmentHelper.AddRentalItemData();
+      _rentalEquipmentHelper.EditRentalEquipmentData();
+      _waitHelper.PowerNap("large");
+    }
+  }
+}
