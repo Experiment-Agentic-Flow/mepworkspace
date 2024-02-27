@@ -59,21 +59,11 @@ export class SplitPrimaryDrawingComponent {
         }
       });
 
-    this.primaryDrawingFacade.activeTakeoff$
-      .pipe(
-        takeUntilDestroyed(),
-        filter((activeTakeoff) => !!activeTakeoff)
-      )
-      .subscribe((activeTakeoff) => {
-        if (activeTakeoff.estimateLineItemId) {
-          this.estimateLineItemId = activeTakeoff.estimateLineItemId;
-        } else {
-          this.estimateLineItemId = activeTakeoff.takeoffIdValue;
-        }
-      });
-
     this.prepareAnnotationLink();
-    this.setTakeoffTool();
+    this.setRunOnTakeoffStarted();
+    this.resetRunOnTakeoffFinished();
+    this.resetRunOnTakeoffQuantityCleared();
+    this.resetRunOnTakeoffMeasureChanged();
 
     this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.activeCanvasService.clearNextTakeoff();
@@ -100,41 +90,6 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.deleteTakeoffCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isSpinnerVisible = false;
     });
-
-    //createRunOnTakeoffStarted
-    this.primaryDrawingFacade.broadcastSetActiveTakeoff$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
-      if (!takeoff.isInEditMode) {
-        const takeoffTool = this.getTakeoffTool(takeoff.measureType, takeoff.itemDescription);
-        this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
-      }
-      this.takeoffAutomaticFittingService.initFittingsGeneration(takeoff.measureType, takeoff.isAssembly === true);
-    });
-
-    //resetOnTakeoffFinished
-    this.primaryDrawingFacade.cancelTakeoffFromSplitTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.canvasManager.cancelRun(true);
-      this.takeoffAutomaticFittingService.finalizeFittingGeneration();
-    });
-
-    //resetRunOnTakeoffQuantityCleared-Reset the current run when takeoff quantity is cleared
-    this.primaryDrawingFacade.takeoffQuantityCleared$
-      .pipe(takeUntilDestroyed(), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$))
-      .subscribe(([_, takeoff]) => {
-        const takeoffTool = this.getTakeoffTool(takeoff.measureType, takeoff.itemDescription);
-        this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
-        this.takeoffAutomaticFittingService.clearSolutions();
-      });
-
-    //resetRunOnTakeoffMeasureChanged
-    this.primaryDrawingFacade.broadcastChangeMeasureType$
-      .pipe(withLatestFrom(this.primaryDrawingFacade.activeTakeoff$), takeUntilDestroyed())
-      .subscribe(([action, takeoff]) => {
-        if (!takeoff.isInEditMode) {
-          const takeoffTool = this.getTakeoffTool(takeoff.measureType, takeoff.itemDescription);
-          this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
-        }
-        this.takeoffAutomaticFittingService.updateFittingsGeneration(action.payload.measureType);
-      });
 
     this.primaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$
       .pipe(takeUntilDestroyed())
@@ -211,18 +166,53 @@ export class SplitPrimaryDrawingComponent {
       });
   }
 
-  private setTakeoffTool() {
+  private setRunOnTakeoffStarted() {
     this.primaryDrawingFacade.activeTakeoff$
       .pipe(
         takeUntilDestroyed(),
         filter((activeTakeoff) => !!activeTakeoff)
       )
       .subscribe((activeTakeoff) => {
-        if (!this.activeDrawing.isDigitalDrawing) {
-          return;
+        if (activeTakeoff.estimateLineItemId) {
+          this.estimateLineItemId = activeTakeoff.estimateLineItemId;
+        } else {
+          this.estimateLineItemId = activeTakeoff.takeoffIdValue;
         }
-        const takeoffTool = this.getTakeoffTool(activeTakeoff.measureType, activeTakeoff.itemDescription);
-        this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
+
+        if (!activeTakeoff.isInEditMode) {
+          this.setTakeoffTool(activeTakeoff.measureType, activeTakeoff.itemDescription);
+        }
+        this.takeoffAutomaticFittingService.initFittingsGeneration(
+          activeTakeoff.measureType,
+          activeTakeoff.isAssembly === true
+        );
+      });
+  }
+
+  private resetRunOnTakeoffFinished() {
+    this.primaryDrawingFacade.cancelTakeoffFromSplitTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.canvasManager.cancelRun(true);
+      this.takeoffAutomaticFittingService.finalizeFittingGeneration();
+    });
+  }
+
+  private resetRunOnTakeoffQuantityCleared() {
+    this.primaryDrawingFacade.takeoffQuantityCleared$
+      .pipe(takeUntilDestroyed(), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$))
+      .subscribe(([_, takeoff]) => {
+        this.setTakeoffTool(takeoff.measureType, takeoff.itemDescription);
+        this.takeoffAutomaticFittingService.clearSolutions();
+      });
+  }
+
+  private resetRunOnTakeoffMeasureChanged() {
+    this.primaryDrawingFacade.broadcastChangeMeasureType$
+      .pipe(withLatestFrom(this.primaryDrawingFacade.activeTakeoff$), takeUntilDestroyed())
+      .subscribe(([action, takeoff]) => {
+        if (!takeoff.isInEditMode) {
+          this.setTakeoffTool(takeoff.measureType, takeoff.itemDescription);
+        }
+        this.takeoffAutomaticFittingService.updateFittingsGeneration(action.payload.measureType);
       });
   }
 
@@ -274,6 +264,15 @@ export class SplitPrimaryDrawingComponent {
       countedLength: countedLength,
     };
     this.primaryDrawingFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
+  }
+
+  private setTakeoffTool(measureType: ItemMeasureType, itemDescription: string) {
+    if (!this.activeDrawing.isDigitalDrawing) {
+      return;
+    }
+
+    const takeoffTool = this.getTakeoffTool(measureType, itemDescription);
+    this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
   }
 
   private getTakeoffTool(measureType: ItemMeasureType | AnnotationGroupType, itemDescription: string): CanvasCommand {

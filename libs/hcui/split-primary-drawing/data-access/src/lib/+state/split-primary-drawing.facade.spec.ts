@@ -141,31 +141,6 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastSetActiveTakeoff and broadcastSetActiveTakeoff$ should select getActiveTakeoff from store', () => {
-    facade = TestBed.inject(SplitPrimaryDrawingFacade);
-    const expectedActiveTakeoff = {
-      estimateLineItemId: '11',
-      measureType: ItemMeasureType.Length,
-      itemDescription: 'description1',
-      takeoffIdValue: '22',
-      isAssembly: false,
-      isInEditMode: false,
-    };
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === primaryDrawingQuery.getActiveTakeoff) {
-        return of(expectedActiveTakeoff);
-      }
-      return EMPTY;
-    });
-
-    const emits = [];
-    facade.broadcastSetActiveTakeoff$.subscribe((completed) => emits.push(completed));
-
-    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastSetActiveTakeoff(expectedActiveTakeoff));
-
-    expect(emits[0]).toEqual(expectedActiveTakeoff);
-  });
-
   it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastChangeMeasureType and broadcastChangeMeasureType$ should return the action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const emits = [];
