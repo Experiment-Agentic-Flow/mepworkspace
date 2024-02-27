@@ -46,7 +46,7 @@ export class ContractorStatusCellTemplateComponent implements OnInit, OnDestroy 
   statusList = RelationshipStatusEnum;
   private readonly unsubscribe$ = new Subject<void>();
   initialStatus: RelationshipStatusEnum;
-  private contractorData: Contractor;
+  contractorData: Contractor;
 
   constructor(private manageContractorsFacade: ManageContractorsFacade,
               private translocoService: TranslocoService,
