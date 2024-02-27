@@ -76,5 +76,6 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   trimbleConnectEnvironment: 'prod',
   psetsURI:'https://pset-api.us-east-1.connect.trimble.com/v1/',
-  quantityTakeoffURI: '', // TODO: Add URL once it is ready
+  quantityTakeoffURI: '', // TODO: Add URL once it is ready,
+  modelsServiceURI:'https://model-api32.connect.trimble.com/models/',
 };

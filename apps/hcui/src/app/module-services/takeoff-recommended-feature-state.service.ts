@@ -19,4 +19,8 @@ export class TakeoffRecommendedFeatureStateService extends TakeoffRecommendedFea
     this.searchProviderConfigs$ = of([this.recommendedItems.contentSearchConfig]);    
     this.annotationGroups$ = this.annotationsFacade.annotationGroups$;
   }
+
+  setCurrentAnnotationGroup(annotationGroup: AnnotationGroup) {
+    this.annotationsFacade.setCurrentAnnotationGroup(annotationGroup);
+  }
 }
