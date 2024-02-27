@@ -32,12 +32,6 @@ export const environment = {
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   estimateItemURI: 'https://services.trimbleplatform.com/constructestimateitem',
 
-  get azureSignalRConnectionInfoURI() {
-    return '';
-  },
-  get trimbleNotificationsURI() {
-    return 'https://services.trimbleplatform.com/signalr';
-  },
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',

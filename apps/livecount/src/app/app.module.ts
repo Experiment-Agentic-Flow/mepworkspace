@@ -145,7 +145,6 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
-import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
@@ -224,7 +223,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
-    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
     LivecountJobsDataAccessModule,

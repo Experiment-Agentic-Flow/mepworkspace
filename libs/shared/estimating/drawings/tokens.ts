@@ -30,3 +30,18 @@ export const CONVERSION_HOST_URI_OVERRIDE = new InjectionToken<string>('CONVERSI
   providedIn: 'root',
   factory: () => '',
 });
+
+export const TRIMBLE_NOTIFICATIONS_BASE_URI = new InjectionToken<string>('TRIMBLE_NOTIFICATIONS_BASE_URI', {
+  providedIn: 'root',
+  factory: () => {
+    const platformServiceURI = inject(PLATFORM_SERVICES_URI);
+    const serviceHostOverrideURI = inject(TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE);
+
+    return `${serviceHostOverrideURI || platformServiceURI}/signalr`;
+  },
+});
+
+export const TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE = new InjectionToken<string>('TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE', {
+  providedIn: 'root',
+  factory: () => '',
+});

@@ -27,7 +27,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',

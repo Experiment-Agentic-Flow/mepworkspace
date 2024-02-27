@@ -10,11 +10,9 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Store } from '@ngrx/store';
-import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { DrawingsService } from './drawings.service';
 
 describe('DrawingService', () => {
-  let drawingsDataAccessConfig: DrawingsDataAccessConfig;
   const annotationsBaseUri = 'http://annotations.service/annotationservice';
   const drawingsBaseUri = 'http://drawings.service/drawingsservice';
 
@@ -29,7 +27,6 @@ describe('DrawingService', () => {
         DrawingsService,
         { provide: ANNOTATIONS_BASE_URI, useValue: annotationsBaseUri },
         { provide: DRAWINGS_BASE_URI, useValue: drawingsBaseUri },
-        { provide: DrawingsDataAccessConfig, useValue: drawingsDataAccessConfig },
         { provide: Store, useFactory: () => store },
       ],
     });
@@ -158,8 +155,7 @@ describe('DrawingService', () => {
 
     describe('swapDrawingOverlay', () => {
       it('should send a patch request to swap the ids on overlays that have either drawing id', () => {
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-
+        
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const subject: DrawingsService = TestBed.inject(DrawingsService);
 
