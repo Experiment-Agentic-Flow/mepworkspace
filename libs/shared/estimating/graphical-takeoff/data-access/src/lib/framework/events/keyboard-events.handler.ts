@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { fromEvent, Subject } from 'rxjs';
-import { takeUntil, withLatestFrom } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
-import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
-import { StateService } from '../../application-services/state.service';
 import { KeyboardEventsProcessor } from './keyboard-events.processor';
 
 @Injectable({
@@ -14,11 +12,7 @@ export class KeyboardEventsHandler {
   private listeningToKeyboardEvents = false;
   private unsubscribe: Subject<void>;
 
-  constructor(
-    private imageAnnotationProcessor: ImageAnnotationProcessor,
-    private processor: KeyboardEventsProcessor,
-    private stateService: StateService
-  ) {}
+  constructor(private processor: KeyboardEventsProcessor) {}
 
   toggleListeningToKeyboardEvents(value: boolean) {
     this.listeningToKeyboardEvents = value;
@@ -35,16 +29,9 @@ export class KeyboardEventsHandler {
     this.unsubscribe = new Subject();
 
     fromEvent(document, 'paste')
-      .pipe(takeUntil(this.unsubscribe), withLatestFrom(this.stateService.enableTrimbleConnectProjects$))
-      .subscribe(([e, enableTrimbleConnectProjects]: [ClipboardEvent, boolean]) => {
-        if (!enableTrimbleConnectProjects) {
-          return;
-        }
-
-        const clipboardItem = e.clipboardData.items[0];
-        if (clipboardItem?.kind === 'file') {
-          this.imageAnnotationProcessor.uploadFile(clipboardItem.getAsFile());
-        }
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((e: ClipboardEvent) => {
+        this.processor.uploadFile(e);
       });
 
     fromEvent(document, 'mousedown')
