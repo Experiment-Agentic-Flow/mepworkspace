@@ -76,7 +76,7 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
       this.loadData(this.sizeDataFromXml);
 
       //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
-      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.cableTraySizeDataSelection, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
+      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.sizeDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME,
         GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
     }
   }
