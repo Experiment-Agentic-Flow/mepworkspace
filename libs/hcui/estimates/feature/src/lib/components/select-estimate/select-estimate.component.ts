@@ -60,6 +60,7 @@ export class SelectEstimateComponent implements OnInit {
         this.selectedEstimateForCopy = <any>{
           name: this.translocoService.translateObject('mepEstimates.estimates.doNotCopy'),
         };
+        this.estimateSelectionChanged.emit(this.selectedEstimateForCopy);
       }
     }
   }
