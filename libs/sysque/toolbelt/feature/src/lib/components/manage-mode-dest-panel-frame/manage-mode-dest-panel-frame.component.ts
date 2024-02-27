@@ -141,7 +141,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   onReplaceStatus() {
-    this.facade.updateLocalStorage('duplicateFittingUpdate', true);
+    this.facade.updateLocalStorage(GlobalConstants.DuplicateFittingUpdate, true);
 
     this.replaceFitting = this.facade.getreplaceFittingUpdate();
     if (this.replaceFitting.length > 0) {
@@ -150,7 +150,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   onReplaceAllStatus() {
-    this.facade.updateLocalStorage('duplicateFittingUpdate', false);
+    this.facade.updateLocalStorage(GlobalConstants.DuplicateFittingUpdate, false);
 
     this.replaceFitting = this.facade.getreplaceFittingUpdate();
     if (this.replaceFitting.length > 0) {
@@ -167,8 +167,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       if (srcCopiedIndex !== -1) {
         srcCopied.splice(srcCopiedIndex, 1);
       }
-      this.facade.updateLocalStorage('srcCopiedFitting', srcCopied);
-      this.facade.updateLocalStorage('duplicateFittingUpdate', true);
+      this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, srcCopied);
+      this.facade.updateLocalStorage(GlobalConstants.DuplicateFittingUpdate, true);
     }
   }
 
@@ -198,8 +198,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.state.fittingList;
     this.fittingsList$ = of(this.state.fittingList);
-    this.facade.updateLocalStorage('srcCopiedFitting', []);
-    this.facade.updateLocalStorage('replaceFittingUpdate', []);
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, []);
+    this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, []);
   }
 
    resetStyle(item: Item[]) {
@@ -210,12 +210,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     if (destState.selectedSystem == sourceState.selectedSystem) {
       return this.ifSelectedSameSystem();
     }
-    if (sourceState.selectedCategory != 'IsCustomContent') {
+    if (sourceState.selectedCategory != GlobalConstants.IsCustomContent) {
       if (sourceState.selectedCategory != destState.selectedCategory) {
         return this.IfPasteInDifferentCategory(sourceState);
       }
     } else {
-      if (destState.selectedCategory != 'IsCustomContent') {
+      if (destState.selectedCategory != GlobalConstants.IsCustomContent) {
         return this.IfNotCustomeContent();
       }
     }
@@ -274,7 +274,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     const replaceResponse: CopyPasteFittingStatusInfo[] = this.facade.checkIfAlreadyExistsInDestination(this.pasteinfo);
     if (replaceResponse.length > 0) {
       this.warnigmsg = "'" + this.sourceState.fittingList[0].name + "' is already exists, do you want to replace?";
-      const msgInfo: string[] = [this.warnigmsg, 'Already exists'];
       this.ifExists = true;
 
       this.showDuplicateError.emit(replaceResponse);
@@ -424,7 +423,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.fittingsList$ = of([]);
       this.fittingsList = [];
     }
-    if (event && event.key == 'replaceFittingUpdate' && event.newValue !== event.oldValue && event.newValue !== '[]') {
+    if (event && event.key == GlobalConstants.ReplaceFittingUpdate && event.newValue !== event.oldValue && event.newValue !== '[]') {
       this.onPasteEventLogic(JSON.parse(event.newValue));
     }
   }

@@ -234,6 +234,9 @@ export class GlobalConstants {
     public static GetMaterialTypes: string = 'GetMaterialTypes'
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
+    public static ExecutePasteFittingLogic: string = 'ExecutePasteFittingLogic'
+    public static CheckClearanceType: string = 'CheckClearanceType'
+    public static CheckIfAlreadyExists: string = 'CheckIfAlreadyExists'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -256,7 +259,12 @@ export class GlobalConstants {
     //keys for copy fittings
 
     public static CopiedFitting : string="copiedFitting";
-
+    public static DuplicateFittingUpdate: string = "duplicateFittingUpdate";
+    public static ReplaceFittingUpdate: string = "replaceFittingUpdate";
+    public static SrcCopiedFitting: string ="srcCopiedFitting";
+    public static IsCustomContent: string = "IsCustomContent";
+    
+    
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
     public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';

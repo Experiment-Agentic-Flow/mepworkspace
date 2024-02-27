@@ -1,4 +1,17 @@
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, HostListener, Inject, Input, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  HostListener,
+  Inject,
+  Input,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChildren,
+} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -8,7 +21,10 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import {
+  IManageModePanelFrameFacade,
+  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
+} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
@@ -28,7 +44,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() replace: boolean;
   @Input() replaceAll: boolean;
   @Output() pasteError: EventEmitter<string> = new EventEmitter<string>();
-  @Output() showDuplicateError: EventEmitter<CopyPasteFittingStatusInfo[]> = new EventEmitter<CopyPasteFittingStatusInfo[]>();
+  @Output() showDuplicateError: EventEmitter<CopyPasteFittingStatusInfo[]> = new EventEmitter<
+    CopyPasteFittingStatusInfo[]
+  >();
   destState: SysqueElectricalState = new SysqueElectricalState();
   sourceState: SysqueElectricalState = new SysqueElectricalState();
   categoryList$: Observable<TabDescription[]>;
@@ -58,9 +76,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   pasteinfo: PasteFittingInfo = new PasteFittingInfo();
   categories = SystemCategories.getSystemCategories().slice(2, 7);
   ifExists: boolean = false;
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade,
-  public messageHandler: DotNetRequestMessageService,
-  public localStorageService: LocalStorageService) {}
+  constructor(
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
+    public messageHandler: DotNetRequestMessageService    
+  ) { }
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -88,9 +107,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.defaultCategory = undefined;
     this.system = undefined;
     this.state = undefined;
-    this.selectedFitting=[];
-    this.facade.updateLocalStorage('srcCopiedFitting', []);
-   }
+    this.selectedFitting = [];
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, []);
+  }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
   onContextMenuShowing(event) {
@@ -100,24 +119,20 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       }
     });
   }
- 
-  
+
   updateFittingList(e: Item) {
-    debugger;
-   this.selectedFitting= this.facade.getLocalStorageUpdateForcopiedFitting();
-   
-   
+    this.selectedFitting = this.facade.getLocalStorageUpdateForcopiedFitting();
     this.selectedFitting.push(e);
-    this.facade.updateLocalStorage('srcCopiedFitting', this.selectedFitting);
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, this.selectedFitting);
   }
-  
+
   onRightClick(e: MouseEvent) {
     e.preventDefault();
   }
 
   onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
-   
+
     this.clearFittingsAndCategories();
 
     this.state.selectedSystem = e.value;
@@ -137,9 +152,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.categoryList$ = of([]);
-    this.facade.updateLocalStorage("copiedFitting",[]);
-    this.facade.updateLocalStorage("srcCopiedFitting",[]);
-    this.facade.updateLocalStorage("replaceFittingUpdate",[]);
+    this.facade.updateLocalStorage(GlobalConstants.CopiedFitting, []);
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, []);
+    this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, []);
   }
 
   private initializeSystem(selectedSystem: any) {
@@ -240,7 +255,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-     
     ];
 
     const panelStates = [GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE];
@@ -259,8 +273,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       this.fittingsList$ = of([]);
       this.fittingsList = [];
     }
-
-   
   }
 
   updateState() {
