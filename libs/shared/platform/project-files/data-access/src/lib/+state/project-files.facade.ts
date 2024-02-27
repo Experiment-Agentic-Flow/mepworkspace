@@ -58,4 +58,8 @@ export class ProjectFilesFacade {
   downloadConnectFile(fileId: string): Promise<Blob> {
     return this.projectFilesService.downloadConnectFile(fileId);
   }
+
+  getConnectFileDownloadUrl(fileId: string) {
+    return this.projectFilesService.getConnectFileDownloadUrl(fileId);
+  }
 }

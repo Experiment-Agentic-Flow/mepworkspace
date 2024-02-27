@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { FileUploadResponse, FolderResponse, PARENT_TYPE, STATUS } from '@hcworkspace/shared/platform/projects/model';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
-import { firstValueFrom, map, switchMap } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -10,16 +10,26 @@ import { firstValueFrom, map, switchMap } from 'rxjs';
 export class ProjectFilesService {
   constructor(@Inject(TRIMBLE_CONNECT_API_URI) private connectURI, private httpClient: HttpClient) {}
 
-  downloadConnectFile(fileId: string): Promise<Blob> {
-    return firstValueFrom(
-      this.httpClient
-        .get<{ id: string; versionId: string; url: string }>(`${this.connectURI}/files/fs/${fileId}/downloadurl`)
-        .pipe(
-          switchMap((file) => {
-            return fetch(file.url).then((response) => response.blob());
-          })
-        )
+  async downloadConnectFile(fileId: string): Promise<Blob> {
+    const file = await this.getConnectFileDownloadUrl(fileId);
+    const response = await fetch(file.url);
+    const blob = await response.blob();
+    return blob;
+  }
+
+  /**
+   * https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/Files/DownloadURL
+   * @returns @example {
+   *   "id": "woC32em2Fb0",
+   *   "versionId": "sdXH7RAh3Rk",
+   *   "url": "https://fs-us1.staging-tdata-cdn.com/i/0e8c6e68-841d-4fe3-a243-29c4455e5ab8?uploadId=W.xWvVTowlp.IDMYmJ7TWoedrSKKUUQhmQdqq3rWwFiR4UyP7ZXvCZ5JKteb3hQyPZoU8YXX7_ojIqyT66EXfm5DHGj_Equ9fDzj9wPEe8R0YxQS_MmkYUWzJqmaZtDqwoyDWJBsWLjQLaJh4yz11Q--&Signature=W8vE0LVJDv0r9a5roKBL6dMc5686iSkulruuovYc7HGquXGdfLy5vk7HehND3lXNzMQJqjiyHE3QJxY"
+   * }
+   */
+  getConnectFileDownloadUrl(fileId: string) {
+    const request$ = this.httpClient.get<{ id: string; versionId: string; url: string }>(
+      `${this.connectURI}/files/fs/${fileId}/downloadurl`
     );
+    return firstValueFrom(request$);
   }
 
   async uploadFileToConnect(file: File, parentId: string): Promise<string> {
@@ -61,9 +71,9 @@ export class ProjectFilesService {
     return this.createFolder(folderName, parentId);
   }
 
-   /**
-    * https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/Search/ListAllSearchResults
-    */
+  /**
+   * https://app.swaggerhub.com/apis/Trimble-Connect/tcps/2.0#/Search/ListAllSearchResults
+   */
   private getFolder(folderName: string, projectId: string): Promise<FolderResponse> {
     const url = `${this.connectURI}/search?projectId=${projectId}&type=${PARENT_TYPE.folder}&query=${encodeURIComponent(
       folderName
