@@ -189,6 +189,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     });
 
     this.updateStatus(item);
+    this.resetStyle(item);
   }
 
    updateStatus(item: Item[]) {
@@ -197,9 +198,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.state.fittingList;
     this.fittingsList$ = of(this.state.fittingList);
-    this.categoryScope.resetStyle(item[0], false);
     this.facade.updateLocalStorage('srcCopiedFitting', []);
     this.facade.updateLocalStorage('replaceFittingUpdate', []);
+  }
+
+   resetStyle(item: Item[]) {
+    this.categoryScope.resetStyle(item[0], false);
   }
 
    validatePasteScenario(destState: SysqueElectricalState, sourceState: SysqueElectricalState): boolean {
