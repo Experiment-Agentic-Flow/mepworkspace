@@ -158,7 +158,7 @@ describe('ToolBelt Reducer', () => {
         isDefault: false,
         displayPosition: '',
         image: '',
-        isEnabled: false,
+        isDisabled: false,
         connectors: '',
         shape: '',
         lengthTooltip: '',

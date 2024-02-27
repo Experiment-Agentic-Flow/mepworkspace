@@ -14,6 +14,7 @@ import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/too
 import { GlobalConstants } from "../../constants/global-constants";
 import { MenuItemsFittingsConfig } from "../../models/menu-items-fittings-config";
 import { FittingDefaultReturnCodes } from "../../models/fitting-default-return-codes";
+import { FittingEnableDisableReturnCodes } from "../../models/fitting-enable-disable-return-codes";
 
 @Injectable({
     providedIn: 'root'
@@ -47,5 +48,9 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
     getLocalStorageUpdateForManageDest(): void {
         this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
+    }
+
+    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes{
+        return this.backendService.enableDisableFitting(menuItemFitting, itemName);
     }
 }

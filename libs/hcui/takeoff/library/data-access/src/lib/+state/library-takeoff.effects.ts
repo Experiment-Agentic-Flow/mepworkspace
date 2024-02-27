@@ -116,6 +116,9 @@ export class LibraryTakeoffEffects {
           catalog: state.contentCatalog as any,
           sizeString: state.itemSize,
           sizes: state.availableSizes.map((s) => s.size),
+          componentProperties: {
+            installationType: state.installationType,
+          }
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
