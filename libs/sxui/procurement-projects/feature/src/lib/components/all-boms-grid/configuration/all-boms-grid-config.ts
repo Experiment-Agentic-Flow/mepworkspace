@@ -1,10 +1,10 @@
 import { Injectable } from "@angular/core";
-import { AllBomsGidColumnDefinition } from "./all-boms-grid-column-definition";
+import { AllBomsGridColumnDefinition } from "./all-boms-grid-column-definition";
 import { MEPGridOptions, createGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 
 @Injectable()
 export class AllBomsGridConfig {
-  constructor(private columnDefinitions: AllBomsGidColumnDefinition) {}
+  constructor(private columnDefinitions: AllBomsGridColumnDefinition) {}
 
   getGridOptions(): MEPGridOptions {
     return createGridOptions({

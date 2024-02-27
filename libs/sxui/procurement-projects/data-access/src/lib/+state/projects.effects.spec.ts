@@ -693,11 +693,11 @@ describe('ProjectsEffects', () => {
         ProductType: 'ProductType',
         Size: 'Size',
         CrossReferences: [{
-          Source: 'Topaz',
-          Identifier: '123'
+          source: 'Topaz',
+          identifier: '123'
         },{
-          Source: 'Topaz',
-          Identifier: '123'
+          source: 'Topaz',
+          identifier: '123'
         }]
       } as BomLineInterface;
 

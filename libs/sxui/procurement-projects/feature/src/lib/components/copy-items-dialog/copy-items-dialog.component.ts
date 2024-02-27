@@ -4,7 +4,7 @@ import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-
 import { TranslocoService } from "@ngneat/transloco";
 import { Subject, take, takeUntil } from "rxjs";
 import { AllBomsGridComponent } from "../all-boms-grid/all-boms-grid.component";
-import { BomLineInterface, BomModel, CrossReference, SourceEnum } from "@hcworkspace/sxui/procurement-projects/model";
+import { BomLineInterface, BomModel, SourceEnum } from "@hcworkspace/sxui/procurement-projects/model";
 import { AddNewBomComponent } from "../add-new-bom/add-new-bom.component";
 import { Router } from "@angular/router";
 
@@ -50,19 +50,18 @@ export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
       {
         active: true,
         id: 'allBomsTab',
-        label: this.translocoService.translate(`${this.translationBaseSelector}.allBomsTab`),
+        label: this.translocoService.translateObject(`${this.translationBaseSelector}.allBomsTab`),
       },
       {
         active: false,
         id: 'createNewTab',
-        label: this.translocoService.translate(`${this.translationBaseSelector}.createNewTab`),
+        label: this.translocoService.translateObject(`${this.translationBaseSelector}.createNewTab`),
       },
     ];
   }
 
   onCopyClick() {
     this.showSpinner = true;
-    let boms: BomModel[] = [];
     let bomLines: BomLineInterface[] = [];
 
     this.projectsFacade.selectedBomLines$.pipe(take(1)).subscribe((selectedBomLines: any) => {
@@ -91,7 +90,7 @@ export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.projectsFacade.selectedBoms$.pipe(take(1)).subscribe((selectedBoms) => {
-      boms = selectedBoms;
+      const boms = selectedBoms.slice();
       selectedBoms.forEach((selectedBom) => {
         this.projectsFacade.addNewBomLines(selectedBom.id, bomLines);
 
@@ -111,7 +110,6 @@ export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
             if(boms.length === 1) {
               const bomName = boms[0].name;
               this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.successMessageBom`, { bomName }));
-              this.router.navigate([`/bom/${boms[0].id}`]);
             } else {
               this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.successMessageBoms`));
             }
@@ -143,8 +141,8 @@ export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
     this.projectsFacade.selectedBoms([]);
     this.projectsFacade.selectedBomLines([]);
 
-    this.addNewBom.addBomForm.reset();
-    this.allBomsGrid.mepGrid.dxGrid?.instance.deselectAll();
+    this.addNewBom?.addBomForm.reset();
+    this.allBomsGrid?.mepGrid.dxGrid?.instance.deselectAll();
   }
 
   ngOnDestroy() {
