@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Conduit } from '../circuit-parameter-container.component';
+import { Conduit } from '../../../models/conduit-info';
 
 @Component({
   selector: 'sysque-conduit-filter',
@@ -16,14 +16,10 @@ export class ConduitFilterComponent {
   isDisabled: boolean = true;
 
   conduitsList: Conduit[] = [
-    {
-      ConduitFrom: '1',
-      ConduitTo: '4',
-      CircuitName: 'circuit1',
-    },
-    { ConduitFrom: '2', ConduitTo: '5', CircuitName: 'circuit2' },
-    { ConduitFrom: '3', ConduitTo: '6', CircuitName: 'circuit3' },
-    { ConduitFrom: '5', ConduitTo: '7', CircuitName: 'circuit4' },
+    {conduitFrom: '1',conduitTo: '4', circuitName: 'circuit1' },
+    { conduitFrom: '2', conduitTo: '5', circuitName: 'circuit2' },
+    { conduitFrom: '3', conduitTo: '6', circuitName: 'circuit3' },
+    { conduitFrom: '5', conduitTo: '7', circuitName: 'circuit4' },
   ];
 
   onConduitValueChanged(e: any) {
@@ -48,9 +44,9 @@ export class ConduitFilterComponent {
 
   saveConduit(e: any) {
     this.conduitsList.push({
-      ConduitFrom: this.conduitTxtFrom,
-      ConduitTo: this.conduitTxtTo,
-      CircuitName: this.circuitName,
+      conduitFrom: this.conduitTxtFrom,
+      conduitTo: this.conduitTxtTo,
+      circuitName: this.circuitName,
     });
   }
 }

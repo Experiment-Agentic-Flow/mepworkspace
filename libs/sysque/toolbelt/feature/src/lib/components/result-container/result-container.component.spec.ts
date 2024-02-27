@@ -229,7 +229,7 @@ describe('ResultContainerComponent', () => {
       isDefault: false,
       displayPosition: '',
       image: 'Test image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: 'Test name',
       fittingType: '',
