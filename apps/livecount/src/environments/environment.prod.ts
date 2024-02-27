@@ -27,7 +27,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://services.trimbleplatform.com/signalr',
   notificationsSettings: {
     notificationsURI: 'https://livecount.trimble.com/notifications',

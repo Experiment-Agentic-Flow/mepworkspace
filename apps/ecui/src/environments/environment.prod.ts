@@ -32,14 +32,8 @@ export const environment = {
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   estimateItemURI: 'https://services.trimbleplatform.com/constructestimateitem',
 
-  get drawingConvertServerlessURI() {
-    return '';
-  },
   get azureSignalRConnectionInfoURI() {
     return '';
-  },
-  get trimbleConversionURI() {
-    return 'https://services.trimbleplatform.com/conversion';
   },
   get trimbleNotificationsURI() {
     return 'https://services.trimbleplatform.com/signalr';

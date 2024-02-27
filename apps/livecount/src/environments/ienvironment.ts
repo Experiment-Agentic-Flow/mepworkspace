@@ -21,7 +21,6 @@ export interface IEnvironment {
   readonly licenseURIv4: string;
   readonly estimateDataURI: string;
   readonly estimateDataURIV2: string;
-  readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
   readonly applicationSettingsURI: string;
   readonly scalesURI: string;
@@ -100,7 +99,6 @@ export class IEnvironmentTest implements IEnvironment {
   licenseURIv4 = null;
   estimateDataURI = null;
   estimateDataURIV2 = null;
-  trimbleConversionURI = null;
   trimbleNotificationsURI = null;
   notificationsSettings = null;
   regionLocales = null;

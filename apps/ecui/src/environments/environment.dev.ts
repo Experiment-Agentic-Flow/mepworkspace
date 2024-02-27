@@ -31,14 +31,8 @@ export const environment = {
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
-  get drawingConvertServerlessURI() {
-    return 'https://dev-mepplatform.azure-api.net/conversionserverless';
-  },
   get azureSignalRConnectionInfoURI() {
     return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
-  },
-  get trimbleConversionURI() {
-    return 'https://dev-services.trimbleplatform.ninja/conversion';
   },
   get trimbleNotificationsURI() {
     return 'https://dev-services.trimbleplatform.ninja/signalr';

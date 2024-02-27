@@ -62,8 +62,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  drawingConvertServerlessURI: '', // no prod url yet
-  trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://services.trimbleplatform.com/signalr',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata',
   estimateDataURIV2: 'https://services.trimbleplatform.com/estimatedata/v2/estimate',

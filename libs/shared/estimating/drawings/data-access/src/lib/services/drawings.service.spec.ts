@@ -10,13 +10,11 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Store } from '@ngrx/store';
-import { MockService } from 'ng-mocks';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { DrawingsService } from './drawings.service';
 
 describe('DrawingService', () => {
   let drawingsDataAccessConfig: DrawingsDataAccessConfig;
-  const serverlessUrl = 'http://service/conversionserverless';
   const annotationsBaseUri = 'http://annotations.service/annotationservice';
   const drawingsBaseUri = 'http://drawings.service/drawingsservice';
 
@@ -24,10 +22,6 @@ describe('DrawingService', () => {
     const store: Store<any> = <any>{
       select: () => {},
     };
-
-    drawingsDataAccessConfig = MockService(DrawingsDataAccessConfig, {
-      drawingsConvertServerlessURI: serverlessUrl,
-    });
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -331,29 +325,6 @@ describe('DrawingService', () => {
     });
   });
 
-  describe('requestUploadDrawings', () => {
-    it('should make a request to the converion serverless upload endpoint', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DrawingsService = TestBed.inject(DrawingsService);
-
-      const files = [new File([], 'dummy-file-name1.pdf'), new File([], 'dummy-file-name-2.pdf')];
-      const request = {
-        convertTo: 'dummy-convert-type',
-        files: files,
-        estimateId: 'dummy-estimate-id',
-      };
-      subject.requestUploadDrawings(request).subscribe((uploadResponse) => {});
-
-      const req = httpTestingController.expectOne(
-        `${serverlessUrl}/UploadRequest/?estimate-id=${request.estimateId}&convert-to=${request.convertTo}`
-      );
-      expect(req.request.method).toEqual('POST');
-      expect(JSON.stringify(req.request.body)).toEqual(JSON.stringify(files.map((x) => x.name)));
-
-      req.flush({ data: [] });
-    });
-  });
-
   describe('uploadDrawings', () => {
     it('should make a request to the azure storage upload content endpoint', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -394,25 +365,6 @@ describe('DrawingService', () => {
 
       req1.flush({ data: [] });
       req2.flush({ data: [] });
-    });
-  });
-
-  describe('queryUploadedDrawing()', () => {
-    it('should make a request to the conversion serverless GetConversionRecords endpoint', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DrawingsService = TestBed.inject(DrawingsService);
-
-      const conversionId = 'dummy-conversion-Id';
-      const estimateId = 'dummy-estimate-Id';
-      subject.queryUploadedDrawing(conversionId, estimateId).subscribe((uploadResponse) => {});
-
-      const req = httpTestingController.expectOne(
-        `${serverlessUrl}/GetConversionRecords/?estimate-id=${estimateId}&conversion-id=${conversionId}`
-      );
-
-      expect(req.request.method).toEqual('GET');
-
-      req.flush({ data: [] });
     });
   });
 
