@@ -182,17 +182,7 @@ export class TakeoffOrchestratorEffects {
       switchMap((action) =>
         this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup).pipe(
           switchMap(() => {
-            if(action.inLinkingMode){
-              return of(AnnotationsActions.linkAnnotationSuccess(
-                action.annotationGroup.estimateLineItemId,
-                action.annotationGroup.id,
-                action.annotationGroup.description
-              ));
-            }
-            else{
               return EMPTY;
-             }
-            
           }),
           catchError((error) => {
             return of(
