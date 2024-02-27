@@ -54,9 +54,6 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  get estimateDataURI() {
-    return 'https://services.trimbleplatform.com/estimatedata';
-  },
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
