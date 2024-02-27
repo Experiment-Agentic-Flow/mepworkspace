@@ -36,8 +36,6 @@ export const environment = {
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
-  azureSignalRConnectionInfoURI: 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection',
-  trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',

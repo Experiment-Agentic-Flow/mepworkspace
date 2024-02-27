@@ -73,9 +73,6 @@ export const environment: IEnvironment = {
   get authorizationURI() {
     return 'https://dev-services.trimbleplatform.ninja/authorizations';
   },
-  get azureSignalRConnectionInfoURI() {
-    return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
-  },
   get closeoutURI() {
     return 'https://dev-services.trimbleplatform.ninja/closeouts';
     //return "http://localhost:50011/closeouts";
@@ -96,10 +93,6 @@ export const environment: IEnvironment = {
   get contractorIntegrationURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
-  },
-  get trimbleNotificationsURI() {
-    // return 'http://localhost:57009/signalr';
-    return 'https://dev-services.trimbleplatform.ninja/signalr';
   },
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata';

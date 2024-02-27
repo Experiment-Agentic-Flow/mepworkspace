@@ -9,12 +9,10 @@ import {
   Legend,
   StatusType,
   TransformMatrix,
-  UploadRequest,
-  UploadRequestResponse,
+  UploadRequestResponse
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Observable, forkJoin } from 'rxjs';
-import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +21,6 @@ export class DrawingsService {
   constructor(
     @Inject(ANNOTATIONS_BASE_URI) private annotationsBaseUri,
     @Inject(DRAWINGS_BASE_URI) private drawingsBaseUri,
-    private drawingsConfig: DrawingsDataAccessConfig,
     private httpClient: HttpClient
   ) {}
 

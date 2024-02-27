@@ -31,12 +31,6 @@ export const environment = {
   estimateTotalsURI: 'https://stg-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://stg-services.trimbleplatform.ninja/constructestimateitem',
-  get azureSignalRConnectionInfoURI() {
-    return '';
-  },
-  get trimbleNotificationsURI() {
-    return 'https://stg-services.trimbleplatform.ninja/signalr';
-  },
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
