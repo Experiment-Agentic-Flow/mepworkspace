@@ -79,7 +79,7 @@ describe('ContainmentFilterComponent', () => {
 
 
     // Act
-    component.saveConduit(null);
+    component.saveContainment(null);
 
     // Assert
     expect(component.containmentList).toEqual(containments)
