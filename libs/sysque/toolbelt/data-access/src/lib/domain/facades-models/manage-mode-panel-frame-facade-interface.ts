@@ -3,8 +3,10 @@ import { Observable } from 'rxjs';
 import { Item } from '../item';
 import { TabDescription } from '../tab-description';
 import { SystemInfo } from '../system-info';
-import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
+import { BooleanObject, SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 import { TooltipItem } from '../tooltip-item';
+import { CopyPasteFittingStatusInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/copy-paste-fitting-info';
+import { PasteFittingInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/paste-fitting-info';
 
 export interface IManageModePanelFrameFacade {
 
@@ -50,6 +52,12 @@ export interface IManageModePanelFrameFacade {
 
   getLocalStorageUpdate(): Observable<string>;
   getLocalStorageUpdateForcopiedFitting(): Item[];
+
+  getreplaceFittingUpdate():CopyPasteFittingStatusInfo[];
+  
+  executePasteFittingAction(replaceFitting:CopyPasteFittingStatusInfo[]): void;
+  checkClearanceType(): boolean;
+  checkIfAlreadyExistsInDestination(fitting: PasteFittingInfo): CopyPasteFittingStatusInfo[];
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(

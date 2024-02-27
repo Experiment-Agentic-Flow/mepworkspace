@@ -17,6 +17,9 @@ import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tool
 import { GlobalConstants } from "../../constants/global-constants";
 import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
 import { ManageModeReceiveController } from "../../receive-controllers/manage-fitting-receive-controller";
+import { CopyPasteFittingStatusInfo } from "../../models/copy-paste-fitting-info";
+import { BooleanObject } from "../../models/boolean-object";
+import { PasteFittingInfo } from "../../models/paste-fitting-info";
 
 @Injectable({providedIn:'root'})
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
@@ -25,6 +28,19 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
         private readonly receiveMessageService: ReceiveMessageHandler){
             this.receiveMessageService.registerController(new ManageModeReceiveController(localStorageService));
         }
+    executePasteFittingAction(replaceFitting:CopyPasteFittingStatusInfo[]): void {
+       this.backendService.messageHandler.sendRequest('ExecutePasteFittingLogic', [replaceFitting]);
+           
+    }
+    checkClearanceType(): boolean {
+         return this.backendService.messageHandler.sendRequest('CheckClearanceType');
+    }
+    checkIfAlreadyExistsInDestination(fitting: PasteFittingInfo): CopyPasteFittingStatusInfo[] {
+        return this.backendService.messageHandler.sendRequest('CheckIfAlreadyExists', [fitting]);
+    }
+    getreplaceFittingUpdate(): CopyPasteFittingStatusInfo[] {
+        return this.localStorageService.getStorage("replaceFittingUpdate");
+    }
     getLocalStorageUpdateForcopiedFitting(): Item[] {
         return this.localStorageService.getStorage("srcCopiedFitting");
     }

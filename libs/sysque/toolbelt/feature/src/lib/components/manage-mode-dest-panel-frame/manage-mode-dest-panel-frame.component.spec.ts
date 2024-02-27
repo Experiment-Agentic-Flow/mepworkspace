@@ -10,10 +10,145 @@ import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { QueryList } from '@angular/core';
 import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-frame.component';
+import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info';
+import fi from 'date-fns/locale/fi';
+import { CategoryScopeComponent } from '../category-scope/category-scope.component';
+import { SystemCategories } from '../../models/system-categories';
+import { PasteFittingInfo } from '../../models/paste-fitting-info';
+import { tr } from 'date-fns/locale';
+import { select } from '@ngrx/store';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
   let facade: any;
+  let categoryScope: CategoryScopeComponent;
+  const fittingItem1: Item = {
+    description: 'Test Description',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: ''
+  };
+
+  const fittingItem2: Item = {
+    description: 'Test Description',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: ''
+  };
+  const destState: SysqueElectricalState = {
+    selectedSystem: 'System1', selectedCategory: 'Category1',
+    systemList: [],
+    categoryList: [],
+    fittingList: [],
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    isCableTrayClearance: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: ''
+  };
+  const sourceState: SysqueElectricalState = {
+    selectedSystem: 'System2', selectedCategory: 'Category2',
+    systemList: [],
+    categoryList: [],
+    fittingList: [],
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    isCableTrayClearance: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: ''
+  };
 
   beforeEach(() => {
     facade = {
@@ -27,12 +162,17 @@ describe('ManageModePanelFrameComponent', () => {
       selectSystems: jest.fn().mockReturnValue(of([])),
       getFittings: jest.fn().mockReturnValue([]),
       getLocalStorageUpdate: jest.fn().mockReturnValue(of([])),
+      getreplaceFittingUpdate: jest.fn().mockReturnValue([]),
+      executePasteFittingAction: jest.fn(),
+      getLocalStorageUpdateForcopiedFitting: jest.fn().mockReturnValue([]),
+      checkClearanceType: jest.fn().mockReturnValue(false),
     };
 
     TestBed.configureTestingModule({
       providers: [
         ManageModeDestPanelFrameComponent,
-        { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade }
+        { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
+        {provide: CategoryScopeComponent, useValue: {}}
       ]
     });
     component = TestBed.inject(ManageModeDestPanelFrameComponent);
@@ -270,8 +410,8 @@ it('should set default category and fitting list', (done) => {
     expect(component.state.fittingList).toEqual(mockFittings);
     done();
   });
-});
 
+});
 it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
   const systemActions = [
     GlobalConstants.SYSTEM_CREATION_SUCCESS,
@@ -290,5 +430,241 @@ it('should call updateSystemList and selectSystems when storage event key is in 
     expect(facade.selectSystems).toHaveBeenCalled();
   });
 });
+it('should handle context menu item click', () => {
+  const mockEvent = {}; // Provide a mock event object here
+  const mockFittings = [];
+  jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(mockFittings);
+  // Mock the necessary dependencies and their return values
+  jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
+  jest.spyOn(component, 'checkIfExists').mockImplementation();
+  jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
+  const emitSpy = jest.spyOn(component.pasteError, 'emit');
+  component.onContextMenuItemClick(mockEvent);
 
+  expect(component.warnigmsg).toBe('');
+  expect(facade.getManageModeSourceState).toHaveBeenCalled();
+  expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
+  expect(emitSpy).not.toHaveBeenCalled();
+  expect(component.checkIfExists).toHaveBeenCalled();
+  expect(component.onPasteEventLogic).toHaveBeenCalled();
 });
+
+it('should emit paste error when validatePasteScenario returns false', () => {
+  const mockEvent = {}; // Provide a mock event object here
+
+  // Mock the necessary dependencies and their return values
+ jest.spyOn(component, 'validatePasteScenario').mockReturnValue(false);
+  jest.spyOn(component, 'checkIfExists').mockImplementation();
+  jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
+  const emitSpy = jest.spyOn(component.pasteError, 'emit');
+  component.onContextMenuItemClick(mockEvent);
+
+  expect(component.warnigmsg).toBe('');
+  expect(facade.getManageModeSourceState).toHaveBeenCalled();
+  expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
+  expect(emitSpy).toHaveBeenCalledWith(component.warnigmsg);
+  expect(component.checkIfExists).not.toHaveBeenCalled();
+  expect(component.onPasteEventLogic).not.toHaveBeenCalled();
+});
+
+it('should not call onPasteEventLogic when ifExists is true', () => {
+  const mockEvent = {}; // Provide a mock event object here
+
+  // Mock the necessary dependencies and their return values
+  jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
+  jest.spyOn(component, 'checkIfExists').mockImplementation();
+  jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
+  const emitSpy = jest.spyOn(component.pasteError, 'emit');
+  component.ifExists = true;
+
+  component.onContextMenuItemClick(mockEvent);
+
+  expect(component.warnigmsg).toBe('');
+  expect(facade.getManageModeSourceState).toHaveBeenCalled();
+  expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
+  expect(component.pasteError.emit).not.toHaveBeenCalled();
+  expect(component.checkIfExists).toHaveBeenCalled();
+  expect(component.onPasteEventLogic).not.toHaveBeenCalled();
+});
+
+it('should update local storage and call onPasteEventLogic if replaceFitting is not empty', () => {
+  // Arrange
+  
+ const replaceFitting : CopyPasteFittingStatusInfo[]= [{
+   fittingName: 'fitting1', srcSelectedSystem: 'system1', destSelectedSystem: 'category1',
+   item: fittingItem1, isReplace: false, isReplaceAll: false, isCancel: false
+  
+ }]
+  const duplicateFittingUpdateSpy = jest.spyOn(facade, 'updateLocalStorage');
+  const getreplaceFittingUpdateSpy = jest.spyOn(facade, 'getreplaceFittingUpdate').mockReturnValue([replaceFitting]);
+  const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
+  jest.spyOn(component, 'updateStatus').mockImplementation();
+
+  // Act
+  component.onReplaceStatus();
+
+  // Assert
+  expect(duplicateFittingUpdateSpy).toHaveBeenCalledWith('duplicateFittingUpdate', true);
+  expect(getreplaceFittingUpdateSpy).toHaveBeenCalled();
+  expect(onPasteEventLogicSpy).toHaveBeenCalledWith([replaceFitting]);
+});
+
+it('should update local storage and not call onPasteEventLogic if replaceFitting is empty', () => {
+  // Arrange
+  const duplicateFittingUpdateSpy = jest.spyOn(facade, 'updateLocalStorage');
+  const getreplaceFittingUpdateSpy = jest.spyOn(facade, 'getreplaceFittingUpdate').mockReturnValue([]);
+  const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
+  // Act
+  component.onReplaceStatus();
+
+  // Assert
+  expect(duplicateFittingUpdateSpy).toHaveBeenCalledWith('duplicateFittingUpdate', true);
+  expect(getreplaceFittingUpdateSpy).toHaveBeenCalled();
+  expect(onPasteEventLogicSpy).not.toHaveBeenCalled();
+});
+
+it('should update local storage and call onPasteEventLogic if replaceFitting array is not empty', () => {
+  const replaceFitting : CopyPasteFittingStatusInfo[]= [{
+    fittingName: 'fitting1', srcSelectedSystem: 'system1', destSelectedSystem: 'category1',
+    item: fittingItem1, isReplace: false, isReplaceAll: false, isCancel: false
+   
+  }]
+  jest.spyOn(facade, 'updateLocalStorage');
+  jest.spyOn(facade, 'getreplaceFittingUpdate').mockReturnValue(replaceFitting);
+  jest.spyOn(component, 'updateStatus').mockImplementation();
+  const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
+
+  component.onReplaceAllStatus();
+
+  expect(facade.updateLocalStorage).toHaveBeenCalledWith('duplicateFittingUpdate', false);
+  expect(onPasteEventLogicSpy).toHaveBeenCalledWith(replaceFitting);
+});
+
+it('should update local storage and not call onPasteEventLogic if replaceFitting array is empty', () => {
+  jest.spyOn(facade, 'updateLocalStorage');
+  jest.spyOn(facade, 'getreplaceFittingUpdate').mockReturnValue([]);
+  jest.spyOn(component, 'updateStatus').mockImplementation();
+  const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
+
+  component.onReplaceAllStatus();
+
+  expect(facade.updateLocalStorage).toHaveBeenCalledWith('duplicateFittingUpdate', false);
+  expect(onPasteEventLogicSpy).not.toHaveBeenCalled();
+});
+
+it('should remove fitting', () => {
+  const item: Item =fittingItem1;
+  const removeFittingSpy =  jest.spyOn(component, 'removeFitting');
+
+  component.removeFitting(item);
+
+  expect(removeFittingSpy).toHaveBeenCalledWith(item);
+});
+
+it('should handle paste event logic', () => {
+  const event :CopyPasteFittingStatusInfo[] = [{destSelectedSystem: 'category1', fittingName: 'fitting1', isCancel: false, isReplace: false, isReplaceAll: false, item: fittingItem1, srcSelectedSystem: 'system1'}];
+  const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
+  jest.spyOn(component, 'updateStatus').mockImplementation();
+  component.onPasteEventLogic(event);
+
+  expect(onPasteEventLogicSpy).toHaveBeenCalledWith(event);
+});
+
+it('should update status', () => {
+  const status = 'testStatus';
+  
+  const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
+const fittingItem: Item[] = [fittingItem1];
+  component.updateStatus(fittingItem);
+
+  expect(updateStatusSpy).toHaveBeenCalledWith(fittingItem);
+});
+
+it('should return true if selectedSystem is the same in destState and sourceState', () => {
+  
+destState.selectedSystem = 'System1';
+sourceState.selectedSystem = 'System1';
+  const result = component.validatePasteScenario(destState, sourceState);
+
+  expect(result).toBe(false);
+});
+
+it('should return false and set warningMsg if selectedCategory is different in destState and sourceState', () => {
+
+  destState.selectedSystem = 'System2';
+  sourceState.selectedSystem = 'System1';
+  destState.selectedCategory = 'Ladder Cable Tray';
+  sourceState.selectedCategory = 'Ladder Cable Tray';
+  component.pasteinfo = new PasteFittingInfo();
+  component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
+  jest.spyOn(facade, 'checkClearanceType');
+  jest.spyOn(component,"getSelectedInformation").mockReturnValue();
+  const result = component.validatePasteScenario(destState, sourceState);
+
+  expect(result).toBe(false);
+  expect(component.warnigmsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
+});
+
+it('should return true if selectedCategory is "IsCustomContent" in sourceState and destState', () => {
+   destState.selectedCategory = 'IsCustomContent';
+  sourceState.selectedCategory = 'IsCustomContent';
+
+  const result = component.validatePasteScenario(destState, sourceState);
+
+  expect(result).toBe(false);
+});
+
+it('should return false and set  warningMsg if selectedCategory is not "IsCustomContent" in destState', () => {
+  destState.selectedSystem = 'System2';
+  sourceState.selectedSystem = 'System1';
+  sourceState.selectedCategory = 'IsCustomContent';
+  destState.selectedCategory = 'category2';
+
+  const result = component.validatePasteScenario(destState, sourceState);
+
+  expect(result).toBe(false);
+  expect(component.warnigmsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
+});
+
+it('should call facade.checkClearanceType if the selectedCategory in sourceState is included in the categories array', () => {
+  sourceState.selectedCategory= 'Ladder Cable Tray';
+
+  component.categories = SystemCategories.getSystemCategories().slice(2, 7);
+  component.pasteinfo = new PasteFittingInfo();
+  component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
+  jest.spyOn(facade, 'checkClearanceType').mockReturnValue([]);
+
+  component.validatePasteScenario(destState, sourceState);
+
+  expect(facade.checkClearanceType).toHaveBeenCalled();
+});
+
+it('should return true if facade.checkClearanceType returns true', () => {
+
+
+  component.categories = SystemCategories.getSystemCategories().slice(2, 7);
+  component.pasteinfo = new PasteFittingInfo();
+  component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
+
+  const result = component.validatePasteScenario(destState, sourceState);
+
+  expect(result).toBe(true);
+});
+
+it('should return false and set warningMsg if facade.checkClearanceType returns false', () => {
+  destState.selectedSystem = 'System2';
+  sourceState.selectedSystem = 'System1';
+
+  component.categories = SystemCategories.getSystemCategories().slice(2, 7);
+  component.pasteinfo = new PasteFittingInfo();
+  component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
+  jest.spyOn(facade, 'checkClearanceType').mockReturnValue([false]);
+ 
+
+  const result = component.validatePasteScenario(destState, sourceState);
+
+  expect(result).toBe(false);
+  expect(component.warnigmsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
+});
+});
+

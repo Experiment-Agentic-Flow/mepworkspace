@@ -25,6 +25,9 @@ describe('CategoryScopeComponent', () => {
     getTooltipItemInfo: jest.fn().mockReturnValue([]),
     getLocalStorageUpdateForManageDest: jest.fn(),
     enableDisableFitting: jest.fn().mockReturnValue(FittingEnableDisableReturnCodes.Enable),
+    getLocalStorageUpdateForCopiedFitting :jest.fn().mockReturnValue([]),
+    updateLocalStorage : jest.fn().mockReturnValue([]),
+   
   };
 
   const fittingItem1: Item = {
@@ -479,6 +482,20 @@ describe('CategoryScopeComponent', () => {
     expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
   });
 
+//   it('should handle "copy"', () => {
+//     component.fittingsList = [fittingItem1];
+//     component.selectedSystem = 'Test System';
+//     component.defaultCategory = 'Test Category';
+//     const event = { itemData: { text: GlobalConstants.Copy } };
+//     const index = 0;
+//     const emitSpy = jest.spyOn(component.fittingListChanged, 'emit');
+//    const spyStyle= jest.spyOn(component, 'setStyle');
+
+//     component.onContextMenuItemClick(event, fittingItem1, index);
+// expect(spyStyle).toHaveBeenCalled();
+//     expect(emitSpy).toHaveBeenCalledWith(fittingItem1);
+//   });
+
   it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', () => {
     component.fittingsList = [fittingItem1];
     component.selectedSystem = 'Test System';
@@ -737,6 +754,137 @@ describe('CategoryScopeComponent', () => {
     expect(minHeight).toEqual('');
   });
 
-    //#endregion manage mode styling tests
-});
+  it('should update the localStorage with the updated copiedFitting array', () => {
+    // Arrange
+    const value = 'copy';
+    component.copiedFitting=[];
+    const item: Item = {
+      displayPosition: 'testPosition',
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const imgElement = document.createElement('img');
+    imgElement.id = 's_testPosition-src';
+    const divElement = document.createElement('div');
+    divElement.id = 's_testPosition-src-d';
+    document.body.appendChild(imgElement);
+    document.body.appendChild(divElement);
+    const localStorageUpdateSpy = jest.spyOn(component.categoryFacade, 'updateLocalStorage');
 
+    // Act
+    component.setStyle(value, item);
+
+    // Assert
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.CopiedFitting, component.copiedFitting);
+  });
+
+  it('should add the fitting displayPosition to copiedFitting array and update styles when value is "copy"', () => {
+    // Arrange
+    const value = 'copy';
+    component.copiedFitting=[];
+    const item: Item = {
+      displayPosition: 'testPosition',
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const imgElement = document.createElement('img');
+    imgElement.id = 's_testPosition-src';
+    const divElement = document.createElement('div');
+    divElement.id = 's_testPosition-src-d';
+    document.body.appendChild(imgElement);
+    document.body.appendChild(divElement);
+  const spy=jest.spyOn(component.categoryFacade,"getLocalStorageUpdateForCopiedFitting").mockReturnValue([])
+    // Act
+    component.setStyle(value, item);
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+     });
+
+
+  
+  it('should reset style and call ifReplace if cancel is false', () => {
+    const fititng = mockCategoryScopeFacade.getLocalStorageUpdateForCopiedFitting();
+    const ifReplaceSpy = jest.spyOn(component, 'ifReplace');
+  
+    component.resetStyle(fittingItem1, false);
+  
+    expect(ifReplaceSpy).toHaveBeenCalledWith(fititng);
+  });
+});

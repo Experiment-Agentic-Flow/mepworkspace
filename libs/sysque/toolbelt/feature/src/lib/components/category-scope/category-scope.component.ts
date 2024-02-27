@@ -133,8 +133,6 @@ export class CategoryScopeComponent {
   }
 
   onContextMenuItemClick($event, item: Item, i: number) {
-    debugger;
-    console.log(i);
     if (this.key === 'src') {
       this.categoryFacade.getLocalStorageUpdateForManageDest();
     }
@@ -155,10 +153,8 @@ export class CategoryScopeComponent {
       }
       case GlobalConstants.Copy:
         {
-          debugger;
-          this.setStyle('copy', item);
+          this.setStyle(GlobalConstants.Copy, item);
           this.fittingListChanged.emit(item);
-          console.log(item);
         }
         break;
     }
@@ -190,44 +186,49 @@ export class CategoryScopeComponent {
   setStyle(value: string, item: Item) {
     this.copiedFitting = [];
     this.copiedFitting = this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
-
-    console.log('s_' + item.displayPosition + '-src');
     const img = document.getElementById('s_' + item.displayPosition + '-src');
-    const img1 = document.getElementById('s_' + item.displayPosition + '-src-d');
+    const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
     if (value == 'copy') {
       this.copiedFitting.push('s_' + item.displayPosition);
-
       img.style.opacity = '0.5';
-
       img.style.border = '2px solid rgba(0, 0, 0, 0.22)';
-      img1.style.backgroundColor = '#f3f3f3';
+      divElement.style.backgroundColor = '#f3f3f3';
     }
-    this.categoryFacade.updateLocalStorage('copiedFitting', this.copiedFitting);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedFitting, this.copiedFitting);
   }
+
   resetStyle(item: Item, cancel: boolean) {
-    debugger;
     const fititng = this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
     if (cancel) {
-      const fIndex = fititng.findIndex(() => 's_' + item.displayPosition);
-      fititng.splice(fIndex, 1);
-      this.categoryFacade.updateLocalStorage('copiedFitting', fititng);
-      const img = document.getElementById('s_' + item.displayPosition + '-src');
-      const img1 = document.getElementById('s_' + item.displayPosition + '-src-d');
-      img.style.border = 'none';
-      img1.style.backgroundColor = 'transparent';
-      img.style.opacity = 'unset';
+      this.ifCancelClick(fititng, item);
       return;
     } else {
-      fititng.forEach((element) => {
-        const img = document.getElementById(element + '-src');
-        const img1 = document.getElementById(element + '-src-d');
-
-        img.style.border = 'none';
-        img1.style.backgroundColor = 'transparent';
-        img.style.opacity = 'unset';
-      });
-      this.categoryFacade.updateLocalStorage('copiedFitting', []);
+      this.ifReplace(fititng);
     }
+  }
+
+   ifReplace(fititng: string[]) {
+    fititng.forEach((element) => {
+      const img = document.getElementById(element + '-src');
+      const divElement = document.getElementById(element + '-src-d');
+      this.setImgStyle(img, divElement);
+    });
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedFitting, []);
+  }
+
+   setImgStyle(img: HTMLElement, divElement: HTMLElement) {
+    img.style.border = 'none';
+    divElement.style.backgroundColor = 'transparent';
+    img.style.opacity = 'unset';
+  }
+
+   ifCancelClick(fititng: string[], item: Item) {
+    const fIndex = fititng.findIndex(() => 's_' + item.displayPosition);
+    fititng.splice(fIndex, 1);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedFitting, fititng);
+    const img = document.getElementById('s_' + item.displayPosition + '-src');
+    const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
+    this.setImgStyle(img, divElement);
   }
 
   setDialogProperties(itemDescription: string) {
@@ -293,9 +294,7 @@ export class CategoryScopeComponent {
   }
 
   casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean) {
-    debugger;
     item.isDefault = isDefault;
-    //  this.setStyle("download");
     this.updateFittingsList();
   }
 

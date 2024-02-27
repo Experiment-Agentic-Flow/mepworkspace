@@ -3,7 +3,7 @@
  */
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -13,7 +13,7 @@ import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info
 import {
   IManageModePanelFrameFacade,
   MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
-} from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 
 @Component({
