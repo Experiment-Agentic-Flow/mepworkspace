@@ -11,13 +11,14 @@ import { selectValidSelection } from "./apply-id-selector";
 import { IApplyIdFacade } from "../../../../../data-access/src/lib/domain/facades-models/apply-id-facade";
 import { Observable } from "rxjs";
 import { ApplyIdState } from "./apply-id-reducer";
+import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 
 @Injectable({
     providedIn: 'root'
 })
 export class ApplyIdFacade implements IApplyIdFacade{
-    constructor(private store: Store<ApplyIdState>, private readonly receiveMessageHandler: ReceiveMessageHandler) {
-        this.receiveMessageHandler.registerController(new ApplyIdReceiveController());
+    constructor(private store: Store<ApplyIdState>, private readonly receiveMessageHandler: ReceiveMessageHandler, private localStorage: LocalStorageService) {
+        this.receiveMessageHandler.registerController(new ApplyIdReceiveController(localStorage));
     }
 
     windowResize(height: number, width: number) {

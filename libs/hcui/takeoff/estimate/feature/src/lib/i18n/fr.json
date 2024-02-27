@@ -37,6 +37,7 @@
     "material": "Matériel",
     "itemIs": "L'article est basé sur",
     "itemType": "Type d'article",
+    "installationType": "Type d'installation",
     "manufacturer": "Fabricant",
     "quantityIs": "La quantité est",
     "size": "Dimension",
