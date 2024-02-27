@@ -36,17 +36,11 @@ export class BuildingDataApiService extends BaseApiService {
     this.apiDomain = Configuration.getBuildingDataServiceUrl(Environments.prod);
   }
 
-  public async GetFittingDataByQuery(
-    fittingDataQuery: QueryParams,
-    queryIndex: number,
-    resetIndex: boolean,
-    isFirstIteration: boolean
-  ): Promise<DocumentResult[]> {
+  public async GetFittingDataByQuery(fittingDataQuery: QueryParams, queryIndex: number, isFirstIteration: boolean): Promise<DocumentResult[]> {
     const key = queryIndex;
     if (isFirstIteration) {
       this.curateSearchLastIndexMap.set(key, 0);
     }
-    console.log(`resetIndex: ${resetIndex}`);
     var documents: DocumentResult[] = [];
     fittingDataQuery.StartRecordIndex = queryIndex;
     fittingDataQuery.RecordCount = 100;

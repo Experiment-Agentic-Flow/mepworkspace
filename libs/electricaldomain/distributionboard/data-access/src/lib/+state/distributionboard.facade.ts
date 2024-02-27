@@ -1,27 +1,34 @@
 import { Injectable, inject } from '@angular/core';
 import { select, Store, Action } from '@ngrx/store';
 
-import * as DistributionboardActions from './distributionboard.actions';
-import * as DistributionboardFeature from './distributionboard.reducer';
-import * as DistributionboardSelectors from './distributionboard.selectors';
+import * as DistributionBoardActions from './distributionboard.actions';
+import * as DistributionBoardSelectors from './distributionboard.selectors';
+import { ViewDistributionBoard } from './distributionboard.models';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
-export class DistributionboardFacade {
+export class DistributionBoardFacade {
   private readonly store = inject(Store);
 
-  /**
-   * Combine pieces of state using createSelector,
-   * and expose them as observables through the facade.
-   */
-  loaded$ = this.store.pipe(select(DistributionboardSelectors.selectDistributionboardLoaded));
-  allDistributionboard$ = this.store.pipe(select(DistributionboardSelectors.selectAllDistributionboard));
-  selectedDistributionboard$ = this.store.pipe(select(DistributionboardSelectors.selectEntity));
+  projectId$ = this.store.pipe(select(DistributionBoardSelectors.projectId));
+  dbId$ = this.store.pipe(select(DistributionBoardSelectors.dbId));
+  distributionBoard$ = this.store.pipe(select(DistributionBoardSelectors.distributionBoard));
+  isLoaded$ = this.store.pipe(select(DistributionBoardSelectors.isLoaded));
+  phase$ = this.store.pipe(select(DistributionBoardSelectors.phase));
+  phaseOptions$ = this.store.pipe(select(DistributionBoardSelectors.phaseOptions));
+  applyEnabled$ = this.store.pipe(select(DistributionBoardSelectors.isApplyEnabled));
+  applying$ = this.store.pipe(select(DistributionBoardSelectors.isApplying));
 
-  /**
-   * Use the initialization action to perform one
-   * or more tasks in your Effects.
-   */
-  init() {
-    this.store.dispatch(DistributionboardActions.initDistributionboard());
+
+  getDbOptions(projectId: string, dbId: string): void {
+    this.store.dispatch(DistributionBoardActions.getDbOptions({ projectId, dbId }));
+  }
+
+  applyDbChanges(projectId: string, dbId: string, distributionBoard: ViewDistributionBoard): void {
+    this.store.dispatch(DistributionBoardActions.applyDbChanges({projectId, dbId, distributionBoard}));
+  }
+
+  updatePhase(phase: Phase) : void {
+    this.store.dispatch(DistributionBoardActions.setPhase({phase}));
   }
 }

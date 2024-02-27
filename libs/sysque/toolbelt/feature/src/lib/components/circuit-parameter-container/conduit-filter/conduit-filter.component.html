@@ -43,14 +43,14 @@
     </div>
   </div>
   <div class="btn-c">
-    <Button class="add-c" (click)="saveConduit($event)" [disable]="isDisabled">Apply Conduit Spec</Button>
+    <Button class="add-c" (click)="saveConduit($event)" >Apply Conduit Spec</Button>
   </div>
   <div class="circuit-grid-container">
     <div class="circuit-grid-body">
       <dx-data-grid
         id="gridContainer"
         [dataSource]="conduitsList"
-        [columns]="['ConduitFrom', 'ConduitTo', 'CircuitName']"
+        [columns]="['conduitFrom', 'conduitTo', 'circuitName']"
         [showBorders]="true"
         width="1000px"
         height="530px"
