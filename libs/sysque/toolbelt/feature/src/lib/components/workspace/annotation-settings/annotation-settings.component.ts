@@ -123,6 +123,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     this.childComponents.forEach((child) => {
       child.reload();
     });
+    this.hideAlert();
   }
 
   closeWindow() {
