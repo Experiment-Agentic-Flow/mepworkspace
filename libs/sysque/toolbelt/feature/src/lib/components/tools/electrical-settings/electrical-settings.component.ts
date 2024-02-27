@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
 import { Observable, Subscription } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
@@ -20,7 +20,7 @@ import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settin
   templateUrl: './electrical-settings.component.html',
   styleUrls: ['./electrical-settings.component.scss'],
 })
-export class ElectricalSettingsComponent implements OnInit {
+export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   @Input() data: ElectricalSettingsInfo;
   @Input() visible: boolean;
   @Input() applicationTitle: string;
@@ -102,6 +102,15 @@ export class ElectricalSettingsComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    if (this.electricalSettingInformationSub) {
+      this.electricalSettingInformationSub.unsubscribe();
+    }
+    if (this.electricalSettingChangesSub) {
+      this.electricalSettingChangesSub.unsubscribe();
+    }
+  }
+
   setDefaultModifierShortcuts(item: ElectricalSettingsShortcutInformation) {
     if (item.modifiers != '') {
       item.defaultModifier = item.modifiers;
@@ -127,7 +136,7 @@ export class ElectricalSettingsComponent implements OnInit {
   }
 
   isElementInvalid(element: any): boolean {
-    return this.invalidElements.some((item) => item.element.toLowerCase() === element.optionMenu.toLocaleLowerCase());
+    return this.invalidElements.some((item) => item.element.toLowerCase() === element.optionMenu.toLowerCase());
   }
 
   onEnableClick(event: { value: boolean }) {
@@ -174,6 +183,9 @@ export class ElectricalSettingsComponent implements OnInit {
     if (!this.selectedValueMap[item.optionMenu]) {
       this.selectedValueMap[item.optionMenu] = { optionMenu: item.optionMenu, modifiers: '', key1: '', key2: '' };
     }
+    if (this.invalidElements.some((element) => element.element === this.selectedValueMap[item.optionMenu].optionMenu)) {
+      this.invalidElements = this.invalidElements.filter((element) => element.element !== item.optionMenu);
+    }
     if (key === 'modifiers') {
       this.selectedValueMap[item.optionMenu].modifiers = event.value;
     } else if (item.defaultModifier && key != 'modifiers') {
@@ -197,7 +209,7 @@ export class ElectricalSettingsComponent implements OnInit {
 
   showErrorMessage(item: ElectricalSettingsShortcutInformation) {
     this.invalidElements.forEach((element) => {
-      if (element.element.toLocaleLowerCase() === item.optionMenu.toLocaleLowerCase()) {
+      if (element.element.toLowerCase() === item.optionMenu.toLowerCase()) {
         this.errorMessage = element.message;
       }
     });
@@ -304,7 +316,10 @@ export class ElectricalSettingsComponent implements OnInit {
       item.key1 = '';
       item.key2 = '';
     });
+    this.invalidElements = [];
     this.isRevertButtonClicked = true;
+    this.isApplyButtonClicked = false;
+    this.cdr.detectChanges();
   }
 
   closeWindow() {
