@@ -46,6 +46,22 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   showLimitPercentage(limitPercentageOpts: NumberOptions): boolean {
     return limitPercentageOpts.available;
   }
+  
+  showLimitVoltDropApplied(limitVoltDropAppliedOpts: NumberOptions): boolean {
+    return limitVoltDropAppliedOpts.available;
+  }
+
+  showWiringSystemLength(wiringSystemLengthOpts: NumberOptions): boolean {
+    return wiringSystemLengthOpts.available;
+  }
+
+  showExtraAllowance(extraAllowanceOpts: NumberOptions): boolean {
+    return extraAllowanceOpts.available;
+  }
+
+  showTotalAllowance(totalAllowanceOpts: NumberOptions): boolean {
+    return totalAllowanceOpts.available;
+  }
 
   //
   // "Voltage Drop Limit type" region
@@ -107,6 +123,38 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   }
 
   //
+  // "When Voltage Drop Limit type is Global Limit" region
+  //
+
+  uiLimitVoltDropApplied(isFedBySupply: boolean, limitVoltDropApplied: number | null, decimalPlaces: number): any {
+    return isFedBySupply
+      ? limitVoltDropApplied === null
+        ? "N\\A"
+        : decimalPlaceFormatter(limitVoltDropApplied, decimalPlaces)
+      : "";
+  }
+
+  uiWiringSystemLength(wiringSystemLength: number | null, decimalPlaces: number): any {
+    return wiringSystemLength === null ? "N\\A" : decimalPlaceFormatter(wiringSystemLength, decimalPlaces);
+  }
+
+  uiExtraAllowance(isFedBySupply: boolean, extraAllowance: number | null, decimalPlaces: number): any {
+    return isFedBySupply
+      ? extraAllowance === null
+        ? "N\\A"
+        : decimalPlaceFormatter(extraAllowance, decimalPlaces)
+      : "";
+  }
+
+  uiTotalAllowance(isFedBySupply: boolean, totalAllowance: number | null, decimalPlaces: number): any {
+    return isFedBySupply
+      ? totalAllowance === null
+        ? "N\\A"
+        : decimalPlaceFormatter(totalAllowance, decimalPlaces)
+      : "";
+  }
+
+  //
   // "Strings" region
   //
 
@@ -140,5 +188,37 @@ export class LoadVoltageDropLimitComponent implements OnInit {
 
   getStringLimitPercentageError(limitPercentageOpts: NumberOptions): string {
     return numberValidationErrorShort(this.getStringVoltageDropLimitPercentage(), limitPercentageOpts);
+  }
+
+  getStringLimitVoltDropApplied(): string {
+    // en string
+    return "Limit in active supply (%)";
+
+    // nl string
+    //return "Grenswaarde in actieve voeding (%)";
+  }
+
+  getStringWiringSystemLength(): string {
+    // en string
+    return "Wiring System Length (m)";
+
+    // nl string
+    //return "Lengte bedradingssysteem (m)";
+  }
+
+  getStringExtraAllowance(): string {
+    // en string
+    return "Extra Allowance (%)";
+
+    // nl string
+    //return "Aanvullende tolerantie (%)";
+  }
+
+  getStringTotalAllowance(): string {
+    // en string
+    return "Total Voltage Drop Allowance (%)";
+
+    // nl string
+    //return "Tolerantie totale spanningsverlies (%)";
   }
 }
