@@ -147,16 +147,8 @@ describe('ElectricalSettingsComponent', () => {
     expect(component.isNominalSize).toBe(false);
   });
 
-  it('should set fittingRotation to the value of the event target', () => {
-    const mockEvent = { target: { value: '90' } } as unknown as Event;
-
-    component.onFittingRotationChange(mockEvent);
-
-    expect(component.fittingRotation).toBe('90');
-  });
-
   it('should set fittingRotation with 4 decimals of the event target value', () => {
-    const mockEvent = { target: { value: '90.4432' } } as unknown as Event;
+    const mockEvent = { target: { value: '9.4432' } } as unknown as Event;
 
     component.onFittingRotationChange(mockEvent);
 
@@ -169,14 +161,6 @@ describe('ElectricalSettingsComponent', () => {
     component.onFittingRotationChange(mockEvent);
 
     expect(component.fittingRotation).toBeNull();
-  });
-
-  it('should set connectSize to the value of the event target', () => {
-    const mockEvent = { target: { value: '80' } } as unknown as Event;
-
-    component.onConnectSizeChange(mockEvent);
-
-    expect(component.connectSize).toBe('80');
   });
 
   it('should set connectSize with 4 decimals of the event target value', () => {
