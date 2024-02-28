@@ -2851,32 +2851,39 @@ describe('ManageEstimateComponent', () => {
       );
     });
 
-    it('should not duplicate the estimate if selectedEstimateForCopy is undefined ', () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        tenant: '121',
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-      });
-      stateServiceStub.featureFlagData$ = of(<any>{
-        TruEst_DEV_DuplicateEstimate: true,
-      });
+    [
+      { selectedEstimate: undefined },
+      { selectedEstimate: null },
+      { selectedEstimate: <any>{ id: undefined } },
+      { selectedEstimate: <any>{ id: null } },
+    ].forEach((testData) => {
+      it(`should not duplicate the estimate if selectedEstimateForCopy is ${testData.selectedEstimate} `, () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical],
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_DuplicateEstimate: true,
+        });
 
       initComponent();
-      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
 
-      fixture.detectChanges();
+        fixture.detectChanges();
 
       component.estimateViewModel = {} as HcuiEstimateViewModel;
-      component.selectedEstimateForCopy = undefined;
-      component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.selectedEstimateForCopy = testData.selectedEstimate ;
+        component.currentStatus = { type: 'draft', name: 'Draft' };
 
-      component.onSubmit();
+        component.onSubmit();
 
-      expect(duplicateEstimateSpy).not.toHaveBeenCalled();
+        expect(duplicateEstimateSpy).not.toHaveBeenCalled();
+      });
     });
   });
 });
