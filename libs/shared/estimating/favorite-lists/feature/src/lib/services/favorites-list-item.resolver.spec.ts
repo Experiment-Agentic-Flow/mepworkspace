@@ -23,12 +23,12 @@ describe('FavoritesListItemResolver', () => {
   });
 
   it('should be created', () => {
-    const subject: FavoritesListItemResolver = TestBed.inject(FavoritesListItemResolver);
+    const subject = TestBed.inject(FavoritesListItemResolver);
     expect(subject).toBeTruthy();
   });
 
   it('should have a feature scope defined', () => {
-    const subject: FavoritesListItemResolver = TestBed.inject(FavoritesListItemResolver);
+    const subject = TestBed.inject(FavoritesListItemResolver);
     expect(subject.scope).toEqual('Favorites');
   });
 

@@ -4,6 +4,7 @@ import { StateService } from '../application-services/state.service';
 import { map, take } from 'rxjs/operators';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
+import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -13,8 +14,6 @@ import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-gri
 export class ItemLibraryContainerComponent {
   contentListOptions$: Observable<ContentListOptions>;
 
-  private scope = 'ItemLibrary';
-
   constructor(
     private stateService: StateService,
     private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition
@@ -23,10 +22,13 @@ export class ItemLibraryContainerComponent {
       take(1),
       map((region) => {
         const options = createContentListOptions({
-          scope: this.scope,
-          categories: [this.scope, region],
-          isAddItemToListEnabled: false,
-          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
+          scope: FEATURE_SCOPE_IDENTIFIER,
+          categories: [FEATURE_SCOPE_IDENTIFIER, region],
+          listItemOptions: {
+            isCreateItemEnabled: true,
+            isAddItemToListEnabled: false,
+            columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
+          }
         });
         return options;
       })

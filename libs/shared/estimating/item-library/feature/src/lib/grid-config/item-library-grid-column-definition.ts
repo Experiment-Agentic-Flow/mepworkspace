@@ -9,58 +9,96 @@ import { featureScopeName } from '../transloco.scope';
 export class ItemLibraryGridColumnDefinition {
   private columns = [
     createColumnOptions({
-      dataField: 'itemProps.catalogNumber',
+      allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.catalogNumber`),
+      dataField: 'itemProps.catalogNumber',
     }),
 
     createColumnOptions({
-      dataField: 'description',
+      allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.description`),
+      dataField: 'description',
     }),
 
     createColumnOptions({
-      dataField: 'itemProps.size',
+      allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.size`),
+      dataField: 'itemProps.size',
     }),
 
     createColumnOptions({
-      dataField: 'itemProps.material',
+      allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.material`),
+      dataField: 'itemProps.material',
     }),
 
     createColumnOptions({
-      dataField: 'itemProps.itemType',
+      allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.itemType`),
+      dataField: 'itemProps.itemType',
     }),
 
     createColumnOptions({
-      dataField: 'itemProps.manufacturerName',
+      allowEditing: true,
+      dataField: 'itemProps.manufacturer',
       caption: this.translocoService.translate(`${featureScopeName}.columns.manufacturer`),
     }),
 
     createColumnOptions({
-      dataField: 'itemProps.price',
+      alignment: 'right',
+      allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.price`),
+      dataField: 'itemProps.price',
+      dataType: 'number',
+      editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+      format: { type: "fixedPoint", precision: 2 },
+      headerCellTemplate: 'currencyHeaderCell', // TODO: inject currency symbol as part of config, can't set here
     }),
 
     createColumnOptions({
-      dataField: 'itemProps.priceUnit',
-      caption: this.translocoService.translate(`${featureScopeName}.columns.priceUnit`),
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.priceQuantity`),
+      dataField: 'itemProps.priceQuantity',
+      dataType: 'number',
     }),
 
     createColumnOptions({
-      dataField: 'itemProps.labor',
-      caption: this.translocoService.translate(`${featureScopeName}.columns.labor`),
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.laborHours`),
+      dataField: 'itemProps.laborHours',
+      dataType: 'number',
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+      format: { type: "fixedPoint", precision: 3 },
     }),
 
     createColumnOptions({
-      dataField: 'itemProps.laborUnit',
-      caption: this.translocoService.translate(`${featureScopeName}.columns.laborUnit`),
+      alignment: 'right',
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.laborQuantity`),
+      dataField: 'itemProps.laborQuantity',
+      dataType: 'number',
     }),
 
     createColumnOptions({
-      dataField: 'itemProps.quantityIs',
-      caption: this.translocoService.translate(`${featureScopeName}.columns.quantityIs`),
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.measureType`),
+      dataField: 'itemProps.measureType',
+      lookup: {
+        dataSource: [
+          {
+            key: 'count',
+            text: this.translocoService.translate(`${featureScopeName}.columns.measureTypeLookup.count`),
+          },
+          {
+            key: 'length',
+            text: this.translocoService.translate(`${featureScopeName}.columns.measureTypeLookup.length`),
+          },
+        ],
+        displayExpr: 'text',
+        valueExpr: 'key',
+      },
     }),
   ];
 

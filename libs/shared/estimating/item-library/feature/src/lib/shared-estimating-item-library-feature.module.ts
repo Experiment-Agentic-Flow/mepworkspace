@@ -6,6 +6,8 @@ import { ItemLibraryContainerComponent } from './containers/item-library-contain
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { Route, RouterModule } from '@angular/router';
+import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
+import { ItemLibraryListItemResolver } from './services/item-library-list-item.resolver';
 
 export const itemLibrayRoutes: Route[] = [
   {
@@ -28,6 +30,11 @@ export const itemLibrayRoutes: Route[] = [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
+      multi: true,
+    },
+    {
+      provide: CONTENT_LIST_ITEM_RESOLVER,
+      useClass: ItemLibraryListItemResolver,
       multi: true,
     },
   ],

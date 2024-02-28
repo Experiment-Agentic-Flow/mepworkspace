@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
-import { AddListItemOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { featureScopeName } from '../../transloco.scope';
 import { TranslocoService } from '@ngneat/transloco';
@@ -17,7 +17,7 @@ export class AddListItemComponent implements OnChanges{
   @Output() itemAdded = new EventEmitter<void>();
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() isOpen = false;
-  @Input() options: AddListItemOptions;
+  @Input() options: ListItemOptions;
 
   contentSearchOptions = new ContentSearchOptions();
 
