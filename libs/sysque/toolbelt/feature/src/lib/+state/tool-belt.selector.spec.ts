@@ -23,6 +23,7 @@ import {
   selectIsClearance,
   selectOnlyFitting,
   selectInvalidShortcut,
+  selectConfigurationLocation,
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
@@ -67,7 +68,8 @@ describe('toolbelt Selectors', () => {
             isClearanceUpdated: { value: false } as BooleanObject,
             updatedIsOnlyFitting: { value: false } as BooleanObject,
             updated: { value: false } as BooleanObject,
-            invalidShortcus: ElectricalSettingsReturnCodes.Success
+            invalidShortcus: ElectricalSettingsReturnCodes.Success,
+            configurationLocation: '',
           },
         }),
       ],
@@ -189,5 +191,10 @@ describe('toolbelt Selectors', () => {
   it('should select the invalid shortcut', () => {
     const result = selectInvalidShortcut.projector(state);
     expect(result).toEqual(state.invalidShortcut);
+  });
+
+  it('should select the configuration location', () => {
+    const result = selectConfigurationLocation.projector(state);
+    expect(result).toEqual(state.configurationLocation);
   });
 });
