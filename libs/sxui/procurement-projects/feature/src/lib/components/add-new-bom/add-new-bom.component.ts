@@ -107,24 +107,24 @@ export class AddNewBomComponent implements OnInit {
 
         this.projectsFacade.addNewBomLines(bomId, bomLines);
       });
-    });
 
-    this.projectsFacade.isAddNewBomLinesFailure$.pipe(take(1)).subscribe((_) => {
-      this.showSpinner = false;
-      this.projectsFacade.deleteBom(bomId);
-      
-      this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomFailure`, { bomName }), null, 4000);
-    });
-
-    this.projectsFacade.isAddNewBomLinesSuccess$.pipe(take(1)).subscribe((_) => {
-      this.showSpinner = false;
-      this.ordersFacade.addNewBreadcrumb({
-        id: 'newBom',
-        name: this.bomNameControl.value,
-        path: `bom/${bomId}`
-      })
-      this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomSuccess`, { bomName }), null, 4000);
-      this.createEvent.emit(bomId);
+      this.projectsFacade.isAddNewBomLinesFailure$.pipe(take(1)).subscribe((_) => {
+        this.showSpinner = false;
+        this.projectsFacade.deleteBom(bomId);
+        
+        this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomFailure`, { bomName }), null, 4000);
+      });
+  
+      this.projectsFacade.isAddNewBomLinesSuccess$.pipe(take(1)).subscribe((_) => {
+        this.showSpinner = false;
+        this.ordersFacade.addNewBreadcrumb({
+          id: 'newBom',
+          name: this.bomNameControl.value,
+          path: `bom/${bomId}`
+        })
+        this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomSuccess`, { bomName }), null, 4000);
+        this.createEvent.emit(bomId);
+      });
     });
   }
 
