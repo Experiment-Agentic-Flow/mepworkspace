@@ -93,7 +93,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
   createNewBom$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.addNewBom),
-      switchMap((action) => {
+      concatMap((action) => {
         return this.bomService.addNewBom(action.bom).pipe(
           map(({ bomId }) => {
             return SxuiProjectsActions.addNewBomSuccess({ bomId });
@@ -172,7 +172,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
   addNewBomLines$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.addNewBomLines),
-      switchMap((action) => {
+      concatMap((action) => {
         return this.bomService.addNewBomLines(action.value, action.bomId).pipe(
           map((response) => {
             if(response.status === 201) {
