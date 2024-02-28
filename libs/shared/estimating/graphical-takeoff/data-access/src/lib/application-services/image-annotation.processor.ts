@@ -35,7 +35,7 @@ export class ImageAnnotationProcessor {
     private translocoService: TranslocoService
   ) {}
 
-  async uploadFile(file: File) {
+  async createImageAnnotation(file: File) {
     if (!this.isFileExtensionAccepted(file)) {
       this.mepToastService.warning(
         this.translocoService.translate('graphicalTakeoffDataAccess.uploadImagesToConnect.acceptedImageTypes')
