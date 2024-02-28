@@ -12,7 +12,8 @@ import {
   MeasureType,
   TopazItem,
   ListCategories,
-  ReplaceAssemblyRequest
+  ReplaceAssemblyRequest,
+  AssemblyResponse
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -831,7 +832,7 @@ describe('AssembliesEffects', () => {
       const expectedAssembly = {
         id: 'dummyId',
         description: 'dummyDescription',
-      } as Assembly;
+      } as AssemblyResponse;
       const serviceSpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(expectedAssembly));
 
       const toastServiceStub = TestBed.inject(MepToastService);
@@ -969,20 +970,13 @@ describe('AssembliesEffects', () => {
       const assembliesResponse = of([
         {
           id: '854925',
-          assetName: 'Asset',
-          createdDate: '10.02.2023',
-          createdBy: 'Anonymous',
-          modifiedBy: 'Anonymous',
-          path: 'Electrical/sub/path',
+          description: 'Asset',
+          created: '10.02.2023',
         },
         {
           id: '466752',
-          assetName: 'Asset Creation ',
-          createdDate: '09.02.2023',
-          createdBy: 'The Mouse',
-          modifiedDate: '09.02.2023',
-          modifiedBy: 'The Mouse',
-          path: 'Electrical/Dimmer/List',
+          description: 'Asset Creation ',
+          created: '09.02.2023',
         },
       ]);
       const serviceResponse = cold('a', { a: assembliesResponse });

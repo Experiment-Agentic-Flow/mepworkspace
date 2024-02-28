@@ -39,6 +39,20 @@ describe('Assemblies Reducer', () => {
     };
   });
 
+  describe('setSelectedCategories', () => {
+    it('should set the categories to the selection', () => {
+      const categories : ListCategories = {
+        region: 'DummyRegion',
+        rootIdentifier: 'DummyRootIdentifier'
+      };
+      const setSelectedCategoriesAction = AssembliesActions.setSelectedCategories({categories});
+      initialState.selectedCategories = null;
+
+      const newState = reducer(initialState, setSelectedCategoriesAction);
+      expect(newState).toEqual({ ...initialState, selectedCategories: categories });
+    });
+  });
+
   describe('loadListsSuccess', () => {
     it('should not update state for lists, update only the spinner if no lists are received from action', () => {
       const state = Object.freeze({ ...initialState });
@@ -110,25 +124,53 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('createListSuccess - should add list', () => {
-    const initialLists = [{ id: '123', description: 'List1' }] as ContentList[];
-    const expectedLists = [
-      { id: '123', description: 'List1' },
-      { id: '1234', description: 'List2' },
-    ] as ContentList[];
-    const createListAction = AssembliesActions.createListSuccess({
-      categories: mockCategories,
-      newList: { id: '1234', description: 'List2' } as ContentList,
-    });
-    initialState.lists = initialLists;
+  describe('createListSuccess', () => {
+    it('should add top level list', () => {
+      const initialLists = [
+        { id: '1', description: 'List1', hasChildren: false }
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '1', description: 'List1', hasChildren: false },
+        { id: '2', description: 'List2', hasChildren: false },
+      ] as ContentList[];
+      const createListAction = AssembliesActions.createListSuccess({
+        categories: mockCategories,
+        newList: { id: '2', description: 'List2', hasChildren: false } as ContentList,
+      });
+      initialState.lists = initialLists;
 
-    const newState = reducer(initialState, createListAction);
-    expect(newState).toEqual({
-      ...initialState,
-      lists: expectedLists,
-      error: null,
-      saveListStatus: ListStatusMode.Done,
-      isSpinnerVisible: false,
+      const newState = reducer(initialState, createListAction);
+      expect(newState).toEqual({
+        ...initialState,
+        lists: expectedLists,
+        error: null,
+        saveListStatus: ListStatusMode.Done,
+        isSpinnerVisible: false,
+      });
+    });
+
+    it('should add child list', () => {
+      const initialLists = [
+        { id: '1', description: 'List1', parentId: null, hasChildren: false }
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '1', description: 'List1', parentId: null, hasChildren: true },
+        { id: '2', description: 'List2', parentId: '1',  hasChildren: false },
+      ] as ContentList[];
+      const createListAction = AssembliesActions.createListSuccess({
+        categories: mockCategories,
+        newList: { id: '2', description: 'List2', parentId: '1', hasChildren: false } as ContentList,
+      });
+      initialState.lists = initialLists;
+
+      const newState = reducer(initialState, createListAction);
+      expect(newState).toEqual({
+        ...initialState,
+        lists: expectedLists,
+        error: null,
+        saveListStatus: ListStatusMode.Done,
+        isSpinnerVisible: false,
+      });
     });
   });
 
@@ -225,36 +267,96 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('deleteListSuccess - should unload deleted list and all its children from state and update selectedLists', () => {
-    const initialLists = [
-      { id: '123', description: 'ParentList1', parentId: '0' },
-      { id: '1234', description: 'ParentList2', parentId: '0' },
-      { id: '12345', description: 'ParentList3', parentId: '0' },
-      { id: '956', description: 'ChildList1', parentId: '123' },
-      { id: '9563', description: 'ChildList6', parentId: '123' },
-      { id: '9875', description: 'ChildList3', parentId: '123' },
-      { id: '456', description: 'ChildList1', parentId: '12345' },
-      { id: '2587', description: 'ChildList2', parentId: '123' },
-      { id: '75321', description: 'ChildList4', parentId: '2587' },
-    ] as ContentList[];
-    const expectedLists = [
-      { id: '1234', description: 'ParentList2', parentId: '0' },
-      { id: '12345', description: 'ParentList3', parentId: '0' },
-      { id: '456', description: 'ChildList1', parentId: '12345' },
-    ] as ContentList[];
-    initialState.lists = initialLists;
-    const state = Object.freeze({ ...initialState });
+  describe('deleteListSuccess', () => {
+    it('should unload deleted list and all its children from state and update selectedLists', () => {
+      const initialLists = [
+        { id: '1', description: 'ParentList1', parentId: '0', hasChildren: true },
+        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+        { id: '3', description: 'ParentList3', parentId: '0', hasChildren: true },
+        { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
+        { id: '1-6', description: 'ChildList1-6', parentId: '1', hasChildren: false },
+        { id: '1-3', description: 'ChildList1-3', parentId: '1', hasChildren: false },
+        { id: '3-1', description: 'ChildList3-1', parentId: '3', hasChildren: false },
+        { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
+        { id: '1-4', description: 'ChildList1-4', parentId: '1', hasChildren: false },
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+        { id: '3', description: 'ParentList3', parentId: '0', hasChildren: true },
+        { id: '3-1', description: 'ChildList3-1', parentId: '3', hasChildren: false },
+      ] as ContentList[];
+      initialState.lists = initialLists;
+      const state = Object.freeze({ ...initialState });
 
-    const deleteListAction = AssembliesActions.deleteListSuccess({
-      listId: '123',
+      const deleteListAction = AssembliesActions.deleteListSuccess({
+        listId: '1',
+      });
+
+      const newState = reducer(state, deleteListAction);
+      expect(newState).toEqual({
+        ...state,
+        lists: expectedLists,
+        selectedAssembly: null,
+        selectedList: undefined,
+      });
     });
 
-    const newState = reducer(state, deleteListAction);
-    expect(newState).toEqual({
-      ...state,
-      lists: expectedLists,
-      selectedAssembly: null,
-      selectedList: undefined,
+    it('deleteListSuccess - should not set hasChildren to false if only one of the child is deleted', () => {
+      const initialLists = [
+        { id: '1', description: 'ParentList1', parentId: null, hasChildren: true },
+        { id: '2', description: 'ParentList2', parentId: null, hasChildren: true },
+        { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
+        { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
+        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '1', description: 'ParentList1', parentId: null, hasChildren: true },
+        { id: '2', description: 'ParentList2', parentId: null, hasChildren: true },
+        { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
+        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+      ]
+      initialState.lists = initialLists;
+      const state = Object.freeze({ ...initialState });
+
+      const deleteListAction = AssembliesActions.deleteListSuccess({
+        listId: '1-1',
+      });
+
+      const newState = reducer(state, deleteListAction);
+      expect(newState).toEqual({
+        ...state,
+        lists: expectedLists,
+        selectedAssembly: null,
+        selectedList: undefined,
+      });
+    });
+
+    it('deleteListSuccess - should set hasChildren to false if the last child is deleted', () => {
+      const initialLists = [
+        { id: '1', description: 'ParentList1', parentId: '0', hasChildren: true },
+        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+        { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
+        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '1', description: 'ParentList1', parentId: '0', hasChildren: false },
+        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+      ]
+      initialState.lists = initialLists;
+      const state = Object.freeze({ ...initialState });
+
+      const deleteListAction = AssembliesActions.deleteListSuccess({
+        listId: '1-1',
+      });
+
+      const newState = reducer(state, deleteListAction);
+      expect(newState).toEqual({
+        ...state,
+        lists: expectedLists,
+        selectedAssembly: null,
+        selectedList: undefined,
+      });
     });
   });
 
@@ -360,8 +462,8 @@ describe('Assemblies Reducer', () => {
       const createAssemblyAction = AssembliesActions.createAssembly();
       initialState.selectedAssembly = {
         id: '1',
-        createdDate: new Date(),
-        modifiedDate: new Date(),
+        created: new Date(),
+        modified: new Date(),
         description: 'name',
       };
       initialState.assemblyItems = [

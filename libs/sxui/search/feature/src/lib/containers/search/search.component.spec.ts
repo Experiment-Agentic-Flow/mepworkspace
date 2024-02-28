@@ -145,12 +145,12 @@ describe('SearchComponent', () => {
       Size: item.size,
       CrossReferences: [
         {
-          Source: 'CatalogNumber',
-          Identifier: 'Catalog',
+          source: 'CatalogNumber',
+          identifier: 'Catalog',
         },
         {
-          Source: 'Topaz',
-          Identifier: '123',
+          source: 'Topaz',
+          identifier: '123',
         },
       ],
     });
@@ -191,12 +191,12 @@ describe('SearchComponent', () => {
       Size: item.size,
       CrossReferences: [
         {
-          Source: 'CatalogNumber',
-          Identifier: 'Catalog',
+          source: 'CatalogNumber',
+          identifier: 'Catalog',
         },
         {
-          Source: 'Topaz',
-          Identifier: '123',
+          source: 'Topaz',
+          identifier: '123',
         },
       ],
     } as BomLineInterface;
@@ -305,13 +305,13 @@ describe('SearchComponent', () => {
       Size: 'Size',
       CrossReferences: [
         {
-          Source: 'Catalog',
-          Identifier: '123',
+          source: 'Catalog',
+          identifier: '123',
         },
         {
-          Source: 'Topaz',
-          Identifier: '123',
-        },
+          source: 'Topaz',
+          identifier: '123',
+        }
       ],
     } as BomLineInterface;
 
@@ -340,12 +340,12 @@ describe('SearchComponent', () => {
       Size: item.size,
       CrossReferences: [
         {
-          Source: 'CatalogNumber',
-          Identifier: 'Catalog',
+          source: 'CatalogNumber',
+          identifier: 'Catalog',
         },
         {
-          Source: 'Topaz',
-          Identifier: '123',
+          source: 'Topaz',
+          identifier: '123',
         },
       ],
     } as BomLineInterface;

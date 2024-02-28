@@ -34,6 +34,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     estimatesFacadeStub = MockService(EstimatesFacade, {
       selectedEstimateId$: EMPTY,
+      selectedEstimateProjectId$: EMPTY,
     });
 
     drawingsFacadeStub = MockService(DrawingsFacade, {
@@ -57,6 +58,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     modelsFacade = MockService(ModelsFacade, {
       models$: EMPTY,
+      model3DProperties$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -193,6 +195,16 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.activeDrawingId$.subscribe((id) => (result = id));
 
     expect(result).toEqual('d-1');
+  });
+
+  it('should set selectedEstimateId$ with the selectedEstimateId$ from EstimatesFacade', () => {
+    estimatesFacadeStub.selectedEstimateId$ = of('e-1');
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    let result = '';
+    service.selectedEstimateId$.subscribe((id) => (result = id));
+
+    expect(result).toEqual('e-1');
   });
 
   it('should set isAnnotationGroupDeleted$ from AnnotationsFacade', () => {
@@ -337,6 +349,38 @@ describe('QuantityTakeoffFeatureStateService', () => {
       ];
       let result = service.getAllDocumentNames();
       expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('model3DProperties', () => {
+    it('should set model3DProperties$ with the model3DProperties$ from ModelsFacade', () => {
+      modelsFacade.model3DProperties$ = of(['property1', 'property2']);
+      const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+      let result: string[];
+      service.model3DProperties$.subscribe((properties) => (result = properties));
+      expect(result).toEqual(['property1', 'property2']);
+    });
+    it('should set selectedEstimateId with the selectedEstimateId from EstimatesFacade', () => {
+      estimatesFacadeStub.selectedEstimateId$ = of('e-1');
+      const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+      let result = '';
+      const loadModelsSpy = spyOn(modelsFacade, 'loadModels');
+      service.selectedEstimateId$.subscribe((id) => (result = id));
+      expect(result).toEqual('e-1');
+    });
+    it('should call modelsFacade.loadModels when selectedEstimateId changes', () => {
+      // Arrange
+      const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+      const selectedEstimateId = 'e-1';
+      const loadModelsSpy = spyOn(modelsFacade, 'loadModels');
+
+      // Act
+      estimatesFacadeStub.selectedEstimateId$ = of('e-2');
+      service.selectedEstimateId = selectedEstimateId;
+      service.selectedEstimateId$.subscribe(() => {
+        // Assert
+        expect(loadModelsSpy).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });
