@@ -64,7 +64,7 @@ export class CircleAnnotationTool extends AnnotationTool {
       const radius = Math.abs(this.mouseStartCoord.x - coords.x);
       Calculate.setCircleDimensions(this.circle, radius);
 
-      Utilities.displayAreaAndPerimeter(this.circle);
+      this.utilities.displayAreaAndPerimeter(this.circle);
       this.utilities.setObjectSpecialStyle(this.circle);
       this.circle.setCoords();
       this.canvas.requestRenderAll();

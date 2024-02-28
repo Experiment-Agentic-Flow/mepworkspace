@@ -192,4 +192,17 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.deleteModel({ model }));
     });
   });
+
+  describe('model3DProperties$', () => {
+    it('should fetch the model3DProperties from state', () => {
+      const expectedModelProperties = ['property1', 'property2'];
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DProperties, expectedModelProperties);
+      const subject = TestBed.inject(ModelsFacade);
+      let actualModelProperties;
+      subject.model3DProperties$.subscribe((properties) => (actualModelProperties = properties));
+
+      expect(actualModelProperties).toEqual(expectedModelProperties);
+    });
+  });
 });

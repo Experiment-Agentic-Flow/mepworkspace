@@ -20,6 +20,8 @@ export class GlobalConstants {
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
     public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Setting";
+    public static ADD_FAMILY_INFORMATION_DIALOG: string = "Add Family Information";
+    public static ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG: string = "Add Family Information With Diagram";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -58,6 +60,8 @@ export class GlobalConstants {
     public static SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "SaveAnnotationSettingsInfo";
     public static GET_DISPLAY_UNITS_METHOD_NAME: string = "GetDisplayUnits";
     public static GET_TAG_LOCATION_PATH_METHOD_NAME: string = "GetTagLocationPath";
+    public static IS_CURRENT_SELECTION_VALID_METHOD_NAME: string = "IsCurrentSelectionValid";
+    public static APPLY_DATA_METHOD_NAME: string = "ApplyData";
 
     // cable tray data selections from local storage
     public static CABLE_TRAY_SIZE_DATA_SELECTION_NAME = 'cableTraySizeDataSelection';
@@ -142,6 +146,12 @@ export class GlobalConstants {
     public static ELEVATION_FITTINGS_LOCATION_LABEL: string = "Fittings Elevation Tag Location";
     public static ITEM_NUMBER_FITTINGS_LOCATION_LABEL: string = "Fittings Item Number Tag Location";
     public static SPOOL_FITTINGS_LOCATION_LABEL: string = "Fittings Spool Tag Location";
+
+    // annotation settings messages
+    public static APPLY_DATA_SUCCESS: string = "Annotation Applied successfully.";
+    public static PLEASE_SELECT_ONE_ELEMENT: string = "Please select at least one element.";
+    public static VIEW_3D_UNLOCKED: string = "3D View is unlocked.";
+    public static SELECTED_TAG_WRONG_CATEGORY: string = "Selected Tag is not of the Correct Category.";
     //#endregion
 
     // add to system messages 
@@ -282,5 +292,8 @@ export const dialogMap = new Map<string, string>([
     ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
     ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG],
     ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
-    ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG]
+    ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
+    ["add-family-information-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_DIALOG],
+    ["add-family-information-with-diagram-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG]
+
 ])
