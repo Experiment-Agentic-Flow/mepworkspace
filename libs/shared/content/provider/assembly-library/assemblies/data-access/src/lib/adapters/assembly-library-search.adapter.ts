@@ -1,4 +1,4 @@
-import { Observable, throwError } from 'rxjs';
+import { Observable, forkJoin, throwError } from 'rxjs';
 import {
   ContentSearchAdapter,
   PagedSearchParams,
@@ -25,7 +25,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private rootFolderPath: string
+    private rootFolderPath: string | string[]
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
@@ -67,22 +67,34 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     return this.assemblyLibrarySearchService.getRootFolders(this.rootFolderPath).pipe(
-      switchMap((rootFolders) =>
-        this.assemblyLibrarySearchService.getFoldersByParentId(rootFolders[0].id).pipe(
-          map((folders) =>
-            folders.map(
-              (folder) =>
-                ({
-                  id: Guid.create().toString(),
-                  filterHeading: folder.name,
-                  filterKey: folder.id,
-                  filterValue: folder.path,
-                  hasChildren: true,
-                } as SearchFilterCategory)
+      switchMap((rootFolders) => {
+        const filterCategories$ = rootFolders
+          .map((rootFolder) =>
+            this.assemblyLibrarySearchService.getFoldersByParentId(rootFolder.id).pipe(
+              map((folders) =>
+                folders.map(
+                  (folder) =>
+                    ({
+                      id: Guid.create().toString(),
+                      filterHeading: folder.name,
+                      filterKey: folder.id,
+                      filterValue: folder.path,
+                      hasChildren: true,
+                    } as SearchFilterCategory)
+                )
+              )
             )
+          );
+
+        return forkJoin(filterCategories$).pipe(
+          map((filterCategories) =>
+            filterCategories.reduce((acc, category) => {
+              acc.push(...category);
+              return acc;
+            }, [])
           )
-        )
-      )
+        );
+      })
     );
   }
 
