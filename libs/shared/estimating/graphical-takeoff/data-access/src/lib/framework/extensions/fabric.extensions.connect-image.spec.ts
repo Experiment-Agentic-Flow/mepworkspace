@@ -6,7 +6,7 @@ import { FabricExtensionsConnectImage } from './fabric.extensions.connect-image'
 import { FabricExtensionsConnectImageCache } from './fabric.extensions.connect-image.cache';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 
-fdescribe('FabricExtensionsConnectImage', () => {
+describe('FabricExtensionsConnectImage', () => {
   let connectImageExtension: FabricExtensionsConnectImage;
   let connectImageCacheExtension: FabricExtensionsConnectImageCache;
 
