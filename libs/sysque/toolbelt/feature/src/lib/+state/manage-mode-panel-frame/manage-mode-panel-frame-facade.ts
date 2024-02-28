@@ -29,8 +29,8 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   executePasteFittingAction(replaceFitting: CopyPasteFittingStatusInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.ExecutePasteFittingLogic, [replaceFitting]);
   }
-  checkClearanceType(): boolean {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckClearanceType);
+  checkClearanceType(srcSystem:string, destSystem:string): boolean {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckClearanceType,[srcSystem,destSystem]);
   }
   checkIfAlreadyExistsInDestination(fitting: PasteFittingInfo): CopyPasteFittingStatusInfo[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfAlreadyExists, [fitting]);

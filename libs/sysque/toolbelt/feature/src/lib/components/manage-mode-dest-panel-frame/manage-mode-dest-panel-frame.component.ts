@@ -144,9 +144,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
   }
   removeFitting(item: Item) {
-    const index = this.pasteinfo.FItem.findIndex((i) => i.name === item.name);
+    const index = this.pasteinfo.FittingItems.findIndex((i) => i.name === item.name);
     if (index !== -1) {
-      this.pasteinfo.FItem.splice(index, 1);
+      this.pasteinfo.FittingItems.splice(index, 1);
       this.categoryScope.resetStyle(item, true);
       const srcCopied = this.facade.getLocalStorageUpdateForcopiedFitting();
       const srcCopiedIndex = srcCopied.findIndex((i) => i.name === item.name);
@@ -166,9 +166,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       fitting.isReplace = true;
     });
     list.forEach((fitting) => {
-      this.pasteinfo.FItem.filter(() => list.includes(fitting));
+      this.pasteinfo.FittingItems.filter(() => list.includes(fitting));
     });
-    this.pasteinfo.FItem.forEach((fitting) => {
+    this.pasteinfo.FittingItems.forEach((fitting) => {
       if (this.state.fittingList.findIndex((i) => i.name === fitting.name) === -1) {
         this.state.fittingList.push(fitting);
       }
@@ -212,7 +212,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
     );
     if (result) {
-      const response = this.facade.checkClearanceType();
+      const response = this.facade.checkClearanceType(this.sourceState.selectedSystem,this.state.selectedSystem);
       if (!response) {
         this.warningTitle = 'Cannot Paste in different type trays...';
         this.warnigmsg = 'Clearance and non-Clearance type fittings/tray cannot be in the same system.';
@@ -224,11 +224,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
    getSelectedInformation() {
+    debugger;
     this.pasteinfo.SrcSystemName = this.sourceState.selectedSystem;
     this.pasteinfo.DestSystemName = this.state.selectedSystem;
     this.pasteinfo.SrcCategory = this.sourceState.selectedCategory;
     this.pasteinfo.DestCategory = this.state.selectedCategory;
-    this.pasteinfo.FItem = this.facade.getLocalStorageUpdateForcopiedFitting();
+    this.pasteinfo.FittingItems = this.facade.getLocalStorageUpdateForcopiedFitting();
   }
 
    IfNotCustomeContent() {

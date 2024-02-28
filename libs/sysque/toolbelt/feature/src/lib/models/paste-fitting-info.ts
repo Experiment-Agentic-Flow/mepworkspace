@@ -10,7 +10,7 @@ export class PasteFittingInfo
     DestSystemName: string;
     SrcCategory:string
     DestCategory:string
-    FItem:Item[]=[];
+    FittingItems:Item[]=[];
     Replace:boolean;
     ReplaceAll:boolean;
 }
