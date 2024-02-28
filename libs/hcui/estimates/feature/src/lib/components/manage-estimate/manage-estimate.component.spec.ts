@@ -2852,8 +2852,8 @@ describe('ManageEstimateComponent', () => {
     });
 
     [
-      { selectedEstimate: <any>undefined },
-      { selectedEstimate: <any>null },
+      { selectedEstimate: undefined },
+      { selectedEstimate: null },
       { selectedEstimate: <any>{ id: undefined } },
       { selectedEstimate: <any>{ id: null } },
     ].forEach((testData) => {
