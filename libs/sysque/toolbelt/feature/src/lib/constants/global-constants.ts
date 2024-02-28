@@ -33,9 +33,10 @@ export class GlobalConstants {
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
-    public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
-    public static DOCKABLE_CIRCUIT: string =  'dockableCircuit'
+    public static PANEL_DATA_RESPONSE: string = 'applyPanelDataResponse';
+    public static DOCKABLE_CIRCUIT: string = 'dockableCircuit';
     public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
+    public static CONFIGURATION_LOCATION: string = 'configurationLocation';
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
@@ -221,6 +222,7 @@ export class GlobalConstants {
     public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
     public static EnableDisableFitting: string = 'EnableDisableFitting'
     public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
+    public static GetConfigurationLocation: string = 'GetConfigurationLocationPath'
     public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
     public static OnApplyShortcutsClick: string = 'OnApplyShortcutsClick'
     public static LoadSystemModifiersKeys: string = 'LoadSystemModifiersKeys'
