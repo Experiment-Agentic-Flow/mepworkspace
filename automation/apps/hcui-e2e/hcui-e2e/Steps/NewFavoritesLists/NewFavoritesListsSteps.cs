@@ -84,7 +84,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [Then(@"all the lists are deleted")]
     public void ThenAllTheListsAreDeleted()
     {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListDeleted(favoritesListsData[1]));
+      _newFavoritesListsHelper.CheckFavoritesListDeleted();
     }
 
     [Then(@"the Count based Item Library item  is displayed in the audit trail")]
@@ -120,16 +120,16 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [Then(@"the list is moved")]
     public void ThenTheListIsMoved()
     {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(secondFavoriteListName, 0));
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(secondFavoriteListName));
       _newFavoritesPage.ClickOnChevron();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(firstFavoriteListName, 1));
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(firstFavoriteListName, true));
     }
 
     [Then(@"the list is updated")]
     public void ThenTheListIsUpdated()
     {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(editedFavoriteListName, 0));
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(editedFavoriteListName));
     }
 
     [Then(@"the new favorite count based Trade Service item is displayed in the audit trail")]
@@ -153,7 +153,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [Then(@"the new list is created")]
     public void ThenTheNewListIsCreated()
     {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(firstFavoriteListName, 0));
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(firstFavoriteListName));
     }
 
     [When(@"the estimator choose to move the lists")]
@@ -174,7 +174,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [When(@"the estimator choose to remove a favorite Trade service item")]
     public void WhenTheEstimatorChooseToRemoveAFavoriteTradeServiceItem()
     {
-      _commonHelper.NavigateToAppropriateFavoritesPage(estimateLineItems[6]);
+      _commonHelper.NavigateToAppropriateFavoritesPage(estimateLineItems[10]);
       _newFavoritesListsHelper.CommonStepsToDeleteAnItem(toastMessageDataList[6]);
     }
 

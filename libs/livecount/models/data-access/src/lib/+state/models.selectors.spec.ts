@@ -72,4 +72,9 @@ describe('models selectors', () => {
     const results = ModelsQuery.getModel3DTakeoffItemsAdding(storeState);
     expect(results).toBe(true);
   });
+ it('getModel3DProperties() should return the model3DProperties', () => {
+    modelsState.properties = ['property1', 'property2', 'property3'];
+    const results = ModelsQuery.getModel3DProperties(storeState);
+    expect(results).toEqual(modelsState.properties);
+  });
 });
