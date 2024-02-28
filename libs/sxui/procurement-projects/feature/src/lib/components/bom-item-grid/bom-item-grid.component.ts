@@ -77,7 +77,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private canDeleteBomLines: BomItemDeleteModalEnum = BomItemDeleteModalEnum.Forbidden;
   assignProjectPopupVisible: boolean = false;
   manageProjectPopupVisible: boolean = false;
-  disabled: boolean = true;
+  isActionsMenuDisabled : boolean = true;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -815,7 +815,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private onSelectionChanged = (event) => {
     this.selectedRows$.next(event.selectedRowsData || []);
-    this.disabled = !(event.selectedRowsData?.length > 0 && event.selectedRowsData?.length <= GENERAL_CONSTANTS.LIMIT_ITEMS);
+    this.isActionsMenuDisabled = !(event.selectedRowsData?.length > 0 && event.selectedRowsData?.length <= GENERAL_CONSTANTS.LIMIT_ITEMS);
   };
 
   private onGetPricesClicked() {
