@@ -46,13 +46,15 @@
         "wallsOrPartitions" : "wanden of afscheidingen",
         "compliant": "Conform",
         "nonCompliant": "Niet-Conform",
+        "distance": "Afstand",
         "errors": {
             "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
             "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} m en {{max}} m zijn.",
             "soilThermalRes": "Thermisch weerstandsvermogen bodem moet tussen {{min}} K.m/W en {{max}} K.m/W zijn.",
             "overriddenDeratingFactor": "Overschreven {{deratingFactor}} moet tussen {{min}} en {{max}} zijn.",
             "temperature": "Temperatuur moet tussen {{min}} °C en {{max}} °C zijn.",
-            "depthOfLay": "Diepte van ligging moet tussen {{min}} m en {{max}} m zijn."
+            "depthOfLay": "Diepte van ligging moet tussen {{min}} m en {{max}} m zijn.",
+            "distance": "Afstand moet tussen {{min}} m en {{max}} m zijn."
         }
 
     },

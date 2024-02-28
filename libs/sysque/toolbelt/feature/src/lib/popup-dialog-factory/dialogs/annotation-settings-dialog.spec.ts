@@ -21,7 +21,7 @@ describe('AnnotationSettingsDialog', () => {
     it('should set the correct data for AnnotationSettingsInfo', () => {
         annotationSettingsDialog.create(sysquePopupConfig);
         const annotationSettingsInfo = sysquePopupConfig.data as AnnotationSettingsInfo;
-        expect(annotationSettingsInfo.applyButtonName).toEqual('Apply');
+        expect(annotationSettingsInfo.saveButtonName).toEqual('Save');
         expect(annotationSettingsInfo.applyToSelectionButtonName).toEqual('Apply to Selection');
         expect(annotationSettingsInfo.discardButtonName).toEqual('Discard');
     });

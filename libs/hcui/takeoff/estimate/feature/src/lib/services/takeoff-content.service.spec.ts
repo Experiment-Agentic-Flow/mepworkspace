@@ -178,6 +178,7 @@ describe('TakeoffContentService', () => {
           catalog: Catalog.Topaz,
           discountMultiplier: 1,
           itemType: 'item-type',
+          installationType: 'item-installation-type',
           laborHours: 0.03,
           laborValues: {
             [LaborUnits.NECANormal]: 5.0,
@@ -225,6 +226,7 @@ describe('TakeoffContentService', () => {
               itemDescription: 'item-description',
               itemId: 'item-id',
               itemType: 'item-type',
+              installationType: 'item-installation-type',
               labor: 0.03,
               laborValues: {
                 [LaborUnits.NECANormal]: 5.0,
