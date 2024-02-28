@@ -15,6 +15,7 @@ import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.comp
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
@@ -173,6 +174,20 @@ describe('HcuiAllEstimateGridComponent', () => {
     expect(component.isManageEstimatePopUpVisible).toBeFalsy();
   });
 
+  it('should set NO_PROJECT when project id is null for managedEstimate', () => {
+    const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: null } as Estimate;
+
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    estimatesFacade.managedEstimate$ = of(selectedEstimate);
+
+    initComponent();
+
+    expect(component.estimateViewModel).toEqual(selectedEstimate);
+    expect(component.projectId).not.toEqual(selectedEstimate.projectId);
+    expect(component.projectId).toEqual(NO_PROJECT);
+    expect(component.isManageEstimatePopUpVisible).toBeTruthy();
+  });
+  
   it('should provide a storage key for saving grid state that is unique to the user and all estimates grid', () => {
     const stateservice = TestBed.inject(StateService);
     stateservice.userId$ = of('user-id-1');
