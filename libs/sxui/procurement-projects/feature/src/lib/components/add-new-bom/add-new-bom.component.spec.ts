@@ -10,6 +10,7 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EMPTY, Subject, of } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('AddNewBomComponent', () => {
   let component: AddNewBomComponent;
@@ -26,6 +27,10 @@ describe('AddNewBomComponent', () => {
       isAddNewBomLinesFailure$: EMPTY,
       isAddNewBomLinesSuccess$: EMPTY,
       allUserProjects$: EMPTY,
+    });
+
+    const orderFacadeStub = MockService(OrdersFacade, {
+      addNewBreadcrumb: () => {}
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -50,6 +55,7 @@ describe('AddNewBomComponent', () => {
       declarations: [MockDirective(SpinnerDirective)],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: OrdersFacade, useFactory: () => orderFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
@@ -166,6 +172,7 @@ describe('AddNewBomComponent', () => {
   describe('onCreateClick', () => {
     let translocoService: TranslocoService;
     let projectsFacade: SxuiProjectsFacade;
+    let orderFacade: OrdersFacade;
     let toastService: MepToastService;
     let isAddNewBomFailure: Subject<any>;
     let isAddNewBomSuccess: Subject<any>;
@@ -185,6 +192,9 @@ describe('AddNewBomComponent', () => {
       spyOn(projectsFacade, 'addNewBom');
       spyOn(projectsFacade, 'addNewBomLines');
       spyOn(projectsFacade, 'deleteBom');
+
+      orderFacade = TestBed.inject(OrdersFacade);
+      spyOn(orderFacade, "addNewBreadcrumb");
 
       projectsFacade.isAddNewBomFailure$ = isAddNewBomFailure.asObservable();
       projectsFacade.isAddNewBomSuccess$ = isAddNewBomSuccess.asObservable();
@@ -273,6 +283,16 @@ describe('AddNewBomComponent', () => {
       expect(component.cancelEvent.emit).not.toHaveBeenCalled();
       expect(component.createEvent.emit).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith('The bom-name was created', null, 4000);
+    });
+
+    it('should add the new bom to breadcrumb when it was succsfully created', () => {
+      fixture.detectChanges();
+      component.onCreateClick();
+
+      isAddNewBomSuccess.next(true);
+      isAddNewBomLinesSuccess.next(true);
+
+      expect(orderFacade.addNewBreadcrumb).toHaveBeenCalledWith({ id: 'newBom', name: 'bom-name', path: 'bom/undefined' });
     });
   });
 });
