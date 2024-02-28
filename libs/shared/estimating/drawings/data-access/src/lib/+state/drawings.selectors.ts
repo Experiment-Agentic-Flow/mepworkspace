@@ -131,12 +131,6 @@ const getSuggestedScale = createSelector(getScales, getCalibratedDrawingScale, (
 });
 
 const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
-
-// Conversion Serverless
-const getPendingConversions = createSelector(getDrawingsState, (state: DrawingsState) => state.pendingConversions);
-
-const getConversionResults = createSelector(getDrawingsState, (state: DrawingsState) => state.conversionResults);
-
 const getBusy = createSelector(getDrawingsState, (state) => state.busy);
 
 const getIsDrawingSwapComplete = createSelector(getDrawingsState, (state) => state.isDrawingSwapComplete);
@@ -231,10 +225,6 @@ export const drawingsQuery = {
   getIsDrawingSwapError,
   getLoadDrawingsWithAnnotationsSuccess,
   getActiveSort,
-
-  // Conversion Serverless
-  getPendingConversions,
-  getConversionResults,
 
   getSelectedDrawingIds,
   getAllCalibratedDrawingScales,
