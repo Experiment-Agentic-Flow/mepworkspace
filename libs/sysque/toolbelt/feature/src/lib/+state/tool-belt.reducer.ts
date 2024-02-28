@@ -3,7 +3,7 @@ import {  InitializeHangerSpecificationsSuccess,  InitializeRootPathSuccess,  In
   ShowSysquePopupAction,  UpdateSystemInfoSuccess,  UpdateRootPathSuccess,  getCategoryListActionSuccess,  getFittingsListActionSuccess,
   setAddFittingModeAction,  setManageModeAction,  initializeProjectListSuccess,  initializeWireFillListSuccess,  getProcessFittingStatusSuccess,
   checkPanelSystemSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  GetHangerAndClearanceValuesSuccess,  updateIsClearanceSuccess,
-  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess,} from './toolbelt.actions';
+  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess, GetConfigurationLocationSuccess,} from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
@@ -46,6 +46,7 @@ export interface ToolBeltState {
   updatedIsOnlyFitting: BooleanObject;
   updated: BooleanObject;
   invalidShortcut: ElectricalSettingsReturnCodes;
+  configurationLocation: string;
 }
 
 export const initialState: ToolBeltState = {
@@ -75,7 +76,8 @@ export const initialState: ToolBeltState = {
   isClearanceUpdated: { value: false } as BooleanObject,
   updatedIsOnlyFitting: { value: false } as BooleanObject,
   updated: { value: false } as BooleanObject,
-  invalidShortcut: ElectricalSettingsReturnCodes.Success
+  invalidShortcut: ElectricalSettingsReturnCodes.Success,
+  configurationLocation: ''
 };
 
 export const toolbeltReducer = createReducer(
@@ -144,6 +146,7 @@ export const toolbeltReducer = createReducer(
       updateRootPath: action.updatedRootPath,
     };
   }),
+
   on(initializeProjectListSuccess, (state, action) => ({
     ...state,
     projectList: action.projectList,
@@ -198,4 +201,12 @@ export const toolbeltReducer = createReducer(
     ...state,
     invalidShortcut: action.invalidShortcut
   })),
+
+  on(GetConfigurationLocationSuccess, (state, action) => {
+    localStorage.setItem(GlobalConstants.CONFIGURATION_LOCATION, JSON.stringify(action.configurationLocation));
+    return {
+      ...state,
+      updateRootPath: action.configurationLocation,
+    };
+  }),
 );

@@ -4,8 +4,8 @@ export default jestConfigBuilder('shared/estimating/custom-assemblies-new/data-a
   coverageThreshold: {
     global: {
       statements: 94,
-      branches: 91,
-      functions: 91,
+      branches: 93,
+      functions: 92,
       lines: 94
     }
   },

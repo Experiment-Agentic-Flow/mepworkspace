@@ -1,0 +1,11 @@
+<div class="grid-container">
+  <div
+    id="bomsGridContainer"
+    class="mep-grid mep-grid-compact"
+    [mepSpinner]="isBusy"
+    mepSpinnerSize="medium"
+    mepSpinnerPosition="centre"
+  >
+    <mep-grid #allBomsGrid id="allBomsGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+  </div>
+</div>

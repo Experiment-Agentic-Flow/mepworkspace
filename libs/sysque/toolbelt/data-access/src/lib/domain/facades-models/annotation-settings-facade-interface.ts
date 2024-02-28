@@ -3,7 +3,7 @@
  */
 
 import { InjectionToken } from "@angular/core";
-import { Annotation, AnnotationSettings, DisplayUnit } from "libs/sysque/toolbelt/feature/src/lib/models/annotation-settings";
+import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit } from "libs/sysque/toolbelt/feature/src/lib/models/annotation-settings";
 import { Observable } from "rxjs";
 
 export interface IAnnotationSettingsFacade {
@@ -12,6 +12,9 @@ export interface IAnnotationSettingsFacade {
     getDisplayUnits(): void;
     getDisplayUnitsFromStore(): Observable<DisplayUnit>;
     getTagLocationPath(): Observable<string>;
+    isCurrentSelectionValid(): Observable<CurrentSelectionResult>;
+    getCurrentSelectionResult(): Observable<CurrentSelectionResult>;
+    applyData(selectedTab: AnnotationSettingsTabType): void;
 
     updateStorage(key: string, value: any): void;
     getConduitSettingsDataFromXml(): Annotation[];

@@ -402,7 +402,7 @@ describe('OrderDetailsComponent', () => {
         internalNotes: 'internal-notes-1',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
-        vendorCode: 'vendorCode',
+        vendorCode: undefined,
         supplier: 'supplier-name-1',
         deliveryMethod: DeliveryMethodEnum.Delivery
       },
@@ -522,7 +522,7 @@ describe('OrderDetailsComponent', () => {
         internalNotes: 'internal-notes-2',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
-        vendorCode: 'vendorCode',
+        vendorCode: undefined,
         supplier: 'Trimble Dev Testing - Distributor 4',
         deliveryMethod: DeliveryMethodEnum.Delivery
       },
@@ -588,7 +588,7 @@ describe('OrderDetailsComponent', () => {
         internalNotes: 'internal-notes-3',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
-        vendorCode: 'vendorCode',
+        vendorCode: undefined,
         supplier: 'Trimble Dev Testing - Distributor 3',
         deliveryMethod: DeliveryMethodEnum.Pickup
       },
@@ -596,16 +596,19 @@ describe('OrderDetailsComponent', () => {
     );
   });
 
-  it('should disable status after order is loaded if quote is draft and supplier is empty', () => {
+  it('should disable status after order is loaded if quote is draft and supplier is empty', fakeAsync(() => {
     const orderSubject = new Subject<OrderResponse>();
     const ordersFacade = TestBed.inject(OrdersFacade);
+    const stateService = TestBed.inject(StateService);
+
     ordersFacade.order$ = orderSubject.asObservable();
+    spyOn(stateService, 'loadRelationships');
+    stateService.relationships$ = of(mockRelaionships);
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
 
     component.tabs = getTabValues();
-
 
     fixture.detectChanges();
 
@@ -614,9 +617,10 @@ describe('OrderDetailsComponent', () => {
     component.supplierControl.setValue(null);
 
     isLoadOrderSuccessSubject$.next(true);
+    tick(100);
 
     expect(component.isStatusDisabled).toBeTruthy();
-  });
+  }));
 
   it('should emit order details changed event when the form is changed and is not pristine', () => {
     const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
@@ -1379,7 +1383,7 @@ describe('OrderDetailsComponent', () => {
           requiredByDate: expected.requiredByDate,
           internalNotes: expected.internalNotes,
           glCode: expected.erpSync.glCode,
-          vendorCode: expected.erpSync.vendorCode,
+          vendorCode: undefined,
           erpJobCode: expectedProject.procurement.erpJobCode,
           supplier: expected.supplierName,
           deliveryMethod: expected.deliveryMethod
@@ -1428,18 +1432,42 @@ describe('OrderDetailsComponent', () => {
       expect(component.supplierWasChanged).toEqual(true);
     });
 
-    it('should load contacts from state', () => {
+    it('should filter approved relationships', fakeAsync(() => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
       const stateServiceStub = spyOn(stateService, 'loadContacts');
+      spyOn(stateService, 'loadRelationships');
 
+      mockOrder.phaseType = PhaseTypeEnum.Quote;
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(mockContacts);
+      stateService.relationships$ = of(mockRelaionships);
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next(true);
+      tick(100);
+
+      expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
+      expect(component.relationships.length).toEqual(2);
+    }));
+
+    it('should load contacts from state', fakeAsync(() => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const stateService = TestBed.inject(StateService);
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+      const stateServiceStub = spyOn(stateService, 'loadContacts');
+      spyOn(stateService, 'loadRelationships');
+
+      ordersFacade.order$ = of(mockOrder);
+      stateService.contacts$ = of(mockContacts);
+      stateService.relationships$ = of(mockRelaionships);
+
+      fixture.detectChanges();
+      isLoadOrderSuccessSubject$.next(true);
+      tick(100);
 
       expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       expect(component.allContacts$).not.toBeNull();
@@ -1448,20 +1476,23 @@ describe('OrderDetailsComponent', () => {
         expect(result[0].email).toEqual('email-1');
         expect(result[1].email).toEqual('email-2');
       });
-    });
+    }));
 
-    it('should load contacts from state and to exclude contacts which are on form', () => {
+    it('should load contacts from state and to exclude contacts which are on form', fakeAsync(() => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
       const stateServiceStub = spyOn(stateService, 'loadContacts');
+      spyOn(stateService, 'loadRelationships');
 
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(mockContacts);
+      stateService.relationships$ = of(mockRelaionships);
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next(true);
+      tick(100);
 
       component.contactEmailsControl.setValue(['email-1']);
 
@@ -1471,27 +1502,29 @@ describe('OrderDetailsComponent', () => {
         expect(result.length).toEqual(1);
         expect(result[0].email).toEqual('email-2');
       });
-    });
+    }));
 
-    it('should set allContacts to empty list when no contact was found', () => {
+    it('should set allContacts to empty list when no contact was found', fakeAsync(() => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       const stateService = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
       const stateServiceStub = spyOn(stateService, 'loadContacts');
+      spyOn(stateService, 'loadRelationships');
 
       ordersFacade.order$ = of(mockOrder);
       stateService.contacts$ = of(null);
+      stateService.relationships$ = of(mockRelaionships);
 
       fixture.detectChanges();
       isLoadOrderSuccessSubject$.next(true);
-
+      tick(100);
 
       expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
       component.allContacts$.subscribe((result) => {
         expect(result).toEqual([]);
       });
-    });
+    }));
   });
 
   describe('Non Digital order >', () => {
@@ -2018,7 +2051,7 @@ describe('OrderDetailsComponent', () => {
               mockRelaionships.totalItems = mockRelaionships.totalPages = 2;
               stateService.relationships$ = of(mockRelaionships);
 
-              component.loadApprovedRelationships();
+              component.loadRelationships();
               tick(100);
 
               expect(component.relationships).not.toBeNull();
@@ -2032,7 +2065,7 @@ describe('OrderDetailsComponent', () => {
               spyOn(stateService, 'loadRelationships');
               stateService.relationships$ = of(mockRelaionships);
 
-              component.loadApprovedRelationships();
+              component.loadRelationships();
               tick(100);
 
               const supplierList = component.relationships;
@@ -2291,12 +2324,6 @@ describe('OrderDetailsComponent', () => {
         expect(glCode.disabled).toBeTruthy();
       });
 
-      it('should disable vendor code input', () => {
-        const vendorCode = fixture.debugElement.query(By.css(`input[name='vendorCode']`))
-          .nativeElement as HTMLInputElement;
-        expect(vendorCode.disabled).toBeTruthy();
-      });
-
       it('should disable internal notes input', () => {
         const internalNotes = fixture.debugElement.query(By.css(`textarea[name='internalNotes']`))
           .nativeElement as HTMLTextAreaElement;
@@ -2338,12 +2365,6 @@ describe('OrderDetailsComponent', () => {
       it('should disable gl code input', () => {
         const glCode = fixture.debugElement.query(By.css(`input[name='glCode']`)).nativeElement as HTMLInputElement;
         expect(glCode.disabled).toBeTruthy();
-      });
-
-      it('should disable vendor code input', () => {
-        const vendorCode = fixture.debugElement.query(By.css(`input[name='vendorCode']`))
-          .nativeElement as HTMLInputElement;
-        expect(vendorCode.disabled).toBeTruthy();
       });
 
       it('should disable interanal notes input', () => {
