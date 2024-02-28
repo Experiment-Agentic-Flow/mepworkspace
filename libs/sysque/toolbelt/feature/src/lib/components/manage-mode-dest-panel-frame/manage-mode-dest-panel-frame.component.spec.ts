@@ -22,133 +22,24 @@ describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
   let facade: any;
   let categoryScope: CategoryScopeComponent;
-  const fittingItem1: Item = {
-    description: 'Test Description',
-    angle: '45',
-    connectors: '2',
-    displayPosition: 'Test Position',
-    manufacturer: 'Test Manufacturer',
-    sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
-    shape: 'Test Shape',
-    serviceType: 'Test Service Type',
-    leadLength: '5',
-    bendRadius: '2',
-    id: '123',
-    isDefault: false,
-    image: '',
-    isDisabled: false,
-    tooltipItems: [],
-    lengthTooltip: '10',
-    name: 'Test Name',
-    fittingType: 'Elbow',
-    category: 'Test Category',
-    unit: '',
-    spacing: '',
-    distFromFittings: '',
-    distFromCouplings: '',
-    distFromBeam: '',
-    diameter: '',
-    depth: '',
-    width: '',
-    errorRodLength: '',
-    errorHangerColor: '',
-    rodDiameter: '',
-    noOverride: false,
-    tooltipVisible: true,
-    itemType: '',
-    isEditViewSettings: false,
-    isHanger: '',
-    isSysQueConnectOn: false,
-    offSetType: '',
-    bendType: '',
-    specId: '',
-    defaultFor: '',
-    position: ''
-  };
+  const fittingItem1: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',    id: '123',    isDefault: false,    image: '',
+    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',    unit: '',    spacing: '',    distFromFittings: '',
+    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',    rodDiameter: '',    noOverride: false,
+    tooltipVisible: true,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: ''  };
 
-  const fittingItem2: Item = {
-    description: 'Test Description',
-    angle: '45',
-    connectors: '2',
-    displayPosition: 'Test Position',
-    manufacturer: 'Test Manufacturer',
-    sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
-    shape: 'Test Shape',
-    serviceType: 'Test Service Type',
-    leadLength: '5',
-    bendRadius: '2',
-    id: '123',
-    isDefault: false,
-    image: '',
-    isDisabled: false,
-    tooltipItems: [],
-    lengthTooltip: '10',
-    name: 'Test Name',
-    fittingType: 'Elbow',
-    category: 'Test Category',
-    unit: '',
-    spacing: '',
-    distFromFittings: '',
-    distFromCouplings: '',
-    distFromBeam: '',
-    diameter: '',
-    depth: '',
-    width: '',
-    errorRodLength: '',
-    errorHangerColor: '',
-    rodDiameter: '',
-    noOverride: false,
-    tooltipVisible: false,
-    itemType: '',
-    isEditViewSettings: false,
-    isHanger: '',
-    isSysQueConnectOn: false,
-    offSetType: '',
-    bendType: '',
-    specId: '',
-    defaultFor: '',
-    position: ''
-  };
-  const destState: SysqueElectricalState = {
-    selectedSystem: 'System1', selectedCategory: 'Category1',
-    systemList: [],
-    categoryList: [],
-    fittingList: [],
-    checkBoxConfigs: [],
-    isHangerNeeded: false,
-    isCableTrayClearanceNeeded: false,
-    showCategoryList: false,
-    showAddFittingBtn: false,
-    isCableTrayClearance: false,
-    onlyFittingProcess: false,
-    processingEnabled: undefined,
-    showNonStandard: undefined,
-    cableTrayNumberText: [],
-    projectName: '',
-    projectAndPanelName: [],
-    wirefillSpec: ''
-  };
-  const sourceState: SysqueElectricalState = {
-    selectedSystem: 'System2', selectedCategory: 'Category2',
-    systemList: [],
-    categoryList: [],
-    fittingList: [],
-    checkBoxConfigs: [],
-    isHangerNeeded: false,
-    isCableTrayClearanceNeeded: false,
-    showCategoryList: false,
-    showAddFittingBtn: false,
-    isCableTrayClearance: false,
-    onlyFittingProcess: false,
-    processingEnabled: undefined,
-    showNonStandard: undefined,
-    cableTrayNumberText: [],
-    projectName: '',
-    projectAndPanelName: [],
-    wirefillSpec: ''
-  };
+  const fittingItem2: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',    serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',
+    id: '123',    isDefault: false,    image: '',    isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',
+    unit: '',    spacing: '',    distFromFittings: '',    distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',
+    errorHangerColor: '',    rodDiameter: '',    noOverride: false,    tooltipVisible: false,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,
+    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: ''  };
+  const destState: SysqueElectricalState = { selectedSystem: 'System1', selectedCategory: 'Category1',    systemList: [],    categoryList: [],    fittingList: [],    checkBoxConfigs: [],
+    isHangerNeeded: false,    isCableTrayClearanceNeeded: false,    showCategoryList: false,    showAddFittingBtn: false,    isCableTrayClearance: false,    onlyFittingProcess: false,
+    processingEnabled: undefined,    showNonStandard: undefined,    cableTrayNumberText: [],    projectName: '',    projectAndPanelName: [],    wirefillSpec: ''  };
+  const sourceState: SysqueElectricalState = { selectedSystem: 'System2', selectedCategory: 'Category2',    systemList: [],    categoryList: [],    fittingList: [],
+    checkBoxConfigs: [],    isHangerNeeded: false,    isCableTrayClearanceNeeded: false,    showCategoryList: false,    showAddFittingBtn: false,    isCableTrayClearance: false,
+    onlyFittingProcess: false,    processingEnabled: undefined,    showNonStandard: undefined,    cableTrayNumberText: [],    projectName: '',    projectAndPanelName: [],    wirefillSpec: ''  };
 
   beforeEach(() => {
     facade = {
@@ -706,28 +597,10 @@ it('should set the warning message and return false', () => {
 
 it('should return false and set warning message', () => {
   // Arrange
-  const sourceState: SysqueElectricalState = {
-    selectedSystem: 'System2',
-    selectedCategory: 'Category2',
-    systemList: [],
-    categoryList: [],
-    fittingList: [],
-    checkBoxConfigs: [],
-    isHangerNeeded: false,
-    isCableTrayClearanceNeeded: false,
-    showCategoryList: false,
-    showAddFittingBtn: false,
-    isCableTrayClearance: false,
-    onlyFittingProcess: false,
-    processingEnabled: undefined,
-    showNonStandard: undefined,
-    cableTrayNumberText: [],
-    projectName: '',
-    projectAndPanelName: [],
-    wirefillSpec: ''
-  };
-  const expectedWarningMsg =
-    "Fittings belongs to 'Category2' Tab, Please paste in 'Category2' Tab.";
+  const sourceState: SysqueElectricalState = {    selectedSystem: 'System2',    selectedCategory: 'Category2',    systemList: [],    categoryList: [],    fittingList: [],
+    checkBoxConfigs: [],    isHangerNeeded: false,    isCableTrayClearanceNeeded: false,    showCategoryList: false,    showAddFittingBtn: false,    isCableTrayClearance: false,
+    onlyFittingProcess: false,    processingEnabled: undefined,    showNonStandard: undefined,    cableTrayNumberText: [],    projectName: '',    projectAndPanelName: [],    wirefillSpec: ''  };
+  const expectedWarningMsg =   "Fittings belongs to 'Category2' Tab, Please paste in 'Category2' Tab.";
 
   // Act
   const result = component.IfPasteInDifferentCategory(sourceState);

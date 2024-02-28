@@ -59,6 +59,6 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     }
 
     getLocalStorageUpdateForCopiedFitting(): string[] {
-       return this.localStorageService.getStorage("copiedFitting");
+       return this.localStorageService.getStorage(GlobalConstants.CopiedFitting);
     }
 }
