@@ -8,7 +8,7 @@ import {
   InitializeRootPath, InitializeRootPathSuccess, initializeProjectListSuccess, initializeProjectList, initializeWireFillList, initializeWireFillListSuccess,
   getProcessFittingStatus, getProcessFittingStatusSuccess, checkPanelSystem, checkPanelSystemSuccess, InitializePanelList, InitializePanelListSuccess,
   getDockableCircuitListSuccess, getDockableCircuitList, updateIsClearance,
-  updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues,
+  updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues, GetConfigurationLocation, GetConfigurationLocationSuccess,
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
@@ -235,5 +235,16 @@ export class ToolbeltEffects {
           .checkInvalidShortcutsOnOpening()
           .pipe(map((data: ElectricalSettingsReturnCodes) => CheckInvalidShortcutsSuccess({ invalidShortcut: data }))))
     )
+  });
+
+  GetConfigurationLocation$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetConfigurationLocation),
+      concatMap(() =>
+        this.backendService
+          .getConfigurationLocation()
+          .pipe(map((data) => GetConfigurationLocationSuccess({ configurationLocation: data })))
+      )
+    );
   });
 }
