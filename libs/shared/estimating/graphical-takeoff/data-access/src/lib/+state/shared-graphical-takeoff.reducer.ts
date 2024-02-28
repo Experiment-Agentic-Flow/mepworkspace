@@ -15,6 +15,7 @@ export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphical
   error?: string | null; // last known error (if any)
   isMigratingCompanyStylesInProgress: boolean;
   showRenameCurrentDrawingForm: boolean;
+  showAddImageNoProjectPopup: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -30,6 +31,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     loaded: false,
     isMigratingCompanyStylesInProgress: false,
     showRenameCurrentDrawingForm: false,
+    showAddImageNoProjectPopup: false,
   });
 
 const reducer = createReducer(
@@ -50,6 +52,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleRenameCurrentDrawingForm, (state, action) => {
     return { ...state, showRenameCurrentDrawingForm: action.showRenameCurrentDrawingForm };
+  }),
+  on(SharedGraphicalTakeoffActions.toggleAddImageWithoutConnectPopup, (state, action) => {
+    return { ...state, showAddImageNoProjectPopup: action.showAddImageNoProjectPopup };
   })
 );
 
