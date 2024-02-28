@@ -69,7 +69,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     this.contentListGridFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
       this.selectedListId = list?.id;
-      this.isReadonlyContentList$.next(list?.isSeeded); // TODO: Create dedicated stream mapped from selectedList$
+      this.isReadonlyContentList$.next(list?.isSeeded);
       this.mepGrid?.dxGrid.instance.refresh();
     });
   }
@@ -96,7 +96,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       });
     };
 
-    // TODO: Create ticket to investigate how to better encapsulate toolbar configuration
+    // HON-25599: Improve encapsulation of toolbar configuration
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
