@@ -176,7 +176,7 @@ namespace sxui_e2e.Pages
     public void WaitUntilRowSelectedVisible() => WaitHelper.WaitUntilElementIsVisible(_byRowSelected);
 
     public void WaitUntilSendOrderToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendOrderToastSuccess);
-
+    public void WaitUntilSendOrderToastSuccessVisible() => WaitHelper.WaitUntilElementIsVisible(_bySendOrderToastSuccess);
     public void WaitUntilSendQuoteToastSuccessInVisible() => WaitHelper.WaitUntilElementIsInvisible(_bySendQuoteToastSuccess);
 
     public void WaitUntilToastInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastSuccess);

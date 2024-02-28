@@ -2,13 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
 import {  getFittingsListAction,  getCategoryListAction,  sendPopupRoutingAction,  initializeWireFillList,  initializeProjectList,
-  InitializePanelList,  checkPanelSystem,  getDockableCircuitList,  GetHangerAndClearanceValues,  updateIsHangerNeeded,  updateIsClearance,} from '../toolbelt.actions';
+  InitializePanelList,  checkPanelSystem,  getDockableCircuitList,  GetHangerAndClearanceValues,  updateIsHangerNeeded,  updateIsClearance, GetConfigurationLocation,} from '../toolbelt.actions';
 import { of } from 'rxjs';
 import {  selectCategories,  selectDockableCircuitList,  selectDockablePanelList,  selectDockableProjectList,  selectDockableWireSpecList,
   selectFittings,  selectSystemType,  selectDockableVariables,  selectHangerNeeded,  selectIsClearance,} from '../tool-belt.selector';
-import { LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
-import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
@@ -133,7 +132,6 @@ describe('SystemPanelFrameFacade', () => {
       isDefault: false,
       displayPosition: 'Position',
       image: '',
-      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: 'Fitting type',
@@ -168,7 +166,8 @@ describe('SystemPanelFrameFacade', () => {
       bendType: '',
       specId: '',
       defaultFor: '',
-      position: '5'
+      position: '5',
+      isDisabled: false
     };
 
     const result = facade.getTooltipItemInfo(item);
@@ -198,6 +197,12 @@ describe('SystemPanelFrameFacade', () => {
     facade.getWireFillList(projectName);
 
     expect(dispatchSpy).toHaveBeenCalledWith(initializeWireFillList({ projectName }));
+  });
+
+  it('should dispatch getConfigurationLocation action', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    facade.getConfigurationLocation();
+    expect(dispatchSpy).toHaveBeenCalledWith(GetConfigurationLocation());
   });
 
   it('should select wire fill list when selectWireFillList is called', (done) => {

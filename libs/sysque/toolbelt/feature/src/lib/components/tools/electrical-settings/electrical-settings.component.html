@@ -15,10 +15,16 @@
       <div class="keyboard-shortcuts">
         <div class="keyboard-shortcuts-content" *ngFor="let item of items">
           <label class="feature-shortcut">{{ item.optionMenu }}</label>
-
           <div [ngClass]="isApplyButtonClicked && isElementInvalid(item) ? 'error-visible' : 'error-hidden'">
             <span id="iconAlert" class="error-icon" (mouseover)="showErrorMessage(item)"> &#9888; </span>
-            <dx-tooltip target="#iconAlert" position="top" showEvent="mouseenter" position="top" hideEvent="mouseleave" [hideOnOutsideClick]="false">
+            <dx-tooltip
+              target="#iconAlert"
+              position="top"
+              showEvent="mouseenter"
+              position="top"
+              hideEvent="mouseleave"
+              [hideOnOutsideClick]="false"
+            >
               <div>{{ errorMessage }}</div>
             </dx-tooltip>
           </div>
@@ -99,20 +105,20 @@
           <input
             id="rotation-angle"
             type="number"
-            placeholder=""
-            value="fittingRotation"
+            [value]="fittingRotation !== null ? fittingRotation : ''"
             min="1"
             max="200"
+            step="0.0001"
             (input)="onFittingRotationChange($event)"
           />
           <label>SysQue Connect Size(inches)</label>
           <input
             id="connect-size"
             type="number"
-            value="connectSize"
-            placeholder=""
+            [value]="connectSize !== null ? connectSize : ''"
             min="1"
             max="200"
+            step="0.0001"
             (input)="onConnectSizeChange($event)"
           />
         </div>

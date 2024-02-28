@@ -19,6 +19,9 @@ import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { locale } from 'devextreme/localization';
 
 @Component({
   selector: 'mep-root',
@@ -42,7 +45,9 @@ export class AppComponent implements OnInit, OnDestroy {
     private projectsFacade: ProjectsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService,
+    private appSettingsFacade: ApplicationSettingsFacade,
   ) {
     const hub = {
       hubName: environment.notificationsSettings.notificationsHubName,
@@ -149,6 +154,17 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.logRocketService.initLogRocket();
     this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
+
+    this.appSettingsFacade.applicationSettings$
+      .pipe(
+        filter((companySettings) => companySettings != null && companySettings.region !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((companySettings) => {
+        const language = environment.regionLocales[companySettings.region] || 'en-US';
+        locale(language);
+        this.translocoLocaleService.setLocale(language);
+      });
   }
 
   private navigateAuxRoute(routePath: string) {

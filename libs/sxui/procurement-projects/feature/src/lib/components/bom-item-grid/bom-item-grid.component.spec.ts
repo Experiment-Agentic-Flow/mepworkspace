@@ -1,12 +1,12 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BomItemGridComponent } from './bom-item-grid.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -42,6 +42,7 @@ import { EditBomLineDialogComponent } from '../edit-bom-line-dialog/edit-bom-lin
 import { GENERAL_CONSTANTS } from '../../assets/constants/create-bom-constants';
 import { AssignProjectPopupComponent } from '../assign-project-dialog/assign-project-popup.component';
 import { DxTooltipModule } from 'devextreme-angular';
+import { CopyItemsDialogComponent } from '../copy-items-dialog/copy-items-dialog.component';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -51,6 +52,7 @@ describe('BomGridComponent', () => {
   let orderMock: any;
   let mockBomLine: BomLineResponse;
   let mockBomLines: Paginated<BomLineResponse>;
+  let paramsSubject: BehaviorSubject<any>;
 
   beforeEach(waitForAsync(() => {
     orderMock = {
@@ -136,6 +138,12 @@ describe('BomGridComponent', () => {
       getGridOptions: () => mockGridOptions(),
     });
 
+    paramsSubject = new BehaviorSubject<any>({});
+
+    const activatedRouteStub = {
+      params: paramsSubject.asObservable()
+    };
+
     const stateServiceStub = MockService(StateService, {
       applicationName: 'app-name',
       isCreateOrdersFailure$: EMPTY,
@@ -214,10 +222,12 @@ describe('BomGridComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(PricingStatusComponent),
         MockComponent(EditBomLineDialogComponent),
+        MockComponent(CopyItemsDialogComponent),
         MockComponent(AssignProjectPopupComponent)
       ],
       providers: [
         { provide: Router, useFactory: () => routerStub },
+        { provide: ActivatedRoute, useValue: activatedRouteStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: BomService, useFactory: () => bomServiceStub },
         { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
@@ -235,6 +245,7 @@ describe('BomGridComponent', () => {
     fixture = TestBed.createComponent(BomItemGridComponent);
     component = fixture.componentInstance;
     component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+    paramsSubject.next({ 'bomId': '1' });
     fixture.detectChanges();
   });
 
@@ -365,6 +376,40 @@ describe('BomGridComponent', () => {
           '2.00',
         ]);
       });
+    });
+  });
+
+  describe('CopyBtnClick', () => {
+    it('should set displayCopyDialog to true and call selectedBomLines', () => {
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const selectedBomLinesSpy = spyOn(projectsFacade, 'selectedBomLines');
+      
+      component.selectedRows$.next([{ id: 1, supplierName: 'supplier-name-1' }]);
+      component.copyBtnClick();
+
+      expect(component.displayCopyDialog).toEqual(true);
+      expect(selectedBomLinesSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('OnCloseCopyDialogPopup', () => {
+    it('should set displayCopyDialog to false', () => {
+      component.onCloseCopyDialogPopup(false);
+
+      expect(component.displayCopyDialog).toEqual(false);
+    });
+
+    it('should set displayCopyDialog to false and deselectAll items', () => {
+      component.mepGrid.dxGrid = {
+        instance: {
+          deselectAll: jasmine.createSpy('deselectAll'),
+        },
+      } as any;
+
+      component.onCloseCopyDialogPopup(true);
+
+      expect(component.displayCopyDialog).toEqual(false);
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
     });
   });
 
@@ -1420,7 +1465,7 @@ describe('BomGridComponent', () => {
       spyOn(projectsFacade, 'selectedBomLines');
 
       projectsFacade.selectedBom$ = of(<BomModel>{ id: '123', name: 'bom-name-1' });
-      projectsFacade.selectedBomLines$ = of(['id-1']);
+      projectsFacade.selectedBomLines$ = of([{ id: 'id-1'}] as BomLineResponse[]);;
 
       fixture = TestBed.createComponent(BomItemGridComponent);
       component = fixture.componentInstance;
@@ -2457,6 +2502,35 @@ describe('BomGridComponent', () => {
       );
     });
 
+    it('should show disable tooltip text from translocoService for more actions button if no row selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      component.selectedRows$.next([]);
+
+      component.getMoreActionsBtnTooltip();
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.moreActionsButton.noItemSelected'
+      );
+    });
+
+    it('should show disable tooltip text from translocoService for more actions button if are selected more then 100 items', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      let selectedRows = [];
+
+      for(let index = 0; index < 101; index++) {
+        selectedRows.push({id: `id-${index}`});
+      }
+
+      component.selectedRows$.next(selectedRows);
+      component.getMoreActionsBtnTooltip();
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.moreActionsButton.moreThenMax'
+      );
+    });
+
     it('should create order with data stored on sessionStorage', () => {
       const selectedRowsData: any[] = [
         {
@@ -3103,7 +3177,7 @@ describe('BomGridComponent', () => {
       spyOn(projectsFacade, 'loadBomLinesBatch');
 
       projectsFacade.bomLines$ = of(mockBomLines);
-      projectsFacade.selectedBomLines$ = of(['id-1', 'id-2']);
+      projectsFacade.selectedBomLines$ = of([{ id: 'id-1'}, {id: 'id-2'}] as BomLineResponse[]);;
       projectsFacade.isLoadBomLinesBatchSuccess$ = isLoadBomLinesBatchSuccessSubject.asObservable();
       projectsFacade.isLoadBomLinesBatchFailure$ = isLoadBomLinesBatchFailureSubject.asObservable();
     });
