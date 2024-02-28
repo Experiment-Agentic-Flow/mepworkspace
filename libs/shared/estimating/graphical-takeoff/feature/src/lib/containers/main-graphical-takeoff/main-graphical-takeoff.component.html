@@ -477,3 +477,10 @@
 ></mep-snackbar>
 
 <mep-add-image [isOpen]="isOpenFilesBrowser" (onClose)="isOpenFilesBrowser = false"></mep-add-image>
+
+<mep-add-image-without-connect
+  [isOpen]="isAddImageNoProjectPopupVisible$ | async"
+  (close)="onCloseAddImageNoProjectPopup()"
+></mep-add-image-without-connect>
+
+

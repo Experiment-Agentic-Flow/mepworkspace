@@ -20,8 +20,14 @@ export class SharedGraphicalTakeoffFacade {
 
   showRenameCurrentDrawingForm$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowRenameCurrentDrawingForm);
 
+  showAddImageNoProjectPopup$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup);
+
   toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm));
+  }
+
+  toggleAddImageWithoutConnectPopup(showAddImageNoProjectPopup: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageWithoutConnectPopup(showAddImageNoProjectPopup));
   }
 
   constructor(private readonly store: Store) {}

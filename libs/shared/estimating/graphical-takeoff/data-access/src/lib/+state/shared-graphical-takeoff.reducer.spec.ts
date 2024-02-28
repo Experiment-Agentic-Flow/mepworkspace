@@ -81,4 +81,13 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
     expect(result.showRenameCurrentDrawingForm).toBe(true);
   });
+
+  it('toggleAddImageWithoutConnectPopup should set showAddImageNoProjectPopup to true', () => {
+    const action = SharedGraphicalTakeoffActions.toggleAddImageWithoutConnectPopup(true);
+
+    const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+    
+    expect(result.showAddImageNoProjectPopup).toBe(true);
+  });
+
 });

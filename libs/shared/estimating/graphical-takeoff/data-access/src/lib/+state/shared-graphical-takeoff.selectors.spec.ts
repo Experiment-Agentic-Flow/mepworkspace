@@ -32,6 +32,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           loaded: true,
           isMigratingCompanyStylesInProgress: true,
           showRenameCurrentDrawingForm: true,
+          showAddImageNoProjectPopup: true,
         }
       ),
     };
@@ -68,5 +69,9 @@ describe('SharedGraphicalTakeoff Selectors', () => {
       const result = SharedGraphicalTakeoffSelectors.getShowRenameCurrentDrawingForm(state);
       expect(result).toBe(true);
     });
+  });
+  it('getShowAddImageNoProjectPopup() should return showAddImageNoProjectPopup value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup(state);
+    expect(result).toBe(true);
   });
 });
