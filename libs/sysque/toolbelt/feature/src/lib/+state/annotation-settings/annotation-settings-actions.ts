@@ -4,7 +4,7 @@
 
 import { createAction, props } from "@ngrx/store";
 import { AnnotationSettingsActionsNames } from "./annotation-settings-action-names";
-import { AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
+import { AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit } from "../../models/annotation-settings";
 
 export const GetAnnotationSettingsFromXMLFile = createAction(
     AnnotationSettingsActionsNames.GetAnnotationSettingsFromXMLFile()
@@ -43,3 +43,21 @@ export const GetTagLocationPathSuccess = createAction(
     props<{ response: string }>()
 );
 
+export const IsCurrentSelectionValid = createAction(
+    AnnotationSettingsActionsNames.IsCurrentSelectionValid()
+);
+
+export const IsCurrentSelectionValidSuccess = createAction(
+    AnnotationSettingsActionsNames.IsCurrentSelectionValidSuccess(),
+    props<{ response: CurrentSelectionResult }>()
+);
+
+export const ApplyData = createAction(
+    AnnotationSettingsActionsNames.ApplyData(),
+    props<{ selectedTab: AnnotationSettingsTabType}>()
+);
+
+export const ApplyDataSuccess = createAction(
+    AnnotationSettingsActionsNames.ApplyDataSuccess(),
+    props<{ response: string }>()
+);

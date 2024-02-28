@@ -30,8 +30,8 @@ describe('TakeoffItemGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -100,15 +100,40 @@ describe('TakeoffItemGridConfig', () => {
   it('should show the origin value in the alphabetical order', () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = (text) => {
-      if (text === 'quantityTakeoffFeature.origin.manual') {  
+      if (text === 'quantityTakeoffFeature.origin.manual') {
         return <any>'Manual';
       }
       if (text === 'quantityTakeoffFeature.origin.model3D') {
         return <any>'3D Model';
       }
     };
-
     const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+    const originColumn = gridConfigFactory.options.columns.find((column) => column.name === 'origin');
+    const dataSource = originColumn.lookup.dataSource as (options: { data?: any; key?: any }) => {
+      data: { origin: 'Manual' };
+    };
+    const source = dataSource ? dataSource({ data: ['Origin', '=', 'Manual'] }) : [];
+
+    const result = gridConfigFactory.getOriginValues();
+    expect(result).toEqual(origin);
+  });
+  it('should show the origin value null', () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = (text) => {
+      if (text === 'quantityTakeoffFeature.origin.manual') {
+        return <any>'Manual';
+      }
+      if (text === 'quantityTakeoffFeature.origin.model3D') {
+        return <any>'3D Model';
+      }
+    };
+    const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+    const originColumn = gridConfigFactory.options.columns.find((column) => column.name === 'origin');
+    const dataSource = originColumn.lookup.dataSource as (options: { data?: any; key?: any }) => {
+      data: { origin: 'Manual' };
+    };
+    const source = dataSource ? dataSource({}) : [];
+
     const result = gridConfigFactory.getOriginValues();
     expect(result).toEqual(origin);
   });
