@@ -105,20 +105,20 @@
           <input
             id="rotation-angle"
             type="number"
-            [(ngModel)]="fittingRotation"
+            [value]="fittingRotation !== null ? fittingRotation : ''"
             min="1"
             max="200"
-            step="0.1"
+            step="0.0001"
             (input)="onFittingRotationChange($event)"
           />
           <label>SysQue Connect Size(inches)</label>
           <input
             id="connect-size"
             type="number"
-            [(ngModel)]="connectSize"
+            [value]="connectSize !== null ? connectSize : ''"
             min="1"
             max="200"
-            step="0.1"
+            step="0.0001"
             (input)="onConnectSizeChange($event)"
           />
         </div>
