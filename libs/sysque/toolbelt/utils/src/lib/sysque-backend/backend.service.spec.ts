@@ -107,8 +107,8 @@ describe('BackendService', () => {
 
   it('should send getConfigurationLocation notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.getSubProductTypes();
-    expect(spy).toHaveBeenCalledWith('getConfigurationLocation');
+    service.getConfigurationLocation();
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetConfigurationLocation);
   });
 
   it('should send GetSubProductTypes notification', () => {
