@@ -47,6 +47,7 @@ export class OrderDetailsComponent implements OnInit {
   selectedTab: number;
   sameAddressIsCheck: boolean;
   erpJobCode: string;
+  vendorCode: string;
   isChecked: boolean;
   isBillingValid: boolean;
   isDeliveryValid: boolean;
@@ -179,7 +180,7 @@ export class OrderDetailsComponent implements OnInit {
             requiredByDate: this.order.requiredByDate,
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
-            vendorCode: this.order.erpSync.vendorCode,
+            vendorCode: this.vendorCode,
             erpJobCode:  this.erpJobCode,
             supplier: this.order.supplierName,
             deliveryMethod: this.order.deliveryMethod
@@ -207,12 +208,16 @@ export class OrderDetailsComponent implements OnInit {
         this.orderForm.markAsPristine();
       });
 
-    this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((_) => {
+    this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe(async (_) => {
       this.getErpJobCode(this.order);
+      await this.loadRelationships();
 
       switch(true) {
         case this.order.phaseType === PhaseTypeEnum.Quote:
-          this.loadApprovedRelationships();
+          this.relationships = this.relationships.filter((relationship) => relationship.status === RelationshipStatus.Approved);
+
+        case this.order.phaseType === PhaseTypeEnum.Order:
+          this.vendorCode = this.relationships.find((relationship) => relationship.distributor.id === this.order.supplierId)?.erpVendorCode;
 
         case !this.supplierControl.value && this.isQuote && this.isDraft:
           this.statusControl.disable();
@@ -224,7 +229,7 @@ export class OrderDetailsComponent implements OnInit {
     });
   }
 
-  async loadApprovedRelationships() {
+  async loadRelationships() {
     let relationships: RelationshipResponse[] = [];
     const response = await this.loadRelationshipsByPage();
     relationships = [...response.relationships];
@@ -239,7 +244,7 @@ export class OrderDetailsComponent implements OnInit {
 
   async loadRelationshipsByPage(pageNumber = 1): Promise<{relationships: RelationshipResponse[], totalPages: number}> {
     return new Promise((resolve) => {
-      this.stateService.loadRelationships(pageNumber, 100, RelationshipStatus.Approved);
+      this.stateService.loadRelationships(pageNumber, 100, '');
 
       this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
         if(response && response.items && response.totalPages) {

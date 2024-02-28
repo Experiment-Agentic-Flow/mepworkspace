@@ -12,34 +12,39 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     #region By Locators
 
-    private By _byAddItemButton = By.Id("add-search-item");
+    private By _byAddItemButton = By.Id("buttonAddItem");
     private By _byAssemblyItem = By.CssSelector("[data-test-field='itemDescription']");
     private By _byAssemblyNameInput = By.Id("assemblyName");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
-    private By _byLeaveButton = By.Id("modalSubmit");
     private By _byClearAssemblyNameButton = By.Id("assemblyNameClearBtn");
     private By _byClearQuantityButton = By.CssSelector(".dx-icon");
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
     private By _byCloseDialogAssemblyButton = By.Id("closePanelContainer");
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byDeleteItemButton = By.Id("deleteButton");
+    private By _byLeaveButton = By.Id("modalSubmit");
+    private By _byQuantityInput = By.CssSelector("[data-test-field='quantity.value']");
+    private By _byQuantityInputSelected = By.CssSelector(".dx-texteditor-input");
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
     private By _bySearchItemButton = By.Id("btnSearch");
     private By _byStayButton = By.Id("modalCancel");
-    private By _byQuantityInput = By.CssSelector("[data-test-field='quantity.value']");
-    private By _byQuantityInputSelected = By.CssSelector(".dx-texteditor-input");
 
     #endregion By Locators
 
     #region Methods
+
+    public void ClearAssemblyName()
+    {
+      ClickAssemblyNameInput();
+      ActionsHelper.Backspace(_byAssemblyNameInput);
+      ClickClearAssemblyNameButton();
+    }
 
     public void ClickAddItem() => ActionsHelper.Click(_byAddItemButton);
 
     public void ClickAssemblyItem() => ActionsHelper.Click(_byAssemblyItem);
 
     public void ClickAssemblyNameInput() => ActionsHelper.Click(_byAssemblyNameInput);
-
-    public void ClickLeaveButton() => ActionsHelper.Click(_byLeaveButton);
 
     public void ClickClearAssemblyNameButton() => ActionsHelper.Click(_byClearAssemblyNameButton);
 
@@ -53,20 +58,15 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public void ClickDeleteItemButton() => ActionsHelper.Click(_byDeleteItemButton);
 
+    public void ClickLeaveButton() => ActionsHelper.Click(_byLeaveButton);
+
+    public void ClickQuantityInput() => ActionsHelper.Click(_byQuantityInput);
+
     public void ClickSaveAssembly() => ActionsHelper.Click(_bySaveAssemblyButton);
 
     public void ClickSearchItem() => ActionsHelper.Click(_bySearchItemButton);
 
     public void ClickStayButton() => ActionsHelper.Click(_byStayButton);
-
-    public void ClickQuantityInput() => ActionsHelper.Click(_byQuantityInput);
-
-    public void ClearAssemblyName()
-    {
-      ClickAssemblyNameInput();
-      ActionsHelper.Backspace(_byAssemblyNameInput);
-      ClickClearAssemblyNameButton();
-    }
 
     public void InsertAssemblyName(string assemblyName)
     {
@@ -78,9 +78,9 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public int ReturnNumberOfItemsFromAssembly() => ActionsHelper.ReturnCount(_byAssemblyItem);
 
-    public string ReturnTextForQuanity() => ActionsHelper.ReturnText(_byQuantityInput);
-
     public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyNameInput);
+
+    public string ReturnTextForQuanity() => ActionsHelper.ReturnText(_byQuantityInput);
 
     public void SearchItem(string itemName)
     {

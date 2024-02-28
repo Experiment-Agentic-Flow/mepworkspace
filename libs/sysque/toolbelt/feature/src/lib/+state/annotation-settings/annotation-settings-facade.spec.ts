@@ -7,16 +7,18 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service'
 import { Observable, of } from "rxjs";
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
-import { Annotation, AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
+import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit } from "../../models/annotation-settings";
 import { AnnotationSettingsState } from "./annotation-settings-reducer";
 import { AnnotationSettingsFacade } from "./annotation-settings-facade";
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
 describe('AnnotationSettingsEffects', () => {
     let actions$: Observable<any>;
     let store: MockStore<AnnotationSettingsState>;
     let localStorageService: LocalStorageService;
     let annotationSettingsService: AnnotationSettingsService;
     let facade: AnnotationSettingsFacade;
+    let messageService: ReceiveMessageHandler;
     let initialState = {
         annotationSettings: new AnnotationSettings()
     };
@@ -62,7 +64,8 @@ describe('AnnotationSettingsEffects', () => {
         store = TestBed.inject(MockStore);
         localStorageService = TestBed.inject(LocalStorageService);
         annotationSettingsService = TestBed.inject(AnnotationSettingsService);
-        facade = new AnnotationSettingsFacade(store, localStorageService, annotationSettingsService);
+        messageService = TestBed.inject(ReceiveMessageHandler);
+        facade = new AnnotationSettingsFacade(store, localStorageService, annotationSettingsService, messageService);
     });
 
     it('should dispatch GetAnnotationSettingsFromXMLFile action on getAnnotationSettings', () => {
@@ -96,6 +99,25 @@ describe('AnnotationSettingsEffects', () => {
         const result = facade.getTagLocationPath();
         expect(dispatch).toHaveBeenCalledWith({ type: "[AnnotationSettings] GetTagLocationPath" });
         expect(select).toHaveBeenCalled();
+    });
+
+    it('should dispatch IsCurrentSelectionValid action on isCurrentSelectionValid', () => {
+        const dispatch = jest.spyOn(store, 'dispatch');
+        facade.isCurrentSelectionValid();
+        expect(dispatch).toHaveBeenCalledWith({ type: "[AnnotationSettings] IsCurrentSelectionValid" });
+    });
+
+    it('should get current selection result from store', () => {
+        const select = jest.spyOn(store, 'select').mockReturnValue(of(new CurrentSelectionResult()));
+        facade.getCurrentSelectionResult();
+        expect(select).toHaveBeenCalled();
+    });
+
+    it('should dispatch ApplyData action on applyData', () => {
+        const dispatch = jest.spyOn(store, 'dispatch');
+        const selectedTab = AnnotationSettingsTabType.CableTray;
+        facade.applyData(selectedTab);
+        expect(dispatch).toHaveBeenCalledWith({ type: "[AnnotationSettings] ApplyData", selectedTab });
     });
 
     it('should update storage', () => {
