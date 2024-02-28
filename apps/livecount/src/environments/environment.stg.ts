@@ -77,4 +77,5 @@ export const environment: IEnvironment = {
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
   quantityTakeoffURI: '', // TODO: Add URL once it is ready
+  modelsServiceURI:'https://model-api11.stage.connect.trimble.com/models/',
 };

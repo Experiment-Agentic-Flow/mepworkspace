@@ -6,6 +6,14 @@
     align-items: flex-start;
     gap: 16px;
     align-self: stretch;
+
+    .modus-text-input .label-container {
+        display: flex;
+    }
+    
+    .modus-text-input {
+        padding: 0px;
+    }
 }
 
 .correction-factor-sub-container {

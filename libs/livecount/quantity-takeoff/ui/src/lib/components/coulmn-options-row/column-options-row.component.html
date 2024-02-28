@@ -1,6 +1,10 @@
 <div id="row col-12 column-option-row" class="column-option-row">
-  <label class="col-11 label-style">{{ column }}</label>
+  <label class="col-11 label-style">
+    <span *ngFor="let properties of column.split(','); let i = index" [ngClass]="[i == 1 ? 'output' : 'label-style']">{{
+      properties
+    }}</span>
+  </label>
   <div class="col-1 btn image-button" (click)="onRowButtonClick(column)">
-    <i class="modus-icons">{{imageSrc}}</i>
+    <i class="modus-icons">{{ imageSrc }}</i>
   </div>
 </div>
