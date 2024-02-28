@@ -56,7 +56,7 @@ export interface IManageModePanelFrameFacade {
   getreplaceFittingUpdate():CopyPasteFittingStatusInfo[];
   
   executePasteFittingAction(replaceFitting:CopyPasteFittingStatusInfo[]): void;
-  checkClearanceType(): boolean;
+  checkClearanceType(srcSystem:string, destSystem:string): boolean;
   checkIfAlreadyExistsInDestination(fitting: PasteFittingInfo): CopyPasteFittingStatusInfo[];
 }
 

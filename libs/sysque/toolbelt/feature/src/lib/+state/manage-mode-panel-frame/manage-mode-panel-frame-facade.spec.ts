@@ -355,13 +355,15 @@ describe('ManageModePanelFrameFacade', () => {
   });
 
   it('should check clearance type', () => {
-    const result = facade.checkClearanceType();
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckClearanceType);
+    const srcSystem = 'sourceSystem';
+    const destSystem = 'destinationSystem';
+    const result = facade.checkClearanceType(srcSystem, destSystem);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckClearanceType, [srcSystem, destSystem]);
     expect(result).toBeFalsy();
   });
 
   it('should check if fitting already exists in destination', () => {
-    const fitting: PasteFittingInfo = { SrcSystemName: 'sourceSystem', DestSystemName: 'DestSystem', SrcCategory: 'Sourcecategory', DestCategory: 'DestCategory', FItem: [], Replace: false, ReplaceAll: false};
+    const fitting: PasteFittingInfo = { SrcSystemName: 'sourceSystem', DestSystemName: 'DestSystem', SrcCategory: 'Sourcecategory', DestCategory: 'DestCategory', FittingItems: [], Replace: false, ReplaceAll: false};
     const fittingStatus: CopyPasteFittingStatusInfo[] = [];
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
 

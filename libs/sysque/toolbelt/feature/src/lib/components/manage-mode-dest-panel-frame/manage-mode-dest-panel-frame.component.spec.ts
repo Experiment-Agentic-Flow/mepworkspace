@@ -580,7 +580,7 @@ it('should get selected information', () => {
   expect(component.pasteinfo.DestSystemName).toEqual(testDestSystemName);
   expect(component.pasteinfo.SrcCategory).toEqual(testSrcCategory);
   expect(component.pasteinfo.DestCategory).toEqual(testDestCategory);
-  expect(component.pasteinfo.FItem).toEqual(testFItem);
+  expect(component.pasteinfo.FittingItems).toEqual(testFItem);
 });
 
 it('should set the warning message and return false', () => {
@@ -612,7 +612,7 @@ it('should return false and set warning message', () => {
 
 it('should check if fitting already exists in destination', () => {
   const replaceResponse :PasteFittingInfo[] = [ {
-    SrcSystemName: 'system1', DestSystemName: 'category1', SrcCategory: 'category1', DestCategory: 'category1', FItem: [fittingItem1],
+    SrcSystemName: 'system1', DestSystemName: 'category1', SrcCategory: 'category1', DestCategory: 'category1', FittingItems: [fittingItem1],
     Replace: false,
     ReplaceAll: false
   }];
