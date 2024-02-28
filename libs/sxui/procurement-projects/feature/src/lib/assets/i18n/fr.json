@@ -272,6 +272,6 @@
     "warningMessage": "A maximum of 10 BOMs can be selected",
     "errorMessage": "Failed to copy items to bom",
     "successMessageBoms": "Items successfully copied to selected BOMs.",
-    "successMessageBom": "Items successfully copied to BOM <b>{{bomName}}</b>."
+    "successMessageBom": "Items successfully copied to BOM {{bomName}}."
   }
 }

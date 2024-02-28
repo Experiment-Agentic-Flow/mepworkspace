@@ -1,12 +1,12 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BomItemGridComponent } from './bom-item-grid.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -52,6 +52,7 @@ describe('BomGridComponent', () => {
   let orderMock: any;
   let mockBomLine: BomLineResponse;
   let mockBomLines: Paginated<BomLineResponse>;
+  let paramsSubject: BehaviorSubject<any>;
 
   beforeEach(waitForAsync(() => {
     orderMock = {
@@ -137,6 +138,12 @@ describe('BomGridComponent', () => {
       getGridOptions: () => mockGridOptions(),
     });
 
+    paramsSubject = new BehaviorSubject<any>({});
+
+    const activatedRouteStub = {
+      params: paramsSubject.asObservable()
+    };
+
     const stateServiceStub = MockService(StateService, {
       applicationName: 'app-name',
       isCreateOrdersFailure$: EMPTY,
@@ -220,6 +227,7 @@ describe('BomGridComponent', () => {
       ],
       providers: [
         { provide: Router, useFactory: () => routerStub },
+        { provide: ActivatedRoute, useValue: activatedRouteStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: BomService, useFactory: () => bomServiceStub },
         { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
@@ -237,6 +245,7 @@ describe('BomGridComponent', () => {
     fixture = TestBed.createComponent(BomItemGridComponent);
     component = fixture.componentInstance;
     component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+    paramsSubject.next({ 'bomId': '1' });
     fixture.detectChanges();
   });
 

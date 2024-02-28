@@ -1,6 +1,6 @@
 import { Actions, ofType } from '@ngrx/effects';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   BomItemDeleteModalEnum,
@@ -28,7 +28,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import { filter, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, mapTo, skip, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
@@ -91,6 +91,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private bomOrderCalculationService: BomOrderCalculationService,
     private actions$: Actions,
+    private route: ActivatedRoute
   ) {
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
@@ -102,10 +103,17 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.route.params.subscribe(params => {
+      const id = params['bomId'];
+      this.setupComponent(id);
+    });
+  }
+
+  setupComponent(bomId) {
     this.setupGridOptions();
     this.setupToolbarOptions();
 
-    this.loadAllBomLines(this.selectedBom.id).then((bomLines) => {
+    this.loadAllBomLines(bomId).then((bomLines) => {
       this.gridOptions.dataSource = this.mapResponse(bomLines);
     });
 
@@ -168,7 +176,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   ): Promise<{ bomLines: BomLineResponse[]; totalPages: number }> {
     return new Promise((resolve) => {
       this.projectsFacade.loadBomLines(bomId, pageNumber, pageSize);
-      this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      this.projectsFacade.bomLines$.pipe(skip(1)).subscribe((response) => {
         if (response && response.items) {
           resolve({ bomLines: response.items, totalPages: response.totalPages });
         }

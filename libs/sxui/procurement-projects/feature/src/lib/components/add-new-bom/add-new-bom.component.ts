@@ -2,6 +2,7 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { AddNewBomModel, BomLineInterface, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -38,7 +39,8 @@ export class AddNewBomComponent implements OnInit {
     public projectsFacade: SxuiProjectsFacade,
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private ordersFacade: OrdersFacade
   ) {}
 
   ngOnInit(): void {
@@ -116,6 +118,11 @@ export class AddNewBomComponent implements OnInit {
 
     this.projectsFacade.isAddNewBomLinesSuccess$.pipe(take(1)).subscribe((_) => {
       this.showSpinner = false;
+      this.ordersFacade.addNewBreadcrumb({
+        id: 'newBom',
+        name: this.bomNameControl.value,
+        path: `bom/${bomId}`
+      })
       this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomSuccess`, { bomName }), null, 4000);
       this.createEvent.emit(bomId);
     });
