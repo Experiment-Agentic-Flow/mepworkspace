@@ -105,7 +105,7 @@ export class KeyboardEventsProcessor {
 
     const clipboardItem = e.clipboardData.items[0];
     if (clipboardItem?.kind === 'file') {
-      this.imageAnnotationProcessor.uploadFile(clipboardItem.getAsFile());
+      this.imageAnnotationProcessor.createImageAnnotation(clipboardItem.getAsFile());
     }
   }
 }

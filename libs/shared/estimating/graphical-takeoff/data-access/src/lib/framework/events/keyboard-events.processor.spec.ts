@@ -154,7 +154,7 @@ describe('KeyboardEventsProcessor', () => {
       subject.uploadFile(clipboardEvent);
 
       expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
-      expect(imageAnnotationProcessor.uploadFile).toHaveBeenCalledWith(
+      expect(imageAnnotationProcessor.createImageAnnotation).toHaveBeenCalledWith(
         clipboardEvent.clipboardData.items[0].getAsFile()
       );
     });
@@ -175,7 +175,7 @@ describe('KeyboardEventsProcessor', () => {
       subject.uploadFile(clipboardEvent);
 
       expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
-      expect(imageAnnotationProcessor.uploadFile).not.toHaveBeenCalled();
+      expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
 
     it('should open add image without connect popup when estimate is not linked to a project', () => {
@@ -195,7 +195,7 @@ describe('KeyboardEventsProcessor', () => {
       subject.uploadFile(clipboardEvent);
 
       expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).toHaveBeenCalledWith(true);
-      expect(imageAnnotationProcessor.uploadFile).not.toHaveBeenCalled();
+      expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
 
     it('should not upload file if the type of the item from clipboard is not file', () => {
@@ -215,7 +215,7 @@ describe('KeyboardEventsProcessor', () => {
       subject.uploadFile(clipboardEvent);
 
       expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
-      expect(imageAnnotationProcessor.uploadFile).not.toHaveBeenCalled();
+      expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
   });
 });
