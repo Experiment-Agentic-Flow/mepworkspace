@@ -33,6 +33,7 @@ import { SysqueRadioButtonOptionsLineComponent } from './components/sysque-radio
 import { SysqueLocationOptionsLineComponent } from './components/sysque-location-options-line/sysque-location-options-line.component';
 import { SysqueCheckboxOptionsLineComponent } from './components/sysque-check-box-options-line/sysque-check-box-options-line.component';
 import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-box-options-line/sysque-number-box-options-line.component';
+import { SysQueAddNewSpecification } from './components/sysque-add-new-specification/sysque-add-new-specification.component';
 
 @NgModule({
   imports: [
@@ -71,6 +72,7 @@ import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-
     SysqueRadioButtonOptionsLineComponent,
     SysqueCheckboxOptionsLineComponent,
     SysqueLocationOptionsLineComponent,
+    SysQueAddNewSpecification
   ],
   exports: [
     SysQuePopupComponent,
@@ -91,7 +93,8 @@ import { SysqueNumberBoxOptionsLineComponent } from './components/sysque-number-
     SysqueNumberBoxOptionsLineComponent,
     SysqueRadioButtonOptionsLineComponent,
     SysqueCheckboxOptionsLineComponent,
-    SysqueLocationOptionsLineComponent
+    SysqueLocationOptionsLineComponent,
+    SysQueAddNewSpecification
   ],
 })
 export class SysQueSharedUiModule {}
