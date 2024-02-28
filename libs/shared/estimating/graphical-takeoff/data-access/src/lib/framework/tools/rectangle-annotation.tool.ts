@@ -103,7 +103,7 @@ export class RectangleAnnotationTool extends AnnotationTool {
       Calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
       this.rectangle.set({ left, top });
 
-      Utilities.displayAreaAndPerimeter(this.rectangle);
+      this.utilities.displayAreaAndPerimeter(this.rectangle);
 
       this.canvas.requestRenderAll();
     }

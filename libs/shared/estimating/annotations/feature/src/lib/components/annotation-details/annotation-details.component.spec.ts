@@ -18,6 +18,7 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { AnnotationDetailsComponent } from './annotation-details.component';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
@@ -67,8 +68,10 @@ describe('AnnotationDetailsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
              defaultLang: 'en',
+             reRenderOnLangChange: false,
           }
         }),
+        TranslocoLocaleModule,
         NgSelectModule, FormsModule, ReactiveFormsModule
       ],
       declarations: [AnnotationDetailsComponent],
@@ -77,6 +80,7 @@ describe('AnnotationDetailsComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: StateService, useValue: stateService },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
 
