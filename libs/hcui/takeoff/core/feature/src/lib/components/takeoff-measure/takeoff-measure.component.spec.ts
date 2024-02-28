@@ -27,13 +27,13 @@ describe('TakeoffMeasureComponent', () => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
       takeoffMeasure$: EMPTY,
       isInEditMode$: EMPTY,
+      isInLinkingMode$: EMPTY,
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isTakeoffMeasureReadOnly$: of(false),
       measureTypeSelected: (x) => {},
       updateTakeoffCount$: updateTakeoffCountSubject$.asObservable(),
       updateTakeoffLength$: updateTakeoffLengthSubject$.asObservable(),
-      measureIsNotEditable$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -548,14 +548,19 @@ describe('TakeoffMeasureComponent', () => {
         });
       });
     });
-    describe('Is Not Editable', () => {
+    describe('Is not Editable', () => {
       [
-        true,
-        false
+        {isTakeoffMeasureReadOnly: true,  inEditMode: true, inLinkingMode: true, expected: true},
+        {isTakeoffMeasureReadOnly: true,  inEditMode: false, inLinkingMode: true, expected: true},
+        {isTakeoffMeasureReadOnly: true,  inEditMode: false, inLinkingMode: false, expected: false},
+        {isTakeoffMeasureReadOnly: false,  inEditMode: true, inLinkingMode: true, expected: false},
       ].forEach((test) => {
-        it(`should make the count control not editable when the measureIsNotEditable$ is ${test}`, () => {
+        it(`should make the count control ${test.expected ? "not" : ""} editable when the takeoff is ${!test.isTakeoffMeasureReadOnly ? "not" : "" } readonly 
+          and in edit mode is ${test.inEditMode} and inLinkingMode is ${test.inLinkingMode} `, () => {
           const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);          
-          mockTakeoffMeasureFacade.measureIsNotEditable$ = of(test);
+          mockTakeoffMeasureFacade.isInEditMode$ = of(test.inEditMode);
+          mockTakeoffMeasureFacade.isInLinkingMode$ = of(test.inLinkingMode);
+          mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = of(test.isTakeoffMeasureReadOnly);
 
           const fixture = setupFixture().fixture;
           fixture.detectChanges();
@@ -564,7 +569,7 @@ describe('TakeoffMeasureComponent', () => {
           const countInput = fixture.debugElement
             .query(By.css(`[data-test-input='count']`))
             .injector.get(DxNumberBoxComponent);
-          expect(countInput.disabled).toBe(test);
+          expect(countInput.disabled).toBe(test.expected);
         });
       });
     });
