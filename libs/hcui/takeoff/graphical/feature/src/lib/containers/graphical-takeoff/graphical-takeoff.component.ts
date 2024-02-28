@@ -87,8 +87,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   disableGraphicalTakeoff = false;
   isSaveEditedAssembliesEnabled: boolean;
 
-  private shouldSetNextTakeoffAfterDrawingChange$ = new Subject<boolean>();
-
   constructor(
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
@@ -302,15 +300,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         canDraw: false,
       });
     });
-
-    this.shouldSetNextTakeoffAfterDrawingChange$
-      .pipe(withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
-      .subscribe(([isDrawingChanged, takeoff]) => {
-        if (isDrawingChanged && takeoff?.id) {
-          this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
-          this.takeoffAutomaticFittingService.clearSolutions();
-        }
-      });
   }
 
   private splitPrimaryDrawingWindow() {
