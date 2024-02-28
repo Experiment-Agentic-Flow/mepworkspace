@@ -156,18 +156,18 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   }
 
   onFittingRotationChange(event: Event) {
-    const parsedValue = parseFloat((event.target as HTMLInputElement).value);
-    if (!isNaN(parsedValue) && parsedValue.toString().split('.')[1]?.length <= 4) {
-      this.fittingRotation = parsedValue.toString();
+    const parsedValue = parseFloat((event.target as HTMLInputElement).value).toString();
+    if (parsedValue && parsedValue.split('.')[1]?.length <= 4) {
+      this.fittingRotation = parsedValue;
     } else {
       this.fittingRotation = null;
     }
   }
 
   onConnectSizeChange(event: Event) {
-    const parsedValue = parseFloat((event.target as HTMLInputElement).value);
-    if (!isNaN(parsedValue) && parsedValue.toString().split('.')[1]?.length <= 4) {
-      this.connectSize = parsedValue.toString();
+    const parsedValue = parseFloat((event.target as HTMLInputElement).value).toString();
+    if (parsedValue && parsedValue.split('.')[1]?.length <= 4) {
+      this.connectSize = parsedValue;
     } else {
       this.connectSize = null;
     }
