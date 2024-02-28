@@ -57,6 +57,12 @@ describe('CoreTakeoffReducer', () => {
       expect(result.id.value).toBeDefined();
     });
 
+    it('should initialize a new id when takeoff content is being loaded for linking', () => {
+      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoadingForLinking({} as any));
+
+      expect(result.id.value).toBeDefined();
+    });
+
     it('should use existing id when takeoff content is being loaded for edit', () => {
       const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoadingForEdit({id: 'test-id'} as any));
 

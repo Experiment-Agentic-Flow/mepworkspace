@@ -132,5 +132,5 @@ export class CableTrayComponent implements OnInit {
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE, this.tagsState);
   }
 
-  imageUrl = 'assets/img/TwoPointSaddleHandBend.png';
+  imageUrl = 'assets/img/CableTray.jpg';
 }

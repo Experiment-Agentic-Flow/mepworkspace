@@ -15,6 +15,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
   const stateService = MockService(TakeoffRecommendedFeatureStateServiceInterface, { 
     searchProviderConfigs$: EMPTY,
     annotationGroups$: EMPTY,
+    setCurrentAnnotationGroup: jest.fn(),
   });
   
   const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffFinished$: EMPTY });
@@ -74,21 +75,24 @@ describe('RecommendedTakeoffSearchComponent', () => {
   });
 
   describe('onTakeoffClicked', () => {
-    it('should show the library takeoff panel and emit the takeoffRecommendedLibraryContent action when the item selected is an item library item', () => {
+    it(`should show the library takeoff panel, set the current annotation group 
+      and emit the takeoffRecommendedLibraryContent action when the item selected is an item library item`, () => {
       const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
       const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       jest.spyOn(libraryTakeoffFacade, 'takeoffRecommendedLibraryContent');
       const mockAnnotationGroups = [{ id: 'AN_123' }];
     
       mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
+      jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
       component.showLibraryTakeoffPanel = false;
       
       component.onTakeoffClicked({
-        item: { sourceId: '1', source: Catalog.ItemLibrary, annotationGroupId: 'AN_123' }
+        item: { sourceId: '1', source: Catalog.TopazComponent, annotationGroupId: 'AN_123' }
       });
 
       expect(component.showLibraryTakeoffPanel).toEqual(true);
-      expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.ItemLibrary, '1', { id: 'AN_123' });
+      expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.TopazComponent, '1', { id: 'AN_123' });
+      expect(mockStateService.setCurrentAnnotationGroup).toHaveBeenCalledWith({ id: 'AN_123' });
     });
 
     it('should close the library takeoff panel when the item selected is an assembly library item', () => {

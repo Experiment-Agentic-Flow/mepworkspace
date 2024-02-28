@@ -17,3 +17,5 @@ export * from './lib/domain/facades-models/add-fitting-popup-facade-interface';
 export * from './lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 export * from './lib/domain/facades-models/manage-mode-panel-frame-facade-interface'
 export * from './lib/domain/facades-models/annotation-settings-facade-interface';
+export * from './lib/domain/facades-models/add-family-information-facade-interface';
+export * from './lib/domain/facades-models/add-family-information-facade-with-diagram-interface';
