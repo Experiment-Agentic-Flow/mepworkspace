@@ -96,9 +96,6 @@ export class DrawingsFacade {
   );
 
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
-  // Conversion Serverless
-  pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
-  conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
 
   busy$ = this.store.select(drawingsQuery.getBusy);
 

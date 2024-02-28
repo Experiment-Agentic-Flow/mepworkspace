@@ -25,10 +25,6 @@ export interface DrawingsState {
   error?: any; // last none error (if any)
   busy?: boolean;
 
-  // Conversion Serverless
-  pendingConversions: UploadRequestResponse[];
-  conversionResults: ConversionResult[];
-
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   idsOfDrawingsWithAnnotations: string[];
   isDrawingSwapComplete: boolean;
@@ -49,11 +45,6 @@ export const initialState: DrawingsState = {
   loaded: false,
   scales: [],
   selectedDrawingScaleId: null,
-
-  // Conversion Serverless
-  pendingConversions: [],
-  conversionResults: [],
-
   selectedDrawingIds: [],
   busy: false,
   idsOfDrawingsWithAnnotations: [],
