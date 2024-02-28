@@ -168,11 +168,39 @@ describe('SelectEstimateComponent', () => {
       expect(component.selectedEstimateForCopy.name).toEqual('First Estimate');
     });
 
-    it('should remove last duplicate estimate id from localstorage if is not on all estimates', () => {
+    [
+      undefined,
+      null,
+    ].forEach((selectedEstimateName) => {
+      it('should remove last duplicate estimate id from localstorage if is not on all estimates', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translateObject')
+          .withArgs('mepEstimates.estimates.doNotCopy' as any)
+          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
+        const stateServiceStub = TestBed.inject(StateService);
+        const userId = 'userId1';
+        stateServiceStub.userId$ = of(userId);
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        (_localStorage.getItem as jasmine.Spy)
+          .withArgs('lastDuplicateEstimateId-userId1')
+          .and.returnValue('id-not-in-all-estimates');
+
+        component.userId = userId;
+        component.selectedEstimateForCopy = { id: 'id-not-in-all-estimates', name: selectedEstimateName };
+
+        component.ngOnChanges();
+
+        expect(window.localStorage.removeItem).toHaveBeenCalledWith('lastDuplicateEstimateId-userId1');
+        expect(translateSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('emit a estimateSelectionChanged event if the last duplicate estimate id from localstorage is not on all estimates', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translateObject')
         .withArgs('mepEstimates.estimates.doNotCopy' as any)
         .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
+      const spy = spyOn(component.estimateSelectionChanged, 'emit');
       const stateServiceStub = TestBed.inject(StateService);
       const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
@@ -186,11 +214,11 @@ describe('SelectEstimateComponent', () => {
 
       component.ngOnChanges();
 
-      expect(window.localStorage.removeItem).toHaveBeenCalledWith('lastDuplicateEstimateId-userId1');
+      expect(spy).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledTimes(1);
     });
 
-     it(`should set stateUserId`, () => {
+    it(`should set stateUserId`, () => {
       const stateServiceStub = TestBed.inject(StateService);
       const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
