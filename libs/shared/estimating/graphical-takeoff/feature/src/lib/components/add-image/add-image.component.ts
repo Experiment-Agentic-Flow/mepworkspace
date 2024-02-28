@@ -31,7 +31,7 @@ export class AddImageComponent implements OnChanges {
     this.onClose.emit();
 
     if (imageFile) {
-      await this.imageAnnotationProcessor.uploadFile(imageFile);
+      await this.imageAnnotationProcessor.createImageAnnotation(imageFile);
     }
   }
 
