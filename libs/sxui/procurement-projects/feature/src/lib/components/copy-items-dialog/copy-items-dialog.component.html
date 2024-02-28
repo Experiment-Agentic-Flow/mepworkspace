@@ -44,7 +44,7 @@
           </dxi-toolbar-item>
 
           <dxi-toolbar-item toolbar="bottom" location="after">
-            <button class="theme-button-primary" id="btnCopy" [disabled]="countOfselectedBoms === 0 || countOfselectedBoms > 10" (click)="onCopyClick()">
+            <button class="theme-button-primary" id="copyBtn" [disabled]="countOfselectedBoms === 0 || countOfselectedBoms > 10" (click)="onCopyClick()">
               {{ t('copy') }}
             </button>
           </dxi-toolbar-item>
