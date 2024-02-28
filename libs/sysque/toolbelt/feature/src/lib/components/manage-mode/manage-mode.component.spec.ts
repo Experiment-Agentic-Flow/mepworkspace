@@ -206,6 +206,7 @@ describe('ManageModeComponent', () => {
     expect(component.duplicateListIndex).toBe(1);
   });
 
+  
   it('should call replaceAllCheck method when replaceAll is true', () => {
     // Arrange
     component.replaceAll = true;
@@ -229,8 +230,8 @@ describe('ManageModeComponent', () => {
       },
     ];
     const replaceAllCheckSpy = jest.spyOn(component, 'replaceAllCheck');
-    component.child = fixture.componentInstance.child;
-    component.child.onReplaceAllStatus = jest.fn();
+    const viewChild = { onReplaceAllStatus: jest.fn() } as any;
+    component.child = viewChild;
     // Act
     component.onReplaceClick();
     
@@ -261,8 +262,9 @@ describe('ManageModeComponent', () => {
       },
     ];
     const replaceCheckSpy = jest.spyOn(component, 'replaceCheck');
-    component.child = fixture.componentInstance.child;
-    component.child.onReplaceStatus = jest.fn();
+    const viewChild = { onReplaceStatus: jest.fn() } as any;
+    component.child = viewChild;
+   
     
     // Act
     component.onReplaceClick();
@@ -275,8 +277,9 @@ describe('ManageModeComponent', () => {
     // Arrange
     const replaceCheckSpy = jest.spyOn(component, 'replaceCheck');
     
-    component.child = fixture.componentInstance.child;
-    component.child.onReplaceStatus = jest.fn();
+    const viewChild = { onReplaceStatus: jest.fn() } as any;
+    component.child = viewChild;
+   
     component.showDialog = true;
     component.fiitngName = 'fittingName1';
     component.pasteFitting = [
@@ -312,8 +315,8 @@ describe('ManageModeComponent', () => {
     // Arrange
     const removeFittingSpy = jest.spyOn(component, 'onCancelClick');
     component.showDialog = true;
-    component.child = fixture.componentInstance.child;
-    component.child.removeFitting = jest.fn();
+    const viewChild = { removeFitting: jest.fn() } as any;
+    component.child = viewChild;
     component.fiitngName = 'fittingName1';
     component.pasteFitting = [
       {
@@ -363,8 +366,8 @@ describe('ManageModeComponent', () => {
 
     const removeFittingSpy = jest.spyOn(component, 'replaceAllCheck');
     component.showDialog = true;
-    component.child = fixture.componentInstance.child;
-    component.child.onReplaceAllStatus = jest.fn();
+    const viewChild = { onReplaceAllStatus: jest.fn() } as any;
+    component.child = viewChild;
     component.pasteFitting = [
       {
         fittingName: 'fittingName1',

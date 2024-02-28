@@ -188,7 +188,7 @@ export class CategoryScopeComponent {
     this.copiedFitting = this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
     const img = document.getElementById('s_' + item.displayPosition + '-src');
     const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
-    if (value == 'copy') {
+    if (value == GlobalConstants.Copy) {
       this.copiedFitting.push('s_' + item.displayPosition);
       img.style.opacity = '0.5';
       img.style.border = '2px solid rgba(0, 0, 0, 0.22)';
@@ -223,7 +223,7 @@ export class CategoryScopeComponent {
   }
 
    ifCancelClick(fititng: string[], item: Item) {
-    const fIndex = fititng.findIndex(() => 's_' + item.displayPosition);
+    const fIndex = fititng.findIndex((element) => element === 's_' + item.displayPosition);
     fititng.splice(fIndex, 1);
     this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedFitting, fititng);
     const img = document.getElementById('s_' + item.displayPosition + '-src');

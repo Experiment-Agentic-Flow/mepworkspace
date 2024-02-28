@@ -192,12 +192,11 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.resetStyle(item);
   }
 
-   updateStatus(item: Item[]) {
-    this.updateState();
+    updateStatus(item: Item[]) {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList = this.state.fittingList;
-    this.fittingsList$ = of(this.state.fittingList);
+    this.fittingsList=this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
+    this.fittingsList$ = of(this.fittingsList);
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, []);
     this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, []);
   }
