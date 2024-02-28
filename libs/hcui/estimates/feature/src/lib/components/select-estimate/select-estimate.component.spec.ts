@@ -204,10 +204,6 @@ describe('SelectEstimateComponent', () => {
       const stateServiceStub = TestBed.inject(StateService);
       const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
-      const _localStorage = Object.getPrototypeOf(localStorage);
-      (_localStorage.getItem as jasmine.Spy)
-        .withArgs('lastDuplicateEstimateId-userId1')
-        .and.returnValue('id-not-in-all-estimates');
 
       component.userId = userId;
       component.selectedEstimateForCopy = { id: 'id-not-in-all-estimates', name: undefined };
