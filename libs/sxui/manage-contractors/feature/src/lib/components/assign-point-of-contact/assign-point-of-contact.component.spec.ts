@@ -442,13 +442,32 @@ describe('AssignPointOfContactComponent', () => {
       component.newlyAddedUsersCopy = [mockAssignedContacts[0]];
       component.updatedUsersCopy = [mockAssignedContacts[0]];
       component.assignPopupData = mockData;
-      component.relationshipStatus = RelationshipStatusEnum.Rejected;
+      component.relationshipStatus = RelationshipStatusEnum.Pending;
       isUpdateDistributorContactsSuccess$.next(true);
-      component.relationshipStatusUpdated = true;
+      component.relationshipStatusUpdated = false;
       tick();
-
       expect(component.showSpinner).toBe(false);
       expect(toastService.success).toHaveBeenCalledWith('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess', null, 2000);
+    }));
+
+    it('should not show succcess toast, if relationship status changed and is in progress', fakeAsync(() => {
+      let isUpdateDistributorContactsSuccess$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isUpdateDistributorContactsSuccess$ = isUpdateDistributorContactsSuccess$.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      component.ngOnInit();
+      component.newlyAddedUsersCopy = [mockAssignedContacts[0]];
+      component.updatedUsersCopy = [mockAssignedContacts[0]];
+      component.assignPopupData = mockData;
+      component.relationshipStatus = RelationshipStatusEnum.Rejected;
+      isUpdateDistributorContactsSuccess$.next(true);
+      component.relationshipStatusUpdated = false;
+      tick();
+
+      expect(toastService.success).not.toHaveBeenCalled();
     }));
   });
 
@@ -509,6 +528,28 @@ describe('AssignPointOfContactComponent', () => {
         null,
         2000);
     }));
+
+    it('should not do anything if update relationship status is in progress', fakeAsync(() => {
+      let isDeleteDistributorContactSuccess$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isDeleteDistributorContactSuccess$ = isDeleteDistributorContactSuccess$.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      const popupCloseSpy = spyOn(component, 'onAssignPopUpClose');
+      component.ngOnInit();
+      component.assignPopupData = mockData;
+      component.relationshipStatus = RelationshipStatusEnum.Rejected;
+      component.updatedUsersCopy = [];
+      component.newlyAddedUsersCopy = [];
+      
+      isDeleteDistributorContactSuccess$.next(true);
+      tick();
+
+      expect(popupCloseSpy).not.toHaveBeenCalled();
+      expect(toastService.success).not.toHaveBeenCalled();
+    }));
   });
 
   describe('isUpdateDistributorContactSuccess$', () => {
@@ -534,6 +575,31 @@ describe('AssignPointOfContactComponent', () => {
         'manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess',
         null,
         2000);
+    }));
+
+    it('should not do anything if update relationship status is in progress', fakeAsync(() => {
+      let isUpdateDistributorContactSuccess$: Subject<any> = new Subject<any>;
+
+      const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+
+      manageContractorsFacade.isUpdateDistributorContactSuccess$ = isUpdateDistributorContactSuccess$.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      const popupCloseSpy = spyOn(component, 'onAssignPopUpClose');
+      component.ngOnInit();
+      component.assignPopupData = mockData;
+      component.relationshipStatus = RelationshipStatusEnum.Rejected;
+
+      component.deletedUsers = [];
+      component.updatedUsersCopy = [];
+      component.newlyAddedUsersCopy = [];
+
+      isUpdateDistributorContactSuccess$.next(true);
+      tick();
+
+
+      expect(popupCloseSpy).not.toHaveBeenCalled();
+      expect(toastService.success).not.toHaveBeenCalled();
     }));
   });
 
