@@ -27,6 +27,7 @@ describe('ProjectFilesFacade', () => {
       uploadFileToConnect: jest.fn(),
       getConnectFileId: jest.fn(),
       downloadConnectFile: jest.fn(),
+      getConnectFileDownloadUrl: jest.fn(),
       getOrCreateFolder: jest.fn(),
     });
 
@@ -74,13 +75,29 @@ describe('ProjectFilesFacade', () => {
     it('should download file from Trimble Connect based on file id', async () => {
       const subject = TestBed.inject(ProjectFilesFacade);
 
-      jest.spyOn(projectFilesService, 'downloadConnectFile').mockResolvedValue(Promise.resolve(new Blob()));
+      const response = new Blob();
+      jest.spyOn(projectFilesService, 'downloadConnectFile').mockResolvedValue(response);
 
       const fileId = 'test-file-id';
       const result = await subject.downloadConnectFile(fileId);
 
-      expect(result).toBeDefined();
+      expect(result).toBe(response);
       expect(projectFilesService.downloadConnectFile).toHaveBeenCalledWith(fileId);
+    });
+  });
+
+  describe('getConnectFileDownloadUrl', () => {
+    it('should get Trimble Connect file download url', async () => {
+      const subject = TestBed.inject(ProjectFilesFacade);
+
+      const response = { id: 'test-file-id', versionId: 'test-version-id', url: 'test-url' };
+      jest.spyOn(projectFilesService, 'getConnectFileDownloadUrl').mockResolvedValue(response);
+
+      const fileId = 'test-file-id';
+      const result = await subject.getConnectFileDownloadUrl(fileId);
+
+      expect(result).toBe(response);
+      expect(projectFilesService.getConnectFileDownloadUrl).toHaveBeenCalledWith(fileId);
     });
   });
 
