@@ -24,6 +24,8 @@ export enum ModelsActionTypes {
   deleteModelError = '[Models] Delete Model Error',
   add3DModelTakeoffItemsSuccess = '[Models] Add 3D Model Takeoff Items Success',
   add3DModelTakeoffItemsError = '[Models] Add 3D Model Takeoff Items Error',
+  LoadModelsProperties = '[Models] Load Models Properties',
+  ModelsPropertiesLoaded = '[Models] Models Properties Loaded',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ psetParams: PsetParams }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
@@ -59,3 +61,5 @@ export const add3DModelTakeoffItemsError = createAction(
   ModelsActionTypes.add3DModelTakeoffItemsError,
   props<{ error: any }>()
 );
+export const loadModelsProperties = createAction(ModelsActionTypes.LoadModelsProperties, props<{ modelIds: string[] }>());
+export const modelsPropertiesLoaded = createAction(ModelsActionTypes.ModelsPropertiesLoaded, props<{ properties: string[] }>());

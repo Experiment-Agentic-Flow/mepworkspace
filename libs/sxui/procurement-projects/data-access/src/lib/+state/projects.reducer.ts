@@ -6,8 +6,6 @@ import {
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SxuiProjectsActions from './projects.actions';
-import * as ProjectsActionTypes from './projects.actions';
-import { RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -18,7 +16,8 @@ export interface SxuiProjectsState extends ProjectsState {
   selectedBom: BomModel;
   erpProjects: Paginated<ErpProjectResponse>;
   searchOpenedFromBomPage: boolean;
-  selectedBomLines: string[];
+  selectedBomLines: BomLineResponse[];
+  selectedBoms: BomModel[];
   bomImportStarted: boolean;
 }
 
@@ -35,6 +34,7 @@ export const initialState: SxuiProjectsState = {
   erpProjects: undefined,
   searchOpenedFromBomPage: false,
   selectedBomLines: [],
+  selectedBoms: [],
   bomImportStarted: false
 };
 
@@ -107,6 +107,10 @@ const projectsReducer = createReducer(
     ...state,
     selectedBomLines: action.selectedBomLines
   })),
+  on(SxuiProjectsActions.selectedBoms, (state, action) => ({
+    ...state,
+    selectedBoms: action.selectedBoms
+  })),
   on(SxuiProjectsActions.deleteBomLinesSuccess, (state, action) => ({
     ...state,
     bomLines: {
@@ -137,6 +141,7 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     erpProjects: state.erpProjects,
     searchOpenedFromBomPage: state.searchOpenedFromBomPage,
     selectedBomLines: state.selectedBomLines,
+    selectedBoms: state.selectedBoms,
     bomImportStarted: state.bomImportStarted
   };
   return projectsReducer(sxuiProjectState, action);
