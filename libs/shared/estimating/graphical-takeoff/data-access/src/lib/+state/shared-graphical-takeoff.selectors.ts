@@ -40,3 +40,7 @@ export const getShowRenameCurrentDrawingForm = createSelector(
   (state) => state.showRenameCurrentDrawingForm
 );
 
+export const getShowAddImageNoProjectPopup = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state) => state.showAddImageNoProjectPopup
+);

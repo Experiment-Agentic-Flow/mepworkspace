@@ -25,3 +25,8 @@ export const toggleRenameCurrentDrawingForm = createAction(
   '[SharedGraphicalTakeoff Page] Toggle rename current drawing window',
   (showRenameCurrentDrawingForm: boolean) => ({ showRenameCurrentDrawingForm })
 );
+
+export const toggleAddImageWithoutConnectPopup = createAction(
+  '[SharedGraphicalTakeoff Page] Toggle Add Image Without Connect Popup',
+  (showAddImageNoProjectPopup: boolean) => ({ showAddImageNoProjectPopup })
+);

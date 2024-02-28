@@ -13,5 +13,9 @@
     "duplicateDrawingName": "Please enter a unique drawing name",
     "cancel": "Cancel",
     "save": "Save"
+  },
+  "projectsWithoutConnect": {
+    "title": "Add Image",
+    "addImageWithoutConnectMessage": "In order to add images to the drawing you need to associate this job with a Trimble Connect project."
   }
 }
