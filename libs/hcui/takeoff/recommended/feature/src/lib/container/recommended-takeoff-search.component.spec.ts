@@ -96,6 +96,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
       });
 
       expect(component.showLibraryTakeoffPanel).toEqual(true);
+      expect(component.showAssemblyTakeoffPanel).toEqual(false);
       expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.TopazComponent, '1', { id: 'AN_123' });
       expect(mockStateService.setCurrentAnnotationGroup).toHaveBeenCalledWith({ id: 'AN_123' });
     });
