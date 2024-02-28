@@ -80,21 +80,32 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     response.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.responseCode = response.statusCode;
       this.alertName = 'Failure';
-      if (this.responseCode == ConfigurationLocationReturnCodes.XmlFileNotFound) {
-        this.showAlert(
-          "Specified path doesn't contain configuration files. Please select another path.",
-          AlertType.Warning
-        );
-      } else if (this.responseCode == ConfigurationLocationReturnCodes.DirectoryNotFound) {
-        this.showAlert('Directory does not exist.', AlertType.Warning);
-      } else if (this.responseCode == ConfigurationLocationReturnCodes.DirectoryNoPermission) {
-        this.showAlert('Directory requires administrative privileges', AlertType.Warning);
-      } else if (this.responseCode == ConfigurationLocationReturnCodes.Success && response.folderPath != '') {
-        this.folderChange = response.folderPath;
-        this.folderName = this.folderChange;
-        this.isDisabledPath = false;
-        if (this.folderChange === this.defaultLocation) {
-          this.isDisabledButton = true;
+      switch(this.responseCode){
+        case ConfigurationLocationReturnCodes.XmlFileNotFound:{
+          this.showAlert(
+            "Specified path doesn't contain configuration files. Please select another path.",
+            AlertType.Warning
+          );
+          break;
+        }
+        case ConfigurationLocationReturnCodes.DirectoryNotFound:{
+          this.showAlert('Directory does not exist.', AlertType.Warning);
+          break;
+        }
+        case ConfigurationLocationReturnCodes.DirectoryNoPermission:{
+          this.showAlert('Directory requires administrative privileges', AlertType.Warning);
+          break;
+        }
+        case ConfigurationLocationReturnCodes.Success:{
+          if(response.folderPath != ''){
+            this.folderChange = response.folderPath;
+            this.folderName = this.folderChange;
+            this.isDisabledPath = false;
+            if (this.folderChange === this.defaultLocation) {
+              this.isDisabledButton = true;
+            }
+          }
+          break;
         }
       }
     });
