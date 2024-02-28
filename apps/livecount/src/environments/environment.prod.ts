@@ -33,7 +33,7 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
@@ -73,5 +73,6 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   trimbleConnectEnvironment: 'prod',
   psetsURI:'https://pset-api.us-east-1.connect.trimble.com/v1/',
-  quantityTakeoffURI: '', // TODO: Add URL once it is ready
+  quantityTakeoffURI: '', // TODO: Add URL once it is ready,
+  modelsServiceURI:'https://model-api32.connect.trimble.com/models/',
 };

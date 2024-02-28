@@ -120,10 +120,6 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, moveRequest }));
   }
 
-  clearInMemoryDatabase() {
-    this.store.dispatch(AssembliesActions.clearInMemoryDatabase());
-  }
-
   loadAssemblies(listId: string) {
     this.store.dispatch(AssembliesActions.loadAssemblies({ listId }));
   }

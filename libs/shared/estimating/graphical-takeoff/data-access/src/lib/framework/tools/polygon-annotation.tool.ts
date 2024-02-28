@@ -20,6 +20,8 @@ import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { LocalizationUtilities } from '../core/localization-utilities';
 
 export class PolygonAnnotationTool extends AnnotationTool {
   private line: fabric.Line;
@@ -28,7 +30,7 @@ export class PolygonAnnotationTool extends AnnotationTool {
   private readonly objectsToRemove: fabric.Object[] = [];
   private checkedDetailScale = false;
 
-  constructor(private dataSerializer: DataSerializer, private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
+  constructor(private dataSerializer: DataSerializer, private workspaceUtil: WorkspaceUtil, utilities: Utilities, private localizationUtilities: LocalizationUtilities,  private calculate: Calculate ) {
     super(utilities);
   }
 
@@ -105,12 +107,13 @@ export class PolygonAnnotationTool extends AnnotationTool {
       }
 
       calcLength = Math.round(calcLength * 1e2) / 1e2;
+      var calcLengthFormatted = this.localizationUtilities.localizeNumber(calcLength);
       const point = Calculate.getLineCenterPoint(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
 
       ActiveCanvas.line1Text.set({
         left: point.x,
         top: point.y,
-        text: calcLength + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+        text: calcLengthFormatted,
       });
       this.canvas.add(ActiveCanvas.line1Text);
     }
@@ -154,8 +157,8 @@ export class PolygonAnnotationTool extends AnnotationTool {
     //clear placeholder lines
     this.canvas.remove(...this.objectsToRemove);
 
-    Calculate.setAndRenderPolygonPerimeter(polygon, false);
-    Calculate.setAndRenderPolygonArea(polygon, false);
+    this.calculate.setAndRenderPolygonPerimeter(polygon, false);
+    this.calculate.setAndRenderPolygonArea(polygon, false);
     this.objectsToSave.push(polygon);
 
     const notify = polygon.groupType === AnnotationGroupType.areaTakeoff;

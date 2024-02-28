@@ -12,6 +12,7 @@ describe('WorkspaceUtil', () => {
   let workspace: any;
   let workspaceUtil: WorkspaceUtil;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let calculate: Calculate;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -25,7 +26,10 @@ describe('WorkspaceUtil', () => {
         : false;
     });
 
-    workspaceUtil = new WorkspaceUtil(annotationObjectInfo);
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
+
+    workspaceUtil = new WorkspaceUtil(annotationObjectInfo, calculate);
 
     workspace = AnnotationsHelper.generatePolygonWorkspace();
   });
@@ -265,8 +269,8 @@ describe('WorkspaceUtil', () => {
   describe('updateAnnotationsScale()', () => {
     beforeEach(() => {
       spyOn(Calculate, 'getScaleMultiplier').and.returnValue(23.489);
-      spyOn(Calculate, 'setAndRenderPolygonArea');
-      spyOn(Calculate, 'setAndRenderPolygonPerimeter');
+      (calculate.setAndRenderPolygonArea as jasmine.Spy);
+      (calculate.setAndRenderPolygonPerimeter as jasmine.Spy);
       spyOn(Calculate, 'setRectangleDimensions');
       spyOn(Calculate, 'setCircleDimensions');
     });
@@ -311,8 +315,8 @@ describe('WorkspaceUtil', () => {
       const updatedPolygons = workspaceUtil.updateAnnotationsScale([polygon], {});
 
       updatedPolygons.forEach((pol) => {
-        expect(Calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(pol, false);
-        expect(Calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(pol, false);
+        expect(calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(pol, false);
+        expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(pol, false);
       });
 
       const areaAnnotation = AnnotationsHelper.generateAnnotationObject({
@@ -321,8 +325,8 @@ describe('WorkspaceUtil', () => {
       const updatedAreas = workspaceUtil.updateAnnotationsScale([areaAnnotation], {});
 
       updatedAreas.forEach((area) => {
-        expect(Calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(area, false);
-        expect(Calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(area, false);
+        expect(calculate.setAndRenderPolygonArea).toHaveBeenCalledWith(area, false);
+        expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(area, false);
       });
 
       expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({});
