@@ -1,12 +1,14 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
   ContentListGridFacade,
   CustomStoreProviderService,
+  ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import {
   MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
+  createEditingOptions,
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BehaviorSubject, Subject, of } from 'rxjs';
@@ -16,7 +18,11 @@ import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import {
+  CONTENT_LIST_ITEM_RESOLVER,
+  ContentListItem,
+  ContentListItemResolver,
+} from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -36,28 +42,34 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @Input() columnOptions: MEPColumnOptions[];
+
   @Input() set isAddListItemOpen(value: boolean) {
     if (!value) {
       this.mepGrid?.dxGrid.instance.refresh();
     }
   }
   @Input() isAddItemToListEnabled: boolean;
+  @Input() isCreateItemEnabled: boolean;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  private itemResolver: ContentListItemResolver;
   constructor(
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private contentListGridFacade: ContentListGridFacade,
-    private customStoreProviderService: CustomStoreProviderService
+    private customStoreProviderService: CustomStoreProviderService,
+    private scopeService: ScopeService,
+    @Inject(CONTENT_LIST_ITEM_RESOLVER) private itemResolvers: ContentListItemResolver[]
   ) {}
 
   ngOnInit(): void {
+    this.itemResolver = this.itemResolvers.find((resolver) => resolver.scope === this.scopeService.scope);
     this.configureGridOptions();
 
     this.contentListGridFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
       this.selectedListId = list?.id;
-      this.isReadonlyContentList$.next(list?.isSeeded);
+      this.isReadonlyContentList$.next(list?.isSeeded); // TODO: Create dedicated stream mapped from selectedList$
       this.mepGrid?.dxGrid.instance.refresh();
     });
   }
@@ -65,11 +77,26 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private configureGridOptions() {
     this.gridOptions = createGridOptions({
       columns: this.columnOptions,
+      editing: createEditingOptions({
+        allowAdding: this.isCreateItemEnabled,
+        mode: 'cell',
+        allowUpdating: this.isCreateItemEnabled,
+        selectTextOnEditStart: true,
+      }),
     });
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.onInitNewRow = (e) => {
+      e.promise = new Promise<any>((resolve) => {
+        this.itemResolver
+          .resolveNewItem()
+          .pipe(take(1))
+          .subscribe((newItem) => resolve((e.data = newItem)));
+      });
+    };
+
+    // TODO: Create ticket to investigate how to better encapsulate toolbar configuration
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -77,17 +104,17 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         disableItem$: this.isDeleteButtonDisabled$,
         tooltipText$: this.isDeleteButtonDisabled$.pipe(
           map((isDisabled) => {
-            if(isDisabled) {
-              if(this.isReadonlyContentList$.value == true) {
+            if (isDisabled) {
+              if (this.isReadonlyContentList$.value == true) {
                 return this.translocoService.translate(
                   `${featureScopeName}.contentListsGrid.toolbar.itemReadonlyTooltip`
-                )
+                );
               }
               return this.translocoService.translate(
                 `${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltipDisabled`
-              )
+              );
             }
-             return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltip`)
+            return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.deleteItemTooltip`);
           })
         ),
         itemClicked: (e) => {
@@ -101,12 +128,12 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         hideItem$: of(!this.isAddItemToListEnabled),
         tooltipText$: this.isReadonlyContentList$.pipe(
           map((isReadonly) => {
-            if(isReadonly) {
+            if (isReadonly) {
               return this.translocoService.translate(
                 `${featureScopeName}.contentListsGrid.toolbar.itemReadonlyTooltip`
-              )
+              );
             }
-            return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`)
+            return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`);
           })
         ),
         id: 'addContentListItem',
@@ -114,7 +141,18 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
           this.addItemClicked.emit(true);
         },
       },
+      {
+        ...defaultCreateToolbarItem,
+        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
+        disableItem$: this.isReadonlyContentList$,
+        hideItem$: of(!this.isCreateItemEnabled),
+        id: 'createContentListItem',
+        itemClicked: () => {
+          this.mepGrid.dxGrid.instance.addRow();
+        },
+      },
     ];
+
     this.gridOptions.noDataInfoGraphic = {
       imageSrc: 'assets/estimation/images/sad-faces.svg',
       title: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItems`),
@@ -129,7 +167,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private onRowClick(e: { data: ContentListItem }) {
     this.selectedItemId = e.data.id;
 
-    if(this.isReadonlyContentList$.value === true) return;
+    if (this.isReadonlyContentList$.value === true) return;
 
     this.isDeleteButtonDisabled$.next(false);
   }
@@ -138,6 +176,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.isDeleteButtonDisabled$.next(true);
   }
 
+  // TODO: Create ticket to split this function or perhaps move responsbility
   private deleteListItem() {
     const deleteItemTitle = `${featureScopeName}.contentListsGrid.deleteItemDialogTitle`;
     const deleteItemDescription = `${featureScopeName}.contentListsGrid.deleteItemDialogDescription`;

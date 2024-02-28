@@ -28,10 +28,12 @@ export class FavoriteListsContainerComponent {
             const options = createContentListOptions({
               scope: this.scope,
               categories: [this.scope, applicationSettings.region],
-              addListItemOptions: {
+              listItemOptions: {
+                isCreateItemEnabled: false,
+                isAddItemToListEnabled: true,
+                columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
                 searchConfigs: searchConfigs,
               },
-              columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
             });
             return options;
           })

@@ -23,7 +23,7 @@ describe('ContentListManagementEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    const resolverMock = { scope: '', resolveItem: () => of() };
+    const resolverMock = { scope: '', resolveSearchItem: () => of() };
     const scopeService = MockService(ScopeService, {
       get scope() {
         return '';
@@ -628,9 +628,9 @@ describe('ContentListManagementEffects', () => {
   describe('resolveListItem', () => {
     it('should dispatch a success action with the resolved list item when resolved successfully', () => {
       const SCOPE_KEY = 'A';
-      const resolver = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
+      const resolver = { scope: SCOPE_KEY, resolveSearchItem: (provider, itemId) => of({}) };
       const resolvedItem = { description: 'description' } as any;
-      jest.spyOn(resolver, 'resolveItem').mockReturnValue(of(resolvedItem));
+      jest.spyOn(resolver, 'resolveSearchItem').mockReturnValue(of(resolvedItem));
       TestBed.overrideProvider(CONTENT_LIST_ITEM_RESOLVER, { useFactory: () => [resolver] });
 
       const scopeService = TestBed.inject(ScopeService);
@@ -653,13 +653,13 @@ describe('ContentListManagementEffects', () => {
           }),
         })
       );
-      expect(resolver.resolveItem).toHaveBeenCalledWith('provider', 'item-id');
+      expect(resolver.resolveSearchItem).toHaveBeenCalledWith('provider', 'item-id');
     });
 
     it('should dispatch a failure action when an error occurred while resolving the item', () => {
       const SCOPE_KEY = 'A';
-      const resolverA = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
-      jest.spyOn(resolverA, 'resolveItem').mockImplementation(() => throwError(() => new Error('error resolving')));
+      const resolverA = { scope: SCOPE_KEY, resolveSearchItem: (provider, itemId) => of({}) };
+      jest.spyOn(resolverA, 'resolveSearchItem').mockImplementation(() => throwError(() => new Error('error resolving')));
       TestBed.overrideProvider(CONTENT_LIST_ITEM_RESOLVER, { useFactory: () => [resolverA] });
 
       const scopeService = TestBed.inject(ScopeService);
@@ -684,8 +684,8 @@ describe('ContentListManagementEffects', () => {
 
     it('should dispatch a failure action when no item was resolved', () => {
       const SCOPE_KEY = 'A';
-      const resolverA = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
-      jest.spyOn(resolverA, 'resolveItem').mockImplementation(() => of(null));
+      const resolverA = { scope: SCOPE_KEY, resolveSearchItem: (provider, itemId) => of({}) };
+      jest.spyOn(resolverA, 'resolveSearchItem').mockImplementation(() => of(null));
       TestBed.overrideProvider(CONTENT_LIST_ITEM_RESOLVER, { useFactory: () => [resolverA] });
 
       const scopeService = TestBed.inject(ScopeService);
@@ -733,7 +733,6 @@ describe('ContentListManagementEffects', () => {
       const resolvedItem: ResolvedListItem = {
         description: 'description',
         source: 'source',
-        sourceName: 'source-name',
         sourceIdentifier: 'identifier',
         itemProps: { propA: 'prop-a' },
       };

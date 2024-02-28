@@ -7,6 +7,7 @@ import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-
 import { By } from '@angular/platform-browser';
 import { StateService } from '../application-services/state.service';
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
+import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -51,37 +52,45 @@ describe('ItemLibraryContainerComponent', () => {
   });
 
   describe('Content list configuration', () => {
-    it('should configure the list categories based on the currently active industry, region and the default category', () => {
+    const contentListContainerQuery = () => {
+      return fixture.debugElement
+        .query(By.directive(ContentListContainerComponent))
+        .injector.get(ContentListContainerComponent);
+    };
+
+    it('should set the list categories based on the feature scope identifier and the current region', () => {
       const stateService = TestBed.inject(StateService);
       stateService.region$ = of('NA' as Region);
 
       initComponent();
 
-      const contentListContainer = fixture.debugElement
-        .query(By.directive(ContentListContainerComponent))
-        .injector.get(ContentListContainerComponent);
+      const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.categories).toEqual(['ItemLibrary', 'NA']);
+      expect(contentListContainer.options.categories).toEqual([FEATURE_SCOPE_IDENTIFIER, 'NA']);
     });
 
-    it('should configure the column options with the columns from the grid column definition', () => {
+    it('should provide column options with the columns from the grid column definition', () => {
       initComponent();
 
-      const contentListContainer = fixture.debugElement
-        .query(By.directive(ContentListContainerComponent))
-        .injector.get(ContentListContainerComponent);
+      const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
+      expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([{ caption: 'caption', dataField: 'dataField' }]);
     });
 
-    it('should configure not to enable add item to list', () => {
+    it('should disable the add item to list option', () => {
       initComponent();
 
-      const contentListContainer = fixture.debugElement
-        .query(By.directive(ContentListContainerComponent))
-        .injector.get(ContentListContainerComponent);
+      const contentListContainer = contentListContainerQuery();
 
-      expect(contentListContainer.options.isAddItemToListEnabled).toBeFalsy();
+      expect(contentListContainer.options.listItemOptions.isAddItemToListEnabled).toBeFalsy();
+    });
+
+    it('should enable the create item option', () => {
+      initComponent();
+
+      const contentListContainer = contentListContainerQuery();
+
+      expect(contentListContainer.options.listItemOptions.isCreateItemEnabled).toBeTruthy();
     });
   });
 });
