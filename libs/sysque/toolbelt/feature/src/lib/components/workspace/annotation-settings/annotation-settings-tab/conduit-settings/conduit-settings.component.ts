@@ -128,5 +128,5 @@ export class ConduitSettingsComponent implements OnInit {
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE, this.tagsState);
   }
 
-  imageUrl = 'assets/img/TwoPointSaddleHandBend.png';
+  imageUrl = 'assets/img/Conduit.jpg';
 }
