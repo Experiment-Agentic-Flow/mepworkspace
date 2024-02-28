@@ -5,6 +5,8 @@ import { EffectsModule } from '@ngrx/effects';
 import * as fromSharedGraphicalTakeoff from './+state/shared-graphical-takeoff.reducer';
 import { SharedGraphicalTakeoffEffects } from './+state/shared-graphical-takeoff.effects';
 import { SharedGraphicalTakeoffFacade } from './+state/shared-graphical-takeoff.facade';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
   imports: [
@@ -14,6 +16,8 @@ import { SharedGraphicalTakeoffFacade } from './+state/shared-graphical-takeoff.
       fromSharedGraphicalTakeoff.sharedGraphicalTakeoffReducer
     ),
     EffectsModule.forFeature([SharedGraphicalTakeoffEffects]),
+    TranslocoModule,
+    TranslocoLocaleModule
   ],
   providers: [SharedGraphicalTakeoffFacade],
 })

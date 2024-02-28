@@ -91,4 +91,8 @@ export class ToolbeltActionsNames {
   static checkInvalidShortcuts = (): string => '[Toolbelt] Check for invalid shortcuts';
 
   static checkInvalidShortcutsSuccess = (): string => '[Toolbelt] Check for invalid shortcuts success';
+
+  static getConfigurationLocation = (): string => '[Toolbelt] Get configuration location';
+
+  static getConfigurationLocationSuccess = (): string => '[Toolbelt] Get configuration location success';
 }
