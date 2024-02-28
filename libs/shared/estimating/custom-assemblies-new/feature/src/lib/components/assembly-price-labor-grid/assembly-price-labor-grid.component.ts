@@ -64,7 +64,7 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
     let assemblyUnitLabor = 0;
 
     const items = assemblyItems.map((item) => ({
-      ...(topazItems.find((i) => i.id === item.topazId) ?? {}),
+      ...(topazItems.find((i) => i.id === item.sourceId) ?? {}), //TODO - topaz
       ...item,
     }));
 

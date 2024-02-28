@@ -61,17 +61,17 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
           return;
         }
         const items = assemblyItems.map((item) => ({
-          ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
+          ...(topazItems?.find((i) => i.id === item.sourceId) ?? {}),
           ...item,
         }));
 
         this.assemblyItemViews = items.map((item) => {
           return {
             id: item.id,
-            topazId: item.topazId,
+            topazId: item.sourceId,
             itemDescription: item.itemDescription,
             size: item.size,
-            base: item.base,
+            base: item.calculationBase,
             quantity: { value: item.quantity, oldValue: item.quantity },
             price: item.price,
             labor: item.labor,

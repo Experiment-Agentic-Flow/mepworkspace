@@ -1,8 +1,11 @@
+import { CalculationBaseType } from "./calculation-base-type";
+
 export interface AssemblyItem {
   id: string;
-  topazId: string;
+  sourceId: string;
+  source: string;
+  size: string;
+  calculationBase: CalculationBaseType;
   quantity: number;
-  base: CalculationBaseType;
+  frequency: number;
 }
-
-export enum CalculationBaseType { Count = 'Count', Length = 'Length' };

@@ -64,48 +64,45 @@ export class AssembliesService {
   }
 
   private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItem>> {
-    return this.httpClient.get<PageResponse<AssemblyItem>>(`${this.assembliesConfig.assemblyURI}/assemblies?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<AssemblyItem>>(`${this.assembliesConfig.assemblyURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   getAllItems(assemblyId: string): Observable<AssemblyItem[]> {
-    // TODO
-    return of([]);
+    const pageNumber = 1;
+    // call getassemblies for first page to get the total pages number
+    return this.getItems(assemblyId, pageNumber).pipe(
+      mergeMap((firstItemsPage) => {
 
-    // const pageNumber = 1;
-    // // call getassemblies for first page to get the total pages number
-    // return this.getItems(assemblyId, pageNumber).pipe(
-    //   mergeMap((firstItemsPage) => {
+        if (!firstItemsPage || firstItemsPage.totalItems == 0) {
+          return of([]);
+        }
 
-    //     if (!firstItemsPage || firstItemsPage.totalItems == 0) {
-    //       return of([]);
-    //     }
+        // if it is only one page for this request then return the firts page response
+        if (firstItemsPage.totalPages === 1) {
+          return of([firstItemsPage]);
+        }
 
-    //     // if it is only one page for this request then return the firts page response
-    //     if (firstItemsPage.totalPages === 1) {
-    //       return of([firstItemsPage]);
-    //     }
+        const assembliesRequests = [];
 
-    //     const assembliesRequests = [];
+        for (let page = 2; page <= firstItemsPage.totalPages; page++) {
+          assembliesRequests.push(this.getAssemblies(assemblyId, page));
+        }
 
-    //     for (let page = 2; page <= firstItemsPage.totalPages; page++) {
-    //       assembliesRequests.push(this.getAssemblies(assemblyId, page));
-    //     }
+        //combine all requests together, including the first page result
+        return forkJoin([of(firstItemsPage), ...assembliesRequests]) //TODO - deprecated
+      }),
 
-    //     //combine all requests together, including the first page result
-    //     return forkJoin([of(firstItemsPage), ...assembliesRequests]) //TODO - deprecated
-    //   }),
+      // extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other assemblies are added, updated or deleted in the same time, that will influence the page items resulted.
+      // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated. 
+      map((pageResponses: PageResponse<AssemblyItem>[]) => {
+        const duplicateValidationMethod = (item1: AssemblyItem, item2: AssemblyItem) => {
+          return item1.id === item2.id;
+        }
 
-    //   // extractItemsFromPages method checks if are duplicates in responses
-    //   // we can have duplicates if other assemblies are added, updated or deleted in the same time, that will influence the page items resulted.
-    //   // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated. 
-    //   map((pageResponses: PageResponse<AssemblyItem>[]) => {
-    //     const duplicateValidationMethod = (item1: AssemblyItem, item2: AssemblyItem) => {
-    //       return item1.id === item2.id;
-    //     }
-
-    //     return this.extractItemsFromPages(pageResponses, duplicateValidationMethod)
-    //   })
-    // );
+        return this.extractItemsFromPages(pageResponses, duplicateValidationMethod)
+      })
+    );
   }
 
   private extractItemsFromPages<T extends AssemblyResponse | AssemblyItem>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {

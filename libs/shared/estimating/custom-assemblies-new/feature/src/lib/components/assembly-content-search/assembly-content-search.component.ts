@@ -85,11 +85,14 @@ export class AssemblyContentSearchComponent implements OnInit {
 
       this.assembliesFacade.addTopazItem([topazItem]);
 
-      const assemblyItem : AssemblyItem = { // TODO - improve
+      const assemblyItem : AssemblyItem = {
         id: Guid.create().toString(),
-        topazId: topazItem.id,
+        sourceId: topazItem.id,
         quantity: 0,
-        base: CalculationBaseType.Count,
+        calculationBase: CalculationBaseType.Count,
+        source: 'topaz',
+        size: topazItem.size,
+        frequency: 0
       };
       this.assembliesFacade.addAssemblyItem(assemblyItem);
     });
