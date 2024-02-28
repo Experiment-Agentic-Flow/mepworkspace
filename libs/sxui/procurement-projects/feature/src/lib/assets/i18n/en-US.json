@@ -267,7 +267,7 @@
     "allBomsTab": "All BOMs",
     "createNewTab": "Create New",
     "copyInfoMessage": "Select the BOM(s) to copy these items to.",
-    "createInfoMessage": "Create a new BOM from all slected items.",
+    "createInfoMessage": "Create a new BOM from all selected items.",
     "selectedBom": "BOM Selected",
     "warningMessage": "A maximum of 10 BOMs can be selected",
     "errorMessage": "Failed to copy items to bom",
