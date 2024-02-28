@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
 import { StateService } from '../../application-services/state.service';
@@ -14,9 +16,12 @@ import { KeyboardEventsProcessor } from './keyboard-events.processor';
 
 describe('KeyboardEventsProcessor', () => {
   let subject: KeyboardEventsProcessor;
+  let estimatesFacade: EstimatesFacade;
   let imageAnnotationProcessor: ImageAnnotationProcessor;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let enableTrimbleConnectProjectsBehaviorSubject: BehaviorSubject<boolean>;
+  let isEstimateLinkedToProjectBehaviorSubject: BehaviorSubject<boolean>;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -29,8 +34,17 @@ describe('KeyboardEventsProcessor', () => {
     spyOn(Utilities, 'setCursors');
     spyOn(window, 'setTimeout');
 
+    isEstimateLinkedToProjectBehaviorSubject = new BehaviorSubject<boolean>(false);
+    estimatesFacade = MockService(EstimatesFacade, {
+      isEstimateLinkedToProject$: isEstimateLinkedToProjectBehaviorSubject,
+    });
+    spyOnAllFunctions(estimatesFacade);
+
     imageAnnotationProcessor = MockService(ImageAnnotationProcessor);
     spyOnAllFunctions(imageAnnotationProcessor);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     enableTrimbleConnectProjectsBehaviorSubject = new BehaviorSubject<boolean>(false);
     stateService = MockService(StateService, {
@@ -41,7 +55,9 @@ describe('KeyboardEventsProcessor', () => {
     TestBed.configureTestingModule({
       providers: [
         KeyboardEventsProcessor,
+        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ImageAnnotationProcessor, useValue: imageAnnotationProcessor },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
       ],
     });
@@ -123,6 +139,7 @@ describe('KeyboardEventsProcessor', () => {
   describe('uploadFile', () => {
     it('should upload file', () => {
       enableTrimbleConnectProjectsBehaviorSubject.next(true);
+      isEstimateLinkedToProjectBehaviorSubject.next(true);
       const clipboardEvent = {
         clipboardData: {
           items: {
@@ -136,6 +153,7 @@ describe('KeyboardEventsProcessor', () => {
 
       subject.uploadFile(clipboardEvent);
 
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
       expect(imageAnnotationProcessor.uploadFile).toHaveBeenCalledWith(
         clipboardEvent.clipboardData.items[0].getAsFile()
       );
@@ -156,11 +174,33 @@ describe('KeyboardEventsProcessor', () => {
 
       subject.uploadFile(clipboardEvent);
 
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
+      expect(imageAnnotationProcessor.uploadFile).not.toHaveBeenCalled();
+    });
+
+    it('should open add image without connect popup when estimate is not linked to a project', () => {
+      enableTrimbleConnectProjectsBehaviorSubject.next(true);
+      isEstimateLinkedToProjectBehaviorSubject.next(false);
+      const clipboardEvent = {
+        clipboardData: {
+          items: {
+            0: {
+              kind: 'file',
+              getAsFile: () => {},
+            } as DataTransferItem,
+          } as any as DataTransferItemList,
+        } as DataTransfer,
+      } as ClipboardEvent;
+
+      subject.uploadFile(clipboardEvent);
+
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).toHaveBeenCalledWith(true);
       expect(imageAnnotationProcessor.uploadFile).not.toHaveBeenCalled();
     });
 
     it('should not upload file if the type of the item from clipboard is not file', () => {
       enableTrimbleConnectProjectsBehaviorSubject.next(true);
+      isEstimateLinkedToProjectBehaviorSubject.next(true);
       const clipboardEvent = {
         clipboardData: {
           items: {
@@ -174,6 +214,7 @@ describe('KeyboardEventsProcessor', () => {
 
       subject.uploadFile(clipboardEvent);
 
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
       expect(imageAnnotationProcessor.uploadFile).not.toHaveBeenCalled();
     });
   });
