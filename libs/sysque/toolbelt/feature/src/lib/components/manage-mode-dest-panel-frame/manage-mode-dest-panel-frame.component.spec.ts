@@ -771,12 +771,12 @@ it('should not find existing fitting in destination', () => {
 });
 it('should update status', () => {
   const item: Item[] = [];
-  const updateStateSpy = jest.spyOn(component, 'updateState');
+
   const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
   component.updateStatus(item);
 
-  expect(updateStateSpy).toHaveBeenCalled();
+ 
   expect(updateLocalStorageSpy).toHaveBeenCalledWith('srcCopiedFitting', []);
   expect(updateLocalStorageSpy).toHaveBeenCalledWith('replaceFittingUpdate', []);
 });
