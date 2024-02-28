@@ -360,7 +360,7 @@ describe('HcuiAllEstimateGridComponent', () => {
       expect(component.selectedEstimateId).toEqual(expectedEstimate.id);
     });
 
-    it('it should trigger a loadAllEstimateData action', () => {
+    it('it should trigger a getEstimateData action', () => {
       const expectedEstimate = {
         id: '123587'
       } as HcuiEstimateViewModel;
@@ -370,7 +370,7 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       component.onRowDblClick(expectedEstimate);
 
-      expect(estimatesFacade.loadAllEstimateData).toHaveBeenCalledOnceWith(expectedEstimate.id);
+      expect(estimatesFacade.getEstimateData).toHaveBeenCalledOnceWith(expectedEstimate.id);
     });
   });
 });
