@@ -334,6 +334,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     estimatesFacade = MockService(EstimatesFacade, {
       selectedSubJob$: EMPTY,
+      isEstimateLinkedToProject$: EMPTY,
     });
 
     toastService = MockService(MepToastService);
@@ -2144,15 +2145,31 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
 
-      it('should set isOpenFilesBrowser = true when the command is addImage', () => {
+      it('should set isOpenFilesBrowser = true when the command is addImage and the estimate is linked to a project', () => {
+        estimatesFacade.isEstimateLinkedToProject$ = of(true);
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.addImage,
         };
 
+        createComponent();
         component.onToolSelected(dummyCanvasCommand);
 
         expect(component.isOpenFilesBrowser).toBe(true);
+        expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
+      });
+
+      it('should call toggleAddImageWithoutConnectPop with true when the command is addImage and the estimate is not linked to a project', () => {
+        estimatesFacade.isEstimateLinkedToProject$ = of(false);
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.addImage,
+        };
+
+        createComponent();
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).toHaveBeenCalledWith(true);
       });
     });
 
@@ -3889,6 +3906,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onFilterAndViewsPanelClose();
 
       expect(component.closeFilterAndViewsPanel).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCloseAddImageNoProjectPopup', () => {
+    it('should toggleAddImageWithoutConnectPopup with false', () => {
+      createComponent();
+
+      component.onCloseAddImageNoProjectPopup();
+
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).toHaveBeenCalledWith(false);
     });
   });
 
