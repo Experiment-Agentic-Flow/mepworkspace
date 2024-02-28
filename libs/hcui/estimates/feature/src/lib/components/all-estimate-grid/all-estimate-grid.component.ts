@@ -102,6 +102,6 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   
   onRowDblClick(estimate: HcuiEstimateViewModel) {
     this.selectedEstimateId = estimate.id;
-    this.estimatesFacade.loadAllEstimateData(estimate.id);
+    this.estimatesFacade.getEstimateData(estimate.id);
   }
 }

@@ -338,29 +338,29 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.allEstimatesInfo).toContain(estimate);
   });
 
-  it('should set selectedEstimateLoaded to false on loadAllEstimateData', () => {
+  it('should set selectedEstimateLoaded to false on getEstimateData', () => {
     const expectedEstimateId = '1223';
     let state = hcuiInitialState;
     state.selectedEstimateLoaded = true;
 
-    const action = HcuiEstimateActions.loadAllEstimateData({ id: expectedEstimateId });
+    const action = HcuiEstimateActions.getEstimateData({ id: expectedEstimateId });
     const result = reducer(state, action);
 
     expect(result.selectedEstimateLoaded).toBeFalsy();
   });
 
-  it('should set selectedEstimateLoaded to true on loadAllEstimateDataSuccess', () => {
+  it('should set selectedEstimateLoaded to true on getEstimateDataSuccess', () => {
     const expectedEstimate = {
       id: '123'
     } as Estimate;
 
-    const action = HcuiEstimateActions.loadAllEstimateDataSuccess({estimate: expectedEstimate});
+    const action = HcuiEstimateActions.getEstimateDataSuccess({estimate: expectedEstimate});
     const result = reducer(hcuiInitialState, action);
 
     expect(result.selectedEstimateLoaded).toBeTruthy();
   });
 
-  it('should set loadedEstimates on loadAllEstimateDataSuccess', () => {
+  it('should set loadedEstimates on getEstimateDataSuccess', () => {
     const expectedEstimate = {
       id: '123'
     } as Estimate;
@@ -368,7 +368,7 @@ describe('HcuiEstimatesReducer', () => {
       expectedEstimate
     ];
 
-    const action = HcuiEstimateActions.loadAllEstimateDataSuccess({estimate: expectedEstimate});
+    const action = HcuiEstimateActions.getEstimateDataSuccess({estimate: expectedEstimate});
     const result = reducer(hcuiInitialState, action);
 
     expect(result.loadedEstimates).toEqual(expectedLoadedEstimates);

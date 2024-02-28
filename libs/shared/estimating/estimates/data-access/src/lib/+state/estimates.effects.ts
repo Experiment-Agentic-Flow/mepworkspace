@@ -199,7 +199,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     protected translocoService: TranslocoService,
     protected actions$: Actions,
     protected aptrinsicService: AptrinsicService
-  ) { }
+  ) {}
 
   ngrxOnInitEffects(): Action {
     this.setSelectedEstimateProject();
@@ -209,9 +209,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
 
   private setSelectedEstimateProject() {
     this.estimatesFacade.selectedEstimateProjectId$
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedEstimateProjectId) => {
         if (!selectedEstimateProjectId) {
           // nothing to select

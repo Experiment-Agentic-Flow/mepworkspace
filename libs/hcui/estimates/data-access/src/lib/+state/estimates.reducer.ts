@@ -150,11 +150,11 @@ const estimatesReducer = createReducer(
     };
   }),
   
-  on(HcuiEstimateActions.loadAllEstimateData, (state, action) => ({
+  on(HcuiEstimateActions.getEstimateData, (state, action) => ({
     ...state,
     selectedEstimateLoaded: false,
   })),
-  on(HcuiEstimateActions.loadAllEstimateDataSuccess, (state, action) => {
+  on(HcuiEstimateActions.getEstimateDataSuccess, (state, action) => {
     const loadedEstimates = [action.estimate];
 
     return {

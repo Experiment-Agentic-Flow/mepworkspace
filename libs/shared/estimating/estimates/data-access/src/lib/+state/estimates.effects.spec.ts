@@ -19,7 +19,7 @@ import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;

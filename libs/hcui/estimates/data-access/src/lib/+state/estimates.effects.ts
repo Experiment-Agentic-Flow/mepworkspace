@@ -176,18 +176,18 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  loadAllEstimateData$ = createEffect(() =>
+  getEstimateData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.loadAllEstimateData),
+      ofType(HcuiEstimateActions.getEstimateData),
       switchMap((action) => {
         return this.estimateDataService.getEstimate(action.id).pipe(
           map((data) => {
-            return HcuiEstimateActions.loadAllEstimateDataSuccess({ estimate: data });
+            return HcuiEstimateActions.getEstimateDataSuccess({ estimate: data });
           }),
           catchError((error) => {
             console.error('Estimate Load Error', error);
-            this.apiErrorRaise(error, 'loadAllEstimateData');
-            return of(HcuiEstimateActions.loadAllEstimateDataFailure({ error }));
+            this.apiErrorRaise(error, 'getEstimateData');
+            return of(HcuiEstimateActions.getEstimateDataFailure({ error }));
           })
         );
       })

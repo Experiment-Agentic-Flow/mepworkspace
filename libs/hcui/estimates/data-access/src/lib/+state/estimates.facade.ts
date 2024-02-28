@@ -93,7 +93,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
   }
 
-  loadAllEstimateData(id: string) {
-    this.store.dispatch(HcuiEstimateActions.loadAllEstimateData({ id }));
+  getEstimateData(id: string) {
+    this.store.dispatch(HcuiEstimateActions.getEstimateData({ id }));
   }
 }

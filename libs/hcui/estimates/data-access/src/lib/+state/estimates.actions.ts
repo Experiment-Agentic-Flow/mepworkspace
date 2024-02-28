@@ -84,8 +84,8 @@ export const editEstimateFromAllEstimatesPageSuccess = createAction('[Estimates]
 
 export const editEstimateFromAllEstimatesPageFailure = createAction('[Estimates] Edit Estimate From All Estimates Page Failure', props<{ error: any }>());
 
-export const loadAllEstimateData = createAction('[Estimates] Load All Estimate Data', props<{ id: string }>());
+export const getEstimateData = createAction('[Estimates] Get Estimate Data', props<{ id: string }>());
 
-export const loadAllEstimateDataSuccess = createAction('[Estimates] Load All Estimate Data Success', props<{ estimate: Estimate }>());
+export const getEstimateDataSuccess = createAction('[Estimates] Get Estimate Data Success', props<{ estimate: Estimate }>());
 
-export const loadAllEstimateDataFailure = createAction('[Estimates] Load All Estimate Data Failure', props<{ error: any }>());
+export const getEstimateDataFailure = createAction('[Estimates] Get Estimate Data Failure', props<{ error: any }>());

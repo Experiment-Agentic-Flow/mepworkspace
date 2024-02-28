@@ -536,7 +536,7 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  describe('loadAllEstimateData$', () => {
+  describe('getEstimateData$', () => {
     it('should call estimate data service and return estimate data for the provided estimate id', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
@@ -569,17 +569,17 @@ describe('HcuiEstimatesEffects', () => {
 
       const serviceSpy = spyOn(serviceStub, 'getEstimate').and.returnValue(of(expectedEstimate));
       actions$ = hot('a', {
-        a: HcuiEstimateActions.loadAllEstimateData({ id: requestedEstimateId }),
+        a: HcuiEstimateActions.getEstimateData({ id: requestedEstimateId }),
       });
-      subject.loadAllEstimateData$.subscribe();
-      expect(subject.loadAllEstimateData$).toBeObservable(
-        hot('a', { a: HcuiEstimateActions.loadAllEstimateDataSuccess({ estimate: expectedEstimate }) })
+      subject.getEstimateData$.subscribe();
+      expect(subject.getEstimateData$).toBeObservable(
+        hot('a', { a: HcuiEstimateActions.getEstimateDataSuccess({ estimate: expectedEstimate }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
   });
 
-  it('should call estimate data service and return loadAllEstimateDataFailure in case of an error', () => {
+  it('should call estimate data service and return getEstimateDataFailure in case of an error', () => {
     const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
     const subject = TestBed.inject(HcuiEstimatesEffects);
 
@@ -588,11 +588,11 @@ describe('HcuiEstimatesEffects', () => {
     const serviceSpy = spyOn(serviceStub, 'getEstimate').and.returnValue(throwError(errorMessage));
 
     actions$ = hot('a', {
-      a: HcuiEstimateActions.loadAllEstimateData({ id: requestedEstimateId }),
+      a: HcuiEstimateActions.getEstimateData({ id: requestedEstimateId }),
     });
 
-    expect(subject.loadAllEstimateData$).toBeObservable(
-      hot('a', { a: HcuiEstimateActions.loadAllEstimateDataFailure({ error: errorMessage }) })
+    expect(subject.getEstimateData$).toBeObservable(
+      hot('a', { a: HcuiEstimateActions.getEstimateDataFailure({ error: errorMessage }) })
     );
     expect(serviceSpy).toHaveBeenCalledTimes(1);
   });
