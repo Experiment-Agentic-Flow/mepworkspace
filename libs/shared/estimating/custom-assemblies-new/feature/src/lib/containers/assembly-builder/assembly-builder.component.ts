@@ -249,6 +249,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   @HostListener('window:beforeunload')
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-    this.assembliesFacade.clearInMemoryDatabase();
+    //this.assembliesFacade.clearInMemoryDatabase(); TODO - check if any action is now needed
   }
 }

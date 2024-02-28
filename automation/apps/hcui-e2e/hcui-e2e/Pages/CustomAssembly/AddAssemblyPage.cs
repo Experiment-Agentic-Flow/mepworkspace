@@ -14,7 +14,7 @@ namespace hcui_e2e.Pages.CustomAssembly
 
     private By _byAddButton = By.Id("addButton");
     private By _byAddCustomItem = By.CssSelector("div.custom-items-search-panel div button[type='button']");
-    private By _byAddItemButton = By.CssSelector(".aseembly-item-search-grid #add-search-item");
+    private By _byAddItemButton = By.CssSelector(".aseembly-item-search-grid #buttonAddItem");
     private By _byAllContentSourcesDisplayed = By.CssSelector(".ng-option-label");
     private By _byClosePanel = By.CssSelector("#takeoffAssemblyItemSearch #closePanel");
     private By _byContentSearchInput = By.CssSelector("mep-content-search[data-test='assembly-item-search-library'] input[id='contentSearchInput']");
@@ -24,10 +24,10 @@ namespace hcui_e2e.Pages.CustomAssembly
     private By _byFavoritesFirstItem = By.CssSelector(".assembly-item-search-panel #categoryTreeList [aria-level = '1'] [aria-colindex = '1']");
     private By _byFavoritesLink = By.CssSelector(".aseembly-item-search-toolbar #favoritesTakeoff");
     private By _byGreenToastMessage = By.Id("dx-toast-message");
-    private By _byItemDescription = By.CssSelector("[data-test-field=\"itemDescription\"]");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byLibraryLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffSearch");
     private By _bySearchButton = By.CssSelector("mep-content-search[data-test='assembly-item-search-library'] button[id='btnSearch']");
-    private By _bySelectFirstRow = By.CssSelector("[data-test-field=\"itemType\"]");
+    private By _bySelectFirstRow = By.CssSelector("[data-test-field='itemType']");
 
     #endregion By locators
 
