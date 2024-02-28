@@ -254,7 +254,7 @@ describe('AddNewBomComponent', () => {
       fixture.detectChanges();
       component.onCreateClick();
 
-      isAddNewBomSuccess.next(true);
+      isAddNewBomSuccess.next({ success: true, bomId: '1' });
       isAddNewBomLinesFailure.next(true);
 
       expect(component.showSpinner).toEqual(false);
