@@ -3,8 +3,8 @@
  */
 
 import { createReducer, on } from "@ngrx/store";
-import { AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
-import { GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnitsSuccess, GetTagLocationPathSuccess } from "./annotation-settings-actions";
+import { AnnotationSettings, CurrentSelectionResult, DisplayUnit } from "../../models/annotation-settings";
+import { GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnitsSuccess, GetTagLocationPathSuccess, IsCurrentSelectionValidSuccess } from "./annotation-settings-actions";
 
 export const AnnotationSettingsKey = "AnnotationSettings";
 
@@ -12,12 +12,14 @@ export interface AnnotationSettingsState {
     annotationSettings?: AnnotationSettings;
     displayUnits?: DisplayUnit;
     tagLocationPath?: string;
+    currentSelectionResult?: CurrentSelectionResult;
 }
 
 export const initialAnnotationSettingsState = {
     annotationSettings: new AnnotationSettings(),
     displayUnits: DisplayUnit.Metric,
-    tagLocationPath: ''
+    tagLocationPath: '',
+    currentSelectionResult: new CurrentSelectionResult()
 };
 
 export const AnnotationSettingsReducer = createReducer(
@@ -36,5 +38,9 @@ export const AnnotationSettingsReducer = createReducer(
         ...state,
         tagLocationPath: action.response,
     })),
-        
+      
+    on(IsCurrentSelectionValidSuccess, (state, action) => ({
+        ...state,
+        currentSelectionResult: action.response,
+    }))
 );
