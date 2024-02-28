@@ -198,6 +198,24 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
     }
 
+    [Given(@"the estimator has created a project and NECA Normal estimate without drawings")]
+    public void GivenTheEstimatorHasCreatedAProjectAndNECANormalEstimateWithoutDrawings()
+    {
+      _commonHelper.CommonStepsTillNECANormalTakeOffWithoutDrawings();
+    }
+
+    [Given(@"the estimator has created a project and NECA Difficult estimate without drawings")]
+    public void GivenTheEstimatorHasCreatedAProjectAndNECADifficultEstimateWithoutDrawings()
+    {
+      _commonHelper.CommonStepsTillNECADifficultTakeOffWithoutDrawings();
+    }
+
+    [Given(@"the estimator has created a project and NECA Very Difficult estimate without drawings")]
+    public void GivenTheEstimatorHasCreatedAProjectAndNECAVeryDifficultEstimateWithoutDrawings()
+    {
+      _commonHelper.CommonStepsTillNECAVeryDifficultTakeOffWithoutDrawings();
+    }
+
     [Given(@"the estimator created a project and template estimate")]
     public void GivenTheEstimatorCreatedAProjectAndTemplateEstimate()
     {
