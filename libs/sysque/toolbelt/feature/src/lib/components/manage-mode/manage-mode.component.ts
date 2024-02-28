@@ -47,7 +47,7 @@ export class ManageModeComponent implements OnInit {
   currentItem: Item;
   srcSelectedSystem: string;
   destSelectedSystem: string;
-  @ViewChildren(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
+  @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
   ngOnInit(): void {
