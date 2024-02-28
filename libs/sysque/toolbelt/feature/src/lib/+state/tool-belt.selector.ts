@@ -47,3 +47,5 @@ export const selectIsClearance = createSelector(selectElectricalToolBeltState, (
 export const selectOnlyFitting = createSelector(selectElectricalToolBeltState, (state) => state.updated);
 
 export const selectInvalidShortcut = createSelector(selectElectricalToolBeltState, (state) => state.invalidShortcut);
+
+export const selectConfigurationLocation = createSelector(selectElectricalToolBeltState, (state) => state.configurationLocation);

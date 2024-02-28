@@ -1,8 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ScalesSettingsGridColumnDefinition } from './scales-settings-grid-column-definition';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 describe('ScalesSettingsGridColumnDefinition', () => {
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() { },
+    getLocale() { return 'nl-NL' }
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -13,8 +19,15 @@ describe('ScalesSettingsGridColumnDefinition', () => {
              defaultLang: 'en',
           }
         }),
+        TranslocoLocaleModule
       ],
-      providers: [ScalesSettingsGridColumnDefinition],
+      providers: [
+        ScalesSettingsGridColumnDefinition,
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+      },
+    ],
     });
   });
 
@@ -50,26 +63,29 @@ describe('ScalesSettingsGridColumnDefinition', () => {
 
   describe('calculateCellValue', () => {
     it(`should set the screenLength based on the rowData`, () => {
-      const screenLength = '5 Inches';
+      const screenLength = '5,23 Inches';
       const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'Inches';
       };
-      expect(definitions['screenLength'].calculateCellValue({ screenLength: 5, screenUnitType: 'Inches' })).toEqual(
+      spyOn(translocoLocaleServiceStub, 'localizeNumber').and.returnValue('5,23');
+      
+      expect(definitions['screenLength'].calculateCellValue({ screenLength: 5.23, screenUnitType: 'Inches' })).toEqual(
         screenLength
       );
     });
 
     it(`should set the item drawingLength based on the rowData`, () => {
-      const drawingLength = '5 Meters';
+      const drawingLength = '5,23 Meters';
       const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
         return <any>'Meters';
       };
+      spyOn(translocoLocaleServiceStub, 'localizeNumber').and.returnValue('5,23');
 
-      expect(definitions['drawingLength'].calculateCellValue({ drawingLength: 5, drawingUnitType: 'Meters' })).toEqual(
+      expect(definitions['drawingLength'].calculateCellValue({ drawingLength: 5.23, drawingUnitType: 'Meters' })).toEqual(
         drawingLength
       );
     });
