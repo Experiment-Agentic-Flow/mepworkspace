@@ -8,7 +8,7 @@ import { GlobalConstants } from "../constants/global-constants";
 export class AnnotationSettingsInfo {
     textId!: string;
     discardButtonName!: string;
-    applyButtonName!: string;
+    saveButtonName!: string;
     applyToSelectionButtonName!: string;
 }
 
@@ -61,12 +61,12 @@ export class Annotation {
         this.active = '';
         this.option = '';
         this.location = '';
-        this.xOffset = '';
-        this.yOffset = '';
+        this.xOffset = '0';
+        this.yOffset = '0';
         this.tagPath = '';
-        this.showLeader = '';
-        this.horizontal = '';
-        this.showBorder = '';
+        this.showLeader = 'False';
+        this.horizontal = 'False';
+        this.showBorder = 'False';
         this.fittingTagPath = '';
         this.ignoreLength = '';
     }
@@ -79,7 +79,18 @@ export class TagsState {
     spoolTag: boolean = false;
 }
 
-export enum DisplayUnit{
+export enum DisplayUnit {
     Metric = 0,
     Imperial = 1
+}
+
+export class CurrentSelectionResult {
+    validForConduit: boolean = false;
+    validForCableTray: boolean = false;
+}
+
+export enum AnnotationSettingsTabType
+{
+    CableTray = 0,
+    Conduit = 1
 }

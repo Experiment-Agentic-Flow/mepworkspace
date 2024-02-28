@@ -1,11 +1,11 @@
 import { Route } from '@angular/router';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import {
-  DistributionboardComponent,
-  DistributionboardDetailsComponent,
-  DistributionboardEarthingComponent,
-  DistributionboardLoadingMethodComponent,
-  DistributionboardProtectionComponent
+  DistributionBoardComponent,
+  DistributionBoardDetailsComponent,
+  DistributionBoardEarthingComponent,
+  DistributionBoardLoadingMethodComponent,
+  DistributionBoardProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
 import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
@@ -103,12 +103,12 @@ export const appRoutes: Route[] = [
   {
     path: 'db/:projectId/:dbId',
     //loadComponent: () => import('libs/electricaldomain/load/feature/src/lib/components/load/load.component').then(mod => mod.LoadComponent),
-    component: DistributionboardComponent,
+    component: DistributionBoardComponent,
     children: [
-      { path: "details", component: DistributionboardDetailsComponent },
-      { path: "boardloadingmethod", component: DistributionboardLoadingMethodComponent },
-      { path: "earthing", component: DistributionboardEarthingComponent },
-      { path: "protection", component: DistributionboardProtectionComponent },
+      { path: "details", component: DistributionBoardDetailsComponent },
+      { path: "boardloadingmethod", component: DistributionBoardLoadingMethodComponent },
+      { path: "earthing", component: DistributionBoardEarthingComponent },
+      { path: "protection", component: DistributionBoardProtectionComponent },
     ],
     canActivate : [DesktopAccessTokenGuard]
   }

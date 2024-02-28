@@ -12,3 +12,5 @@ export const selectAnnotationSettings = createSelector( selectAnnotationSettings
 export const selectDisplayUnits = createSelector( selectAnnotationSettingsState, (state) => state.displayUnits);
 
 export const selectTagLocationPath = createSelector( selectAnnotationSettingsState, (state) => state.tagLocationPath);
+
+export const selectCurrentSelectionResult = createSelector( selectAnnotationSettingsState, (state) => state.currentSelectionResult);
