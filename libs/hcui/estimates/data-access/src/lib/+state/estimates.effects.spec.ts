@@ -662,7 +662,7 @@ describe('HcuiEstimatesEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should have empty project name for the updated estimate and emit editEstimateFromAllEstimatesPageSuccess if the estimate has no project', () => {
+    it('should have undefined project name for the updated estimate and emit editEstimateFromAllEstimatesPageSuccess if the estimate has no project', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
       const editedEstimate = { id: 'estimate-id-1', name: 'name', projectId: null } as Estimate;
       projectsFacade.allUserProjects$ = of([
@@ -689,7 +689,7 @@ describe('HcuiEstimatesEffects', () => {
           id: 'estimate-id-1',
           name: 'name',
           projectId: null,
-          projectName: '',
+          projectName: undefined,
         } as HcuiEstimate,
       });
 
@@ -741,7 +741,7 @@ describe('HcuiEstimatesEffects', () => {
             estimate: {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
-              projectName: '',
+              projectName: undefined,
             } as HcuiEstimate,
           }),
           b: EstimateActions.changeLaborUnits({
@@ -827,7 +827,7 @@ describe('HcuiEstimatesEffects', () => {
               estimate: {
                 id: 'estimate-id-1',
                 laborUnits: LaborUnits.TrimbleLabor,
-                projectName: '',
+                projectName: undefined,
               } as HcuiEstimate,
             }),
             b: EstimateActions.changeLaborSavingStatus({ change: false }),
