@@ -60,6 +60,8 @@ export class CableFacade {
   complianceRules$ = this.store.pipe(select(CableSelectors.complianceRules));
   inGroudProperties$ = this.store.pipe(select(CableSelectors.inGroundProperties));
 
+  thermalInsulation$ = this.store.pipe(select(CableSelectors.thermalInsulation));
+
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
     console.log("Facade dispatching setCableTypeId with value:", typeId);
@@ -151,5 +153,12 @@ export class CableFacade {
   overrideCsUpdated(overrideCs: number): void { this.store.dispatch(CableActions.setOverrideCs({ overrideCs })); }
 
   updateShouldOverrideCs(shouldOverrideCs: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCs({ shouldOverrideCs })); }
+
+  distanceUpdated(distance: number) : void { this.store.dispatch(CableActions.setDistance({ distance })); }
+
+  overrideCiUpdated(overrideCi: number): void { this.store.dispatch(CableActions.setOverrideCi({ overrideCi })); }
+
+  updateShouldOverrideCi(shouldOverrideCi: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCi({ shouldOverrideCi }));
+  }
 
 }
