@@ -19,7 +19,7 @@ import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { NO_PROJECT, PROJECT_WITHOUT_ACCESS, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -60,9 +60,7 @@ describe('EstimatesEffects', () => {
       langChanges$: of(),
     };
 
-    projectsFacade = MockService(ProjectsFacade, {
-      allUserProjects$: of(),
-    });
+    projectsFacade = MockService(ProjectsFacade);
     spyOnAllFunctions(projectsFacade);
 
     TestBed.configureTestingModule({
@@ -106,9 +104,8 @@ describe('EstimatesEffects', () => {
     });
 
     describe('setSelectedEstimateProject', () => {
-      it('should get project if selected estimate project exists and there are no projects loaded', () => {
+      it('should get project if selected estimate project exists', () => {
         estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
-        projectsFacade.allUserProjects$ = of([]);
         effects = TestBed.inject(EstimatesEffects);
         const result = effects.ngrxOnInitEffects();
 
@@ -118,13 +115,6 @@ describe('EstimatesEffects', () => {
 
       it('should select NO_PROJECT if selected estimate project id is NO_PROJECT', () => {
         estimatesFacade.selectedEstimateProjectId$ = of(NO_PROJECT);
-        const expectedUserProjects: ProjectResponse[] = [
-          {
-            id: '123548',
-            name:'Project 1'
-          } as ProjectResponse,
-        ];
-        projectsFacade.allUserProjects$ = of(expectedUserProjects);
         effects = TestBed.inject(EstimatesEffects);
         const result = effects.ngrxOnInitEffects();
 
@@ -139,61 +129,12 @@ describe('EstimatesEffects', () => {
         // scenario of HON-25323)
 
         estimatesFacade.selectedEstimateProjectId$ = of(undefined);
-        projectsFacade.allUserProjects$ = of([]);
         effects = TestBed.inject(EstimatesEffects);
         const result = effects.ngrxOnInitEffects();
 
         expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
         expect(projectsFacade.getProject).not.toHaveBeenCalled();
         expect(projectsFacade.selectProject).not.toHaveBeenCalled();
-      });
-
-      it('should select the right project if selectedEstimateProjectId is set and in allUserProjects', () => {
-        const expectedEstimateId = '958152';
-        const expectedUserProjects: ProjectResponse[] = [
-          {
-            id: '123548',
-            name:'Project 1'
-          } as ProjectResponse,
-          {
-            id: '958152',
-            name:'Project 2'
-          } as ProjectResponse,{
-            id: '657221',
-            name:'3 Project'
-          } as ProjectResponse,
-        ];
-        estimatesFacade.selectedEstimateProjectId$ = of(expectedEstimateId);
-        projectsFacade.allUserProjects$ = of(expectedUserProjects);
-        effects = TestBed.inject(EstimatesEffects);
-        const result = effects.ngrxOnInitEffects();
-
-        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
-        expect(projectsFacade.selectProject).toHaveBeenCalledWith(expectedEstimateId);
-      });
-
-      it('should select PROJECT_WITHOUT_ACCESS project if selectedEstimateProjectId is set and not in allUserProjects', () => {
-        const expectedEstimateId = '972648';
-        const expectedUserProjects: ProjectResponse[] = [
-          {
-            id: '123548',
-            name:'Project 1'
-          } as ProjectResponse,
-          {
-            id: '958152',
-            name:'Project 2'
-          } as ProjectResponse,{
-            id: '657221',
-            name:'3 Project'
-          } as ProjectResponse,
-        ];
-        estimatesFacade.selectedEstimateProjectId$ = of(expectedEstimateId);
-        projectsFacade.allUserProjects$ = of(expectedUserProjects);
-        effects = TestBed.inject(EstimatesEffects);
-        const result = effects.ngrxOnInitEffects();
-
-        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
-        expect(projectsFacade.selectProject).toHaveBeenCalledWith(PROJECT_WITHOUT_ACCESS);
       });
     });
   });
