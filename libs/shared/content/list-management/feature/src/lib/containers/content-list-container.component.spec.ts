@@ -50,7 +50,7 @@ describe('ContentListContainerComponent', () => {
       component.options = null;
 
       // Act
-      expect(() => fixture.detectChanges()).toThrowError();
+      expect(() => fixture.detectChanges()).toThrow();
     });
 
     it('should set the current consumer scope context', () => {
@@ -86,7 +86,7 @@ describe('ContentListContainerComponent', () => {
   describe('Content list items grid', () => {
     it('should configure column options to show appropriate columns', () => {
       setupFixture();
-      component.options.columnOptions = [{ caption: 'caption', dataField: 'dataField' }];
+      component.options.listItemOptions.columnOptions = [{ caption: 'caption', dataField: 'dataField' }];
 
       // Act
       fixture.detectChanges();
@@ -101,7 +101,7 @@ describe('ContentListContainerComponent', () => {
     [true, false].forEach((isAddItemToListEnabled) => {
       it('should configure column options to show appropriate columns', () => {
         setupFixture();
-        component.options.isAddItemToListEnabled = isAddItemToListEnabled;
+        component.options.listItemOptions.isAddItemToListEnabled = isAddItemToListEnabled;
 
         // Act
         fixture.detectChanges();
@@ -143,13 +143,13 @@ describe('ContentListContainerComponent', () => {
     it('should be configured from the specified options', () => {
       setupFixture();
       const searchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
-      const options = { addListItemOptions: { searchConfigs: searchConfigs } } as ContentListOptions;
+      const options = { listItemOptions: { searchConfigs: searchConfigs } } as ContentListOptions;
       component.options = options;
       fixture.detectChanges();
 
       const addListItemComponent = queryAddListItemView();
 
-      expect(addListItemComponent.options).toEqual(options.addListItemOptions);
+      expect(addListItemComponent.options).toEqual(options.listItemOptions);
     });
 
     it('should be hidden by default', () => {
