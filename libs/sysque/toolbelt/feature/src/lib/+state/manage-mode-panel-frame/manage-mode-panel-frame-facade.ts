@@ -15,8 +15,6 @@ import { selectSystemInfo } from '../tool-belt.selector';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info';
 import { GlobalConstants } from '../../constants/global-constants';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { ManageModeReceiveController } from '../../receive-controllers/manage-fitting-receive-controller';
 import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info';
 import { PasteFittingInfo } from '../../models/paste-fitting-info';
 
@@ -27,10 +25,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
     private stateManager: SystemStateManager,
-    private readonly receiveMessageService: ReceiveMessageHandler
-  ) {
-    this.receiveMessageService.registerController(new ManageModeReceiveController(localStorageService));
-  }
+    ) {}
   executePasteFittingAction(replaceFitting: CopyPasteFittingStatusInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.ExecutePasteFittingLogic, [replaceFitting]);
   }
