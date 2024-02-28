@@ -17,8 +17,21 @@ describe('SxuiProjects Selectors', () => {
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
   let mockBomLine: BomLineResponse;
   let mockBomLines: Paginated<BomLineResponse>;
+  let mockBom: BomModel;
 
   beforeEach(() => {
+    mockBom = {
+      id: '1',
+      name: 'test BOM',
+      description: 'Description of the test BOM',
+      applicationName: 'MEP',
+      createDate: new Date(),
+      createdBy: 'John',
+      lastUpdatedDate: new Date(),
+      projectId: 'id',
+      projectName: undefined
+    } as BomModel;
+
     mockBomLine = {
       id: 'id',
       catalog: 'catalog-1',
@@ -176,11 +189,18 @@ describe('SxuiProjects Selectors', () => {
     expect(result).toEqual(storeState.projects.searchOpenedFromBomPage);
   });
 
-  it('getSelectedBomLines () should return the selectedBomLines', () => {
-    storeState.projects.selectedBomLines = ['id-1', 'id-2'];
+  it('getSelectedBomLines() should return the selectedBomLines', () => {
+    storeState.projects.selectedBomLines = [mockBomLine];
     const result = projectsQuery.getSelectedBomLines(storeState);
 
-    expect(result).toEqual(['id-1', 'id-2']);
+    expect(result).toEqual([mockBomLine]);
+  });
+
+  it('getSelectedBoms() should return the selectedBoms', () => {
+    storeState.projects.selectedBoms = [mockBom];
+    const result = projectsQuery.getSelectedBoms(storeState);
+
+    expect(result).toEqual([mockBom]);
   });
 
   it('bombImportStarted() should return the bomImportStarted', () => {
