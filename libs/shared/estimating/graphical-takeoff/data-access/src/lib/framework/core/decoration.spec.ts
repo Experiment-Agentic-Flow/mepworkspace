@@ -11,14 +11,19 @@ import Config from '../config/config';
 import Calculate from './calculate';
 import Decoration from './decoration';
 import { ObjectUtils } from './utilities.object';
+import { LocalizationUtilities } from './localization-utilities';
 
 describe('Decoration', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let decoration: Decoration;
+  let localizationUtilities: LocalizationUtilities;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
+
+    localizationUtilities = MockService(LocalizationUtilities);
+    spyOnAllFunctions(localizationUtilities);
 
     (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
       left: 0,
@@ -34,6 +39,10 @@ describe('Decoration', () => {
         {
           provide: AnnotationObjectInfo,
           useValue: annotationObjectInfo,
+        },
+        {
+          provide: LocalizationUtilities,
+          useValue: localizationUtilities,
         },
       ],
     }).inject(Decoration);
@@ -470,7 +479,9 @@ describe('Decoration', () => {
         text: '13.37ft',
       } as FabricDecoration;
 
-      const result = Decoration.updateDecorationText(obj, decorationObj);
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('3.14ft');
+
+      const result = decoration.updateDecorationText(obj, decorationObj);
 
       expect(result).toBe('3.14ft');
     });
@@ -480,7 +491,9 @@ describe('Decoration', () => {
       const obj = { area: 3.14 } as FabricObjectWith<'decorations'>;
       const decorationObj = { specialType: DecorationSpecialTypes.areaDecoration, text: '13.37ft' } as FabricDecoration;
 
-      const result = Decoration.updateDecorationText(obj, decorationObj);
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('3.14ft');
+
+      const result = decoration.updateDecorationText(obj, decorationObj);
 
       expect(result).toBe('3.14ft');
     });
@@ -493,7 +506,9 @@ describe('Decoration', () => {
         text: '13.37ft',
       } as FabricDecoration;
 
-      const result = Decoration.updateDecorationText(obj, decorationObj);
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('3.14ft');
+
+      const result = decoration.updateDecorationText(obj, decorationObj);
 
       expect(result).toBe('3.14ft');
     });
@@ -506,7 +521,7 @@ describe('Decoration', () => {
         text: '13.37ft',
       } as FabricDecoration;
 
-      const result = Decoration.updateDecorationText(obj, decorationObj);
+      const result = decoration.updateDecorationText(obj, decorationObj);
 
       expect(result).toBe('13.37ft');
     });
@@ -519,7 +534,7 @@ describe('Decoration', () => {
         text: 'existing text',
       } as FabricDecoration;
 
-      const result = Decoration.updateDecorationText(obj, decorationObj);
+      const result = decoration.updateDecorationText(obj, decorationObj);
 
       expect(result).toBe('existing text');
     });
@@ -532,7 +547,7 @@ describe('Decoration', () => {
         text: 'existing text',
       } as FabricDecoration;
 
-      const result = Decoration.updateDecorationText(obj, decorationObj);
+      const result = decoration.updateDecorationText(obj, decorationObj);
 
       expect(result).toBe('existing text');
     });

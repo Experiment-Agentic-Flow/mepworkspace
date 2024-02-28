@@ -98,3 +98,40 @@
     }
   }
 }
+
+.action-icon {
+  position: inherit;
+  @include trimble-toolbar-icon-wrapper;
+}
+
+::ng-deep {
+  .mat-mdc-menu-content {
+    padding: 0 !important;
+  }
+
+  .mat-mdc-menu-item {
+    padding: 0px 8px 0px 0px !important;
+  }
+}
+
+.menu-item-text {
+  font-family: 'Open Sans';
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.menu-item-icon {
+  margin: 8px;
+}
+
+.mep-spinner {
+  top: 42.5% !important;
+  left: 40.9% !important;
+}
+
+::ng-deep .mat-mdc-menu-item-text {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}

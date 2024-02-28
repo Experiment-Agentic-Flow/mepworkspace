@@ -287,29 +287,50 @@ const assembliesReducer = createReducer(
     //stores delete list from UI. in this list will also add all its children(they must be deleted too)
     deletedLists.push(action.listId);
 
-    const stateLists = [...state.lists];
+    let remainingLists = [...state.lists];
 
     while (deletedLists.length > 0) {
       //temp list of list that are children of any list that must be deleted
       const toBeDeleted = new Array<string>();
-      for (let i = 0; i < stateLists.length; i++) {
-        const item = stateLists[i];
+      for (let i = 0; i < remainingLists.length; i++) {
+        const item = remainingLists[i];
 
         if (deletedLists.find((listId) => listId === item.id)) {
-          stateLists.splice(i, 1);
+          remainingLists.splice(i, 1);
           i--;
         } else if (deletedLists.find((listId) => listId === item.parentId)) {
           toBeDeleted.push(item.id);
-          stateLists.splice(i, 1);
+          remainingLists.splice(i, 1);
           i--;
         }
       }
       deletedLists = toBeDeleted;
     }
+    
+    // If the parent of the deleted list doesn't have other children, set hasChildren to false
+    const deletedList = state.lists.find((list) => list.id === action.listId);
+    if (deletedList) {
+      const parentHasOtherChildren = remainingLists.find((list) => list.parentId === deletedList.parentId);
+      if (!parentHasOtherChildren) {
+        const parentIndex = remainingLists.findIndex((list) => list.id === deletedList.parentId);
+
+        if (parentIndex > -1) {
+          remainingLists = remainingLists.map((list) => {
+            if (list.id === deletedList.parentId) {
+              return {
+                ...list,
+                hasChildren: false,
+              };
+            }
+            return list;
+          });
+        }
+      }
+    }
 
     return {
       ...state,
-      lists: [...stateLists],
+      lists: [...remainingLists],
       selectedAssembly: null,
       selectedList: undefined
     };
@@ -412,9 +433,6 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.clearInMemoryDatabase, (state) => ({ // TODO - remove
-    ...state,
-  })),
 
   on(AssembliesActions.addExpandedListKey, (state, action) => {
     return {
@@ -473,10 +491,6 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.deleteAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.setRootListId, (state, action) => ({
-    ...state,
-    selectedRootListId: action.listId,
   })),
   on(AssembliesActions.duplicateAssemblySuccess, (state, action) => {
     let currentAssemblies = [...state.assemblies];

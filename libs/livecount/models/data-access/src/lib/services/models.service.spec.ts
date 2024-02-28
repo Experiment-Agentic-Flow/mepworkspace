@@ -158,4 +158,16 @@ describe('ModelsService', () => {
       expect(request.request.method).toEqual('POST');
     });
   });
+
+  describe('loadModelsProperties', () => {
+    it('should load models properties', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      subject.loadModelsProperties('connectFileId').subscribe();
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const request = httpTestingController.expectOne(
+        `${models3DConfig.modelsServiceURI}connectFileId/psetdefs?top=30000&offset=0`
+      );
+      expect(request.request.method).toEqual('GET');
+    });
+  });
 });
