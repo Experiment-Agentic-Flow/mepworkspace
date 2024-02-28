@@ -10,7 +10,7 @@ export class FabricExtensionsConnectImageCache {
   private readonly cachedImagesByConnectFileId = new Map<string, HTMLImageElement>();
 
   private readonly cacheRemovalTimeoutIdsByConnectFileId = new Map<string, number>();
-  private readonly CACHE_REMOVAL_TIMEOUT_MS = 15 /* minutes */ * 60 * 1000;
+  readonly CACHE_REMOVAL_TIMEOUT_MS = 15 /* minutes */ * 60 * 1000;
 
   constructor(
     private imageService: ImageService,
@@ -67,7 +67,7 @@ export class FabricExtensionsConnectImageCache {
     const removalTimeoutId = setTimeout(() => {
       this.cachedImagesByConnectFileId.delete(connectFileId);
       this.cacheRemovalTimeoutIdsByConnectFileId.delete(connectFileId);
-    }, this.CACHE_REMOVAL_TIMEOUT_MS);
+    }, this.CACHE_REMOVAL_TIMEOUT_MS) as any as number;
 
     this.cacheRemovalTimeoutIdsByConnectFileId.set(connectFileId, removalTimeoutId);
   }
