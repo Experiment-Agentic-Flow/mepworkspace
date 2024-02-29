@@ -141,23 +141,6 @@ describe('PrimaryDrawingFacade', () => {
     });
   });
 
-  it('should subscribe to SplitPrimaryDrawingBroadcastedActions.broadcastChangeMeasureType and broadcastChangeMeasureType$ should return the action', () => {
-    facade = TestBed.inject(SplitPrimaryDrawingFacade);
-    const emits = [];
-
-    facade.broadcastChangeMeasureType$.subscribe((selectedLineItem) => emits.push(selectedLineItem));
-
-    const mockPayload = {
-      measureType: ItemMeasureType.Count,
-    };
-    actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastChangeMeasureType(mockPayload));
-
-    expect(emits[0]).toEqual({
-      type: '[Split Primary Drawing Broadcast] Change Measure Type',
-      payload: mockPayload,
-    });
-  });
-
   it('should dispatch splitPrimaryDrawing action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);
     const spy = spyOn(store, 'dispatch');

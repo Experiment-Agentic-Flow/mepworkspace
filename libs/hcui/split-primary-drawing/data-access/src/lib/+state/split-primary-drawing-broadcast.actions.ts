@@ -45,7 +45,6 @@ export const broadcastSetActiveTakeoff = createAction(
     itemDescription: string;
     takeoffIdValue: string;
     isAssembly: boolean;
-    isInEditMode: boolean;
   }) => ({ payload })
 );
 

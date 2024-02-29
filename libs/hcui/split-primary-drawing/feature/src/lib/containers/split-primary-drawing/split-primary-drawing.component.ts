@@ -63,7 +63,6 @@ export class SplitPrimaryDrawingComponent {
     this.setRunOnTakeoffStarted();
     this.resetRunOnTakeoffFinished();
     this.resetRunOnTakeoffQuantityCleared();
-    this.resetRunOnTakeoffMeasureChanged();
 
     this.primaryDrawingFacade.linkLineItemAnnotationCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.activeCanvasService.clearNextTakeoff();
@@ -179,9 +178,8 @@ export class SplitPrimaryDrawingComponent {
           this.estimateLineItemId = activeTakeoff.takeoffIdValue;
         }
 
-        if (!activeTakeoff.isInEditMode) {
-          this.setTakeoffTool(activeTakeoff.measureType, activeTakeoff.itemDescription);
-        }
+        this.setTakeoffTool(activeTakeoff.measureType, activeTakeoff.itemDescription);
+
         this.takeoffAutomaticFittingService.initFittingsGeneration(
           activeTakeoff.measureType,
           activeTakeoff.isAssembly === true
@@ -202,17 +200,6 @@ export class SplitPrimaryDrawingComponent {
       .subscribe(([_, takeoff]) => {
         this.setTakeoffTool(takeoff.measureType, takeoff.itemDescription);
         this.takeoffAutomaticFittingService.clearSolutions();
-      });
-  }
-
-  private resetRunOnTakeoffMeasureChanged() {
-    this.primaryDrawingFacade.broadcastChangeMeasureType$
-      .pipe(withLatestFrom(this.primaryDrawingFacade.activeTakeoff$), takeUntilDestroyed())
-      .subscribe(([action, takeoff]) => {
-        if (!takeoff.isInEditMode) {
-          this.setTakeoffTool(takeoff.measureType, takeoff.itemDescription);
-        }
-        this.takeoffAutomaticFittingService.updateFittingsGeneration(action.payload.measureType);
       });
   }
 
@@ -241,15 +228,15 @@ export class SplitPrimaryDrawingComponent {
     });
   }
 
+  onAnnotationLinkCancelled() {
+    this.activeCanvasService.clearNextTakeoff();
+    this.drawingSnackbarService.toggleAnnotationLink(false);
+  }
+
   onScaleChanged(scaleData) {
     if (scaleData.scaleMultiplier !== 1 && scaleData.scaleMultiplier !== Infinity) {
       this.primaryDrawingFacade.updateScale(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
     }
-  }
-
-  onAnnotationLinkCancelled() {
-    this.activeCanvasService.clearNextTakeoff();
-    this.drawingSnackbarService.toggleAnnotationLink(false);
   }
 
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
