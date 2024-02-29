@@ -15,6 +15,7 @@
     "systems": "Systems",
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
+    "disabledLaborUnitsTooltip": "Labor Units for an estimate cannot currently be changed",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labor units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labor units due to expired MCAA token. Click",
