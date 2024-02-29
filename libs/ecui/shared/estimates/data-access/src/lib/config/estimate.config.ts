@@ -5,6 +5,5 @@ export class EstimatesConfig {
   batchTakeoffURI: string;
   estimateTotalsURI: string;
   estimateItemURI: string;
-  estimateDataURI: string;
   applicationId: string;
 }

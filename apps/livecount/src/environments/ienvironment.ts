@@ -19,8 +19,6 @@ export interface IEnvironment {
   featureFlagURI: string;
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
-  readonly estimateDataURI: string;
-  readonly estimateDataURIV2: string;
   readonly applicationSettingsURI: string;
   readonly scalesURI: string;
   readonly regionLocales: LocalesRecord;
@@ -97,8 +95,6 @@ export class IEnvironmentTest implements IEnvironment {
   featureFlagURI = null;
   licenseURIv3 = null;
   licenseURIv4 = null;
-  estimateDataURI = null;
-  estimateDataURIV2 = null;
   notificationsSettings = null;
   regionLocales = null;
   features = null;

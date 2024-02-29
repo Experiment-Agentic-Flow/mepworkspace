@@ -38,8 +38,6 @@ export interface IEnvironment {
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };
-  readonly estimateDataURI: string;
-  readonly estimateDataURIV2: string;
   readonly extendedProjectsURI: string;
   readonly profilesURI: string;
   readonly favoriteURI: string;
@@ -126,8 +124,6 @@ export class IEnvironmentTest implements IEnvironment {
   consumerURI = null;
   contractorIntegrationURI = null;
   drawingCompareSettings = null;
-  estimateDataURI = null;
-  estimateDataURIV2 = null;
   extendedProjectsURI = null;
   profilesURI = null;
   favoriteURI = null;
