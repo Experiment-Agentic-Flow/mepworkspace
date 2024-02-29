@@ -17,6 +17,7 @@ import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/
 import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
 import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes';
+import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
 
 @Injectable({
   providedIn: 'root',
@@ -172,6 +173,11 @@ export class BackendService {
   checkInvalidShortcutsOnOpening(): Observable<ElectricalSettingsReturnCodes>{
     const result = this.messageHandler.sendRequest(GlobalConstants.CheckInvalidShortcuts);
     return of(result as ElectricalSettingsReturnCodes);
+  }
+
+  getProjectsList(): ProjectList[]{
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectsList);
+    return result as ProjectList[];
   }
 
   //Right click menu logic

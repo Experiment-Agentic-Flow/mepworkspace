@@ -26,7 +26,7 @@ describe('ApplyPanelDataState', () => {
   it('should handle InitializeProjectDataSuccess', () => {
     const initialproject: ProjectList[] = [
       {
-        projectName: '',
+        project_Name: '',
         id: -1,
       },
     ];

@@ -44,7 +44,7 @@ export class PanelDataService {
   getProjectData(): Observable<ProjectList[]> {
     this.result = this.messageHandler.sendRequest('InitializePanelCircuitData', [true]);
     this.result.forEach((i) => {
-      this.projectList.push({ projectName: i.projectName, id: i.id });
+      this.projectList.push({ project_Name: i.project_Name, id: i.id });
     });
     return of(this.projectList);
   }

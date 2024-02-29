@@ -6,6 +6,7 @@ import { SpecificationStates } from '../../models/specification-states';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { ProjectList } from '../../models/paneldata-info';
 
 @Component({
   selector: 'sysque-circuit-parameter-container',
@@ -33,7 +34,7 @@ export class CircuitParameterContainerComponent implements OnInit {
   showConduitFilter = false;
   showContainmentFilter = false;
   showPanelCircuitFilter = false;
-  projects = ['project1', 'project2', 'project3'];
+  projects: string[] = [];
 
   constructor(@Inject(SPECIFICATION_SETTINGS_FACADE_TOKEN) private specFacade: ISpecificationSettingsFacade) {
     this.menuState.set(SpecificationStates.Circuits, true);
@@ -46,6 +47,10 @@ export class CircuitParameterContainerComponent implements OnInit {
   ngOnInit(): void {
     this.specFacade.showWindow();
     this.showAlert('This is a warning message', AlertType.Warning);
+    this.projects = [];
+    this.specFacade.getProjectsList().forEach((project) => {
+      this.projects.push(project.project_Name);
+    });
   }
 
   showAlert(message: string, alertType: string) {

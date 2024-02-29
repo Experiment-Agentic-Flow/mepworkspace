@@ -17,6 +17,7 @@ import { ElectricalSettingsReturnCodes } from '../../../../feature/src/lib/model
 import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
 import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
+import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -389,6 +390,15 @@ describe('BackendService', () => {
     });
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return an array of ProjectList when getProjectsList is called', () => {
+    const projectsMock: ProjectList[] = [{ id: 1, project_Name: 'test'}]
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(projectsMock);
+
+    const result = service.getProjectsList();
+
+    expect(result).toEqual(projectsMock);
   });
 
   it('should send setRemoveDefaultFitting notification with the correct parameters', () => {
