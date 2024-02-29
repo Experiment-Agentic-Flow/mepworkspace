@@ -108,7 +108,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   updateFittingList(e: Item) {
-    this.selectedFitting = this.facade.getLocalStorageUpdateForcopiedFitting();
+    this.selectedFitting = this.facade.getLocalStorageUpdateForCopiedFitting();
     this.selectedFitting.push(e);
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, this.selectedFitting);
   }

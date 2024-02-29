@@ -25,7 +25,7 @@ describe('ManageModePanelFrameComponent', () => {
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
       getFittings: jest.fn().mockReturnValue(of([])),
-      getLocalStorageUpdateForcopiedFitting: jest.fn().mockReturnValue([]),
+      getLocalStorageUpdateForCopiedFitting: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -247,7 +247,7 @@ it('should update fitting list', () => {
     itemType: 'testItemType',    isEditViewSettings: false,    isHanger: 'testIsHanger',    isSysQueConnectOn: false,    offSetType: 'testOffsetType',    bendType: 'testBendType',
     defaultFor: 'testDefaultFor',    position: 'testPosition',    specId: 'testSpecId'  };
   component.selectedFitting=[];
-  jest.spyOn(component.facade, 'getLocalStorageUpdateForcopiedFitting').mockReturnValue([]);
+  jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedFitting').mockReturnValue([]);
   const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
 
   component.updateFittingList(e);

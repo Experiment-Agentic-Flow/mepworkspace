@@ -51,9 +51,9 @@ export interface IManageModePanelFrameFacade {
   getFittings(systemName: string, categoryName: string): Item[];
 
   getLocalStorageUpdate(): Observable<string>;
-  getLocalStorageUpdateForcopiedFitting(): Item[];
+  getLocalStorageUpdateForCopiedFitting(): Item[];
 
-  getreplaceFittingUpdate():CopyPasteFittingStatusInfo[];
+  getReplaceFittingUpdate():CopyPasteFittingStatusInfo[];
   
   executePasteFittingAction(replaceFitting:CopyPasteFittingStatusInfo[]): void;
   checkClearanceType(srcSystem:string, destSystem:string): boolean;

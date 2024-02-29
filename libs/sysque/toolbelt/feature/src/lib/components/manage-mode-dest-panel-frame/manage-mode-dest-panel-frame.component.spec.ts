@@ -53,9 +53,9 @@ describe('ManageModePanelFrameComponent', () => {
       selectSystems: jest.fn().mockReturnValue(of([])),
       getFittings: jest.fn().mockReturnValue([]),
       getLocalStorageUpdate: jest.fn().mockReturnValue(of([])),
-      getreplaceFittingUpdate: jest.fn().mockReturnValue([]),
+      getReplaceFittingUpdate: jest.fn().mockReturnValue([]),
       executePasteFittingAction: jest.fn(),
-      getLocalStorageUpdateForcopiedFitting: jest.fn().mockReturnValue([]),
+      getLocalStorageUpdateForCopiedFitting: jest.fn().mockReturnValue([]),
       checkClearanceType: jest.fn().mockReturnValue(false),
       checkIfAlreadyExistsInDestination: jest.fn().mockReturnValue([]),
     };
@@ -333,7 +333,7 @@ it('should handle context menu item click', () => {
   const emitSpy = jest.spyOn(component.pasteError, 'emit');
   component.onContextMenuItemClick(mockEvent);
 
-  expect(component.warnigmsg).toBe('');
+  expect(component.warningMsg).toBe('');
   expect(facade.getManageModeSourceState).toHaveBeenCalled();
   expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
   expect(emitSpy).not.toHaveBeenCalled();
@@ -351,10 +351,10 @@ it('should emit paste error when validatePasteScenario returns false', () => {
   const emitSpy = jest.spyOn(component.pasteError, 'emit');
   component.onContextMenuItemClick(mockEvent);
 
-  expect(component.warnigmsg).toBe('');
+  expect(component.warningMsg).toBe('');
   expect(facade.getManageModeSourceState).toHaveBeenCalled();
   expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
-  expect(emitSpy).toHaveBeenCalledWith(component.warnigmsg);
+  expect(emitSpy).toHaveBeenCalledWith(component.warningMsg);
   expect(component.checkIfExists).not.toHaveBeenCalled();
   expect(component.onPasteEventLogic).not.toHaveBeenCalled();
 });
@@ -371,7 +371,7 @@ it('should not call onPasteEventLogic when ifExists is true', () => {
 
   component.onContextMenuItemClick(mockEvent);
 
-  expect(component.warnigmsg).toBe('');
+  expect(component.warningMsg).toBe('');
   expect(facade.getManageModeSourceState).toHaveBeenCalled();
   expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
   expect(component.pasteError.emit).not.toHaveBeenCalled();
@@ -388,7 +388,7 @@ it('should update local storage and call onPasteEventLogic if replaceFitting is 
   
  }]
   const duplicateFittingUpdateSpy = jest.spyOn(facade, 'updateLocalStorage');
-  const getreplaceFittingUpdateSpy = jest.spyOn(facade, 'getreplaceFittingUpdate').mockReturnValue([replaceFitting]);
+  const getReplaceFittingUpdateSpy = jest.spyOn(facade, 'getReplaceFittingUpdate').mockReturnValue([replaceFitting]);
   const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
   jest.spyOn(component, 'updateStatus').mockImplementation();
   jest.spyOn(component, 'resetStyle').mockImplementation();
@@ -398,14 +398,14 @@ it('should update local storage and call onPasteEventLogic if replaceFitting is 
 
   // Assert
   expect(duplicateFittingUpdateSpy).toHaveBeenCalledWith('duplicateFittingUpdate', true);
-  expect(getreplaceFittingUpdateSpy).toHaveBeenCalled();
+  expect(getReplaceFittingUpdateSpy).toHaveBeenCalled();
   expect(onPasteEventLogicSpy).toHaveBeenCalledWith([replaceFitting]);
 });
 
 it('should update local storage and not call onPasteEventLogic if replaceFitting is empty', () => {
   // Arrange
   const duplicateFittingUpdateSpy = jest.spyOn(facade, 'updateLocalStorage');
-  const getreplaceFittingUpdateSpy = jest.spyOn(facade, 'getreplaceFittingUpdate').mockReturnValue([]);
+  const getReplaceFittingUpdateSpy = jest.spyOn(facade, 'getReplaceFittingUpdate').mockReturnValue([]);
   const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
 
   // Act
@@ -413,7 +413,7 @@ it('should update local storage and not call onPasteEventLogic if replaceFitting
 
   // Assert
   expect(duplicateFittingUpdateSpy).toHaveBeenCalledWith('duplicateFittingUpdate', true);
-  expect(getreplaceFittingUpdateSpy).toHaveBeenCalled();
+  expect(getReplaceFittingUpdateSpy).toHaveBeenCalled();
   expect(onPasteEventLogicSpy).not.toHaveBeenCalled();
 });
 
@@ -424,7 +424,7 @@ it('should update local storage and call onPasteEventLogic if replaceFitting arr
    
   }]
   jest.spyOn(facade, 'updateLocalStorage');
-  jest.spyOn(facade, 'getreplaceFittingUpdate').mockReturnValue(replaceFitting);
+  jest.spyOn(facade, 'getReplaceFittingUpdate').mockReturnValue(replaceFitting);
   jest.spyOn(component, 'updateStatus').mockImplementation();
   jest.spyOn(component, 'resetStyle').mockImplementation();
   const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
@@ -437,7 +437,7 @@ it('should update local storage and call onPasteEventLogic if replaceFitting arr
 
 it('should update local storage and not call onPasteEventLogic if replaceFitting array is empty', () => {
   jest.spyOn(facade, 'updateLocalStorage');
-  jest.spyOn(facade, 'getreplaceFittingUpdate').mockReturnValue([]);
+  jest.spyOn(facade, 'getReplaceFittingUpdate').mockReturnValue([]);
   jest.spyOn(component, 'updateStatus').mockImplementation();
   const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
 
@@ -491,14 +491,14 @@ it('should return false and set warningMsg if selectedCategory is different in d
   sourceState.selectedSystem = 'System1';
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
-  component.pasteinfo = new PasteFittingInfo();
-  component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
+  component.pasteInfo = new PasteFittingInfo();
+  component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType');
   jest.spyOn(component,"getSelectedInformation").mockReturnValue();
   const result = component.validatePasteScenario(destState, sourceState);
 
   expect(result).toBe(false);
-  expect(component.warnigmsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
+  expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
 });
 
 it('should return true if selectedCategory is "IsCustomContent" in sourceState and destState', () => {
@@ -519,8 +519,8 @@ it('should call facade.checkClearanceType if the selectedCategory in sourceState
   sourceState.selectedSystem = 'System1';
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
-  component.pasteinfo = new PasteFittingInfo();
-  component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
+  component.pasteInfo = new PasteFittingInfo();
+  component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType').mockReturnValue([]);
 
   component.validatePasteScenario(destState, sourceState);
@@ -535,8 +535,8 @@ it('should return true if facade.checkClearanceType returns true', () => {
   sourceState.selectedSystem = 'System1';
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
-  component.pasteinfo = new PasteFittingInfo();
-  component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
+  component.pasteInfo = new PasteFittingInfo();
+  component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType').mockReturnValue([]);
 
   const result = component.validatePasteScenario(destState, sourceState);
@@ -550,15 +550,15 @@ it('should return false and set warningMsg if facade.checkClearanceType returns 
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
 
-  component.pasteinfo = new PasteFittingInfo();
-  component.pasteinfo.SrcCategory = 'Ladder Cable Tray';
+  component.pasteInfo = new PasteFittingInfo();
+  component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType');
  
 
   const result = component.validatePasteScenario(destState, sourceState);
 
   expect(result).toBe(false);
-  expect(component.warnigmsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
+  expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
 });
 
 it('should get selected information', () => {
@@ -572,15 +572,15 @@ it('should get selected information', () => {
   component.state.selectedSystem = testDestSystemName;
   component.sourceState.selectedCategory = testSrcCategory;
   component.state.selectedCategory = testDestCategory;
-  jest.spyOn(facade, 'getLocalStorageUpdateForcopiedFitting').mockReturnValue(testFItem);
+  jest.spyOn(facade, 'getLocalStorageUpdateForCopiedFitting').mockReturnValue(testFItem);
 
   component.getSelectedInformation();
 
-  expect(component.pasteinfo.SrcSystemName).toEqual(testSrcSystemName);
-  expect(component.pasteinfo.DestSystemName).toEqual(testDestSystemName);
-  expect(component.pasteinfo.SrcCategory).toEqual(testSrcCategory);
-  expect(component.pasteinfo.DestCategory).toEqual(testDestCategory);
-  expect(component.pasteinfo.FittingItems).toEqual(testFItem);
+  expect(component.pasteInfo.SrcSystemName).toEqual(testSrcSystemName);
+  expect(component.pasteInfo.DestSystemName).toEqual(testDestSystemName);
+  expect(component.pasteInfo.SrcCategory).toEqual(testSrcCategory);
+  expect(component.pasteInfo.DestCategory).toEqual(testDestCategory);
+  expect(component.pasteInfo.FittingItems).toEqual(testFItem);
 });
 
 it('should set the warning message and return false', () => {
@@ -588,10 +588,10 @@ it('should set the warning message and return false', () => {
   const component = TestBed.inject(ManageModeDestPanelFrameComponent);
 
   // Act
-  const result = component.IfNotCustomeContent();
+  const result = component.IfNotCustomContent();
 
   // Assert
-  expect(component.warnigmsg).toBe('Fittings belongs to CustomContent Tab, Please paste in CustomContent Tab.');
+  expect(component.warningMsg).toBe('Fittings belongs to CustomContent Tab, Please paste in CustomContent Tab.');
   expect(result).toBe(false);
 });
 
@@ -607,7 +607,7 @@ it('should return false and set warning message', () => {
 
   // Assert
   expect(result).toBe(false);
-  expect(component.warnigmsg).toBe(expectedWarningMsg);
+  expect(component.warningMsg).toBe(expectedWarningMsg);
 });
 
 it('should check if fitting already exists in destination', () => {
@@ -620,13 +620,13 @@ it('should check if fitting already exists in destination', () => {
   component.sourceState.fittingList=[fittingItem1];
   jest.spyOn(facade, 'checkIfAlreadyExistsInDestination').mockReturnValue(replaceResponse);
   component.sourceState = sourceState;
-  component.pasteinfo = new PasteFittingInfo();
+  component.pasteInfo = new PasteFittingInfo();
   const emitSpy = jest.spyOn(component.showDuplicateError, 'emit');
 
   component.checkIfExists();
 
   expect(component.ifExists).toBe(true);
-  expect(component.warnigmsg).toBe("'Test Name' is already exists, do you want to replace?");
+  expect(component.warningMsg).toBe("'Test Name' is already exists, do you want to replace?");
   expect(component.showDuplicateError.emit).toHaveBeenCalledWith(replaceResponse);
 });
 
