@@ -7,6 +7,7 @@ import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { of } from "rxjs";
 import { MockStore } from "@ngrx/store/testing";
 import { sendPopupRoutingAction } from "../toolbelt.actions";
+import { ProjectList } from "../../models/paneldata-info";
 
 describe('SpecificationSettingsFacade', () => {
     let facade: SpecificationSettingsFacade;
@@ -15,6 +16,7 @@ describe('SpecificationSettingsFacade', () => {
    
     backendService = {} as BackendService;
     backendService.messageHandler = {} as any;
+    backendService.getProjectsList = jest.fn().mockReturnValue([{ id: 1, project_Name: 'test' }]);
     store = {} as MockStore;
     store.dispatch = jest.fn();
 
@@ -68,5 +70,13 @@ describe('SpecificationSettingsFacade', () => {
         facade.sendPopupRoutingAction(route, width, height);
     
         expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route, width, height }));
+    });
+
+    it('should return projects list', () => {
+        const projectsMock: ProjectList[] = [{ id: 1, project_Name: 'test'}]
+
+        const result = facade.getProjectsList();
+
+        expect(result).toEqual(projectsMock);
     });
 });

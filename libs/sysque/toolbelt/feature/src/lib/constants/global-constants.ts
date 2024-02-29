@@ -242,6 +242,7 @@ export class GlobalConstants {
     public static GetMaterialTypes: string = 'GetMaterialTypes'
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
+    public static GetProjectsList: string = 'GetProjectsList'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';

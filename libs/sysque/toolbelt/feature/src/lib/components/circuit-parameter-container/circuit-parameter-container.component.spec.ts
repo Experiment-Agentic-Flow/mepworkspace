@@ -16,6 +16,7 @@ describe('CircuitParameterContainerComponent', () => {
   specFacade.windowResize = jest.fn();
   specFacade.showWindow = jest.fn();
   specFacade.sendPopupRoutingAction = jest.fn();
+  specFacade.getProjectsList = jest.fn().mockReturnValue([{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }]);
     
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -42,6 +43,20 @@ describe('CircuitParameterContainerComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should populate projects list when ngOnInit is called', () => {
+    const projectsMock = [{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }];
+    jest.spyOn(specFacade, 'getProjectsList').mockReturnValue(projectsMock);
+    const spy1 = jest.spyOn(component, 'showAlert');
+    const spy2 = jest.spyOn(specFacade, 'showWindow');
+    component.projects = [];
+
+    component.ngOnInit();
+
+    expect(component.projects).toEqual(['Project 1', 'Project 2']);
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
   });
 
   it('should initialize menuState with correct values', () => {

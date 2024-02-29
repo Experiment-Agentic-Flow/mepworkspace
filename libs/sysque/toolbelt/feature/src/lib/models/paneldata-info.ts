@@ -3,10 +3,8 @@
  */
 
 export class ProjectList {
-    projectName: string
+    project_Name: string
     id: number
-    
-    
 }
 
 export class PanelList {
@@ -14,8 +12,6 @@ export class PanelList {
     panelName!: string
 }
 export class CircuitList {
-    
     circuitName!: string
     isSelected!: boolean
-   
 }

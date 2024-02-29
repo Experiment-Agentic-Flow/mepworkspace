@@ -91,7 +91,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   private handleProjectList(): void {
     if (this.isProjectNameValid()) {
-      this.project = this.projectList[0].projectName;
+      this.project = this.projectList[0].project_Name;
       this.removeProjectFromList();
       this.getPanelData(true);
     } else {
@@ -100,14 +100,14 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private isProjectNameValid(): boolean {
-    const projectName = this.projectList[0]?.projectName;
+    const projectName = this.projectList[0]?.project_Name;
     return this.projectList.length > 0 && projectName && projectName !== '' && projectName !== '--Select--';
   }
 
   private removeProjectFromList(): void {
-    const projectIndex = this.projectList.findIndex((project) => project.projectName === this.project);
+    const projectIndex = this.projectList.findIndex((project) => project.project_Name === this.project);
     this.projectList.splice(projectIndex, 1);
-    this.projectIndex = this.projectList.findIndex((project) => project.projectName === this.project);
+    this.projectIndex = this.projectList.findIndex((project) => project.project_Name === this.project);
   }
 
   private resetPanelData(): void {
