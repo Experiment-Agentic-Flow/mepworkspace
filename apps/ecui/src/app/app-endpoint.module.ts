@@ -6,6 +6,7 @@ import {
   MEASUREMENT_REPORT_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { PATTERN_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/autocount/tokens';
+import { ESTIMATE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import {
   CONVERSION_HOST_URI_OVERRIDE,
   DRAWINGS_HOST_URI_OVERRIDE,
@@ -26,6 +27,7 @@ import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
     // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
     // { provide: TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:57009' },
+    // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
   ],
 })
 export class AppEndpointModule {}

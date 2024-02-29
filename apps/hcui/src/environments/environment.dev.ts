@@ -61,8 +61,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata',
-  estimateDataURIV2: 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   favoriteURI: 'https://dev-services.trimbleplatform.ninja/inventories/favorite',

@@ -37,6 +37,7 @@ import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/tokens';
+import { ESTIMATE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 @NgModule({
   providers: [
@@ -66,6 +67,7 @@ import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/to
     // { provide: DISTRIBUTOR_BASE_URI, useValue: 'http://localhost:10025' }
     // { provide: CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011'}
     // { provide: TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:57009' },
+    // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
   ],
 })
 export class AppEndpointModule {}
