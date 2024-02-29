@@ -90,17 +90,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'installationType',
-        expected: {
-          dataField: 'installationType',
-          cellTemplate: 'defaultCell',
-          headerCellTemplate: 'defaultHeaderCell',
-          alignment: 'left',
-          allowSorting: false,
-          allowFiltering: true,
-        },
-      },
-      {
         propertyName: 'size',
         expected: {
           dataField: 'sizeString',

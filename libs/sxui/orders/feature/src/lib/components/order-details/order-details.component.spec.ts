@@ -162,7 +162,8 @@ describe('OrderDetailsComponent', () => {
             name: 'Distributor one',
             url: 'url-test'
           },
-          status: RelationshipStatus.Approved
+          status: RelationshipStatus.Approved,
+          erpVendorCode: '1234'
         },
         {
           id: '2',
@@ -284,7 +285,7 @@ describe('OrderDetailsComponent', () => {
     fixture.detectChanges();
     orderBehaviorSubject$.next(mockOrder);
     selectedProjectBehaviorSubject$.next(mockSelectedProject)
-    isLoadOrderSuccessSubject$.next(true);
+    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
     fixture.detectChanges();
   }));
 
@@ -302,7 +303,7 @@ describe('OrderDetailsComponent', () => {
   });
 
   it('should populate tabs array when order/quote has been loaded successfully', () => {
-    isLoadOrderSuccessSubject$.next(true);
+    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
 
     expect(component.tabs.length).toEqual(2);
   });
@@ -324,7 +325,7 @@ describe('OrderDetailsComponent', () => {
     component.isQuote = isQuote;
     component.tabs = getTabValues();
     fixture.detectChanges();
-    isLoadOrderSuccessSubject$.next(true);
+    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
 
     expect(component.tabs[0].label).toEqual(isQuote ? 'QUOTE DETAILS' : 'ORDER DETAILS');
   }));
@@ -428,7 +429,7 @@ describe('OrderDetailsComponent', () => {
     } as ErpSync;
 
     orderBehaviorSubject$.next(mockOrder);
-    isLoadOrderSuccessSubject$.next(true);
+    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
     selectedProjectBehaviorSubject$.next({
       id: "id",
       name: "name",
@@ -459,7 +460,7 @@ describe('OrderDetailsComponent', () => {
     } as ErpSync;
 
     orderBehaviorSubject$.next(mockOrder);
-    isLoadOrderSuccessSubject$.next(true);
+    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
 
     expect(component.erpJobCode).toEqual('1234');
   });
@@ -479,7 +480,7 @@ describe('OrderDetailsComponent', () => {
     component.erpJobCode = mockOrder.erpSync.erpJobCode;
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
-    isLoadOrderSuccessSubject$.next(true);
+    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
     orderSubject.next({
       accountNumber: 'account-no-2',
       billing: {
@@ -545,7 +546,7 @@ describe('OrderDetailsComponent', () => {
     component.erpJobCode = mockOrder.erpSync.erpJobCode;
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
-    isLoadOrderSuccessSubject$.next(true);
+    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
     orderSubject.next({
       accountNumber: 'account-no-3',
       billing: {
@@ -616,7 +617,7 @@ describe('OrderDetailsComponent', () => {
     component.isDraft = true;
     component.supplierControl.setValue(null);
 
-    isLoadOrderSuccessSubject$.next(true);
+    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
     tick(100);
 
     expect(component.isStatusDisabled).toBeTruthy();
@@ -885,7 +886,7 @@ describe('OrderDetailsComponent', () => {
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       fixture.detectChanges();
 
       const spy = spyOn(component.saveBillingAddressEvent, 'emit').and.callThrough();
@@ -907,7 +908,7 @@ describe('OrderDetailsComponent', () => {
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       fixture.detectChanges();
 
       const spy = spyOn(component.saveDeliveryAddressEvent, 'emit').and.callThrough();
@@ -930,7 +931,7 @@ describe('OrderDetailsComponent', () => {
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       fixture.detectChanges();
 
       spyOn(component.saveBillingAddressEvent, 'emit').and.callThrough();
@@ -952,7 +953,7 @@ describe('OrderDetailsComponent', () => {
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       fixture.detectChanges();
 
       spyOn(component.saveDeliveryAddressEvent, 'emit').and.callThrough();
@@ -977,7 +978,7 @@ describe('OrderDetailsComponent', () => {
       ordersFacade.order$ = of(order);
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       fixture.detectChanges();
       spyOn(component.saveBillingAddressEvent, 'emit').and.callThrough();
       spyOn(component.saveDeliveryAddressEvent, 'emit').and.callThrough();
@@ -1446,7 +1447,7 @@ describe('OrderDetailsComponent', () => {
       stateService.relationships$ = of(mockRelaionships);
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
       expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
@@ -1466,7 +1467,7 @@ describe('OrderDetailsComponent', () => {
       stateService.relationships$ = of(mockRelaionships);
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
       expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
@@ -1491,7 +1492,7 @@ describe('OrderDetailsComponent', () => {
       stateService.relationships$ = of(mockRelaionships);
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
       component.contactEmailsControl.setValue(['email-1']);
@@ -1517,7 +1518,7 @@ describe('OrderDetailsComponent', () => {
       stateService.relationships$ = of(mockRelaionships);
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       tick(100);
 
       expect(stateServiceStub).toHaveBeenCalledWith(1, 100, 'supplier-id');
@@ -1641,7 +1642,7 @@ describe('OrderDetailsComponent', () => {
 
 
                 fixture.detectChanges();
-                isLoadOrderSuccessSubject$.next(true);
+                isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
                 if(field === 'required-date')
 
                 fixture.detectChanges();
@@ -1663,7 +1664,7 @@ describe('OrderDetailsComponent', () => {
                 fixture.componentInstance.tabs = getTabValues();
 
                 fixture.detectChanges();
-                isLoadOrderSuccessSubject$.next(true);
+                isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
                 if(field === 'required-date')
                 fixture.detectChanges();
 
@@ -1688,7 +1689,7 @@ describe('OrderDetailsComponent', () => {
                 fixture.componentInstance.tabs = getTabValues();
 
                 fixture.detectChanges();
-                isLoadOrderSuccessSubject$.next(true);
+                isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
                 if(field === 'required-date')
                 fixture.detectChanges();
 
@@ -1724,7 +1725,7 @@ describe('OrderDetailsComponent', () => {
                     fixture.componentInstance.tabs = getTabValues();
 
                     fixture.detectChanges();
-                    isLoadOrderSuccessSubject$.next(true);
+                    isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
                     fixture.detectChanges();
 
                     orderSubject.next({...mockOrder, status: {value: testOrderStatus}, requiredByDate: undefined});
@@ -1748,7 +1749,7 @@ describe('OrderDetailsComponent', () => {
                   fixture.componentInstance.tabs = getTabValues();
 
                   fixture.detectChanges();
-                  isLoadOrderSuccessSubject$.next(true);
+                  isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
                   fixture.detectChanges();
 
                   mockOrder.status = { value: testOrderStatus };
@@ -1771,7 +1772,7 @@ describe('OrderDetailsComponent', () => {
 
                   fixture.componentInstance.tabs = getTabValues();
                   fixture.detectChanges();
-                  isLoadOrderSuccessSubject$.next(true);
+                  isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
                   fixture.detectChanges();
 
                   mockOrder.status = { value: testOrderStatus };
@@ -1795,7 +1796,7 @@ describe('OrderDetailsComponent', () => {
                   fixture.componentInstance.tabs = getTabValues();
 
                   fixture.detectChanges();
-                  isLoadOrderSuccessSubject$.next(true);
+                  isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
                   fixture.detectChanges();
 
                   orderSubject.next({...mockOrder, contactEmails: ['testEmail']});
@@ -1823,7 +1824,7 @@ describe('OrderDetailsComponent', () => {
                 fixture.componentInstance.tabs = getTabValues();
 
                 fixture.detectChanges();
-                isLoadOrderSuccessSubject$.next(true);
+                isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
                 if(field === 'required-date')
                 fixture.detectChanges();
 
@@ -1849,7 +1850,7 @@ describe('OrderDetailsComponent', () => {
 
 
                 fixture.detectChanges();
-                isLoadOrderSuccessSubject$.next(true);
+                isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
                 if(field === 'required-date')
                 fixture.detectChanges();
 
@@ -1881,7 +1882,7 @@ describe('OrderDetailsComponent', () => {
                 requiredByDate: undefined
               });
 
-              isLoadOrderSuccessSubject$.next(true);
+              isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
 
               fixture.componentInstance.tabs = getTabValues();
 
@@ -1938,7 +1939,7 @@ describe('OrderDetailsComponent', () => {
               fixture.componentInstance.tabs = getTabValues();
 
               fixture.detectChanges();
-              isLoadOrderSuccessSubject$.next(true);
+              isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
               fixture.componentInstance.tabs[0].active = true;
               fixture.detectChanges();
               spyOn(fixture.componentInstance.orderForm, 'reset');
@@ -2007,7 +2008,7 @@ describe('OrderDetailsComponent', () => {
                 supplier: ''
               });
               fixture.detectChanges();
-              isLoadOrderSuccessSubject$.next(true);
+              isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
               fixture.componentInstance.submit();
               fixture.detectChanges();
 
@@ -2030,7 +2031,7 @@ describe('OrderDetailsComponent', () => {
                 supplier: "supplier"
               });
               fixture.detectChanges();
-              isLoadOrderSuccessSubject$.next(true);
+              isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
               fixture.detectChanges();
 
               // Assert
@@ -2064,14 +2065,35 @@ describe('OrderDetailsComponent', () => {
 
               spyOn(stateService, 'loadRelationships');
               stateService.relationships$ = of(mockRelaionships);
+              fixture.detectChanges();
 
-              component.loadRelationships();
+              isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
               tick(100);
 
               const supplierList = component.relationships;
               expect(supplierList.length).toBe(2);
               expect(supplierList[0].distributor.name).toBe("Distributor one");
               expect(supplierList[1].distributor.name).toBe("Distributor two");
+            }));
+
+            it('should get the right vendorCode, base on the distributorId from order', fakeAsync(() => {
+              const fixture = TestBed.createComponent(OrderDetailsComponent);
+              const component = fixture.componentInstance;
+              const stateService = TestBed.inject(StateService);
+
+              spyOn(stateService, 'loadRelationships');
+              stateService.relationships$ = of(mockRelaionships);
+              mockOrder = {
+                phaseType: PhaseTypeEnum.Order,
+                erpSync: { vendorCode: undefined } as ErpSync,
+                supplierId: 'distributor-id-1'
+              } as OrderResponse;
+
+              fixture.detectChanges();
+              isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
+              tick(100);
+
+              expect(component.vendorCode).toBe('1234');
             }));
 
             it('should publish a validation passed if the email order option has not been checked and required fields are empty', () => {
@@ -2297,7 +2319,7 @@ describe('OrderDetailsComponent', () => {
         fixture = TestBed.createComponent(OrderDetailsComponent);
         fixture.componentInstance.tabs = getTabValues();
 
-        isLoadOrderSuccessSubject$.next(true);
+        isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
         fixture.detectChanges();
 
         orderSubject.next({
@@ -2341,7 +2363,7 @@ describe('OrderDetailsComponent', () => {
         fixture.componentInstance.tabs = getTabValues();
 
         fixture.detectChanges();
-        isLoadOrderSuccessSubject$.next(true);
+        isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
         fixture.detectChanges();
 
         orderSubject.next({
@@ -2383,7 +2405,7 @@ describe('OrderDetailsComponent', () => {
         fixture = TestBed.createComponent(OrderDetailsComponent);
         fixture.componentInstance.tabs = getTabValues();
         fixture.detectChanges();
-        isLoadOrderSuccessSubject$.next(true);
+        isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
         fixture.detectChanges();
 
         orderSubject.next({
@@ -2459,7 +2481,7 @@ describe('OrderDetailsComponent', () => {
           fixture.componentInstance.tabs = getTabValues();
 
           fixture.detectChanges();
-          isLoadOrderSuccessSubject$.next(true);
+          isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
           fixture.detectChanges();
 
           orderSubject.next({
@@ -2752,7 +2774,7 @@ describe('OrderDetailsComponent', () => {
 
   describe('onTabChange', () => {
     it('should change tab', () => {
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       fixture.detectChanges();
       component.onTabChange({detail:"deliveryDetailsTab"});
 
@@ -2775,7 +2797,7 @@ describe('OrderDetailsComponent', () => {
       ordersFacade.order$ = orderSubject$.asObservable();
 
       fixture.detectChanges();
-      isLoadOrderSuccessSubject$.next(true);
+      isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
       fixture.detectChanges();
 
       component.sameAddressIsCheck = true;

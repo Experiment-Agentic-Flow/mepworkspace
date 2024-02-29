@@ -19,17 +19,12 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
-  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata',
-  estimateDataURIV2: 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate',
-  drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
-  trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
   notificationsSettings: {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',

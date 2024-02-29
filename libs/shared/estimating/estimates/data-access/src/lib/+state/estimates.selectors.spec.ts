@@ -39,6 +39,7 @@ describe('Estimates Selectors', () => {
       dueDate: dueDate,
       createdDate: null,
       laborUnits: LaborUnits.TrimbleLabor,
+      availableLaborUnits: [],
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: null,
       physicalDrawings: physicalDrawings,
