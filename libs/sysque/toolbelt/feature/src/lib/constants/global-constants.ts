@@ -20,6 +20,7 @@ export class GlobalConstants {
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
     public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Setting";
+    public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -268,6 +269,7 @@ export class GlobalConstants {
     public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
     public static TitleForDisableEnablePosition: string = 'Enable/disable position';
     public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
+    public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
 }
 
 // map between routing and the dialog name
@@ -290,5 +292,6 @@ export const dialogMap = new Map<string, string>([
     ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
     ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG],
     ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
-    ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG]
+    ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
+    ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG]
 ])

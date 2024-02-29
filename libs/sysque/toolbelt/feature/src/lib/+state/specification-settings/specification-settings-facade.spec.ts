@@ -5,13 +5,18 @@ import { SpecificationSettingsFacade } from "./specification-settings-facade";
 import { TestBed } from "@angular/core/testing";
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { of } from "rxjs";
+import { MockStore } from "@ngrx/store/testing";
+import { sendPopupRoutingAction } from "../toolbelt.actions";
 
 describe('SpecificationSettingsFacade', () => {
     let facade: SpecificationSettingsFacade;
     let backendService: BackendService;
+    let store: MockStore;
    
     backendService = {} as BackendService;
     backendService.messageHandler = {} as any;
+    store = {} as MockStore;
+    store.dispatch = jest.fn();
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -25,7 +30,7 @@ describe('SpecificationSettingsFacade', () => {
             ],
         });
 
-        facade = new SpecificationSettingsFacade(backendService);
+        facade = new SpecificationSettingsFacade(store, backendService);
     });
 
     it('should be created', () => {
@@ -52,5 +57,16 @@ describe('SpecificationSettingsFacade', () => {
         const spy = jest.spyOn(backendService, 'onShowWindow');
         facade.showWindow();
         expect(spy).toHaveBeenCalled();
+    });
+
+    it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
+        const route = 'testRoute';
+        const width = 100;
+        const height = 100;
+        const dispatchSpy = jest.spyOn(store, 'dispatch');
+    
+        facade.sendPopupRoutingAction(route, width, height);
+    
+        expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route, width, height }));
     });
 });

@@ -2,20 +2,22 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { AlertType } from '../../enums/alert-types';
+import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { ADD_NEW_SPECIFICATION_FACADE_TOKEN, IAddNewSpecificationFacade } from "../../../../../data-access/src/lib/domain/facades-models/add-new-specification-facade-interface";
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
-  selector: 'sysque-add-new-specification',
-  templateUrl: './sysque-add-new-specification.component.html',
-  styleUrls: ['./sysque-add-new-specification.component.scss'],
+  selector: 'add-new-specification',
+  templateUrl: './add-new-specification.component.html',
+  styleUrls: ['./add-new-specification.component.scss'],
 })
-export class SysQueAddNewSpecification {
+export class AddNewSpecificationComponent implements OnInit {
     @Input() visible: boolean;
     @Input() applicationTitle: string;
     @Input() componentTitle: string;
-    @Input() width: number; //360
-    @Input() height: number; //238
+    @Input() width: number;
+    @Input() height: number;
     @Input() dragEnabled: boolean;
     @Input() hideOnOutsideClick: boolean;
     @Output() close = new EventEmitter();
@@ -24,12 +26,16 @@ export class SysQueAddNewSpecification {
     isAddNameValid: boolean = true;
     warningMessage: string;
     alertType: string;
-    alertHeight = 338;
-    nonAlertHeight = 282;
+    alertHeight = 264;
+    nonAlertHeight = 214;
 
-    constructor() {
+    constructor(@Inject(ADD_NEW_SPECIFICATION_FACADE_TOKEN) private facade: IAddNewSpecificationFacade) {
         this.dragEnabled = true;
         this.visible = true;
+    }
+
+    ngOnInit(): void {
+        this.facade.showWindow();
     }
 
     onUserInputChanged() {
@@ -37,10 +43,13 @@ export class SysQueAddNewSpecification {
     }
 
     validateAddButton() {
+        if(!this.specificationName) {
+            this.hideAlert();
+        }
         this.isAddNameValid = /^[a-zA-Z]/.test(this.specificationName);
         this.isAddButtonDisabled = !this.isAddNameValid;
         if (!this.isAddNameValid) {
-            this.showAlert('Name must start with alphabetic character', AlertType.Info);
+            this.showAlert(GlobalConstants.NameMustNotStartWithNumber, AlertType.Info);
         }
         if (this.specificationName.trim() === '' || this.isAddNameValid) {
             this.hideAlert();
@@ -48,17 +57,21 @@ export class SysQueAddNewSpecification {
     }
 
     showAlert(message: string, alertType: string) {
+        this.facade.windowResize(this.alertHeight);
         this.height = this.alertHeight;
         this.warningMessage = message;
         this.alertType = alertType;
     }
 
     hideAlert() {
+        this.facade.windowResize(this.nonAlertHeight);
         this.warningMessage = '';
+        this.alertType = '';
         this.height = this.nonAlertHeight;
     }
 
     closeWindow() {
+        this.facade.closeWindow();
         this.visible = false;
         this.close.emit();
     }

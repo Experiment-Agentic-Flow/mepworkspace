@@ -3,6 +3,9 @@ import { SpecificationSettingsInfo } from '../../models/specification-settings';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ISpecificationSettingsFacade, SPECIFICATION_SETTINGS_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/specification-settings-facade-interface';
 import { SpecificationStates } from '../../models/specification-states';
+import { GlobalConstants } from '../../constants/global-constants';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 
 @Component({
   selector: 'sysque-circuit-parameter-container',
@@ -91,8 +94,17 @@ export class CircuitParameterContainerComponent implements OnInit {
     }
   }
 
-  onAddProject() {
+  getProjectList() {
+  }
 
+  onAddProject() {
+    let sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.ADD_NEW_PROJECT_DIALOG);
+    this.specFacade.sendPopupRoutingAction(
+      GlobalConstants.ADD_NEW_PROJECT_DIALOG,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
   }
 }
 
