@@ -10,7 +10,13 @@ import { AppRoutingModule } from './app-routing.module';
 import { AuthenticationHeaderComponent } from './authentication-header/authentication-header.component';
 
 @NgModule({
-  declarations: [AppComponent, NxWelcomeComponent, LoginComponent, AuthenticationHeaderComponent],
+  declarations: [
+    AppComponent,
+    NxWelcomeComponent,
+    LoginComponent,
+    AuthenticationHeaderComponent,
+    AuthenticationHeaderComponent,
+  ],
   imports: [HttpClientModule, BrowserModule, AppRoutingModule],
   providers: [ProfilesService, DataSharingConfig],
   bootstrap: [AppComponent],
