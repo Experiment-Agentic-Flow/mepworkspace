@@ -8,7 +8,6 @@ import {  selectCategories,  selectDockableCircuitList,  selectDockablePanelList
   selectFittings,  selectSystemType,  selectDockableVariables,  selectHangerNeeded,  selectIsClearance,} from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
-import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';

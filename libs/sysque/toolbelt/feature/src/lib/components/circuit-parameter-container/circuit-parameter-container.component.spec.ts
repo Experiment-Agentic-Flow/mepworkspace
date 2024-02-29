@@ -15,6 +15,7 @@ describe('CircuitParameterContainerComponent', () => {
   specFacade.closeWindow = jest.fn().mockReturnValue(of(true));
   specFacade.windowResize = jest.fn();
   specFacade.showWindow = jest.fn();
+  specFacade.sendPopupRoutingAction = jest.fn();
     
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -98,5 +99,13 @@ describe('CircuitParameterContainerComponent', () => {
     component.closeWindow();
     expect(component.visible).toBe(false);
     expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('should handle context menu item for create', () => {
+    const sendPopupRoutingActionSpy = jest.spyOn(specFacade, 'sendPopupRoutingAction');
+
+    component.onAddProject();
+
+    expect(sendPopupRoutingActionSpy).toHaveBeenCalled();
   });
 });
