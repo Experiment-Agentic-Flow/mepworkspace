@@ -101,7 +101,10 @@ export class ContentProviderFactory {
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.license$.pipe(map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
+      this.licenseFacade.license$.pipe(
+        filter((license) => !!license),
+        map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)
+      ),
       this.licenseFacade.featureDevFavouritesNewUX$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
