@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -35,7 +34,6 @@ export class SplitPrimaryDrawingFacade {
   }>;
   isPrimaryDrawingDetached$ = this.store.select(primaryDrawingQuery.getIsPrimaryDrawingDetached);
   activeTakeoff$ = this.store.select(primaryDrawingQuery.getActiveTakeoff);
-  broadcastChangeMeasureType$: Observable<{ payload: { measureType: ItemMeasureType } }>;
 
   constructor(private store: Store<PrimaryDrawingPartialState>, private actions$: Actions) {
     this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(
@@ -69,10 +67,6 @@ export class SplitPrimaryDrawingFacade {
 
     this.broadcastedSelectAnnotationByEstimateLineItemId$ = this.actions$.pipe(
       ofType(SplitPrimaryDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId)
-    );
-
-    this.broadcastChangeMeasureType$ = this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastChangeMeasureType)
     );
   }
 

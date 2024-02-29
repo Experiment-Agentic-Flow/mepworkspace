@@ -13,7 +13,6 @@ export interface PrimaryDrawingState {
     itemDescription: string;
     takeoffIdValue: string;
     isAssembly: boolean;
-    isInEditMode: boolean;
   };
 }
 

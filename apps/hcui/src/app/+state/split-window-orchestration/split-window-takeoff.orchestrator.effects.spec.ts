@@ -89,8 +89,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       const expectedTakeoffIdValue = '0';
       (coreTakeoffFacade.takeoffStarted$ as BehaviorSubject<ActiveTakeoff>).next({
         id: expectedTakeoffIdValue,
-        isInEditMode: false,
-      } as ActiveTakeoff & { isInEditMode: boolean });
+      } as ActiveTakeoff);
 
       actions$ = hot('a', {
         a: TakeoffActions.CoreTakeoffAction.detailsLoaded({
@@ -116,7 +115,6 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
           measureType: ItemMeasureType.Length,
           takeoffIdValue: expectedTakeoffIdValue,
           isAssembly: false,
-          isInEditMode: false,
         })
       );
     });

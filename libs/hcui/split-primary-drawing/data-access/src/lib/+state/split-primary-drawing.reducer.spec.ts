@@ -41,7 +41,6 @@ describe('PrimaryDrawingReducer', () => {
           itemDescription: 'description1',
           takeoffIdValue: '22',
           isAssembly: false,
-          isInEditMode: false,
         },
       },
       PrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
@@ -50,7 +49,6 @@ describe('PrimaryDrawingReducer', () => {
         itemDescription: 'description',
         takeoffIdValue: '2',
         isAssembly: true,
-        isInEditMode: true,
       })
     );
 
@@ -60,7 +58,6 @@ describe('PrimaryDrawingReducer', () => {
       itemDescription: 'description',
       takeoffIdValue: '2',
       isAssembly: true,
-      isInEditMode: true,
     });
   });
 
@@ -74,7 +71,6 @@ describe('PrimaryDrawingReducer', () => {
           itemDescription: 'description1',
           takeoffIdValue: '22',
           isAssembly: false,
-          isInEditMode: false,
         },
       },
       PrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
@@ -88,7 +84,6 @@ describe('PrimaryDrawingReducer', () => {
       itemDescription: 'description1',
       takeoffIdValue: '22',
       isAssembly: false,
-      isInEditMode: false,
     });
   });
 });

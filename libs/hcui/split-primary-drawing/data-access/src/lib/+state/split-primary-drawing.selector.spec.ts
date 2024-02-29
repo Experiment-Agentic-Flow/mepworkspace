@@ -22,7 +22,6 @@ describe('PrimaryDrawing Selectors', () => {
         itemDescription: 'description',
         takeoffIdValue: '2',
         isAssembly: false,
-        isInEditMode: true,
       },
     });
     expect(result).toEqual({
@@ -31,7 +30,6 @@ describe('PrimaryDrawing Selectors', () => {
       itemDescription: 'description',
       takeoffIdValue: '2',
       isAssembly: false,
-      isInEditMode: true,
     });
   });
 });
