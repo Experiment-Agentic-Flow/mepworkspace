@@ -8,7 +8,7 @@ import { CoreTakeoffPartialState } from '../core-takeoff.reducer';
 import * as TakeoffActions from '../core-takeoff.actions';
 import * as TakeoffMeasureActions from './takeoff-measure.actions';
 import { TakeoffMeasureFacade } from './takeoff-measure.facade';
-import { getIsInEditMode, getIsMeasureNotEditable } from './takeoff-measure.selectors';
+import { getIsInEditMode } from './takeoff-measure.selectors';
 import { ta } from 'date-fns/locale';
 
 describe('TakeoffMeasureFacade', () => {
@@ -22,17 +22,6 @@ describe('TakeoffMeasureFacade', () => {
       providers: [TakeoffMeasureFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
     store = TestBed.inject(Store) as MockStore<CoreTakeoffPartialState>;
-  });
-
-  it('measureIsNotEditable$ should return the measure not editable status', () => {
-    const storeMock = TestBed.inject(MockStore);
-    storeMock.overrideSelector(getIsMeasureNotEditable, true);
-
-    let imeasureIsNotEditableStatus;
-    const takeoffMeasureFacade = new TakeoffMeasureFacade(store, actions$);
-
-    takeoffMeasureFacade.measureIsNotEditable$.subscribe((receivedStatus) => (imeasureIsNotEditableStatus = receivedStatus));
-    expect(imeasureIsNotEditableStatus).toEqual(true);
   });
 
   it('countUpdated() should dispatch countUpdated action', () => {
