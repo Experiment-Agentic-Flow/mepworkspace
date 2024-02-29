@@ -1,15 +1,17 @@
 import { NgModule } from '@angular/core';
 // KEEP UNUSED IMPORTS, THEY WILL BE NEEDED WHEN AN OVERRIDE IS ACTIVE
-import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import {
   TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE,
   TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE,
 } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/tokens';
 import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/tokens';
 import {
+  DISTRIBUTOR_BASE_URI,
   PROCUREMENT_MANAGER_HOST_OVERRIDE_URI,
   PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI,
+  RELATIONSHIP_MANAGER_BASE_URI,
 } from '@hcworkspace/shared/content/distributor/management/tokens';
 import {
   PRICING_MANAGER_HOST_OVERRIDE_URI,
@@ -21,9 +23,15 @@ import {
   ANNOTATIONS_HOST_URI_OVERRIDE,
   MEASUREMENT_REPORT_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/annotations/tokens';
-import { COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { PATTERN_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/autocount/tokens';
+import {
+  COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE,
+  COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE,
+} from '@hcworkspace/shared/estimating/estimates/tokens';
+import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/tokens';
 
 @NgModule({
   providers: [
@@ -45,6 +53,11 @@ import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform
     // { provide: TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },
     // { provide: COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:59445' },
     // { provide: COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:59445' },
+    // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
+    // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
+    // { provide: RELATIONSHIP_MANAGER_BASE_URI, useValue: 'http://localhost:6248' },
+    // { provide: DISTRIBUTOR_BASE_URI, useValue: 'http://localhost:10025' }
+    // { provide: CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011'}
   ],
 })
 export class AppEndpointModule {}

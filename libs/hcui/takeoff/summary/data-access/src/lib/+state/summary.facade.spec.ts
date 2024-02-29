@@ -34,10 +34,10 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.summaryLoaded('userId');
+    subject.summaryLoaded('manufacturerPriceUpdateId');
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new SummaryLoaded('userId'));
+    expect(action).toEqual(new SummaryLoaded('manufacturerPriceUpdateId'));
   });
 
   it('summaryUnloaded should dispatch a summaryUnloaded action', () => {
@@ -45,21 +45,23 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.summaryUnloaded('userId');
+    subject.summaryUnloaded('manufacturerPriceUpdateId');
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new SummaryUnloaded('userId'));
+    expect(action).toEqual(new SummaryUnloaded('manufacturerPriceUpdateId'));
   });
 
-  it('manufacturerPricingUpdate should dispatch a summary ManufacturerPricingUpdate action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+  [true, false].forEach((acceptMockPriceUpdates) => {
+    it('manufacturerPricingUpdate should dispatch a summary ManufacturerPricingUpdate action', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const subject = new SummaryFacade(<any>storeStub);
+      const subject = new SummaryFacade(<any>storeStub);
 
-    subject.manufacturerPricingUpdate('groupId', 'estimateId');
-    const action = dispatchSpy.calls.first().args[0];
+      subject.manufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates);
+      const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new ManufacturerPricingUpdate('groupId', 'estimateId'));
+      expect(action).toEqual(new ManufacturerPricingUpdate('groupId', 'estimateId', acceptMockPriceUpdates));
+    });
   });
 
   it('loadContacts should dispatch a summary LoadContacts action', () => {

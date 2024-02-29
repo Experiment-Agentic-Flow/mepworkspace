@@ -9,7 +9,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -27,9 +27,8 @@ import { ScalesService } from '../../services/scales.service';
 import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
-import { SetProjectComponent } from '../set-project/set-project.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { DrawingGridComponent } from './drawing-grid.component';
+import { AddDrawingsMode, DrawingGridComponent } from './drawing-grid.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -145,6 +144,7 @@ describe('DrawingGridComponent', () => {
       userId$: EMPTY,
       selectedEstimate$: EMPTY,
       accessToken$: EMPTY,
+      selectedProject$: EMPTY,
       enableTrimbleConnectProjects$: EMPTY,
       updateAnnotationsScale() {},
       updateEstimateItemsScale() {},
@@ -165,10 +165,10 @@ describe('DrawingGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [
         DrawingGridComponent,
@@ -176,7 +176,6 @@ describe('DrawingGridComponent', () => {
         MockComponent(AddDrawingsComponent),
         MockComponent(ConnectDrawingsDropdownFoldersComponent),
         MockComponent(AddDrawingsWithoutConnectComponent),
-        MockComponent(SetProjectComponent),
         DxPopupTestDoubleComponent,
         DevExtremeFileUploaderStubComponent,
         DxContextMenuDoubleComponent,
@@ -238,6 +237,71 @@ describe('DrawingGridComponent', () => {
 
       mepGrid.gridOptions.selection.selectionValueChanged({ value: false });
       expect(component.onHeaderCheckboxSelectionValueChanged).toHaveBeenCalledWith({ value: false });
+    });
+
+    it('should set add drawing mode to upload if connect projects is not enabled', () => {
+      stateService.enableTrimbleConnectProjects$ = of(false);
+      stateService.selectedProject$ = of(undefined);
+      estimatesFacade.selectedEstimate$ = of(undefined);
+
+      createComponent();
+
+      expect(component.addDrawingsMode).toEqual(AddDrawingsMode.UploadDrawings);
+    });
+
+    it('should set add drawing mode to add drawings without connect when there is no selected estimate', () => {
+      stateService.enableTrimbleConnectProjects$ = of(true);
+      stateService.selectedProject$ = of(undefined);
+      estimatesFacade.selectedEstimate$ = of(undefined);
+
+      createComponent();
+
+      expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawingsWithoutConnect);
+    });
+
+    it('should set add drawing mode to add drawings without connect when estimate has no defined project', () => {
+      const estimate = { projectId: undefined } as Estimate;
+      stateService.enableTrimbleConnectProjects$ = of(true);
+      stateService.selectedProject$ = of(undefined);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      createComponent();
+
+      expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawingsWithoutConnect);
+    });
+
+    it('should set add drawing mode to add drawings without connect when estimate has no project', () => {
+      const estimate = { projectId: 'noproject' } as Estimate;
+      stateService.enableTrimbleConnectProjects$ = of(true);
+      stateService.selectedProject$ = of(undefined);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      createComponent();
+
+      expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawingsWithoutConnect);
+    });
+
+    it('should set add drawing mode to request project access if no selected project is present', () => {
+      const estimate = { projectId: '123' } as Estimate;
+      stateService.enableTrimbleConnectProjects$ = of(true);
+      stateService.selectedProject$ = of(undefined);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      createComponent();
+
+      expect(component.addDrawingsMode).toEqual(AddDrawingsMode.RequestProjectAccess);
+    });
+
+    it('should set add drawing mode to add drawing if there is a selected project', () => {
+      const projectResponse = { id: 'test' } as ProjectResponse;
+      const estimate = { projectId: '123' } as Estimate;
+      stateService.enableTrimbleConnectProjects$ = of(true);
+      stateService.selectedProject$ = of(projectResponse);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      createComponent();
+
+      expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawings);
     });
 
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
@@ -505,6 +569,8 @@ describe('DrawingGridComponent', () => {
     ].forEach((testCase) =>
       it('should set a translate no data infographic message', () => {
         stateService.enableTrimbleConnectProjects$ = of(testCase.connectLicense);
+        stateService.selectedProject$ = of(undefined);
+        estimatesFacade.selectedEstimate$ = of(undefined);
         const translocoService = TestBed.inject(TranslocoService);
         translocoService.translate = jasmine
           .createSpy('translate')
@@ -1323,6 +1389,8 @@ describe('DrawingGridComponent', () => {
     describe('Upload button', () => {
       it('should show the "upload drawing" button when connect projects feature is disabled', () => {
         stateService.enableTrimbleConnectProjects$ = of(false);
+        stateService.selectedProject$ = of(undefined);
+        estimatesFacade.selectedEstimate$ = of(undefined);
 
         createComponent();
 
@@ -1591,44 +1659,6 @@ describe('DrawingGridComponent', () => {
       component.toggleAddDrawingModal();
 
       expect(component.isAddDrawingsModalVisible).toEqual(false);
-    });
-  });
-
-  describe('createNewProject', () => {
-    it('should call createNewProject when createNewProject is called', () => {
-      createComponent();
-      component.isAddDrawingsModalVisible = true;
-      spyOn(component, 'toggleAddDrawingModal').and.callThrough();
-
-      component.createNewProject();
-
-      expect(component.setProjectMode).toEqual('create');
-      expect(component.toggleAddDrawingModal).toHaveBeenCalled();
-      expect(component.isAddDrawingsModalVisible).toBeFalse();
-    });
-  });
-
-  describe('selectExistingProject', () => {
-    it('should call selectExistingProject when selectExistingProject is called', () => {
-      createComponent();
-      component.isAddDrawingsModalVisible = true;
-      spyOn(component, 'toggleAddDrawingModal').and.callThrough();
-
-      component.selectExistingProject();
-
-      expect(component.setProjectMode).toEqual('select');
-      expect(component.toggleAddDrawingModal).toHaveBeenCalled();
-      expect(component.isAddDrawingsModalVisible).toBeFalse();
-    });
-  });
-
-  describe('onCloseSetProject', () => {
-    it('should call onCloseSetProject when onCloseSetProject is called', () => {
-      createComponent();
-
-      component.onCloseSetProject();
-
-      expect(component.setProjectMode).toBeUndefined();
     });
   });
 

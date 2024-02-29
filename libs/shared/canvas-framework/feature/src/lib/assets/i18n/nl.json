@@ -1,42 +1,44 @@
 {
   "contextMenu": {
-    "addPoint": "Add Point",
-    "split": "Split",
-    "merge": "Merge",
-    "commit": "Commit",
-    "cancel": "Cancel",
-    "bringToFront": "Bring to Front",
-    "bringForward": "Bring Forward",
-    "sendBackward": "Send Backward",
-    "sendToBack": "Send to Back",
-    "lock": "Lock",
-    "unlock": "Unlock",
-    "addToRun": "Add to Run",
-    "next": "Next",
-    "undoInRun": "Undo",
-    "deleteAnnotation": "Delete",
-    "copy": "Copy",
-    "paste": "Paste",
-    "linkToEstimating": "Link to Estimating",
-    "multiPageRun": "Multi-Page Run",
+    "addPoint": "Punt toevoegen",
+    "split": "Splitsen",
+    "merge": "Samenvoegen",
+    "commit": "Toepassen",
+    "cancel": "Annuleren",
+    "bringToFront": "Naar voorgrond",
+    "bringForward": "Naar voren verplaatsen",
+    "sendBackward": "Naar achteren verplaatsen",
+    "sendToBack": "Naar achtergrond",
+    "lock": "Vergrendelen",
+    "unlock": "Ontgrendelen",
+    "addToRun": "Aan run toevoegen",
+    "includeInCount": "Opnemen in aantal",
+    "excludeFromCount": "Uitsluiten van aantal",
+    "next": "Volgende",
+    "undoInRun": "Ongedaan maken",
+    "deleteAnnotation": "Verwijderen",
+    "copy": "Kopiëren",
+    "paste": "Plakken",
+    "linkToEstimating": "Link aan calculatie",
+    "multiPageRun": "Multi-pagina run",
     "adder": {
-      "enable": "Enable Adders",
-      "disable": "Disable Adders"
+      "enable": "Verhoging inschakelen",
+      "disable": "Verhoging uitschakelen"
     },
     "elevation": {
-      "enable": "Enable Elevation",
-      "disable": "Disable Elevation"
+      "enable": "Hoogte inschakelen",
+      "disable": "Hoogte uitschakelen"
     }
   },
-  "showPointText": "Show Point Text",
-  "hidePointText": "Hide Point Text",
+  "showPointText": "Punttekst tonen",
+  "hidePointText": "Punttekst verbergen",
   "toast": {
     "warning": {
-      "mustBeSameType": "Merge cannot be completed. Select same annotation type to complete the merge.",
-      "cannotBothBeLinked": "Merge cannot be completed. Please select an unlinked annotation of the same type to complete the merge.",
-      "cannotBeSelf": "Annotation cannot be merged with itself. Please select a different annotation to complete the merge.",
-      "splitCannotBeOtherAnnotation": "Please select a section of the annotation you are trying to split",
-      "splitSelectADifferentPoint": "To complete the split operation, please select a different point than the one that was used to initiate the split operation"
+      "mustBeSameType": "Het samenvoegen kan niet worden voltooid. Selecteer hetzelfde annotatietype om het samenvoegen te voltooien.",
+      "cannotBothBeLinked": "Het samenvoegen kan niet worden voltooid. Selecteer een niet-gelinkte annotatie van hetzelfde type om het samenvoegen te voltooien.",
+      "cannotBeSelf": "Annotatie kan niet met zichzelf worden samengevoegd. Selecteer een andere annotatie om het samenvoegen te voltooien.",
+      "splitCannotBeOtherAnnotation": "Selecteer een gedeelte van de annotatie die u probeert te splitsen",
+      "splitSelectADifferentPoint": "Om het splitsen te voltooien, selecteer een ander punt dan dat is gebruikt tijdens het initiëren van het splitsen"
     }
   }
 }

@@ -1,14 +1,12 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import {
-  DrawingsFacade,
-  DrawingsService
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ACCEPTED_FILE_EXTENSIONS,
   ConnectFileOrFolderItem,
   FILE_TYPE,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
@@ -26,7 +24,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
-  
+
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
   readonly uploadTabId = 'uploadDrawingId';
@@ -46,7 +44,6 @@ export class AddDrawingsComponent implements OnDestroy {
     uploadSuccessIcon: boolean;
   }[] = [];
   rootFolderId: string;
-  isNotInvitedToProjectDialogVisible: boolean;
   fileName: string;
 
   readonly drawingsFilesOrFolders$ = combineLatest([
@@ -82,9 +79,9 @@ export class AddDrawingsComponent implements OnDestroy {
 
   constructor(
     private readonly drawingsFacade: DrawingsFacade,
-    private readonly drawingsService: DrawingsService,
+    private readonly projectFilesFacade: ProjectFilesFacade,
     private readonly stateService: StateService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 
@@ -94,9 +91,6 @@ export class AddDrawingsComponent implements OnDestroy {
     });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      if (!selectedProject) {
-        this.toggleNotInvitedToProjectDialog(true);
-      }
       this.stateService.getFilesAndFolders();
       this.rootFolderId = selectedProject?.rootId;
     });
@@ -134,12 +128,11 @@ export class AddDrawingsComponent implements OnDestroy {
       )
       .subscribe((selectedFiles) => {
         const downloadAllFilesPromises = selectedFiles.map((file) => {
-          const downloadFilePromise = this.drawingsService.downloadConnectFile(file.id).then((blob) => {
+          const downloadFilePromise = this.projectFilesFacade.downloadConnectFile(file.id).then((blob) => {
             return { blob, fileName: file.name, connectFileId: file.id };
           });
           return downloadFilePromise;
         });
-
         Promise.all(downloadAllFilesPromises)
           .then((files) => {
             if (files.length > 0) {
@@ -162,7 +155,7 @@ export class AddDrawingsComponent implements OnDestroy {
     try {
       const selectedProject = await this.stateService.selectedProject$.pipe(take(1)).toPromise();
 
-      const { connectFileIdPromise } = await this.drawingsFacade.uploadFileToConnect(file, selectedProject.rootId);
+      const { connectFileIdPromise } = await this.projectFilesFacade.uploadFileToConnect(file, selectedProject.rootId);
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: connectFileIdPromise }],
         this.selectedEstimateId
@@ -182,9 +175,5 @@ export class AddDrawingsComponent implements OnDestroy {
     this.uploadInProgress = false;
     this.uploadMoreEnabled = false;
     this.filesToUpload = [];
-  }
-
-  toggleNotInvitedToProjectDialog(visible: boolean) {
-    this.isNotInvitedToProjectDialogVisible = visible;
   }
 }

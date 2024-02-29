@@ -122,7 +122,7 @@
     position: relative;
   }
 
-  hcworkspace-context-menu {
+  sysque-context-menu {
     position: absolute;
     z-index: 9999;
     width: 400px;
@@ -134,7 +134,7 @@
     right: 0;
     top: 0;
   }
-
+  
   .group-btn {
     width: 26.43px;
     margin-top: 30px;
@@ -176,6 +176,7 @@
     flex-direction: column;
     width: 400px;
   }
+
 }
 
 .addFitting-mode {
@@ -191,10 +192,6 @@
   gap: 16px;
 }
 
-::ng-deep .root-path-container {
-  background-color: rgba(255, 255, 255, 0);
-}
-
 .std-position{
   position: absolute !important;
   bottom: 0px !important;
@@ -205,3 +202,17 @@
   position: absolute !important;
   bottom: 70px !important;
 }
+
+::ng-deep .root-path-container {
+  background-color: rgba(255, 255, 255, 0);
+}
+
+::ng-deep .dx-menu-base .dx-menu-items-container {
+  list-style-type: none;
+  display: grid;
+  white-space: nowrap;
+  cursor: pointer;
+  gap: 8px;
+}
+
+

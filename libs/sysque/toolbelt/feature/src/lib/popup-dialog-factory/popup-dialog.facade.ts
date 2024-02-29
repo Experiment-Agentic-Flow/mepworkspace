@@ -3,7 +3,7 @@
  */
 
 import { SysquePopupConfig } from "../models/sysque-popup-config";
-import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator,PanelDataDialogCreator, ConfigurationLocationDialogCreator, PlaceCouplingDialogCreator, ConvertSystemDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, AddFittingsDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator} from "./popup-dialog.creator";
+import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator,PanelDataDialogCreator, ConfigurationLocationDialogCreator, PlaceCouplingDialogCreator, ConvertSystemDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, AddFittingsDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddFamilyInformationDialogCreator, AddFamilyInformationWithDiagramDialogCreator} from "./popup-dialog.creator";
 
 import { PopupDialog } from "./popup-dialog.interface";
 import { GlobalConstants } from "../constants/global-constants";
@@ -23,8 +23,11 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
         case GlobalConstants.APPLY_CONDUIT_ID_DIALOG: return create(new ApplyConduitIdDialogCreator(), sysquePopupConfig);
         case GlobalConstants.APPLY_EQUIPMENT_ID_DIALOG: return create(new ApplyEquipmentIdDialogCreator(), sysquePopupConfig);
         case GlobalConstants.ADD_FITTING_DIALOG: return create(new AddFittingsDialogCreator(), sysquePopupConfig);
-        case GlobalConstants.ELECTRIC_SETTINGS_DIALOG: return create(new ElectricalSettingsDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.ELECTRICAL_SETTINGS_DIALOG: return create(new ElectricalSettingsDialogCreator(), sysquePopupConfig);
         case GlobalConstants.ANNOTATION_SETTINGS_DIALOG: return create(new AnnotationSettingsDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.SPECIFICATION_SETTINGS_DIALOG: return create(new SpecificationSettingsDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.ADD_FAMILY_INFORMATION_DIALOG: return create(new AddFamilyInformationDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG: return create(new AddFamilyInformationWithDiagramDialogCreator(), sysquePopupConfig);
 
         default: return null;
     }

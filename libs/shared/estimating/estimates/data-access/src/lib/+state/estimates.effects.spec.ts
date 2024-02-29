@@ -18,16 +18,26 @@ import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
   let effects: EstimatesEffects;
+  let projectsFacade: ProjectsFacade;
+  let estimatesFacade: EstimatesFacade;
+
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
   };
 
   beforeEach(() => {
-    const estimatesFacade = MockService(EstimatesFacade);
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimateProjectId$: of(),
+      selectedEstimate$: of(),
+    });
+
+    spyOnAllFunctions(estimatesFacade);
 
     const toastServiceStub = <any>{
       success() {},
@@ -50,14 +60,18 @@ describe('EstimatesEffects', () => {
       langChanges$: of(),
     };
 
+    projectsFacade = MockService(ProjectsFacade);
+    spyOnAllFunctions(projectsFacade);
+
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -67,6 +81,7 @@ describe('EstimatesEffects', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacade },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
       ],
@@ -86,6 +101,41 @@ describe('EstimatesEffects', () => {
       const result = effects.ngrxOnInitEffects();
 
       expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
+    });
+
+    describe('setSelectedEstimateProject', () => {
+      it('should get project if selected estimate project exists', () => {
+        estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
+        effects = TestBed.inject(EstimatesEffects);
+        const result = effects.ngrxOnInitEffects();
+
+        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
+        expect(projectsFacade.getProject).toHaveBeenCalledWith('selected-project-id');
+      });
+
+      it('should select NO_PROJECT if selected estimate project id is NO_PROJECT', () => {
+        estimatesFacade.selectedEstimateProjectId$ = of(NO_PROJECT);
+        effects = TestBed.inject(EstimatesEffects);
+        const result = effects.ngrxOnInitEffects();
+
+        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
+        expect(projectsFacade.selectProject).toHaveBeenCalledWith(NO_PROJECT);
+      });
+
+      it('should do nothing if selected estimate project id not defined (no estimate is selected)', () => {
+        // If no estimate is selected we also don't want to reset the selected project, because we can't assume that
+        // the user is outside the selected project's context. For example, in HCUI, if navigating from an estimate to
+        // the Estimates page, the selected estimate is cleared, but the project should still be selected. (see
+        // scenario of HON-25323)
+
+        estimatesFacade.selectedEstimateProjectId$ = of(undefined);
+        effects = TestBed.inject(EstimatesEffects);
+        const result = effects.ngrxOnInitEffects();
+
+        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
+        expect(projectsFacade.getProject).not.toHaveBeenCalled();
+        expect(projectsFacade.selectProject).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -379,7 +429,6 @@ describe('EstimatesEffects', () => {
         cold('-b|', { b: <any>{ id: 'estimate-id-1', laborUnits: LaborUnits.MCAALabor } })
       );
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.allEstimates$ = of([{ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor }] as Estimate[]);
 
       const subject = TestBed.inject(EstimatesEffects);
@@ -442,7 +491,6 @@ describe('EstimatesEffects', () => {
         .withArgs('mepEstimates.estimates.editEstimateStatus')
         .and.returnValue('Estimate edited successfully.');
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.allEstimates$ = of([{ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor }] as Estimate[]);
 
       const subject = TestBed.inject(EstimatesEffects);
@@ -494,7 +542,6 @@ describe('EstimatesEffects', () => {
         .withArgs('mepEstimates.estimates.editEstimateStatus')
         .and.returnValue('Estimate edited successfully.');
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
@@ -545,7 +592,6 @@ describe('EstimatesEffects', () => {
         .withArgs('mepEstimates.estimates.editEstimateStatus')
         .and.returnValue('Estimate edited successfully.');
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
@@ -596,7 +642,6 @@ describe('EstimatesEffects', () => {
         .withArgs('mepEstimates.estimates.editEstimateStatus')
         .and.returnValue('Estimate edited successfully.');
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
@@ -628,7 +673,6 @@ describe('EstimatesEffects', () => {
       const createEstimateResponse = cold('#', null, 'error');
       spyOn(serviceStub, 'updateEstimate').and.returnValue(createEstimateResponse);
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
@@ -648,7 +692,6 @@ describe('EstimatesEffects', () => {
       const editedEstimateResponse = of(<any>{ id: 'estimate-id' });
       const serviceSpy = spyOn(serviceStub, 'updateEstimate').and.returnValue(editedEstimateResponse);
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.allEstimates$ = of([]);
 
       const subject = TestBed.inject(EstimatesEffects);
@@ -682,7 +725,6 @@ describe('EstimatesEffects', () => {
       } as Estimate;
       spyOn(serviceStub, 'updateEstimate').and.returnValue(cold('a', { a: updatedEstimate }));
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of({
         id: 'estimate-id',
         name: 'Selected Estimate',
@@ -708,7 +750,6 @@ describe('EstimatesEffects', () => {
       const updateEstimateResponse = cold('#', null, 'error');
       spyOn(serviceStub, 'updateEstimate').and.returnValue(updateEstimateResponse);
 
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
 
       const subject = TestBed.inject(EstimatesEffects);

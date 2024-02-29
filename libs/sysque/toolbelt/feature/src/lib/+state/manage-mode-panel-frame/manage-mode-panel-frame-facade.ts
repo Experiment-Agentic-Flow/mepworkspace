@@ -5,28 +5,34 @@ import { Injectable } from "@angular/core";
 import { Observable, of } from "rxjs";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
-import {  sendPopupRoutingAction } from "../toolbelt.actions";
+import {  InitializeSystemInfo, sendPopupRoutingAction } from "../toolbelt.actions";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
-import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
+import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
+import { selectSystemInfo } from "../tool-belt.selector";
+import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
+import { GlobalConstants } from "../../constants/global-constants";
 
 @Injectable({providedIn:'root'})
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
 
-    constructor(private store:Store, private localStorageService:LocalStorageService,private backendService:BackendService, private stateManager: SystemStateManager){
+    constructor(private store:Store, private localStorageService:LocalStorageService,private backendService:BackendService, private stateManager: SystemStateManager){}
 
-    }
     selectSystemsForDestination(): Observable<SystemInfo[]> {
         return this.stateManager.selectSystemsForDestination();
     }
+
     selectSystemsForSource(): Observable<SystemInfo[]> {
         return this.stateManager.selectSystemsForSource();
     }
+
     selectFittingForDestination(): Observable<Item[]> {
         return this.stateManager.selectFittingForDestination();
     }
+
     selectFittingForSource(): Observable<Item[]> {
         return this.stateManager.selectFittingForSource();
     }
@@ -39,27 +45,25 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
         return this.stateManager.selectCategoriesForDestination();
     }
   
-
     getManageModeSourceState(): SysqueElectricalState {
         console.log('source ss state', this.stateManager.getManageModeSourceState());
         
         return this.stateManager.getManageModeSourceState();
     }
+
     getManageModeDestinationState(): SysqueElectricalState {
         console.log('source dest state', this.stateManager.getManageModeDestinationState());
 
         return this.stateManager.getManageModeDestinationState();
-
     }
+
     getDockedState(): SysqueElectricalState {
         return this.stateManager.getDockedModeState();
     }
     
-    
     getAddFittingState(): SysqueElectricalState {
         return this.stateManager.getAddFittingModeState();
     }
-
 
     notifyGetFittingsListAction(systemName: string, categoryName: string):Item[] {
         const result = this.backendService.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, categoryName]);
@@ -70,10 +74,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
         if(!systemName){return;}
         const result = this.backendService.messageHandler.sendRequest('GetCategories', [systemName]);
         return of(result as TabDescription[]);
-        
     }
-    
- 
 
     updateLocalStorage(key: string, value: any) {
         this.localStorageService.updateStorage(key, value);
@@ -83,8 +84,6 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
         this.store.dispatch(sendPopupRoutingAction({ route, width:width, height:height }));
     }
 
-
- 
     saveChanges(actionName: string): void {
         this.stateManager.saveChanges(actionName);
     }
@@ -99,5 +98,36 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade{
 
     resetDockedState(){
         this.stateManager.getDockedModeState();
+    }
+
+    updateSystemList(){
+        const manageModeSourceState = this.getManageModeSourceState();
+        const manageModeDestinationState = this.getManageModeDestinationState();
+        this.store.dispatch(InitializeSystemInfo());
+
+        this.store.select(selectSystemInfo).subscribe((data) => {
+            manageModeSourceState.systemList = data
+            manageModeDestinationState.systemList = data
+        });
+        this.stateManager.setManageModeSourceState(manageModeSourceState);
+        this.stateManager.setManageModeDestinationState(manageModeDestinationState);
+        
+    }
+
+    getFittings(systemName: string, categoryName: string): Item[] {
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    }
+
+    selectSystems():Observable<SystemInfo[]>{
+       const state = this.stateManager.getAddFittingModeState();
+        return of(state.systemList)
+    }
+
+    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
+        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+    }
+    
+    getLocalStorageUpdate(): Observable<string>{
+        return this.localStorageService.localStorageUpdate$;
     }
 }

@@ -18,6 +18,7 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Mechanical Content Provider', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
+  
   beforeEach(() => {
     componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
     spyOnAllFunctions(componentSearchConfigFactory);
@@ -90,6 +91,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
             id: 'id-1',
             itemDescription: 'item-description-1',
             itemType: 'item-type-1',
+            installationType: 'installation-type-1',
             laborHours: 10,
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
@@ -109,6 +111,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
           itemDescription: 'item-description-1',
           itemId: 'id-1',
           itemType: 'item-type-1',
+          installationType: 'installation-type-1',
           laborHours: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: measureType.measureTypeEnum,
@@ -145,6 +148,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
             id: 'id-1',
             itemDescription: 'item-description-1',
             itemType: 'item-type-1',
+            installationType: 'installation-type-1',
             laborHours: 10,
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
@@ -165,6 +169,7 @@ describe('Discovery NA Mechanical Content Provider', () => {
           itemDescription: 'item-description-1',
           itemId: 'id-1',
           itemType: 'item-type-1',
+          installationType: 'installation-type-1',
           laborHours: testCase.laborValue,
           manufacturerName: 'manufacturer-name-1',
           measureType: ItemMeasureType.Length,

@@ -1,5 +1,13 @@
 [
   {
-    "NumberOfBomsAfterDelete" : "0"
+    "NumberOfBomsAfterDelete": "0"
+  },
+  {
+    "Supplier": "",
+    "Type": "Quote",
+    "BomName": "Verify Quote on Project Detail Page",
+    "RequiredByDate": "12/31/0001",
+    "TotalCost": "6,281",
+    "TotalQuantity": "2,852"
   }
 ]

@@ -1,5 +1,5 @@
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.Content;
+using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -12,14 +12,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
   public class TakeoffSteps
   {
     private CommonHelper _commonHelper;
-    private ContentSearchHelper _contentSearchHelper;
+    private AssembliesHelper _assembliesHelper;
     private List<EstimateLineItemData> assemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"));
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
 
-    public TakeoffSteps(CommonHelper commonHelper, ContentSearchHelper contentSearchHelper)
+    public TakeoffSteps(CommonHelper commonHelper, AssembliesHelper assembliesHelper)
     {
       _commonHelper = commonHelper;
-      _contentSearchHelper = contentSearchHelper;
+      _assembliesHelper = assembliesHelper;
     }
 
     [Given(@"the estimator has created a project, estimate and take off without drawing")]
@@ -32,24 +32,24 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorTakeOffACountBasedAssembly()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForAssembly(contentData[4].Source, contentData[4].SearchString);
-      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+      _assembliesHelper.SearchForAssembly(contentData[4].Source, contentData[4].SearchString);
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
     }
 
     [When(@"the estimator take off a length based Assembly")]
     public void WhenTheEstimatorTakeOffALengthBasedAssembly()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForAssembly(assemblyData[1].Source, assemblyData[1].SearchString);
-      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+      _assembliesHelper.SearchForAssembly(assemblyData[1].Source, assemblyData[1].SearchString);
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
     }
 
     [When(@"the estimator take off a LnC Assembly")]
     public void WhenTheEstimatorTakeOffALnCAssembly()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForAssembly(assemblyData[4].Source, assemblyData[4].SearchString);
-      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+      _assembliesHelper.SearchForAssembly(assemblyData[4].Source, assemblyData[4].SearchString);
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
     }
   }
 }

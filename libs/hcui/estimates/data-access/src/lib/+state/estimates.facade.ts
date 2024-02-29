@@ -1,6 +1,5 @@
-import { map } from 'rxjs/operators';
 import { Inject, Injectable } from '@angular/core';
-import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Store } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
@@ -23,10 +22,11 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
   duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
-
+  managedEstimate$ = this.store.select(hcuiEstimatesQuery.getManagedEstimate);
   constructor(
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE ) private copyJobSagaHub,
-    protected store: Store<fromEstimates.EstimatesPartialState>) {
+    protected store: Store<fromEstimates.EstimatesPartialState>
+  ) {
     super(store);
   }
 
@@ -42,15 +42,29 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
   }
 
-  duplicateEstimate(estimateIdToCopyFrom: string, estimate: Estimate, isNewProject: boolean, projectInfo?: { projectId?: string; projectName: string, trimbleConnectLicenseId: string }) {
-    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateIdToCopyFrom: estimateIdToCopyFrom, estimate: estimate, isNewProject: isNewProject, projectInfo: projectInfo }));
+  duplicateEstimate(
+    estimateIdToCopyFrom: string,
+    estimate: Estimate,
+    isNewProject: boolean,
+    userId?: string,
+    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string }
+  ) {
+    this.store.dispatch(
+      HcuiEstimateActions.duplicateEstimate({
+        estimateIdToCopyFrom: estimateIdToCopyFrom,
+        estimate: estimate,
+        isNewProject: isNewProject,
+        projectInfo: projectInfo,
+        userId: userId
+      })
+    );
   }
 
   duplicateEstimateHubConnection(userId: string) {
     const hub = {
       url: `${this.copyJobSagaHub.url}?userId=${userId}`,
       hubName: this.copyJobSagaHub.hubName,
-      automaticReconnect: true
+      automaticReconnect: true,
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
   }
@@ -63,7 +77,19 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  loadCustomerEstimates(allUserProjects: string[]) {
-    this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates({allUserProjects: allUserProjects}));
+  loadCustomerEstimates(userProjects) {
+    this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates({ userProjects }));
+  }
+
+  manageEstimate(id: string) {
+    this.store.dispatch(HcuiEstimateActions.manageEstimate({ id }));
+  }
+
+  clearManagedEstimate() {
+    this.store.dispatch(HcuiEstimateActions.clearManagedEstimate());
+  }
+
+  editEstimateFromAllEstimatesPage(estimate: HcuiEstimateViewModel) {
+    this.store.dispatch(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
   }
 }

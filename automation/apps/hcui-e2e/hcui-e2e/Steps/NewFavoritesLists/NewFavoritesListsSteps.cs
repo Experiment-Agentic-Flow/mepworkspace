@@ -27,6 +27,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     private Spinners _spinner;
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private List<EstimateLineItemData> customAssemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomAssembly.json"));
+    private string editedFavoriteListName = favoritesData[4].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private List<NewFavoritesDataModel> favoritesListsData = JsonConvert.DeserializeObject<List<NewFavoritesDataModel>>(File.ReadAllText(@"TestData/NewFavoritesLists/FavoritesLists.json"));
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -48,6 +49,12 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _newFavoritesPage = newFavoritesPage;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinner;
+    }
+
+    [Given(@"selects the menu from (.*)")]
+    public void GivenSelectsTheMenuFromMyContent(string menu)
+    {
+      _commonHelper.SelectMenuFromMyContent(menu);
     }
 
     [Given(@"the estimator add a count based Item Library item to favorite")]
@@ -74,10 +81,10 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _commonHelper.NavigateToAppropriateFavoritesPage(estimateLineItems[10]);
     }
 
-    [Then(@"all the new favorites lists are deleted")]
-    public void ThenAllTheNewFavoritesListsAreDeleted()
+    [Then(@"all the lists are deleted")]
+    public void ThenAllTheListsAreDeleted()
     {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListDeleted(favoritesListsData[1]));
+      _newFavoritesListsHelper.CheckFavoritesListDeleted();
     }
 
     [Then(@"the Count based Item Library item  is displayed in the audit trail")]
@@ -104,18 +111,25 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       Assert.True(_newFavoritesListsHelper.CheckFavoriteItemListIsDeleted(favoritesListsData[3]));
     }
 
-    [Then(@"the favorite list is moved")]
-    public void ThenTheFavoriteListIsMoved()
-    {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, secondFavoriteListName, 0));
-      _newFavoritesPage.ClickOnChevron();
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 1));
-    }
-
     [Then(@"the Length based Item Library item  is displayed in the audit trail")]
     public void ThenTheLengthBasedItemLibraryItemIsDisplayedInTheAuditTrail()
     {
       _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[1], 0);
+    }
+
+    [Then(@"the list is moved")]
+    public void ThenTheListIsMoved()
+    {
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(secondFavoriteListName));
+      _newFavoritesPage.ClickOnChevron();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(firstFavoriteListName, true));
+    }
+
+    [Then(@"the list is updated")]
+    public void ThenTheListIsUpdated()
+    {
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(editedFavoriteListName));
     }
 
     [Then(@"the new favorite count based Trade Service item is displayed in the audit trail")]
@@ -136,52 +150,52 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[9], 0);
     }
 
-    [Then(@"the new favorites list is created")]
-    public void ThenTheNewFavoritesListIsCreated()
+    [Then(@"the new list is created")]
+    public void ThenTheNewListIsCreated()
     {
-      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, firstFavoriteListName, 0));
+      Assert.True(_newFavoritesListsHelper.CheckFavoritesListCreated(firstFavoriteListName));
     }
 
-    [When(@"the estimator takeoff after adding a count based Favorites item to a Length only assembly")]
-    public void WhenTheEstimatorChooseToGraphicalTakeOffALengthOnlyAssemblyAndACountBasedFavoritesItem()
+    [When(@"the estimator choose to move the lists")]
+    public void WhenTheEstimatorChooseToMoveTheLists()
     {
-      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemAfterAddingFavoriteItemInGraphical();
-    }
-
-    [When(@"the estimator choose to move the favorite lists")]
-    public void WhenTheEstimatorChooseToMoveTheFavoriteLists()
-    {
-      WhenTheEstimatorCreatesANewFavoritesList();
+      WhenTheEstimatorCreatesANewList();
       _newFavoritesListsHelper.CreateFavoritesList(secondFavoriteListName, toastMessageDataList[3]);
-      _newFavoritesPage.DragAndDropFavoriteList();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _newFavoritesListsHelper.MoveAList(toastMessageDataList[9]);
     }
 
     [When(@"the estimator choose to remove a favorite Item Library item")]
     public void WhenTheEstimatorChooseToRemoveAFavoriteItemLibraryItem()
     {
-      _commonHelper.NavigateToAppropriateFavoritesPage(itemLibraryList[3]);
+      _commonHelper.NavigateToAppropriateFavoritesPageAndAddAnItem(itemLibraryList[3]);
       _newFavoritesListsHelper.CommonStepsToDeleteAnItem(toastMessageDataList[6]);
     }
 
     [When(@"the estimator choose to remove a favorite Trade service item")]
     public void WhenTheEstimatorChooseToRemoveAFavoriteTradeServiceItem()
     {
-      _commonHelper.NavigateToAppropriateFavoritesPage(estimateLineItems[6]);
+      _commonHelper.NavigateToAppropriateFavoritesPage(estimateLineItems[10]);
       _newFavoritesListsHelper.CommonStepsToDeleteAnItem(toastMessageDataList[6]);
     }
 
-    [When(@"the estimator creates a new favorites list")]
-    public void WhenTheEstimatorCreatesANewFavoritesList()
+    [When(@"the estimator creates a new list")]
+    public void WhenTheEstimatorCreatesANewList()
     {
-      _newFavoritesListsHelper.DeleteAllFavoritesLists(_scenarioRegionIndustry, toastMessageDataList[4]);
+      _newFavoritesListsHelper.DeleteAllFavoritesLists(toastMessageDataList[4]);
       _newFavoritesListsHelper.CreateFavoritesList(firstFavoriteListName, toastMessageDataList[3]);
     }
 
-    [When(@"the estimator deletes all new favorites lists")]
-    public void WhenTheEstimatorDeletesAllNewFavoritesLists()
+    [When(@"the estimator deletes all the lists")]
+    public void WhenTheEstimatorDeletesAllTheLists()
     {
-      _newFavoritesListsHelper.DeleteAllFavoritesLists(_scenarioRegionIndustry, toastMessageDataList[4]);
+      _newFavoritesListsHelper.DeleteAllFavoritesLists(toastMessageDataList[4]);
+    }
+
+    [When(@"the estimator edits a List")]
+    public void WhenTheEstimatorEditsAList()
+    {
+      WhenTheEstimatorCreatesANewList();
+      _newFavoritesListsHelper.EditAFavoritesList(editedFavoriteListName, toastMessageDataList[8]);
     }
 
     [When(@"the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff")]
@@ -190,22 +204,10 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInFullscreen();
     }
 
-    [When(@"the estimator takeoff a Count based Item Library item from Favorites in Graphical Takeoff")]
-    public void WhenTheEstimatorTakeoffACountBasedItemLibraryItemFromFavoritesInGraphicalTakeoff()
-    {
-      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInGraphical();
-    }
-
     [When(@"the estimator takeoff a Length based Item Library item from Favorites in Full screen Takeoff")]
     public void WhenTheEstimatorTakeoffALengthBasedItemLibraryItemFromFavoritesInFullScreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen();
-    }
-
-    [When(@"the estimator takeoff a Length based Item Library item from Favorites in Graphical Takeoff")]
-    public void WhenTheEstimatorTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphicalTakeoff()
-    {
-      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInGraphical();
     }
   }
 }

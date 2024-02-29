@@ -8,6 +8,7 @@ import { supplyConfig } from './module-configs/supply-data-access.config';
 import { projectConfig } from './module-configs/controlpanel-data-access.config';
 import { cableConfig } from './module-configs/cable-data-access.config';
 import { loadConfig } from './module-configs/load-data-access.config';
+import { dbConfig } from './module-configs/db-data-access.config';
 import {
   ElectricaldomainSupplyDataAccessModule,
   ElectricalDomainAuthInterceptor
@@ -20,7 +21,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import * as env from '../environments/environment';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { ElectricaldomainCableDataAccessModule } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ElectricaldomainLoadDataAccessModule } from '@hcworkspace/electricaldomain/load/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -28,6 +29,8 @@ import { MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule } from '@
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { TranslocoRootModule } from './transloco-root.module';
+import { ElectricaldomainDistributionBoardDataAccessModule } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 @NgModule({
   declarations: [AppComponent, RedirectGuard],
@@ -39,6 +42,7 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
      ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
      ElectricaldomainCableDataAccessModule.forRoot(cableConfig),
      ElectricaldomainLoadDataAccessModule.forRoot(loadConfig),
+     ElectricaldomainDistributionBoardDataAccessModule.forRoot(dbConfig),
      StoreModule.forRoot(reducers, {
        metaReducers,
        runtimeChecks: {
@@ -53,6 +57,8 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
      !env.environment.production ? StoreDevtoolsModule.instrument() : [],
 
      SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+       HttpClientModule,
+       TranslocoRootModule,
     ],
   providers: [
        {  provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },

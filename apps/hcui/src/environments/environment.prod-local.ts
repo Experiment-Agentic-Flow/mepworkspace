@@ -6,7 +6,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   ...prodEnvironment,
-  applicationHome: 'projects',
+  applicationHome: 'all-estimates',
   applicationId: 'mep',
   production: true,
   region: 'NA',
@@ -38,7 +38,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: false,
     showDistributorStock: false,
     showCurrencySymbol: false,
-    showVendorCode: false,
+    showRelationsAdditionalColumns: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -50,12 +50,9 @@ export const environment: IEnvironment = {
   assembliesURI: 'https://services.trimbleplatform.com/assemblyservices',
   assetsURI: 'https://services.trimbleplatform.com/asset',
   azureSignalRConnectionInfoURI: '', // no prod url yet
-  closeoutURI: 'https://services.trimbleplatform.com/closeouts',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
-  distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
-  relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
@@ -65,7 +62,7 @@ export const environment: IEnvironment = {
   },
   drawingConvertServerlessURI: '', // no prod url yet
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
-  estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
+  estimateDataURI: 'https://services.trimbleplatform.com/estimatedata',
   estimateDataURIV2: 'https://services.trimbleplatform.com/estimatedata/v2/estimate',
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://services.trimbleplatform.com/inventories/favorite',

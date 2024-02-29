@@ -7,6 +7,7 @@ import { StateService } from '../application-services/state.service';
 import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsFacade } from './symbol-points.facade';
 import { symbolPointsQuery } from './symbol-points.selectors';
+import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 describe('SymbolPointsFacade', () => {
   let stateService: StateService;
@@ -231,6 +232,14 @@ describe('SymbolPointsFacade', () => {
       const subject = TestBed.inject(SymbolPointsFacade);
       subject.saveCompanySelectedSymbolPointIds(selectedSymbolIDs, false);
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('symbolPoint activeContext', () => {
+    it('shout set the initial value to none', () => {
+      const subject = TestBed.inject(SymbolPointsFacade);
+
+      expect(subject.activeContext()).toEqual({ type: SymbolPointContextType.none });
     });
   });
 });

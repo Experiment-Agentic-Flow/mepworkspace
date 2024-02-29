@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { Store } from '@ngrx/store';
 import { switchMap } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -32,6 +33,8 @@ export class SymbolPointsFacade {
 
   updatedSymbolPointIds$ = this.store.select(symbolPointsQuery.updatedSymbolPointIds);
   LoadUpdatedSymbolPointIdsStatus$ = this.store.select(symbolPointsQuery.updatedSymbolPointIdsStatus);
+
+  activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
   constructor(private stateService: StateService, private store: Store<fromSymbolPoints.SymbolPointsPartialState>) {}
 

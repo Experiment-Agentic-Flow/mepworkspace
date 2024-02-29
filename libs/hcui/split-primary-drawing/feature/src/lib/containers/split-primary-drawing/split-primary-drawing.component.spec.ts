@@ -189,7 +189,10 @@ describe('SplitPrimaryDrawingComponent', () => {
     });
 
     it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with manualCountTakeoffAnnotation when lineItemType is manualCountTakeoff', () => {
-      const expectedTakeoffTool = toolsProvider.manualCountTakeoffAnnotation;
+      const expectedTakeoffTool = {
+        ...toolsProvider.manualCountTakeoffAnnotation,
+        tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'description' },
+      };
 
       initComponent();
 
@@ -222,7 +225,10 @@ describe('SplitPrimaryDrawingComponent', () => {
     });
 
     it('should call activeCanvasService for next takeoff and drawingSnackbarService to toggleAnnotationLink with lengthTakeoffAnnotation when lineItemType is lengthTakeoff', () => {
-      const expectedTakeoffTool = toolsProvider.lengthTakeoffAnnotation;
+      const expectedTakeoffTool = {
+        ...toolsProvider.lengthTakeoffAnnotation,
+        tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: 'description' },
+      };
 
       initComponent();
 
@@ -842,6 +848,40 @@ describe('SplitPrimaryDrawingComponent', () => {
         component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
 
         expect(splitPrimaryDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
+      });
+    });
+  });
+  
+  describe('onActivateDrawingCompareMode', () => {
+    it('should set the drawing config and set the spinner and drawing compare flag to true', () => {
+      initComponent();
+      const input = { originalDrawing: undefined, revisedDrawing: undefined };
+      component.onActivateDrawingCompareMode(input);
+
+      expect(component.drawingCompareConfig).toEqual(input);
+      expect(component.isSpinnerVisible).toEqual(true);
+      expect(component.isDrawingCompareMode).toEqual(true);
+    });
+  });
+  
+  describe('onDeactivateDrawingCompareMode', () => {
+    it('should set the drawing config to undefined and set the spinner and drawing compare flag to false', () => {
+      initComponent();
+      component.onDeactivateDrawingCompareMode();
+
+      expect(component.drawingCompareConfig).toEqual(undefined);
+      expect(component.isSpinnerVisible).toEqual(false);
+      expect(component.isDrawingCompareMode).toEqual(false);
+    });
+  });
+  
+  describe('onToggleSpinner', () => {
+    [true, false].forEach((testCase) => {
+      it(`should set spinner to ${testCase}`, () => {
+        initComponent();
+        component.onToggleSpinner(testCase);
+
+        expect(component.isSpinnerVisible).toEqual(testCase);
       });
     });
   });

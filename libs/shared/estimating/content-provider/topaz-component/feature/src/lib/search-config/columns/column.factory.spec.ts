@@ -61,6 +61,10 @@ describe('ColumnFactory', () => {
       dataField: 'priceQuantity',
       caption: 'g'
     },
+    {
+      dataField: 'installationType',
+      caption: 'h'
+    }
   ].forEach((expectedColumn) => {
     it(`should provide the component column ${expectedColumn.dataField} definition including a translated caption`, () => {
       const validTranslationKey = `columns.${expectedColumn.dataField}`;

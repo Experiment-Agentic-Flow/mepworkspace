@@ -55,19 +55,23 @@
       "cannotDeleteBOMTitle": "Cannot delete BOM",
       "deleteBomPermanently": "Are you sure you want to delete <b>{{bomName}}</b>? This cannot be undone.",
       "deleteBom&LinkedMessage": "This will delete the <b>{{bomName}}</b> BOM. This BOM currently has linked <b>Quotes</b> or <b>Orders</b> in draft status, which will also be deleted. <br> \n Are you sure you want to proceed? This cannot be undone.",
-      "deleteBom&Linked": "Delete BOM & Linked",
-      "cannotDeleteBom": "This <b>{{bomName}}</b> BOM has submitted <b>Orders</b> linked to it. <br> \n In order to delete this BOM, you first need to manually delete the submitted <b>Quoates</b> and <b>Orders</b>.",
+      "cannotDeleteBom": "This <b>{{bomName}}</b> BOM has submitted <b>Orders</b> linked to it. <br> \n In order to delete this BOM, you first need to manually delete the submitted <b>Quotes</b> and <b>Orders</b>.",
       "deleteBomSelectRow": "To delete a BOM, select a row first",
       "deleteBOMSuccessMessage": "BOM was successfully deleted",
       "deleteBOMFailed": "Error deleting BOM",
       "goToBom": "Go to BOM",
-      "cancel": "Cancel",
+      "noCancel": "No, Cancel",
       "yesDelete": "Yes, Delete",
       "close": "Close",
       "showAll": "Show all",
       "projectName": "Project Name",
       "preparingBomTable": "Preparing BOM table...   {{count}}%",
       "viewBom": "View BOM"
+    },
+    "allBomsGrid": {
+      "bomName": "BOM Name",
+      "project": "Project",
+      "lastUpdated":"Last Updated"
     },
     "bomGrid": {
       "manufacturer": "Fabricant",
@@ -101,6 +105,10 @@
       "editButton": {
         "tooltip": "To edit a BOM line, select item(s) first",
         "text": "Edit"
+      },
+      "moreActionsButton": {
+        "noItemSelected": "Select item(s) first",
+        "moreThenMax": "Select 100 items or less"
       },
       "pricing": {
         "getPrice": "Obtenir des prix",
@@ -145,6 +153,7 @@
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Une erreur s'est produite lors de la création de la ou des commandes, veuillez réessayer",
+      "createQuotesFailure": "An error occurred creating the quote(s), please try again",
       "orderDialog": {
         "continue": "Continuer",
         "cancel": "Annuler",
@@ -170,7 +179,8 @@
       "selectedItems": "items selected",
       "footerTextBeginning": "Click on",
       "footerTextLink": "Get Prices",
-      "footerTextEnding": "to update supplier and prices"
+      "footerTextEnding": "to update supplier and prices",
+      "copyItems": "Copy items to another BOM"
     },
     "assignProjectPopup": {
       "title": "Assign to Project",
@@ -194,6 +204,10 @@
   "quotesAndOrders": "Quotes & Orders",
   "quoteAndOrder": "Quote / Order",
   "createBomDialog": {
+    "bomName": "BOM Name",
+    "bomNamePlaceholder": "Enter BOM Name",
+    "bomDescription": "BOM Description",
+    "bomDescriptionPlaceholder": "Enter BOM Description",
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
     "costCode": "Cost Code",
@@ -225,11 +239,13 @@
     "state": "State / Province"
   },
   "createBomFailure": "The BOM {{bomName}} was not successfully created",
+  "createBomSuccess": "The BOM {{bomName}} was successfully created",
   "updateBomLinesSuccess": "The bom lines were successfully updated",
   "updateBomLinesFailure": "Failed to update the bom lines",
   "updateBomLineSuccess": "The bom line was successfully updated",
   "updateBomLineFailure": "Failed to update the bom line",
   "loadBomLinesFailure": "Failed to load bom lines",
+  "loadBomsFailure": "Failed to load boms",
   "notMatched": "Items not matched",
   "editBomLineDialog": {
     "title": "Edit BOM Item(s)",
@@ -242,5 +258,19 @@
     "save":"Save",
     "cancel":"Cancel"
   },
-  "dialogTitle": "Original Item"
+  "dialogTitle": "Original Item",
+  "copyItemsDialog": {
+    "title": "Copy BOM Items",
+    "copy": "Copy Items to BOMs",
+    "cancel": "Cancel",
+    "allBomsTab": "All BOMs",
+    "createNewTab": "Create New",
+    "copyInfoMessage": "Select the BOM(s) to copy these items to.",
+    "createInfoMessage": "Create a new BOM from all selected items.",
+    "selectedBom": "BOM Selected",
+    "warningMessage": "A maximum of 10 BOMs can be selected",
+    "errorMessage": "Failed to copy items to bom",
+    "successMessageBoms": "Items successfully copied to selected BOMs.",
+    "successMessageBom": "Items successfully copied to BOM {{bomName}}."
+  }
 }

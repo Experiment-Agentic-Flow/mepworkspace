@@ -11,21 +11,23 @@ import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//too
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { GlobalConstants } from "../../constants/global-constants";
+import { MenuItemsFittingsConfig } from "../../models/menu-items-fittings-config";
+import { FittingDefaultReturnCodes } from "../../models/fitting-default-return-codes";
+import { FittingEnableDisableReturnCodes } from "../../models/fitting-enable-disable-return-codes";
 
 @Injectable({
     providedIn: 'root'
 })
 export class CategoryScopeFacade implements ICategoryScopeFacade {
-    menuUpdater = new RightClickMenuUpdater();
-    tooltipInfo = new TooltipItemInfo();
     constructor(private localStorageService: LocalStorageService, private backendService: BackendService) { }
 
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
     }
 
-    menuItemsUpdate(item: Item, defaultCategory: string): any{
-        return this.menuUpdater.menuItemsUpdate(item, defaultCategory);
+    menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any{
+        return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName);
     }
 
     downloadFitting(itemId: string): boolean {
@@ -33,10 +35,22 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     }
 
     getFittings(systemName: string, categoryName: string): Item[] {
-        return this.backendService.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, categoryName]);
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     }
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+    }
+
+    setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes{
+        return this.backendService.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+    }
+
+    getLocalStorageUpdateForManageDest(): void {
+        this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
+    }
+
+    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes{
+        return this.backendService.enableDisableFitting(menuItemFitting, itemName);
     }
 }

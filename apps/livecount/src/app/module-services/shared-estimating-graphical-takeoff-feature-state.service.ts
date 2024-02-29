@@ -20,6 +20,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { Observable, combineLatest } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({
@@ -60,7 +61,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
- 
+  enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
+
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -135,7 +137,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private licenseFacade: LicenseFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     private stylesFacade: StylesFacade,
-    private mepAuthenticationFacade: MepAuthenticateFacade
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {
     super();
   }

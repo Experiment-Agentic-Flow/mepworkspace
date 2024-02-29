@@ -6,7 +6,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   ...prodEuEnvironment,
-  applicationHome: 'projects',
+  applicationHome: 'all-estimates',
   applicationId: 'mep',
   production: true,
   region: 'EU',
@@ -38,7 +38,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: false,
     showDistributorStock: false,
     showCurrencySymbol: false,
-    showVendorCode: false,
+    showRelationsAdditionalColumns: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -50,12 +50,9 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   azureSignalRConnectionInfoURI: '', // no prod-eu url yet
-  closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
-  distributorURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
-  relationshipManagerURI: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
   contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
@@ -65,7 +62,7 @@ export const environment: IEnvironment = {
   },
   drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
-  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
+  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata',
   estimateDataURIV2: 'https://euservices.trimbleplatform.com/estimatedata/v2/estimate',
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://euservices.trimbleplatform.com/inventories/favorite',

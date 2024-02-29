@@ -67,6 +67,37 @@ export class SourceFilterFactory {
             values: [TradeDiscipline.Piping, TradeDiscipline.Plumbing],
           },
         ];
+      case TopazComponentProvider.UK:
+        return [
+          {
+            property: 'ContinentCode',
+            values: [ContinentCode.EU],
+          },
+          {
+            property: 'CountryCode',
+            values: ['GB'],
+          },
+          {
+            property: 'TradeDisciplines',
+            values: [
+              TradeDiscipline.Electrical,
+              TradeDiscipline.LowVoltage,
+              TradeDiscipline.Piping,
+              TradeDiscipline.Plumbing,
+            ],
+          },
+        ];
+      case TopazComponentProvider.NA:
+        return [
+          {
+            property: 'ContinentCode',
+            values: [ContinentCode.NA],
+          },
+          {
+            property: 'TradeDisciplines',
+            values: [TradeDiscipline.Electrical, TradeDiscipline.Piping, TradeDiscipline.Plumbing],
+          },
+        ];
       default:
         throw new Error(`Unable to provide source filters for the specified provider: ${provider}`);
     }

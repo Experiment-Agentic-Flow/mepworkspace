@@ -65,6 +65,10 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       }),
     } as any;
 
+    let libraryTakeoffFacadeStub = {
+      installationType$: of(''),
+    } as any;
+
     let automaticFittingsFacadeStub = {
       isFittingGenerationEnabled$: of(false),
       fittingsSolutions$: of([]),
@@ -133,6 +137,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -144,6 +151,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             sizeString: '1/4',
             sizes: ['1/4', '1/2'],
             catalogNumber: 'catalog-number-1',
+            componentProperties: {
+              installationType: 'installation-type',
+            },
             itemDescription: 'description',
             annotationGroupId: undefined,
             drawingId: 'draw_123456',
@@ -160,6 +170,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       stateService.currentAnnotation$ = of(<any>{
         id: 'ann_12345',
+        estimateLineItemId: '123',
         annotations: [{ id: '5678' }],
         sourceName: 'recepticle',
       });
@@ -199,6 +210,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -211,6 +225,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               sizeString: '1/4',
               sizes: ['1/4', '1/2'],
               catalogNumber: 'catalog-number-1',
+              componentProperties: {
+                installationType: 'installation-type',
+              },
               itemDescription: 'description',
               annotationGroupId: 'ann_12345',
               drawingId: 'draw_123456',
@@ -225,7 +242,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             annotations: [{ id: '5678' }],
             description: 'description',
             sourceName: 'recepticle',
+            estimateLineItemId: '123',
           },
+          inLinkingMode: false
         })
       );
     });
@@ -237,7 +256,89 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       stateService.currentAnnotation$ = of(<any>{
         id: 'ann_12345',
+        estimateLineItemId: '123',
         annotations: [{ id: '5678' }],
+      });
+      stateService.selectedDrawing$ = of(<any>{
+        id: 'draw_123456',
+        name: 'test drawing',
+      });
+      stateService.selectedEstimateId$ = of('est_1234');
+
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.4,
+          laborTotal: 22.5,
+        },
+        measureType: 'length',
+      });
+
+      autoFittings.isFittingGenerationEnabled$ = of(false);
+
+      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      const line: Partial<EstimateLineItem> = {
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
+      };
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+          lineItems: [
+            jasmine.objectContaining(<any>{
+              id: '123456',
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              componentProperties: { 
+                installationType: 'installation-type'
+              },
+              itemDescription: 'description',
+              annotationGroupId: 'ann_12345',
+              drawingId: 'draw_123456',
+              estimateId: 'est_1234',
+            }),
+          ],
+          annotationGroup: <any>{
+            id: 'ann_12345',
+            annotations: [{ id: '5678' }],
+            description: 'description',
+            estimateLineItemId: '123',
+          },
+          inLinkingMode: false 
+        })
+      );
+    });
+
+    it(`should set the estimateLineItem on the annotation group and annotations if in linking mode
+      and dispatch the createLineItemsAnnotations action with inLinkingMode set to true`, () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+
+      stateService.currentAnnotation$ = of(<any>{
+        id: 'ann_12345',
+        annotations: [{ id: '5678', takeoffId: undefined }],
       });
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
@@ -295,9 +396,11 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           ],
           annotationGroup: <any>{
             id: 'ann_12345',
-            annotations: [{ id: '5678' }],
+            annotations: [{ id: '5678', takeoffId: '123456'  }],
             description: 'description',
+            estimateLineItemId: '123456',
           },
+          inLinkingMode: true 
         })
       );
     });
@@ -324,6 +427,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       stateService.currentAnnotation$ = of(<any>{
         id: 'ann_12345',
+        estimateLineItemId: '123',
         annotations: [{ id: '5678' }],
       });
       stateService.selectedDrawing$ = of(<any>{
@@ -362,6 +466,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
       expect(takeoffWbsBuilderService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
@@ -371,6 +478,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           sizeString: '1/4',
           sizes: ['1/4', '1/2'],
           catalogNumber: 'catalog-number-1',
+          componentProperties: {
+            installationType: 'installation-type',
+          },
           itemDescription: 'description',
           annotationGroupId: 'ann_12345',
           drawingId: 'draw_123456',
@@ -388,6 +498,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               sizeString: '1/4',
               sizes: ['1/4', '1/2'],
               catalogNumber: 'catalog-number-1',
+              componentProperties: {
+                installationType: 'installation-type',
+              },
               itemDescription: 'description',
               annotationGroupId: 'ann_12345',
               drawingId: 'draw_123456',
@@ -396,9 +509,11 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           ],
           annotationGroup: <any>{
             id: 'ann_12345',
+            estimateLineItemId: '123',
             annotations: [{ id: '5678' }],
             description: 'description',
           },
+          inLinkingMode: false
         })
       );
     });
@@ -454,6 +569,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const currentAnnotation = <any>{
         id: 'ann_12345',
         annotations: [{ id: '5678' }],
+        estimateLineItemId: '123',
       };
 
       const selectedDrawing = <any>{
@@ -480,6 +596,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -492,6 +611,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               sizeString: '1/4',
               sizes: ['1/4', '1/2'],
               catalogNumber: 'catalog-number-1',
+              componentProperties: {
+                installationType: 'installation-type',
+              },
               itemDescription: 'description',
               annotationGroupId: 'ann_12345',
               drawingId: 'draw_123456',
@@ -502,7 +624,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             id: 'ann_12345',
             annotations: [{ id: '5678' }],
             description: 'description',
+            estimateLineItemId: '123',
           },
+          inLinkingMode: false
         })
       );
 
@@ -560,6 +684,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
         isAssembly: false,
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -571,6 +698,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             sizeString: '1/4',
             sizes: ['1/4', '1/2'],
             catalogNumber: 'catalog-number-1',
+            componentProperties: {
+              installationType: 'installation-type',
+            },
             itemDescription: 'description',
             annotationGroupId: undefined,
             drawingId: 'draw_123456',
@@ -621,6 +751,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
         isAssembly: true,
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -632,6 +765,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             sizeString: '1/4',
             sizes: ['1/4', '1/2'],
             catalogNumber: 'catalog-number-1',
+            componentProperties: {
+              installationType: 'installation-type',
+            },
             itemDescription: 'description',
             annotationGroupId: undefined,
             drawingId: 'draw_123456',
@@ -720,6 +856,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         material: 'copper',
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
+        componentProperties: {
+          installationType: 'installation-type',
+        }
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
@@ -740,6 +879,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               drawingId: drawingId,
               estimateId: estimateId,
               catalog: undefined,
+              componentProperties: {
+                installationType: 'installation-type',
+              },
               discountMultiplier: 1,
               isAssembly: undefined,
               itemId: 'item-id',
@@ -758,7 +900,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               children: null,              
               annotationProperties: {
                 annotationSourceName: 'recepticle'
-              }
+              },
+              laborValues: undefined,
             },
             <any>{
               isAutomaticFitting: fittingSolution1.isAutomaticFitting,

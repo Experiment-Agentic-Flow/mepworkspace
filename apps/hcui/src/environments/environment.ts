@@ -7,7 +7,7 @@ import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
 export const environment: IEnvironment = {
-  applicationHome: 'projects',
+  applicationHome: 'all-estimates',
   applicationId: 'mep',
   region: 'NA',
   type: 'dev',
@@ -41,7 +41,7 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: false,
     showDistributorStock: false,
     showCurrencySymbol: false,
-    showVendorCode: false,
+    showRelationsAdditionalColumns: false,
   },
   logRocketKey: 'nrtgow/estimationmeplocal',
   termsCommonTag: 'MEP-COMMON',
@@ -53,10 +53,6 @@ export const environment: IEnvironment = {
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
-  },
-  get patternURI() {
-    return 'https://dev-services.trimbleplatform.ninja/autocount';
-    // return "http://localhost:60088";
   },
   get applicationSettingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
@@ -80,10 +76,6 @@ export const environment: IEnvironment = {
   get azureSignalRConnectionInfoURI() {
     return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
   },
-  get closeoutURI() {
-    return 'https://dev-services.trimbleplatform.ninja/closeouts';
-    //return "http://localhost:50011/closeouts";
-  },
   get connectEcomURI() {
     return 'https://ecom.stage.connect.trimble.com/v1/';
   },
@@ -96,14 +88,6 @@ export const environment: IEnvironment = {
   get consumerURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
     //return 'http://localhost:50012/estimates/consumer';
-  },
-  get distributorURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor';
-    //return 'https://localhost:10025/distributor';
-  },
-  get relationshipManagerURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager';
-    // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager';
   },
   get contractorIntegrationURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
@@ -125,8 +109,8 @@ export const environment: IEnvironment = {
     //return "http://localhost:29791/drawings";
   },
   get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
-    //return 'https://localhost:50013/estimatedata/estimate';
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata';
+    //return 'https://localhost:50013/estimatedata';
   },
   get estimateDataURIV2() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
@@ -199,9 +183,7 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
     //return 'http://localhost:29791/drawings/scales';
   },
-  get symbolPointsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/symbolpoint';
-  },
+
   get summaryV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary';
     //return 'http://localhost:49792/takeoffs/v2/summary';

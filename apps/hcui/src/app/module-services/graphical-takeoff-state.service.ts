@@ -5,7 +5,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -48,11 +48,17 @@ export class GraphicalTakeoffStateService extends StateService {
     itemDescription: string;
   }>;
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
+  linkAnnotation$: Observable<{
+    selectedLineItemId: string;
+    itemDescription: string;
+    lineItemType: AnnotationGroupType;
+  }>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
   featureSaveEditedAssembly$: Observable<boolean>;
+  featureRecommendedTakeoff$: Observable<boolean>;
   isLineItemReplaced$ = this.estimateTakeoffFacade.isLineItemReplaced$;
 
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -108,6 +114,7 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
+    this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.isAutoRenameSnapshotPanelOpen$ = this.autoRenameFacade.isAutoRenameSnapshotPanelOpen$;
@@ -115,6 +122,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;
     this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
+    this.featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {

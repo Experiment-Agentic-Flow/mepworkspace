@@ -178,9 +178,7 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
-import { patternConfig } from './module-configs/pattern.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
@@ -312,13 +310,13 @@ const env = browserWindow['__environment'] || {};
     SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
     SharedFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
-    SharedAutocountDataAccessModule.forRoot(patternConfig),
+    SharedAutocountDataAccessModule,
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedSymbolPointsDataAccessModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,

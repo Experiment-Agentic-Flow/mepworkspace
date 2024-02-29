@@ -1,4 +1,5 @@
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.quantityTakeoff.Pages;
 using OpenQA.Selenium;
 
@@ -7,35 +8,58 @@ namespace MEP.automation.quantityTakeoff.Helper
   public class TakeoffManagerTableHelper
   {
     private ActionsHelper _actionsHelper;
+    private Spinners _spinner;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private WaitHelper _waitHelper;
 
-    public TakeoffManagerTableHelper(TakeoffManagerTablePage takeoffManagerTablePage, ActionsHelper actionsHelper, WaitHelper waitHelper)
+    public TakeoffManagerTableHelper(
+      TakeoffManagerTablePage takeoffManagerTablePage,
+      ActionsHelper actionsHelper,
+      Spinners spinner)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _actionsHelper = actionsHelper;
-      _waitHelper = waitHelper;
+      _spinner = spinner;
     }
 
-    // Show or hide a column in the takeoff manager table
-    // by checking or unchecking the corresponding checkbox in the column picker menu
-    public void SetColumnCheckboxStateInColumnPicker(string columnId)
+    public void DeleteTheCurrentView()
     {
-      // Clicking the column picker button to open the column picker menu
-      _takeoffManagerTablePage.ClickColumnPickerButton();
-      _takeoffManagerTablePage.WaitUntilColumnPickerPopoverIsVisible();
+      _takeoffManagerTablePage.ClickViewOptionsButton();
+      _takeoffManagerTablePage.SelectDeleteViewFromViewOptionsMenu();
+      _takeoffManagerTablePage.ClickDeleteViewButtonInConfirmationDialog();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
 
-      // Though we wait until the column picker popover is visible,
-      // the column picker menu is not fully loaded yet
-      // so we need to wait for a few seconds before we can interact with the column picker menu
-      _waitHelper.PowerNap("medium");
+    public void HideColumnFromTheCurrentView(string columnName)
+    {
+      _takeoffManagerTablePage.ClickColumnsOptionsButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      MoveColumnFromVisibleListToHiddenList(columnName);
+      _takeoffManagerTablePage.ClickApplyChangesButtonColumnOptionsModal();
+    }
 
-      var columnCheckbox = By.CssSelector("div[data-test='itemSelect'][id='" + columnId + "']");
-      _actionsHelper.Click(columnCheckbox);
+    public void MoveColumnFromVisibleListToHiddenList(string columnName)
+    {
+      var removeIcon = By.XPath($"//as-split-area[@id='visiblePanelSplit']//descendant::label[contains(text(), '{columnName}')]//parent::div//child::div");
+      _actionsHelper.Click(removeIcon);
+    }
 
-      // Clicking the column picker button again to close the column picker menu
-      _takeoffManagerTablePage.ClickColumnPickerButton();
-      _takeoffManagerTablePage.WaitUntilColumnPickerPopoverIsInvisible();
+    public void RemoveItemTypeGrouping()
+    {
+      _takeoffManagerTablePage.RemoveItemTypeGrouping();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void SaveTheCurrentViewAsANewView(string viewName)
+    {
+      _takeoffManagerTablePage.ClickViewOptionsButton();
+      _takeoffManagerTablePage.SelectSaveAsFromViewOptionsMenu();
+      _takeoffManagerTablePage.EnterViewNameInSaveAsPopup(viewName);
+      _takeoffManagerTablePage.ClickSaveViewButtonInSaveAsPopup();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }

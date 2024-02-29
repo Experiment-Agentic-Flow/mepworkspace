@@ -1,6 +1,6 @@
 import { Actions, ofType } from '@ngrx/effects';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   BomItemDeleteModalEnum,
@@ -27,8 +27,8 @@ import {
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BehaviorSubject, combineLatest, merge, Observable, Subject } from 'rxjs';
-import { filter, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
+import { filter, map, mapTo, skip, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
@@ -49,6 +49,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('showItemsSelected', { static: true }) showItemsSelected: TemplateRef<any>;
   @ViewChild('divider', { static: true }) divider: TemplateRef<any>;
+  @ViewChild('moreActionsMenu', { static: true }) moreActionsMenu: TemplateRef<any>;
   @ViewChild('addItemsButton', { static: true }) addItemsButton: TemplateRef<any>;
   @Input() selectedBom: BomModel;
 
@@ -70,11 +71,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   isBusy = false;
   isGridLoadPanelDisabled = true;
   displayEditDialog = false;
+  displayCopyDialog = false;
   selectedBomLinesCount : number;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   private canDeleteBomLines: BomItemDeleteModalEnum = BomItemDeleteModalEnum.Forbidden;
   assignProjectPopupVisible: boolean = false;
   manageProjectPopupVisible: boolean = false;
+  isActionsMenuDisabled : boolean = true;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -88,6 +91,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private bomOrderCalculationService: BomOrderCalculationService,
     private actions$: Actions,
+    private route: ActivatedRoute
   ) {
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
@@ -99,10 +103,17 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.route.params.subscribe(params => {
+      const id = params['bomId'];
+      this.setupComponent(id);
+    });
+  }
+
+  setupComponent(bomId) {
     this.setupGridOptions();
     this.setupToolbarOptions();
 
-    this.loadAllBomLines(this.selectedBom.id).then((bomLines) => {
+    this.loadAllBomLines(bomId).then((bomLines) => {
       this.gridOptions.dataSource = this.mapResponse(bomLines);
     });
 
@@ -165,7 +176,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   ): Promise<{ bomLines: BomLineResponse[]; totalPages: number }> {
     return new Promise((resolve) => {
       this.projectsFacade.loadBomLines(bomId, pageNumber, pageSize);
-      this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      this.projectsFacade.bomLines$.pipe(skip(1)).subscribe((response) => {
         if (response && response.items) {
           resolve({ bomLines: response.items, totalPages: response.totalPages });
         }
@@ -397,9 +408,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         templateCssClass: 'theme-button-secondary',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.editButton.text`),
         itemClicked: () => {
-          let selectedBomLineIds = this.selectedRows$.value.map((row) => row.id);
-
-          this.projectsFacade.selectedBomLines(selectedBomLineIds);
+          this.projectsFacade.selectedBomLines(this.selectedRows$.value);
           this.displayEditDialog = true;
           this.selectedBomLinesCount = this.selectedRows$.value.length;
         },
@@ -414,7 +423,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
               )
             )
           ),
-        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length === 0))
+        disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length))
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -441,7 +450,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
               )
             )
           ),
-        disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length)),
+        disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length))
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id:'moreActionsMenu',
+        htmlTemplateRef: this.moreActionsMenu
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -544,6 +558,16 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
           : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
     );
+  }
+
+  getMoreActionsBtnTooltip(): string {
+    switch(true) {
+      case this.selectedRows$.value.length === 0: 
+        return this.translocoService.translate(`${this.bomGridTranslationKey}.moreActionsButton.noItemSelected`);
+      
+      case this.selectedRows$.value.length > GENERAL_CONSTANTS.LIMIT_ITEMS: 
+       return this.translocoService.translate(`${this.bomGridTranslationKey}.moreActionsButton.moreThenMax`);
+    }
   }
 
   orderButtonDisabled(): boolean {
@@ -691,8 +715,21 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       });
   }
 
+  copyBtnClick() {
+    this.displayCopyDialog = true;
+    this.projectsFacade.selectedBomLines(this.selectedRows$.value);
+  }
+
   onCloseEditDialogPopup() {
     this.displayEditDialog = false;
+  }
+
+  onCloseCopyDialogPopup(deselectItems) {
+    this.displayCopyDialog = false;
+
+    if(deselectItems) {
+      this.mepGrid.dxGrid?.instance.deselectAll();
+    }
   }
 
   onEditCompleted() {
@@ -701,7 +738,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.projectsFacade.selectedBomLines$.pipe(take(1)).subscribe((selectedBomLines) => {
       for(let index = 0; index < selectedBomLines.length; index = index + 100) {
         let request: GetBomLinesRequest = {
-          bomLineIds: selectedBomLines.slice(index, index + 100)
+          bomLineIds: selectedBomLines.slice(index, index + 100).map((x) => x.id)
         };
 
         this.projectsFacade.loadBomLinesBatch(request);
@@ -778,6 +815,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private onSelectionChanged = (event) => {
     this.selectedRows$.next(event.selectedRowsData || []);
+    this.isActionsMenuDisabled = !(event.selectedRowsData?.length > 0 && event.selectedRowsData?.length <= GENERAL_CONSTANTS.LIMIT_ITEMS);
   };
 
   private onGetPricesClicked() {
@@ -826,7 +864,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     this.stateService.isCreateOrdersFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.createOrdersFailure.emit();
+      this.createOrdersFailure.emit(this.phaseType);
     });
   }
 

@@ -18,6 +18,10 @@ import { ApplyEquipmentIdDialog } from "./dialogs/apply-equipment-id-dialog";
 import { AddFittingsDialog } from "./dialogs/add-fittings-dialog";
 import { ElectricalSettingsDialog } from "./dialogs/electrical-settings-dialog";
 import { AnnotationSettingsDialog } from "./dialogs/annotation-settings-dialog";
+import { SpecificationSettingsDialog } from "./dialogs/specification-settings-dailog";
+import { AddFamilyInformationDialog } from "./dialogs/add-family-information-dialog";
+import { AddFamilyInformationWithDiagramDialog } from "./dialogs/add-family-information-with-diagram-dialog";
+
 
 export abstract class PopupDialogCreator {
 
@@ -123,10 +127,34 @@ export class ElectricalSettingsDialogCreator extends PopupDialogCreator {
     }
 }
 
-//Create an instance for AnnotationS ettings Dialog
+//Create an instance for Annotation Settings Dialog
 export class AnnotationSettingsDialogCreator extends PopupDialogCreator {
 
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
         return new AnnotationSettingsDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
+}
+
+//Create an instance for Specification Settings Dialog
+export class SpecificationSettingsDialogCreator extends PopupDialogCreator {    
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new SpecificationSettingsDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+
+//Create an instance for Add Family Information Dialog
+export class AddFamilyInformationDialogCreator extends PopupDialogCreator {    
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new AddFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+//Create an instance for Add Family Information with diagram Dialog
+export class AddFamilyInformationWithDiagramDialogCreator extends PopupDialogCreator {    
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new AddFamilyInformationWithDiagramDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }    
 }

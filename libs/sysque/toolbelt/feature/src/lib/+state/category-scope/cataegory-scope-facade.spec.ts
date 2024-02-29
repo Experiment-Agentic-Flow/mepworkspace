@@ -2,6 +2,8 @@ import { BehaviorSubject } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { MenuItemsFittingsConfig } from "../../models/menu-items-fittings-config";
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
@@ -13,7 +15,12 @@ describe('CategoryScopeFacade', () => {
       localStorageUpdate$: new BehaviorSubject<string>('test'),
     };
     backendServiceMock = {
-      downloadFitting: jest.fn()
+      downloadFitting: jest.fn(),
+      setRemoveDefaultFitting: jest.fn(),
+      enableDisableFitting: jest.fn(),
+      messageHandler: {
+        sendRequest: jest.fn(),
+      },
     }
     facade = new CategoryScopeFacade(localStorageServiceMock, backendServiceMock);
   });
@@ -29,10 +36,10 @@ describe('CategoryScopeFacade', () => {
       id: '2474706480158611',
       isDefault: false,
       displayPosition: '1',
-      image: '',
+      image: 'image',
       fittingType: "FieldFabConduit",
       isEditViewSettings: false,
-      isEnabled: false,
+      isDisabled: false,
       isSysQueConnectOn: false,
       itemType: 'ElectricalTypeItems',
       name: "Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE",
@@ -62,13 +69,237 @@ describe('CategoryScopeFacade', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     }
-    const result = facade.menuItemsUpdate(item, 'Conduit');
+    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
     expect(result).toEqual(expect.arrayContaining([
       expect.objectContaining({ text: 'Copy' }),
       expect.objectContaining({ text: 'Duplicate' }),
       expect.objectContaining({ text: 'Edit' }),
+      expect.objectContaining({ text: 'Delete' }),
+      expect.objectContaining({ text: 'Download Latest Fitting' })
+    ]));
+  });
+
+  it('should add "Copy", "Edit" and "Download Latest Fitting" to menu items', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "ElectricalTypeItems",
+      isSysQueConnectOn: false,
+      isEditViewSettings: false,
+      id: "123",
+      shape: "Conduit",
+      description: '',
+      isDefault: false,
+      displayPosition: '',
+      image: 'image',
+      isDisabled: false,
+      tooltipItems: [],
+      name: '',
+      fittingType: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
+    };
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
+
+    expect(result).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Download Latest Fitting' })
+      ])
+    );
+  });
+
+  it('should add "Copy", "Take Off", "Take Off-Cut In" to menu items', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      shape: "Conduit",
+      isHanger: '',
+      offSetType: "Test Offset Type",
+      fittingType: "MultiPort",
+      description: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: 'image',
+      isDisabled: false,
+      tooltipItems: [],
+      name: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
+    };
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
+
+    expect(result).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Take Off' }),
+        expect.objectContaining({ text: 'Take Off-Cut In' })
+      ])
+    );
+  });
+
+  it('should add "Edit", "Delete", "Set as default", "Disable" to menu items for other shape', () => {
+    const defaultCategory = "Conduit";
+    const item: Item = {
+      itemType: "AddDefaultItem",
+      isSysQueConnectOn: false,
+      shape: "Conduit",
+      isDisabled: false,
+      isEditViewSettings: false,
+      fittingType: "MultiPort",
+      bendType: '',
+      isDefault: false,
+      description: '',
+      id: '',
+      displayPosition: '',
+      image: 'image',
+      tooltipItems: [],
+      name: '',
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
+    };
+    const result = facade.menuItemsUpdate(item, defaultCategory, "Dockable");
+
+    expect(result).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Edit' }),
+        expect.objectContaining({ text: 'Delete' }),
+        expect.objectContaining({ text: 'Set as default' }),
+        expect.objectContaining({ text: 'Disable' })
+      ])
+    );
+  });
+
+  it('should update the menu items with "Copy", "Delete" and "Download Latest Fitting"', () => {
+    const item: Item = {
+      description: 'Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE',
+      id: '2474706480158611',
+      isDefault: false,
+      displayPosition: '1',
+      image: '',
+      fittingType: "FieldFabConduit",
+      isEditViewSettings: false,
+      isDisabled: false,
+      isSysQueConnectOn: false,
+      itemType: 'ElectricalTypeItems',
+      name: "Allied EG Galv Steel EMT Electrical Metallic Tubing PExPE",
+      shape: "FieldFabConduit",
+      tooltipItems: [],
+      connectors: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isHanger: '',
+      offSetType: '',
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
+    }
+    const result = facade.menuItemsUpdate(item, 'Conduit', "Dockable");
+    expect(result).toEqual(expect.arrayContaining([
+      expect.objectContaining({ text: 'Copy' }),
       expect.objectContaining({ text: 'Delete' }),
       expect.objectContaining({ text: 'Download Latest Fitting' })
     ]));
@@ -89,7 +320,7 @@ describe('CategoryScopeFacade', () => {
       isDefault: false,
       displayPosition: 'Position',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: 'Fitting type',
@@ -121,11 +352,102 @@ describe('CategoryScopeFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item);
 
     expect(result.length).toBeGreaterThan(0);
+  });
+
+  it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
+    const itemName: string = 'name';
+    const menuItemFitting: MenuItemsFittingsConfig = {
+      selectedSystem: 'system',
+      selectedCategory: 'category'
+    };
+    const isDefault: boolean = true;
+
+    facade.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+
+    expect(backendServiceMock.setRemoveDefaultFitting).toHaveBeenCalled();
+  });
+
+  it('should send request in backend service when getFittings is called', () => {
+    const result: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const mockResult: Item[] = [result];
+    const systemName: string = 'system';
+    const categoryName: string = 'category';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+
+    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(expectedResult).toEqual(mockResult);
+  });
+
+  it('should trigger localStorageUpdate$ with MANAGE_MODE_DESTINATION_SYSTEM_STATE', () => {
+    jest.spyOn(localStorageServiceMock.localStorageUpdate$, 'next');
+
+    facade.getLocalStorageUpdateForManageDest();
+
+    expect(localStorageServiceMock.localStorageUpdate$.next).toHaveBeenCalledWith(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
+  });
+
+  it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
+    const itemName: string = 'name';
+    const menuItemFitting: MenuItemsFittingsConfig = {
+      selectedSystem: 'system',
+      selectedCategory: 'category'
+    };
+
+    facade.enableDisableFitting(menuItemFitting, itemName);
+
+    expect(backendServiceMock.enableDisableFitting).toHaveBeenCalled();
   });
 });

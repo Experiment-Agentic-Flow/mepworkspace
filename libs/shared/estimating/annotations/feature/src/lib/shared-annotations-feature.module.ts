@@ -9,6 +9,7 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annota
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -48,6 +49,7 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { featureScopeFactory } from './transloco.scope';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
   imports: [
@@ -60,6 +62,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
     TranslocoModule,
+    TranslocoLocaleModule,
     DxPopupModule,
     FeatureToggleModule,
     DxScrollViewModule,
@@ -86,6 +89,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedLegacyUiModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
+    SharedEstimatingSymbolPointsFeatureModule,
   ],
   declarations: [
     CanvasAlertComponent,

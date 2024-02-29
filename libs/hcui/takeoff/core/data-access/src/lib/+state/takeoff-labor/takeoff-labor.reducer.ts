@@ -10,6 +10,7 @@ export const initialLaborState: TakeoffLaborState = {
   labor: 0,
   laborQuantity: 1,
   laborTotal: 0,
+  laborValues: {},
 };
 
 export const takeoffLaborReducer = createReducer<TakeoffLaborState>(
@@ -36,6 +37,7 @@ export const takeoffLaborReducer = createReducer<TakeoffLaborState>(
       labor: action.labor || 0,
       laborQuantity: action.laborQuantity || 1,
       laborTotal: 0,
+      laborValues: action.laborValues || {},
     };
   }),
   on(CoreTakeoffAction.contentLoading, (state, action) => ({

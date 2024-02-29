@@ -192,7 +192,7 @@ describe('Service: MenuDefinition', () => {
     const data = definitions.myContent();
     expect(data.link).toEqual('/mycontent');
     expect(data.icon).toEqual('icon-mycontent.svg');
-    expect(data.items.length).toEqual(3);
+    expect(data.items.length).toEqual(4);
     expect(data.id).toEqual('menuMycontent');
   });
 
@@ -359,5 +359,19 @@ describe('Service: MenuDefinition', () => {
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.separator();
     expect(data.isSeparator).toBeTruthy();
+  });
+
+  it('should provide the companyWBS menu item', () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.companyWBS();
+    expect(data.link).toEqual('/companywbs');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuCompanyWBS');
   });
 });

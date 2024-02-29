@@ -5,14 +5,17 @@ import {
   DiscoveryItem,
   DiscoveryItemResponse,
   LuckinsData,
-  TraserData,
+  NECAData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborValues, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 
 const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   const discoveryItem = new DiscoveryItem();
   discoveryItem.catalogNumber = response.references.catalogNumber;
   discoveryItem.id = response.componentId;
   discoveryItem.itemType = response.product.type;
+  discoveryItem.installationType = response.product.installationType;
   discoveryItem.itemDescription = response.product.name;
   discoveryItem.manufacturerName = response.product.manufacturerName;
   discoveryItem.measureType = response.attributes.measureType;
@@ -21,6 +24,7 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   const priceLaborDetail = determinePriceLaborDetail(response);
   discoveryItem.laborHours = priceLaborDetail.laborHours;
   discoveryItem.laborQuantity = priceLaborDetail.laborQuantity;
+  discoveryItem.laborValues = priceLaborDetail.laborValues;
   discoveryItem.priceQuantity = priceLaborDetail.priceQuantity;
   discoveryItem.unitPrice = priceLaborDetail.unitPrice;
 
@@ -40,27 +44,24 @@ const revertComponentSize = (size: string): string => {
 const determinePriceLaborDetail = (
   response: DiscoveryItemResponse
 ): {
-  unitPrice: number;
-  laborHours: number;
-  priceQuantity: number;
-  laborQuantity: number;
-  laborUnit: string;
-  priceUnit: string;
-  currency: string;
+    unitPrice: number,
+    laborHours: number,
+    priceQuantity: number,
+    laborQuantity: number,
+    laborValues: LaborValues,
+    currency: string
 } => {
   let unitPrice: number;
   let laborHours: number;
   let priceQuantity: number;
   let laborQuantity: number;
-  let laborUnit: string;
-  let priceUnit: string;
+  let laborValues: LaborValues;
   let currency: string;
 
-  if (response.contributors) {
-    const traserPricing = response.contributors?.find(
-      (contributor) => contributor.provider === Contributor.Traser
-    )?.pricing;
+  laborValues = {} as LaborValues; // HON-25335 - Replace with Map<string, number>
 
+  if (response.contributors) {
+    // Luckins
     const luckinsData = response.contributors?.find((contributor) => contributor.provider === Contributor.Luckins)
       ?.data as LuckinsData;
 
@@ -70,35 +71,61 @@ const determinePriceLaborDetail = (
 
     if (luckinsData && luckinsPricing) {
       laborHours = isNaN(+luckinsData.labor) ? undefined : +luckinsData.labor;
+      laborValues[LaborUnits.TrimbleLabor] = laborHours;
       laborQuantity = luckinsPricing.uomQuantity;
       priceQuantity = luckinsPricing.uomQuantity;
       unitPrice = luckinsPricing.list;
     }
 
+    // Traser
+    const traserPricing = response.contributors?.find(
+      (contributor) => contributor.provider === Contributor.Traser
+    )?.pricing;
+
     if (traserPricing) {
       unitPrice = traserPricing.list as number;
       priceQuantity = traserPricing.uomQuantity as number;
-      priceUnit = traserPricing.uom?.trim();
       currency = traserPricing.currencyCode;
     }
 
+    // Accubid
     const accubidData = response?.contributors?.find((contributor) => contributor.provider === Contributor.Accubid)
       ?.data as AccubidData;
-
     if (accubidData) {
       laborHours = accubidData.accubidLabor as number;
+      laborValues[LaborUnits.TrimbleLabor] = laborHours;
       laborQuantity = accubidData.uomQuantity as number;
-      laborUnit = accubidData.uom.trim();
     }
 
-    if (!priceQuantity && laborQuantity) {
+    // MCAA Labor
+    const mcaaLabor = response.contributors?.find((contributor) => contributor.provider === Contributor.MCAA)?.labor;
+
+    if (mcaaLabor) {
+      laborHours = mcaaLabor.rates.find((r) => r.type === 'com').value;
+      laborQuantity = mcaaLabor.uomQuantity;
+      laborValues[LaborUnits.MCAALabor] = laborHours;
+    }
+
+    // NECA Labor
+    const necaData = response?.contributors?.find((contributor) => contributor.provider === Contributor.NECA)
+      ?.data as NECAData;
+
+    if (necaData) {
+      laborValues[LaborUnits.NECANormal] = necaData.normalRate;
+      laborValues[LaborUnits.NECADifficult] = necaData.difficultRate;
+      laborValues[LaborUnits.NECAVeryDifficult] = necaData.veryDifficultRate;
+    }
+
+    // The below appears to be attempting to default the price and labor quantities (to match) if one or the other is missing.
+    // Added a guard to check if price or laborHour values exists or else we risk providing the wrong values
+    // The responsbilities should be reviewed by HON-19504
+    if (laborQuantity && !priceQuantity && !unitPrice) {
       priceQuantity = laborQuantity;
-    } else if (!priceQuantity && !laborQuantity) {
+    } else if (priceQuantity && !laborQuantity && !laborHours) {
+      laborQuantity = priceQuantity;
+    } else if (!priceQuantity && !laborQuantity && !laborHours && !unitPrice) {
       priceQuantity = 1;
       laborQuantity = 1;
-    }
-    if (priceQuantity && !laborQuantity) {
-      laborQuantity = priceQuantity;
     }
   }
   return {
@@ -106,8 +133,7 @@ const determinePriceLaborDetail = (
     laborHours,
     priceQuantity,
     laborQuantity,
-    laborUnit,
-    priceUnit,
+    laborValues,
     currency,
   };
 };
@@ -123,10 +149,61 @@ const determineModelSources = (response: DiscoveryItemResponse): string[] => {
   return sources;
 };
 
+const mapFromDiscoveryItemResponse = (discoveryItem: DiscoveryItemResponse, assemblyComponent: LengthCountAssemblyComponent): LengthCountAssemblyComponent => {
+  if (!discoveryItem) {
+    throw new Error('item details not found');
+  }
+  const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(discoveryItem);
+
+  let mappedData = <LengthCountAssemblyComponent>{};
+
+  mappedData.componentId = discoveryItem.componentId;
+  mappedData.componentName = discoveryItemMapper.componentSize(discoveryItem);
+  mappedData.calculationType = assemblyComponent.calculationType;
+  mappedData.quantity = assemblyComponent.quantity;
+  mappedData.frequency = assemblyComponent.frequency;
+  mappedData.catalogNumber = discoveryItem.references.catalogNumber;
+  mappedData.productName = discoveryItem.product.name;
+  mappedData.componentGroup = discoveryItem.componentGroup;
+  mappedData.productClass = discoveryItem.product.class;
+  mappedData.productType = discoveryItem.product.type;
+  mappedData.productLine = discoveryItem.product.line;
+  mappedData.material = discoveryItem.attributes.material;
+  mappedData.manufacturerName = discoveryItem.product.manufacturerName;
+
+  mappedData.pricing = <any>{
+    provider: 'traser',
+    list: Number(priceLaborDetail.unitPrice),
+    uomQuantity: Number(priceLaborDetail.priceQuantity),
+    currency: priceLaborDetail.currency,
+  };
+
+  mappedData.labor = <any>{
+    provider: 'accubid',
+    value: Number(priceLaborDetail.laborHours),
+    uomQuantity: Number(priceLaborDetail.laborQuantity),
+    laborValues: priceLaborDetail.laborValues
+  };
+
+  return mappedData;
+}
+
+const laborHoursFromLaborValue = (defaultLaborHours: number, laborValues: LaborValues, laborUnits: LaborUnits): number => {
+  let laborHours = defaultLaborHours;
+
+  if (laborUnits && laborValues && Object.values(laborValues).length) {
+    laborHours = laborValues[laborUnits] ?? 0;
+  }
+
+  return laborHours;
+}  
+
 export const discoveryItemMapper = {
   mapToDiscoveryItem,
+  mapFromDiscoveryItemResponse,
   determinePriceLaborDetail,
   componentSize,
   determineModelSources,
   revertComponentSize,
+  laborHoursFromLaborValue
 };

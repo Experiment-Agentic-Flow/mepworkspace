@@ -16,6 +16,7 @@ export class TakeoffToolbarComponent {
   @Output() hvacTakeoffClicked = new EventEmitter<ToolbarOptions>();
   @Output() assembliesTakeoffClicked = new EventEmitter<ToolbarOptions>();
   @Output() estimateAssembliesTakeoffClicked = new EventEmitter<ToolbarOptions>();
+  @Output() recommendedTakeoffClicked = new EventEmitter<ToolbarOptions>();
 
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
@@ -24,6 +25,7 @@ export class TakeoffToolbarComponent {
   @Input() showHvacTakeoff = false;
   @Input() showAssembliesTakeoff = false;
   @Input() showEstimateAssembliesTakeoff = false;
+  @Input() showRecommendedTakeoff = false;
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
   @Input() isSaveEditedAssembliesEnabled = false;
@@ -65,6 +67,9 @@ export class TakeoffToolbarComponent {
         break;
       case ToolbarOptions.HVAC:
         this.hvacTakeoffClicked.emit(toolbarItem);
+        break;
+      case ToolbarOptions.Recommended:
+        this.recommendedTakeoffClicked.emit(toolbarItem);
         break;
     }
   }

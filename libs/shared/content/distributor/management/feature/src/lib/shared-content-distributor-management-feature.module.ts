@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxDataGridModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxDataGridModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { Route, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -25,6 +25,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { DistributorActionsCellTemplateComponent } from './components/distributors-grid/templates/distributor-actions-cell-template.component';
 import { EditRelationshipComponent } from './components/edit-relationship-dialog/edit-relationship-dialog.component';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { EmailAddressesCellTemplateComponent } from './components/distributors-grid/templates/email-addresses-cell-template.component';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -72,6 +73,7 @@ export const distributorsFeatureRoutes: Route[] = [
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     TranslocoModule,
     DxDataGridModule,
+    DxTooltipModule,
     RouterModule,
     SharedLegacyUiModule,
     SharedContentDistributorSharedLegacyUiModule,
@@ -89,6 +91,7 @@ export const distributorsFeatureRoutes: Route[] = [
     RelationshipStatusCellTemplateComponent,
     DistributorActionsCellTemplateComponent,
     DistributorDistanceCellTemplateComponent,
+    EmailAddressesCellTemplateComponent,
     AddDistributorComponent,
     RequestConnectionDialogComponent,
     RequestDistributorComponent,

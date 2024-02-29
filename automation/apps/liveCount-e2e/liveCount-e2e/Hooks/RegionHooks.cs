@@ -3,6 +3,7 @@ using liveCount_e2e.Pages.Jobs;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Pages;
 using OpenQA.Selenium;
@@ -46,8 +47,8 @@ namespace liveCount_e2e.Hooks
       LcSeleniumProject
     }
 
-    [AfterFeature]
-    public static void AfterFeatureRun(WebDriverManager webDriverManager)
+    [AfterTestRun]
+    public static void AfterTestRun(WebDriverManager webDriverManager)
     {
       webDriverManager.ReleaseWebDrivers();
     }
@@ -75,6 +76,7 @@ namespace liveCount_e2e.Hooks
 
       var _jobsPage = new JobsPage(webDriverManager);
       var _projectsPage = new ProjectsPage(webDriverManager);
+      var _waitHelper = new WaitHelper(webDriverManager);
 
       // IF you are not logged in, then login
       if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
@@ -95,7 +97,7 @@ namespace liveCount_e2e.Hooks
         {
           _projectsPage.IsClickJobsWithoutProjectsVisible();
           _projectsPage.ClickJobsWithoutProjectsLink();
-          _jobsPage.IsCreateJobButtonDisplayed();
+          _waitHelper.WaitUntilUrlContains("jobs");
         }
 
         webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
@@ -112,8 +114,11 @@ namespace liveCount_e2e.Hooks
         // landing page for next text execution set to Projects page then Jobs page
         else
         {
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
-          _jobsPage.IsCreateJobButtonDisplayed();
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+          _projectsPage.IsClickJobsWithoutProjectsVisible();
+          _projectsPage.ClickJobsWithoutProjectsLink();
+          _waitHelper.WaitUntilUrlContains("jobs");
+
         }
       }
 
@@ -125,8 +130,10 @@ namespace liveCount_e2e.Hooks
       }
       else
       {
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
-        _jobsPage.IsCreateJobButtonDisplayed();
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+        _projectsPage.IsClickJobsWithoutProjectsVisible();
+        _projectsPage.ClickJobsWithoutProjectsLink();
+        _waitHelper.WaitUntilUrlContains("jobs");
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }

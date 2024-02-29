@@ -21,7 +21,7 @@ describe('AnnotationSettingsDialog', () => {
     it('should set the correct data for AnnotationSettingsInfo', () => {
         annotationSettingsDialog.create(sysquePopupConfig);
         const annotationSettingsInfo = sysquePopupConfig.data as AnnotationSettingsInfo;
-        expect(annotationSettingsInfo.applyButtonName).toEqual('Apply');
+        expect(annotationSettingsInfo.saveButtonName).toEqual('Save');
         expect(annotationSettingsInfo.applyToSelectionButtonName).toEqual('Apply to Selection');
         expect(annotationSettingsInfo.discardButtonName).toEqual('Discard');
     });
@@ -30,8 +30,8 @@ describe('AnnotationSettingsDialog', () => {
         annotationSettingsDialog.create(sysquePopupConfig);
         expect(sysquePopupConfig.dragEnabled).toEqual(true);
         expect(sysquePopupConfig.visible).toEqual(true);
-        expect(sysquePopupConfig.width).toEqual(1500);
-        expect(sysquePopupConfig.height).toEqual(973);
+        expect(sysquePopupConfig.width).toEqual(1400);
+        expect(sysquePopupConfig.height).toEqual(823);
         expect(sysquePopupConfig.componentTitle).toEqual('Annotation Settings');
         expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
         expect(sysquePopupConfig.showCloseButton).toEqual(true);

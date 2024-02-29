@@ -10,7 +10,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { storeStub } from 'apps/livecount/stubs/angularStubs';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -19,6 +19,9 @@ import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { environment } from '../environments/environment';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -27,12 +30,9 @@ describe('AppComponent', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let navigationFacade: NavigationFacade;
   let projectsFacade: ProjectsFacade;
+  let estimatesFacade: EstimatesFacade;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
   let router: Router;
-
-  const estimationsFacadeStub = <EstimatesFacade>{
-    selectedEstimate$: of(<Estimate>{}),
-  };
 
   beforeEach(async () => {
     aptrinsicService = MockService(AptrinsicService);
@@ -42,6 +42,11 @@ describe('AppComponent', () => {
       selectedProjectId$: EMPTY,
     });
     spyOnAllFunctions(projectsFacade);
+
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimate$: EMPTY,
+    });
+    spyOnAllFunctions(estimatesFacade);
 
     livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
       enableTrimbleConnectProjects$: of(false),
@@ -62,21 +67,26 @@ describe('AppComponent', () => {
     router = MockService(Router);
     spyOnAllFunctions(router);
 
+    const appSettingsFacadeStub = <ApplicationSettingsFacade>{
+      applicationSettings$: of(<CompanySettings>{}),
+    };
+
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, 
+      imports: [
+        RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [AppComponent, MockComponent(LayoutComponent)],
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicService },
-        { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimationsFacadeStub) },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
         {
           provide: LogRocketService,
           useFactory: () =>
@@ -90,6 +100,11 @@ describe('AppComponent', () => {
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: Router, useValue: router },
         { provide: Store, useFactory: () => storeStub },
+        {
+          provide: ApplicationSettingsFacade,
+          useFactory: () => MockService(ApplicationSettingsFacade, appSettingsFacadeStub),
+        },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   });
@@ -132,6 +147,8 @@ describe('AppComponent', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProjectId$ = of('project-Id');
 
+    estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
+
     createComponent();
 
     expect(navigationFacade.setUserSettings).toHaveBeenCalled();
@@ -168,7 +185,7 @@ describe('AppComponent', () => {
       expect(aptrinsicService.initializeGainsight).toHaveBeenCalledWith(environment.aptrinsicKey);
     });
 
-    it('should set user settings including "Invite Others to this Project" item if the feature flag for projects is enabled, project is selected and LiveCount is used from desktop application', () => {
+    it('should set user settings including "Invite Others to this Project" item and not include "Change Associated Project" item if the feature flag for projects is enabled, project is selected and different from NO_PROJECT and LiveCount is used from desktop application and an estimation has not been selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
@@ -177,6 +194,8 @@ describe('AppComponent', () => {
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('project-Id');
+
+      estimatesFacade.selectedEstimate$ = of(undefined);
 
       livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
@@ -197,7 +216,43 @@ describe('AppComponent', () => {
       ]);
     });
 
-    it('should set user settings but not include the "Invite Others to this Project" item if the project is not selected', () => {
+    it('should set user settings including "Change Associated Project" item if the feature flag for projects is enabled, project is selected and different from NO_PROJECT, an estimate has been selected and LiveCount is used from desktop application', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
+
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.hasIdToken$ = of(false);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of('project-Id');
+
+      estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
+
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
+
+      createComponent();
+
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+        jasmine.objectContaining({
+          id: 'changeAssociatedProject',
+          description: 'settingsMenu.changeAssociatedProject',
+          isVisible: true,
+        }),
+        jasmine.objectContaining({
+          id: 'editProjectMenuOpenModal',
+          description: 'settingsMenu.inviteOthersToThisProject',
+          isVisible: true,
+        }),
+        {
+          id: 'companySettingsMenuLink',
+          link: '/companysettings',
+          description: 'settingsMenu.companySettings',
+          isVisible: true,
+        },
+      ]);
+    });
+
+    it('should set user settings but not include the "Invite Others to this Project" and "Change Associated Project" items if the project is not selected', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
@@ -207,6 +262,8 @@ describe('AppComponent', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of(null);
 
+      estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
+
       livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
       createComponent();
@@ -221,7 +278,33 @@ describe('AppComponent', () => {
       ]);
     });
 
-    it('should set user settings but not include the "Invite Others to this Project" item if the LiveCount is not used from desktop application', () => {
+    it('should set user settings but not include the "Invite Others to this Project" and "Change Associated Project" items if the project is NO_PROJECT', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
+
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.hasIdToken$ = of(false);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of(NO_PROJECT);
+
+      estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
+
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
+
+      createComponent();
+
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+        {
+          id: 'companySettingsMenuLink',
+          link: '/companysettings',
+          description: 'settingsMenu.companySettings',
+          isVisible: true,
+        },
+      ]);
+    });
+
+    it('should set user settings but not include the "Invite Others to this Project" and "Change Associated Project" items if the LiveCount is not used from desktop application', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
@@ -231,6 +314,8 @@ describe('AppComponent', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('project-Id');
 
+      estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
+
       livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
       createComponent();
@@ -245,7 +330,7 @@ describe('AppComponent', () => {
       ]);
     });
 
-    it('should set user settings but not include the "Invite Others to this Project" item if feature flag for projects is not enabled', () => {
+    it('should set user settings but not include the "Invite Others to this Project" and "Change Associated Project" items item if feature flag for projects is not enabled', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
@@ -254,6 +339,8 @@ describe('AppComponent', () => {
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('project-Id');
+
+      estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
 
       livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(false);
 
@@ -267,6 +354,32 @@ describe('AppComponent', () => {
           isVisible: true,
         },
       ]);
+    });
+    
+    it('it should set locale based on application settings region', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'NL' });
+
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+      fixture.detectChanges();
+
+      expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('nl-NL');
+    });
+
+    it('it should set locale to en-US when unknow region is set in application settings', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{});
+
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+      fixture.detectChanges();
+
+      expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
     });
   });
 });

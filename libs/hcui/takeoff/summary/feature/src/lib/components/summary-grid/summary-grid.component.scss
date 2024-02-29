@@ -38,6 +38,10 @@
   }
 }
 
+:host ::ng-deep .summary-grid-container .status-container {
+  z-index: 1000;
+}
+
 .mep-spinner-background {
   position: absolute;
 }

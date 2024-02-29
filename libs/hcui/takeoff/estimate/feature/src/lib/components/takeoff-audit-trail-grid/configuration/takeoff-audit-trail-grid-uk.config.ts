@@ -29,7 +29,7 @@ export class TakeoffAuditTrailGridUkConfig {
 
     this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
       this.isEditAssemblyAfterTOEnabled = enabled;
-    });        
+    });
   }
 
   private getGridColumns() {
@@ -37,6 +37,7 @@ export class TakeoffAuditTrailGridUkConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
+      this.columnDefinitions.installationType,
       this.columnDefinitions.manufacturer,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
@@ -57,18 +58,18 @@ export class TakeoffAuditTrailGridUkConfig {
 
   getSourceFilterValues() {
     const sourceFilterValues: CatalogTranslated[] = [
-      { 
-        key: Catalog.Custom, 
-        translation: !this.isEditAssemblyAfterTOEnabled 
-          ? this.translocoService.translate(`source.${Catalog.Custom}`) 
-          : this.translocoService.translate(`source.EstimateItems`),          
+      {
+        key: Catalog.Custom,
+        translation: !this.isEditAssemblyAfterTOEnabled
+          ? this.translocoService.translate(`source.${Catalog.Custom}`)
+          : this.translocoService.translate(`source.EstimateItems`),
       },
       {
         key: Catalog.ItemLibrary,
         translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
       },
       {
-        key: Catalog.Luckins,
+        key: Catalog.TopazComponent,
         translation: this.translocoService.translate(`source.${Catalog.Luckins}`),
       },
       {
@@ -81,10 +82,10 @@ export class TakeoffAuditTrailGridUkConfig {
       },
       {
         key: Catalog.CustomAssembly,
-        translation: !this.isEditAssemblyAfterTOEnabled 
-          ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`) 
-          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),         
-      },          
+        translation: !this.isEditAssemblyAfterTOEnabled
+          ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`)
+          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+      },
     ];
 
     return sourceFilterValues;

@@ -120,6 +120,7 @@
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
+      "@hcworkspace/hcui/closeout/tokens": ["libs/hcui/closeout/tokens.ts"],
       "@hcworkspace/hcui/content-provider/building-data/data-access": [
         "libs/hcui/content-provider/building-data/data-access/src/index.ts"
       ],
@@ -194,6 +195,7 @@
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/tokens": ["libs/hcui/takeoff/orchestrator/tokens.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/recommended/feature": ["libs/hcui/takeoff/recommended/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/data-access": ["libs/hcui/takeoff/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/feature": ["libs/hcui/takeoff/summary/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
@@ -345,6 +347,7 @@
       ],
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
       "@hcworkspace/shared/estimating/automate-takeoff/feature": [
         "libs/shared/estimating/automate-takeoff/feature/src/index.ts"
       ],
@@ -381,6 +384,18 @@
       "@hcworkspace/shared/estimating/custom-assemblies/model": [
         "libs/shared/estimating/custom-assemblies/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/data-access": [
+        "libs/shared/estimating/custom-assemblies-new/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/feature": [
+        "libs/shared/estimating/custom-assemblies-new/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/model": [
+        "libs/shared/estimating/custom-assemblies-new/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/tokens": [
+        "libs/shared/estimating/custom-assemblies-new/tokens.ts"
+      ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
@@ -409,9 +424,6 @@
       "@hcworkspace/shared/estimating/estimates/feature": ["libs/shared/estimating/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/tokens": ["libs/shared/estimating/estimates/tokens.ts"],
-      "@hcworkspace/shared/estimating/favorite-lists/data-access": [
-        "libs/shared/estimating/favorite-lists/data-access/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/favorite-lists/feature": [
         "libs/shared/estimating/favorite-lists/feature/src/index.ts"
       ],
@@ -440,6 +452,7 @@
         "libs/shared/estimating/symbol-points/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/symbol-points/model": ["libs/shared/estimating/symbol-points/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/symbol-points/tokens": ["libs/shared/estimating/symbol-points/tokens.ts"],
       "@hcworkspace/shared/estimating/user-interface/content": [
         "libs/shared/estimating/user-interface/content/src/index.ts"
       ],
@@ -449,6 +462,7 @@
       "@hcworkspace/shared/estimating/utilities/regions-industries": [
         "libs/shared/estimating/utilities/regions-industries/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/wbs/feature": ["libs/shared/estimating/wbs/feature/src/index.ts"],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/hvac/hvac-settings/feature": ["libs/shared/hvac/hvac-settings/feature/src/index.ts"],
@@ -474,6 +488,9 @@
       ],
       "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
+      "@hcworkspace/shared/platform/project-files/data-access": [
+        "libs/shared/platform/project-files/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/platform/project-files/feature": ["libs/shared/platform/project-files/feature/src/index.ts"],
       "@hcworkspace/shared/platform/project-files/util": ["libs/shared/platform/project-files/util/src/index.ts"],
       "@hcworkspace/shared/platform/projects/data-access": ["libs/shared/platform/projects/data-access/src/index.ts"],
@@ -548,6 +565,7 @@
       "@hcworkspace/sxui/manage-contractors/data-access": ["libs/sxui/manage-contractors/data-access/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/feature": ["libs/sxui/manage-contractors/feature/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/model": ["libs/sxui/manage-contractors/model/src/index.ts"],
+      "@hcworkspace/sxui/manage-contractors/tokens": ["libs/sxui/manage-contractors/tokens.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
@@ -559,6 +577,7 @@
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
+      "@hcworkspace/sxui/procurement-projects/tokens": ["libs/sxui/procurement-projects/tokens.ts"],
       "@hcworkspace/sxui/quotes-and-orders/feature": ["libs/sxui/quotes-and-orders/feature/src/index.ts"],
       "@hcworkspace/sxui/quotes-and-orders/model": ["libs/sxui/quotes-and-orders/model/src/index.ts"],
       "@hcworkspace/sxui/search/feature": ["libs/sxui/search/feature/src/index.ts"],

@@ -18,6 +18,7 @@ export interface NumberOptions{
     available: boolean;
     notAvailableReason: string;
     decimalPlaces: number;
+    additionalInfo: string | null;
 }
 
 export enum Phase {
@@ -26,6 +27,8 @@ export enum Phase {
     SingleC = 3,
     Three = 4,
 }
+
+export const availableLanguages = ['en','nl'];
 
 export interface SelectionOptions<T>{
     availableOptions: Array<SelectionOption<T>>;

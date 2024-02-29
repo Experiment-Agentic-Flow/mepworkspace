@@ -1,68 +1,165 @@
-import { ISystemPanelFrameFacade } from "../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface";
+import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
+import { Store } from '@ngrx/store';
+import { Injectable } from '@angular/core';
+import { selectCategories, selectFittings, selectSystemInfo, selectDockableCircuitList, selectDockablePanelList, selectDockableProjectList, selectDockableVariables,
+  selectHangerNeeded, selectIsClearance, selectSystemType, selectDockableWireSpecList } from '../tool-belt.selector';
+import { Observable } from 'rxjs';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction, checkPanelSystem, initializeProjectList, initializeWireFillList,
+  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetHangerAndClearanceValues, GetConfigurationLocation } from '../toolbelt.actions';
+import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
+import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info';
+import { PanelDetails } from '../../models/panel-detail';
+import { BooleanObject } from '../../models/boolean-object';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
+import { GlobalConstants } from '../../constants/global-constants';
 
-import { Store } from "@ngrx/store";
-import { Injectable } from "@angular/core";
-import { selectCategories, selectFittings, selectSystemInfo } from "../tool-belt.selector";
-import { Observable } from "rxjs";
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
-import { TabDescription } from "libs/sysque/toolbelt/data-access/src/lib/domain/tab-description";
-import { getCategoryListAction, getFittingsListAction, sendPopupRoutingAction } from "../toolbelt.actions";
-import { LocalStorageService } from "../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service";
-import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
-import { SystemStateManager } from "../../../../../utils/src/lib/system-state-manager.service";
-import { SysqueElectricalState } from "../../models/sysque-electrical-state";
-import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
-import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info";
+@Injectable({ providedIn: 'root' })
+export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
+  constructor(
+    private store: Store,
+    private localStorageService: LocalStorageService,
+    private stateManager: SystemStateManager,
+    private backendService: BackendService
+  ) {}
 
-@Injectable({providedIn:'root'})
-export class SystemPanelFrameFacade implements ISystemPanelFrameFacade{
-    tooltipInfo = new TooltipItemInfo();
-    
-    constructor(private store:Store, private localStorageService:LocalStorageService, private stateManager:SystemStateManager ){
+  getWireFillList(projectName: string): void {
+    this.store.dispatch(initializeWireFillList({ projectName: projectName }));
+  }
 
-    }
+  getConfigurationLocation(): void{
+    this.store.dispatch(GetConfigurationLocation());
+  }
 
-    getStateChangeNotifications(): Observable<string> {
-       return this.stateManager.stateChangeTrigger;
-    }
+  selectWireFillList(): Observable<string[]> {
+    return this.store.select(selectDockableWireSpecList);
+  }
 
-    getAddFittingState(): SysqueElectricalState {
-        return this.stateManager.getAddFittingModeState();
-    }
+  selectProjectList(): Observable<string[]> {
+    return this.store.select(selectDockableProjectList);
+  }
 
-    getDockedState(): SysqueElectricalState {
-        return this.stateManager.getDockedModeState();
-    }
+  getLocalStorage(key: string) {
+    return this.localStorageService.getStorage(key);
+  }
 
-    notifyGetFittingsListAction(system: string, value: any) {
-        this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
-    }
+  getProjectList(systemName: string) {
+    this.store.dispatch(initializeProjectList({ systemName: systemName }));
+  }
 
-    notifyGetCategoryListAction(systemName:string) {
-        this.store.dispatch(getCategoryListAction({ systemName: systemName}));
-    }
-    
-    selectCategories(): Observable<TabDescription[]> {
-        return this.store.select(selectCategories);
-    }
+  selectDockablePanelList(): Observable<PanelDetails[]> {
+    return this.store.select(selectDockablePanelList);
+  }
 
-    updateLocalStorage(key: string, value: any) {
-        this.localStorageService.updateStorage(key, value);
-    }
+  notifyGetDockablePanelListAction(): void {
+    this.store.dispatch(InitializePanelList());
+  }
 
-    sendPopupRoutingAction(route:string, width:number, height:number){
-        this.store.dispatch(sendPopupRoutingAction({ route, width:width, height:height }));
-    }
+  checkPanelType(systemName: string): void {
+    this.store.dispatch(checkPanelSystem({ systemName: systemName }));
+  }
 
-    selectFitting():Observable<Item[]>{
-       return this.store.select(selectFittings);
-    }
+  selectPanelType(): Observable<BooleanObject> {
+    return this.store.select(selectSystemType);
+  }
 
-    selectSystems():Observable<SystemInfo[]>{
-        return this.store.select(selectSystemInfo);
-    }
- 
-    getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
-    }
+  getCircuitList(projectName: string, panelName: string): void {
+    this.store.dispatch(getDockableCircuitList({ projectName: projectName, panelName: panelName }));
+  }
+
+  selectCircuitList(): Observable<string[]> {
+    return this.store.select(selectDockableCircuitList);
+  }
+
+  getHangerAndClearanceValues(systemName: string): void {
+    this.store.dispatch(GetHangerAndClearanceValues({ systemName: systemName }));
+  }
+
+  selectHangerAndClearanceValues(): Observable<boolean[]> {
+    return this.store.select(selectDockableVariables);
+  }
+
+  updateHangerNeeded(systemName: string, isChecked: boolean): void {
+    this.store.dispatch(updateIsHangerNeeded({ systemName: systemName, isChecked: isChecked }));
+  }
+
+  selectHangerNeeded(): Observable<BooleanObject> {
+    return this.store.select(selectHangerNeeded);
+  }
+
+  updateClearance(systemName: string, isChecked: boolean): void {
+    this.store.dispatch(updateIsClearance({ systemName: systemName, isChecked: isChecked }));
+  }
+
+  selectClearance(): Observable<BooleanObject> {
+    return this.store.select(selectIsClearance);
+  }
+
+  getAddFittingState(): SysqueElectricalState {
+    return this.stateManager.getAddFittingModeState();
+  }
+
+  getDockedState(): SysqueElectricalState {
+    return this.stateManager.getDockedModeState();
+  }
+
+  notifyGetFittingsListAction(system: string, value: any) {
+    this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
+  }
+
+  notifyGetCategoryListAction(systemName: string) {
+    this.store.dispatch(getCategoryListAction({ systemName: systemName }));
+  }
+
+  selectCategories(): Observable<TabDescription[]> {
+    return this.store.select(selectCategories);
+  }
+
+  updateLocalStorage(key: string, value: any) {
+    this.localStorageService.updateStorage(key, value);
+  }
+
+  sendPopupRoutingAction(route: string, width: number, height: number) {
+    this.store.dispatch(sendPopupRoutingAction({ route, width: width, height: height }));
+  }
+
+  selectFitting(): Observable<Item[]> {
+    return this.store.select(selectFittings);
+  }
+
+  selectSystems(): Observable<SystemInfo[]> {
+    const systemList$ = this.store.select(selectSystemInfo);
+    systemList$.subscribe((data) => {
+      const state = this.stateManager.getDockedModeState();
+      state.systemList = data;
+      this.stateManager.setDockedState(state);
+    });
+    return systemList$;
+  }
+
+  getTooltipItemInfo(fittingItem: Item): TooltipItem[] {
+    return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
+  }
+
+  getFittings(systemName: string, categoryName: string): Item[] {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+  }
+
+  downloadUnreferencedFamilies(systemName: string): boolean {
+    return this.backendService.downloadUnreferencedFamilies(systemName);
+  }
+
+  checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes {
+    return this.backendService.checkIfUnreferencedFamilies(systemName);
+  }
+
+  updateSystemList() {
+    this.store.dispatch(InitializeSystemInfo());
+  }
 }
