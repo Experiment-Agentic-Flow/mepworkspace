@@ -7,6 +7,8 @@ import { AssemblyAction, AssemblyTakeoffService } from '@hcworkspace/hcui/takeof
 import { catchError, concatMap, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import * as EstimateAssembliesTakeoffActions from './estimate-assemblies-takeoff.actions';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable()
 export class EstimateAssembliesTakeoffEffects {
@@ -21,6 +23,15 @@ export class EstimateAssembliesTakeoffEffects {
       ofType(EstimateAssembliesTakeoffContainerAction.contentSelected),
       map((content) => {
         return CoreTakeoffAction.contentLoading({ catalog: content.content.catalog, itemId: content.content.id });
+      })
+    )
+  );
+
+  loadingRecommendedEstimateAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateAssembliesTakeoffActions.recommendedContentSelected),
+      map((content) => {
+        return CoreTakeoffAction.contentLoadingForLinking({ catalog: content.content.source, itemId: content.content.id });
       })
     )
   );
@@ -62,5 +73,30 @@ export class EstimateAssembliesTakeoffEffects {
         )
       )
     )
+  );
+
+  loadRecommendedEstimateAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateAssembliesTakeoffActions.recommendedContentSelected),
+      concatMap((action) =>
+        this.assemblyTakeoffService.getAssemblyContents(
+          action.content.estimateId, (typeof action.content.id === 'object' && action.content.id && action.content.id[0]) 
+          ? action.content.id[0] : action.content.id).pipe(
+          map((content) => {
+            content.forEach((item) => {item.id = undefined});
+            const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly((action.content), content);
+            assembly.annotationGroupId = action.annotationGroup?.id;
+            assembly.count = !!action.annotationGroup ? action.annotationGroup?.annotations?.length: undefined;
+            assembly.length = undefined;
+            assembly.description = action.content.description;
+
+            return AssemblyAction.assemblyLoaded({ assembly: assembly });
+          }),
+          catchError((error) => {
+            return of(CoreTakeoffAction.contentLoadingFailure({ error }));
+          })
+        )
+      )
+    ) 
   );
 }
