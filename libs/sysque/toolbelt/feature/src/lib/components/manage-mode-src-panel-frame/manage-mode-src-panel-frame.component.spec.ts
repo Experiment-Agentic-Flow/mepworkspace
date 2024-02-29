@@ -1,5 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
-import {  ManageModeSrcPanelFrameComponent } from './manage-mode-src-panel-frame.component';
+import { ManageModeSrcPanelFrameComponent } from './manage-mode-src-panel-frame.component';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -246,12 +250,12 @@ it('should update fitting list', () => {
     width: 'testWidth',    errorRodLength: 'testErrorRodLength',    errorHangerColor: 'testErrorHangerColor',    rodDiameter: 'testRodDiameter',    noOverride: false,
     itemType: 'testItemType',    isEditViewSettings: false,    isHanger: 'testIsHanger',    isSysQueConnectOn: false,    offSetType: 'testOffsetType',    bendType: 'testBendType',
     defaultFor: 'testDefaultFor',    position: 'testPosition',    specId: 'testSpecId'  };
-  component.selectedFitting=[];
+  component.selectedFittings=[];
   jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedFitting').mockReturnValue([]);
   const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
 
   component.updateFittingList(e);
-  expect(component.selectedFitting).toEqual([e]);
+  expect(component.selectedFittings).toEqual([e]);
   expect(updateLocalStorageSpy).toHaveBeenCalledWith('srcCopiedFitting', [ e]);
 });
 

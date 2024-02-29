@@ -1,12 +1,13 @@
-import {  Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone,  OnInit,  Output,  QueryList,  ViewChild,  ViewChildren,} from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import {  Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, Output,  QueryList,  ViewChild,  ViewChildren,} from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import {
-  CATEGORY_SCOPE_FACADE_TOKEN,
-  ICategoryScopeFacade,
-} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
+import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade,} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-items-fittings-config';
@@ -171,7 +172,6 @@ export class CategoryScopeComponent {
   }
 
   setStyle(value: string, item: Item) {
-    this.copiedFitting = [];
     this.copiedFitting = this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
     const img = document.getElementById('s_' + item.displayPosition + '-src');
     const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
@@ -185,17 +185,16 @@ export class CategoryScopeComponent {
   }
 
   resetStyle(item: Item, cancel: boolean) {
-    const fititng = this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
+    const fitting = this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
     if (cancel) {
-      this.ifCancelClick(fititng, item);
-      return;
-    } else {
-      this.ifReplace(fititng);
+      this.cancelClick(fitting, item);
+      } else {
+      this.replaceItem(fitting);
     }
   }
 
-   ifReplace(fititng: string[]) {
-    fititng.forEach((element) => {
+   replaceItem(fitting: string[]) {
+    fitting.forEach((element) => {
       const img = document.getElementById(element + '-src');
       const divElement = document.getElementById(element + '-src-d');
       this.setImgStyle(img, divElement);
@@ -209,10 +208,10 @@ export class CategoryScopeComponent {
     img.style.opacity = 'unset';
   }
 
-   ifCancelClick(fititng: string[], item: Item) {
-    const fIndex = fititng.findIndex((element) => element === 's_' + item.displayPosition);
-    fititng.splice(fIndex, 1);
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedFitting, fititng);
+   cancelClick(fitting: string[], item: Item) {
+    const fIndex = fitting.findIndex((element) => element === 's_' + item.displayPosition);
+    fitting.splice(fIndex, 1);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedFitting, fitting);
     const img = document.getElementById('s_' + item.displayPosition + '-src');
     const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
     this.setImgStyle(img, divElement);
@@ -251,7 +250,7 @@ export class CategoryScopeComponent {
     }
     const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
       selectedCategory: this.defaultCategory,
-      selectedSystem: this.selectedSystem,
+      selectedSystem: this.selectedSystem
     };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
     const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(
@@ -320,7 +319,7 @@ export class CategoryScopeComponent {
     }
     const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
       selectedCategory: this.defaultCategory,
-      selectedSystem: this.selectedSystem,
+      selectedSystem: this.selectedSystem
     };
     const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(
       menuItemsFittingsConfig,

@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
 import { DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
@@ -709,11 +713,11 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should reset style and call ifReplace if cancel is false', () => {
-    const fititng = mockCategoryScopeFacade.getLocalStorageUpdateForCopiedFitting();
-    const ifReplaceSpy = jest.spyOn(component, 'ifReplace');
+    const fitting = mockCategoryScopeFacade.getLocalStorageUpdateForCopiedFitting();
+    const replaceItemSpy = jest.spyOn(component, 'replaceItem');
 
     component.resetStyle(fittingItem1, false);
 
-    expect(ifReplaceSpy).toHaveBeenCalledWith(fititng);
+    expect(replaceItemSpy).toHaveBeenCalledWith(fitting);
   });
 });

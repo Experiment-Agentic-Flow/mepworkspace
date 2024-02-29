@@ -29,7 +29,6 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
          this.localStorageService.updateStorage(key, value);
     }
 
-
     menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any{
         return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName);
     }

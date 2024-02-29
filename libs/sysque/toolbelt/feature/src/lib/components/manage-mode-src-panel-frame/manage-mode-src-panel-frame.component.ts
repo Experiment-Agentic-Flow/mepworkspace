@@ -1,4 +1,8 @@
-import {  AfterViewInit,  ChangeDetectionStrategy,  ChangeDetectorRef,  Component,  EventEmitter,  HostListener,  Inject,  Input,  OnInit,  Output,  QueryList,  ViewChildren,} from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChildren,} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -8,16 +12,11 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import {
-  IManageModePanelFrameFacade,
-  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
-} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
-import { PasteFittingInfo } from '../../models/paste-fitting-info';
 import { SystemCategories } from '../../models/system-categories';
-import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info';
+import { DuplicateItemStatus } from '../../models/duplicate-items-status';
+
 @Component({
   selector: 'sysque-manage-src-mode-panel-frame',
   templateUrl: './manage-mode-src-panel-frame.component.html',
@@ -28,12 +27,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() isSystemSource: boolean;
   @Input() key: string;
   @Input() showRootPath: boolean;
-  @Input() replace: boolean;
-  @Input() replaceAll: boolean;
   @Output() pasteError: EventEmitter<string> = new EventEmitter<string>();
-  @Output() showDuplicateError: EventEmitter<CopyPasteFittingStatusInfo[]> = new EventEmitter<
-    CopyPasteFittingStatusInfo[]
-  >();
+  @Output() showDuplicateError: EventEmitter<DuplicateItemStatus[]> = new EventEmitter<DuplicateItemStatus[]>();
   destState: SysqueElectricalState = new SysqueElectricalState();
   sourceState: SysqueElectricalState = new SysqueElectricalState();
   categoryList$: Observable<TabDescription[]>;
@@ -54,19 +49,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   stateSystemInfo$: Observable<SystemInfo[]>;
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
-  sourceSyste: string;
-  destSystem: string;
-  warnigmsg: string = '';
-  warningTitle: string = '';
-  selectedFitting: Item[] = [];
-  showAlert = false;
-  pasteinfo: PasteFittingInfo = new PasteFittingInfo();
+  selectedFittings: Item[] = [];
   categories = SystemCategories.getSystemCategories().slice(2, 7);
-  ifExists: boolean = false;
-  constructor(
-    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
-    public messageHandler: DotNetRequestMessageService    
-  ) { }
+
+  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade) {}
 
   ngAfterViewInit(): void {
     this.state = this.facade.getManageModeDestinationState();
@@ -94,7 +80,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.defaultCategory = undefined;
     this.system = undefined;
     this.state = undefined;
-    this.selectedFitting = [];
+    this.selectedFittings = [];
     this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, []);
   }
 
@@ -108,9 +94,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   updateFittingList(e: Item) {
-    this.selectedFitting = this.facade.getLocalStorageUpdateForCopiedFitting();
-    this.selectedFitting.push(e);
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, this.selectedFitting);
+    this.selectedFittings = this.facade.getLocalStorageUpdateForCopiedFitting();
+    this.selectedFittings.push(e);
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, this.selectedFittings);
   }
 
   onRightClick(e: MouseEvent) {

@@ -22,7 +22,7 @@
          
           <span>
             <modus-checkbox class="replaceCheckBox" (checkboxClick)="onReplaceAll($event)" 
-            [label]="'Do this for additional occurances'"></modus-checkbox>
+            [label]="'Do this for additional occurrence'"></modus-checkbox>
           </span>
           <div class="button-grid">
             <button class="button-cancel"  (click)="onCancelClick()">Cancel</button>
@@ -49,7 +49,7 @@
                      'done-scope-manage-mode': true}">
       <div class="ds-1">
         <div style=" width: 75%;  max-width: -webkit-fill-available;">
-          <sysque-alert class="alertWindow" [alertType]="alertType" [message]="warningMessage" [isDissmisible]="true" [alertName]="'Alert'" [showAlertName]="true" (closeButtonClicked)="onDismissClick($event)"
+          <sysque-alert class="alertWindow" [alertType]="alertType" [message]="warningMessage" [isDissmisible]="true" [alertName]="'Alert'" [showAlertName]="true" (closeButtonClicked)="onDismissClick()"
             *ngIf="showAlert"></sysque-alert>
         </div>
         <div class="ds-2">

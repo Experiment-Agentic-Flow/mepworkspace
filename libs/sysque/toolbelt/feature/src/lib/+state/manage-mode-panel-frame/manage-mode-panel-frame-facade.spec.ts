@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { ManageModePanelFrameFacade } from './manage-mode-panel-frame-facade';
 import { Store } from '@ngrx/store';
@@ -12,8 +16,8 @@ import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.action
 import { selectSystemInfo } from '../tool-belt.selector';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { GlobalConstants } from '../../constants/global-constants';
-import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info';
-import { PasteFittingInfo } from '../../models/paste-fitting-info';
+import { DuplicateItemStatus } from '../../models/duplicate-items-status';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
 
 describe('ManageModePanelFrameFacade', () => {
   let facade: ManageModePanelFrameFacade;
@@ -346,7 +350,7 @@ describe('ManageModePanelFrameFacade', () => {
   });
 
   it('should execute paste fitting action', () => {
-    const replaceFitting: CopyPasteFittingStatusInfo[] = [];
+    const replaceFitting: DuplicateItemStatus[] = [];
     backendService.messageHandler.sendRequest = jest.fn();
   
     facade.executePasteFittingAction(replaceFitting);
@@ -363,18 +367,18 @@ describe('ManageModePanelFrameFacade', () => {
   });
 
   it('should check if fitting already exists in destination', () => {
-    const fitting: PasteFittingInfo = { SrcSystemName: 'sourceSystem', DestSystemName: 'DestSystem', SrcCategory: 'Sourcecategory', DestCategory: 'DestCategory', FittingItems: [], Replace: false, ReplaceAll: false};
-    const fittingStatus: CopyPasteFittingStatusInfo[] = [];
+    const fitting: PastedItemsInfo = { SrcSystemName: 'sourceSystem', DestSystemName: 'DestSystem', SrcCategory: 'Sourcecategory', Items: []};
+    const fittingStatus: DuplicateItemStatus[] = [];
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
 
-    const result = facade.checkIfAlreadyExistsInDestination(fitting);
+    const result = facade.checkForDuplicateFittingsInDestination(fitting);
 
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckIfAlreadyExists, [fitting]);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateFittings, [fitting]);
     expect(result).toEqual(fittingStatus);
   });
 
   it('should return the replaceFittingUpdate from localStorage', () => {
-    const replaceFittingUpdate: CopyPasteFittingStatusInfo[] = [];
+    const replaceFittingUpdate: DuplicateItemStatus[] = [];
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(replaceFittingUpdate);
   
     const result = facade.getReplaceFittingUpdate();

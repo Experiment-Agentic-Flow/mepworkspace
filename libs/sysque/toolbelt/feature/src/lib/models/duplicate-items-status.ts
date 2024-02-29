@@ -4,7 +4,7 @@
 
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
-export class CopyPasteFittingStatusInfo
+export class DuplicateItemStatus
 {
     fittingName: string;
     item :Item

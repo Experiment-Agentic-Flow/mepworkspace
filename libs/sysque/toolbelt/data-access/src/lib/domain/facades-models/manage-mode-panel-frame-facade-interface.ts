@@ -1,23 +1,30 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Item } from '../item';
 import { TabDescription } from '../tab-description';
 import { SystemInfo } from '../system-info';
-import { BooleanObject, SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
+import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 import { TooltipItem } from '../tooltip-item';
-import { CopyPasteFittingStatusInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/copy-paste-fitting-info';
-import { PasteFittingInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/paste-fitting-info';
+import { DuplicateItemStatus } from 'libs/sysque/toolbelt/feature/src/lib/models/duplicate-items-status';
+import { PastedItemsInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/pasted-items-info';
 
 export interface IManageModePanelFrameFacade {
-
   selectSystemsForDestination(): Observable<SystemInfo[]>;
+
   selectSystemsForSource(): Observable<SystemInfo[]>;
+
   selectFittingForDestination(): Observable<Item[]>;
+
   selectFittingForSource(): Observable<Item[]>;
 
   getDockedState(): SysqueElectricalState;
 
   selectSystems(): Observable<SystemInfo[]>;
+
   updateSystemList(): void;
 
   getAddFittingState(): SysqueElectricalState;
@@ -51,13 +58,16 @@ export interface IManageModePanelFrameFacade {
   getFittings(systemName: string, categoryName: string): Item[];
 
   getLocalStorageUpdate(): Observable<string>;
+
   getLocalStorageUpdateForCopiedFitting(): Item[];
 
-  getReplaceFittingUpdate():CopyPasteFittingStatusInfo[];
+  getReplaceFittingUpdate(): DuplicateItemStatus[];
+
+  executePasteFittingAction(replaceFitting: DuplicateItemStatus[]): void;
+
+  checkClearanceType(srcSystem: string, destSystem: string): boolean;
   
-  executePasteFittingAction(replaceFitting:CopyPasteFittingStatusInfo[]): void;
-  checkClearanceType(srcSystem:string, destSystem:string): boolean;
-  checkIfAlreadyExistsInDestination(fitting: PasteFittingInfo): CopyPasteFittingStatusInfo[];
+  checkForDuplicateFittingsInDestination(fitting: PastedItemsInfo): DuplicateItemStatus[];
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(

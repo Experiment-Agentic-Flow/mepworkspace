@@ -1,5 +1,4 @@
 import { IManageModePanelFrameFacade } from '@hcworkspace/sysque/toolbelt/data-access';
-
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
@@ -15,8 +14,8 @@ import { selectSystemInfo } from '../tool-belt.selector';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info';
 import { GlobalConstants } from '../../constants/global-constants';
-import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info';
-import { PasteFittingInfo } from '../../models/paste-fitting-info';
+import { DuplicateItemStatus } from '../../models/duplicate-items-status';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
 
 @Injectable({ providedIn: 'root' })
 export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
@@ -25,19 +24,24 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
     private stateManager: SystemStateManager,
-    ) {}
-  executePasteFittingAction(replaceFitting: CopyPasteFittingStatusInfo[]): void {
+  ) { }
+
+  executePasteFittingAction(replaceFitting: DuplicateItemStatus[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.ExecutePasteFittingLogic, [replaceFitting]);
   }
-  checkClearanceType(srcSystem:string, destSystem:string): boolean {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckClearanceType,[srcSystem,destSystem]);
+
+  checkClearanceType(srcSystem: string, destSystem: string): boolean {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckClearanceType, [srcSystem, destSystem]);
   }
-  checkIfAlreadyExistsInDestination(fitting: PasteFittingInfo): CopyPasteFittingStatusInfo[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfAlreadyExists, [fitting]);
+
+  checkForDuplicateFittingsInDestination(fitting: PastedItemsInfo): DuplicateItemStatus[] {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateFittings, [fitting]);
   }
-  getReplaceFittingUpdate(): CopyPasteFittingStatusInfo[] {
+
+  getReplaceFittingUpdate(): DuplicateItemStatus[] {
     return this.localStorageService.getStorage(GlobalConstants.ReplaceFittingUpdate);
   }
+
   getLocalStorageUpdateForCopiedFitting(): Item[] {
     return this.localStorageService.getStorage(GlobalConstants.SrcCopiedFitting);
   }
@@ -154,4 +158,5 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   getLocalStorageUpdate(): Observable<string> {
     return this.localStorageService.localStorageUpdate$;
   }
+
 }
