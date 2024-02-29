@@ -5,12 +5,10 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, Subject, combineLatest, forkJoin } from 'rxjs';
 import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
 import * as env from '../../../environments/environment';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import { WorkbenchAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
@@ -22,7 +20,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
 
   constructor(
     private topazAssembliesSearchConfigFactory: TopazAssembliesSearchConfigFactory,
-    private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
@@ -99,11 +96,11 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     ) {
       if (estimateIndustry === DiscriminatorIndustry.Electrical) {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical)
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(DiscriminatorIndustry.Electrical)
         );
       } else {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Mechanical)
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(DiscriminatorIndustry.Mechanical)
         );
       }
     }
