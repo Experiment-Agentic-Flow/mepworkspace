@@ -70,6 +70,7 @@ import Connection from './core/connection';
 import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import { LocalizationUtilities } from './core/localization-utilities';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
@@ -105,7 +106,6 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { LocalizationUtilities } from './core/localization-utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -166,7 +166,7 @@ export class CanvasManager {
     private patternUtils: PatternUtils,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
+    private workspaceUtil: WorkspaceUtil
   ) {
     fabricExtensionsService.initialize();
 
@@ -308,11 +308,8 @@ export class CanvasManager {
       }
 
       if (object.type === 'line' && object.groupType === 'dimensionLine') {
-        var objectLengthFormatted = _this.localizationUtilities.localizeNumber(object.area);
-        var lengthText = _this.decoration.drawLengthText(
-          objectLengthFormatted,
-          null
-        );
+        const objectLengthFormatted = _this.localizationUtilities.localizeNumber(object.area);
+        const lengthText = _this.decoration.drawLengthText(objectLengthFormatted, null);
         _this.decoration.attach(object, lengthText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
@@ -467,7 +464,13 @@ export class CanvasManager {
       new AutoCountTakeoffAnnotationTool(this.dataSerializer, this.decoration, this.objectFactory, this.utilities),
 
       // not (strictly) takeoff annotations
-      new PolygonAnnotationTool(this.dataSerializer, this.workspaceUtil, this.utilities, this.localizationUtilities, this.calculate),
+      new PolygonAnnotationTool(
+        this.dataSerializer,
+        this.workspaceUtil,
+        this.utilities,
+        this.localizationUtilities,
+        this.calculate
+      ),
       new RectangleAnnotationTool(this.workspaceUtil, this.utilities),
       new CircleAnnotationTool(this.objectFactory, this.workspaceUtil, this.utilities),
       new NoteAnnotationTool(this.utilities),

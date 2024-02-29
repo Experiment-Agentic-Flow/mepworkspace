@@ -29,9 +29,9 @@ import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import Decoration from './decoration';
+import { LocalizationUtilities } from './localization-utilities';
 import Selector from './selector';
 import { ObjectUtils } from './utilities.object';
-import { LocalizationUtilities } from './localization-utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -653,7 +653,7 @@ export default class Utilities implements OnDestroy {
       const isDimensionLine = obj.groupType === 'dimensionLine';
       if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
         debugger;
-        if (!obj.decorations) { 
+        if (!obj.decorations) {
           const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
           const lengthText = !obj.isIsometric ? objectLengthFormatted : obj.isoText;
           const lengthTextObj = this.decoration.drawLengthText(lengthText, { groupType: obj.groupType });

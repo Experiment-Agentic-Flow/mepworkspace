@@ -153,7 +153,7 @@ describe('KeyboardEventsProcessor', () => {
 
       subject.uploadFile(clipboardEvent);
 
-      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
       expect(imageAnnotationProcessor.createImageAnnotation).toHaveBeenCalledWith(
         clipboardEvent.clipboardData.items[0].getAsFile()
       );
@@ -174,7 +174,7 @@ describe('KeyboardEventsProcessor', () => {
 
       subject.uploadFile(clipboardEvent);
 
-      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
       expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
 
@@ -194,7 +194,7 @@ describe('KeyboardEventsProcessor', () => {
 
       subject.uploadFile(clipboardEvent);
 
-      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(true);
       expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
 
@@ -214,7 +214,7 @@ describe('KeyboardEventsProcessor', () => {
 
       subject.uploadFile(clipboardEvent);
 
-      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
       expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
   });

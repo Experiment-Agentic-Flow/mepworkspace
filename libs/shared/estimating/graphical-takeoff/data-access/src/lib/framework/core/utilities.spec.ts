@@ -30,12 +30,10 @@ import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import Decoration from './decoration';
+import { LocalizationUtilities } from './localization-utilities';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
-import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { LocalizationUtilities } from './localization-utilities';
 
 describe('Utilities', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -198,8 +196,8 @@ describe('Utilities', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
-      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m','26.89m');
-      
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
+
       utilities.displayAreaAndPerimeter(circle);
 
       expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalledWith({
@@ -233,7 +231,7 @@ describe('Utilities', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
-      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m','26.89m');
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
 
       utilities.displayAreaAndPerimeter(rectangle);
 

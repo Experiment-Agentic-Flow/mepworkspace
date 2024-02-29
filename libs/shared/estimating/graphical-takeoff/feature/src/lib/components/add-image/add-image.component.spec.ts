@@ -15,7 +15,7 @@ describe('AddImageComponent', () => {
     imageAnnotationProcessor = MockService(ImageAnnotationProcessor, {
       acceptedFilesExtensions: ['png', 'jpg', 'jpeg'],
     });
-    imageAnnotationProcessor.uploadFile = jasmine
+    imageAnnotationProcessor.createImageAnnotation = jasmine
       .createSpy('ImageAnnotationProcessor.uploadFile')
       .and.resolveTo(Promise.resolve('connect-file-id'));
 
@@ -81,7 +81,7 @@ describe('AddImageComponent', () => {
 
       await component.onOpenFiles({ target: {} } as any);
 
-      expect(imageAnnotationProcessor.uploadFile).not.toHaveBeenCalled();
+      expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
 
     it('should upload file to connect', async () => {
@@ -96,7 +96,7 @@ describe('AddImageComponent', () => {
 
       await component.onOpenFiles(event);
 
-      expect(imageAnnotationProcessor.uploadFile).toHaveBeenCalledOnceWith(file);
+      expect(imageAnnotationProcessor.createImageAnnotation).toHaveBeenCalledOnceWith(file);
     });
 
     it('should reset input value', async () => {
@@ -121,8 +121,8 @@ describe('AddImageComponent', () => {
         files: [file] as any,
       } as HTMLInputElement;
       const event = { target: input as EventTarget } as Event;
-      imageAnnotationProcessor.uploadFile = jasmine
-        .createSpy('ImageAnnotationProcessor.uploadFile')
+      imageAnnotationProcessor.createImageAnnotation = jasmine
+        .createSpy('ImageAnnotationProcessor.createImageAnnotation')
         .and.returnValue(new Error('Failed to upload file'));
 
       createComponent();

@@ -106,6 +106,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { AddImageWithoutConnectComponent } from '../../components/add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from '../../components/add-image/add-image.component';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -415,6 +416,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(RenameDrawingComponent),
         MockComponent(SymbolPointCreateComponent),
         MockComponent(AddImageComponent),
+        MockComponent(AddImageWithoutConnectComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -2156,7 +2158,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onToolSelected(dummyCanvasCommand);
 
         expect(component.isOpenFilesBrowser).toBe(true);
-        expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
       });
 
       it('should call toggleAddImageWithoutConnectPop with true when the command is addImage and the estimate is not linked to a project', () => {
@@ -2169,7 +2171,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         createComponent();
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).toHaveBeenCalledWith(true);
+        expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(true);
       });
     });
 
@@ -3910,12 +3912,12 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('onCloseAddImageNoProjectPopup', () => {
-    it('should toggleAddImageWithoutConnectPopup with false', () => {
+    it('should toggleAddImageNoProjectPopup with false', () => {
       createComponent();
 
       component.onCloseAddImageNoProjectPopup();
 
-      expect(sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup).toHaveBeenCalledWith(false);
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(false);
     });
   });
 

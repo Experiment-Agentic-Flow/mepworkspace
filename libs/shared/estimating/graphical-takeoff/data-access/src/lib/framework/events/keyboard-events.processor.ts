@@ -99,7 +99,7 @@ export class KeyboardEventsProcessor {
     }
 
     if (!this.isEstimateLinkedToProject) {
-      this.sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup(true);
+      this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
       return;
     }
 
