@@ -14,11 +14,11 @@ namespace hcui_e2e.Pages.ContentSearch
 
     private By _byAllAssemblySourcesDisplayed = By.CssSelector(".ng-option-label");
     private By _byAllContentSourcesDisplayed = By.CssSelector(".ng-option-label");
-    private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"itemDescription\"]");
     private By _byAssemblyLink = By.Id("assembliesTakeoff");
     private By _byAssemblySearchInput = By.Id("contentSearchInput");
     private By _byAssemblySources = By.Id("content-sources");
     private By _byCancelButton = By.Id("cancelButton");
+    private By _byCatalogNumber = By.CssSelector("div[data-test-info-text='itemCatalogNumber']");
     private By _byColumnPicker = By.Id("columnPicker");
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byContentSources = By.Id("content-sources");
@@ -28,39 +28,40 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFavoritesFirstItem = By.ClassName("dx-treelist-text-content");
     private By _byFavoritesTakeoff = By.Id("favoritesTakeoff");
     private By _byFirstDataRowAssembliesName = By.CssSelector("[data-test-field='name']");
-    private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
-    private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field=\"name\"]");
-    private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field=\"itemDescription\"]");
-    private By _byFirstDataTestRowGraphicalMyContent = By.CssSelector("[data-test-field=\"description\"]");
+    private By _byFirstDataTestRow = By.CssSelector("[data-test-row='0']");
+    private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field='name']");
+    private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byFirstDataTestRowGraphicalMyContent = By.CssSelector("[data-test-field='description']");
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
+    private By _byItemDescription = By.CssSelector("div[data-test-info-text='itemDescription']");
+    private By _byItemType = By.Id("measureType");
+    private By _bylaborUnit = By.CssSelector("div[data-test-field='laborQuantity']");
+    private By _byLabour = By.CssSelector("div[data-test-field='labor']");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byNotUniqueDescription = By.ClassName("theme-input-error-message");
-    private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
+    private By _byPrice = By.CssSelector("div[data-test-field='price']");
+    private By _byPriceField = By.CssSelector("[data-test-field='price']");
+    private By _byPriceUnit = By.CssSelector("div[data-test-field='priceQuantity']");
     private By _byQuantityTextbox = By.CssSelector("dx-number-box[data-test-field='quantity'] > div > div.dx-texteditor-input-container > input");
     private By _bySearchButton = By.Id("btnSearch");
     private By _bySelectRow1Drilldown = By.CssSelector("[aria-rowindex='1']");
     private By _bySelectRow2Drilldown = By.CssSelector("[aria-rowindex='2']");
     private By _bySelectRow3Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='3']");
     private By _bySelectRow4Drilldown = By.CssSelector("[aria-level='4'][aria-rowindex='4']");
-    private By _bySubmitButton = By.Id("submitButton");
-    private By _byTakeoffButton = By.Id("add-search-item");
     private By _bySelectSizeDropdown = By.CssSelector("[data-test-select='itemSize']");
     private By _bySelectSizeDropdownOptions = By.CssSelector(".ng-dropdown-panel-items.scroll-host .ng-option-label");
-    private By _byCatalogNumber = By.CssSelector("div[data-test-info-text='itemCatalogNumber']");
     private By _bySize = By.CssSelector("div[data-test-readonly-info-text='itemSize']");
-    private By _byItemDescription = By.CssSelector("div[data-test-info-text='itemDescription']");
-    private By _byItemType = By.Id("measureType");
-    private By _byPrice = By.CssSelector("div[data-test-field=\"price\"]");
-    private By _byLabour = By.CssSelector("div[data-test-field=\"labor\"]");
-    private By _byPriceUnit = By.CssSelector("div[data-test-field=\"priceQuantity\"]");
-    private By _bylaborUnit = By.CssSelector("div[data-test-field=\"laborQuantity\"]");
+    private By _bySubmitButton = By.Id("submitButton");
+    private By _byTakeoffButton = By.Id("buttonAddItem");
 
     #endregion By locators
 
     #region methods
 
     public void AppendCustomToDescription() => ActionsHelper.SendKeys(_byDescription, ActionsHelper.ReturnText(_byDescription) + " Custom");
+
+    public string CatalogNumber() => ActionsHelper.ReturnText(_byCatalogNumber);
 
     public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
 
@@ -106,8 +107,6 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickSelectSizeDropdown() => ActionsHelper.Click(_bySelectSizeDropdown);
 
-    public bool IsSelectSizeDropDownDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropdown);
-
     public void ClickTakeoffButton()
     {
       ActionsHelper.Click(_byTakeoffButton);
@@ -133,6 +132,20 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public bool IsLengthQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.THREE_SECONDS);
 
+    public bool IsSelectSizeDropDownDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectSizeDropdown);
+
+    public string ItemDescription() => ActionsHelper.ReturnText(_byItemDescription);
+
+    public string ItemType() => ActionsHelper.ReturnText(_byItemType);
+
+    public string Labor() => ActionsHelper.ReturnText(_byLabour);
+
+    public string LaborUnit() => ActionsHelper.ReturnText(_bylaborUnit);
+
+    public string Price() => ActionsHelper.ReturnText(_byPrice);
+
+    public string PriceUnit() => ActionsHelper.ReturnText(_byPriceUnit);
+
     public void ReplaceDataInCountTextbox(string data)
     {
       ActionsHelper.Clear(_byCountTxtBox);
@@ -153,27 +166,13 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);
 
-    public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.THREE_SECONDS);
-
-    public void WaitForNotUniqueDescriptionToBeDisplayed() => WaitHelper.WaitUntilElementIsVisible(_byNotUniqueDescription, Times.THREE_SECONDS);
-
     public void SelectSize(string size) => ActionsHelper.ClickOnEqualText(_bySelectSizeDropdownOptions, size);
-
-    public string CatalogNumber() => ActionsHelper.ReturnText(_byCatalogNumber);
 
     public string Size() => ActionsHelper.ReturnText(_bySize);
 
-    public string ItemDescription() => ActionsHelper.ReturnText(_byItemDescription);
+    public void WaitForNotUniqueDescriptionToBeDisplayed() => WaitHelper.WaitUntilElementIsVisible(_byNotUniqueDescription, Times.THREE_SECONDS);
 
-    public string ItemType() => ActionsHelper.ReturnText(_byItemType);
-
-    public string Price() => ActionsHelper.ReturnText(_byPrice);
-
-    public string Labor() => ActionsHelper.ReturnText(_byLabour);
-
-    public string PriceUnit() => ActionsHelper.ReturnText(_byPriceUnit);
-
-    public string LaborUnit() => ActionsHelper.ReturnText(_bylaborUnit);
+    public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.THREE_SECONDS);
 
     #endregion methods
   }

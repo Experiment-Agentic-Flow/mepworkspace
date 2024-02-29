@@ -10,7 +10,7 @@ export class ApplicationSettings {
   selectedIndustries: DiscriminatorIndustry[];
 }
 
-export type Region = 'UK' | 'US' | 'CA';
+export type Region = 'UK' | 'US' | 'CA' | 'NL' | 'BE';
 export type RegionRecord = Record<Region, string>;
 export type MeasurementUnits = 'UsScale' | 'MetricScale';
 

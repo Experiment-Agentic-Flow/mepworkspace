@@ -227,9 +227,9 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
       description: 'name',
-      createdDate: new Date(),
+      created: new Date(),
       id: '1',
-      modifiedDate: new Date(),
+      modified: new Date(),
     };
 
     subject.selectAssembly(selectedAssembly);
@@ -378,16 +378,7 @@ describe('AssembliesFacade', () => {
       );
     });
   });
-
-  describe('clearInMemoryDatabase', () => {
-    it(`should dispatch an action to clear in memory database`, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      subject.clearInMemoryDatabase();
-
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.clearInMemoryDatabase());
-    });
-  });
-
+  
   it('assemblies$ should return assemblies', () => {
     const expectedAssemblies = [
       { id: '422875', path: 'List', description: 'New Assembly' },

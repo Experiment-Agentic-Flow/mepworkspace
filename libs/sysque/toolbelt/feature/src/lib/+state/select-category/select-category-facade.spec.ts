@@ -84,7 +84,8 @@ describe('SelectCategoryFacade', () => {
             isClearanceUpdated : {value: false } as BooleanObject,
             updatedIsOnlyFitting : {value: false } as BooleanObject,
             updated: {value: false } as BooleanObject,
-            invalidShortcut: ElectricalSettingsReturnCodes.Success
+            invalidShortcut: ElectricalSettingsReturnCodes.Success,
+            configurationLocation: ''
         };
         store.setState(store);
     });

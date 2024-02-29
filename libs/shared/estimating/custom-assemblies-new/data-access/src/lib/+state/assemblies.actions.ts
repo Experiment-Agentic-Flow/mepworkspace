@@ -122,14 +122,14 @@ export const moveAssemblySuccess = createAction('[Assemblies_new] Move Assembly 
 export const moveAssemblyFailure = createAction('[Assemblies_new] Move Assembly Failure');
 
 export const renameList = createAction(
-  '[Assemblies_new] Edit List',
+  '[Assemblies_new] Rename List',
   props<{ selectedList: ContentList; newListDescription: string }>()
 );
 export const renameListSuccess = createAction(
-  '[Assemblies_new] Edit List Success',
+  '[Assemblies_new] Rename List Success',
   props<{ editedListId: string, newListDescription: string }>()
 );
-export const renameListFailure = createAction('[Assemblies_new] Edit List Failure', props<{ error: any }>());
+export const renameListFailure = createAction('[Assemblies_new] Rename List Failure', props<{ error: any }>());
 
 export const moveList = createAction(
   '[Assemblies_new] Move List',
@@ -140,13 +140,6 @@ export const moveListSuccess = createAction(
   props<{ categories: ListCategories, listId: string, newParentId: string }>()
 );
 export const moveListFailure = createAction('[Assemblies_new] Move List Failure');
-
-export const clearInMemoryDatabase = createAction('[Assemblies_new] Clear In Memory Database');
-export const clearInMemoryDatabaseSuccess = createAction('[Assemblies_new] Clear In Memory Database Success');
-export const clearInMemoryDatabaseFailure = createAction(
-  '[Assemblies_new] Clear In Memory Database Failure',
-  props<{ error: any }>()
-);
 
 export const addExpandedListKey = createAction(
   '[Assemblies_new] Add Expanded List Key',
@@ -171,7 +164,6 @@ export const deleteAssemblySuccess = createAction(
   props<{ assemblyId: string }>()
 );
 export const deleteAssemblyFailure = createAction('[Assemblies_new] Delete Assembly Failure');
-export const setRootListId = createAction('[Assemblies_new] Set Root List Id', props<{ listId: string }>());
 
 export const duplicateAssembly = createAction('[Assemblies_new] Duplicate Assembly', props<{ assemblyId: string }>());
 export const duplicateAssemblySuccess = createAction(

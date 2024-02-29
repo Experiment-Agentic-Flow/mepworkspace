@@ -1,6 +1,6 @@
 namespace liveCount_e2e.TestData.CommonAnnotationData
 {
-  internal class CommonAnnotationData
+  public class CommonAnnotationData
   {
     public string annotationType { get; set; }
     public string fillColor { get; set; }

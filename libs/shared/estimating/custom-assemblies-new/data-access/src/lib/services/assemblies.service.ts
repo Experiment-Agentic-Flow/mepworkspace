@@ -1,17 +1,17 @@
 import { AssembliesConfig } from '../config/assemblies.config';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { map, mergeMap } from 'rxjs/operators';
 import { Observable, forkJoin, of } from 'rxjs';
 import {
   Assembly,
   AssemblyItem,
-  AssemblyListResponse,
+  AssemblyResponse,
   CreateAssemblyRequest,
   CreateAssemblyResponse,
   PageResponse,
   ReplaceAssemblyRequest,
+  ReplaceAssemblyResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Injectable({
@@ -21,11 +21,11 @@ export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
 
 
-  private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Assembly>> {
-    return this.httpClient.get<PageResponse<Assembly>>(`${this.assembliesConfig.assemblyURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyResponse>> {
+    return this.httpClient.get<PageResponse<AssemblyResponse>>(`${this.assembliesConfig.assemblyURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  getAllAssemblies(listId: string): Observable<Assembly[]> {
+  getAllAssemblies(listId: string): Observable<AssemblyResponse[]> {
     const pageNumber = 1;
     // call getassemblies for first page to get the total pages number
     return this.getAssemblies(listId, pageNumber).pipe(
@@ -53,8 +53,8 @@ export class AssembliesService {
       // extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other assemblies are added, updated or deleted in the same time, that will influence the page items resulted.
       // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated. 
-      map((pageResponses: PageResponse<Assembly>[]) => {
-        const duplicateValidationMethod = (assembly1: Assembly, assembly2: Assembly) => {
+      map((pageResponses: PageResponse<AssemblyResponse>[]) => {
+        const duplicateValidationMethod = (assembly1: AssemblyResponse, assembly2: AssemblyResponse) => {
           return assembly1.id === assembly2.id;
         }
 
@@ -108,7 +108,7 @@ export class AssembliesService {
     // );
   }
 
-  private extractItemsFromPages<T extends Assembly | AssemblyItem>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
+  private extractItemsFromPages<T extends AssemblyResponse | AssemblyItem>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
     let itemsList: T[] = [];
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
       if (itemsPage.items && itemsPage.itemCount > 0) {
@@ -126,12 +126,12 @@ export class AssembliesService {
     return itemsList;
   }
 
-  createAssembly(request: CreateAssemblyRequest) : Observable<string> {
-    return this.httpClient.post<CreateAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies`, request).pipe(map(response => response.assemblyId));
+  createAssembly(request: CreateAssemblyRequest) : Observable<CreateAssemblyResponse> {
+    return this.httpClient.post<CreateAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies`, request);
   }
 
-  editAssembly(assemblyId: string, request: ReplaceAssemblyRequest) : Observable<Assembly> {
-    return this.httpClient.put<Assembly>(`${this.assembliesConfig.assemblyURI}/assemblies/${assemblyId}`, request);
+  editAssembly(assemblyId: string, request: ReplaceAssemblyRequest) : Observable<ReplaceAssemblyResponse> {
+    return this.httpClient.put<ReplaceAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies/${assemblyId}`, request);
   }
 
   deleteAssembly(assemblyId: string) {
