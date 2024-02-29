@@ -32,18 +32,5 @@ public class Toast : BasePageModel
     }
   }
 
-  public void WaitLongerForToastSuccessToBeVisible(double maxWaitMs = Times.MINUTE)
-  {
-    try
-    {
-      WaitHelper.WaitUntilElementIsVisible(_byToastSuccess, maxWaitMs);
-    }
-    catch (System.Exception)
-    {
-      // do nothing because it does not matter it cannot find the toast success
-      // only that it waits just in case it does appear
-    }
-  }
-
   #endregion Methods
 }
