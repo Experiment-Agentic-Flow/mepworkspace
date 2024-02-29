@@ -62,8 +62,6 @@ export const environment: IEnvironment = {
   },
   drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
-  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata',
-  estimateDataURIV2: 'https://euservices.trimbleplatform.com/estimatedata/v2/estimate',
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://euservices.trimbleplatform.com/inventories/favorite',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
