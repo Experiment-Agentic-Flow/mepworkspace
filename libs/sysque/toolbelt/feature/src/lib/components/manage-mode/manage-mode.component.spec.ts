@@ -314,10 +314,11 @@ describe('ManageModeComponent', () => {
 
   it('should set replaceAll to true on onReplaceAll call', () => {
     // Arrange
+   const event = { detail: true };
     component.replaceAll = false;
   
     // Act
-    component.onReplaceAll(null);
+    component.onReplaceAll(event);
   
     // Assert
     expect(component.replaceAll).toBe(true);
