@@ -37,6 +37,15 @@ describe('ItemLibraryContainerComponent', () => {
           useValue: itemLibraryGridColumnDefinition,
         },
       ],
+    }).overrideComponent(ItemLibraryContainerComponent, {
+      set: {
+        providers: [
+          {
+            provide: ItemLibraryGridColumnDefinition,
+            useFactory: () => itemLibraryGridColumnDefinition,
+          },
+        ],
+      },
     }).compileComponents();
   }));
 
