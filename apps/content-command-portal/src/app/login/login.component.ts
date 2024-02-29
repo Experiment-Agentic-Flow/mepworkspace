@@ -22,7 +22,6 @@ export class LoginComponent implements OnInit {
     public stateService: StateService,
     public router: Router,
     public identityService: IdentityService,
-    public profilesService: ProfilesService,
   ) { var temp = route; }
 
   ngOnInit(): void {
