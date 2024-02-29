@@ -10,6 +10,7 @@ import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
   selector: 'mep-item-library-container',
   templateUrl: './item-library-container.component.html',
   styleUrls: ['./item-library-container.component.scss'],
+  providers: [ItemLibraryGridColumnDefinition]
 })
 export class ItemLibraryContainerComponent {
   contentListOptions$: Observable<ContentListOptions>;

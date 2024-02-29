@@ -1,9 +1,11 @@
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
   ContentListGridFacade,
   CustomStoreProviderService,
-  ScopeService,
+  ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -11,18 +13,12 @@ import {
   createEditingOptions,
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BehaviorSubject, Subject, of } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
+import { BehaviorSubject, Subject, of } from 'rxjs';
+import { map, take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import {
-  CONTENT_LIST_ITEM_RESOLVER,
-  ContentListItem,
-  ContentListItemResolver,
-} from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -52,19 +48,17 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   @Input() isCreateItemEnabled: boolean;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  private itemResolver: ContentListItemResolver;
+
   constructor(
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private contentListGridFacade: ContentListGridFacade,
     private customStoreProviderService: CustomStoreProviderService,
-    private scopeService: ScopeService,
-    @Inject(CONTENT_LIST_ITEM_RESOLVER) private itemResolvers: ContentListItemResolver[]
+    private itemResolverProvider: ListItemResolverProvider
   ) {}
 
   ngOnInit(): void {
-    this.itemResolver = this.itemResolvers.find((resolver) => resolver.scope === this.scopeService.scope);
     this.configureGridOptions();
 
     this.contentListGridFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
@@ -89,7 +83,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.onInitNewRow = (e) => {
       e.promise = new Promise<any>((resolve) => {
-        this.itemResolver
+        this.itemResolverProvider
+          .getCurrentResolver()
           .resolveNewItem()
           .pipe(take(1))
           .subscribe((newItem) => resolve((e.data = newItem)));
@@ -146,6 +141,12 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
         disableItem$: this.isReadonlyContentList$,
         hideItem$: of(!this.isCreateItemEnabled),
+        tooltipText$: this.isReadonlyContentList$.pipe(
+          map((isReadonly) => {
+            const tooltipKey = isReadonly ? 'itemReadonlyTooltip' : 'createItem';
+            return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${tooltipKey}`);
+          })
+        ),
         id: 'createContentListItem',
         itemClicked: () => {
           this.mepGrid.dxGrid.instance.addRow();

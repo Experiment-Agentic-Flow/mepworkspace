@@ -59,9 +59,9 @@ describe('ItemLibraryGridColumnDefinition', () => {
       expect(priceColumn).toEqual(
         expect.objectContaining({
           alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
           dataType: 'number',
           editorOptions: { format: '#0.00', step: 0, showClearButton: false },
-          format: { type: 'fixedPoint', precision: 2 },
         })
       );
     });
@@ -74,9 +74,9 @@ describe('ItemLibraryGridColumnDefinition', () => {
       expect(laborColumn).toEqual(
         expect.objectContaining({
           alignment: 'right',
+          cellTemplate: 'precisionThreeCell',
           dataType: 'number',
           editorOptions: { format: '#0.000', step: 0, showClearButton: false },
-          format: { type: 'fixedPoint', precision: 3 },
         })
       );
     });

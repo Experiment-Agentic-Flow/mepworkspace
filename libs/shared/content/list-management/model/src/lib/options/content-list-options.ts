@@ -1,5 +1,4 @@
 import { ListItemOptions } from './list-item-options';
-import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import cloneDeep from 'lodash/cloneDeep';
 
 /**
@@ -37,7 +36,6 @@ export const defaultContentListOptions: ContentListOptions = {
 };
 
 export const createContentListOptions = (options: PartialContentListOptions): ContentListOptions => {
-  options.listItemOptions.columnOptions
   const contentListOptions = cloneDeep(defaultContentListOptions);
   const defaultOptions = { ...contentListOptions, ...options };
   return defaultOptions;

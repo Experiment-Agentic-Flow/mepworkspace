@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ScopeService } from './scope.service';
 
-describe('ScopeService', () => {
+describe.only('ScopeService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
