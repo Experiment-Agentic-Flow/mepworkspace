@@ -1,7 +1,7 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.LinkedArea;
-using liveCount_e2e.TestData.UnlinkedArea;
+using liveCount_e2e.TestData.AreaAnnotationData;
+using liveCount_e2e.TestData.CommonAnnotationData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -17,31 +17,38 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
     [Binding]
     internal class BasicDrawUnlinkedAreaAnnotationFeatureSteps
     {
-      #region Data
+      #region Canvas Coordinates Data
 
       private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
       private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
       private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
       private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
-      #endregion Data
+      #endregion Canvas Coordinates Data
+
+      #region Common Annotation Data
+
+      private static CommonAnnotationData _customStyleData;
+      private static CommonAnnotationData _defaultStyleData;
+      private static CommonAnnotationData _expectedAnnotationType;
+      private static CommonAnnotationData _expectedLinkState;
+      private static CommonAnnotationData _expectedStyleData;
+      private static CommonAnnotationData _expectedUnlinkState;
+      private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+
+      #endregion Common Annotation Data
+
+      #region Area Annotation Data
+
+      private static AreaAnnotationData _expectedAreaData;
+      private static AreaAnnotationData _imperialAreaData;
+      private static AreaAnnotationData _metricAreaData;
+      private static List<AreaAnnotationData> areaAnnotationData = JsonConvert.DeserializeObject<List<AreaAnnotationData>>(File.ReadAllText(@"TestData/AreaAnnotationData/AreaAnnotationData.json"));
+
+      #endregion Area Annotation Data
 
       #region Private Variables
 
-      private static LinkedAreaData _customLinkedAreaStyleData;
-      private static UnlinkedAreaData _customUnlinkedAreaStyleData;
-      private static LinkedAreaData _defaultLinkedAreaStyleData;
-      private static UnlinkedAreaData _defaultUnlinkedAreaStyleData;
-      private static LinkedAreaData _expectedLinkedAreaLengthData;
-      private static LinkedAreaData _expectedLinkedAreaStyleData;
-      private static UnlinkedAreaData _expectedUnlinkedAreaLengthData;
-      private static UnlinkedAreaData _expectedUnlinkedAreaStyleData;
-      private static LinkedAreaData _imperialLinkedAreaData;
-      private static UnlinkedAreaData _imperialUnlinkedAreaData;
-      private static List<LinkedAreaData> _linkedAreaDataAll;
-      private static LinkedAreaData _metricLinkedAreaData;
-      private static UnlinkedAreaData _metricUnlinkedAreaData;
-      private static List<UnlinkedAreaData> _unlinkedAreaDataAll;
       private LC_AssertHelper _assertHelper;
       private CanvasContextMenuHelper _canvasContextMenuHelper;
       private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
@@ -67,50 +74,41 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
        CanvasContextMenuHelper canvasContextMenuHelper
        )
       {
+        _imperialAreaData = areaAnnotationData[0];
+        _metricAreaData = areaAnnotationData[1];
+        _defaultStyleData = common[15];
+        _customStyleData = common[16];
+        _expectedAnnotationType = common[1];
+        _expectedLinkState = common[13];
+        _expectedUnlinkState = common[14];
         _assertHelper = assertHelper;
-        _canvasContextMenuHelper = canvasContextMenuHelper;
         _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
         _canvasSetupHelper = canvasSetupHelper;
-        _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
         _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
         _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
         _isMetric = scenarioContext.IsMetric();
-        _linkedAreaDataAll = JsonConvert.DeserializeObject<List<LinkedAreaData>>(File.ReadAllText(@"TestData/LinkedArea/LinkedAreaData.json"));
-        _unlinkedAreaDataAll = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"));
-        _imperialLinkedAreaData = _linkedAreaDataAll[0];
-        _metricLinkedAreaData = _linkedAreaDataAll[1];
-        _defaultLinkedAreaStyleData = _linkedAreaDataAll[2];
-        _customLinkedAreaStyleData = _linkedAreaDataAll[3];
-        _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
-        _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
-        _defaultUnlinkedAreaStyleData = _unlinkedAreaDataAll[2];
-        _customUnlinkedAreaStyleData = _unlinkedAreaDataAll[3];
+        _canvasContextMenuHelper = canvasContextMenuHelper;
+        _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       }
 
       #endregion Constructor
 
-      [Then(@"the estimator validates the linked area annotation copy drawn on custom layer and style")]
-      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationCopyDrawnOnCustomLayerAndStyle()
+      [Then(@"the estimator validates the linked area annotation drawn")]
+      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawn()
       {
-        _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
+        _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+        _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+        _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+        _assertHelper.AreaAssertHelper(_expectedAreaData);
       }
 
-      [Then(@"the estimator validates the linked area annotation copy drawn on default layer and style")]
-      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationCopyDrawnOnDefaultLayerAndStyle()
+      [Then(@"the estimator validates the unlinked area annotation pasted")]
+      public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationPasted()
       {
-        _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
-      }
-
-      [Then(@"the estimator validates the linked area annotation drawn on custom layer and style")]
-      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnCustomLayerAndStyle()
-      {
-        _assertHelper.LinkedAreaAssertHelper(_expectedLinkedAreaStyleData, area: _expectedLinkedAreaLengthData.area, perimeter: _expectedLinkedAreaLengthData.perimeter);
-      }
-
-      [Then(@"the estimator validates the linked area annotation drawn on default layer and style")]
-      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnDefaultLayerAndStyle()
-      {
-        _assertHelper.LinkedAreaAssertHelper(_expectedLinkedAreaStyleData, area: _expectedLinkedAreaLengthData.area, perimeter: _expectedLinkedAreaLengthData.perimeter);
+        _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+        _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+        _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkState);
+        _assertHelper.AreaAssertHelper(_expectedAreaData);
       }
 
       [When(@"the estimator locks the linked area annotation via the context menu")]
@@ -157,18 +155,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         xy200CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
         xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
-
-        _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
-        _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;
-        _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
-        _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
+        _expectedAreaData = _imperialAreaData;
+        _expectedStyleData = _customStyleData;
 
         if (_isMetric)
         {
-          _expectedLinkedAreaLengthData = _metricLinkedAreaData;
-          _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;
-          _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
-          _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
+          _expectedAreaData = _metricAreaData;
+          _expectedStyleData = _customStyleData;
         }
         _leftHandNavigationPanelPage.ClickDrawingsLink();
         _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
@@ -186,17 +179,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
 
-        _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
-        _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
-        _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
-        _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
+        _expectedAreaData = _imperialAreaData;
+        _expectedStyleData = _defaultStyleData;
 
         if (_isMetric)
         {
-          _expectedLinkedAreaLengthData = _metricLinkedAreaData;
-          _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
-          _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
-          _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
+          _expectedAreaData = _metricAreaData;
+          _expectedStyleData = _defaultStyleData;
         }
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
         _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);

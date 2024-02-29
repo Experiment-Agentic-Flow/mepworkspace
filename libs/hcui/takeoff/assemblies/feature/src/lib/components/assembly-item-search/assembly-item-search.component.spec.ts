@@ -252,7 +252,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      component.inEditMode = true;
+      component.inEditOrLinkingMode  = true;
       component.selectedCustomItems.push(<any>{ itemId: 'abc' });
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(itemsFacade, 'customItemAdded');
@@ -309,7 +309,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      component.inEditMode = true;
+      component.inEditOrLinkingMode  = true;
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(itemsFacade, 'libraryItemAdded');
       const contentSearchOptions = <any>{
@@ -370,7 +370,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      component.inEditMode = true;
+      component.inEditOrLinkingMode  = true;
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(itemsFacade, 'favoriteItemAdded');
 
