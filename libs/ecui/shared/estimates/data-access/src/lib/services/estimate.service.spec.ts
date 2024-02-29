@@ -28,6 +28,7 @@ describe(EstimateService.name, () => {
     dueDate: Date,
     measurementSystem: MeasurementSystem,
     laborUnits: LaborUnits,
+    availableLaborUnits: LaborUnits[],
     priceUpdateAvailable: Boolean,
     datePriceUpdateAvailable: Date,
     physicalDrawings: PhysicalDrawing[],
@@ -55,6 +56,7 @@ describe(EstimateService.name, () => {
     dueDate,
     measurementSystem,
     laborUnits,
+    availableLaborUnits,
     priceUpdateAvailable,
     datePriceUpdateAvailable,
     physicalDrawings,
@@ -86,7 +88,7 @@ describe(EstimateService.name, () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
-    const estimates = [estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), estimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])];
+    const estimates = [estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), estimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])];
     service.get().subscribe(result => {
       results.push(result);
     })
@@ -113,7 +115,7 @@ describe(EstimateService.name, () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
-    const est = estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
+    const est = estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
     service.getById('1').subscribe(result => {
       results.push(result);
     })
@@ -183,7 +185,7 @@ describe(EstimateService.name, () => {
     spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
 
     const results = [];
-    const est = estimate('1', 'code', 'ABC', undefined, undefined, 'customPayload', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
+    const est = estimate('1', 'code', 'ABC', undefined, undefined, 'customPayload', false, '1', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
     service.update(est).subscribe(result => {
       results.push(result);
     })
