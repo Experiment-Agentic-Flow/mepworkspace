@@ -3,18 +3,14 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { initialState } from '../../+state/tool-belt.reducer';
-import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info';
-import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { DuplicateItemStatus } from '../../models/duplicate-items-status';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ManageModeComponent } from './manage-mode.component';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
-import {
-  IManageModePanelFrameFacade,
-  MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
-} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import { MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
-import { By } from '@angular/platform-browser';
+
 describe('ManageModeComponent', () => {
   let component: ManageModeComponent;
   let fixture: ComponentFixture<ManageModeComponent>;
@@ -95,7 +91,7 @@ describe('ManageModeComponent', () => {
 
   it('should update local storage and reset duplicateItemList and duplicateListIndex when duplicateListIndex is greater than duplicateItemList length', () => {
     // Arrange
-    const event: CopyPasteFittingStatusInfo[] = [];
+    const event: DuplicateItemStatus[] = [];
     
     component.duplicateItemList = [{fittingName: 'fittingName', item: fittingItem1, isReplace: true, isReplaceAll: true, isCancel: false, srcSelectedSystem: 'srcSelectedSystem', destSelectedSystem: 'destSelectedSystem'}];
     component.duplicateListIndex = 1;
@@ -167,8 +163,7 @@ describe('ManageModeComponent', () => {
     expect(component.showDialog).toBe(true);
     expect(component.duplicateListIndex).toBe(1);
   });
-
-  
+   
   it('should call replaceAllCheck method when replaceAll is true', () => {
     // Arrange
     component.replaceAll = true;
@@ -192,7 +187,7 @@ describe('ManageModeComponent', () => {
       },
     ];
     const replaceAllCheckSpy = jest.spyOn(component, 'replaceAllCheck');
-    const viewChild = { onReplaceAllStatus: jest.fn() } as any;
+    const viewChild = { onReplaceStatus: jest.fn() } as any;
     component.child = viewChild;
     // Act
     component.onReplaceClick();
@@ -324,12 +319,12 @@ describe('ManageModeComponent', () => {
     expect(component.replaceAll).toBe(true);
   });
 
-  it('should set replaceAll to true, showDialog to false, update localStorage, and call onReplaceAllStatus', () => {
+  it('should set replaceAll to true, showDialog to false, update localStorage, and call onReplaceStatus', () => {
     // Arrange
 
     const removeFittingSpy = jest.spyOn(component, 'replaceAllCheck');
     component.showDialog = true;
-    const viewChild = { onReplaceAllStatus: jest.fn() } as any;
+    const viewChild = { onReplaceStatus: jest.fn() } as any;
     component.child = viewChild;
     component.pasteFitting = [
       {
@@ -362,7 +357,7 @@ describe('ManageModeComponent', () => {
     expect(component.showDialog).toBe(false);
     expect(component.pasteFitting.every(x => x.isReplaceAll)).toBe(true);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith('replaceFittingUpdate', component.pasteFitting);
-    expect(component.child.onReplaceAllStatus).toHaveBeenCalled();
+    expect(component.child.onReplaceStatus).toHaveBeenCalled();
   });
 
   it('should handle storage event', () => {

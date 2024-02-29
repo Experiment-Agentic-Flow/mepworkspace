@@ -4,13 +4,10 @@
 
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
-export class PasteFittingInfo 
+export class PastedItemsInfo 
 {
     SrcSystemName: string;
     DestSystemName: string;
     SrcCategory:string
-    DestCategory:string
-    FittingItems:Item[]=[];
-    Replace:boolean;
-    ReplaceAll:boolean;
+    Items:Item[]=[];
 }

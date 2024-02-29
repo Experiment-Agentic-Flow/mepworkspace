@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -10,18 +14,13 @@ import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { QueryList } from '@angular/core';
 import { ManageModeDestPanelFrameComponent } from './manage-mode-dest-panel-frame.component';
-import { CopyPasteFittingStatusInfo } from '../../models/copy-paste-fitting-info';
-import fi from 'date-fns/locale/fi';
+import { DuplicateItemStatus } from '../../models/duplicate-items-status';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
-import { SystemCategories } from '../../models/system-categories';
-import { PasteFittingInfo } from '../../models/paste-fitting-info';
-import { tr } from 'date-fns/locale';
-import { select } from '@ngrx/store';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
   let facade: any;
-  let categoryScope: CategoryScopeComponent;
   const fittingItem1: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',    sizeRange: 'Test Size Range',
     serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',    id: '123',    isDefault: false,    image: '',
     isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',    unit: '',    spacing: '',    distFromFittings: '',
@@ -57,7 +56,7 @@ describe('ManageModePanelFrameComponent', () => {
       executePasteFittingAction: jest.fn(),
       getLocalStorageUpdateForCopiedFitting: jest.fn().mockReturnValue([]),
       checkClearanceType: jest.fn().mockReturnValue(false),
-      checkIfAlreadyExistsInDestination: jest.fn().mockReturnValue([]),
+      checkForDuplicateFittingsInDestination: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -231,60 +230,7 @@ describe('ManageModePanelFrameComponent', () => {
   });
   
   it('should filter out empty tooltip items', () => {
-    const fittingItem: Item = {
-      fittingType: '',
-      angle: null,
-      connectors: undefined,
-      displayPosition: 'Top',
-      manufacturer: 'Manufacturer1',
-      sizeRange: '1-2',
-      shape: 'Round',
-      lengthTooltip: '5',
-      serviceType: 'Type2',
-      serviceColor: 'Red',
-      leadLength: '3',
-      bendRadius: '1',
-      description: '',
-      id: '',
-      isDefault: false,
-      image: '',
-      isDisabled: false,
-      tooltipItems: [],
-      name: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: '',
-      specId: '',
-      defaultFor: '',
-      position: ''
-    };
   
-    const expectedTooltipItems: TooltipItem[] = [
-      { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
-      { header: 'Manufacturer', value: fittingItem.manufacturer, valueAsArray: [] },
-      { header: 'Sizes', value: fittingItem.sizeRange, valueAsArray: [] },
-      { header: 'Shape', value: fittingItem.shape, valueAsArray: [] },
-      { header: 'Length', value: fittingItem.lengthTooltip, valueAsArray: [] },
-      { header: 'Service Type', value: fittingItem.serviceType, valueAsArray: [] },
-      { header: 'Service Color', value: fittingItem.serviceColor, valueAsArray: [] },
-      { header: 'Lead Length', value: fittingItem.leadLength, valueAsArray: [] },
-    ]
 });
 
 it('should set default category and fitting list', (done) => {
@@ -323,15 +269,15 @@ it('should call updateSystemList and selectSystems when storage event key is in 
   });
 });
 it('should handle context menu item click', () => {
-  const mockEvent = {}; // Provide a mock event object here
   const mockFittings = [];
+  const event = { itemData: { text: 'Paste' } };
   jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(mockFittings);
   // Mock the necessary dependencies and their return values
   jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
   jest.spyOn(component, 'checkIfExists').mockImplementation();
   jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
   const emitSpy = jest.spyOn(component.pasteError, 'emit');
-  component.onContextMenuItemClick(mockEvent);
+  component.onContextMenuItemClick(event);
 
   expect(component.warningMsg).toBe('');
   expect(facade.getManageModeSourceState).toHaveBeenCalled();
@@ -342,14 +288,13 @@ it('should handle context menu item click', () => {
 });
 
 it('should emit paste error when validatePasteScenario returns false', () => {
-  const mockEvent = {}; // Provide a mock event object here
-
+  const event = { itemData: { text: 'Paste' } };
   // Mock the necessary dependencies and their return values
  jest.spyOn(component, 'validatePasteScenario').mockReturnValue(false);
   jest.spyOn(component, 'checkIfExists').mockImplementation();
   jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
   const emitSpy = jest.spyOn(component.pasteError, 'emit');
-  component.onContextMenuItemClick(mockEvent);
+  component.onContextMenuItemClick(event);
 
   expect(component.warningMsg).toBe('');
   expect(facade.getManageModeSourceState).toHaveBeenCalled();
@@ -359,30 +304,11 @@ it('should emit paste error when validatePasteScenario returns false', () => {
   expect(component.onPasteEventLogic).not.toHaveBeenCalled();
 });
 
-it('should not call onPasteEventLogic when ifExists is true', () => {
-  const mockEvent = {}; // Provide a mock event object here
-
-  // Mock the necessary dependencies and their return values
-  jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
-  jest.spyOn(component, 'checkIfExists').mockImplementation();
-  jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
-  const emitSpy = jest.spyOn(component.pasteError, 'emit');
-  component.ifExists = true;
-
-  component.onContextMenuItemClick(mockEvent);
-
-  expect(component.warningMsg).toBe('');
-  expect(facade.getManageModeSourceState).toHaveBeenCalled();
-  expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
-  expect(component.pasteError.emit).not.toHaveBeenCalled();
-  expect(component.checkIfExists).toHaveBeenCalled();
-  expect(component.onPasteEventLogic).not.toHaveBeenCalled();
-});
 
 it('should update local storage and call onPasteEventLogic if replaceFitting is not empty', () => {
   // Arrange
   
- const replaceFitting : CopyPasteFittingStatusInfo[]= [{
+ const replaceFitting : DuplicateItemStatus[]= [{
    fittingName: 'fitting1', srcSelectedSystem: 'system1', destSelectedSystem: 'category1',
    item: fittingItem1, isReplace: false, isReplaceAll: false, isCancel: false
   
@@ -394,10 +320,10 @@ it('should update local storage and call onPasteEventLogic if replaceFitting is 
   jest.spyOn(component, 'resetStyle').mockImplementation();
 
   // Act
-  component.onReplaceStatus();
+  component.onReplaceStatus(false);
 
   // Assert
-  expect(duplicateFittingUpdateSpy).toHaveBeenCalledWith('duplicateFittingUpdate', true);
+  expect(duplicateFittingUpdateSpy).toHaveBeenCalledWith('duplicateFittingUpdate', false);
   expect(getReplaceFittingUpdateSpy).toHaveBeenCalled();
   expect(onPasteEventLogicSpy).toHaveBeenCalledWith([replaceFitting]);
 });
@@ -409,7 +335,7 @@ it('should update local storage and not call onPasteEventLogic if replaceFitting
   const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
 
   // Act
-  component.onReplaceStatus();
+  component.onReplaceStatus(true);
 
   // Assert
   expect(duplicateFittingUpdateSpy).toHaveBeenCalledWith('duplicateFittingUpdate', true);
@@ -418,7 +344,7 @@ it('should update local storage and not call onPasteEventLogic if replaceFitting
 });
 
 it('should update local storage and call onPasteEventLogic if replaceFitting array is not empty', () => {
-  const replaceFitting : CopyPasteFittingStatusInfo[]= [{
+  const replaceFitting : DuplicateItemStatus[]= [{
     fittingName: 'fitting1', srcSelectedSystem: 'system1', destSelectedSystem: 'category1',
     item: fittingItem1, isReplace: false, isReplaceAll: false, isCancel: false
    
@@ -429,9 +355,9 @@ it('should update local storage and call onPasteEventLogic if replaceFitting arr
   jest.spyOn(component, 'resetStyle').mockImplementation();
   const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
 
-  component.onReplaceAllStatus();
+  component.onReplaceStatus(true);
 
-  expect(facade.updateLocalStorage).toHaveBeenCalledWith('duplicateFittingUpdate', false);
+  expect(facade.updateLocalStorage).toHaveBeenCalledWith('duplicateFittingUpdate', true);
   expect(onPasteEventLogicSpy).toHaveBeenCalledWith(replaceFitting);
 });
 
@@ -441,9 +367,9 @@ it('should update local storage and not call onPasteEventLogic if replaceFitting
   jest.spyOn(component, 'updateStatus').mockImplementation();
   const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
 
-  component.onReplaceAllStatus();
+  component.onReplaceStatus(true);
 
-  expect(facade.updateLocalStorage).toHaveBeenCalledWith('duplicateFittingUpdate', false);
+  expect(facade.updateLocalStorage).toHaveBeenCalledWith('duplicateFittingUpdate', true);
   expect(onPasteEventLogicSpy).not.toHaveBeenCalled();
 });
 
@@ -457,7 +383,7 @@ it('should remove fitting', () => {
 });
 
 it('should handle paste event logic', () => {
-  const event :CopyPasteFittingStatusInfo[] = [{destSelectedSystem: 'category1', fittingName: 'fitting1', isCancel: false, isReplace: false, isReplaceAll: false, item: fittingItem1, srcSelectedSystem: 'system1'}];
+  const event :DuplicateItemStatus[] = [{destSelectedSystem: 'category1', fittingName: 'fitting1', isCancel: false, isReplace: false, isReplaceAll: false, item: fittingItem1, srcSelectedSystem: 'system1'}];
   const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
   jest.spyOn(component, 'updateStatus').mockImplementation();
   jest.spyOn(component, 'resetStyle').mockImplementation();
@@ -467,13 +393,11 @@ it('should handle paste event logic', () => {
 });
 
 it('should update status', () => {
-  const status = 'testStatus';
   
   const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
-const fittingItem: Item[] = [fittingItem1];
-  component.updateStatus(fittingItem);
+  component.updateStatus();
 
-  expect(updateStatusSpy).toHaveBeenCalledWith(fittingItem);
+  expect(updateStatusSpy).toHaveBeenCalled();
 });
 
 it('should return true if selectedSystem is the same in destState and sourceState', () => {
@@ -491,7 +415,7 @@ it('should return false and set warningMsg if selectedCategory is different in d
   sourceState.selectedSystem = 'System1';
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
-  component.pasteInfo = new PasteFittingInfo();
+  component.pasteInfo = new PastedItemsInfo();
   component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType');
   jest.spyOn(component,"getSelectedInformation").mockReturnValue();
@@ -519,7 +443,7 @@ it('should call facade.checkClearanceType if the selectedCategory in sourceState
   sourceState.selectedSystem = 'System1';
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
-  component.pasteInfo = new PasteFittingInfo();
+  component.pasteInfo = new PastedItemsInfo();
   component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType').mockReturnValue([]);
 
@@ -535,7 +459,7 @@ it('should return true if facade.checkClearanceType returns true', () => {
   sourceState.selectedSystem = 'System1';
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
-  component.pasteInfo = new PasteFittingInfo();
+  component.pasteInfo = new PastedItemsInfo();
   component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType').mockReturnValue([]);
 
@@ -550,7 +474,7 @@ it('should return false and set warningMsg if facade.checkClearanceType returns 
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
 
-  component.pasteInfo = new PasteFittingInfo();
+  component.pasteInfo = new PastedItemsInfo();
   component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType');
  
@@ -579,75 +503,41 @@ it('should get selected information', () => {
   expect(component.pasteInfo.SrcSystemName).toEqual(testSrcSystemName);
   expect(component.pasteInfo.DestSystemName).toEqual(testDestSystemName);
   expect(component.pasteInfo.SrcCategory).toEqual(testSrcCategory);
-  expect(component.pasteInfo.DestCategory).toEqual(testDestCategory);
-  expect(component.pasteInfo.FittingItems).toEqual(testFItem);
+  expect(component.pasteInfo.Items).toEqual(testFItem);
 });
 
-it('should set the warning message and return false', () => {
-  // Arrange
-  const component = TestBed.inject(ManageModeDestPanelFrameComponent);
 
-  // Act
-  const result = component.IfNotCustomContent();
-
-  // Assert
-  expect(component.warningMsg).toBe('Fittings belongs to CustomContent Tab, Please paste in CustomContent Tab.');
-  expect(result).toBe(false);
-});
-
-it('should return false and set warning message', () => {
-  // Arrange
-  const sourceState: SysqueElectricalState = {    selectedSystem: 'System2',    selectedCategory: 'Category2',    systemList: [],    categoryList: [],    fittingList: [],
-    checkBoxConfigs: [],    isHangerNeeded: false,    isCableTrayClearanceNeeded: false,    showCategoryList: false,    showAddFittingBtn: false,    isCableTrayClearance: false,
-    onlyFittingProcess: false,    processingEnabled: undefined,    showNonStandard: undefined,    cableTrayNumberText: [],    projectName: '',    projectAndPanelName: [],    wirefillSpec: ''  };
-  const expectedWarningMsg =   "Fittings belongs to 'Category2' Tab, Please paste in 'Category2' Tab.";
-
-  // Act
-  const result = component.IfPasteInDifferentCategory(sourceState);
-
-  // Assert
-  expect(result).toBe(false);
-  expect(component.warningMsg).toBe(expectedWarningMsg);
-});
-
-it('should check if fitting already exists in destination', () => {
-  const replaceResponse :PasteFittingInfo[] = [ {
-    SrcSystemName: 'system1', DestSystemName: 'category1', SrcCategory: 'category1', DestCategory: 'category1', FittingItems: [fittingItem1],
-    Replace: false,
-    ReplaceAll: false
+ it('should check if fitting already exists in destination', () => {
+  const replaceResponse :PastedItemsInfo[] = [ {
+    SrcSystemName: 'system1', DestSystemName: 'category1', SrcCategory: 'category1', Items: [fittingItem1],
   }];
   component.sourceState = sourceState;
   component.sourceState.fittingList=[fittingItem1];
-  jest.spyOn(facade, 'checkIfAlreadyExistsInDestination').mockReturnValue(replaceResponse);
-  component.sourceState = sourceState;
-  component.pasteInfo = new PasteFittingInfo();
   const emitSpy = jest.spyOn(component.showDuplicateError, 'emit');
+  jest.spyOn(facade, 'checkForDuplicateFittingsInDestination').mockReturnValue(replaceResponse);
+  component.sourceState = sourceState;
+  component.pasteInfo = new PastedItemsInfo();
 
   component.checkIfExists();
 
-  expect(component.ifExists).toBe(true);
   expect(component.warningMsg).toBe("'Test Name' is already exists, do you want to replace?");
-  expect(component.showDuplicateError.emit).toHaveBeenCalledWith(replaceResponse);
+  expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
 });
 
-it('should not find existing fitting in destination', () => {
-  component.sourceState = sourceState;
-  component.sourceState.fittingList=[fittingItem1];
-  const replaceResponse :CopyPasteFittingStatusInfo[] = [{destSelectedSystem: 'category1', fittingName: 'fitting1', isCancel: false, isReplace: false, isReplaceAll: false, item: fittingItem1, srcSelectedSystem: 'system1'}];
-  jest.spyOn(facade, 'checkIfAlreadyExistsInDestination').mockReturnValue(replaceResponse);
+it('should remove fitting', () => {
 
-  const emitSpy = jest.spyOn(component.showDuplicateError, 'emit');
+  const removeFittingSpy = jest.spyOn(component, 'removeFitting');
 
-  component.checkIfExists();
+  component.removeFitting(fittingItem1);
 
-  expect(component.ifExists).toBe(true);
+  expect(removeFittingSpy).toHaveBeenCalledWith(fittingItem1);
 });
+
 it('should update status', () => {
-  const item: Item[] = [];
-
+  
   const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
-  component.updateStatus(item);
+  component.updateStatus();
 
  
   expect(updateLocalStorageSpy).toHaveBeenCalledWith('srcCopiedFitting', []);

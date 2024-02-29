@@ -3,20 +3,12 @@
  */
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
-import {
-  IPanelDataFacade,
-  PANEL_DATA_FACADE_TOKEN,
-} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
-import {
-  IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN,
-} from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import {  IPanelDataFacade,  PANEL_DATA_FACADE_TOKEN,} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import {  IToolbeltFacade,  TOOLBELT_FACADE_TOKEN,} from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
-import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SelectedPanelDataItems } from '../../../models/selected-panelData-items';
-import { select } from '@ngrx/store';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
@@ -130,14 +122,14 @@ export class ApplyPanelDataComponent implements OnInit {
       const response = JSON.parse(event.newValue);
       if (response == PanelCircuitDataReturnCodes.Error) {
         this.showSysqueAlert(
-          'Connection to the internet is not detected and is required.Please Connect to the internet and Try Again.',
+         GlobalConstants.InternetConnectionError,
           AlertType.Error
         );
       } else if (response == PanelCircuitDataReturnCodes.NoSelection) {
-        this.showSysqueAlert('Please Select Fittings to Apply Panel/Circuit Data.', AlertType.Warning);
+        this.showSysqueAlert(GlobalConstants.SelectFittingToApply, AlertType.Warning);
       }
       else if (response == PanelCircuitDataReturnCodes.Success) {
-        this.showSysqueAlert('Panel/Circuit Data successfully applied.', AlertType.Success);
+        this.showSysqueAlert(GlobalConstants.SuccessfullyApplied, AlertType.Success);
         setTimeout(() => {
         this.closeWindow();
         }, 4000);
