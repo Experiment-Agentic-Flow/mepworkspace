@@ -53,7 +53,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isUkLicense: boolean;
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   region: Region;
-  laborUnitsReadOnly = false;
   currentLaborUnit: LaborUnits;
   currentMeasuringUnit: string;
   isMechanicalNA: boolean;
@@ -269,13 +268,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  setLaborUnitsReadOnly() {
-    this.laborUnitsReadOnly = this.isNECAFeatureFlag && !this.isNewEstimate && this.isNECALabor(this.estimateViewModel.laborUnits);
-  }
-
   onShowing() {
-    this.setLaborUnitsReadOnly();
-
     this.selectedProjectId = this.projectId;
     this.isProjectRequired =
       this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId !== NO_PROJECT));
