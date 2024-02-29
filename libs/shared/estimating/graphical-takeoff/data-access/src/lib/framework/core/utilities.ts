@@ -31,6 +31,7 @@ import Connection from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 import { ObjectUtils } from './utilities.object';
+import { LocalizationUtilities } from './localization-utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -45,7 +46,8 @@ export default class Utilities implements OnDestroy {
     private connection: Connection,
     private decoration: Decoration,
     private activeCanvasService: ActiveCanvasService,
-    private stateService: StateService
+    private stateService: StateService,
+    private localizationUtilities: LocalizationUtilities
   ) {
     this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
       Utilities.borderOverride = setting?.showOutline
@@ -558,25 +560,27 @@ export default class Utilities implements OnDestroy {
     return Promise.all(promises);
   }
 
-  static displayAreaAndPerimeter(object: any) {
-    this.clearCanvasTextObjects();
-
+  displayAreaAndPerimeter(object: any) {
+    Utilities.clearCanvasTextObjects();
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
       if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
+          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
+
           ActiveCanvas.circleAreaText.set({
             left: object.left,
             top: object.top,
-            text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.area + ': ' + objectAreaFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
         }
 
         if (!!object.length) {
+          const objectLengthFormatted = this.localizationUtilities.localizeNumber(object.length);
           ActiveCanvas.circleLengthText.set({
             left: object.left,
             top: object.top + 25,
-            text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.perimeter + ': ' + objectLengthFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.circleLengthText);
         }
@@ -586,19 +590,21 @@ export default class Utilities implements OnDestroy {
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
       if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
+          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
           ActiveCanvas.rectangleAreaText.set({
             left: object.left,
             top: object.top,
-            text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.area + ': ' + objectAreaFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
         }
 
         if (!!object.length) {
+          const objectLengthFormatted = this.localizationUtilities.localizeNumber(object.length);
           ActiveCanvas.rectangleLengthText.set({
             left: object.left,
             top: object.top + 25,
-            text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.perimeter + ': ' + objectLengthFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
         }
@@ -646,8 +652,10 @@ export default class Utilities implements OnDestroy {
     if (obj.type === 'line') {
       const isDimensionLine = obj.groupType === 'dimensionLine';
       if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
-        if (!obj.decorations) {
-          const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
+        debugger;
+        if (!obj.decorations) { 
+          const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
+          const lengthText = !obj.isIsometric ? objectLengthFormatted : obj.isoText;
           const lengthTextObj = this.decoration.drawLengthText(lengthText, { groupType: obj.groupType });
           this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }
