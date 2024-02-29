@@ -13,7 +13,7 @@ export class AssemblyLibrarySearchAdapterFactory {
     private translocoService: TranslocoService
   ) {}
 
-  createAdapter(rootFolderPath: string) {
+  createAdapter(rootFolderPath: string | string[]) {
     const adapter = new AssemblyLibrarySearchAdapter(
       this.assemblyLibrarySearchService,
       this.toastService,
