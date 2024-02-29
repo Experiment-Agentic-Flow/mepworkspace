@@ -18,27 +18,34 @@ namespace sxui_e2e.Pages
     private By _breadcrumbProjectName = By.Id("projectName");
     private By _buttonAddItems = By.Id("bomOpenSearchPage");
     private By _buttonClose = By.Id("modalCancel");
-    private By _buttonCopyItems = By.Id("copyItems");
+    private By _buttonCopyItems = By.Id("copyText");
     private By _buttonCreateQuote = By.Id("bomOpenQuotePage");
     private By _buttonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _buttonGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _buttonOrder = By.Id("bomOpenOrderPage");
+    private By _byToastSuccess = By.CssSelector(".dx-toast-success");
     private By _checkbox = By.CssSelector(".dx-checkbox-icon");
     private By _checkboxChecked = By.CssSelector(".dx-checkbox-checked");
     private By _columnGrouping = By.Id("columnGroupingContainer");
     private By _itemsSelected = By.Id("showItemsSelected");
-    private By _kebabMenu = By.Id("kebabMenu");
+    private By _kebabMenu = By.Id("moreActionsBtn");
     private By _modalButtonYesDelete = By.Id("modalSubmit");
     private By _numberOfOrders = By.CssSelector("[data-test-field='orders']");
     private By _scrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _statusBackground = By.CssSelector(".status-background");
+    private By _tabParent = By.CssSelector("modus-tabs");
     private By _updatingPricingPopup = By.Id("updatingPricing");
 
     #endregion Locators
 
     #region Modal Copy BOM Items locators
 
-    private By _modalButtonCopyItemsToBOMs = By.Id("");
+    private By _modalBomDescription = By.Id("bomDescription");
+    private By _modalBomName = By.Id("bomName");
+    private By _modalButtonCopyItemsToBOMs = By.Id("copyBtn");
+    private By _modalCheckbox = By.CssSelector("#allBomsGrid .dx-checkbox-icon");
+    private By _modalCreateBOMButton = By.Id("createBtn");
+    private By _modalTabCreateNew = By.Id("createNewTab");
 
     #endregion Modal Copy BOM Items locators
 
@@ -67,9 +74,15 @@ namespace sxui_e2e.Pages
 
     public void ClickCloseButton() => ActionsHelper.Click(_buttonClose);
 
+    public void ClickCopyBomItemsCheckbox() => ActionsHelper.Click(_modalCheckbox);
+
     public void ClickCopyItemsToAnotherBomButton() => ActionsHelper.Click(_buttonCopyItems);
 
     public void ClickCopyItemsToBOMsButton() => ActionsHelper.Click(_modalButtonCopyItemsToBOMs);
+
+    public void ClickCreateBOMButton() => ActionsHelper.Click(_modalCreateBOMButton);
+
+    public void ClickCreateNewTab() => ActionsHelper.ClickShadowRoot(_tabParent, _modalTabCreateNew);
 
     public void ClickCreateQuoteButton() => ActionsHelper.Click(_buttonCreateQuote);
 
@@ -80,6 +93,10 @@ namespace sxui_e2e.Pages
     public void ClickOrderButton() => ActionsHelper.Click(_buttonOrder);
 
     public void ClickYesDeleteButton() => ActionsHelper.Click(_modalButtonYesDelete);
+
+    public void EnterBomName(string name) => ActionsHelper.SendKeys(_modalBomName, name);
+
+    public void EnterDescription(string description) => ActionsHelper.SendKeys(_modalBomDescription, description);
 
     public void MoveScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_scrollbar, coords);
 
@@ -134,6 +151,10 @@ namespace sxui_e2e.Pages
     public void WaitUntilManufacturerVisible() => WaitHelper.WaitUntilElementIsVisible(_gridManufacturerName);
 
     public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_statusBackground);
+
+    public void WaitUntilToastInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastSuccess);
+
+    public void WaitUntilToastVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastSuccess);
 
     public void WaitUntilUpdatingPricingPopupInvisible() => WaitHelper.WaitUntilElementIsInvisible(_updatingPricingPopup);
 
