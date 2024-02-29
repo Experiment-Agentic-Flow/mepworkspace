@@ -15,6 +15,7 @@
     "systems": "Systèmes",
     "closeoutInfo": "Informations sur les offres",
     "laborUnits": "Unités de main d'œuvre",
+    "disabledLaborUnitsTooltip": "Les unités de main d'œuvre d'une estimation ne peuvent actuellement pas être modifiées",
     "deleteEstimate": "Supprimer l'offre",
     "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
     "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
