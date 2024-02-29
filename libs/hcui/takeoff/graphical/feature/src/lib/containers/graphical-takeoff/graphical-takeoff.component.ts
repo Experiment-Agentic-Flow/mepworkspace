@@ -398,20 +398,29 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private handleDrawingChanged() {
     this.stateService.selectedDrawing$
-      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
-      .subscribe((selectedDrawing) => {
+      .pipe(
+        distinctUntilChanged(),
+        takeUntil(this.unsubscribe$),
+        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$)
+      )
+      .subscribe(([selectedDrawing, isTakeoffPanelOpen]) => {
+        if (isTakeoffPanelOpen) {
+          this.takeoffPanelFacade.takeoffPanelCancelled();
+        }
+
         this.activeDrawing = selectedDrawing;
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
-        if (
-          !this.isScaleSet &&
-          this.activeDrawing.isDigitalDrawing &&
-          this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail
-        ) {
-          this.onTakeOffToolbarAuditTrail();
-          this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
-          this.activeToolbarItem = ToolbarOptions.AuditTrail;
+
+        if (this.isScaleSet || !selectedDrawing.isDigitalDrawing) {
+          if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
+            this.onTakeOffToolbarAuditTrail();
+            this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+            this.activeToolbarItem = ToolbarOptions.AuditTrail;
+          }
+          this.openAndEnableBottomPanel();
+        } else {
+          this.closeAndDisableBottomPanel();
         }
-        this.takeoffPanelFacade.takeoffPanelCancelled();
       });
   }
 
@@ -611,6 +620,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   openAndEnableBottomPanel() {
+    if (!this.isScaleSet && this.activeDrawing.isDigitalDrawing) {
+      return;
+    }
     this.disableBottomPanel$.next(false);
     this.isBottomPanelOpen = true;
     this.expandBottomPanel();
