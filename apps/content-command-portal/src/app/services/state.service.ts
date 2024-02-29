@@ -8,6 +8,8 @@ export class StateService {
   public isAuthenticated$: Observable<boolean>;
 
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
+  private readonly accessTokenBehaviorSubject = new BehaviorSubject<string>(null);
+  private readonly idTokenBehaviorSubject = new BehaviorSubject<string>(null);
 
   constructor()
   {
@@ -20,5 +22,15 @@ export class StateService {
 
   public setIsAuthenticated(isAuthenticated: boolean) {
     this.subjectIsAuthenticated.next(isAuthenticated);
+  }
+
+  // emits a new value to the accessTokenBehaviorSubject!
+  public setAccessToken(accessToken: string) {
+    this.accessTokenBehaviorSubject.next(accessToken);
+  }
+
+  // emits a new value to the idTokenBehaviorSubject!
+  public setIdToken(idToken: string) {
+    this.idTokenBehaviorSubject.next(idToken);
   }
 }

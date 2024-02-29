@@ -7,15 +7,11 @@ import { LoginComponent } from './login/login.component';
 import { HttpClientModule } from '@angular/common/http';
 import { DataSharingConfig, DataSharingModule, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 import { AppRoutingModule } from './app-routing.module';
-
+import { AuthenticationHeaderComponent } from './authentication-header/authentication-header.component';
 
 @NgModule({
-  declarations: [AppComponent, NxWelcomeComponent, LoginComponent],
-  imports: [
-    HttpClientModule,
-    BrowserModule,
-    AppRoutingModule,
-  ],
+  declarations: [AppComponent, NxWelcomeComponent, LoginComponent, AuthenticationHeaderComponent],
+  imports: [HttpClientModule, BrowserModule, AppRoutingModule],
   providers: [ProfilesService, DataSharingConfig],
   bootstrap: [AppComponent],
 })

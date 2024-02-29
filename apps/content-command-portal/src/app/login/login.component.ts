@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { IdentityService } from '../../../src/app/services/identity.service';
 import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 import { StateService } from '../../../src/app/services/state.service';
+import { AuthExchangeResponseModel } from '../models/auth-exchange-response-model.model';
 
 @Component({
   selector: 'app-login',
@@ -13,6 +14,7 @@ import { StateService } from '../../../src/app/services/state.service';
   styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
+  // an array of subscriptions (mainly authCodeExachange stuff) we will use to unsubscribe from later
   public subscriptions: Subscription[] = [];
 
   constructor(
@@ -24,17 +26,13 @@ export class LoginComponent implements OnInit {
   ) { var temp = route; }
 
   ngOnInit(): void {
-    // if (this.stateService.isAuthenticated) {
-    //   console.log('redirecting?');
-    //   console.log(this.stateService.isAuthenticated);
-    //   this.router.navigateByUrl(location.origin);
-    // }
+    let authCode = '';
     this.route.queryParams.subscribe(params => {
       console.log('params', params)
       if('code' in params) {
+        authCode = params['code'];
         console.log('code in params');
         this.stateService.setIsAuthenticated(true);
-        console.log(this.stateService.isAuthenticated);
         this.router.navigateByUrl('/');
       }
       else {
@@ -42,6 +40,23 @@ export class LoginComponent implements OnInit {
         this.router.navigateByUrl('/');
       }
     });
+
+    this.initSubscriptions(authCode);
+  }
+
+  // this function exchanges the authcode and subscribes to certain values returned
+  // this is to store the user's access token and id token in the state service so we
+  // can display the name, set permissions, and other things
+  public async initSubscriptions(authCode: string): Promise<void> {
+    console.log('atthempting to exchange authCode', authCode, ' for access token and id token');
+    this.subscriptions.push(
+      this.identityService.exchangeAuthCode(authCode).subscribe(
+        async (response: AuthExchangeResponseModel) => {
+          this.stateService.setAccessToken(response.accessToken);
+          this.stateService.setIdToken(response.idToken);
+          await this.identityService.setUser(response);
+        }
+    ));
   }
 }
 
