@@ -194,7 +194,6 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsTillNECADifficultTakeOffWithoutDrawings()
     {
-      _userSettingsHelper.UpdateMCAAToken();
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -204,7 +203,6 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsTillNECAVeryDifficultTakeOffWithoutDrawings()
     {
-      _userSettingsHelper.UpdateMCAAToken();
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
