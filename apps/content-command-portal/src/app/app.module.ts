@@ -15,10 +15,9 @@ import { AuthenticationHeaderComponent } from './authentication-header/authentic
     NxWelcomeComponent,
     LoginComponent,
     AuthenticationHeaderComponent,
-    AuthenticationHeaderComponent,
   ],
   imports: [HttpClientModule, BrowserModule, AppRoutingModule],
-  providers: [ProfilesService, DataSharingConfig],
+  providers: [ProfilesService, DataSharingConfig, RouterModule],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

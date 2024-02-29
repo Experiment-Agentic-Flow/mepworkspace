@@ -12,13 +12,10 @@ import { AuthenticationHeaderComponent } from './authentication-header/authentic
 export class AppComponent implements OnInit {
   title = 'content-command-portal';
   ngOnInit(): void {
-
   }
 
   constructor(
     public stateService: StateService,
     public identityService: IdentityService,
   ) { }
-
-
 }
