@@ -947,7 +947,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (command.command === COMMAND.addImage) {
       this.isEstimateLinkedToProject
         ? (this.isOpenFilesBrowser = true)
-        : this.sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup(true);
+        : this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
       return;
     }
 
@@ -1080,7 +1080,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCloseAddImageNoProjectPopup() {
-    this.sharedGraphicalTakeoffFacade.toggleAddImageWithoutConnectPopup(false);
+    this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(false);
   }
 
   closeFilterAndViewsPanel() {
