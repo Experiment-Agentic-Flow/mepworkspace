@@ -16,6 +16,7 @@
         "noMatch": "No Match",
         "alt": "Alt",
         "noData": "No data",
+        "dateFormat": "MM/dd/yyyy",
         "jobs": "Jobs",
         "export": "Export",
         "import": "Import",
@@ -76,6 +77,7 @@
         "cancelImport": "Import Cancelled",
         "importSuccess": "File Import Successful.",
         "for": "For",
-        "addItem":"Add Item"
+        "addItem":"Add Item",
+        "loadJobsError": "Failed to load jobs"
     }
 }

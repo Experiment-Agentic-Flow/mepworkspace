@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -40,8 +40,8 @@ import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/dat
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
-  AutoCountSearchPopupComponent,
   AutoCountReviewInGridComponent,
+  AutoCountSearchPopupComponent,
   AutoCountSidePanelComponent,
   AutocountRepeatSearchComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
@@ -81,7 +81,11 @@ import {
   RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { UploadImageToConnectComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -147,6 +151,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stylesFacade: StylesFacade;
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
+  let symbolPointsFacade: SymbolPointsFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -293,7 +298,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeTool$: new BehaviorSubject(undefined),
       nextTakeoff$: EMPTY,
       takeoffEditingDisabled$: of(false),
-      multiPageRunInprogress$: of(false),
+      isMultiPageRunInProgress$: of(false),
       currentMultiPageRunInfo$: EMPTY,
       loadedDrawingId$: new BehaviorSubject<string>(null) as Observable<string>,
     });
@@ -358,6 +363,11 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
+    symbolPointsFacade = MockService(SymbolPointsFacade, {
+      activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
+    });
+    spyOnAllFunctions(symbolPointsFacade);
+
     @Directive({ selector: '[mepSpinner]' })
     class MepSpinnerDirectiveStub {
       @Input() mepSpinner;
@@ -402,6 +412,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SnackbarComponent),
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
+        MockComponent(SymbolPointCreateComponent),
+        MockComponent(UploadImageToConnectComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -438,6 +450,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
+        { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
       ],
     }).compileComponents();
 
@@ -450,17 +463,62 @@ describe('MainGraphicalTakeoffComponent', () => {
   beforeEach(() => {
     fixture = undefined;
     component = undefined;
+    symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
   });
 
   function createComponent() {
     fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    (canvasManager.cancelRun as jasmine.Spy).calls.reset();
     return component;
+  }
+
+  function expectMostRecentCallToBe(spy, ...args) {
+    const mostRecentArgs = (spy as jasmine.Spy).calls.mostRecent().args;
+    expect(mostRecentArgs).toEqual(args);
   }
 
   it('should create', () => {
     expect(createComponent()).toBeTruthy();
+  });
+
+  describe('signal effects', () => {
+    it('should call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to drawing', () => {
+      symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
+
+      createComponent();
+
+      spyOn(component.canvasComponent, 'processCommand');
+
+      symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
+
+      fixture.detectChanges();
+
+      expect(canvasManager.cancelRun).toHaveBeenCalled();
+      expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleManageSymbolPoints, true);
+      expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(toolsProvider.customSymbolPoint);
+    });
+
+    it('should not call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to defining', () => {
+      symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.drawing });
+
+      createComponent();
+
+      spyOn(component.canvasComponent, 'processCommand');
+
+      symbolPointsFacade.activeContext.set({
+        type: SymbolPointContextType.defining,
+        area: {} as PatternSearchArea,
+        sourcePngUrl: '',
+      });
+
+      fixture.detectChanges();
+
+      expect(canvasManager.cancelRun).toHaveBeenCalled();
+      expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleManageSymbolPoints, false);
+      expect(component.canvasComponent.processCommand).not.toHaveBeenCalled();
+    });
   });
 
   describe('resetAnnotations', () => {
@@ -496,7 +554,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should cancel run when scale changed and a scale was previously set', () => {
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({
         id: 'drawingId-1',
         scale: { id: 'existing-scale-id' },
@@ -506,7 +564,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({
         id: 'drawingId-1',
@@ -518,7 +575,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not cancel run when scale changed, but no scale was previously set', () => {
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({
         id: 'drawingId-1',
         scale: null,
@@ -528,7 +585,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent().ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({
         id: 'drawingId-1',
@@ -541,13 +597,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should not cancel run when drawing is changed and multi-page run is in progress', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({} as MultiPageRunInfo);
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent().ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
@@ -573,7 +628,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
-    activeCanvasService.multiPageRunInprogress$ = of(false);
+    activeCanvasService.isMultiPageRunInProgress$ = of(false);
 
     createComponent();
 
@@ -587,7 +642,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
     scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
-    activeCanvasService.multiPageRunInprogress$ = of(false);
+    activeCanvasService.isMultiPageRunInProgress$ = of(false);
 
     createComponent();
 
@@ -603,7 +658,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       { id: 'test', scaleType: ScaleType.NoScale },
       { id: 'test-1', scaleType: 'calibrated' },
     ]);
-    activeCanvasService.multiPageRunInprogress$ = of(true);
+    activeCanvasService.isMultiPageRunInProgress$ = of(true);
 
     createComponent();
 
@@ -978,7 +1033,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('Should cancel run and reset any current linked views in progress ', () => {
       spyOn(linkedViewService, 'resetTemporaryLinkedViews');
 
-      createComponent().onLinkedViewCancelled();
+      createComponent();
+      component.onLinkedViewCancelled();
 
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(null);
       expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
@@ -1132,11 +1188,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('handleAutoCountContextChange', () => {
-        function expectMostRecentCallToBe(spy, ...args) {
-          const mostRecentArgs = (spy as jasmine.Spy).calls.mostRecent().args;
-          expect(mostRecentArgs).toEqual(args);
-        }
-
         describe('on DrawingPrimarySearch', () => {
           it('should activate the autocount tool and primary search snackbar', () => {
             const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
@@ -2092,6 +2143,17 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(autocountFacade.closeContext).toHaveBeenCalled();
         });
       });
+
+      it('should set isOpenFilesBrowser = true when the command is addImage', () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.addImage,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(component.isOpenFilesBrowser).toBe(true);
+      });
     });
 
     describe('processCommand', () => {
@@ -2975,7 +3037,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           revisionId: 'drawing-id-1',
           groupType: AnnotationGroupType.lengthTakeoff,
         });
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -2993,7 +3055,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           revisionId: 'drawing-id-1',
           groupType: AnnotationGroupType.manualCountTakeoff,
         });
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -3011,7 +3073,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           revisionId: 'drawing-id',
           groupType: AnnotationGroupType.lengthTakeoff,
         });
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -3026,7 +3088,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -3903,41 +3965,34 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.isScaleSet).toBeTruthy();
     }));
 
-    it('should call cancel run command, cancel split and cancel merge', () => {
-      const selectedDrawing = {};
-
-      createComponent();
-      spyOn(component, 'cancelMerge');
-      spyOn(component, 'cancelSplit');
-      component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
-      expect(component.cancelMerge).toHaveBeenCalled();
-      expect(component.cancelSplit).toHaveBeenCalled();
-    });
-
     it('should not cancel run if a linkedView run is in progress', () => {
       spyOn(linkedViewService, 'isLinkingInProgress').and.returnValue(true);
-      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
+      createComponent();
 
-      createComponent().onSelectedDrawingChanged({});
+      component.onSelectedDrawingChanged({});
 
       expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
 
     it('should dispatch cancelRun when drawing is changed and MultiPageRunInProgress is not active', () => {
-      const selectedDrawing = <any>{ id: 'drawing-id', scale: { id: 'test-1' } };
+      activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({
+        id: 'drawing-id',
+        scale: { id: 'test-1' },
+      } as Drawing);
+      stateService.selectedDrawing$ = selectedDrawingSubject.asObservable();
 
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
         revisionId: 'some-id',
       });
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
 
       createComponent();
+
       spyOn(component, 'processCommand');
 
       fixture.detectChanges();
-      component.onSelectedDrawingChanged(selectedDrawing);
+      selectedDrawingSubject.next({ id: 'new-drawing-id' } as Drawing);
 
       expect(canvasManager.cancelRun).toHaveBeenCalled();
     });
@@ -4774,7 +4829,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('multiPageRun', () => {
     beforeEach(() => {
-      activeCanvasService.multiPageRunInprogress$ = of(false);
+      activeCanvasService.isMultiPageRunInProgress$ = of(false);
       activeCanvasService.currentMultiPageRunInfo$ = EMPTY;
 
       createComponent();

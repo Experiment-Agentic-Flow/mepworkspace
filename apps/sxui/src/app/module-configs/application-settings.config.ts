@@ -4,4 +4,5 @@ import { environment } from '../../environments/environment';
 export const applicationSettingsConfig: ApplicationSettingsConfig = {
   applicationSettingsURI: environment.applicationSettingsURI,
   applicationHome: environment.applicationHome,
+  regionKeys: ['UK', 'US', 'CA'],
 };

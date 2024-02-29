@@ -76,11 +76,11 @@ describe('Estimates Reducer', () => {
       );
 
       const oldState = {
-         ...initialState,
-         loadedEstimates: [
-          estimate
-        ]
-      };
+        ...initialState,
+        loadedEstimates: [
+         estimate
+       ]
+     };
 
       delete oldState.allEstimatesInfo;
 
@@ -126,11 +126,13 @@ describe('Estimates Reducer', () => {
       const estimates = [
         createEstimatesInfo(
           'PRODUCT-AAA',
-          'name'
+          'name',
+          'projectId'
         ),
         createEstimatesInfo(
           'PRODUCT-BBB',
-          'name'
+          'name',
+          'projectId'
         ),
       ];
 
@@ -669,13 +671,13 @@ describe('Estimates Reducer', () => {
         { id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour },
       ],
       allEstimatesInfo: [
-        { id: 'id1', name: 'estimate1' },
-        { id: 'id2', name: 'estimate2' },
+        { id: 'id1', name: 'estimate1', projectId: 'project-id' },
+        { id: 'id2', name: 'estimate2', projectId: 'project-id' },
       ],
     };
 
     const oldEstimates = [{ id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour }];
-    const oldEstimatesInfo = [{ id: 'id2', name: 'estimate2' }];
+    const oldEstimatesInfo = [{ id: 'id2', name: 'estimate2', projectId: 'project-id' }];
 
     const result = reducer(<any>state, EstimateActions.deleteEstimateSuccess({ id: 'id1' }));
 

@@ -178,6 +178,8 @@
     <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
   </dx-popup>
 
+  <mep-symbol-point-create> </mep-symbol-point-create>
+
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
     <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
   </div>
@@ -467,3 +469,15 @@
     {{ t('toast.autoTakeoffReviewOnDrawingPart2') }}
   </mep-feature-snackbar>
 </ng-container>
+
+<mep-snackbar
+  *ngIf="snackbarService.manageSymbolPointsConfig"
+  (snackbarCancel)="onManageSymbolPointsCancelled()"
+  [config]="snackbarService.manageSymbolPointsConfig"
+></mep-snackbar>
+
+<mep-upload-image-to-connect
+  [(isOpenFilesBrowser)]="isOpenFilesBrowser"
+  (onCloseFilesBrowser)="isOpenFilesBrowser = false"
+  (onImageUploaded)="onImageUploadedToConnect($event)"
+></mep-upload-image-to-connect>

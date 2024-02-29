@@ -16,7 +16,7 @@ describe('TooltipItemInfo', () => {
           isDefault: false,
           displayPosition: 'Position',
           image: '',
-          isEnabled: false,
+          isDisabled: false,
           tooltipItems: [],
           name: '',
           fittingType: 'Fitting type',
@@ -48,7 +48,10 @@ describe('TooltipItemInfo', () => {
           isHanger: '',
           isSysQueConnectOn: false,
           offSetType: '',
-          bendType: ''
+          bendType: '',
+          specId: "",
+          defaultFor: "",
+          position: ""
         };
     
         const result: TooltipItem[] = tooltipItemInfo.getTooltipItemInfo(item);

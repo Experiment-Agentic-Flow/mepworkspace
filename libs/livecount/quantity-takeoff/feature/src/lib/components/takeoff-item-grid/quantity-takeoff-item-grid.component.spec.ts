@@ -1,28 +1,28 @@
-import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
-import { MockComponent, MockService } from 'ng-mocks';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { EMPTY, Observable, of } from 'rxjs';
-import { provideMockStore } from '@ngrx/store/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { StateService } from '../../application-services/state.service';
-import { By } from '@angular/platform-browser';
+import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Router, ActivatedRoute } from '@angular/router';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
+import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -86,7 +86,7 @@ describe('TakeoffItemGridComponent', () => {
     selectedView$: EMPTY,
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
-
+    model3DProperties$: EMPTY,
     deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
     getAllMepGridViews: () => {},
     saveMepGridView: () => {},
@@ -102,16 +102,16 @@ describe('TakeoffItemGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        NgSelectModule, 
+        NgSelectModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        }), 
+          },
+        }),
         TranslocoLocaleModule,
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -147,10 +147,11 @@ describe('TakeoffItemGridComponent', () => {
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
     stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
-
+    stateService.model3DProperties$ = of(['property1,prop', 'property2,prop']);
     const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
       dataField: 'itemDescription',
+      name: 'itemDescription',
       caption: 'Item Description',
       allowEditing: true,
       allowSorting: true,
@@ -160,6 +161,7 @@ describe('TakeoffItemGridComponent', () => {
 
     takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
       dataField: 'itemType',
+      name: 'itemType',
       caption: 'Item Type',
       allowSorting: true,
       cssClass: 'item-type-class',
@@ -168,6 +170,7 @@ describe('TakeoffItemGridComponent', () => {
 
     takeoffItemGridColumnDefinition['origin'] = createColumnOptions({
       dataField: 'origin',
+      name: 'origin',
       caption: 'Origin',
       allowSorting: true,
       width: '30%',
@@ -197,6 +200,7 @@ describe('TakeoffItemGridComponent', () => {
         getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
           { name: 'itemDescription', caption: 'Item Description' },
           { name: 'itemType', caption: 'Item Type', groupIndex: 0 },
+          { name: 'propertyName,pset', caption: 'propertyName', groupIndex: 1 },
         ]),
       },
       _setOption: jasmine.createSpy('_setOption'),
@@ -568,6 +572,7 @@ describe('TakeoffItemGridComponent', () => {
           getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
             { name: 'itemDescription', caption: 'Item Description' },
             { name: 'itemType', caption: 'Item Type' },
+            { name: 'propertyName,pset', caption: 'propertyName' },
           ]),
         },
       };
@@ -956,7 +961,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(view.id, 'Value', {
       gridConfig: expectedGridState,
       isDefaultView: true,
-      groupInfo: ['itemType']
+      groupInfo: ['itemType'],
     });
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
     expect(component.currentGridStateInfo).toEqual(expectedGridState);
@@ -1134,7 +1139,7 @@ describe('TakeoffItemGridComponent', () => {
     const columnName = 'itemType';
     component.groupKeys = [columnName];
     component.hiddenColumnsList = [{ name: 'origin', caption: 'Origin' }];
-    
+
     const onGroupingAppliedEmitSpy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -1174,47 +1179,86 @@ describe('TakeoffItemGridComponent', () => {
 
       expect(spy).not.toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
       expect(setGridEditedSpy).not.toHaveBeenCalledWith(true);
+    });
+    it('should apply the hidden and visible columns settings for 3D Model properties on Apply changes', () => {
+      createComponent();
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
 
-      component.onApplyChanges({ visibleList: [{ name: 'count', caption: 'count' }] });
+      const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
+      let spy = spyOn(component.viewGroupingAndHiddenColumnInfo, 'emit');
+      component.hiddenColumnsList = undefined;
+      component.onApplyChanges({
+        visibleList: [
+          { name: 'itemDescription', caption: 'Item Description' },
+          { name: 'propertyName,pset', caption: 'propertyName,pset' },
+        ],
+      });
 
       expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: [] });
       expect(setGridEditedSpy).toHaveBeenCalledWith(true);
-
-      component.hiddenColumnsList = [{ name: 'itemType', caption: 'Item Type' }];
-      component.isGroupingApplied  = true;
-      let updateListSpy = spyOn(component, 'updateVisibleAndHiddenList');
-      component.onApplyChanges({ visibleList: [{ name: 'count', caption: 'count' }] });
-
-      expect(spy).toHaveBeenCalledWith({ groupInfo: undefined, hiddenColumnInfo: ['itemType'] });
-      expect(setGridEditedSpy).toHaveBeenCalledWith(true);
-      expect(updateListSpy).toHaveBeenCalled();
     });
   });
 
-    it('should update the hidden and visible columns settings on panel close', () => {
-      createComponent();
-      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+  it('should update the hidden and visible columns settings on panel close', () => {
+    createComponent();
+    expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
 
-      const getVisibleSpy = spyOn(component, 'getVisibleColumnsList');
-      const getHiddenSpy = spyOn(component, 'getHiddenColumnsList');
+    const getVisibleSpy = spyOn(component, 'getVisibleColumnsList');
+    const getHiddenSpy = spyOn(component, 'getHiddenColumnsList');
 
-      component.updateVisibleAndHiddenList();
-      expect(getVisibleSpy).toHaveBeenCalled();
-      expect(getHiddenSpy).toHaveBeenCalled();
-    });
+    component.updateVisibleAndHiddenList();
+    expect(getVisibleSpy).toHaveBeenCalled();
+    expect(getHiddenSpy).toHaveBeenCalled();
+  });
 
-    it('should update the hidden column list in ascending order', () => {
-      createComponent();
-      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+  it('should update the hidden column list in ascending order', () => {
+    createComponent();
+    expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
 
-      component.gridOptions.columns = [{ name: 'itemDescription', caption: 'Item Description' }, { name: 'width', caption: 'width' }, { name: 'count', caption: 'count' }];
+    component.gridOptions.columns = [
+      { name: 'itemDescription', caption: 'Item Description' },
+      { name: 'width', caption: 'width' },
+      { name: 'count', caption: 'count' },
+    ];
 
-      component.visibleColumnsList = [{ name: 'itemDescription', caption: 'Item Description' }];
-      component.columnsToShow = ['width','count' ];
+    component.visibleColumnsList = [{ name: 'itemDescription', caption: 'Item Description' }];
+    component.columnsToShow = ['width', 'count'];
 
-      component.getHiddenColumnsList();
-      expect(component.hiddenColumnsList).not.toEqual([ { name: 'width', caption: 'width' }, { name: 'count', caption: 'count' }]);
-      expect(component.hiddenColumnsList).toEqual([{ name: 'count', caption: 'count' }, { name: 'width', caption: 'width' }]);
-    });
+    component.getHiddenColumnsList();
+    expect(component.hiddenColumnsList).not.toEqual([
+      { name: 'width', caption: 'width' },
+      { name: 'count', caption: 'count' },
+    ]);
+    expect(component.hiddenColumnsList).toEqual([
+      { name: 'count', caption: 'count' },
+      { name: 'documentName', caption: 'documentName' },
+      { name: 'origin', caption: 'origin' },
+      { name: 'property1,prop', caption: 'property1,prop' },
+      { name: 'property2,prop', caption: 'property2,prop' },
+      { name: 'width', caption: 'width' },
+    ]);
+  });
+
+  it('should add column configuration', () => {
+    createComponent();
+    component.mepGrid.dxGrid = <any>{
+      instance: {
+        addColumn: jasmine.createSpy('addColumn'),
+      },
+    };
+    const columnNames = ['itemDescription', 'itemType'];
+    component.addColumnConfiguration(columnNames);
+    expect(component.mepGrid.dxGrid?.instance?.addColumn).toHaveBeenCalled();
+  });
+  it('should remove column configuration', () => {
+    createComponent();
+    component.mepGrid.dxGrid = <any>{
+      instance: {
+        deleteColumn: jasmine.createSpy('deleteColumn'),
+      },
+    };
+    const columnNames = ['itemDescription', 'itemType'];
+    component.removeColumnConfiguration(columnNames);
+    expect(component.mepGrid.dxGrid?.instance?.deleteColumn).toHaveBeenCalled();
+  });
 });
- 

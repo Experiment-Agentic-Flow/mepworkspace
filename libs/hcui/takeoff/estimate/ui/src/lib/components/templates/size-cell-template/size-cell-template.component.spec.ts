@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { SizeCellTemplateComponent } from './size-cell-template.component';
 
@@ -19,12 +19,12 @@ class WrapperComponent {
 }
 
 describe('SizeViewTemplateComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [SizeCellTemplateComponent, WrapperComponent],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

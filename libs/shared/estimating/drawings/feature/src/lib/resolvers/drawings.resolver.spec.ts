@@ -43,7 +43,6 @@ describe('DrawingsResolverService', () => {
       selectedEstimate$: EMPTY,
       selectedProject$: EMPTY,
       enableTrimbleConnectProjects$: EMPTY,
-      shouldResolveProject: false,
       getProject: () => {},
     });
     spyOnAllFunctions(stateService);
@@ -77,7 +76,7 @@ describe('DrawingsResolverService', () => {
     const route: ActivatedRouteSnapshot = <any>{};
 
     const expected$ = hot('(a|)', { a: true });
-    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+    expect(subject.resolve()).toBeObservable(expected$);
 
     expect(router.navigate).toHaveBeenCalledWith(['estimate-takeoff']);
   }));
@@ -94,7 +93,7 @@ describe('DrawingsResolverService', () => {
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('(a|)', { a: true });
 
-    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+    expect(subject.resolve()).toBeObservable(expected$);
     expect(router.navigate).toHaveBeenCalledWith(['graphical-takeoff']);
   });
 
@@ -109,7 +108,7 @@ describe('DrawingsResolverService', () => {
     const route: ActivatedRouteSnapshot = <any>{};
 
     const expected$ = hot('(a|)', { a: true });
-    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+    expect(subject.resolve()).toBeObservable(expected$);
 
     expect(router.navigate).not.toHaveBeenCalled();
   });
@@ -141,23 +140,7 @@ describe('DrawingsResolverService', () => {
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('#', null, drawingsError);
-    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+    expect(subject.resolve()).toBeObservable(expected$);
     expect(router.navigate).not.toHaveBeenCalled();
-  });
-
-  it('should get the current project by currentEstimate.projectId and select it', (done) => {
-    const projectId = 'projectId';
-    stateService.selectedEstimate$ = of({ projectId } as Estimate);
-    stateService.selectedProject$ = of({ id: 'other_project_id' } as ProjectResponse);
-    stateService.enableTrimbleConnectProjects$ = of(true);
-    stateService.shouldResolveProject = true;
-
-    subject
-      .resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
-      .pipe(take(1))
-      .subscribe(() => {
-        expect(stateService.getProject).toHaveBeenCalledOnceWith(projectId);
-        done();
-      });
   });
 });

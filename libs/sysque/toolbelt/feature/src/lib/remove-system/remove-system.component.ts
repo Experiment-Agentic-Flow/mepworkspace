@@ -4,6 +4,7 @@ import { SystemOptionsReturnCodes } from '../sysque-system-options/sysque-system
 import { Observable } from 'rxjs';
 import { IRemoveSystemFacade, REMOVE_SYSTEM_FACADE_TOKEN } from '../../../../data-access/src/lib/domain/facades-models/remove-system-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
+import { GlobalConstants } from '../constants/global-constants';
 
 @Component({
   selector: 'sysque-remove-system',
@@ -41,6 +42,8 @@ export class RemoveSystemComponent {
     this.result = this.removeSystemFacade.removeSystem('OnRemoveSystemDialogClick', this.data.msgSystemName);
     if (this.result != null) {
       this.removeSystemFacade.updateSystemInfo(this.data.msgSystemName);
+      localStorage.removeItem(GlobalConstants.SYSTEM_DELETED_SUCCESS);
+      localStorage.setItem(GlobalConstants.SYSTEM_DELETED_SUCCESS, 'true');
       this.closeWindow();
     }
   }

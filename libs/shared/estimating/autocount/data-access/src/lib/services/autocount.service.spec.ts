@@ -10,23 +10,20 @@ import {
   SearchTemplate,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { cold } from 'jasmine-marbles';
-import { PatternConfig } from '../config/pattern.config';
 import { AutocountService } from './autocount.service';
 
 describe('AutocountService', () => {
   let autocountService: AutocountService;
-  let patternConfig: PatternConfig;
   let httpTestingController: HttpTestingController;
 
-  beforeEach(() => {
-    patternConfig = {
-      patternURI: 'pattern-uri',
-    };
+  const patternBaseUri = 'http://pattern.service/patternservice';
 
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [AutocountService, { provide: PatternConfig, useValue: patternConfig }],
+      providers: [AutocountService, { provide: PATTERN_BASE_URI, useValue: patternBaseUri }],
     });
 
     autocountService = TestBed.inject(AutocountService);
@@ -47,7 +44,7 @@ describe('AutocountService', () => {
         width: -1,
       } as SearchTemplate);
 
-      httpTestingController.expectNone('pattern-uri/pattern');
+      httpTestingController.expectNone(`${patternBaseUri}/pattern`);
 
       expect(result).toBeObservable(cold('#', null, 'Error invalid template height or width'));
     });
@@ -70,7 +67,7 @@ describe('AutocountService', () => {
           done();
         });
 
-      const req = httpTestingController.expectOne('pattern-uri/pattern');
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         searchId: undefined,
@@ -98,7 +95,7 @@ describe('AutocountService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne('pattern-uri/pattern/list');
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/list`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         url: 'dGVzdC11cmw=',
@@ -117,10 +114,10 @@ describe('AutocountService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne('pattern-uri/pattern/' + searchId);
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/${searchId}`);
 
       expect(req.request.method).toBe('DELETE');
-      expect(req.request.url).toEqual('pattern-uri/pattern/' + searchId);
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}`);
       req.flush({ data: true });
     });
   });
@@ -136,10 +133,10 @@ describe('AutocountService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne(`pattern-uri/pattern/${searchId}/sub/${subSearchId}`);
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`);
 
       expect(req.request.method).toBe('DELETE');
-      expect(req.request.url).toEqual(`pattern-uri/pattern/${searchId}/sub/${subSearchId}`);
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`);
       req.flush({ data: true });
     });
   });
@@ -155,10 +152,10 @@ describe('AutocountService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne('pattern-uri/pattern/matches/' + searchId);
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/matches/${searchId}`);
 
       expect(req.request.method).toBe('POST');
-      expect(req.request.url).toEqual('pattern-uri/pattern/matches/' + searchId);
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/matches/${searchId}`);
       expect(req.request.body).toEqual(matches);
       req.flush({ data: true });
     });
@@ -180,7 +177,7 @@ describe('AutocountService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne('pattern-uri/count/list');
+      const req = httpTestingController.expectOne(`${patternBaseUri}/count/list`);
       expect(req.request.method).toBe('POST');
       req.flush({ data: [testSearch], status: 'success', message: undefined });
     });
@@ -223,10 +220,10 @@ describe('AutocountService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne(`pattern-uri/pattern/repeat`);
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/repeat`);
 
       expect(req.request.method).toBe('POST');
-      expect(req.request.url).toEqual(`pattern-uri/pattern/repeat`);
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/repeat`);
       req.flush({ data: true });
     });
   });
@@ -247,11 +244,11 @@ describe('AutocountService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne(`${patternConfig.patternURI}/pattern/${searchId}`);
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/${searchId}`);
 
       expect(req.request.method).toBe('PATCH');
       expect(req.request.body.searchPatch).toEqual(searchPatchOptions);
-      expect(req.request.url).toEqual(`${patternConfig.patternURI}/pattern/${searchId}`);
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}`);
       req.flush({ data: true });
     });
   });
@@ -273,14 +270,14 @@ describe('AutocountService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne(`${patternConfig.patternURI}/pattern/${searchId}/sub/${subSearchId}`);
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`);
 
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         layerId: subSearchModel.layerId,
         styleId: subSearchModel.styleId,
       });
-      expect(req.request.url).toEqual(`${patternConfig.patternURI}/pattern/${searchId}/sub/${subSearchId}`);
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`);
       req.flush({ data: true });
     });
   });

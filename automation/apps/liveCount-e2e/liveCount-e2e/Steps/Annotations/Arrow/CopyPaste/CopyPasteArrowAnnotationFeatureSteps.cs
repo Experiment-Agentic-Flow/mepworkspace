@@ -13,18 +13,24 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
   [Binding]
   public sealed class CopyPasteArrowAnnotationFeatureSteps
   {
+    #region Private Variables
+
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
-
     private CanvasSetupHelper _canvasSetupHelper;
-
     private WaitHelper _waitHelper;
 
-    private CanvasCoordinates xy500CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[13];
+    #endregion Private Variables
 
-    //Coordinate Data
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy500CanvasCoordinates = coordinates[13];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Data
+
+    #region Constructor
 
     public CopyPasteArrowAnnotationFeatureSteps
      (
@@ -39,6 +45,8 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
       _canvasSetupHelper = canvasSetupHelper;
       _waitHelper = waitHelper;
     }
+
+    #endregion Constructor
 
     [When(@"the estimator copy and pastes the arrow annotation on different drawing")]
     public void WhenTheEstimatorCopyAndPastesTheArrowAnnotationOnDifferentDrawing()

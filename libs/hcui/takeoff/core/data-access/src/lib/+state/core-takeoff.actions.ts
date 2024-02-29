@@ -42,6 +42,11 @@ export const contentLoadingForEdit = createAction(
   props<{ id: string }>()
 );
 
+export const contentLoadingForLinking = createAction(
+  '[Core Takeoff] Content Loading For Linking',
+  props<{ catalog: string; itemId: string }>()
+);
+
 export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit Success');
 
 export const takeoffEditSuccess = createAction('[Core Takeoff] Takeoff Edit Success');
@@ -65,7 +70,7 @@ export const priceTotalCalculated = createAction(
 
 export const laborLoaded = createAction(
   '[Core Takeoff] Labor Loaded',
-  props<{ labor: number; laborQuantity: number }>()
+  props<{ labor: number; laborQuantity: number, laborValues?: {} }>()
 );
 
 export const laborTotalCalculated = createAction(

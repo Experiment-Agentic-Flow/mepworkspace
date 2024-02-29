@@ -69,11 +69,12 @@ describe('Core Takeoff Selectors', () => {
         measureType: ItemMeasureType.Count,
         isTakeoffMeasureReadOnly: true,
         isInEditMode: false,
-        isLinked: false
+        isLinked: false,
+        isInLinkingMode: false,
       };
-      featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1 };
+      featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1, laborValues: {}};
       featureState.pricing = { price: 100, priceQuantity: 1, priceTotal: 100 };
-      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false, isInEditMode : false };
+      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false, isInEditMode : false, isInLinkingMode : false  };
 
       const expectedTakeoff: ActiveTakeoff = {
         id: featureState.id.value,
@@ -89,7 +90,8 @@ describe('Core Takeoff Selectors', () => {
         measureType: featureState.measure.measureType,
         pricing: featureState.pricing,
         isInEditMode: featureState.measure.isInEditMode,
-        isLinked: featureState.measure.isLinked
+        isLinked: featureState.measure.isLinked,
+        isInLinkingMode: featureState.measure.isInLinkingMode,
       } as any;
 
       const result = getTakeoff(storeState);

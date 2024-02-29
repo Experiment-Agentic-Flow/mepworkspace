@@ -48,7 +48,8 @@ describe('CustomItemsTakeoffSearchComponent', () => {
       sizes: [],
       unitPrice: 1,
       wbsMetadata: undefined,
-      annotationGroupId: 'id'
+      annotationGroupId: 'id',
+      laborValues: {},
     };
 
     customItemsTakeoffSearchFacade = MockService(CustomItemsTakeoffSearchFacade);

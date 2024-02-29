@@ -2,6 +2,7 @@ import { Catalog, } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { mapToEstimateLineItem } from './estimate-line-item.mapper';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Estimate Line Item Mapper', () => {
  
@@ -31,13 +32,16 @@ describe('Estimate Line Item Mapper', () => {
       name: 'Test Drawing',
     };
 
-    const partialLineItem = { catalog: Catalog.Custom };
+    const partialLineItem = { catalog: Catalog.Custom, componentProperties: { installationType: 'installation-type' } };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: '123456',
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
+        componentProperties: {
+          installationType: 'installation-type',
+        },
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
@@ -70,6 +74,11 @@ describe('Estimate Line Item Mapper', () => {
         labor: 3,
         laborQuantity: 5.4,
         laborTotal: 22.5,
+        laborValues: {
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0,
+        },
       },
       measureType: 'length',
     };
@@ -79,12 +88,15 @@ describe('Estimate Line Item Mapper', () => {
       name: 'Test Drawing',
     };
 
-    const partialLineItem = { catalog: Catalog.Custom };
+    const partialLineItem = { catalog: Catalog.Custom, componentProperties: { installationType: 'installation-type' } };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
+        componentProperties: {
+          installationType: 'installation-type',
+        },
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
@@ -97,6 +109,11 @@ describe('Estimate Line Item Mapper', () => {
         discountMultiplier: 1,
         drawingId: 'draw_123',
         estimateId: 'EST_1234',
+        laborValues: {
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0,
+        },
       })
     );
   });
@@ -274,13 +291,16 @@ describe('Estimate Line Item Mapper', () => {
       name: 'Test Drawing',
     };
 
-    const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234' };
+    const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234', componentProperties: { installationType: 'installation-type' } };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: 'Line_1234',
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
+        componentProperties: {
+          installationType: 'installation-type',
+        },
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',
@@ -319,13 +339,16 @@ describe('Estimate Line Item Mapper', () => {
 
     const drawing = null;
 
-    const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234' };
+    const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234', componentProperties: { installationType: 'installation-type' } };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: 'Line_1234',
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
+        componentProperties: {
+          installationType: 'installation-type',
+        },
         itemId: 'item-id',
         itemDescription: 'description',
         itemType: 'item-type',

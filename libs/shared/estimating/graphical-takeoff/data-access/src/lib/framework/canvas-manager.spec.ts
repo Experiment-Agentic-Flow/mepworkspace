@@ -111,6 +111,7 @@ import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { LocalizationUtilities } from './core/localization-utilities';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -123,6 +124,7 @@ describe('CanvasManager', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
   let autocountFacade: AutocountFacade;
+  let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
@@ -135,6 +137,7 @@ describe('CanvasManager', () => {
   let drawingCompareProcessor: DrawingCompareProcessor;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let localizationUtilities: LocalizationUtilities;
   let objectEventsHandler: ObjectEventsHandler;
   let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
@@ -237,6 +240,9 @@ describe('CanvasManager', () => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
 
+    localizationUtilities = MockService(LocalizationUtilities);
+    spyOnAllFunctions(localizationUtilities);
+
     fabric.MepCanvas ||= function () {} as any;
     spyOn(fabric, 'MepCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
@@ -331,6 +337,7 @@ describe('CanvasManager', () => {
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
         { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: Connection, useValue: connection },
@@ -341,6 +348,7 @@ describe('CanvasManager', () => {
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: LocalizationUtilities, useValue: localizationUtilities },
         { provide: MepDialogService, useValue: dialogService },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: ObjectFactory, useValue: objectFactory },
@@ -398,6 +406,7 @@ describe('CanvasManager', () => {
         annotationSplitProcessor,
         annotationToolsHandler,
         autocountFacade,
+        calculate,
         canvasBackgroundManager,
         canvasStyleMapper,
         connection,
@@ -408,6 +417,7 @@ describe('CanvasManager', () => {
         dialogService,
         drawingCompareProcessor,
         keyboardEventsHandler,
+        localizationUtilities,
         objectEventsHandler,
         objectFactory,
         panZoomEventsHandler,
@@ -723,7 +733,7 @@ describe('CanvasManager', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
         revisionId: 'drawing-id-2',
       } as MultiPageRunInfo);
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
       const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
       canvasManager.changeTool(command);
@@ -740,7 +750,7 @@ describe('CanvasManager', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
         revisionId: 'drawing-id-2',
       } as MultiPageRunInfo);
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
 
       const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
       canvasManager.changeTool(command);
@@ -755,7 +765,7 @@ describe('CanvasManager', () => {
       ActiveCanvas.drawingId = 'drawing-id-1';
 
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
       const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
       canvasManager.changeTool(command);
@@ -772,7 +782,7 @@ describe('CanvasManager', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
         revisionId: 'drawing-id-2',
       });
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
       const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
       canvasManager.changeTool(command);

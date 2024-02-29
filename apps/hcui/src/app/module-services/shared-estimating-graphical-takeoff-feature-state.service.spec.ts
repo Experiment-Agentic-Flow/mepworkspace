@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -27,7 +28,6 @@ import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -86,8 +86,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -291,6 +291,16 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+  
+  describe('enableTrimbleConnectProjects$', () => {
+    it('should always be true', (done) => {
+      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+      service.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBeTrue();
+        done();
+      });
+    });
   });
 
   describe('keyboardShortcuts$', () => {
@@ -663,5 +673,4 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(userNameEmits[0]).toEqual('user-name');
     expect(userIdsEmits[0]).toEqual('user-id');
   });
-
 });

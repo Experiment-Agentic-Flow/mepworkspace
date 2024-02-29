@@ -17,10 +17,9 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
-  patternURI: 'https://services.trimbleplatform.com/autocount',
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
-  estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
+  estimateDataURI: 'https://services.trimbleplatform.com/estimatedata',
   estimateDataURIV2: 'https://services.trimbleplatform.com/estimatedata/v2/estimate',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   drawingCompareSettings: {
@@ -36,9 +35,8 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
@@ -78,5 +76,6 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   trimbleConnectEnvironment: 'prod',
   psetsURI:'https://pset-api.us-east-1.connect.trimble.com/v1/',
-  quantityTakeoffURI: '', // TODO: Add URL once it is ready
+  quantityTakeoffURI: '', // TODO: Add URL once it is ready,
+  modelsServiceURI:'https://model-api32.connect.trimble.com/models/',
 };

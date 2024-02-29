@@ -22,20 +22,16 @@ export interface IEnvironment {
   readonly logRocketKey: string;
 
   readonly ampURI: string;
-  readonly patternURI: string;
   readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
   readonly azureSignalRConnectionInfoURI: string;
-  readonly closeoutURI: string;
   readonly connectURI: string;
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
-  readonly distributorURI: string;
-  readonly relationshipManagerURI: string;
   readonly contractorIntegrationURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly trimbleConversionURI: string;
@@ -67,7 +63,6 @@ export interface IEnvironment {
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
-  readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
   readonly termsCommonTag: string;
   readonly toolsURI: string;
@@ -102,7 +97,7 @@ interface IEnvironmentFeatures {
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
   showCurrencySymbol: boolean;
-  showVendorCode: boolean;
+  showRelationsAdditionalColumns: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -124,22 +119,17 @@ export class IEnvironmentTest implements IEnvironment {
   regionLocales = null;
   workbenchRegionsIndustries = null;
   features = null;
-
   ampURI = null;
-  patternURI = null;
   applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
   authenticationURI = null;
   authorizationURI = null;
   azureSignalRConnectionInfoURI = null;
-  closeoutURI = null;
   connectURI = null;
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
-  distributorURI = null;
-  relationshipManagerURI = null;
   contractorIntegrationURI = null;
   drawingConvertServerlessURI = null;
   trimbleConversionURI = null;
@@ -166,7 +156,6 @@ export class IEnvironmentTest implements IEnvironment {
   myTrimbleURI = null;
   organizerURI = null;
   scalesURI = null;
-  symbolPointsURI = null;
   summaryV2_URI = null;
   termsCommonTag = null;
   toolsURI = null;

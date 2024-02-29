@@ -39,7 +39,6 @@ export interface IFeatureToggle {
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
-  CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
@@ -49,7 +48,6 @@ export interface IFeatureToggle {
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
-  TruEst_LC_MultipleSelectAnnotations: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_DuplicateEstimate: boolean;
@@ -58,10 +56,13 @@ export interface IFeatureToggle {
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
   TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
+  TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
+  TruEst_DEV_NewCompanyWBSPage: boolean;
+  CT_TrimbleCreatorReplacement: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -110,7 +111,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
-  CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
@@ -124,7 +124,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
-  TruEst_LC_MultipleSelectAnnotations: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_DuplicateEstimate: boolean;
@@ -134,10 +133,13 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CX_Supplier_Pricing_NAMech: boolean;
   TruEst_DEV_EstimatesLandingPage: boolean;
   TruEst_DEV_TopazPriceUpdate: boolean;
+  TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
+  TruEst_DEV_NewCompanyWBSPage: boolean;
+  CT_TrimbleCreatorReplacement: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -186,7 +188,6 @@ export const initialFeatureData: FeatureToggleData = {
   CX_Distributor_Management_UK: false,
   TruEst_CX_Supplier_Pricing_UK: false,
   TruEst_HCUI_ClearLocalStorage: false,
-  CT_Access3DViewer: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
@@ -200,7 +201,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
   TruEst_LC_BranchLengthTakeoff: false,
-  TruEst_LC_MultipleSelectAnnotations: false,
   TruEst_Hvac_Dynamic_Forms: false,
   TruEst_DEV_EditAssemblyAfterTO: false,
   TruEst_DEV_DuplicateEstimate: false,
@@ -210,8 +210,11 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CX_Supplier_Pricing_NAMech: false,
   TruEst_DEV_EstimatesLandingPage: false,
   TruEst_DEV_TopazPriceUpdate: false,
+  TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
   TruEst_LC_AddImageToDrawing: false,
   TruEst_LC_CustomSymbolPoints: false,
   TruEst_ItemLibraryNew: false,
+  TruEst_DEV_NewCompanyWBSPage: false,
+  CT_TrimbleCreatorReplacement: false,
 };

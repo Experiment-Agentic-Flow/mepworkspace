@@ -5,8 +5,10 @@ import {
   ANNOTATIONS_HOST_URI_OVERRIDE,
   MEASUREMENT_REPORT_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/annotations/tokens';
+import { PATTERN_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/autocount/tokens';
+import { COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE} from '@hcworkspace/shared/estimating/estimates/tokens';
 
 @NgModule({
   providers: [
@@ -16,6 +18,8 @@ import { COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE} from '@hcworkspace/shared/estim
     // { provide: MEASUREMENT_REPORT_HOST_URI_OVERRIDE, useValue: 'https://localhost:50020' },
     // { provide: TERMS_OF_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:50010' },
     // { provide: COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:59445' },
+    // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
+    // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
   ],
 })
 export class AppEndpointModule {}

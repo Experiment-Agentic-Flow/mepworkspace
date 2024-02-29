@@ -14,6 +14,7 @@ describe('TakeoffLaborComponent', () => {
     labor: 38.79,
     laborQuantity: 9,
     laborTotal: 78.45,
+    laborValues: {},
   });
 
   beforeEach(waitForAsync(() => {
@@ -116,6 +117,7 @@ describe('TakeoffLaborComponent', () => {
         labor: 10,
         laborQuantity: 5,
         laborTotal: 20,
+        laborValues: {},
       });
 
       component.ngOnInit();
@@ -129,7 +131,7 @@ describe('TakeoffLaborComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45 });
+      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45, laborValues: {}});
       component.showLaborQuantity = false;
 
       component.ngOnInit();
@@ -156,7 +158,7 @@ describe('TakeoffLaborComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45 });
+      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45, laborValues: {}});
       component.laborColumnCaption = 'new caption';
 
       component.ngOnInit();

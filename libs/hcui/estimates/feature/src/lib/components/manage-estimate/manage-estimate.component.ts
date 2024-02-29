@@ -1,10 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import {
-  Discriminator,
-  DiscriminatorIndustry,
-  Region,
-} from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
@@ -35,6 +31,7 @@ import { StateService } from '../../application-services/state.service';
 export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
+  @Input() isEstimateFromAllEstimatesPage: boolean;
   @Input() projectId: string;
   @Input() estimateViewModel: HcuiEstimateViewModel;
   @Input() isProjectSelectionEnabled = false;
@@ -77,6 +74,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   doNotCopyFromEstimateOption: EstimateInfo;
   featureDuplicateEstimate: boolean;
   trimbleConnectLicenseId: string;
+  lastDuplicateEstimateId: string;
+  userId: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -168,6 +167,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.trimbleConnectLicenseId$.pipe(take(1)).subscribe((trimbleConnectLicenseId) => {
       this.trimbleConnectLicenseId = trimbleConnectLicenseId;
     });
+
+    this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
+      this.userId = userId;
+    });
   }
 
   private storeSelectedIndustry() {
@@ -254,7 +257,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     if (this.featureDuplicateEstimate) {
-      this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+      this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
+
+      if (this.lastDuplicateEstimateId) {
+        this.selectedEstimateForCopy = <any>{
+          id: this.lastDuplicateEstimateId
+        };
+      } else {
+        this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+      }
     }
   }
 
@@ -357,10 +368,22 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.loadPreviousIndustry();
 
     if (this.isProjectSelectionEnabled) {
-      const selectedProject = this.selectedProjectId
+      const userProject = this.selectedProjectId
         ? this.projects.find((item) => item.id === this.selectedProjectId)
         : null;
-      this.selectedProject = selectedProject;
+      const isProjectWithoutAccess: boolean =
+        !userProject && this.selectedProjectId && this.selectedProjectId !== NO_PROJECT;
+
+
+      if (isProjectWithoutAccess) {
+        const projectWithoutAccess: Partial<ProjectResponse> = {
+          id: this.selectedProjectId,
+          name: this.translocoService.translate('mepEstimates.projectWithoutAccess'),
+        };
+        this.selectedProject = projectWithoutAccess;
+      } else {
+        this.selectedProject = userProject;
+      }
     }
   }
 
@@ -389,11 +412,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return;
     }
     this.mapFormFieldsToViewModel();
+    let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
 
     if (
       this.featureDuplicateEstimate &&
-      this.selectedEstimateForCopy !== undefined &&
-      this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption
+      isTemplateEstimateSelected && this.isNewEstimate
     ) {
       this.handleCreateEstimateFromTemplate();
     } else {
@@ -409,8 +432,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
         this.estimateFacade.createEstimate(this.estimateViewModel);
+      } else if (this.isEstimateFromAllEstimatesPage) {
+        this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
-        this.estimateFacade.editEstimate(this.estimateViewModel);
+        let removeFromActiveEstimates = this.projectId != this.estimateViewModel.projectId && this.projectId != NO_PROJECT;
+        this.estimateFacade.editEstimate(this.estimateViewModel, removeFromActiveEstimates);
       }
     }
   }
@@ -455,7 +481,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       }
 
       if (this.isNECALabor(laborUnit)) {
-        return this.isNECAFeatureFlag && industry === DiscriminatorIndustry.Electrical;
+        return this.isNECAFeatureFlag && industry === DiscriminatorIndustry.Electrical && isCreate;
       }
 
       return true;
@@ -539,6 +565,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedEstimateForCopy.id,
       this.estimateViewModel,
       generateNewProject,
+      this.userId,
       projectInfo
     );
 

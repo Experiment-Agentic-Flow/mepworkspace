@@ -1,4 +1,4 @@
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -41,14 +41,12 @@ export const duplicateEstimate = createAction(
     estimate: Estimate,
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+    userId?: string;
   }>()
 );
 export const duplicateEstimateSuccess = createAction(
   '[Estimates] Duplicate Estimate Success',
-  props<{
-    isNewProject: boolean;
-    duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string };
-  }>()
+  props<{ duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 export const duplicateEstimateFailed = createAction(
   '[Estimates] Duplicate Estimate Failed',
@@ -59,7 +57,7 @@ export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob
 
 export const loadCustomerEstimates = createAction(
   '[Estimates] Load Customer Estimates',
-  props<{ allUserProjects: string[] }>()
+  props<{ userProjects }>()
 );
 
 export const loadCustomerEstimatesSuccess = createAction(
@@ -71,3 +69,18 @@ export const loadCustomerEstimatesFailed = createAction(
   '[Estimates] Load Customer Estimates Failed',
   props<{ errorMessage: string }>()
 );
+
+export const manageEstimate = createAction('[Estimates] Manage Estimate', props<{ id: string }>());
+
+export const manageEstimateSuccess = createAction('[Estimates] Manage Estimate Success', props<{ managedEstimate: Estimate }>());
+
+export const manageEstimateFailure = createAction('[Estimates] Manage Estimate Failure', props<{ error: any }>());
+
+export const clearManagedEstimate = createAction('[Estimates] Clear Managed Estimate');
+
+export const editEstimateFromAllEstimatesPage = createAction('[Estimates] Edit Estimate From All Estimates Page', props<{ estimate: Estimate }>());
+
+export const editEstimateFromAllEstimatesPageSuccess = createAction('[Estimates] Edit Estimate From All Estimates Page Success', props<{ estimate: HcuiEstimate }>());
+
+export const editEstimateFromAllEstimatesPageFailure = createAction('[Estimates] Edit Estimate From All Estimates Page Failure', props<{ error: any }>());
+

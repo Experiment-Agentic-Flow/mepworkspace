@@ -12,7 +12,7 @@ import { filter } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class PricingStatusService {
   private hubConnection: HubConnection;
-  private pricingStatusesSubject = new BehaviorSubject<PricingStatuses>(undefined);
+  private pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
 
   pricingStatuses$ = this.pricingStatusesSubject.asObservable();
 
@@ -27,7 +27,7 @@ export class PricingStatusService {
         this.createHubConnection(pricingRequestId)
       });
 
-      this.distributorPricingFacade.pricingRequestId$
+    this.distributorPricingFacade.pricingRequestId$
       .pipe(filter((pricingRequestId) => !pricingRequestId))
       .subscribe(_ => {
         this.stopExistingHubConnection()
@@ -40,14 +40,14 @@ export class PricingStatusService {
       .start()
       .then(() => {
         Object.keys(PricingStatuses).forEach((key) => {
-          this.hubConnection.on(key, () => {
-            this.pricingStatusesSubject.next(<PricingStatuses>key);
+          this.hubConnection.on(key, (arg) => {
+            this.pricingStatusesSubject.next([<PricingStatuses>key, arg]);
           });
         });
         this.pricingService.notifyDistributorPricingStatus(pricingRequestId).subscribe();
       })
       .catch(() => {
-        this.pricingStatusesSubject.next(undefined);
+        this.pricingStatusesSubject.next([undefined, undefined]);
       });
   }
 
@@ -58,7 +58,7 @@ export class PricingStatusService {
       });
 
       this.hubConnection.stop();
-      this.pricingStatusesSubject.next(undefined);
+      this.pricingStatusesSubject.next([undefined, undefined]);
     }
   }
 }

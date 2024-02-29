@@ -11,8 +11,9 @@ import { BomComponent } from './bom.component';
 import { BomItemGridComponent } from '../../components/bom-item-grid/bom-item-grid.component';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { BomBreadcrumbsService } from '../../services/bom-breadcrumbs.service';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('BomComponent', () => {
   let component: BomComponent;
@@ -33,10 +34,8 @@ describe('BomComponent', () => {
       error: () => {},
     });
 
-    const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
-      projectBreadCrumbs$: EMPTY,
-      myQuotesAndOrdersBreadCrumbs$: EMPTY,
-      orderListBreadCrumbs$: EMPTY
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      ordersBreadcrumbs$: EMPTY,
     });
 
     mockBom = {
@@ -65,7 +64,7 @@ describe('BomComponent', () => {
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: BomBreadcrumbsService, useFactory: () => bomBreadcrumbsServiceStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
       ],
     }).compileComponents();
   }));
@@ -120,6 +119,17 @@ describe('BomComponent', () => {
     expect(projectFacade.bomSelected).toHaveBeenCalledWith(mockBom);
   });
 
+  describe('ngOnInit', () => {
+    it('should add new breadcrumb', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'addNewBreadcrumb');
+  
+      initComponent();
+  
+      expect(ordersFacade.addNewBreadcrumb).toHaveBeenCalled();
+    });
+  });
+
   describe('Create Orders Success', () => {
     ['/orders/myquotesandorders', '/bom', '/myboms', '/orders/quoteandorderlist', 'testRoute'].forEach((route) => {
       it('should navigate to the orders page when create orders got success', () => {
@@ -130,22 +140,15 @@ describe('BomComponent', () => {
           },
         });
         spyOn(router, 'navigate');
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.ordersBreadcrumbs$ = of([{
+          id: 'bomName',
+          name: mockBom.name,
+          path: `/bom/${mockBom.id}`,
+        }]);
 
         sessionStorage.setItem('previousRoute', JSON.stringify({ route: route }));
         initComponent();
-
-        const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
-
-        bomBreadcrumbsService.projectBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
-        bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
-        bomBreadcrumbsService.myBomsBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
-        bomBreadcrumbsService.orderListBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
-        bomBreadcrumbsService.searchBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
-
-        fixture = TestBed.createComponent(BomComponent);
-
-        component = fixture.componentInstance;
-        fixture.detectChanges();
 
         const bomItemGridComponent = fixture.debugElement
           .query(By.directive(BomItemGridComponent))
@@ -158,9 +161,9 @@ describe('BomComponent', () => {
           state: {
             breadCrumbs: [
               {
-                id: 'test-id',
-                name: 'selected-bom',
-                path: '/bom',
+                id: 'bomName',
+                name: 'test BOM',
+                path: `/bom/${mockBom.id}`,
               },
             ],
           },
@@ -170,86 +173,46 @@ describe('BomComponent', () => {
   });
 
   describe('Create Orders Failure', () => {
-    it('should show red toast when create orders got failure', () => {
-      router = TestBed.inject(Router);
-      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras>{
-          finalUrl: '/testRoute',
-        },
+    [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach(value => {
+      it(`should show red toast when create ${value} got failure`, () => {
+        router = TestBed.inject(Router);
+        spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+          previousNavigation: <NavigationExtras>{
+            finalUrl: '/testRoute',
+          },
+        });
+  
+        sessionStorage.setItem('previousRoute', JSON.stringify({route: '/testRoute'}));
+        initComponent();
+  
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translateObject')
+          .withArgs(`procurementProjects.projectDetails.bomGrid.create${value}sFailure` as any)
+          .and.returnValue(<any>`create${value}sFailure`);
+        const toastService = TestBed.inject(ToastService);
+        spyOn(toastService, 'error');
+        const bomItemGridComponent = fixture.debugElement
+          .query(By.directive(BomItemGridComponent))
+          .injector.get(BomItemGridComponent);
+  
+        bomItemGridComponent.createOrdersFailure.emit(value);
+  
+        expect(toastService.error).toHaveBeenCalledWith(`create${value}sFailure`);
       });
-
-      sessionStorage.setItem('previousRoute', JSON.stringify({route: '/testRoute'}));
-      initComponent();
-
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject')
-        .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure' as any)
-        .and.returnValue(<any>'createOrdersFailure');
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      const bomItemGridComponent = fixture.debugElement
-        .query(By.directive(BomItemGridComponent))
-        .injector.get(BomItemGridComponent);
-
-      bomItemGridComponent.createOrdersFailure.emit();
-
-      expect(toastService.error).toHaveBeenCalledWith('createOrdersFailure');
     });
   });
 
-  describe('Bread Crumbs', () => {
-    [true, false].forEach((searchOpenedFromBomPage) => {
-      it('should setup right bread crumbs for search case', () => {
-        const bomBreadCrumb = {
-          id: 'bom-id',
-          name: 'selected-bom',
-          path: '/bom',
-        }
+  describe('onItemSelected', () => {
+    it('should change breadcrumbs when ', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'ordersBreadcrumbsChanged');
 
-        const searchBreadCrumb = {
-          id: 'search-id',
-          name: 'search',
-          path: '/search',
-        }
+      initComponent();
 
-        router = TestBed.inject(Router);
-          spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-            previousNavigation: <NavigationExtras>{
-              finalUrl: '/search',
-            },
-          });
-          spyOn(router, 'navigate');
+      fixture.componentInstance.onItemSelected(2);
 
-          sessionStorage.setItem('previousRoute', JSON.stringify({ route: '/search' }));
-
-          const projectFacade = TestBed.inject(SxuiProjectsFacade);
-          projectFacade.searchOpenedFromBomPage$ = of(searchOpenedFromBomPage);
-
-          initComponent();
-
-          const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
-
-          bomBreadcrumbsService.projectBreadCrumbs$ = of([bomBreadCrumb]);
-          bomBreadcrumbsService.searchBreadCrumbs$ = of([searchBreadCrumb]);
-
-          fixture = TestBed.createComponent(BomComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
-
-          const bomItemGridComponent = fixture.debugElement
-            .query(By.directive(BomItemGridComponent))
-            .injector.get(BomItemGridComponent);
-
-          bomItemGridComponent.createOrdersSuccess.emit(['1']);
-
-          expect(router.navigate).toHaveBeenCalledWith(['/orders'], {
-            queryParams: Object({ ids: ['1'] }),
-            state: {
-              breadCrumbs: searchOpenedFromBomPage ? [bomBreadCrumb, searchBreadCrumb] : [searchBreadCrumb],
-            },
-          });
-      });
-    })
+      expect(ordersFacade.ordersBreadcrumbsChanged).toHaveBeenCalled();
+    });
   });
 
   // describe('Destroy', () => {

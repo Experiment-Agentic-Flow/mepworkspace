@@ -5,12 +5,12 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
@@ -21,11 +21,13 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 })
 export class SplitPrimaryDrawingComponent {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
+  isSpinnerVisible = false;
+  isDrawingCompareMode = false;
+  drawingCompareConfig: DrawingCompareConfig;
 
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
   private selectedAnnotationGroup: AnnotationGroup;
-  isSpinnerVisible = false;
   private activeDrawing: Drawing;
   private selectedEstimateId: string;
   private estimateLineItemId: string;
@@ -130,6 +132,22 @@ export class SplitPrimaryDrawingComponent {
     }
   }
 
+  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+    this.isSpinnerVisible = true;
+    this.isDrawingCompareMode = true;
+    this.drawingCompareConfig = config;
+  }
+  
+  onDeactivateDrawingCompareMode(): void {
+    this.isDrawingCompareMode = false;
+    this.drawingCompareConfig = undefined;
+    this.isSpinnerVisible = false;
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
+  }
+
   private prepareAnnotationLink() {
     this.primaryDrawingFacade.selectedLineItemToBeLinked$
       .pipe(
@@ -140,10 +158,10 @@ export class SplitPrimaryDrawingComponent {
         this.selectedLineItemId = selectedLineItemToBeLinked.payload.selectedLineItemId;
         this.selectedLineItemDescription = selectedLineItemToBeLinked.payload.itemDescription;
 
-        const takeoffTool =
-          selectedLineItemToBeLinked.payload.lineItemType === AnnotationGroupType.lengthTakeoff
-            ? this.toolsProvider.lengthTakeoffAnnotation
-            : this.toolsProvider.manualCountTakeoffAnnotation;
+        const takeoffTool = this.getTakeoffTool(
+          selectedLineItemToBeLinked.payload.lineItemType,
+          selectedLineItemToBeLinked.payload.itemDescription
+        );
 
         this.activeCanvasService.setNextTakeoff({
           takeoffId: this.selectedLineItemId,
@@ -167,11 +185,7 @@ export class SplitPrimaryDrawingComponent {
           return;
         }
 
-        const takeoffTool =
-          activeTakeoff.measureType === ItemMeasureType.Length
-            ? this.toolsProvider.lengthTakeoffAnnotation
-            : this.toolsProvider.manualCountTakeoffAnnotation;
-        takeoffTool.tool.itemDescription = activeTakeoff.itemDescription;
+        const takeoffTool = this.getTakeoffTool(activeTakeoff.measureType, activeTakeoff.itemDescription);
 
         this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       });
@@ -232,13 +246,20 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.takeoffQuantityCleared$
       .pipe(takeUntilDestroyed(), withLatestFrom(this.primaryDrawingFacade.activeTakeoff$))
       .subscribe(([_, takeoff]) => {
-        const takeoffTool =
-          takeoff.measureType === ItemMeasureType.Length
-            ? this.toolsProvider.lengthTakeoffAnnotation
-            : this.toolsProvider.manualCountTakeoffAnnotation;
-        takeoffTool.tool.itemDescription = takeoff.itemDescription;
+        const takeoffTool = this.getTakeoffTool(takeoff.measureType, takeoff.itemDescription);
 
         this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
       });
+  }
+
+  private getTakeoffTool(measureType: ItemMeasureType | AnnotationGroupType, itemDescription: string): CanvasCommand {
+    const takeoffTool =
+      measureType === ItemMeasureType.Length || measureType === AnnotationGroupType.lengthTakeoff
+        ? this.toolsProvider.lengthTakeoffAnnotation
+        : this.toolsProvider.manualCountTakeoffAnnotation;
+
+    takeoffTool.tool.itemDescription = itemDescription;
+
+    return takeoffTool;
   }
 }

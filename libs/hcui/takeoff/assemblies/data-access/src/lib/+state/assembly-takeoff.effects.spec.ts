@@ -105,6 +105,7 @@ describe('AssemblyTakeoffEffects', () => {
       itemDescription: 'assembly-item',
       itemId: 'assembly-item-1',
       catalog: 'catalog',
+      laborValues: {},
     };
 
     return assemblyItem;
@@ -515,7 +516,8 @@ describe('AssemblyTakeoffEffects', () => {
           quantityManuallyChanged: false, 
           size: undefined, 
           totalQuantity: undefined, 
-          unitPrice: undefined 
+          unitPrice: undefined,
+          laborValues: undefined, 
         }],
         measureType: undefined,
         length: undefined,

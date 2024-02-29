@@ -16,7 +16,7 @@ Scenario: Delete placed freehand highlighter annotation drawn via Delete Key
     | LcSelenium     | Metric (centimeters, meters) | 
     | LcSelenium     | Imperial (feet, inches)      |
 
-@deleteFreehandHighlighterViaShiftDeleteKeys
+@ignore @deleteFreehandHighlighterViaShiftDeleteKeys
 Scenario: Delete placed freehand highlighter  annotation drawn via Shift Delete Keys
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

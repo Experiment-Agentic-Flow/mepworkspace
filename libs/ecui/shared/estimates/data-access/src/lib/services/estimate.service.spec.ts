@@ -90,7 +90,7 @@ describe(EstimateService.name, () => {
       results.push(result);
     })
 
-    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}/list`);
+    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}/estimate/list`);
     testRequest.flush(estimates);
 
     expect(results).toBeDefined();
@@ -101,7 +101,7 @@ describe(EstimateService.name, () => {
     expect(results[0][1].id).toBe('2');
     expect(results[0][1].name).toBe('test 1');
     expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}/list`);
+    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}/estimate/list`);
     expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
     expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
@@ -117,7 +117,7 @@ describe(EstimateService.name, () => {
       results.push(result);
     })
 
-    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}/1`);
+    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}/estimate/1`);
     testRequest.flush(est);
 
     expect(results).toBeDefined();
@@ -126,7 +126,7 @@ describe(EstimateService.name, () => {
     expect(results[0].name).toBe('test');
     expect(results[0].estimatorName).toBe('ABC');
     expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}/1`);
+    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}/estimate/1`);
     expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
     expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
@@ -143,7 +143,7 @@ describe(EstimateService.name, () => {
       results.push(result);
     })
 
-    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}`);
+    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}/estimate`);
     testRequest.flush(est);
 
     expect(results).toBeDefined();
@@ -151,7 +151,7 @@ describe(EstimateService.name, () => {
     expect(results[0].name).toBe('test');
     expect(results[0].estimatorName).toBe('user');
     expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}`);
+    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}/estimate`);
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
 
@@ -165,14 +165,14 @@ describe(EstimateService.name, () => {
       results.push(result);
     })
 
-    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}/1`);
+    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}/estimate/1`);
     testRequest.flush({ isDeleted: true });
 
     expect(results).toBeDefined();
     expect(results.length).toBe(1);
     expect(results[0].isDeleted).toBeTruthy();
     expect(testRequest.request.method).toEqual('DELETE');
-    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}/1`);
+    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}/estimate/1`);
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
 
@@ -187,7 +187,7 @@ describe(EstimateService.name, () => {
       results.push(result);
     })
 
-    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}`);
+    const testRequest = httpTestingController.expectOne(`${config.estimateDataURI}/estimate`);
     testRequest.flush(est);
 
     expect(results).toBeDefined();
@@ -197,7 +197,7 @@ describe(EstimateService.name, () => {
     expect(results[0].estimatorName).toBe('ABC');
     expect(results[0].customPayload).toBe('customPayload');
     expect(testRequest.request.method).toEqual('PUT');
-    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}`);
+    expect(testRequest.request.url).toEqual(`${config.estimateDataURI}/estimate`);
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
 });

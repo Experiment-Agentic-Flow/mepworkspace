@@ -528,18 +528,17 @@ describe('DimensionsComponent', () => {
   });
 
   describe('onDimensionColumnDuplicateValidation', () => {
-    [
+    test.each([
       { event: { value: '1', data: { id: '1', shape: Shape.Round } }, expectedReturn: true },
       { event: { value: '1', data: { id: '2', shape: Shape.Rectangular } }, expectedReturn: true },
       { event: { value: '2', data: { id: '2', shape: Shape.Round } }, expectedReturn: true },
       { event: { value: 1, data: { id: '2', shape: Shape.Round } }, expectedReturn: false },
-    ].forEach((scenario) => {
-      it('return value should be as expected', () => {
-        component.dimensions = [{ id: '1', gaugeLabel: 1, shape: Shape.Round, longSideDimension: 1 }];
-        const returnValue = component.onDimensionColumnDuplicateValidation(scenario.event);
+    ])
+    ('return value should be as expected', (scenario) => {
+      component.dimensions = [{ id: '1', gaugeLabel: 1, shape: Shape.Round, longSideDimension: 1 }];
+      const returnValue = component.onDimensionColumnDuplicateValidation(scenario.event);
 
-        expect(returnValue).toBe(scenario.expectedReturn);
-      });
+      expect(returnValue).toBe(scenario.expectedReturn);
     });
   });
 

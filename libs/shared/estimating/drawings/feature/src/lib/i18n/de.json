@@ -82,12 +82,7 @@
     "uploadAreaMessageSplit": "...oder ",
     "uploadAreaMessageBrowse": "Verzeichnis durchsuchen",
     "uploadAreaMessageBottom": " zum Hochladen.",
-    "addDrawingsCreateProject": "Create New Project",
-    "addDrawingsSelectProject": "Select Existing Project",
     "addDrawingsProjectAreaDescription": "Associate this job with a Trimble Connect project, or manually upload drawings from your local machine.",
-    "addDrawingsProjectMessageLeft": "In order to add files to the",
-    "addDrawingsProjectMessageMiddle": "Document Manager ",
-    "addDrawingsProjectMessageRight": "you need to associate this job with a Trimble Connect project.",
     "selectProjects": "Select Project",
     "selectProjectsDescription": "In order to upload drawings and use them for takeoff you need to associate this job with a Trimble Connect project. Would you like to choose an existing project or create a new project?",
     "createNew": "Create New",
@@ -133,6 +128,13 @@
       "message": "[You are trying to add drawings to a job that has been linked to a Trimble Connect Project. You do currently not have permission to add files to this project.]",
       "disclaimer": "[Please contact the project administrators to invite you to this project. When you have been invited to this project then you will be able to add drawings.]",
       "OkButtonText": "Ok"
+    },
+    "requestAccess": {
+      "title": "Request Access",
+      "message1": "In order to add drawings to this job, you need permissions to the associated",
+      "message2": ". Please contact the project administrator to invite you to the Trimble Connect Project.",
+      "trimbleConnect": " Trimble Connect project",
+      "cancelButtonText": "Close"
     }
   },
   "graphicalTakeoff": {

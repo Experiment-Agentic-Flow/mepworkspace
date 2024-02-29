@@ -230,7 +230,8 @@
       "itemsFilteredOn": "Articles filtrés par",
       "clear": "Supprimer",
       "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
-      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur"
+      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur",
+      "summaryUserLaborTooltip": "Travail défini par l'utilisateur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -556,7 +557,8 @@
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés",
     "estimateItemText": "Articles d’estimation",
-    "ductwork": "Conduits"
+    "ductwork": "Conduits",
+    "takeoffAssistant": "Assistant de saisie (Beta)"
   },
   "sharedAnnotationsDataAccess": {
     "split": {
@@ -1318,7 +1320,8 @@
     "contacts": "Contacts",
     "attachments": "Gestionnaire de documents",
     "projects": "Projets",
-    "allEstimates": "Toutes les offres"
+    "allEstimates": "Toutes les offres",
+    "companyWBS": "Subdivision"
   },
   "linkedView": {
     "nextStepToast": {
@@ -1331,5 +1334,11 @@
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
     "logOut": "Se déconnecter"
+  },
+  "wbs": {
+    "grid": {
+      "name": "Nom",
+      "industry": "Secteur"
+    }
   }
 }

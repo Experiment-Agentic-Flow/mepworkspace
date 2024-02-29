@@ -1,38 +1,38 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { SimpleChange } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import {
-  TakeoffPanelComponent,
   MEPFormTemplateDirective,
+  TakeoffPanelComponent,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { FormGroup } from '@angular/forms';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { of } from 'rxjs';
-import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { AssemblyTakeoffDetailComponent } from 'libs/hcui/takeoff/assemblies/feature/src/lib/components/assembly-takeoff-detail/assembly-takeoff-detail.component';
+import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
+import { of } from 'rxjs';
 import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
-import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { SimpleChange } from '@angular/core';
 
 describe('EditAssemblyPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade);
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
       ],
       declarations: [
         EditAssemblyPanelComponent,
@@ -57,7 +57,7 @@ describe('EditAssemblyPanelComponent', () => {
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
-  }));
+  });
 
   it('should create', () => {
     const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);

@@ -2,6 +2,7 @@
   <div id="split-window-takeoff-toolbar" class="col-12">
     <mep-takeoff-toolbar
       [allowCombinePrimaryDrawing]="true"
+      [isSaveEditedAssembliesEnabled]="isSaveEditedAssembliesEnabled"
       [showHvacTakeoff]="showHvacTakeoff$ | async"
       [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
       [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
@@ -18,8 +19,7 @@
   <div class="col-12 takeoff-container">
     <mep-takeoff-bottom-panel
       [isPanelOpen]="true"
-      [activePanel]="activeBottomPanel"
-      (linkAnnotationChanged)="onLinkChange($event)"
+      [activePanel]="activeBottomPanel"      
       (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
     >
     </mep-takeoff-bottom-panel>

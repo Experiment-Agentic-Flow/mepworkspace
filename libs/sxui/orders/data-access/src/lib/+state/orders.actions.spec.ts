@@ -89,6 +89,14 @@ describe('Orders Actions', () => {
     expect(OrdersActions.setOrdersBreadcrumbs.type).toEqual('[Orders] Set Orders BreadCrumbs');
   });
 
+  it('should return add new breadcrumb action', () => {
+    expect(OrdersActions.addNewBreadcrumb.type).toEqual('[Orders] Add New Breadcrumb');
+  });
+
+  it('should return orders breadcrumbs changed action', () => {
+    expect(OrdersActions.ordersBreadcrumbsChanged.type).toEqual('[Orders] Orders Breadcrumbs Changed');
+  });
+
   it('should return delete orderline action', () => {
     expect(OrdersActions.deleteOrderLine.type).toEqual('[Orders] Delete Order Line');
   });

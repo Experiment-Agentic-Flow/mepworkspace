@@ -48,7 +48,7 @@ export class SplitPrimaryDrawingFacade {
     );
 
     this.selectedLineItemToBeLinked$ = this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastShowSnackbarToLinkAnnotation)
+      ofType(SplitPrimaryDrawingBroadcastedActions.broadcastLinkAnnotation)
     );
 
     this.deleteTakeoffFailed$ = this.actions$.pipe(
