@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -31,10 +30,6 @@ describe('SharedDrawingsStateService', () => {
     isMetric$: of(),
   };
 
-  const mockDrawingConfig = <any>{
-    drawingsConvertURI: 'test-url',
-  };
-
   beforeEach(() => {
     projectsFacade = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
@@ -58,7 +53,6 @@ describe('SharedDrawingsStateService', () => {
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: ExportService, useValue: exportService },
-        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade}
       ],

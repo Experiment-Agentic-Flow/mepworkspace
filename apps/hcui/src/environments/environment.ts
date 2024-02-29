@@ -73,9 +73,6 @@ export const environment: IEnvironment = {
   get authorizationURI() {
     return 'https://dev-services.trimbleplatform.ninja/authorizations';
   },
-  get azureSignalRConnectionInfoURI() {
-    return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
-  },
   get connectEcomURI() {
     return 'https://ecom.stage.connect.trimble.com/v1/';
   },
@@ -92,21 +89,6 @@ export const environment: IEnvironment = {
   get contractorIntegrationURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
     // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
-  },
-  get drawingConvertServerlessURI() {
-    return 'https://dev-mepplatform.azure-api.net/conversionserverless';
-  },
-  get trimbleConversionURI() {
-    // return 'http://localhost:47162';
-    return 'https://dev-services.trimbleplatform.ninja/conversion';
-  },
-  get trimbleNotificationsURI() {
-    // return 'http://localhost:57009/signalr';
-    return 'https://dev-services.trimbleplatform.ninja/signalr';
-  },
-  get drawingsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/drawings';
-    //return "http://localhost:29791/drawings";
   },
   get drawingCompareSettings() {
     return {

@@ -174,8 +174,6 @@ import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { AppEndpointModule } from './app-endpoint.module';
 import { annotationsConfig } from './module-configs/annotations.config';
-import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
-import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { scalesConfig } from './module-configs/scales.config';
@@ -311,7 +309,7 @@ const env = browserWindow['__environment'] || {};
     SharedFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
-    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
@@ -384,7 +382,7 @@ const env = browserWindow['__environment'] || {};
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedPlatformGainsightUtilModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
+    SharedEstimatingAutoRenameDataAccessModule,
   ],
   bootstrap: [AppComponent],
 })
