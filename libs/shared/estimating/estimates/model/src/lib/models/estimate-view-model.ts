@@ -26,6 +26,7 @@ export class EstimateViewModel implements Estimate {
   firstDrawingThumbUri?: string;
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
+  availableLaborUnits: LaborUnits[];
   datePriceUpdateAvailable: Date;
   priceUpdateAvailable: Boolean;
   physicalDrawings: PhysicalDrawing[] = [];
