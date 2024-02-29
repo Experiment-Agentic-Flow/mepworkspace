@@ -217,8 +217,11 @@ namespace sxui_e2e.Steps
       _bOMDetailPage.ClickCheckbox(3);
       _bOMDetailPage.ClickKebabMenu();
       _bOMDetailPage.ClickCopyItemsToAnotherBomButton();
-      // Select BOM
+      _bOMDetailPage.ClickCopyBomItemsCheckbox();
       _bOMDetailPage.ClickCopyItemsToBOMsButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _bOMDetailPage.WaitUntilToastVisible();
+      _bOMDetailPage.WaitUntilToastInvisible();
     }
 
     [When(@"the user copies items from a BOM to a new BOM")]
@@ -230,9 +233,14 @@ namespace sxui_e2e.Steps
       _bOMDetailPage.ClickCheckbox(3);
       _bOMDetailPage.ClickKebabMenu();
       _bOMDetailPage.ClickCopyItemsToAnotherBomButton();
-      // Click Create New tab
-      // Enter BOM name, Project name, and description
-      // Click Create BOM
+      _bOMDetailPage.ClickCreateNewTab();
+      _bOMDetailPage.EnterBomName($"{_scenarioContext.ScenarioInfo.Title}_new");
+      _bOMDetailPage.EnterDescription("This is a description that I need to store somewhere else");
+      // Enter Project name
+      _bOMDetailPage.ClickCreateBOMButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _bOMDetailPage.WaitUntilToastVisible();
+      _bOMDetailPage.WaitUntilToastInvisible();
     }
 
     [When(@"the user creates a BOM from the BOM List page")]
