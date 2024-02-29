@@ -205,6 +205,7 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -277,6 +278,10 @@ const env = browserWindow['__environment'] || {};
     {
       provide: EstimatesConfig,
       useValue: estimatesConfig,
+    },
+    {
+      provide: ProjectsConfig,
+      useValue: projectConfig,
     },
     {
       provide: NAVIGATION_STATE_SERVICE,
