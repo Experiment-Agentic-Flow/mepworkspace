@@ -138,7 +138,7 @@ export class ManageModeComponent implements OnInit {
   }
   onReplaceAll(event: any) {
     {
-      this.replaceAll = true;
+      this.replaceAll = event.detail;
     }
   }
 
