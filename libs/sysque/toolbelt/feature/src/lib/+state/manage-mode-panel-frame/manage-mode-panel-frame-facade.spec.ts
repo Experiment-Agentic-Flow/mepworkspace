@@ -57,8 +57,8 @@ describe('ManageModePanelFrameFacade', () => {
           executePasteFittingAction: jest.fn(),
           checkClearanceType: jest.fn(),
           checkIfAlreadyExistsInDestination: jest.fn(),
-          getreplaceFittingUpdate: jest.fn(),
-          getLocalStorageUpdateForcopiedFitting: jest.fn(),
+          getReplaceFittingUpdate: jest.fn(),
+          getLocalStorageUpdateForCopiedFitting: jest.fn(),
         } },
       ],
     });
@@ -377,7 +377,7 @@ describe('ManageModePanelFrameFacade', () => {
     const replaceFittingUpdate: CopyPasteFittingStatusInfo[] = [];
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(replaceFittingUpdate);
   
-    const result = facade.getreplaceFittingUpdate();
+    const result = facade.getReplaceFittingUpdate();
   
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceFittingUpdate);
     expect(result).toEqual(replaceFittingUpdate);
@@ -388,7 +388,7 @@ describe('ManageModePanelFrameFacade', () => {
   
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedFittings);
   
-    const result = facade.getLocalStorageUpdateForcopiedFitting();
+    const result = facade.getLocalStorageUpdateForCopiedFitting();
   
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedFitting);
     expect(result).toEqual(expectedFittings);

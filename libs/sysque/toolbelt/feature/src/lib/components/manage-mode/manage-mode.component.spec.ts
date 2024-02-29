@@ -35,8 +35,8 @@ describe('ManageModeComponent', () => {
       providers: [{ provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
       {provide: ManageModeDestPanelFrameComponent, useValue: {
         onReplaceStatus: jest.fn(),
-        removefittings: jest.fn(),
-        onreplacestatus: jest.fn(),
+        removeFittings: jest.fn(),
+        onReplacestatus: jest.fn(),
       }}],
       
     }).compileComponents();
@@ -160,7 +160,7 @@ describe('ManageModeComponent', () => {
     component.getAlertInfo();
   
     // Assert
-    expect(component.fiitngName).toBe('fittingName1');
+    expect(component.fittingName).toBe('fittingName1');
     expect(component.currentItem).toBe(fittingItem1);
     expect(component.srcSelectedSystem).toBe('srcSelectedSystem1');
     expect(component.destSelectedSystem).toBe('destSelectedSystem1');
@@ -172,7 +172,7 @@ describe('ManageModeComponent', () => {
   it('should call replaceAllCheck method when replaceAll is true', () => {
     // Arrange
     component.replaceAll = true;
-    component.fiitngName = 'fittingName1';
+    component.fittingName = 'fittingName1';
     component.pasteFitting = [
       {
         fittingName: 'fittingName1', isReplace: false,
@@ -204,7 +204,7 @@ describe('ManageModeComponent', () => {
   it('should call replaceCheck method when replaceAll is false', () => {
     // Arrange
     component.replaceAll = false;
-    component.fiitngName = 'fittingName1';
+    component.fittingName = 'fittingName1';
     component.pasteFitting = [
       {
         fittingName: 'fittingName1', isReplace: false,
@@ -243,7 +243,7 @@ describe('ManageModeComponent', () => {
     component.child = viewChild;
    
     component.showDialog = true;
-    component.fiitngName = 'fittingName1';
+    component.fittingName = 'fittingName1';
     component.pasteFitting = [
       {
         fittingName: 'fittingName1', isReplace: false,
@@ -279,7 +279,7 @@ describe('ManageModeComponent', () => {
     component.showDialog = true;
     const viewChild = { removeFitting: jest.fn() } as any;
     component.child = viewChild;
-    component.fiitngName = 'fittingName1';
+    component.fittingName = 'fittingName1';
     component.pasteFitting = [
       {
         fittingName: 'fittingName1',

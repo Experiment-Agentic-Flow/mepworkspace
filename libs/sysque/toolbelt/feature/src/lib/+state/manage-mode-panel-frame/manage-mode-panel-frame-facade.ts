@@ -35,10 +35,10 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   checkIfAlreadyExistsInDestination(fitting: PasteFittingInfo): CopyPasteFittingStatusInfo[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfAlreadyExists, [fitting]);
   }
-  getreplaceFittingUpdate(): CopyPasteFittingStatusInfo[] {
+  getReplaceFittingUpdate(): CopyPasteFittingStatusInfo[] {
     return this.localStorageService.getStorage(GlobalConstants.ReplaceFittingUpdate);
   }
-  getLocalStorageUpdateForcopiedFitting(): Item[] {
+  getLocalStorageUpdateForCopiedFitting(): Item[] {
     return this.localStorageService.getStorage(GlobalConstants.SrcCopiedFitting);
   }
 

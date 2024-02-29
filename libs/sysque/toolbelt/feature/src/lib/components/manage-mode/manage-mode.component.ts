@@ -43,7 +43,7 @@ export class ManageModeComponent implements OnInit {
   pasteFitting: CopyPasteFittingStatusInfo[] = [];
   duplicateItemList: CopyPasteFittingStatusInfo[];
   duplicateListIndex = 0;
-  fiitngName: string = '';
+  fittingName: string = '';
   currentItem: Item;
   srcSelectedSystem: string;
   destSelectedSystem: string;
@@ -82,6 +82,7 @@ export class ManageModeComponent implements OnInit {
     this.showAlert = false;
   }
   onShowDuplicateError(event: CopyPasteFittingStatusInfo[]) {
+    debugger;
     if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
       this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, this.pasteFitting);
       this.duplicateItemList = null;
@@ -89,6 +90,7 @@ export class ManageModeComponent implements OnInit {
       return;
     }
     if (!this.duplicateItemList) {
+      debugger;
       this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, []);
       this.duplicateItemList = event;
       this.pasteFitting = event;
@@ -103,7 +105,7 @@ export class ManageModeComponent implements OnInit {
 
   getAlertInfo() {
     {
-      this.fiitngName = this.duplicateItemList[this.duplicateListIndex].fittingName;
+      this.fittingName = this.duplicateItemList[this.duplicateListIndex].fittingName;
       this.currentItem = this.duplicateItemList[this.duplicateListIndex].item;
       this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSelectedSystem;
       this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSelectedSystem;
@@ -122,7 +124,7 @@ export class ManageModeComponent implements OnInit {
 
   replaceCheck() {
     this.showDialog = false;
-    let indexToUpdate = this.pasteFitting.findIndex((item) => item.fittingName === this.fiitngName);
+    let indexToUpdate = this.pasteFitting.findIndex((item) => item.fittingName === this.fittingName);
 
     this.pasteFitting[indexToUpdate].isReplace = true;
     this.child.onReplaceStatus();
@@ -130,7 +132,7 @@ export class ManageModeComponent implements OnInit {
 
   onCancelClick() {
     this.showDialog = false;
-    let indexToUpdate = this.pasteFitting.findIndex((item) => item.fittingName === this.fiitngName);
+    let indexToUpdate = this.pasteFitting.findIndex((item) => item.fittingName === this.fittingName);
     this.pasteFitting[indexToUpdate].isCancel = true;
     this.child.removeFitting(this.currentItem);
   }
