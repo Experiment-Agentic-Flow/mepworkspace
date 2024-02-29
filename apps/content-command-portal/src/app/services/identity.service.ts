@@ -13,7 +13,6 @@ import { AuthExchangeResponseModel } from '../models/auth-exchange-response-mode
   providedIn: 'root'
 })
 export class IdentityService {
-
   constructor(
     public http: HttpClient,
     public router: Router,
