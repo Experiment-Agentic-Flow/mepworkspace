@@ -63,7 +63,7 @@
           </div>
 
           <div class="form-group" *ngIf="isNewEstimate && featureDuplicateEstimate">
-            <label class="theme-input-label">{{t('mepEstimates.estimates.createFromEstimate')}}</label>
+            <label class="theme-input-label">{{ t('mepEstimates.estimates.createFromEstimate') }}</label>
             <mep-select-estimate
               [selectedEstimateForCopy]="selectedEstimateForCopy"
               (notCopyFromEstimateOptionClicked)="onDoNotCopyFromEstimateOptionClicked()"
@@ -99,7 +99,7 @@
                 name="laborUnits"
                 [(ngModel)]="currentLaborUnit"
                 [ngModelOptions]="{ standalone: true }"
-                [readonly]="laborUnitsReadOnly"
+                [disabled]="!isNewEstimate"
                 [multiple]="false"
                 [clearable]="false"
                 [searchable]="false"
@@ -115,6 +115,17 @@
                   </div>
                 </ng-template>
               </ng-select>
+              <dx-tooltip
+                *ngIf="!isNewEstimate"
+                target="#laborUnits"
+                position="bottom"
+                showEvent="dxhoverstart"
+                hideEvent="dxhoverend"
+              >
+                <div *dxTemplate="let data of 'content'">
+                  <p>{{ t('mepEstimates.estimates.disabledLaborUnitsTooltip') }}</p>
+                </div>
+              </dx-tooltip>
               <div>
                 <label *ngIf="showWarningForInvalidMCAAToken" class="theme-input-error-message">
                   {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart1') }}
