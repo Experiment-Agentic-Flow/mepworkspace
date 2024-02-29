@@ -82,7 +82,6 @@ export class ManageModeComponent implements OnInit {
     this.showAlert = false;
   }
   onShowDuplicateError(event: CopyPasteFittingStatusInfo[]) {
-    debugger;
     if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
       this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, this.pasteFitting);
       this.duplicateItemList = null;
@@ -90,7 +89,6 @@ export class ManageModeComponent implements OnInit {
       return;
     }
     if (!this.duplicateItemList) {
-      debugger;
       this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, []);
       this.duplicateItemList = event;
       this.pasteFitting = event;
