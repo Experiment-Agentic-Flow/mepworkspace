@@ -27,16 +27,11 @@ export interface IEnvironment {
   readonly assetsURI: string;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
-  readonly azureSignalRConnectionInfoURI: string;
   readonly connectURI: string;
   readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly contractorIntegrationURI: string;
-  readonly drawingConvertServerlessURI: string;
-  readonly trimbleConversionURI: string;
-  readonly trimbleNotificationsURI: string;
-  readonly drawingsURI: string;
   readonly drawingCompareSettings: {
     drawingCompareAutoURI: string;
     drawingCompareManualURI: string;
@@ -123,16 +118,11 @@ export class IEnvironmentTest implements IEnvironment {
   assetsURI = null;
   authenticationURI = null;
   authorizationURI = null;
-  azureSignalRConnectionInfoURI = null;
   connectURI = null;
   connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
   contractorIntegrationURI = null;
-  drawingConvertServerlessURI = null;
-  trimbleConversionURI = null;
-  trimbleNotificationsURI = null;
-  drawingsURI = null;
   drawingCompareSettings = null;
   extendedProjectsURI = null;
   profilesURI = null;

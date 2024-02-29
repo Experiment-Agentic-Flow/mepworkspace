@@ -31,21 +31,7 @@ export const environment = {
   estimateTotalsURI: 'https://services.trimbleplatform.com/estimatetotals',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   estimateItemURI: 'https://services.trimbleplatform.com/constructestimateitem',
-  get drawingsURI() {
-    return 'https://services.trimbleplatform.com/drawings';
-  },
-  get drawingConvertServerlessURI() {
-    return '';
-  },
-  get azureSignalRConnectionInfoURI() {
-    return '';
-  },
-  get trimbleConversionURI() {
-    return 'https://services.trimbleplatform.com/conversion';
-  },
-  get trimbleNotificationsURI() {
-    return 'https://services.trimbleplatform.com/signalr';
-  },
+
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
