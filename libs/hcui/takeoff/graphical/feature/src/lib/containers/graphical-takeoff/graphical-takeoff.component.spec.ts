@@ -1259,6 +1259,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should not open panel for drawing without scale', () => {
       createComponent();
+      component.isBottomPanelOpen = false;
       component.activeDrawing = {
         id: 'id',
         isDigitalDrawing: true,
@@ -2038,8 +2039,8 @@ describe('GraphicalTakeoffComponent', () => {
       router = TestBed.inject(Router);
       spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
 
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
+      createComponent();
+      component.activeToolbarItem = ToolbarOptions.CustomItem;
       fixture.detectChanges();
 
       const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
