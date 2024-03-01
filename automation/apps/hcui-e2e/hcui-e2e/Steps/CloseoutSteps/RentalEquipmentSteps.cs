@@ -32,7 +32,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _waitHelper = waitHelper;
       _navigationHelper = navigationHelper;
       _navigationMenuPage = navigationMenuPage;
-      int index = 2;
     }
 
     [Then(@"deleted item price should not be shown in the Final Pricing page")]
