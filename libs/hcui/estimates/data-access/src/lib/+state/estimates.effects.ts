@@ -220,9 +220,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
             let projectName = allUserProjects.find((project) => project.id === data.projectId)?.name;
-            if (!projectName) {
-              projectName = data.projectId ? this.translocoService.translate('mepEstimates.projectWithoutAccess') : '';
-            }
+            projectName = !projectName && data.projectId ? this.translocoService.translate('mepEstimates.projectWithoutAccess') : projectName;
+
             const estimateWithProjectName: HcuiEstimate = {
               ...data,
               projectName: projectName,

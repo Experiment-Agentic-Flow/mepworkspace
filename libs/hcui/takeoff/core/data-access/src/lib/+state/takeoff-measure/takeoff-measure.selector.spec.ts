@@ -68,23 +68,13 @@ describe('Takeoff Measure Selectors', () => {
     });
   });
 
-  describe('getIsMeasureNotEditable', () => {
-    [
-      { isTakeoffMeasureReadOnly: true, isInEditMode: true, isInLinkingMode: true, expected: true },
-      { isTakeoffMeasureReadOnly: true, isInEditMode: true, isInLinkingMode: false, expected: true },
-      { isTakeoffMeasureReadOnly: true, isInEditMode: false, isInLinkingMode: true, expected: true },
-      { isTakeoffMeasureReadOnly: false, isInEditMode: true, isInLinkingMode: true, expected: false },
-    ].forEach((test) => {
-      it(`should return ${test.expected} if isTakeoffMeasureReadOnly is ${test.isTakeoffMeasureReadOnly} 
-      and isInEditMode is ${test.isInEditMode} and isInLinkingMode is ${test.isInLinkingMode}`, () => {
-        measureState.isTakeoffMeasureReadOnly = test.isTakeoffMeasureReadOnly;
-        measureState.isInEditMode = test.isInEditMode;
-        measureState.isInLinkingMode = test.isInLinkingMode;
+  describe('getIsInLinkingMode', () => {
+    it('should return the takeoff measure linking mode flag', () => {
+      measureState.isInLinkingMode = true;
 
-        const result = TakeoffMeasureQuery.getIsMeasureNotEditable(storeState);
+      const result = TakeoffMeasureQuery.getIsInLinkingMode(storeState);
 
-        expect(result).toEqual(test.expected);
-      });
+      expect(result).toEqual(true);
     });
   });
 });

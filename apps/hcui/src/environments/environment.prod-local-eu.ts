@@ -49,7 +49,6 @@ export const environment: IEnvironment = {
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
-  azureSignalRConnectionInfoURI: '', // no prod-eu url yet
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
@@ -60,10 +59,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  drawingConvertServerlessURI: '', // no prod-eu url yet
-  drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
-  estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata',
-  estimateDataURIV2: 'https://euservices.trimbleplatform.com/estimatedata/v2/estimate',
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://euservices.trimbleplatform.com/inventories/favorite',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',

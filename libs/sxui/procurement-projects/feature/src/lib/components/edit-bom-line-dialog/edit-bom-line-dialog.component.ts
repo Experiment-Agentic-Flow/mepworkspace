@@ -67,7 +67,7 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
 
         let operations: UpdateBomLineRequest[] = [...costCodeOp, ...quantityOp];
 
-        this.projectsFacade.updateBomLine(selectedBomLine, operations);
+        this.projectsFacade.updateBomLine(selectedBomLine.id, operations);
       });
     });
 
@@ -111,6 +111,7 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.close.emit();
     this.clearForm();
+    this.projectsFacade.selectedBomLines([]);
   }
 
   clearForm() {

@@ -1,4 +1,7 @@
 <iframe hidden id="explorerIframe" #explorerIframe width="100%" height="100%"></iframe>
 <div *ngIf="estimateRequiresProject$ | async" class="link-estimate-without-project">
-  <mep-link-estimate-without-project> </mep-link-estimate-without-project>
+  <mep-link-estimate-without-project *transloco="let t; read: 'sharedAttachmentsFeature'">
+    {{ t('linkEstimate.messageLeft') }}<b>{{ t('linkEstimate.messageMiddle') }}</b
+    >{{ t('linkEstimate.messageRight') }}
+  </mep-link-estimate-without-project>
 </div>

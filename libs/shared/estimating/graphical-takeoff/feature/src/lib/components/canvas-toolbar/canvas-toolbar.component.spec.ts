@@ -62,10 +62,11 @@ describe('CanvasToolbarComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxTooltipModule, HotkeyModule
+        DxTooltipModule,
+        HotkeyModule,
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -279,6 +280,32 @@ describe('CanvasToolbarComponent', () => {
     expect(panHotkey.description).toEqual((panTool as CanvasCommand).name);
   });
 
+  it('should not prevent bubbling if the keybindings are Ctrl + V', () => {
+    (toolHotkeyService.getHotkeyBindingFromTool as jasmine.Spy).and.callFake(((tool, keybindings) => {
+      return keybindings[tool.hotkey];
+    }) as ToolHotkeyService['getHotkeyBindingFromTool']);
+    const keyboardShortcuts = {
+      [KEY_BINDING_ACTION.pan]: 'p',
+      [KEY_BINDING_ACTION.select]: 's',
+    } as KeyboardShortcuts;
+    stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+    component.ngOnInit();
+
+    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.all();
+    expect(hotkeyAddCalls.length).toBe(2);
+
+    const ctrlVHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
+    const ctrlVEvent = { code: 'KeyV', ctrlKey: true, returnValue: undefined } as KeyboardEvent;
+    ctrlVHotkey.callback(ctrlVEvent as KeyboardEvent, '');
+    expect(ctrlVEvent.returnValue).toBeUndefined();
+
+    const otherHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
+    const otherEvent = { code: 'KeyM', ctrlKey: false, returnValue: undefined } as KeyboardEvent;
+    otherHotkey.callback(otherEvent as KeyboardEvent, '');
+    expect(otherEvent.returnValue).toBe(false);
+  });
+
   it('should not try to bind if keybinding is not provided', () => {
     (toolHotkeyService.getHotkeyBindingFromTool as jasmine.Spy).and.callFake(((tool, keybindings) => {
       return keybindings[tool.hotkey];
@@ -350,7 +377,7 @@ describe('CanvasToolbarComponent', () => {
           name: 'name',
           id: 'aaa',
         };
-        const mockActiveTool: CanvasCommand = { ...mockCommand, state: false, name: 'name'};
+        const mockActiveTool: CanvasCommand = { ...mockCommand, state: false, name: 'name' };
 
         component.activateTool(mockCommand);
 
