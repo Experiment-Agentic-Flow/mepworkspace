@@ -402,9 +402,6 @@ export default class ActiveCanvas {
 
   static canvasLock: any;
 
-  static annotationVersion: number = 1;
-  static canvasVersion: number = 1;
-
   static calibratingScale = false;
   static adderValue = 0;
   static isInAdderMode = false;

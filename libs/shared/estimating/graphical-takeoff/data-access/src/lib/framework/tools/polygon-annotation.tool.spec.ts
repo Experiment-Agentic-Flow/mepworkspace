@@ -17,6 +17,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import { PolygonAnnotationTool } from './polygon-annotation.tool';
+import { LocalizationUtilities } from '../core/localization-utilities';
 
 describe('PolygonAnnotationTool', () => {
   let addedPolygonOnCanvas;
@@ -27,6 +28,8 @@ describe('PolygonAnnotationTool', () => {
   let canvas: fabric.Canvas;
   let spyResults;
   let event: any;
+  let localizationUtilities: LocalizationUtilities;
+  let calculate: Calculate;
 
   const points = [
     { x: 10, y: 10 },
@@ -41,9 +44,15 @@ describe('PolygonAnnotationTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
+
+    localizationUtilities = MockService(LocalizationUtilities);
+    spyOnAllFunctions(localizationUtilities);
+
     workspaceUtil = MockService(WorkspaceUtil);
 
-    tool = new PolygonAnnotationTool(dataSerializer, workspaceUtil, utilities);
+    tool = new PolygonAnnotationTool(dataSerializer, workspaceUtil, utilities, localizationUtilities, calculate);
 
     addedPolygonOnCanvas = null;
 
@@ -88,8 +97,6 @@ describe('PolygonAnnotationTool', () => {
 
     spyOn(Calculate, 'getLineLength').and.returnValue(17.32);
     spyOn(Calculate, 'getLineCenterPoint').and.returnValue({ x: 20, y: 16 });
-    spyOn(Calculate, 'setAndRenderPolygonPerimeter');
-    spyOn(Calculate, 'setAndRenderPolygonArea');
 
     spyOn(ObjectFactory, 'buildPolygon').and.callFake((options, points) => {
       return Object.assign(
@@ -201,8 +208,8 @@ describe('PolygonAnnotationTool', () => {
         })
       );
 
-      expect(Calculate.setAndRenderPolygonPerimeter as jasmine.Spy).toHaveBeenCalledWith(polygon, false);
-      expect(Calculate.setAndRenderPolygonArea as jasmine.Spy).toHaveBeenCalledWith(polygon, false);
+      expect(calculate.setAndRenderPolygonPerimeter as jasmine.Spy).toHaveBeenCalledWith(polygon, false);
+      expect(calculate.setAndRenderPolygonArea as jasmine.Spy).toHaveBeenCalledWith(polygon, false);
 
       const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
 
@@ -278,6 +285,7 @@ describe('PolygonAnnotationTool', () => {
       const movedPoint = { x: 212, y: 345 };
       spyResults.PolarUtils.getPointerOrPolarCoords = polarPoint;
       spyResults.canvas.getPointer = movedPoint;
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('224.10ft');
 
       tool.onMouseMove(event);
 
@@ -347,6 +355,7 @@ describe('PolygonAnnotationTool', () => {
       expect(line.y1).toBe(firstPoint.y);
       expect(line.y2).toBe(firstPoint.y);
 
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('123.56ft');
       // move mouse to second point
       const secondPoint = points[1];
       spyResults.PolarUtils.getPointerOrPolarCoords = secondPoint;
@@ -370,6 +379,7 @@ describe('PolygonAnnotationTool', () => {
       expect(line.x2).toBe(firstPoint.x);
       expect(line.y1).toBe(firstPoint.y);
       expect(line.y2).toBe(firstPoint.y);
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('543.78ft');
 
       // move mouse to second point
       const secondPoint = points[1];

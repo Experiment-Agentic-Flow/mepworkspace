@@ -9,6 +9,7 @@ import { DevExtremeModule } from "devextreme-angular";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { SpinnerDirective } from "@hcworkspace/shared/user-interface/mep-spinner";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import { BomLineResponse } from "@hcworkspace/sxui/procurement-projects/model";
 
 describe('EditBomLineDialog', () => {
   let component: EditBomLineDialogComponent;
@@ -206,7 +207,7 @@ describe('EditBomLineDialog', () => {
       projectsFacade.isUpdatedBomLineSuccess$ = isUpdatedBomLineSuccess.asObservable();
       projectsFacade.isUpdatedBomLineFailure$ = isUpdatedBomLineFailure.asObservable();
 
-      projectsFacade.selectedBomLines$ = of(['id-1']);
+      projectsFacade.selectedBomLines$ = of([{ id: 'id-1'}] as BomLineResponse[]);
 
       fixture = TestBed.createComponent(EditBomLineDialogComponent);
       component = fixture.componentInstance;
@@ -225,7 +226,7 @@ describe('EditBomLineDialog', () => {
 
     it('should update the costCode and quantity for more bom lines', () => {
       mockTranslateObject('procurementProjects.updateBomLinesSuccess', 'The bom lines were updated');
-      projectsFacade.selectedBomLines$ = of(['id-1', 'id-2']);
+      projectsFacade.selectedBomLines$ = of([{ id: 'id-1'}, {id: 'id-2'}] as BomLineResponse[]);
 
       fixture.detectChanges();
       component.onUpdateEvent();
@@ -244,7 +245,7 @@ describe('EditBomLineDialog', () => {
 
     it('should not update the costCode and quantity for more bom lines', () => {
       mockTranslateObject('procurementProjects.updateBomLinesFailure', 'The bom lines were not updated');
-      projectsFacade.selectedBomLines$ = of(['id-1', 'id-2']);
+      projectsFacade.selectedBomLines$ = of([{ id: 'id-1'}, {id: 'id-2'}] as BomLineResponse[]);
 
       fixture.detectChanges();
       component.onUpdateEvent();

@@ -4,6 +4,7 @@ import {
   createRequiredRule,
   MEPColumnOptions,
   createAsyncRule,
+  getDateFormatter,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import {
@@ -141,7 +142,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'createdDate',
       dataType: 'date',
-      format: this.translocoService.translate('drawingsFeature.newDrawingList.dateFormat'),
+      format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
       width: '10%',
