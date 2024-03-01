@@ -4,9 +4,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import {
-  SharedEstimatingEstimatesFeatureModule,
-} from '@hcworkspace/shared/estimating/estimates/feature';
+import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -28,6 +26,7 @@ import {
   DxRadioGroupModule,
   DxScrollViewModule,
   DxTextBoxModule,
+  DxTooltipModule,
   DxValidationSummaryModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -73,6 +72,7 @@ import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all
     SharedUserInterfaceMepDialogModule,
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
+    DxTooltipModule,
   ],
   declarations: [
     EstimatesComponent,
@@ -80,7 +80,7 @@ import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all
     HcuiEstimateGridComponent,
     SelectEstimateComponent,
     AllEstimatesComponent,
-    HcuiAllEstimateGridComponent
+    HcuiAllEstimateGridComponent,
   ],
   exports: [EstimatesComponent, ManageEstimateComponent, AllEstimatesComponent, HcuiAllEstimateGridComponent],
   providers: [

@@ -63,16 +63,6 @@
   user-select: none;
 }
 
-:host ::ng-deep #itemsGrid .dx-sortable-dragging .dx-datagrid {
-  border-style: dashed;
-  border-width: 1px;
-  border-color: $col_trimble_blue;
-  background-color: $col_gray_neutral_light;
-  tr.dx-row.dx-data-row {
-    border: none;
-  }
-}
-
 :host ::ng-deep .dx-item.dx-toolbar-item.dx-toolbar-label.displayFolderName {
   font-size: small;
   font-style: italic;
@@ -88,3 +78,9 @@
     top: 48%;
   }
 }
+
+// The grid is applying 'dx-cell-modified'for new row cells that have default values
+// This removes the nasty looking green border around those pre-populated cells. Possibly can live in dx overrides.
+:host ::ng-deep .dx-row-inserted .dx-cell-modified.dx-cell-modified::after {
+  border-color: transparent;  
+}  

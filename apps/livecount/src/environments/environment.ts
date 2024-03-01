@@ -25,34 +25,11 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/licenses/v4';
     // return "http://localhost:5000/licenses/v4";
   },
-
-  get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata';
-    // return 'http://localhost:50013/estimatedata';
-  },
-
-  get estimateDataURIV2() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
-    //return 'http://localhost:50013/estimatedata/v2/estimate/';
-  },
-
-  get drawingsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/drawings';
-    // return "http://localhost:29791/drawings";
-  },
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
-  },
-  get trimbleConversionURI() {
-    // return 'http://localhost:47162';
-    return 'https://dev-services.trimbleplatform.ninja/conversion';
-  },
-  get trimbleNotificationsURI() {
-    // return 'http://localhost:57009/signalr';
-    return 'https://dev-services.trimbleplatform.ninja/signalr';
   },
   get connectURI() {
     return 'https://app.stage.connect.trimble.com/tc/api/2.0';
@@ -72,7 +49,7 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
@@ -114,4 +91,5 @@ export const environment: IEnvironment = {
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
   quantityTakeoffURI: 'https://dev-services.trimbleplatform.ninja/quantitytakeoff',
-};
+  modelsServiceURI:'https://model-api11.stage.connect.trimble.com/models/',
+ };

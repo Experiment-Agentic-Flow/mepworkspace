@@ -235,6 +235,7 @@ namespace liveCount_e2e.Helper
     {
       if (scaleLocation == "drawingsPage")
       {
+        _waitHelper.PowerNap("large");
         _drawingsHelper.ClickScaleDropdownSelectScale(0, scale);
       }
       else if (scaleLocation == "canvas")

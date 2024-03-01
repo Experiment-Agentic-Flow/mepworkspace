@@ -8,32 +8,25 @@ import {
   DrawingOverlay,
   SORT_DIRECTION,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Store } from '@ngrx/store';
-import { MockService } from 'ng-mocks';
-import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { DrawingsService } from './drawings.service';
 
 describe('DrawingService', () => {
-  let drawingsDataAccessConfig: DrawingsDataAccessConfig;
-  const serverlessUrl = 'http://service/conversionserverless';
   const annotationsBaseUri = 'http://annotations.service/annotationservice';
+  const drawingsBaseUri = 'http://drawings.service/drawingsservice';
 
   beforeEach(() => {
     const store: Store<any> = <any>{
       select: () => {},
     };
 
-    drawingsDataAccessConfig = MockService(DrawingsDataAccessConfig, {
-      drawingsURI: 'http://service/drawings',
-      drawingsConvertServerlessURI: serverlessUrl,
-    });
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         DrawingsService,
         { provide: ANNOTATIONS_BASE_URI, useValue: annotationsBaseUri },
-        { provide: DrawingsDataAccessConfig, useValue: drawingsDataAccessConfig },
+        { provide: DRAWINGS_BASE_URI, useValue: drawingsBaseUri },
         { provide: Store, useFactory: () => store },
       ],
     });
@@ -51,7 +44,7 @@ describe('DrawingService', () => {
 
       subject.getDrawingsForEstimate('estimate-id').subscribe((drawings) => {});
 
-      const req = httpTestingController.expectOne('http://service/drawings/drawing/list/estimate-id');
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id`);
       expect(req.request.method).toEqual('GET');
 
       req.flush({ data: [] });
@@ -65,7 +58,7 @@ describe('DrawingService', () => {
         expect(drawings).toEqual(<any>[{ name: 'drawing' }]);
       });
 
-      const req = httpTestingController.expectOne('http://service/drawings/drawing/list/estimate-id');
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id`);
       req.flush([{ name: 'drawing' }]);
     });
 
@@ -76,7 +69,7 @@ describe('DrawingService', () => {
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingName('drawing-1', 'new name').subscribe((drawings) => {});
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([{ op: 'replace', path: '/name', value: 'new name' }]);
 
@@ -93,7 +86,7 @@ describe('DrawingService', () => {
           .swapDrawings('drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
           .subscribe();
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawingcompare/drawing-2');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/drawing-2`);
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([
           { op: 'replace', path: '/name', value: 'drawing-1_OLD' },
@@ -112,7 +105,7 @@ describe('DrawingService', () => {
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingOrder('drawing-1', 5).subscribe((drawings) => {});
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([{ op: 'replace', path: '/order', value: 5 }]);
 
@@ -127,7 +120,7 @@ describe('DrawingService', () => {
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingScale('drawing-1', 5).subscribe((drawings) => {});
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([{ op: 'replace', path: '/scaleId', value: 5 }]);
 
@@ -149,7 +142,7 @@ describe('DrawingService', () => {
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingFullScale('drawing-1', scale).subscribe((drawings) => {});
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/scale/drawing-1');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/scale/drawing-1`);
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([
           { op: 'replace', path: '/scale', value: scale },
@@ -162,8 +155,7 @@ describe('DrawingService', () => {
 
     describe('swapDrawingOverlay', () => {
       it('should send a patch request to swap the ids on overlays that have either drawing id', () => {
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-
+        
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -175,7 +167,7 @@ describe('DrawingService', () => {
 
         subject.swapDrawingOverlay(overlay).subscribe();
 
-        const expectedUrl = configStub.drawingsURI + '/overlay/swap';
+        const expectedUrl = drawingsBaseUri + '/overlay/swap';
 
         const req = httpTestingController.expectOne(expectedUrl);
         expect(req.request.method).toEqual('PATCH');
@@ -203,7 +195,7 @@ describe('DrawingService', () => {
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateMultipleDrawingsFullScale(['drawing-1', 'drawing-2'], scale).subscribe((drawings) => {});
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/scale');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/scale`);
         expect(req.request.method).toEqual('POST');
         expect(req.request.body).toEqual({ scale, drawingIds: ['drawing-1', 'drawing-2'] });
 
@@ -218,7 +210,7 @@ describe('DrawingService', () => {
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingRotation('drawing-1', 5).subscribe((drawings) => {});
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([{ op: 'replace', path: '/rotation', value: 5 }]);
 
@@ -239,7 +231,7 @@ describe('DrawingService', () => {
           })
           .subscribe(() => {});
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual([
           {
@@ -264,9 +256,9 @@ describe('DrawingService', () => {
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.deleteDrawing('drawing-1').subscribe();
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
         expect(req.request.method).toEqual('DELETE');
-        expect(req.request.url).toEqual('http://service/drawings/drawing/drawing-1');
+        expect(req.request.url).toEqual(`${drawingsBaseUri}/drawing/drawing-1`);
       });
     });
 
@@ -278,9 +270,9 @@ describe('DrawingService', () => {
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.deleteDrawings(mockDrawingIds).subscribe();
 
-        const req = httpTestingController.expectOne('http://service/drawings/drawing');
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing`);
         expect(req.request.method).toEqual('DELETE');
-        expect(req.request.url).toEqual('http://service/drawings/drawing');
+        expect(req.request.url).toEqual(`${drawingsBaseUri}/drawing`);
         expect(req.request.body).toEqual(mockDrawingIds);
       });
     });
@@ -304,7 +296,7 @@ describe('DrawingService', () => {
 
       const httpTestController = TestBed.inject(HttpTestingController);
       const req = httpTestController.expectOne({
-        url: 'http://service/drawings/document',
+        url: `${drawingsBaseUri}/document`,
         method: 'PUT',
       });
       expect(req.request.body).toEqual(documentToConvert);
@@ -322,33 +314,10 @@ describe('DrawingService', () => {
 
       const httpTestController = TestBed.inject(HttpTestingController);
       const req = httpTestController.expectOne({
-        url: 'http://service/drawings/drawing/updateCustomer/test-estimateId',
+        url: `${drawingsBaseUri}/drawing/updateCustomer/test-estimateId`,
         method: 'POST',
       });
       req.flush({ drawingsUpdatedCount: 1 });
-    });
-  });
-
-  describe('requestUploadDrawings', () => {
-    it('should make a request to the converion serverless upload endpoint', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DrawingsService = TestBed.inject(DrawingsService);
-
-      const files = [new File([], 'dummy-file-name1.pdf'), new File([], 'dummy-file-name-2.pdf')];
-      const request = {
-        convertTo: 'dummy-convert-type',
-        files: files,
-        estimateId: 'dummy-estimate-id',
-      };
-      subject.requestUploadDrawings(request).subscribe((uploadResponse) => {});
-
-      const req = httpTestingController.expectOne(
-        `${serverlessUrl}/UploadRequest/?estimate-id=${request.estimateId}&convert-to=${request.convertTo}`
-      );
-      expect(req.request.method).toEqual('POST');
-      expect(JSON.stringify(req.request.body)).toEqual(JSON.stringify(files.map((x) => x.name)));
-
-      req.flush({ data: [] });
     });
   });
 
@@ -395,25 +364,6 @@ describe('DrawingService', () => {
     });
   });
 
-  describe('queryUploadedDrawing()', () => {
-    it('should make a request to the conversion serverless GetConversionRecords endpoint', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: DrawingsService = TestBed.inject(DrawingsService);
-
-      const conversionId = 'dummy-conversion-Id';
-      const estimateId = 'dummy-estimate-Id';
-      subject.queryUploadedDrawing(conversionId, estimateId).subscribe((uploadResponse) => {});
-
-      const req = httpTestingController.expectOne(
-        `${serverlessUrl}/GetConversionRecords/?estimate-id=${estimateId}&conversion-id=${conversionId}`
-      );
-
-      expect(req.request.method).toEqual('GET');
-
-      req.flush({ data: [] });
-    });
-  });
-
   describe('updateDrawingStatus', () => {
     it('should send a patch request to replace drawing status', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -421,7 +371,7 @@ describe('DrawingService', () => {
       const subject: DrawingsService = TestBed.inject(DrawingsService);
       subject.updateDrawingStatus('drawing-1', 1).subscribe((drawings) => {});
 
-      const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
       expect(req.request.method).toEqual('PATCH');
       expect(req.request.body).toEqual([{ op: 'replace', path: '/status', value: 1 }]);
 
@@ -443,15 +393,13 @@ describe('DrawingService', () => {
 
   describe('drawingNameExists', () => {
     it('should check for duplicate drawing name', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
       let emittedResult = null;
       subject.drawingNameExists('estimate-id', 'drawing-name').subscribe((result) => (emittedResult = result));
 
-      const expectedUrl = configStub.drawingsURI + '/drawing/records/exists?estimateId=estimate-id&name=drawing-name';
+      const expectedUrl = drawingsBaseUri + '/drawing/records/exists?estimateId=estimate-id&name=drawing-name';
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('GET');
@@ -462,8 +410,6 @@ describe('DrawingService', () => {
 
   describe('restoreDrawing', () => {
     it('should restore deleted drawing', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -471,7 +417,7 @@ describe('DrawingService', () => {
       const drawingId = 'drawingId';
       subject.restoreDrawing(drawingId).subscribe((result) => (emittedResult = result));
 
-      const expectedUrl = configStub.drawingsURI + '/drawing/restore/' + drawingId;
+      const expectedUrl = drawingsBaseUri + '/drawing/restore/' + drawingId;
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('POST');
@@ -482,8 +428,6 @@ describe('DrawingService', () => {
 
   describe('saveDrawingOverlay', () => {
     it('should save drawing overlay', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -491,7 +435,7 @@ describe('DrawingService', () => {
       const mockOverlay = <DrawingOverlay>{};
       subject.saveDrawingOverlay(mockOverlay).subscribe((result) => (emittedResult = result));
 
-      const expectedUrl = configStub.drawingsURI + '/overlay';
+      const expectedUrl = drawingsBaseUri + '/overlay';
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('POST');
@@ -502,8 +446,6 @@ describe('DrawingService', () => {
 
   describe('replaceDrawingOverlay', () => {
     it('should replace drawing overlay', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -511,7 +453,7 @@ describe('DrawingService', () => {
       const mockOverlay = <DrawingOverlay>{ initialDrawingId: '1234' };
       subject.replaceDrawingOverlay(mockOverlay).subscribe((result) => (emittedResult = result));
 
-      const expectedUrl = configStub.drawingsURI + '/overlay/replace';
+      const expectedUrl = drawingsBaseUri + '/overlay/replace';
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('POST');
@@ -522,7 +464,6 @@ describe('DrawingService', () => {
 
   describe('updateDrawingOverlay', () => {
     it('should update drawing overlay', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -530,7 +471,7 @@ describe('DrawingService', () => {
       const mockOverlay = <DrawingOverlay>{ initialDrawingId: '1234' };
       subject.updateDrawingOverlay(mockOverlay).subscribe((result) => (emittedResult = result));
 
-      const expectedUrl = configStub.drawingsURI + '/overlay/update';
+      const expectedUrl = drawingsBaseUri + '/overlay/update';
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('POST');
@@ -541,14 +482,13 @@ describe('DrawingService', () => {
 
   describe('getDrawingOverlays', () => {
     it('should get drawing overlays', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
       let emittedResult = null;
       subject.getDrawingOverlays('test-id').subscribe((result) => (emittedResult = result));
 
-      const expectedUrl = configStub.drawingsURI + '/overlay/test-id';
+      const expectedUrl = drawingsBaseUri + '/overlay/test-id';
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('GET');
@@ -564,9 +504,9 @@ describe('DrawingService', () => {
       const subject: DrawingsService = TestBed.inject(DrawingsService);
       subject.deleteDrawingOverlay('drawing-overlay-1').subscribe();
 
-      const req = httpTestingController.expectOne('http://service/drawings/overlay/drawing-overlay-1');
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/overlay/drawing-overlay-1`);
       expect(req.request.method).toEqual('DELETE');
-      expect(req.request.url).toEqual('http://service/drawings/overlay/drawing-overlay-1');
+      expect(req.request.url).toEqual(`${drawingsBaseUri}/overlay/drawing-overlay-1`);
     });
   });
 
@@ -577,9 +517,9 @@ describe('DrawingService', () => {
       const subject: DrawingsService = TestBed.inject(DrawingsService);
       subject.deleteAllAssociatedOverlaysForDrawing('drawing-1').subscribe();
 
-      const req = httpTestingController.expectOne('http://service/drawings/overlay/drawing/drawing-1');
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/overlay/drawing/drawing-1`);
       expect(req.request.method).toEqual('DELETE');
-      expect(req.request.url).toEqual('http://service/drawings/overlay/drawing/drawing-1');
+      expect(req.request.url).toEqual(`${drawingsBaseUri}/overlay/drawing/drawing-1`);
     });
   });
 });

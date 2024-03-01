@@ -14,21 +14,22 @@ describe('ColumnOptionsRowComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ColumnOptionsRowComponent);
     component = fixture.componentInstance;
+    component.column = 'property,pset';
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  
+
   it('on Row Button Click, should emit the column name', () => {
     let itemClickSpy = spyOn(component.onItemButtonClick, 'emit');
     component.onRowButtonClick('itemType');

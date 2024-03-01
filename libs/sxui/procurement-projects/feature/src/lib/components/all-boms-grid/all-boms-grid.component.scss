@@ -1,0 +1,45 @@
+@import 'trimbleThemes/theme.scss';
+
+.grid-container {
+  padding: 3px 16px 0px 16px;
+  height: 512px;
+}
+
+#bomsGridContainer {
+  height: 100%;
+}
+
+:host ::ng-deep #allBomsGrid {
+  .dx-sort {
+    display: none !important;
+  }
+  
+  .dx-template-wrapper {
+    font-size: $font-size-14;
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_light;
+  }
+
+  .dx-header-row .dx-datagrid-text-content {
+    background-color: $col_gray_light;
+    padding: 5px 8px 0px 15px !important;
+  }
+
+  .dx-editor-with-menu { 
+    margin-left: 10px;
+  }
+
+  .dx-datagrid-headers .dx-header-row {
+    height: 40px;
+  }
+
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+    height: 38px;
+  }
+  
+  .dx-datagrid-headers {
+    border-top: 1px solid #B7B9C3 !important;
+  }
+}

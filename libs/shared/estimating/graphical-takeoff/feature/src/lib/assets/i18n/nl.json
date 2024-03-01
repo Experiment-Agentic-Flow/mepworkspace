@@ -13,5 +13,9 @@
     "duplicateDrawingName": "Voer een unieke tekeningnaam in",
     "cancel": "Annuleren",
     "save": "Opslaan"
+  },
+  "projectsWithoutConnect": {
+    "title": "Afbeelding toevoegen",
+    "addImageWithoutConnectMessage": "Om afbeeldingen aan de tekening toe te voegen, moet u deze job aan een Trimble Connect project koppelen."
   }
 }

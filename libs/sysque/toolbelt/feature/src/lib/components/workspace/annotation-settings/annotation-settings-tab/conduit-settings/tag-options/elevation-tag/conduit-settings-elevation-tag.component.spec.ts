@@ -91,7 +91,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("test");
+    expect(component.locationPlaceholder).toBe("C:\\ProgramData\\Building Data\\Support");
   });
 
   it('should have a value offset label', () => {

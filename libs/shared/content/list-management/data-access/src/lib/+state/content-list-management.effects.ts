@@ -7,9 +7,8 @@ import { Observable, forkJoin, of, race, throwError } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import { Store } from '@ngrx/store';
 import { ErrorMessage, UpdateListResponse } from '@hcworkspace/shared/content/list-management/model';
-import { CONTENT_LIST_ITEM_RESOLVER, ContentListItemResolver } from '@hcworkspace/shared/content/list-management/model';
 import { contentListManagementQuery } from './content-list-management.selectors';
-import { ScopeService } from '../services/scope.service';
+import { ListItemResolverProvider } from '../..';
 
 @Injectable()
 export class ContentListManagementEffects {
@@ -17,8 +16,7 @@ export class ContentListManagementEffects {
     private readonly actions$: Actions,
     private store: Store,
     private contentListManagementService: ContentListManagementService,
-    private scopeService: ScopeService,
-    @Inject(CONTENT_LIST_ITEM_RESOLVER) private itemResolvers: ContentListItemResolver[]
+    private itemResolverProvider: ListItemResolverProvider
   ) {}
 
   addItemToList$ = createEffect(() =>
@@ -42,13 +40,7 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.itemSelectedToAdd),
       switchMap((action) => {
-        const resolver = this.itemResolvers.find((p) => p.scope === this.scopeService.scope);
-        if (!resolver) {
-          throwError(
-            `Item resolver for current scope '${this.scopeService.scope}' was not found. A resolver must be registered using the token: CONTENT_LIST_ITEM_RESOLVER`
-          );
-        }
-        return resolver.resolveItem(action.itemProvider, action.itemId);
+        return this.itemResolverProvider.getCurrentResolver().resolveSearchItem(action.itemProvider, action.itemId);
       }),
       map((item) => {
         return !item
