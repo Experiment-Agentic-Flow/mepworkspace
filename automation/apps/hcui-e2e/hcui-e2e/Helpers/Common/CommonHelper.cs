@@ -904,5 +904,13 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
+    public void CommonStepsToNavigateToCloseout()
+    {
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateEstimate();
+      _navigationMenuPage.ClickCloseoutLink();
+    }
   }
 }
