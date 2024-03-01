@@ -1,7 +1,7 @@
 /**
  * @deprecated Use one of the following instead:
- * * `AnnotationGroupType` from `shared/estimating/annotations/model`
- * * `MiscFabricGroupType` from `shared/estimating/graphical-takeoff/model`
+ * * `AnnotationType` from `shared/estimating/annotations/model`
+ * * `MiscFabricType` from `shared/estimating/graphical-takeoff/model`
  */
 export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
@@ -20,8 +20,8 @@ export enum CANVAS_OBJECT_TYPE {
 
 /**
  * @deprecated Use one of the following instead:
- * * `AnnotationType` from `shared/estimating/annotations/model`
- * * `MiscFabricType` from `shared/estimating/graphical-takeoff/model`
+ * * `AnnotationGroupType` from `shared/estimating/annotations/model`
+ * * `MiscFabricGroupType` from `shared/estimating/graphical-takeoff/model`
  */
 export enum CANVAS_OBJECT_GROUP_TYPE {
   connectedLine = 'connectedLine',

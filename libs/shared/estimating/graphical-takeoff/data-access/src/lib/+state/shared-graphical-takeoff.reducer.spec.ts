@@ -1,42 +1,20 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Action } from '@ngrx/store';
-
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
-import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models';
 import {
   initialSharedGraphicalTakeoffState,
   sharedGraphicalTakeoffReducer,
   SharedGraphicalTakeoffState,
 } from './shared-graphical-takeoff.reducer';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('SharedGraphicalTakeoff Reducer', () => {
-  const createSharedGraphicalTakeoffEntity = (id: string, name = ''): SharedGraphicalTakeoffEntity => ({
-    id,
-    name: name || `name-${id}`,
-  });
-
-  describe('valid SharedGraphicalTakeoff actions', () => {
-    it('loadSharedGraphicalTakeoffSuccess should return the list of known SharedGraphicalTakeoff', () => {
-      const sharedGraphicalTakeoff = [
-        createSharedGraphicalTakeoffEntity('PRODUCT-AAA'),
-        createSharedGraphicalTakeoffEntity('PRODUCT-zzz'),
-      ];
-      const action = SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffSuccess({ sharedGraphicalTakeoff });
-
-      const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
-        initialSharedGraphicalTakeoffState,
-        action
-      );
-
-      expect(result.loaded).toBe(true);
-      expect(result.ids.length).toBe(2);
-    });
-  });
-
   describe('migrateCompanyStyles', () => {
     it('should set the progress indicator of migrating company styles', () => {
       const JOB_ID = 'job-id';
-      const action = SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
+      const action = SharedGraphicalTakeoffActions.migrateCompanyStyles({
+        jobId: JOB_ID,
+        industry: DiscriminatorIndustry.Electrical,
+      });
       const expectedState = {
         ...initialSharedGraphicalTakeoffState,
         isMigratingCompanyStylesInProgress: true,
@@ -78,7 +56,21 @@ describe('SharedGraphicalTakeoff Reducer', () => {
 
   it('toggleRenameCurrentDrawingForm should set showRenameCurrentDrawingForm to true', () => {
     const action = SharedGraphicalTakeoffActions.toggleRenameCurrentDrawingForm(true);
-    const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+    const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
+      initialSharedGraphicalTakeoffState,
+      action
+    );
     expect(result.showRenameCurrentDrawingForm).toBe(true);
+  });
+
+  it('toggleAddImageNoProjectPopup should set showAddImageNoProjectPopup to true', () => {
+    const action = SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(true);
+
+    const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
+      initialSharedGraphicalTakeoffState,
+      action
+    );
+
+    expect(result.showAddImageNoProjectPopup).toBe(true);
   });
 });

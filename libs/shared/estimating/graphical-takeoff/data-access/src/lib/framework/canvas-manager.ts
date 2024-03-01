@@ -12,6 +12,7 @@ import {
   DEFAULT_POINT_TEXT_COLOR,
   DrawingCompareConfig,
   ImageName,
+  LATEST_ANNOTATION_VERSION,
   LinkedView,
   SCALE_TO_BE_CALIBRATED_ID,
   UngroupedAnnotation,
@@ -69,6 +70,7 @@ import Connection from './core/connection';
 import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import { LocalizationUtilities } from './core/localization-utilities';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
@@ -104,7 +106,6 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { LocalizationUtilities } from './core/localization-utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -165,7 +166,7 @@ export class CanvasManager {
     private patternUtils: PatternUtils,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
+    private workspaceUtil: WorkspaceUtil
   ) {
     fabricExtensionsService.initialize();
 
@@ -307,11 +308,8 @@ export class CanvasManager {
       }
 
       if (object.type === 'line' && object.groupType === 'dimensionLine') {
-        var objectLengthFormatted = _this.localizationUtilities.localizeNumber(object.area);
-        var lengthText = _this.decoration.drawLengthText(
-          objectLengthFormatted,
-          null
-        );
+        const objectLengthFormatted = _this.localizationUtilities.localizeNumber(object.area);
+        const lengthText = _this.decoration.drawLengthText(objectLengthFormatted, null);
         _this.decoration.attach(object, lengthText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
@@ -337,7 +335,7 @@ export class CanvasManager {
     var objectsToUpdate = [];
     for (var objIdx in objects) {
       if (objects.hasOwnProperty(objIdx)) {
-        if (!objects[objIdx].version || objects[objIdx].version < ActiveCanvas.annotationVersion) {
+        if (!objects[objIdx].version || objects[objIdx].version < LATEST_ANNOTATION_VERSION) {
           //if object does not have a version or that version is less than the global we need to update it to the latest
           //TODO: this should be factorizied with passed in functions so we can update objects if something changes in the model.
           //Version null to version 1 requires any non linked takeoff object to have it's counted property switched to true.  after updating to version 1 we no longer want to update those objects
@@ -358,7 +356,7 @@ export class CanvasManager {
       }
       //TODO add logic to update line1id/line2id to follow new connection model
 
-      object.version = ActiveCanvas.annotationVersion;
+      object.version = LATEST_ANNOTATION_VERSION;
       return object;
     }
   }
@@ -466,7 +464,13 @@ export class CanvasManager {
       new AutoCountTakeoffAnnotationTool(this.dataSerializer, this.decoration, this.objectFactory, this.utilities),
 
       // not (strictly) takeoff annotations
-      new PolygonAnnotationTool(this.dataSerializer, this.workspaceUtil, this.utilities, this.localizationUtilities, this.calculate),
+      new PolygonAnnotationTool(
+        this.dataSerializer,
+        this.workspaceUtil,
+        this.utilities,
+        this.localizationUtilities,
+        this.calculate
+      ),
       new RectangleAnnotationTool(this.workspaceUtil, this.utilities),
       new CircleAnnotationTool(this.objectFactory, this.workspaceUtil, this.utilities),
       new NoteAnnotationTool(this.utilities),
@@ -912,7 +916,7 @@ export class CanvasManager {
           throw new Error('The type of the object to be enlivened is falsy.');
         }
 
-        const klass = (fabric.util as any).getKlass(obj.type);
+        const klass = fabric.util.getKlass(obj.type, undefined);
         klass.fromObject(obj, function (enlivened, error) {
           if (error) {
             throw error;
@@ -1125,7 +1129,7 @@ export class CanvasManager {
         totalIsoLength: properties.totalIsoLength,
         detailScale: properties.detailScale,
         lineEnding: properties.lineEnding,
-        version: ActiveCanvas.annotationVersion,
+        version: LATEST_ANNOTATION_VERSION,
         type: 'circleReview',
       });
 
@@ -1979,7 +1983,7 @@ export class CanvasManager {
     options.groupId = ObjectUtils.generateGuid();
     options.groupType = 'searchResults';
     options.ordinal = 0;
-    options.version = ActiveCanvas.annotationVersion;
+    options.version = LATEST_ANNOTATION_VERSION;
     options.layerId = results.layerId;
     const resultsToSave = [];
 
@@ -2035,7 +2039,7 @@ export class CanvasManager {
     options.stroke = 'rgba(0,0,0,0.4)';
     options.vertexStroke = 'rgba(0,0,0,0.4)';
     options.ordinal = 0;
-    options.version = ActiveCanvas.annotationVersion;
+    options.version = LATEST_ANNOTATION_VERSION;
 
     const reviewAnnotations = [];
     matches.forEach((match) => {

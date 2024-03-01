@@ -1,14 +1,14 @@
+import { TestBed } from '@angular/core/testing';
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Calculate from './calculate';
 import { CanvasBackgroundManager } from './canvas-background.manager';
-import { TestBed } from '@angular/core/testing';
 import { LocalizationUtilities } from './localization-utilities';
-import { MockService } from 'ng-mocks';
 
 describe('Calculate', () => {
   let calculate: Calculate;

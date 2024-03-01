@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
@@ -13,7 +14,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -24,17 +25,12 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
-  const mockDrawingConfig = <any>{
-    drawingsConvertURI: 'test-url',
-  };
-
   let assembliesFacade: AssembliesFacade;
   let annotationsFacade: AnnotationsFacade;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
-  
+
   beforeEach(() => {
     const estimatesFacadeStub = {
       currency$: of('USD'),
@@ -56,9 +52,9 @@ describe('GraphicalTakeoffStateService', () => {
       isLineItemReplaced$: of(),
       get linkAnnotation$() {
         return EMPTY;
-      },       
+      },
     };
-    
+
     annotationsFacade = MockService(AnnotationsFacade, {
       currentAnnotation$: of() as any,
       get annotationGroups$() {
@@ -149,7 +145,6 @@ describe('GraphicalTakeoffStateService', () => {
       providers: [
         GraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemService },

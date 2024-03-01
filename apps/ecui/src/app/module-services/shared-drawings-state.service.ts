@@ -19,7 +19,6 @@ export class SharedDrawingsStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
-  featureServerlessConversion$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
   isSelectedEstimateImperial$: Observable<boolean>;
@@ -53,9 +52,6 @@ export class SharedDrawingsStateService extends StateService {
       : this.estimatesFacade.selectedEstimate$;
 
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
-    this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_ServerlessConversion)
-    );
     this.isMetric$ = of(false);
   }
 
