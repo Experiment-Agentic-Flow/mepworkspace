@@ -31,10 +31,8 @@ import {
   LoadDrawings,
   NextDrawing,
   PreviousDrawing,
-  QueryUploadedDrawings,
   RefreshDrawings,
   ReplaceDrawingOverlay,
-  RequestUploadDrawingBatch,
   RestoreDrawing,
   SaveAndSwapDrawingOverlay,
   SaveCalibratedDrawingScale,
@@ -615,36 +613,6 @@ describe('DrawingsFacade', () => {
       const emits = [];
       subject.selectedDrawingIds$.subscribe((ids) => emits.push(ids));
       expect(emits[0]).toEqual(<string[]>drawingIds);
-    });
-  });
-
-  describe('Conversion Serverless', () => {
-    it('should dispatch a RequestUploadDrawingBatch action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      const uploadRequest = {
-        convertTo: 'png',
-        files: [new File([], 'dummy-filename')],
-        estimateId: 'dummy-estimateId',
-      };
-      subject.uploadDrawingBatch(uploadRequest);
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new RequestUploadDrawingBatch(uploadRequest));
-    });
-
-    it('should dispatch a QueryUploadedDrawings action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      const conversionId = 'dummy-conversionId';
-      const estimateId = 'dummy-estimateId';
-
-      subject.queryDrawings(conversionId, estimateId);
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new QueryUploadedDrawings(conversionId, estimateId));
     });
   });
 

@@ -14,7 +14,10 @@ export class FabricExtensionsPolyVertex {
       initialize(options) {
         options || (options = {});
         this.callSuper('initialize', options);
-        this.set('x', this.left), this.set('y', this.top), this.set('polygon', options.polygon);
+
+        this.set('x', this.left);
+        this.set('y', this.top);
+        this.set('polygon', options.polygon);
       },
 
       toObject() {

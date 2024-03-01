@@ -11,6 +11,7 @@ export * from './lib/fabric-objects/annotation/fabric.auto-count-takeoff-annotat
 export * from './lib/fabric-objects/annotation/fabric.circle-annotation';
 export * from './lib/fabric-objects/annotation/fabric.dimension-annotation';
 export * from './lib/fabric-objects/annotation/fabric.freehand-highlighter-annotation';
+export * from './lib/fabric-objects/annotation/fabric.image-annotation';
 export * from './lib/fabric-objects/annotation/fabric.length-takeoff-annotation';
 export * from './lib/fabric-objects/annotation/fabric.line-highlighter-annotation';
 export * from './lib/fabric-objects/annotation/fabric.linked-view-annotation';
@@ -32,7 +33,7 @@ export * from './lib/fabric-objects/misc/fabric.scale-calibration';
 export * from './lib/link-types.enum';
 export * from './lib/manual-align-step';
 export * from './lib/multi-page-run-info';
+export * from './lib/rename-menu-options.enum';
 export * from './lib/scale-constants';
 export * from './lib/shared-estimating-graphical-takeoff-model.module';
 export * from './lib/tool-style';
-export * from './lib/rename-menu-options.enum';
