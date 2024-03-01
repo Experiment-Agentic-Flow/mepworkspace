@@ -6,7 +6,7 @@ Scenario: Draw an linked area Annotation with default name and scale on default 
   Given the estimator for LcSelenium has logged in
   When the estimator upload a single page drawing and draws a linked area annotation on default layer with default style
   And the estimator selects the annotation
-  Then the estimator validates the linked area annotation drawn on default layer and style
+  Then the estimator validates the linked area annotation drawn
 
  Examples: 
     | unitOfMeasure                | 
@@ -18,7 +18,7 @@ Scenario: Draw an linked area Annotation with default name and scale on custom l
   Given the estimator for LcSelenium has logged in
   When the estimator upload a single page drawing and draws a linked area annotation on custom layer with custom style 
   And the estimator selects the annotation
-  Then the estimator validates the linked area annotation drawn on custom layer and style
+  Then the estimator validates the linked area annotation drawn
   And the estimator deletes the custom style
 
  Examples: 

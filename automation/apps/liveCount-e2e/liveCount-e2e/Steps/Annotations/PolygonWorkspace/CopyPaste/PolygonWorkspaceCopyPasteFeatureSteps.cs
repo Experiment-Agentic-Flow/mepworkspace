@@ -182,6 +182,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
       _waitHelper.PowerNap("large");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
     }
@@ -194,7 +195,9 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
     public void WhenTheEstimatorCopyAndPastesThePolygonWorkspaceOnSameDrawing()
     {
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
+      _waitHelper.PowerNap("large");
     }
   }
 }

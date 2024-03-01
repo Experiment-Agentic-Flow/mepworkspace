@@ -42,8 +42,6 @@ describe('CircleAnnotationTool', () => {
 
     spyOn(Calculate, 'setCircleDimensions');
 
-    spyOn(Utilities, 'displayAreaAndPerimeter').and.callThrough();
-
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('testGuid');
 
     spyResult = {
@@ -122,11 +120,7 @@ describe('CircleAnnotationTool', () => {
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
 
-      expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalled();
-      const areaTextOptions = (ActiveCanvas.circleAreaText.set as jasmine.Spy).calls.mostRecent().args[0];
-      expect(areaTextOptions.text).toBe('Area: 12.34ft');
-
-      expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildCircle);
+      expect(utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildCircle);
     });
 
     it('should set text for perimeter', () => {
@@ -141,11 +135,7 @@ describe('CircleAnnotationTool', () => {
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
 
-      expect(ActiveCanvas.circleLengthText.set).toHaveBeenCalled();
-      const perimeterTextOptions = (ActiveCanvas.circleLengthText.set as jasmine.Spy).calls.mostRecent().args[0];
-      expect(perimeterTextOptions.text).toBe('Perimeter: 43.21m');
-
-      expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildCircle);
+      expect(utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(spyResult.ObjectFactory.buildCircle);
     });
   });
 

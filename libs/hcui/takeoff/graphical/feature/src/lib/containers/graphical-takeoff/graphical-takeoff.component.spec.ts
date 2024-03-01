@@ -94,6 +94,7 @@ describe('GraphicalTakeoffComponent', () => {
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
+      isInLinkingMode$: EMPTY,
     });
 
     stateService = MockService(StateService, {
@@ -528,6 +529,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
+        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -540,6 +542,23 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateCountSpy).toHaveBeenCalledWith(null);
       });
 
+      it('should not set annotation quantities if in linking mode', () => {
+        const quantitySubject = new BehaviorSubject<any>(undefined);
+        stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
+        stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
+
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
+        coreTakeoffFacade.isInLinkingMode$ = of(true);
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        fixture.detectChanges();
+
+        quantitySubject.next({ countedCount: 1 });
+        quantitySubject.next({});
+        expect(updateCountSpy).not.toHaveBeenCalled();
+      });
+
       it('should update the takeoff count when a count annotation is drawn', () => {
         const quantitySubject = new BehaviorSubject<any>({ countedCount: 0 });
 
@@ -548,6 +567,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
+        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -565,6 +585,8 @@ describe('GraphicalTakeoffComponent', () => {
 
         stateService.currentAnnotation$ = annotationsSubject.asObservable();
         stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();

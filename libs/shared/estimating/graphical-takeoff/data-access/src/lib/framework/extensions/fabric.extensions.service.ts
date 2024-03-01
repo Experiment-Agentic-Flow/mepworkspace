@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { FabricExtensionsLengthDecoration } from './fabric.extension.length-decoration';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
-import { FabricExtensionsMepCanvas } from './fabric.extensions.mep-canvas';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
+import { FabricExtensionsConnectImage } from './fabric.extensions.connect-image';
 import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
+import { FabricExtensionsMepCanvas } from './fabric.extensions.mep-canvas';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsPolygonWorkspace } from './fabric.extensions.polygon-workspace';
@@ -21,6 +22,7 @@ export class FabricExtensionsService {
     private fabricExtensionsActiveSelection: FabricExtensionsActiveSelection,
     private fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline,
     private fabricExtensionsCircleStyled: FabricExtensionsCircleStyled,
+    private fabricExtensionsConnectImage: FabricExtensionsConnectImage,
     private fabricExtensionsLengthDecoration: FabricExtensionsLengthDecoration,
     private fabricExtensionsLinkedView: FabricExtensionsLinkedView,
     private fabricExtensionsMepCanvas: FabricExtensionsMepCanvas,
@@ -38,6 +40,7 @@ export class FabricExtensionsService {
     this.fabricExtensionsActiveSelection.initializeExtension();
     this.fabricExtensionsAnnotationOutline.initializeExtension();
     this.fabricExtensionsCircleStyled.initializeExtension();
+    this.fabricExtensionsConnectImage.initialize();
     this.fabricExtensionsLengthDecoration.initializeExtension();
     this.fabricExtensionsLinkedView.initialize();
     this.fabricExtensionsMepCanvas.initialize();
