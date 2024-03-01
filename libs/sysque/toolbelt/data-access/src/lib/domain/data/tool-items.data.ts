@@ -165,11 +165,6 @@ export const toolGroupsData = [{
             itemIcon: 'Trade=All, Icon=SystemManager, SIze=Small, Enabled=True@2x.png',
             items: []
         },
-        {
-            itemName: 'System Visibility',
-            itemIcon: 'Trade=All, Icon=SystemVisability, SIze=Small, Enabled=True@2x.png',
-            items: []
-        },
     ]
 }
 
