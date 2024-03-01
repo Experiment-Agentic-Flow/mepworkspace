@@ -31,15 +31,15 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   ) { }
 
   executePasteFittingAction(replaceFitting: DuplicateItemStatus[]): void {
-    this.backendService.messageHandler.sendRequest(GlobalConstants.ExecutePasteFittingLogic, [replaceFitting]);
+    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceFitting]);
   }
 
   checkClearanceType(srcSystem: string, destSystem: string): boolean {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckClearanceType, [srcSystem, destSystem]);
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
   }
 
   checkForDuplicateFittingsInDestination(fitting: PastedItemsInfo): DuplicateItemStatus[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateFittings, [fitting]);
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [fitting]);
   }
 
   getReplaceFittingUpdate(): DuplicateItemStatus[] {
