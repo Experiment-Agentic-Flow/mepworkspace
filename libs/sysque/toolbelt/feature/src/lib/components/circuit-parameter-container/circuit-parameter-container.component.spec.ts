@@ -47,6 +47,7 @@ describe('CircuitParameterContainerComponent', () => {
 
   it('should populate projects list when ngOnInit is called', () => {
     const projectsMock = [{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }];
+    jest.spyOn(component, 'getProjectList');
     jest.spyOn(specFacade, 'getProjectsList').mockReturnValue(projectsMock);
     const spy1 = jest.spyOn(component, 'showAlert');
     const spy2 = jest.spyOn(specFacade, 'showWindow');
@@ -122,5 +123,15 @@ describe('CircuitParameterContainerComponent', () => {
     component.onAddProject();
 
     expect(sendPopupRoutingActionSpy).toHaveBeenCalled();
+  });
+
+  it('should update project list', () => {
+    const projectsMock = [{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }];
+    jest.spyOn(specFacade, 'getProjectsList').mockReturnValue(projectsMock);
+    component.projects = [];
+
+    component.getProjectList();
+
+    expect(component.projects).toEqual(['Project 1', 'Project 2']);
   });
 });

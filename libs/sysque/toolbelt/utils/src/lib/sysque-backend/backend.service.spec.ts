@@ -16,6 +16,7 @@ import { ElectricalSettingsStatusChanges } from '../../../../feature/src/lib/mod
 import { ElectricalSettingsReturnCodes } from '../../../../feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
+import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
 import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
 
@@ -399,6 +400,14 @@ describe('BackendService', () => {
     const result = service.getProjectsList();
 
     expect(result).toEqual(projectsMock);
+  });
+
+  it('should return a return code when addProject is called', () => {
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(AddProjectReturnCodes.Success);
+
+    const result = service.addProject(false, 'newProjectName', '');
+
+    expect(result).toEqual(AddProjectReturnCodes.Success);
   });
 
   it('should send setRemoveDefaultFitting notification with the correct parameters', () => {

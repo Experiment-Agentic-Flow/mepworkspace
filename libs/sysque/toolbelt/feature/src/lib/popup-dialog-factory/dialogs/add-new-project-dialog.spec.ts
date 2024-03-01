@@ -1,4 +1,4 @@
-import { AddNewSpecificationComponent } from "../../components/sysque-add-new-specification/add-new-specification.component";
+import { AddNewSpecificationComponent } from "../../components/add-new-specification/add-new-specification.component";
 import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { AddNewProjectDialog } from "./add-new-project-dialog";
 

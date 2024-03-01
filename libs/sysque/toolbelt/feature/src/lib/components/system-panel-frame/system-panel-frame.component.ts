@@ -19,7 +19,6 @@ import { RootPathSelectorComponent } from '../root-path-selector/root-path-selec
 
 import { PanelDetails } from '../../models/panel-detail';
 import { BooleanObject } from '../../models/boolean-object';
-import { NumberBoxType } from 'devextreme/ui/number_box';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 @Component({
   selector: 'sysque-system-panel-frame',

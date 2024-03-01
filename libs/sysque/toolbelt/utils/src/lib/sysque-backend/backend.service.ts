@@ -16,6 +16,7 @@ import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/li
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
+import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes';
 import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
 
@@ -178,6 +179,11 @@ export class BackendService {
   getProjectsList(): ProjectList[]{
     const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectsList);
     return result as ProjectList[];
+  }
+
+  addProject(isRename: boolean, newProjectName: string, oldName?: string): AddProjectReturnCodes{
+    const result = this.messageHandler.sendRequest(GlobalConstants.AddProject, [isRename, newProjectName, oldName ? oldName : '']);
+    return result as AddProjectReturnCodes;
   }
 
   //Right click menu logic

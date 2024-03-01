@@ -8,7 +8,6 @@ import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { Store } from '@ngrx/store';
 import { sendPopupRoutingAction } from "../toolbelt.actions";
 import { ProjectList } from "../../models/paneldata-info";
-import { GlobalConstants } from "../../constants/global-constants";
 
 @Injectable({
     providedIn: 'root'
