@@ -100,6 +100,7 @@ describe('RecommendedItemsSearchService', () => {
           catalogNumber: "CAT_123",
           itemType: "test type",
           sizeString: "3x4x5",
+          estimateId: "123",
         },
       ]);
       expect(emittedResult).toEqual(
@@ -115,6 +116,7 @@ describe('RecommendedItemsSearchService', () => {
             itemType: "test type",
             size: "3x4x5",
             annotationGroupId: "ag123456",
+            estimateId: "123",
           }
         ]
       )
