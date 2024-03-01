@@ -90,12 +90,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       combineLatest([this.assembliesFacade.assemblies$, this.assembliesFacade.selectedAssembly$])
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(([assemblies, selectedAssembly]) => {
+          // TODO - why do we reset the grid source when a new assembly is selected?
+
+          // Sort by modified descending
+          let sortedAssemblies = [...assemblies].sort((a, b) => a.modified < b.modified ? 1 : -1);
+
           this.selectedAssemblyId = selectedAssembly?.id;
           this.hasAssemblies = assemblies.length > 0;
 
-          this.gridOptions.dataSource = assemblies;
+          this.gridOptions.dataSource = sortedAssemblies;
           const hasSelectedKey =
-            this.selectedAssemblyId && assemblies.filter((item) => item.id === this.selectedAssemblyId).length > 0;
+            this.selectedAssemblyId && sortedAssemblies.filter((item) => item.id === this.selectedAssemblyId).length > 0;
 
           if (hasSelectedKey) {
             this.gridOptions.selectedRowKeys = [this.selectedAssemblyId];

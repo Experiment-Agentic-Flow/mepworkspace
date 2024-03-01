@@ -1,4 +1,4 @@
-using liveCount_e2e.TestData.LinkedArea;
+//using liveCount_e2e.TestData.LinkedArea;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.quantityTakeoff.Configs;
@@ -22,7 +22,7 @@ namespace liveCount_e2e.TakeoffManager.TakeoffManagerViews
     private readonly bool _isMetric;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddTakeoff/ManualTakeoffWithLinkedQuantities/QuantitiesDerivedFromAnnotations.json"));
-    
+
     public AnnotationsStepDefinitions(
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage)
     {

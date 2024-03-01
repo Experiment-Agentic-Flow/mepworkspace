@@ -21,6 +21,11 @@
       [isPopUpVisible]="displayEditDialog">
     </mep-edit-bom-line-dialog>
 
+    <mep-copy-items-dialog
+      (closeEvent)="onCloseCopyDialogPopup($event)"
+      [isPopUpVisible]="displayCopyDialog">
+    </mep-copy-items-dialog>
+
     <mep-assign-project-popup
       (closePopup)="setAssignProjectPopupVisible(false)"
       (createProject)="setManageProjectPopupVisible(true)"
@@ -77,6 +82,7 @@
     </button>
   </div>
 </footer>
+
 <ng-template #showItemsSelected>
     <span
     class="items-count-cell"
@@ -86,6 +92,31 @@
 
 <ng-template #divider>
   <div class="divider"></div>
+</ng-template>
+
+<ng-template #moreActionsMenu>
+  <div #target *transloco="let t; read: 'procurementProjects.projectDetails.bomGrid'">
+    <button 
+      id="moreActionsBtn" 
+      type="menu" 
+      [matMenuTriggerFor]="actionsMenu" 
+      [disabled]="isActionsMenuDisabled"
+      class="theme-input-icon ticons ticons-more_vert action-icon">
+    </button>
+
+    <mat-menu #actionsMenu>
+      <button id="copyBtn" mat-menu-item (click)="copyBtnClick()">
+        <i id="copyIcon" class="modus-icons menu-item-icon">file_copy</i>
+        <span id="copyText" class="menu-item-text">{{ t('copyItems')}}</span>
+      </button>
+    </mat-menu>
+
+    <dx-tooltip *ngIf="getMoreActionsBtnTooltip() as tooltip" [target]="target" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <div *dxTemplate="let data of 'content'">
+        <span>{{ tooltip }}</span>
+      </div>
+    </dx-tooltip>
+  </div>
 </ng-template>
 
 <ng-template #addItemsButton>

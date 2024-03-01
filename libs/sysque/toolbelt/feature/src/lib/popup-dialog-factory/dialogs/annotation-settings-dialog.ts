@@ -16,8 +16,8 @@ export class AnnotationSettingsDialog implements PopupDialog {
         (sysquePopupConfig.data as AnnotationSettingsInfo).applyToSelectionButtonName = "Apply to Selection";
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
-        sysquePopupConfig.width = 1500;
-        sysquePopupConfig.height = 973;
+        sysquePopupConfig.width = 1400;
+        sysquePopupConfig.height = 823;
         sysquePopupConfig.componentTitle = "Annotation Settings";
         sysquePopupConfig.hideOnOutsideClick = false;
         sysquePopupConfig.showCloseButton = true;

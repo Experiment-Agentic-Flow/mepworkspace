@@ -15,12 +15,18 @@ import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Calculate from './calculate';
 import { ObjectUtils } from './utilities.object';
+import { LocalizationUtilities } from './localization-utilities';
 
 @Injectable({
   providedIn: 'root',
 })
 export default class Decoration {
-  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
+
+  constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private localizationUtilities: LocalizationUtilities
+    ) {
+    }
 
   static getDefaultOptions() {
     const options: Partial<FabricDecoration> = {
@@ -151,7 +157,7 @@ export default class Decoration {
       objDecorated.decorations.forEach((decoration: any) => {
         const objWithDecorations = objDecorated as FabricObjectWith<'decorations'>;
         const point = this.getDecorationBindingPoint(objWithDecorations, decoration);
-        const text = updateText ? Decoration.updateDecorationText(objWithDecorations, decoration) : decoration.text;
+        const text = updateText ? this.updateDecorationText(objWithDecorations, decoration) : decoration.text;
 
         decoration.set({ left: point.x, top: point.y, text });
       });
@@ -250,22 +256,25 @@ export default class Decoration {
   }
 
   //update object decoration according to type,
-  static updateDecorationText(object: FabricObjectWith<'decorations'>, decoration: FabricDecoration) {
+  updateDecorationText(object: FabricObjectWith<'decorations'>, decoration: FabricDecoration) {
     let text: string;
     switch (decoration.specialType) {
       case DecorationSpecialTypes.lengthDecoration: {
+        const objectLengthFormatted: string = this.localizationUtilities.localizeNumber(object.length);
         // update to current object length
-        text = object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation;
+        text = objectLengthFormatted;
         break;
       }
       case DecorationSpecialTypes.areaDecoration: {
+        const objectAreaFormatted: string = this.localizationUtilities.localizeNumber((object as FabricObjectWith<'area'>).area);
         // update to current object area
-        text = (object as FabricObjectWith<'area'>).area + Config.DRAWINGSCALE.drawingUoM.abbreviation;
+        text = objectAreaFormatted;
         break;
       }
       case DecorationSpecialTypes.adderDecoration: {
+        const objectAdderFormatted: string = this.localizationUtilities.localizeNumber((object as FabricObjectWith<'adder'>).adder);
         // update to current object elevation
-        text = (object as FabricObjectWith<'adder'>).adder + Config.DRAWINGSCALE.drawingUoM.abbreviation;
+        text = objectAdderFormatted;
         break;
       }
       case DecorationSpecialTypes.elevationDecoration:

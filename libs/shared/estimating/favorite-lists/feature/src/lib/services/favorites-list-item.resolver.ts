@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 
 @Injectable()
 export class FavoritesListItemResolver implements ContentListItemResolver {
@@ -12,7 +13,7 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
   constructor(private stateService: StateService) {}
 
   resolveItem(itemProvider: string, itemId: string): Observable<ResolvedListItem> {
-    if (itemProvider === TOPAZ_ASSEMBLIES_PROVIDER_KEY) {
+    if (itemProvider === TOPAZ_ASSEMBLIES_PROVIDER_KEY || itemProvider === WORKBENCH_ASSEMBLIES_PROVIDER_KEY) {
       return this.stateService.assemblyProviders$.pipe(
         map((providers) => providers.find((p) => p.providerKey === itemProvider)),
         switchMap((provider) => {

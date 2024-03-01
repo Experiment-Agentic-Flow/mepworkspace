@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Ngrx facade for AssemblyTakeoff
@@ -17,5 +18,9 @@ export class AssemblyTakeoffFacade {
 
   assemblySelectedForEdit(assembly: EstimateLineItem) {
     this.store.dispatch(AssemblyTakeoffAction.assemblySelectedForEdit({ assembly }));
+  }
+
+  takeoffRecommendedAssembly(catalog: string, itemId: string, annotationGroup: AnnotationGroup) {
+    this.store.dispatch(AssemblyTakeoffAction.takeoffRecommendedAssembly({ catalog, itemId, annotationGroup }));
   }
 }

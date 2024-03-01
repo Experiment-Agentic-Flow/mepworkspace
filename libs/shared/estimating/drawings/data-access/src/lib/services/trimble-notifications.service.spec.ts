@@ -12,22 +12,19 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
-import { signalR, TrimbleNotificationsService } from './trimble-notifications.service';
+import { TrimbleNotificationsService, signalR } from './trimble-notifications.service';
+import { TRIMBLE_NOTIFICATIONS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 describe('TrimbleNotificationsService', () => {
-  let drawingsConfig: DrawingsDataAccessConfig;
   let stateService: StateService;
   let trimbleNotificationsService: TrimbleNotificationsService;
 
   let hubConnectionBuilder: HubConnectionBuilder;
   let hubConnection: HubConnection;
 
-  beforeEach(() => {
-    drawingsConfig = {
-      trimbleNotificationsURI: 'trimble-notifications-uri',
-    } as DrawingsDataAccessConfig;
+  const trimbleNotificationsBaseUri = 'https://trimble-notifications.service/notificationsservice';
 
+  beforeEach(() => {
     const now = new Date();
     now.setHours(now.getHours() + 1);
 
@@ -49,8 +46,8 @@ describe('TrimbleNotificationsService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         TrimbleNotificationsService,
-        { provide: DrawingsDataAccessConfig, useValue: drawingsConfig },
         { provide: StateService, useValue: stateService },
+        { provide: TRIMBLE_NOTIFICATIONS_BASE_URI, useValue: trimbleNotificationsBaseUri },
       ],
     });
     trimbleNotificationsService = TestBed.inject(TrimbleNotificationsService);
@@ -89,7 +86,7 @@ describe('TrimbleNotificationsService', () => {
       trimbleNotificationsService.startConnection();
 
       expect((hubConnectionBuilder.withUrl as jasmine.Spy).calls.argsFor(0)).toEqual([
-        'trimble-notifications-uri/notification?userId=current-user-id&authToken=current-auth-token',
+        `${trimbleNotificationsBaseUri}/notification?userId=current-user-id&authToken=current-auth-token`,
         {
           skipNegotiation: true,
           transport: HttpTransportType.WebSockets,
@@ -171,7 +168,7 @@ describe('TrimbleNotificationsService', () => {
       } as SessionToken);
 
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).toHaveBeenCalledWith(
-        'trimble-notifications-uri/notification?userId=valid-user-id&authToken=valid-auth-token',
+        `${trimbleNotificationsBaseUri}/notification?userId=valid-user-id&authToken=valid-auth-token`,
         { skipNegotiation: true, transport: HttpTransportType.WebSockets }
       );
     });
