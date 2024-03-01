@@ -6,4 +6,5 @@ export abstract class StateService {
   abstract renderSettings$: Observable<CanvasRenderSettings>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract symbolPoints$: Observable<SymbolPoint[]>;
+  abstract enableTrimbleConnectProjects$: Observable<boolean>;
 }

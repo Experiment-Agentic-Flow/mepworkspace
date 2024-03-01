@@ -144,9 +144,7 @@ import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
-import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
-import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
@@ -225,7 +223,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
-    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
     LivecountJobsDataAccessModule,
@@ -272,7 +270,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
     LivecountModelsDataAccessModule.forRoot(models3DConfig),
-    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
+    SharedEstimatingAutoRenameDataAccessModule,
     SharedUserInterfaceMepSpinnerModule,
     QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,

@@ -9,12 +9,13 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
@@ -62,6 +63,7 @@ describe('HcuiAllEstimateGridComponent', () => {
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
     estimatesFacade.managedEstimate$ = of(null);
+    estimatesFacade.selectedEstimateLoaded$ = of(false);
 
     TestBed.configureTestingModule({
       imports: [
@@ -173,6 +175,20 @@ describe('HcuiAllEstimateGridComponent', () => {
     expect(component.isManageEstimatePopUpVisible).toBeFalsy();
   });
 
+  it('should set NO_PROJECT when project id is null for managedEstimate', () => {
+    const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: null } as Estimate;
+
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    estimatesFacade.managedEstimate$ = of(selectedEstimate);
+
+    initComponent();
+
+    expect(component.estimateViewModel).toEqual(selectedEstimate);
+    expect(component.projectId).not.toEqual(selectedEstimate.projectId);
+    expect(component.projectId).toEqual(NO_PROJECT);
+    expect(component.isManageEstimatePopUpVisible).toBeTruthy();
+  });
+  
   it('should provide a storage key for saving grid state that is unique to the user and all estimates grid', () => {
     const stateservice = TestBed.inject(StateService);
     stateservice.userId$ = of('user-id-1');
@@ -306,5 +322,70 @@ describe('HcuiAllEstimateGridComponent', () => {
         expect(isPopUpVisible).toEqual(value.toString());
       })
     );
+  });
+
+  describe('selectedEstimateLoaded$', () => {
+    it('should select the estimate if estimate is loaded and selectedEstimateId is valid', () => {
+      const expectedSelectedEstimateId = '1233487';
+      const selectedEstimateLoadedSubject = new BehaviorSubject(false);
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.selectedEstimateLoaded$ = selectedEstimateLoadedSubject.asObservable();
+
+      initComponent();
+      component.selectedEstimateId = expectedSelectedEstimateId;
+      fixture.detectChanges();
+
+      selectedEstimateLoadedSubject.next(true);
+
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(expectedSelectedEstimateId);
+    });
+
+    [
+      { selectedEstimateLoadedValue: false, selectedEstimateIdValue: '123456' },
+      { selectedEstimateLoadedValue: false, selectedEstimateIdValue: null },
+      { selectedEstimateLoadedValue: false, selectedEstimateIdValue: undefined },
+      { selectedEstimateLoadedValue: true, selectedEstimateIdValue: null },
+      { selectedEstimateLoadedValue: true, selectedEstimateIdValue: undefined },
+    ].forEach((testCase) =>
+      it(`should not select the estimate if selectedEstimateLoaded is ${testCase.selectedEstimateLoadedValue} and selectedEstimateId is ${testCase.selectedEstimateIdValue}`, () => {
+        const selectedEstimateLoadedSubject = new BehaviorSubject(false);
+        const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        estimatesFacade.selectedEstimateLoaded$ = selectedEstimateLoadedSubject.asObservable();
+
+        initComponent();
+        component.selectedEstimateId = testCase.selectedEstimateIdValue;
+        fixture.detectChanges();
+
+        selectedEstimateLoadedSubject.next(testCase.selectedEstimateLoadedValue);
+
+        expect(estimatesFacade.selectEstimate).not.toHaveBeenCalled();
+      })
+    );
+  });
+
+  describe('onRowDblClick', () => {
+    it('it should set selectedEstimateId in the component', () => {
+      const expectedEstimate = {
+        id: '123587'
+      } as HcuiEstimateViewModel;
+      initComponent();
+
+      component.onRowDblClick(expectedEstimate);
+
+      expect(component.selectedEstimateId).toEqual(expectedEstimate.id);
+    });
+
+    it('it should trigger a getEstimateData action', () => {
+      const expectedEstimate = {
+        id: '123587'
+      } as HcuiEstimateViewModel;
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+
+      initComponent();
+
+      component.onRowDblClick(expectedEstimate);
+
+      expect(estimatesFacade.getEstimateData).toHaveBeenCalledOnceWith(expectedEstimate.id);
+    });
   });
 });
