@@ -83,11 +83,12 @@ export class EstimateAssembliesTakeoffEffects {
           ? action.content.id[0] : action.content.id).pipe(
           map((content) => {
             content.forEach((item) => {item.id = undefined});
-            const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly((action.content), content);
+            const assembly = this.assemblyMapperService.mapEstimateLineItemToAssembly(action.content, content);
             assembly.annotationGroupId = action.annotationGroup?.id;
             assembly.count = !!action.annotationGroup ? action.annotationGroup?.annotations?.length: undefined;
             assembly.length = undefined;
             assembly.description = action.content.description;
+
             let measureType: AssemblyType;
             assembly.items.forEach((item) => {
               item.estimateLineItemId = undefined;
