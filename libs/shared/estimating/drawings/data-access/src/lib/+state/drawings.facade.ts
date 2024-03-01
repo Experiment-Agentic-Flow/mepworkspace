@@ -31,10 +31,8 @@ import {
   LoadDrawings,
   NextDrawing,
   PreviousDrawing,
-  QueryUploadedDrawings,
   RefreshDrawings,
   ReplaceDrawingOverlay,
-  RequestUploadDrawingBatch,
   RestoreDrawing,
   SaveAndSwapDrawingOverlay,
   SaveCalibratedDrawingScale,
@@ -98,9 +96,6 @@ export class DrawingsFacade {
   );
 
   selectedDrawingIds$ = this.store.select(drawingsQuery.getSelectedDrawingIds);
-  // Conversion Serverless
-  pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
-  conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
 
   busy$ = this.store.select(drawingsQuery.getBusy);
 
@@ -236,16 +231,6 @@ export class DrawingsFacade {
 
   saveLegend(drawingId: string, legend: Legend) {
     this.store.dispatch(new SaveLegend(drawingId, legend));
-  }
-
-  /** Conversion Serverless upload */
-  uploadDrawingBatch(request: UploadRequest) {
-    this.store.dispatch(new RequestUploadDrawingBatch(request));
-  }
-
-  /** Conversion Serverless query */
-  queryDrawings(conversionId: string, estimateId: string) {
-    this.store.dispatch(new QueryUploadedDrawings(conversionId, estimateId));
   }
 
   setSelectedDrawingIds(drawingIds: string[]) {

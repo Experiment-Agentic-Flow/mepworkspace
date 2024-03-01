@@ -1,7 +1,13 @@
 import { Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { distinctUntilChanged } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveRun from '../+state/active-run';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
+import { StateService } from '../../application-services/state.service';
 import Constants, { CURSORS } from '../config/constants';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
@@ -12,6 +18,28 @@ import { UncountUtils } from '../core/utilities.uncount';
   providedIn: 'root',
 })
 export class KeyboardEventsProcessor {
+  private enableTrimbleConnectProjects: boolean;
+  private isEstimateLinkedToProject: boolean;
+
+  constructor(
+    private estimatesFacade: EstimatesFacade,
+    private imageAnnotationProcessor: ImageAnnotationProcessor,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private stateService: StateService
+  ) {
+    this.stateService.enableTrimbleConnectProjects$
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((enableTrimbleConnectProjects) => {
+        this.enableTrimbleConnectProjects = enableTrimbleConnectProjects;
+      });
+
+    this.estimatesFacade.isEstimateLinkedToProject$
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((isEstimateLinkedToProject) => {
+        this.isEstimateLinkedToProject = isEstimateLinkedToProject;
+      });
+  }
+
   onKeyDown(e) {
     this.monitorHotkeys(e);
 
@@ -62,6 +90,22 @@ export class KeyboardEventsProcessor {
     ActiveKeys.keys.alt = false;
     if (ActiveRun.inProgress) {
       Utilities.setCursors(CURSORS.activeTool, CURSORS.activeTool);
+    }
+  }
+
+  uploadFile(e: ClipboardEvent) {
+    if (!this.enableTrimbleConnectProjects) {
+      return;
+    }
+
+    if (!this.isEstimateLinkedToProject) {
+      this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
+      return;
+    }
+
+    const clipboardItem = e.clipboardData.items[0];
+    if (clipboardItem?.kind === 'file') {
+      this.imageAnnotationProcessor.createImageAnnotation(clipboardItem.getAsFile());
     }
   }
 }

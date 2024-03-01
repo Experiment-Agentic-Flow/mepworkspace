@@ -137,7 +137,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         return searchConfigs;
       })
     );
-    this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
     this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;

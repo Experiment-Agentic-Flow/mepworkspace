@@ -53,7 +53,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isUkLicense: boolean;
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   region: Region;
-  laborUnitsReadOnly = false;
   currentLaborUnit: LaborUnits;
   currentMeasuringUnit: string;
   isMechanicalNA: boolean;
@@ -269,13 +268,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  setLaborUnitsReadOnly() {
-    this.laborUnitsReadOnly = this.isNECAFeatureFlag && !this.isNewEstimate && this.isNECALabor(this.estimateViewModel.laborUnits);
-  }
-
   onShowing() {
-    this.setLaborUnitsReadOnly();
-
     this.selectedProjectId = this.projectId;
     this.isProjectRequired =
       this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId !== NO_PROJECT));
@@ -368,17 +361,21 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.loadPreviousIndustry();
 
     if (this.isProjectSelectionEnabled) {
-      const selectedProject = this.selectedProjectId
+      const userProject = this.selectedProjectId
         ? this.projects.find((item) => item.id === this.selectedProjectId)
         : null;
-      if (!selectedProject && this.selectedProjectId) {
-        const projectWithoutAccessOption :Partial<ProjectResponse>=  {
+      const isProjectWithoutAccess: boolean =
+        !userProject && this.selectedProjectId && this.selectedProjectId !== NO_PROJECT;
+
+
+      if (isProjectWithoutAccess) {
+        const projectWithoutAccess: Partial<ProjectResponse> = {
           id: this.selectedProjectId,
-          name: this.translocoService.translateObject('mepEstimates.projectWithoutAccess'),
+          name: this.translocoService.translate('mepEstimates.projectWithoutAccess'),
         };
-        this.selectedProject = projectWithoutAccessOption;
+        this.selectedProject = projectWithoutAccess;
       } else {
-        this.selectedProject = selectedProject;
+        this.selectedProject = userProject;
       }
     }
   }
@@ -408,7 +405,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return;
     }
     this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected = this.selectedEstimateForCopy !== undefined && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption;
+    let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
 
     if (
       this.featureDuplicateEstimate &&
@@ -431,7 +428,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       } else if (this.isEstimateFromAllEstimatesPage) {
         this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
-        this.estimateFacade.editEstimate(this.estimateViewModel);
+        let removeFromActiveEstimates = this.projectId != this.estimateViewModel.projectId && this.projectId != NO_PROJECT;
+        this.estimateFacade.editEstimate(this.estimateViewModel, removeFromActiveEstimates);
       }
     }
   }

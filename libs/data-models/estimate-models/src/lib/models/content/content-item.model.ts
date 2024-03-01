@@ -9,6 +9,7 @@ export interface ContentItem<T = any> {
   children?: ContentItem[];
   assemblyItemFrequency?: number;
   itemType?: string;
+  installationType?: string;
   laborHours: number;
   manufacturerName: string;
   materialName?: string;

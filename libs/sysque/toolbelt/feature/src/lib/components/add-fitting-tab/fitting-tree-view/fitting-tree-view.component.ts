@@ -1,7 +1,11 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 import { Subscription } from 'rxjs';
-import { FITTING_TREE_VIEW_FACADE_TOKEN, IFittingTreeViewFacade} from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
+import { FITTING_TREE_VIEW_FACADE_TOKEN, IFittingTreeViewFacade } from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { GlobalConstants } from '../../../constants/global-constants';
 
@@ -15,7 +19,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
   dataSource: FittingTreeView[] = [];
   subscription: Subscription;
 
-  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade, ) {}
+  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade,) { }
 
   ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
@@ -23,17 +27,15 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
     });
 
     this.fittingTreeViewFacade.getLocalStorageUpdate().subscribe((key) => {
-      if(key === GlobalConstants.SELECTED_TAB_TREE_VIEW){
-        console.log('treeView',this.treeView);
-        
+      if (key === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
+        console.log('treeView', this.treeView);
+
         this.treeView.instance.collapseAll();
       }
     });
-
   }
 
   onItemExpanded(e: any) {
-  
     this.fittingTreeViewFacade.updateSelectorForResult()
     if (e.itemData.scheduleID != null) {
       this.subscription = this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(e.itemData).subscribe((x) => {
