@@ -6,6 +6,7 @@ import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_NEW_SPECIFICATION_FACADE_TOKEN, IAddNewSpecificationFacade } from "../../../../../data-access/src/lib/domain/facades-models/add-new-specification-facade-interface";
 import { GlobalConstants } from '../../constants/global-constants';
+import { AddProjectReturnCodes } from '../../models/add-project-return-codes';
 
 @Component({
   selector: 'add-new-specification',
@@ -77,6 +78,46 @@ export class AddNewSpecificationComponent implements OnInit {
     }
 
     addNewSpecification(){
-        this.closeWindow();
+        switch (this.componentTitle) {
+            case "Add Project":{
+                this.addNewProject();
+                break;
+            }
+        }
+        
+    }
+
+    addNewProject(){
+        const result: AddProjectReturnCodes = this.facade.addProject(false, this.specificationName);
+        switch (result) {
+            case AddProjectReturnCodes.Success:
+            {
+                this.showAlert(GlobalConstants.PROJECT_ADDED_SUCCESSFULLY, AlertType.Success);
+                localStorage.removeItem(GlobalConstants.ADD_NEW_PROJECT_SUCCESS);
+                localStorage.setItem(GlobalConstants.ADD_NEW_PROJECT_SUCCESS, 'true');
+                setTimeout(() => this.closeWindow(), 4000);
+                break;
+            }
+            case AddProjectReturnCodes.AlreadyExists:
+            {
+                this.showAlert(GlobalConstants.PROJECT_ALREADY_EXISTS, AlertType.Warning);
+                break;
+            }
+            case AddProjectReturnCodes.NoInternet:
+            {
+                this.showAlert(GlobalConstants.NO_INTERNET, AlertType.Error);
+                break;
+            }
+            case AddProjectReturnCodes.Error:
+            {
+                this.showAlert(GlobalConstants.ERROR_OCCURED, AlertType.Error);
+                break;
+            }
+            case AddProjectReturnCodes.ServiceUnavailable:
+            {
+                this.showAlert(GlobalConstants.SERVICE_UNAVAILABLE, AlertType.Warning);
+                break;
+            }
+        }
     }
 }

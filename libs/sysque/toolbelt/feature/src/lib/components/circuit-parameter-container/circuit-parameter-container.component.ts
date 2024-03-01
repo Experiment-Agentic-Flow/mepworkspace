@@ -47,10 +47,7 @@ export class CircuitParameterContainerComponent implements OnInit {
   ngOnInit(): void {
     this.specFacade.showWindow();
     this.showAlert('This is a warning message', AlertType.Warning);
-    this.projects = [];
-    this.specFacade.getProjectsList().forEach((project) => {
-      this.projects.push(project.project_Name);
-    });
+    this.getProjectList();
   }
 
   showAlert(message: string, alertType: string) {
@@ -100,6 +97,10 @@ export class CircuitParameterContainerComponent implements OnInit {
   }
 
   getProjectList() {
+    this.projects = [];
+    this.specFacade.getProjectsList().forEach((project) => {
+      this.projects.push(project.project_Name);
+    });
   }
 
   onAddProject() {
@@ -110,6 +111,16 @@ export class CircuitParameterContainerComponent implements OnInit {
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
+  }
+
+  storageEventListener(event: StorageEvent){
+    const projectAction = [ GlobalConstants.ADD_NEW_PROJECT_SUCCESS ];
+
+    this.getProjectList();
+
+    if(event && projectAction.includes(event.key)){
+      this.specFacade.getProjectsList();
+    }
   }
 }
 

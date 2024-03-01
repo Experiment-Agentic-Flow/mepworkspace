@@ -16,6 +16,7 @@ describe('AddNewSpecificationFacade', () => {
     backendService.changeDialogHeight = jest.fn();
     backendService.onCloseWindow = jest.fn();
     backendService.onShowWindow = jest.fn();
+    backendService.addProject = jest.fn();
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -61,5 +62,15 @@ describe('AddNewSpecificationFacade', () => {
         facade.showWindow();
         
         expect(spy).toHaveBeenCalled();
+    });
+
+    it('should addProject be called', () => {
+        const isRename: boolean = false;
+        const newProjectName: string = 'newProjectName';
+        const sendRequestSpy = jest.spyOn(backendService, "addProject");
+
+        facade.addProject(isRename, newProjectName);
+
+        expect(sendRequestSpy).toHaveBeenCalled();
     });
 });

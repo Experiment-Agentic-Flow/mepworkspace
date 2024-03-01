@@ -14,7 +14,7 @@ import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreato
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
 import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
-import { AddNewSpecificationComponent } from '../components/sysque-add-new-specification/add-new-specification.component';
+import { AddNewSpecificationComponent } from '../components/add-new-specification/add-new-specification.component';
 
 
 describe('PopupDialogCreator', () => {

@@ -37,6 +37,7 @@ export class GlobalConstants {
     public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
     public static DOCKABLE_CIRCUIT: string =  'dockableCircuit'
     public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
+    public static ADD_NEW_PROJECT_SUCCESS: string = "addNewProjectSuccess";
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
@@ -176,6 +177,11 @@ export class GlobalConstants {
     public static WRONG_TAB: string = "Please add content to the correct tab";
     public static JUNCTION_BOX: string = "Please add only junction boxes to 'Accessories' tab.";
     public static BUILDING_LAYOUT_FAMILY: string = "This is not valid building data family.";
+    public static PROJECT_ADDED_SUCCESSFULLY: string = "Project added successfully";
+    public static PROJECT_ALREADY_EXISTS: string = "Project name already exists";
+    public static NO_INTERNET: string = "No internet connection";
+    public static ERROR_OCCURED: string = "Error occurred";
+    public static SERVICE_UNAVAILABLE: string = "Service is unavailable at this time. Please yry after some time."
     //#endregion
 
     // System State Manager Keys
@@ -243,6 +249,7 @@ export class GlobalConstants {
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
     public static GetProjectsList: string = 'GetProjectsList'
+    public static AddProject: string = 'AddProject'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
