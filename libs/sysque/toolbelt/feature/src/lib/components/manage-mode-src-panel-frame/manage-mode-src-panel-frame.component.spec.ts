@@ -258,6 +258,4 @@ it('should update fitting list', () => {
   expect(component.selectedFittings).toEqual([e]);
   expect(updateLocalStorageSpy).toHaveBeenCalledWith('srcCopiedFitting', [ e]);
 });
-
-
 });

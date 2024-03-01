@@ -388,7 +388,7 @@ describe('ManageModePanelFrameFacade', () => {
   });
 
   it('should get the local storage update for copied fitting', () => {
-    const expectedFittings: Item[] = []; // Replace with your expected fittings
+    const expectedFittings: Item[] = []; 
   
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedFittings);
   
