@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { IManageModePanelFrameFacade } from '@hcworkspace/sysque/toolbelt/data-access';
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
