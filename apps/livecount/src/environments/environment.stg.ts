@@ -19,8 +19,6 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
-  estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata',
-  estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
@@ -36,7 +34,7 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
