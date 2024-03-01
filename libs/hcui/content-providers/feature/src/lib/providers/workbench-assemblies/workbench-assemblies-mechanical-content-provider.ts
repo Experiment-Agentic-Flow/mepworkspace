@@ -8,6 +8,7 @@ import {
   Catalog,
   ContentItem,
   ContentProvider,
+  DiscriminatorIndustry,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
@@ -15,7 +16,6 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-  WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import {
   AssemblyLibrarySearchAdapter,
@@ -36,7 +36,7 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
     private toastService: MepToastService
   ) {
     this.searchConfigFactory
-      .getSearchConfig(WorkbenchAssembliesProvider.Mechanical)
+      .getSearchConfig(DiscriminatorIndustry.Mechanical)
       .subscribe((config) => {
         this.contentSearchConfig = config;
       });

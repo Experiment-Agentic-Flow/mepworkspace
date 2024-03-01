@@ -217,6 +217,7 @@ namespace sxui_e2e.Helper
       _orderDetailPage.ClickConfirmationButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _orderDetailPage.WaitUntilToastVisible();
+      _orderDetailPage.WaitUntilSendOrderToastSuccessVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessInVisible();
     }
   }

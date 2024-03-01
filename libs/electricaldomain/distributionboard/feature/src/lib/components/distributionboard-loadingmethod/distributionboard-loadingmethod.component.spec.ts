@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionboardLoadingMethodComponent } from './distributionboard-loadingmethod.component';
+import { DistributionBoardLoadingMethodComponent } from './distributionboard-loadingmethod.component';
 
 describe('DistributionboardConnectionComponent', () => {
-  let component: DistributionboardLoadingMethodComponent;
-  let fixture: ComponentFixture<DistributionboardLoadingMethodComponent>;
+  let component: DistributionBoardLoadingMethodComponent;
+  let fixture: ComponentFixture<DistributionBoardLoadingMethodComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionboardLoadingMethodComponent],
+      imports: [DistributionBoardLoadingMethodComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DistributionboardLoadingMethodComponent);
+    fixture = TestBed.createComponent(DistributionBoardLoadingMethodComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

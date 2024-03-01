@@ -10,11 +10,13 @@ import { MockService } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
 import * as TC from 'trimble-connect-sdk';
 import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { ModelsFacade } from './models.facade';
 
 describe(ModelsEffects.name, () => {
   let actions: Observable<any>;
   let effects: ModelsEffects;
   let service: ModelsService;
+  let modelsFacade: ModelsFacade;
   let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
   let model: Model3D = {
     id: 'id1',
@@ -29,12 +31,35 @@ describe(ModelsEffects.name, () => {
   };
   beforeEach(() => {
     service = MockService(ModelsService);
+    modelsFacade = MockService(ModelsFacade, {
+      models$: of([
+        {
+          id: 'id2',
+          name: '3DModel2',
+          thumbnailPath: 'model.png',
+          status: '2',
+          createdDate: '21/06/23',
+          estimateId: 'estimateId',
+          projectId: 'projectId',
+          customerId: 'customerId',
+          connectFileId: 'connectFileId',
+        },
+      ]),
+      modelsLoaded$: of(true),
+      modelsLoadError$: of(false),
+      selectedConnectFileId$: of(''),
+      model3DTakeoffItemsAdded$: of(true),
+      model3DTakeoffItemsAdding$: of(true),
+    });
+    spyOnAllFunctions(modelsFacade);
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         ModelsEffects,
         provideMockActions(() => actions),
         { provide: ModelsService, useFactory: () => service },
+        { provide: ModelsFacade, useFactory: () => modelsFacade },
       ],
     });
     effects = TestBed.inject(ModelsEffects);
@@ -326,6 +351,64 @@ describe(ModelsEffects.name, () => {
       subject.add3DModelTakeoffItems.subscribe((result) =>
         expect(result.type).toEqual(ModelsActions.add3DModelTakeoffItemsError.type)
       );
+    });
+  });
+  describe('modelsLoaded$', () => {
+    it('should dispatch loadModelsProperties on modelsLoaded', () => {
+      actions = hot('-a-|', { a: ModelsActions.modelsLoaded({ models: [model] }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.loadModelsProperties({ modelIds: [model.connectFileId] }),
+      });
+      expect(effects.modelsListUpdated$).toBeObservable(expected);
+    });
+    it('should dispatch loadModelsProperties on add3DModelTakeoffItemsSuccess', () => {
+      actions = hot('-a-|', { a: ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.loadModelsProperties({ modelIds: ['connectFileId'] }),
+      });
+      expect(effects.modelsListUpdated$).toBeObservable(expected);
+    });
+    it('should dispatch loadModelsProperties on deleteModelSuccess', () => {
+      actions = hot('-a-|', { a: ModelsActions.deleteModelSuccess({ modelId: 'modelId' }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.loadModelsProperties({ modelIds: ['connectFileId'] }),
+      });
+      expect(effects.modelsListUpdated$).toBeObservable(expected);
+    });
+  });
+
+  describe('loadModelProperties$', () => {
+    it('should dispatch modelsPropertiesLoaded', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const response = {
+        items: [
+          {
+            idx: 0,
+            name: 'pset',
+            props: [
+              {
+                name: 'prop1',
+                type: 'lengthMeasure',
+                format: 'date-time',
+                nullable: false,
+              },
+            ],
+          },
+        ],
+        offset: 0,
+        offsetNext: 0,
+        total: 0,
+        count: 0,
+      };
+      const serviceSpy = spyOn(serviceStub, 'loadModelsProperties').and.returnValue(of(response));
+      actions = hot('-a-|', {
+        a: ModelsActions.loadModelsProperties({ modelIds: [model.connectFileId] }),
+      });
+      const expected = hot('-a-|', {
+        a: ModelsActions.modelsPropertiesLoaded({ properties: ['prop1,pset'] }),
+      });
+      expect(effects.loadModelProperties$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

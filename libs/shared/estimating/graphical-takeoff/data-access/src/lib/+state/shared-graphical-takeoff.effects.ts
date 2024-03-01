@@ -11,7 +11,6 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
-import { fetch } from '@ngrx/router-store/data-persistence';
 import { Action, Store } from '@ngrx/store';
 import { Observable, Subject, of, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -26,23 +25,6 @@ import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actio
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-
-  /** @deprecated generated code //TODO: replace or remove */
-  init$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff),
-      fetch({
-        run: (action) => {
-          // Your custom service 'load' logic goes here. For now just return a success action...
-          return SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffSuccess({ sharedGraphicalTakeoff: [] });
-        },
-        // onError: (action, error) => {
-        //   console.error('Error', error);
-        //   return SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffFailure({ error });
-        // },
-      })
-    )
-  );
 
   migrateCompanyStyles$ = createEffect(() =>
     this.actions$.pipe(

@@ -115,7 +115,7 @@ export class CableTraySpoolTagComponent implements OnInit, OnDestroy {
     ];
 
     //Location initialization from xml file
-    this.locationPlaceholder = data.tagPath;
+    this.locationPath = data.tagPath;
 
   }
 

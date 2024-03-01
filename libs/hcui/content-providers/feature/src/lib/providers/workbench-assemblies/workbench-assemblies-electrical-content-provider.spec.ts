@@ -5,7 +5,7 @@ import { of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { WorkbenchAssembliesElectricalContentProvider } from './workbench-assemblies-electrical-content-provider';
 
-import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItem, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyLibrarySearchAdapter,
@@ -14,7 +14,6 @@ import {
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-  WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
@@ -46,7 +45,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
     });    
 
     const workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory, {
-      getSearchConfig: (provider: WorkbenchAssembliesProvider) =>
+      getSearchConfig: () =>
         of({
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           providerName: 'Assembly Library',
@@ -93,7 +92,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(WorkbenchAssembliesProvider.Electrical)
+      .withArgs(DiscriminatorIndustry.Electrical)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);

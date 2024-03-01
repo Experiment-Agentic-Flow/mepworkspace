@@ -63,6 +63,7 @@ export class ApplyPanelDataComponent implements OnInit {
   selectedCircuit: CircuitList[] = [];
   warningMessage: string;
   alertType: string;
+  showDismissBtn: boolean = true;
 
   constructor(
     @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
@@ -135,8 +136,19 @@ export class ApplyPanelDataComponent implements OnInit {
       } else if (response == PanelCircuitDataReturnCodes.NoSelection) {
         this.showSysqueAlert('Please Select Fittings to Apply Panel/Circuit Data.', AlertType.Warning);
       }
+      else if (response == PanelCircuitDataReturnCodes.Success) {
+        this.showSuccessAlert();
+      }
     }
   }
+   showSuccessAlert() {
+    this.showDismissBtn = false;
+    this.showSysqueAlert('Panel/Circuit Data successfully applied.', AlertType.Success);
+    setTimeout(() => {
+      this.closeWindow();
+    }, 4000);
+  }
+
   ngOnDestroy(): void {
     if (this.validSelectionSubscription) {
       this.validSelectionSubscription.unsubscribe();
@@ -162,13 +174,13 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   showSysqueAlert(message: string, alertType: string) {
-    this.windowResize(490);
+    this.windowResize(500);
     this.warningMessage = message;
     this.alertType = alertType;
   }
 
   onDismissClick() {
-    this.windowResize(440);
+    this.windowResize(450);
     this.warningMessage = '';
   }
 
@@ -212,7 +224,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.isWarning = false;
     if (this.panel != '--Select--' || this.panel == undefined || this.panel == null) {
       this.getCircuitData();
-      this.windowResize(440);
+      this.windowResize(450);
     }
   }
 
@@ -291,7 +303,7 @@ export class ApplyPanelDataComponent implements OnInit {
       this.showSysqueAlert('Please Select Fittings to Apply Panel/Circuit Data.', AlertType.Warning);
     } else {
       this.isWarning = false;
-      this.windowResize(440);
+      this.windowResize(450);
     }
   }
 

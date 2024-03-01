@@ -7,7 +7,7 @@ import {
   setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
   UpdateRootPathSuccess, InitializeRootPathSuccess, updateOnlyFittingSuccess, initializeProjectListSuccess, initializeWireFillListSuccess,
   getProcessFittingStatusSuccess, checkPanelSystemSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, GetHangerAndClearanceValuesSuccess,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess,
+  updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess, GetConfigurationLocationSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -158,7 +158,7 @@ describe('ToolBelt Reducer', () => {
         isDefault: false,
         displayPosition: '',
         image: '',
-        isEnabled: false,
+        isDisabled: false,
         connectors: '',
         shape: '',
         lengthTooltip: '',
@@ -196,6 +196,13 @@ describe('ToolBelt Reducer', () => {
     const result = toolbeltReducer(state, action);
 
     expect(result.fittingsList).toEqual(fittingsList);
+  });
+
+  it('should get configuration location', () => {
+    const action = GetConfigurationLocationSuccess({ configurationLocation: '' });
+
+    const state = toolbeltReducer(initialState, action);
+    expect(state.configurationLocation).toEqual('');
   });
 
   it('should get root path', () => {
