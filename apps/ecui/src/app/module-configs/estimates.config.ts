@@ -6,7 +6,6 @@ export const estimatesConfig: EstimatesConfig = {
   batchTakeoffURI: environment.batchTakeoffURI,
   estimateTotalsURI: environment.estimateTotalsURI,
   estimateItemURI: environment.estimateItemURI,
-  estimateDataURI: environment.estimateDataURI,
   drawingsURI: environment.drawingsURI,
   applicationId: environment.applicationId,
 };

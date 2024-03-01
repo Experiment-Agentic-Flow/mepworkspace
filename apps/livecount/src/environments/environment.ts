@@ -26,16 +26,6 @@ export const environment: IEnvironment = {
     // return "http://localhost:5000/licenses/v4";
   },
 
-  get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata';
-    // return 'http://localhost:50013/estimatedata';
-  },
-
-  get estimateDataURIV2() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
-    //return 'http://localhost:50013/estimatedata/v2/estimate/';
-  },
-
   get drawingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/drawings';
     // return "http://localhost:29791/drawings";
@@ -72,7 +62,7 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },

@@ -34,12 +34,14 @@ import {
 } from './estimates.actions';
 import { estimatesReducer, EstimatesState, initialEstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
+import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 interface TestSchema {
   estimates: EstimatesState;
 }
 
-const config: EstimatesConfig = <any>{ takeoffURI: 'https://dev-estimateTest' };
+const estimateURI = 'https://dev-estimateDataTest';
+const config: EstimatesConfig = <any>{ takeoffURI: estimateURI };
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
@@ -109,7 +111,9 @@ describe('EstimatesFacade', () => {
         StoreModule.forFeature('estimates', estimatesReducer, { initialState: initialEstimatesState }),
         EffectsModule.forFeature([EstimatesEffects]),
       ],
-      providers: [EstimatesFacade, { provide: EstimatesConfig, useFactory: () => config }],
+      providers: [EstimatesFacade, 
+        { provide: EstimatesConfig, useFactory: () => config },
+        { provide: ESTIMATE_DATA_BASE_URI, useFactory: () => estimateURI }],
     })
     class CustomFeatureModule {}
 
