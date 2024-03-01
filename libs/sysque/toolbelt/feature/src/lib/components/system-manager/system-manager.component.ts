@@ -10,7 +10,7 @@ import { AlertType } from "../../../../../../shared/ui/src/lib/enums/alert-types
   })
 export class SystemManagerComponent implements OnInit {
     alertType = AlertType.Warning;
-    warningMessage = 'test message for add family information dialog';    
+    warningMessage = 'test message for system manager dialog';    
     constructor(@Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: IToolbeltFacade){
 
     }

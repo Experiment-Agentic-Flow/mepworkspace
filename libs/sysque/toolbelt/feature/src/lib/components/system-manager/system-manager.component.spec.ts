@@ -37,7 +37,7 @@ describe('SystemManagerComponent', () => {
   
     it('should have the correct initial properties', () => {
       expect(component.alertType).toBe(AlertType.Warning);
-      expect(component.warningMessage).toBe('test message for add family information dialog');
+      expect(component.warningMessage).toBe('test message for system manager dialog');
     });
   
     it('should call showWindow on the facade when ngOnInit is called', () => {
