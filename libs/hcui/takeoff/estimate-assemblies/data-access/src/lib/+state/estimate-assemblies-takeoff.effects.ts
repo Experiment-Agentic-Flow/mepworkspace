@@ -8,7 +8,6 @@ import { catchError, concatMap, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateAssembliesTakeoffActions from './estimate-assemblies-takeoff.actions';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable()
 export class EstimateAssembliesTakeoffEffects {
@@ -89,6 +88,24 @@ export class EstimateAssembliesTakeoffEffects {
             assembly.count = !!action.annotationGroup ? action.annotationGroup?.annotations?.length: undefined;
             assembly.length = undefined;
             assembly.description = action.content.description;
+            let measureType: AssemblyType;
+            assembly.items.forEach((item) => {
+              item.estimateLineItemId = undefined;
+
+              if (! measureType) {
+                if (item.measureType == ItemMeasureType.Count) {
+                  measureType = AssemblyType.Count;
+                } else {
+                  measureType = AssemblyType.Length;
+                }
+              } else if (measureType == AssemblyType.Count && item.measureType == ItemMeasureType.Length) {
+                measureType = AssemblyType.LengthAndCount;
+              } else if (measureType == AssemblyType.Length && item.measureType == ItemMeasureType.Count) {
+                measureType = AssemblyType.LengthAndCount;
+              }
+
+            });
+            assembly.assemblyType = measureType;
 
             return AssemblyAction.assemblyLoaded({ assembly: assembly });
           }),
