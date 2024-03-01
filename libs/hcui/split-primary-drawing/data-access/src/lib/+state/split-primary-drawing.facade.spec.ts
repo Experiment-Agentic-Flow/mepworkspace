@@ -53,7 +53,6 @@ describe('PrimaryDrawingFacade', () => {
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
       takeoffIdValue: '2',
-      isInEditMode: true,
     };
 
     spyOn(store, 'select').and.callFake((selector) => {
