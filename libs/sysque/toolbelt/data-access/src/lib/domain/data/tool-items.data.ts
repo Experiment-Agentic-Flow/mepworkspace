@@ -97,11 +97,6 @@ export const toolGroupsData = [{
             items: []
         },
         {
-            itemName: 'Copy System',
-            itemIcon: 'Copy_System_Electrical.png',
-            items: []
-        },
-        {
             itemName: 'Download Missing Families',
             itemIcon: 'Trade=Electrical, Icon=DownloadMissing, Size=Small, Enabled=True64w.png',
             items: []
