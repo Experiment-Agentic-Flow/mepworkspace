@@ -93,7 +93,6 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
-import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
 import { loggerConfig } from './module-configs/logger.config';
@@ -161,7 +160,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     SharedPlatformGainsightUtilModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedDrawingsFeatureModule,
-    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',

@@ -66,44 +66,44 @@
       <div class="annotation-details" *ngIf="annotationCount">
         <label>{{ t('totalCount') }}: </label>
         <span class="annotation-detail-value">
-          {{ annotationCount.counted }} {{ t('of') }} {{ annotationCount.totalCount }}
+          {{ annotationCount.counted | translocoDecimal }} {{ t('of') }} {{ annotationCount.totalCount | translocoDecimal }}
         </span>
       </div>
       <div *ngIf="canDisplayAreaAndPerimeter">
         <div class="annotation-details" *ngIf="annotationGroupDetails?.annotations[0]?.area">
           <label>{{ t('area') }}: </label>
           <span class="annotation-detail-value">
-            {{ annotationGroupDetails.annotations[0].area.toFixed(2) }} {{ annotationLengthUom }}</span
+            {{ annotationGroupDetails.annotations[0].area | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }} {{ annotationLengthUom }}</span
           >
         </div>
         <div class="annotation-details" *ngIf="annotationGroupDetails?.annotations[0]?.length">
           <label>{{ t('perimeter') }}: </label>
           <span class="annotation-detail-value">
-            {{ annotationGroupDetails.annotations[0].length.toFixed(2) }} {{ annotationLengthUom }}</span
+            {{ annotationGroupDetails.annotations[0].length | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }} {{ annotationLengthUom }}</span
           >
         </div>
       </div>
       <div class="annotation-details" *ngIf="annotationSegmentsCount?.totalCount > 0">
         <label>{{ t('totalSegments') }}: </label>
         <span class="annotation-detail-value">
-          {{ annotationSegmentsCount.countedSegments }} {{ t('of') }} {{ annotationSegmentsCount.totalCount }}
+          {{ annotationSegmentsCount.countedSegments | translocoDecimal }} {{ t('of') }} {{ annotationSegmentsCount.totalCount | translocoDecimal }}
         </span>
       </div>
       <div class="annotation-details" *ngIf="annotationLength$ | async as annotationLength">
         <label>{{ t('totalLength') }}: </label>
-        <span class="annotation-detail-value"> {{ annotationLength }} {{ annotationLengthUom }} </span>
+        <span class="annotation-detail-value"> {{ annotationLength | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }} {{ annotationLengthUom }} </span>
       </div>
       <ng-container *ngIf="adderInfo$ | async as adderInfo">
         <div class="annotation-details">
           <label>{{ t('adders') }}: </label>
           <ul>
             <li *ngFor="let adder of adderInfo.adders">
-              {{ adder.count }}
+              {{ adder.count | translocoDecimal }}
               @
-              {{ adder.value }}
+              {{ adder.value | translocoDecimal }}
               {{ annotationLengthUom }}
               =
-              {{ adder.count * adder.value }}
+              {{ adder.count * adder.value | translocoDecimal }}
               {{ annotationLengthUom }}
             </li>
           </ul>
@@ -111,7 +111,7 @@
         <div class="annotation-details">
           <label>{{ t('totalLengthWithoutAdders') }}: </label>
           <span class="annotation-detail-value">
-            {{ adderInfo.countedLengthWithoutAdders | number: '1.0-2' }} {{ annotationLengthUom }}
+            {{ adderInfo.countedLengthWithoutAdders | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }} {{ annotationLengthUom }}
           </span>
         </div>
       </ng-container>

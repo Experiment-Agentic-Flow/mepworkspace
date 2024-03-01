@@ -26,7 +26,6 @@ describe('RectangleTool', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
-    spyOn(Utilities, 'displayAreaAndPerimeter');
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);

@@ -182,6 +182,45 @@ describe('AssemblyLibrarySearchAdapter', () => {
         })
       );
     });
+
+    it('should load filter categories for multiple root folders', () => {
+      rootFolderPath = ['Electrical', 'Mechanical'];
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      spyOn(assemblyLibrarySearchService, 'getRootFolders')
+        .withArgs(rootFolderPath)
+        .and.returnValue(
+          of([
+            { id: 'id-1', name: 'Electrical', path: 'Electrical' },
+            { id: 'id-2', name: 'Mechanical', path: 'Mechanical' },
+          ])
+        );
+      spyOn(assemblyLibrarySearchService, 'getFoldersByParentId')
+        .withArgs('id-1')
+        .and.returnValue(of([{ id: 'category-1-id', name: 'category-1-name', path: 'category-1-path' }]))
+        .withArgs('id-2')
+        .and.returnValue(of([{ id: 'category-2-id', name: 'category-2-name', path: 'category-2-path' }]));
+
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      const emits = [];
+      subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
+
+      expect(emits[0][0]).toEqual(
+        jasmine.objectContaining({
+          filterHeading: 'category-1-name',
+          filterKey: 'category-1-id',
+          filterValue: 'category-1-path',
+          hasChildren: true,
+        })
+      );
+      expect(emits[0][1]).toEqual(
+        jasmine.objectContaining({
+          filterHeading: 'category-2-name',
+          filterKey: 'category-2-id',
+          filterValue: 'category-2-path',
+          hasChildren: true,
+        })
+      );
+    });
   });
 
   describe('loadFilterSubCategories', () => {

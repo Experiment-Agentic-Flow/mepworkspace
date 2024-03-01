@@ -6,6 +6,12 @@
   flex-direction: column;
 }
 
+.connect-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 .project-action-button {
   font-size: $font-size-12;
   font-weight: $font-weight-semi-bold;
@@ -23,9 +29,10 @@
 
 .project-buttons-container {
   display: flex;
-  justify-content: space-evenly;
+  justify-content: center;
   align-items: center;
   margin: 0 $spacing-06;
+  gap: $spacing-02;
 }
 
 #create-new-connect-project {

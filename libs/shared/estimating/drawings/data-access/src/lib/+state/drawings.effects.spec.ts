@@ -69,13 +69,10 @@ import {
   NextDrawingSuccess,
   PreviousDrawing,
   PreviousDrawingSuccess,
-  QueryUploadedDrawings,
-  QueryUploadedDrawingsSuccess,
   RefreshDrawings,
   RefreshDrawingsSuccess,
   ReplaceDrawingOverlay,
   ReplaceDrawingOverlayError,
-  RequestUploadDrawingBatch,
   RestoreDrawing,
   RestoreDrawingError,
   RestoreDrawingSuccess,
@@ -101,8 +98,6 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UpdateDrawingOverlay,
   UpdateDrawingOverlayError,
-  UploadDrawing,
-  UploadDrawingSuccess,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -1048,176 +1043,6 @@ describe('DrawingsEffects', () => {
           a: new SaveLegendError('😢', 'drawing-id', { active: true } as Legend),
         })
       );
-    });
-  });
-
-  describe('requestUploadDrawingBatch$', () => {
-    it('should emit the UploadDrawing action with the payload of the upload request response', () => {
-      const uploadRequest = {
-        convertTo: 'png',
-        files: [new File([], 'dummy-filename')],
-        estimateId: 'dummy-estimateId',
-      };
-
-      actions$ = hot('-a', { a: new RequestUploadDrawingBatch(uploadRequest) });
-
-      const response = {
-        conversionId: 'dummy-conversionId',
-        metadata: null,
-        sharedUploadUrl: 'dummy-sharedUploadUrl',
-        uploaded: true,
-        converted: false,
-      };
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'requestUploadDrawings').and.returnValue(of([response]));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.requestUploadDrawingBatch$).toBeObservable(
-        hot('-a', { a: new UploadDrawing([response], uploadRequest.files) })
-      );
-    });
-
-    it('should provide a message to the user when an error occurs', () => {
-      const uploadRequest = {
-        convertTo: 'png',
-        files: [new File([], 'dummy-filename')],
-        estimateId: 'dummy-estimateId',
-      };
-
-      actions$ = hot('-a', { a: new RequestUploadDrawingBatch(uploadRequest) });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'requestUploadDrawings').and.returnValue(cold('#|', 'error'));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.requestUploadDrawingBatch$.subscribe(
-        () => {},
-        () => {}
-      );
-
-      getTestScheduler().flush();
-
-      expect(toastServiceSpy).toHaveBeenCalled();
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('uploadDrawing$', () => {
-    it('should emit the UploadDrawingSuccess action with the payload of the upload drawings response', () => {
-      const response = {
-        conversionId: 'dummy-conversionId',
-        metadata: null,
-        sharedUploadUrl: 'dummy-sharedUploadUrl',
-        uploaded: true,
-        converted: false,
-      };
-      const files = [new File([], 'dummy-filename')];
-
-      actions$ = hot('-a', { a: new UploadDrawing([response], files) });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-
-      spyOn(drawingsServiceStub, 'uploadDrawings').and.returnValue(of([]));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.uploadDrawing$).toBeObservable(hot('-a', { a: new UploadDrawingSuccess([]) }));
-    });
-
-    it('should provide a message to the user when an error occurs', () => {
-      const response = {
-        conversionId: 'dummy-conversionId',
-        metadata: null,
-        sharedUploadUrl: 'dummy-sharedUploadUrl',
-        uploaded: true,
-        converted: false,
-      };
-      const files = [new File([], 'dummy-filename')];
-
-      actions$ = hot('-a', { a: new UploadDrawing([response], files) });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'uploadDrawings').and.returnValue(cold('#|', 'error'));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.uploadDrawing$.subscribe(
-        () => {},
-        () => {}
-      );
-
-      getTestScheduler().flush();
-
-      expect(toastServiceSpy).toHaveBeenCalled();
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('queryUploadedDrawings$', () => {
-    it('should emit the QueryUploadedDrawingsSuccess action with the payload of the query uploaded drawings response', () => {
-      const conversionId = 'dummy-conversionId';
-      const estimateId = 'dummy-estimateId';
-
-      actions$ = hot('-a', { a: new QueryUploadedDrawings(conversionId, estimateId) });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const page: Page = {
-        conversionId: conversionId,
-        converted: true,
-        drawingId: '',
-        estimateId: estimateId,
-        expectedPages: 2,
-        id: '',
-        uploaded: new Date(),
-        modified: new Date(),
-        pageNumber: 1,
-        storageName: '',
-        userId: '',
-        fileName: '',
-      };
-
-      spyOn(drawingsServiceStub, 'queryUploadedDrawing').and.returnValue(of([page]));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.queryUploadedDrawings$).toBeObservable(hot('-a', { a: new QueryUploadedDrawingsSuccess([page]) }));
-    });
-
-    it('should provide a message to the user when an error occurs', () => {
-      const conversionId = 'dummy-conversionId';
-      const estimateId = 'dummy-estimateId';
-
-      actions$ = hot('-a', { a: new QueryUploadedDrawings(conversionId, estimateId) });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'queryUploadedDrawing').and.returnValue(cold('#|', 'error'));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.queryUploadedDrawings$.subscribe(
-        () => {},
-        () => {}
-      );
-
-      getTestScheduler().flush();
-
-      expect(toastServiceSpy).toHaveBeenCalled();
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 

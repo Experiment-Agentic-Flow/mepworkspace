@@ -10,7 +10,6 @@ export abstract class StateService {
   abstract accessToken$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
   abstract featureFlags$: Observable<any>;
-  abstract featureServerlessConversion$: Observable<boolean>;
   abstract selectedEstimateLoaded$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract isSelectedEstimateImperial$: Observable<boolean>;

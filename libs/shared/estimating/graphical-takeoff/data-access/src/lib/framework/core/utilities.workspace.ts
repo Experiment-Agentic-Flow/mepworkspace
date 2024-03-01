@@ -13,7 +13,7 @@ import Selector from './selector';
   providedIn: 'root',
 })
 export default class WorkspaceUtil {
-  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
+  constructor(private annotationObjectInfo: AnnotationObjectInfo, private calculate: Calculate) {}
 
   getDetailScale(object: any): {
     detailScaleMultiplier?: number;
@@ -169,8 +169,8 @@ export default class WorkspaceUtil {
         annotation.groupType === AnnotationsConstants.GROUP_TYPE.areaAnnotation ||
         annotation.groupType === AnnotationsConstants.GROUP_TYPE.connectedPolygon
       ) {
-        Calculate.setAndRenderPolygonArea(annotation, false);
-        Calculate.setAndRenderPolygonPerimeter(annotation, false);
+        this.calculate.setAndRenderPolygonArea(annotation, false);
+        this.calculate.setAndRenderPolygonPerimeter(annotation, false);
       } else if (
         annotation.groupType === AnnotationsConstants.GROUP_TYPE.rectangle ||
         annotation.groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
