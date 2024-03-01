@@ -149,6 +149,20 @@ const estimatesReducer = createReducer(
       isActionResultSuccessfull: true,
     };
   }),
+  
+  on(HcuiEstimateActions.getEstimateData, (state, action) => ({
+    ...state,
+    selectedEstimateLoaded: false,
+  })),
+  on(HcuiEstimateActions.getEstimateDataSuccess, (state, action) => {
+    const loadedEstimates = [action.estimate];
+
+    return {
+      ...state,
+      loadedEstimates: [...loadedEstimates],
+      selectedEstimateLoaded: true,
+    };
+  }),
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {
