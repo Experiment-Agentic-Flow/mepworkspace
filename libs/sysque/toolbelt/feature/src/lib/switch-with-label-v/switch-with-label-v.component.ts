@@ -1,9 +1,4 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { BaseReceiveController } from '../receive-controllers/base-receive-controller';
-import { GlobalConstants } from '../constants/global-constants';
-import { SystemState } from '../models/system-state';
-import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
-import { SysqueElectricalState } from '../models/sysque-electrical-state';
 @Component({
   selector: 'sysque-switch-with-label-v',
   templateUrl: './switch-with-label-v.component.html',
@@ -14,7 +9,7 @@ export class SwitchWithLabelVComponent {
   @Input() value: boolean;
   @Output() onProcessToggleChange= new EventEmitter();
   items: string[] = [];
-  constructor(public localStorageService: LocalStorageService) {}
+  constructor() {}
   switchClick(e: any) {
     this.items = [];
     this.items.push(this.label, e.detail);

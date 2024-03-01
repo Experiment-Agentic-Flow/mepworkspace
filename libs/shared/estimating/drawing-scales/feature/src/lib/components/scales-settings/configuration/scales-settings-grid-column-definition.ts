@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ScalesSettingsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService,  private translocoLocaleService: TranslocoLocaleService) {}
   name = createColumnOptions({
     dataField: 'name',
     caption: this.translocoService.translate('scalesFeature.scalesList.name'),
@@ -25,7 +26,7 @@ export class ScalesSettingsGridColumnDefinition {
     allowSearch: true,
     width: '35%',
     calculateCellValue: (rowData) =>
-      `${rowData.screenLength} ${this.translocoService.translate(
+      `${this.translocoLocaleService.localizeNumber(rowData.screenLength, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${this.translocoService.translate(
         `scalesFeature.scaleUnitTypes.${rowData.screenUnitType}`
       )}`,
     allowSorting: true,
@@ -40,7 +41,7 @@ export class ScalesSettingsGridColumnDefinition {
     allowSearch: true,
     width: '30%',
     calculateCellValue: (rowData) =>
-      `${rowData.drawingLength} ${this.translocoService.translate(
+      `${this.translocoLocaleService.localizeNumber(rowData.drawingLength, 'decimal', this.translocoLocaleService.getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${this.translocoService.translate(
         `scalesFeature.scaleUnitTypes.${rowData.drawingUnitType}`
       )}`,
     allowSorting: true,

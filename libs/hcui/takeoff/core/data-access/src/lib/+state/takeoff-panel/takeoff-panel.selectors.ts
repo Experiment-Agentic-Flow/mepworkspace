@@ -23,6 +23,11 @@ export const getIsTakeoffPanelOpenForLinking = createSelector(
   (state: TakeoffPanelState) => state.isInLinkingMode && state.isTakeoffPanelOpen
 );
 
+export const getIsInLinkingMode = createSelector(
+  getTakeoffPanelState,
+  (state: TakeoffPanelState) => state.isInLinkingMode
+);
+
 export const getIsTakeoffPanelBusy = createSelector(
   getTakeoffPanelState,
   (state: TakeoffPanelState) => state.isTakeoffPanelBusy

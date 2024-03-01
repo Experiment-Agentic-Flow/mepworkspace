@@ -17,7 +17,6 @@ export class SharedDrawingsStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
-  featureServerlessConversion$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
   isSelectedEstimateImperial$: Observable<boolean>;
@@ -50,7 +49,6 @@ export class SharedDrawingsStateService extends StateService {
     this.isSelectedEstimateImperial$ = of(false);
     this.selectedPhysicalDrawing$ = of(<PhysicalDrawing>{});
     this.selectedPhysicalDrawingId$ = of(this.mockService.loadDrawings()[0].id);
-    this.featureServerlessConversion$ = of(false);
     this.isMetric$ = of(false);
 
   }

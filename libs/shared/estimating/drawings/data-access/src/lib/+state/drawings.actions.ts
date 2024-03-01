@@ -87,18 +87,6 @@ export enum DrawingsActionTypes {
 
   ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
 
-  // Serverless Conversion Actions
-  RequestUploadDrawingBatch = '[Drawings] Request a batch of upload urls',
-  RequestUploadDrawingBatchError = '[Drawings] Error Requesting a batch of upload urls',
-
-  UploadDrawing = '[Drawings] Upload New Drawing',
-  UploadDrawingError = '[Drawings] Upload Drawing Error',
-  UploadDrawingSuccess = '[Drawings] Upload Drawing Success',
-
-  QueryUploadedDrawings = '[Drawings] Query Uploaded Drawings',
-  QueryUploadedDrawingsError = '[Drawings] Query Uploaded Drawings Error',
-  QueryUploadedDrawingsSuccess = '[Drawings] Query Uploaded Drawings Success',
-
   EditDrawingStatus = '[Drawings] Edit Drawing Status',
   EditDrawingStatusSuccess = '[Drawings] Edit Drawing Status Success',
   EditDrawingStatusError = '[Drawings] Edit Drawing Status Error',
@@ -462,49 +450,6 @@ export class RestoreDrawingError implements Action {
   constructor(public error: any, public drawingId: string) {}
 }
 
-// Conversion Serverless
-export class RequestUploadDrawingBatch implements Action {
-  readonly type = DrawingsActionTypes.RequestUploadDrawingBatch;
-  constructor(public requests: UploadRequest) {}
-}
-
-export class RequestUploadDrawingBatchError implements Action {
-  readonly type = DrawingsActionTypes.RequestUploadDrawingBatchError;
-  constructor(public error) {}
-}
-
-export class UploadDrawing implements Action {
-  readonly type = DrawingsActionTypes.UploadDrawing;
-  constructor(public response: UploadRequestResponse[], public files: File[]) {}
-}
-
-export class UploadDrawingError implements Action {
-  readonly type = DrawingsActionTypes.UploadDrawingError;
-  constructor(public error) {}
-}
-
-export class UploadDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.UploadDrawingSuccess;
-
-  constructor(public uploadedList: any[]) {}
-}
-
-export class QueryUploadedDrawings implements Action {
-  readonly type = DrawingsActionTypes.QueryUploadedDrawings;
-  constructor(public conversionId: string, public estimateId: string) {}
-}
-
-export class QueryUploadedDrawingsError implements Action {
-  readonly type = DrawingsActionTypes.QueryUploadedDrawingsError;
-  constructor(public error) {}
-}
-
-export class QueryUploadedDrawingsSuccess implements Action {
-  readonly type = DrawingsActionTypes.QueryUploadedDrawingsSuccess;
-
-  constructor(public drawingUploadStatus: Page[]) {}
-}
-
 export class SelectDrawingIds implements Action {
   readonly type = DrawingsActionTypes.SelectDrawingIds;
   constructor(public drawingIds: string[]) {}
@@ -682,20 +627,11 @@ export type DrawingsAction =
   | EditMultipleDrawingsScaleSuccess
   | EditMultipleDrawingsScaleError
   | SetCurrentDrawingsSelection
-  // Conversion Serverless
-  | RequestUploadDrawingBatch
-  | RequestUploadDrawingBatchError
-  | UploadDrawing
-  | UploadDrawingError
-  | UploadDrawingSuccess
   | GetDrawingsWithAnnotations
   | GetDrawingsWithAnnotationsSuccess
   | GetDrawingsWithAnnotationsError
   | SetDrawingHasAnnotations
   | SetDrawingHasNoAnnotations
-  | QueryUploadedDrawings
-  | QueryUploadedDrawingsError
-  | QueryUploadedDrawingsSuccess
   | SaveCalibratedDrawingScale
   | CalibratedScaleSaved
   | SaveCalibratedDrawingScaleError
@@ -785,18 +721,6 @@ export const fromDrawingsActions = {
   SaveCalibratedDrawingScaleError,
 
   SetCurrentDrawingsSelection,
-
-  // Conversion Serverless
-  RequestUploadDrawingBatch,
-  RequestUploadDrawingBatchError,
-
-  UploadDrawing,
-  UploadDrawingError,
-  UploadDrawingSuccess,
-
-  QueryUploadedDrawings,
-  QueryUploadedDrawingsError,
-  QueryUploadedDrawingsSuccess,
 
   RefreshDrawings,
   LowPriorityRefreshDrawings,

@@ -17,10 +17,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssembliesTakeoffSearchConfigFactory } from './assemblies-takeoff-search-config.factory';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import {
-  WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-  WorkbenchAssembliesProvider,
-} from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('AssembliesTakeoffSearchConfigFactory ', () => {
@@ -57,8 +54,8 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -104,7 +101,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(WorkbenchAssembliesProvider.Electrical)
+        .withArgs(DiscriminatorIndustry.Electrical)
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
@@ -138,7 +135,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(WorkbenchAssembliesProvider.Electrical)
+        .withArgs(DiscriminatorIndustry.Electrical)
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
@@ -173,7 +170,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(WorkbenchAssembliesProvider.Electrical)
+        .withArgs(DiscriminatorIndustry.Electrical)
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
@@ -217,11 +214,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         } as ContentSearchProviderConfig;
         const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
         spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-          .withArgs(
-            testCase.estimateIndustry === DiscriminatorIndustry.Electrical
-              ? WorkbenchAssembliesProvider.Electrical
-              : WorkbenchAssembliesProvider.Mechanical
-          )
+          .withArgs(testCase.estimateIndustry)
           .and.returnValue(of(workbenchAssembliesSearchConfig));
 
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
@@ -247,15 +240,15 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const topazAssembliesSearchConfig = {
         providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
-      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').withArgs(TopazAssembliesProvider.ElectricalUK).and.returnValue(
-        of(topazAssembliesSearchConfig)
-      );
+      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig')
+        .withArgs(TopazAssembliesProvider.ElectricalUK)
+        .and.returnValue(of(topazAssembliesSearchConfig));
       const workbenchAssembliesSearchConfig = {
         providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(WorkbenchAssembliesProvider.Electrical)
+        .withArgs(DiscriminatorIndustry.Electrical)
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);

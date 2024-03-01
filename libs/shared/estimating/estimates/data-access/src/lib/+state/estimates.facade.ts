@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  Estimate,
+  EstimateWithCustomerId,
+  MeasurementSystem,
+  SubJob,
+} from '@hcworkspace/shared/estimating/estimates/model';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
@@ -18,13 +23,15 @@ export class EstimatesFacade {
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
   selectedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
-  
+
   /**
    * This is the selected estimate's project id.
    * Emits NO_PROJECT if the selected estimate has no project.
    * Emits undefined if there is no selected estimate.
    */
   selectedEstimateProjectId$ = this.store.select(estimatesQuery.getSelectedEstimateProjectId);
+
+  isEstimateLinkedToProject$ = this.store.select(estimatesQuery.isEstimateLinkedToProject);
 
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
   selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
@@ -74,8 +81,8 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.createEstimate({ estimate }));
   }
 
-  editEstimate(estimate: Estimate) {
-    this.store.dispatch(EstimateActions.editEstimate({ estimate }));
+  editEstimate(estimate: Estimate, removeFromActiveEstimates: boolean = false) {
+    this.store.dispatch(EstimateActions.editEstimate({ estimate, removeFromActiveEstimates }));
   }
 
   selectEstimate(id: string) {

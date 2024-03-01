@@ -16,6 +16,7 @@
         "noMatch": "No Match",
         "alt": "Alt",
         "noData": "No data",
+        "dateFormat": "MM/dd/yyyy",
         "jobs": "Jobs",
         "export": "Export",
         "import": "Import",
