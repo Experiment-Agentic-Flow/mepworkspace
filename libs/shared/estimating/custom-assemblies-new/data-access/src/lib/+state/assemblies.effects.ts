@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Assembly, AssemblyItem, CalculationBaseType, CreateAssemblyRequest, ContentList, MeasureType, TopazItem, ReplaceAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, AssemblyItem, CalculationBaseType, CreateAssemblyRequest, ContentList, MeasureType, TopazItem, ReplaceAssemblyRequest, AssemblyResponse } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -134,11 +134,11 @@ export class AssembliesEffects {
         return this.contentListManagerService.renameList(action.selectedList.id, action.newListDescription)
           .pipe(
             map(() => {
-              this.toastService.success(this.translocoService.translate('assemblies.manageList.renameListSuccess'));
+              this.toastService.success(this.translocoService.translate('assemblies.manageList.editListSuccess'));
               return AssembliesActions.renameListSuccess({ editedListId: action.selectedList.id, newListDescription: action.newListDescription });
             }),
             catchError((error) => {
-              this.toastService.error(this.translocoService.translate('assemblies.manageList.renameListFailure'));
+              this.toastService.error(this.translocoService.translate('assemblies.manageList.editListFailure'));
               return of(AssembliesActions.renameListFailure({ error }));
             })
           );
@@ -279,7 +279,16 @@ export class AssembliesEffects {
       ofType(AssembliesActions.loadAssemblies),
       switchMap((action) =>
         this.assembliesService.getAllAssemblies(action.listId).pipe(
-          map((assemblies) => {
+          map((assembliesResponse: AssemblyResponse[]) => {
+            const assemblies = assembliesResponse.map((assemblyResponse) => {
+              const assembly : Assembly = {
+                id: assemblyResponse.id,
+                description: assemblyResponse.description,
+                created: new Date(assemblyResponse.created), //TODO handle parsing with correct format
+                modified: new Date(assemblyResponse.modified)
+              }
+              return assembly;
+            })
             return AssembliesActions.loadAssembliesSuccess({ assemblies });
           }),
           catchError((error) => {
@@ -316,11 +325,18 @@ export class AssembliesEffects {
           };
 
           return this.assembliesService.editAssembly(selectedAssembly.id, replaceAssemblyRequest).pipe(
-            map((editedAssembly) => {
+            map((replaceAssemblyResponse) => {
               this.toastService.success(
                 this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
               );
-              return AssembliesActions.saveAssemblySuccess({ assembly : editedAssembly });
+              // TODO - maybe pass over only the changes
+              const assembly : Assembly = {
+                id: selectedAssembly.id,
+                description: replaceAssemblyRequest.description,
+                created: new Date(replaceAssemblyResponse.created), //TODO handle parsing with correct format
+                modified: new Date(replaceAssemblyResponse.modified)
+              };
+              return AssembliesActions.saveAssemblySuccess({ assembly });
             }),
             catchError((error) => {
               this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
@@ -334,15 +350,16 @@ export class AssembliesEffects {
             listId: selectedList.id
           };
           return this.assembliesService.createAssembly(createAssemblyRequest).pipe(
-              map((createdAssemblyId) => {
+              map((createAssemblyResponse) => {
                 this.toastService.success(
                   this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
                 );
+                // TODO - maybe pass over only the changes
                 const assembly : Assembly = {
-                  id: createdAssemblyId,
+                  id: createAssemblyResponse.assemblyId,
                   description: createAssemblyRequest.description,
-                  createdDate: null,
-                  modifiedDate: null
+                  created: new Date(createAssemblyResponse.created), //TODO handle parsing with correct format
+                  modified: new Date(createAssemblyResponse.modified)
                 };
                 return AssembliesActions.saveAssemblySuccess({ assembly });
               }),

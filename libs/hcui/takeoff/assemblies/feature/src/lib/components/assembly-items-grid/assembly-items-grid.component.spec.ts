@@ -54,6 +54,7 @@ describe('AssemblyItemsGridComponent', () => {
   const coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
     measureReadOnly$: of(false),
     isInEditMode$: of(false),
+    isInLinkingMode$: of(false),
   });
 
   const licenseFacadeStub = <any>{
@@ -891,19 +892,41 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
+      component.inLinkingMode = false;
       component.isTakeoffMeasureReadOnly = false;
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
 
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = false;
+      component.inLinkingMode = false;
       component.isTakeoffMeasureReadOnly = true;
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
 
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
+      component.inLinkingMode = false;
       component.isTakeoffMeasureReadOnly = true;
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(true);
     });
+
+    it('should test disableCellEditor on hasAllCountItems when in linking mode', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // should return true when feature on and editing non-editable
+      component.takeoffHasCountMeasureType = true;
+      component.takeoffHasLengthMeasureType = false;
+      component.hasAllCountItems = true;
+
+      component.featureDisableEditorOnCertainCells = true;
+      component.isInEditMode = false;
+      component.isTakeoffMeasureReadOnly = false;
+      component.inLinkingMode = true;
+
+      expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(true);
+    });
+
 
     it('should test disableCellEditor on hasAllLengthItems', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -1008,6 +1031,7 @@ describe('AssemblyItemsGridComponent', () => {
       component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
       component.isTakeoffMeasureReadOnly = true;
+      component.inLinkingMode = true;
 
       const result = component.getItemDeleteTooltipKey(items[1], items);
       expect(result).toBe('assembliesTakeoffFeature.assemblyItems.assemblyMustContainCountAndLengthItems');
@@ -1047,6 +1071,7 @@ describe('AssemblyItemsGridComponent', () => {
       component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
       component.isTakeoffMeasureReadOnly = true;
+      component.inLinkingMode = true;
 
       const result = component.getItemDeleteIsDisabled(items[1], items);
       expect(result).toBe(true);
@@ -1060,6 +1085,7 @@ describe('AssemblyItemsGridComponent', () => {
       component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = false;
       component.isTakeoffMeasureReadOnly = true;
+      component.inLinkingMode = true;
 
       const result = component.getItemDeleteIsDisabled(items[1], items);
       expect(result).toBe(false);
@@ -1073,6 +1099,21 @@ describe('AssemblyItemsGridComponent', () => {
       component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
       component.isTakeoffMeasureReadOnly = false;
+      component.inLinkingMode = true;
+
+      const result = component.getItemDeleteIsDisabled(items[1], items);
+      expect(result).toBe(false);
+    });
+
+    it('should test getItemDeleteIsDisabled for single diff based selected row with feature but inLinkingMode is false ', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.featurePreventDeletingRequiredItem = true;
+      component.isInEditMode = true;
+      component.isTakeoffMeasureReadOnly = false;
+      component.inLinkingMode = false;
 
       const result = component.getItemDeleteIsDisabled(items[1], items);
       expect(result).toBe(false);

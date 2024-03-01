@@ -85,7 +85,6 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { UploadImageToConnectComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -107,6 +106,8 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { AddImageWithoutConnectComponent } from '../../components/add-image-without-connect/add-image-without-connect.component';
+import { AddImageComponent } from '../../components/add-image/add-image.component';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
@@ -334,6 +335,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     estimatesFacade = MockService(EstimatesFacade, {
       selectedSubJob$: EMPTY,
+      isEstimateLinkedToProject$: EMPTY,
     });
 
     toastService = MockService(MepToastService);
@@ -413,7 +415,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(RenameDrawingMenuComponent),
         MockComponent(RenameDrawingComponent),
         MockComponent(SymbolPointCreateComponent),
-        MockComponent(UploadImageToConnectComponent),
+        MockComponent(AddImageComponent),
+        MockComponent(AddImageWithoutConnectComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -2144,15 +2147,31 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
 
-      it('should set isOpenFilesBrowser = true when the command is addImage', () => {
+      it('should set isOpenFilesBrowser = true when the command is addImage and the estimate is linked to a project', () => {
+        estimatesFacade.isEstimateLinkedToProject$ = of(true);
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.addImage,
         };
 
+        createComponent();
         component.onToolSelected(dummyCanvasCommand);
 
         expect(component.isOpenFilesBrowser).toBe(true);
+        expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
+      });
+
+      it('should call toggleAddImageWithoutConnectPop with true when the command is addImage and the estimate is not linked to a project', () => {
+        estimatesFacade.isEstimateLinkedToProject$ = of(false);
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.addImage,
+        };
+
+        createComponent();
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(true);
       });
     });
 
@@ -3892,6 +3911,16 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('onCloseAddImageNoProjectPopup', () => {
+    it('should toggleAddImageNoProjectPopup with false', () => {
+      createComponent();
+
+      component.onCloseAddImageNoProjectPopup();
+
+      expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(false);
+    });
+  });
+
   describe('closeFilterAndViewsPanel', () => {
     it(`should set isFilterAndViewsPanelOpen to false and
     deselect both the view and filters icon on the drawing toolbar`, () => {
@@ -3993,7 +4022,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
       selectedDrawingSubject.next({ id: 'new-drawing-id' } as Drawing);
-
       expect(canvasManager.cancelRun).toHaveBeenCalled();
     });
 

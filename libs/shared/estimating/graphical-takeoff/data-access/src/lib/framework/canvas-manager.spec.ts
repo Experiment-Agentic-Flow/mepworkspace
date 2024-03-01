@@ -20,6 +20,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -39,7 +40,6 @@ import {
   FabricLengthTakeoffLineAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricObject,
-  FabricObjectWith,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MiscFabricGroupType,
@@ -75,6 +75,7 @@ import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import { LocalizationUtilities } from './core/localization-utilities';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
@@ -110,7 +111,6 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -123,6 +123,7 @@ describe('CanvasManager', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
   let autocountFacade: AutocountFacade;
+  let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
@@ -135,6 +136,7 @@ describe('CanvasManager', () => {
   let drawingCompareProcessor: DrawingCompareProcessor;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let localizationUtilities: LocalizationUtilities;
   let objectEventsHandler: ObjectEventsHandler;
   let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
@@ -237,6 +239,9 @@ describe('CanvasManager', () => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
 
+    localizationUtilities = MockService(LocalizationUtilities);
+    spyOnAllFunctions(localizationUtilities);
+
     fabric.MepCanvas ||= function () {} as any;
     spyOn(fabric, 'MepCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
@@ -331,6 +336,7 @@ describe('CanvasManager', () => {
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
         { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: Connection, useValue: connection },
@@ -341,6 +347,7 @@ describe('CanvasManager', () => {
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: LocalizationUtilities, useValue: localizationUtilities },
         { provide: MepDialogService, useValue: dialogService },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
         { provide: ObjectFactory, useValue: objectFactory },
@@ -398,6 +405,7 @@ describe('CanvasManager', () => {
         annotationSplitProcessor,
         annotationToolsHandler,
         autocountFacade,
+        calculate,
         canvasBackgroundManager,
         canvasStyleMapper,
         connection,
@@ -408,6 +416,7 @@ describe('CanvasManager', () => {
         dialogService,
         drawingCompareProcessor,
         keyboardEventsHandler,
+        localizationUtilities,
         objectEventsHandler,
         objectFactory,
         panZoomEventsHandler,
@@ -3329,7 +3338,7 @@ describe('CanvasManager', () => {
           symbolPointId: 'id1',
         },
         layerId: 'layerId',
-        sourceName: "recepticle"
+        sourceName: 'recepticle',
       };
     });
 
@@ -3388,7 +3397,7 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
-            sourceName: "recepticle"
+            sourceName: 'recepticle',
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3426,7 +3435,7 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
-            sourceName: "recepticle"
+            sourceName: 'recepticle',
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3469,7 +3478,7 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
-            sourceName: "recepticle"
+            sourceName: 'recepticle',
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);

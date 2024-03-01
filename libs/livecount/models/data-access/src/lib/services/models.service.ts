@@ -61,6 +61,12 @@ export class ModelsService {
     );
   }
 
+  loadModelsProperties(connectFileId: string): Observable<any> {
+    return this.httpClient.get<any>(
+      `${this.models3DConfig.modelsServiceURI}${connectFileId}/psetdefs?top=30000&offset=0`
+    );
+  }
+
   private psetLibrary(id: string, accountId: string): CreateLibraryRequest {
     let payload: CreateLibraryRequest = {
       id: id,

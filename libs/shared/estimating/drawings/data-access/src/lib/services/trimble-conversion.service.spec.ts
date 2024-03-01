@@ -1,21 +1,18 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { CONVERSION_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { TrimbleConversionService } from './trimble-conversion.service';
 
 describe('TrimbleConversionService', () => {
-  let drawingsConfig: DrawingsDataAccessConfig;
   let httpTestingController: HttpTestingController;
   let stateService: StateService;
   let trimbleConversionService: TrimbleConversionService;
 
-  beforeEach(() => {
-    drawingsConfig = {
-      trimbleConversionURI: 'trimble-conversion-uri',
-    } as DrawingsDataAccessConfig;
+  const conversionBaseUri = 'https://conversion.service/conversionservice';
 
+  beforeEach(() => {
     stateService = {
       currentUserId$: of('current-user-id'),
     } as StateService;
@@ -24,8 +21,8 @@ describe('TrimbleConversionService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         TrimbleConversionService,
-        { provide: DrawingsDataAccessConfig, useValue: drawingsConfig },
         { provide: StateService, useValue: stateService },
+        { provide: CONVERSION_BASE_URI, useValue: conversionBaseUri },
       ],
     });
 
@@ -77,10 +74,10 @@ describe('TrimbleConversionService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne('trimble-conversion-uri/convert/upload?count=1');
+      const req = httpTestingController.expectOne(`${conversionBaseUri}/convert/upload?count=1`);
 
       expect(req.request.method).toBe('GET');
-      expect(req.request.url).toEqual('trimble-conversion-uri/convert/upload?count=1');
+      expect(req.request.url).toEqual(`${conversionBaseUri}/convert/upload?count=1`);
       req.flush({ uploadUrl: 'upload-url' });
     });
   });
@@ -92,10 +89,10 @@ describe('TrimbleConversionService', () => {
         done();
       });
 
-      const req = httpTestingController.expectOne('trimble-conversion-uri/convert/begin');
+      const req = httpTestingController.expectOne(`${conversionBaseUri}/convert/begin`);
 
       expect(req.request.method).toBe('POST');
-      expect(req.request.url).toEqual('trimble-conversion-uri/convert/begin');
+      expect(req.request.url).toEqual(`${conversionBaseUri}/convert/begin`);
       expect(req.request.body).toEqual({
         drawingId: 'drawing-id',
         jobId: 'estimate-id',

@@ -39,6 +39,7 @@ describe('Estimates Reducer', () => {
       dueDate: dueDate,
       createdDate: new Date(),
       laborUnits: laborUnits,
+      availableLaborUnits: [],
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
