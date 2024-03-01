@@ -246,9 +246,9 @@ export class GlobalConstants {
     public static GetMaterialTypes: string = 'GetMaterialTypes'
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
-    public static ExecutePasteFittingLogic: string = 'ExecutePasteFittingLogic'
-    public static CheckClearanceType: string = 'CheckClearanceType'
-    public static CheckForDuplicateFittings: string = 'CheckForDuplicateFittings'
+    public static LogicToExecuteForPasteItems: string = 'LogicToExecuteForPasteItems'
+    public static CheckIfClearanceTypeMatchForBothSystems: string = 'CheckIfClearanceTypeMatchForBothSystems'
+    public static CheckForDuplicateItems: string = 'CheckForDuplicateItems'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';

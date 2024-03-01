@@ -355,14 +355,14 @@ describe('ManageModePanelFrameFacade', () => {
   
     facade.executePasteFittingAction(replaceFitting);
   
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.ExecutePasteFittingLogic, [replaceFitting]);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.LogicToExecuteForPasteItems, [replaceFitting]);
   });
 
   it('should check clearance type', () => {
     const srcSystem = 'sourceSystem';
     const destSystem = 'destinationSystem';
     const result = facade.checkClearanceType(srcSystem, destSystem);
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckClearanceType, [srcSystem, destSystem]);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
     expect(result).toBeFalsy();
   });
 
@@ -373,7 +373,7 @@ describe('ManageModePanelFrameFacade', () => {
 
     const result = facade.checkForDuplicateFittingsInDestination(fitting);
 
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateFittings, [fitting]);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [fitting]);
     expect(result).toEqual(fittingStatus);
   });
 
