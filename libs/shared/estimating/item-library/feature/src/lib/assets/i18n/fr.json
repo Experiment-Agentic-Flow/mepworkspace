@@ -9,8 +9,8 @@
     "laborHours": "Main d'œuvre",
     "measureType": "Takeoff Base",
     "measureTypeLookup": {
-      "count": "Count Based",
-      "length": "Length Based"
+      "count": "Basé sur le comptage",
+      "length": "Basé sur la longueur"
     },
     "catalogNumber": "Référence catalogue",
     "priceQuantity": "Unité de prix",
