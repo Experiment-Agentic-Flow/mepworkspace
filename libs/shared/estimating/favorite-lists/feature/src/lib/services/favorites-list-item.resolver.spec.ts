@@ -24,16 +24,16 @@ describe('FavoritesListItemResolver', () => {
   });
 
   it('should be created', () => {
-    const subject: FavoritesListItemResolver = TestBed.inject(FavoritesListItemResolver);
+    const subject = TestBed.inject(FavoritesListItemResolver);
     expect(subject).toBeTruthy();
   });
 
   it('should have a feature scope defined', () => {
-    const subject: FavoritesListItemResolver = TestBed.inject(FavoritesListItemResolver);
+    const subject = TestBed.inject(FavoritesListItemResolver);
     expect(subject.scope).toEqual('Favorites');
   });
 
-  describe('resolveItem', () => {
+  describe('resolveSearchItem', () => {
     it('should throw an error when the specified provider was not found', () => {
       const stateService = TestBed.inject(StateService);
       stateService.componentProviders$ = of([]);
@@ -41,7 +41,7 @@ describe('FavoritesListItemResolver', () => {
 
       // Act
       let error;
-      subject.resolveItem('provider', 'item-id').subscribe(
+      subject.resolveSearchItem('provider', 'item-id').subscribe(
         () => {},
         (err) => (error = err)
       );
@@ -58,7 +58,7 @@ describe('FavoritesListItemResolver', () => {
       const subject = TestBed.inject(FavoritesListItemResolver);
 
       // Act
-      subject.resolveItem('provider', 'item-id').subscribe();
+      subject.resolveSearchItem('provider', 'item-id').subscribe();
 
       // Assert
       expect(provider.getContentDetails).toHaveBeenCalledWith('item-id');
@@ -83,7 +83,7 @@ describe('FavoritesListItemResolver', () => {
 
       // Act
       let result;
-      subject.resolveItem('provider', 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
+      subject.resolveSearchItem('provider', 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
 
       // Assert
       expect(result).toEqual({
@@ -108,7 +108,7 @@ describe('FavoritesListItemResolver', () => {
 
       // Act
       let result;
-      subject.resolveItem('provider', 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
+      subject.resolveSearchItem('provider', 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
 
       // Assert
       expect(result).toEqual({
@@ -133,7 +133,7 @@ describe('FavoritesListItemResolver', () => {
 
       // Act
       let result;
-      subject.resolveItem('provider', 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
+      subject.resolveSearchItem('provider', 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
 
       // Assert
       expect(result).toEqual(null);
@@ -148,7 +148,7 @@ describe('FavoritesListItemResolver', () => {
 
       // Act
       let result;
-      subject.resolveItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
+      subject.resolveSearchItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
 
       // Assert
       expect(result).toEqual(null);
@@ -169,7 +169,7 @@ describe('FavoritesListItemResolver', () => {
       // Act
       let result;
       subject
-        .resolveItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id')
+        .resolveSearchItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id')
         .subscribe((resolvedItem) => (result = resolvedItem));
 
       // Assert
@@ -196,7 +196,7 @@ describe('FavoritesListItemResolver', () => {
       // Act
       let result;
       subject
-        .resolveItem(WORKBENCH_ASSEMBLIES_PROVIDER_KEY, 'item-id')
+        .resolveSearchItem(WORKBENCH_ASSEMBLIES_PROVIDER_KEY, 'item-id')
         .subscribe((resolvedItem) => (result = resolvedItem));
 
       // Assert
@@ -222,7 +222,7 @@ describe('FavoritesListItemResolver', () => {
       // Act
       let result;
       subject
-        .resolveItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id')
+        .resolveSearchItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id')
         .subscribe((resolvedItem) => (result = resolvedItem));
 
       // Assert
