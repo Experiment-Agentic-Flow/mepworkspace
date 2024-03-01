@@ -155,12 +155,27 @@ describe('AssembliesGridComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const assembly: Assembly = {
         id: '123',
-        createdDate: null,
-        modifiedDate: null,
+        created: null,
+        modified: null,
         description: 'name',
       };
+      const assemblies = [
+        assembly, 
+        {
+          id: '123',
+          created: new Date('2024-12-12'),
+          modified: new Date('2024-12-12'),
+          description: 'name',
+        },
+        {
+          id: '123',
+          created: new Date('2024-10-12'),
+          modified: new Date('2024-10-12'),
+          description: 'name',
+        }
+      ]
       assembliesFacade.selectedAssembly$ = of(assembly);
-      assembliesFacade.assemblies$ = of([assembly]);
+      assembliesFacade.assemblies$ = of(assemblies);
       initializeComponent();
 
       component.mepGrid = {
@@ -182,8 +197,8 @@ describe('AssembliesGridComponent', () => {
       const assembly = {
         id: '123',
         assemblyDescription: 'assemblyDescription',
-        createdDate: null,
-        modifiedDate: null,
+        created: null,
+        modified: null,
         description: 'name',
       };
 
@@ -301,9 +316,9 @@ describe('AssembliesGridComponent', () => {
           {
             id: '123',
             assemblyDescription: 'assemblyDescription',
-            createdDate: null,
+            created: null,
             createdBy: 'createdBy',
-            modifiedDate: null,
+            modified: null,
             modifiedBy: 'modifiedBy',
             description: 'name',
           },
@@ -337,9 +352,9 @@ describe('AssembliesGridComponent', () => {
           {
             id: '123',
             assemblyDescription: 'assemblyDescription',
-            createdDate: null,
+            created: null,
             createdBy: 'createdBy',
-            modifiedDate: null,
+            modified: null,
             modifiedBy: 'modifiedBy',
             description: 'name',
           },
@@ -359,8 +374,8 @@ describe('AssembliesGridComponent', () => {
         const assembly = {
           id: '123',
           assemblyDescription: 'assemblyDescription',
-          createdDate: null,
-          modifiedDate: null,
+          created: null,
+          modified: null,
           description: 'name',
         };
 
@@ -384,8 +399,8 @@ describe('AssembliesGridComponent', () => {
     it('should set grid configurations', () => {
       const assembly: Assembly = {
         id: '123',
-        createdDate: null,
-        modifiedDate: null,
+        created: null,
+        modified: null,
         description: 'name',
       };
 
@@ -621,8 +636,8 @@ describe('AssembliesGridComponent', () => {
     const assembly = {
       id: '123',
       assemblyDescription: 'assemblyDescription',
-      createdDate: null,
-      modifiedDate: null,
+      created: null,
+      modified: null,
       description: 'name',
     };
 

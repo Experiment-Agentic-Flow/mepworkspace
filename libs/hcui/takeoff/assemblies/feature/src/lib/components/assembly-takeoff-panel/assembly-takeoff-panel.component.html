@@ -41,4 +41,5 @@
 <mep-assembly-item-search
   *ngIf="isAssemblyItemSearchVisible"
   (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+  [inEditOrLinkingMode]="inLinkingMode"
 ></mep-assembly-item-search>

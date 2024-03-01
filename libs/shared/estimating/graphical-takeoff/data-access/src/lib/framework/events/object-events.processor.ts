@@ -44,7 +44,8 @@ export class ObjectEventsProcessor {
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
     private pendingSelectionManager: PendingSelectionManager,
-    private annotationOutlineManager: AnnotationOutlineManager
+    private annotationOutlineManager: AnnotationOutlineManager, 
+    private calculate: Calculate
   ) {}
 
   onNewObjectAdded(object: any) {
@@ -231,7 +232,7 @@ export class ObjectEventsProcessor {
       return;
     }
 
-    Utilities.displayAreaAndPerimeter(firstSelectedObject);
+    this.utilities.displayAreaAndPerimeter(firstSelectedObject);
 
     if (
       selectedObjects.length === 1 &&
@@ -244,8 +245,8 @@ export class ObjectEventsProcessor {
         firstSelectedObject.groupType === AnnotationGroupType.areaTakeoff ||
         firstSelectedObject.groupType === AnnotationGroupType.polygon
       ) {
-        Calculate.setAndRenderPolygonArea(firstSelectedObject);
-        Calculate.setAndRenderPolygonPerimeter(firstSelectedObject);
+        this.calculate.setAndRenderPolygonArea(firstSelectedObject);
+        this.calculate.setAndRenderPolygonPerimeter(firstSelectedObject);
       }
     }
 
@@ -376,8 +377,8 @@ export class ObjectEventsProcessor {
 
         this.setPolygonPositionBasedOnPoints(fabricObject.polygon);
 
-        Calculate.setAndRenderPolygonPerimeter(fabricObject.polygon);
-        Calculate.setAndRenderPolygonArea(fabricObject.polygon);
+        this.calculate.setAndRenderPolygonPerimeter(fabricObject.polygon);
+        this.calculate.setAndRenderPolygonArea(fabricObject.polygon);
 
         ActiveCanvas.canvas.requestRenderAll();
         break;
@@ -524,13 +525,13 @@ export class ObjectEventsProcessor {
 
     if (object.type === AnnotationType.polygon) {
       object.resizeToScale();
-      Calculate.setAndRenderPolygonArea(object);
-      Calculate.setAndRenderPolygonPerimeter(object);
+      this.calculate.setAndRenderPolygonArea(object);
+      this.calculate.setAndRenderPolygonPerimeter(object);
     }
 
     if (object.type === MiscFabricType.polygonCircle && object.groupType === MiscFabricType.polygonCircle) {
-      Calculate.setAndRenderPolygonArea(object.polygon);
-      Calculate.setAndRenderPolygonPerimeter(object.polygon);
+      this.calculate.setAndRenderPolygonArea(object.polygon);
+      this.calculate.setAndRenderPolygonPerimeter(object.polygon);
     }
   }
 

@@ -35,6 +35,7 @@ describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationObjectStyler: AnnotationObjectStyler;
+  let calculate: Calculate;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -68,7 +69,6 @@ describe('ObjectEventsProcessor', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
     spyOn(Utilities, 'clearCanvasTextObjects');
-    spyOn(Utilities, 'displayAreaAndPerimeter');
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
@@ -93,8 +93,8 @@ describe('ObjectEventsProcessor', () => {
     spyOn(ActiveCanvas.rectangleAreaText, 'set');
     spyOn(ActiveCanvas.rectangleLengthText, 'set');
 
-    spyOn(Calculate, 'setAndRenderPolygonArea');
-    spyOn(Calculate, 'setAndRenderPolygonPerimeter');
+    calculate = MockService(Calculate);
+    spyOnAllFunctions(calculate);
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
@@ -113,6 +113,10 @@ describe('ObjectEventsProcessor', () => {
         {
           provide: AnnotationObjectStyler,
           useValue: annotationObjectStyler,
+        },
+        {
+          provide: Calculate,
+          useValue: calculate,
         },
         {
           provide: DataSerializer,
@@ -513,10 +517,10 @@ describe('ObjectEventsProcessor', () => {
 
         if (testCase.expected) {
           expect(utilities.selectObjectsByGroup).toHaveBeenCalled();
-          expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
+          expect(utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
         } else {
           expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
-          expect(Utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
+          expect(utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
         }
 
         if (
@@ -780,11 +784,11 @@ describe('ObjectEventsProcessor', () => {
           expect(polygon.top).toEqual(newDimensionsPolygon.top - polygon.strokeWidth / 2);
 
           if (circleType === MiscFabricGroupType.polygonCircle) {
-            expect(Calculate.setAndRenderPolygonArea).toHaveBeenCalled();
-            expect(Calculate.setAndRenderPolygonPerimeter).toHaveBeenCalled();
+            expect(calculate.setAndRenderPolygonArea).toHaveBeenCalled();
+            expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalled();
           } else {
-            expect(Calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
-            expect(Calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
+            expect(calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
+            expect(calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
           }
         });
       });

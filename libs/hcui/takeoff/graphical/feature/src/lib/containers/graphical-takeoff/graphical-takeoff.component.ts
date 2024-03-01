@@ -388,8 +388,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntil(this.unsubscribe$)).subscribe((qty) => {
-      this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
+    combineLatest([this.stateService.currentAnnotationLinkedQty$,this.coreTakeoffFacade.isInLinkingMode$]).pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([qty,inLinkingMode]) => {
+        if (!inLinkingMode) {
+          this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
+        }
     });
   }
 

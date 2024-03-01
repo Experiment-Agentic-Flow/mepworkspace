@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -18,6 +19,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../../application-services/state.service';
@@ -28,11 +30,10 @@ import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import Decoration from './decoration';
+import { LocalizationUtilities } from './localization-utilities';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
-import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('Utilities', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -42,6 +43,7 @@ describe('Utilities', () => {
   let utilities: Utilities;
   let stateService: StateService;
   let activeCanvasService: ActiveCanvasService;
+  let localizationUtilities: LocalizationUtilities;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -65,6 +67,9 @@ describe('Utilities', () => {
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
+
+    localizationUtilities = MockService(LocalizationUtilities);
+    spyOnAllFunctions(localizationUtilities);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
@@ -92,6 +97,7 @@ describe('Utilities', () => {
         { provide: Decoration, useValue: decoration },
         { provide: StateService, useValue: stateService },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: LocalizationUtilities, useValue: localizationUtilities },
       ],
     }).inject(Utilities);
   });
@@ -190,8 +196,9 @@ describe('Utilities', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
 
-      Utilities.displayAreaAndPerimeter(circle);
+      utilities.displayAreaAndPerimeter(circle);
 
       expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalledWith({
         left: circle.left,
@@ -224,8 +231,9 @@ describe('Utilities', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
 
-      Utilities.displayAreaAndPerimeter(rectangle);
+      utilities.displayAreaAndPerimeter(rectangle);
 
       expect(ActiveCanvas.rectangleAreaText.set).toHaveBeenCalledWith({
         left: rectangle.left,
@@ -256,7 +264,7 @@ describe('Utilities', () => {
 
       Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
 
-      Utilities.displayAreaAndPerimeter(circle);
+      utilities.displayAreaAndPerimeter(circle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
 
@@ -276,7 +284,7 @@ describe('Utilities', () => {
 
       Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
 
-      Utilities.displayAreaAndPerimeter(rectangle);
+      utilities.displayAreaAndPerimeter(rectangle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
 
@@ -297,7 +305,7 @@ describe('Utilities', () => {
       Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
-      Utilities.displayAreaAndPerimeter(circle);
+      utilities.displayAreaAndPerimeter(circle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
 
@@ -317,7 +325,7 @@ describe('Utilities', () => {
 
       Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
 
-      Utilities.displayAreaAndPerimeter(rectangle);
+      utilities.displayAreaAndPerimeter(rectangle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
 
@@ -529,6 +537,25 @@ describe('Utilities', () => {
       const object = {
         type: CANVAS_OBJECT_TYPE.rect,
         groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for unlocked image', () => {
+      const object = {
+        type: AnnotationType.connectImage,
+        groupType: AnnotationGroupType.image,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -854,7 +881,8 @@ describe('Utilities', () => {
         connection,
         decoration,
         activeCanvasService,
-        stateService
+        stateService,
+        localizationUtilities
       );
 
       utilities.setObjectSelectionBehavior(object);
@@ -878,7 +906,8 @@ describe('Utilities', () => {
         connection,
         decoration,
         activeCanvasService,
-        stateService
+        stateService,
+        localizationUtilities
       );
 
       utilities.setObjectSelectionBehavior(object);
@@ -907,7 +936,8 @@ describe('Utilities', () => {
         connection,
         decoration,
         activeCanvasService,
-        stateService
+        stateService,
+        localizationUtilities
       );
 
       utilities.setObjectSelectionBehavior(object);

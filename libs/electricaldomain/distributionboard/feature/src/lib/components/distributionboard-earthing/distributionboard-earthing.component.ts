@@ -8,4 +8,4 @@ import { CommonModule } from '@angular/common';
   templateUrl: './distributionboard-earthing.component.html',
   styleUrls: ['./distributionboard-earthing.component.scss'],
 })
-export class DistributionboardEarthingComponent {}
+export class DistributionBoardEarthingComponent {}

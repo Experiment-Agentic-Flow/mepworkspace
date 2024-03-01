@@ -113,6 +113,26 @@ describe('EstimatesFacade', () => {
       expect(emits[0]).toBe('selected-project-id');
     });
   });
+  
+  describe('isEstimateLinkedToProject$', () => {
+    it('should provide the is estimate linked to project from state', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === estimatesQuery.isEstimateLinkedToProject) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.isEstimateLinkedToProject$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toBe(true);
+    });
+  });
 
   describe('selectedEstimateLabor$', () => {
     it('should provide the labor units for the selected estimate from state', () => {
@@ -368,11 +388,11 @@ describe('EstimatesFacade', () => {
   it('editEstimate should dispatch EditEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
 
-    facade.editEstimate(<Estimate>{ id: '1' });
+    facade.editEstimate(<Estimate>{ id: '1' }, true);
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' } }));
+    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' }, removeFromActiveEstimates: true},));
   });
 
   it('selectEstimate should dispatch a selectEstimate action', () => {

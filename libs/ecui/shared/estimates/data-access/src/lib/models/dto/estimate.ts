@@ -9,6 +9,7 @@ export class SharedEstimate {
   firstDrawingRotation?: number;
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
+  availableLaborUnits: LaborUnits[];
   priceUpdateAvailable: Boolean;
   datePriceUpdateAvailable: Date;
   physicalDrawings: PhysicalDrawing[];

@@ -28,8 +28,6 @@ import {
   HcuiContentProvidersFeatureModule,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
-import { TakeoffRecommendedFeatureStateService } from './module-services/takeoff-recommended-feature-state.service';
-import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
 import {
   StateService as EstimateExportStateService,
   HcuiEstimateExportDataAccessModule,
@@ -74,6 +72,7 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
 import { TakeoffHvacFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
+import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import {
   HcuiWbsDataAccessModule,
@@ -259,12 +258,9 @@ import { assembliesDataAccessConfig } from './module-configs/assemblies-data-acc
 import { assembliesConfig } from './module-configs/assemblies.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
-import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
-import { closeoutConfig } from './module-configs/closeout.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
-import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
@@ -347,6 +343,7 @@ import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-f
 import { TakeoffHvacFeatureStateService } from './module-services/takeoff-hvac-feature-state.service';
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
 import { TakeoffOrchestratorDataAccessStateService } from './module-services/takeoff-orchestrator-data-access-state.service';
+import { TakeoffRecommendedFeatureStateService } from './module-services/takeoff-recommended-feature-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
@@ -556,17 +553,16 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     DxMenuModule,
     HcuiEstimatesFeatureModule,
     HcuiContentProvidersFeatureModule,
-    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule,
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     HcuiContentProviderItemLibraryDataAccessModule.forRoot(myContentDataAccessConfig),
     HcuiContentProviderBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiContentProviderBuildingDataFeatureModule,
-    HcuiContentProviderItemLibraryFeatureModule,
+    HcuiContentProviderItemLibraryFeatureModule,    
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
-    HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
     HcuiProjectsDataAccessModule,
@@ -649,7 +645,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiSharedUtilBreadcrumbsModule,
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
-    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
+    SharedEstimatingAutoRenameDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     HcuiEstimatesDataAccessModule,

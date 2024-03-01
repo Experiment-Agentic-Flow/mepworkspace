@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -37,10 +36,6 @@ describe('SharedDrawingsStateService', () => {
     isMetric$: of(),
   };
 
-  const mockDrawingConfig = <any>{
-    drawingsConvertURI: 'test-url',
-  };
-
   const routerStub = <any>{
     getCurrentNavigation() {
       return {
@@ -70,7 +65,6 @@ describe('SharedDrawingsStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: ExportService, useValue: exportService },
         { provide: Router, useFactory: () => routerStub },
         { provide: ProjectsFacade, useValue: projectsFacade },

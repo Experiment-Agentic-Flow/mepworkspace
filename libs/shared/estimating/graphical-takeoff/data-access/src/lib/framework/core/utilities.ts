@@ -1,14 +1,14 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_TYPE,
   FabricAnnotation,
   FabricObjectWith,
   MiscFabricGroupType,
+  MiscFabricType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -29,6 +29,7 @@ import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import Decoration from './decoration';
+import { LocalizationUtilities } from './localization-utilities';
 import Selector from './selector';
 import { ObjectUtils } from './utilities.object';
 
@@ -45,7 +46,8 @@ export default class Utilities implements OnDestroy {
     private connection: Connection,
     private decoration: Decoration,
     private activeCanvasService: ActiveCanvasService,
-    private stateService: StateService
+    private stateService: StateService,
+    private localizationUtilities: LocalizationUtilities
   ) {
     this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
       Utilities.borderOverride = setting?.showOutline
@@ -82,7 +84,7 @@ export default class Utilities implements OnDestroy {
     this.setObjectSelectionStyle(object);
 
     switch (object.type) {
-      case CANVAS_OBJECT_TYPE.circle: {
+      case AnnotationType.circle: {
         if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
           object.hasControls = !object.locked;
           object.hasRotatingPoint = !object.locked;
@@ -100,7 +102,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.amorphousVertex: {
+      case AnnotationType.amorphousVertex: {
         object.hasBorders = true;
         object.hasControls = false;
         object.lockRotation = true;
@@ -111,7 +113,8 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.rect: {
+      case AnnotationType.rectangle:
+      case AnnotationType.connectImage: {
         object.hasControls = object.hasBorders = !object.locked;
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
@@ -119,15 +122,15 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.group: {
+      case MiscFabricType.group: {
         object.hasControls = object.hasBorders = true;
         object.perPixelTargetFind = false;
         object.lockScalingX = false;
         object.lockScalingY = false;
         break;
       }
-      case CANVAS_OBJECT_TYPE.triangle:
-      case CANVAS_OBJECT_TYPE.polyVertex: {
+      case AnnotationType.triangle:
+      case MiscFabricType.polyVertex: {
         object.hasControls = false;
         object.lockRotation = true;
         object.lockScalingX = true;
@@ -137,7 +140,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.line: {
+      case AnnotationType.line: {
         object.lockRotation = true;
         object.lockScalingX = true;
         object.lockScalingY = true;
@@ -147,12 +150,12 @@ export default class Utilities implements OnDestroy {
         object.perPixelTargetFind = true;
         break;
       }
-      case CANVAS_OBJECT_TYPE.path: {
+      case AnnotationType.path: {
         object.hasControls = object.hasBorders = false;
         object.lockMovementY = object.lockMovementX = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.stickyNote: {
+      case AnnotationType.note: {
         object.hasControls = object.hasBorders = !object.locked;
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
@@ -160,7 +163,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.rectangleWorkspace: {
+      case AnnotationType.rectangularWorkspace: {
         object.hasControls = object.hasBorders = !object.locked;
         object.objectCaching = false;
         object.hasRotatingPoint = !object.locked;
@@ -170,7 +173,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.polygonWorkspace: {
+      case AnnotationType.polygonWorkspace: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -180,7 +183,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case CANVAS_OBJECT_TYPE.polygon: {
+      case AnnotationType.polygon: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -204,7 +207,7 @@ export default class Utilities implements OnDestroy {
     object.selectable = this.canObjectBeSelected(object);
 
     // TODO: verify linked view by type?
-    if (object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
+    if (object.groupType === AnnotationGroupType.linkedView) {
       object.lockRotation = true;
       object.lockScalingX = true;
       object.lockScalingY = true;
@@ -557,25 +560,27 @@ export default class Utilities implements OnDestroy {
     return Promise.all(promises);
   }
 
-  static displayAreaAndPerimeter(object: any) {
-    this.clearCanvasTextObjects();
-
+  displayAreaAndPerimeter(object: any) {
+    Utilities.clearCanvasTextObjects();
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
       if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
+          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
+
           ActiveCanvas.circleAreaText.set({
             left: object.left,
             top: object.top,
-            text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.area + ': ' + objectAreaFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.circleAreaText);
         }
 
         if (!!object.length) {
+          const objectLengthFormatted = this.localizationUtilities.localizeNumber(object.length);
           ActiveCanvas.circleLengthText.set({
             left: object.left,
             top: object.top + 25,
-            text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.perimeter + ': ' + objectLengthFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.circleLengthText);
         }
@@ -585,19 +590,21 @@ export default class Utilities implements OnDestroy {
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
       if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
+          const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
           ActiveCanvas.rectangleAreaText.set({
             left: object.left,
             top: object.top,
-            text: Config.area + ': ' + object.area.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.area + ': ' + objectAreaFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.rectangleAreaText);
         }
 
         if (!!object.length) {
+          const objectLengthFormatted = this.localizationUtilities.localizeNumber(object.length);
           ActiveCanvas.rectangleLengthText.set({
             left: object.left,
             top: object.top + 25,
-            text: Config.perimeter + ': ' + object.length.toFixed(2) + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+            text: Config.perimeter + ': ' + objectLengthFormatted,
           });
           ActiveCanvas.canvas.add(ActiveCanvas.rectangleLengthText);
         }
@@ -645,8 +652,10 @@ export default class Utilities implements OnDestroy {
     if (obj.type === 'line') {
       const isDimensionLine = obj.groupType === 'dimensionLine';
       if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
+        debugger;
         if (!obj.decorations) {
-          const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
+          const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
+          const lengthText = !obj.isIsometric ? objectLengthFormatted : obj.isoText;
           const lengthTextObj = this.decoration.drawLengthText(lengthText, { groupType: obj.groupType });
           this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }

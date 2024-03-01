@@ -16,6 +16,7 @@ import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/li
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
+import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -85,6 +86,11 @@ export class BackendService {
     return of(result as boolean);
   }
 
+  getConfigurationLocation(): Observable<string>{
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetConfigurationLocation);
+    return of(result as string);
+  }
+
   getTreeViewRootDirectory(): Observable<FittingTreeView[]> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetTreeViewRootDirectory);
     return of(convertFileForlderItemsToTreeViewItems(result as FileOrFolder[]));
@@ -128,7 +134,7 @@ export class BackendService {
   }
 
   applyButtonClick(id: string): Observable<any> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.OnApplyButtonClick, [id]);
+    this.messageHandler.sendRequest(GlobalConstants.OnApplyButtonClick, [id]);
     return of('OK');
   }
 
@@ -183,5 +189,10 @@ export class BackendService {
   setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes {
     const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [itemName, menuItemFitting, isDefault]);
     return result as FittingDefaultReturnCodes;
+  }
+
+  enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes {
+    const result = this.messageHandler.sendRequest(GlobalConstants.EnableDisableFitting, [menuItemFitting, itemName]);
+    return result as FittingEnableDisableReturnCodes;
   }
 }

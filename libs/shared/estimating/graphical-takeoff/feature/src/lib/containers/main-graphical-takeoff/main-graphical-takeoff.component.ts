@@ -332,7 +332,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
+  readonly isAddImageNoProjectPopupVisible$ = this.sharedGraphicalTakeoffFacade.showAddImageNoProjectPopup$;
+
   isOpenFilesBrowser = false;
+  isEstimateLinkedToProject: boolean;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -362,7 +365,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
-      
+
       // making use of untracked because handler may dispatch ngrx actions, leading to "Writing to signals is not allowed" errors
       untracked(() => {
         this.handleSymbolPointContextChange(context);
@@ -704,6 +707,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.drawResults$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
       this.canvasManager.drawSearchResults(action.resultsToDraw);
     });
+
+    this.estimateFacade.isEstimateLinkedToProject$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isEstimateLinkedToProject) => {
+        this.isEstimateLinkedToProject = isEstimateLinkedToProject;
+      });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -807,8 +816,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case SymbolPointContextType.drawing: {
         this.snackbarService.toggleManageSymbolPoints(true);
         this.processCommand(this.toolsProvider.customSymbolPoint);
+        break;
       }
-      break;
       case SymbolPointContextType.defining:
         break;
       case SymbolPointContextType.none:
@@ -936,7 +945,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.addImage) {
-      this.isOpenFilesBrowser = true;
+      this.isEstimateLinkedToProject
+        ? (this.isOpenFilesBrowser = true)
+        : this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
       return;
     }
 
@@ -1066,6 +1077,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onFilterAndViewsPanelClose() {
     this.closeFilterAndViewsPanel();
+  }
+
+  onCloseAddImageNoProjectPopup() {
+    this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(false);
   }
 
   closeFilterAndViewsPanel() {
@@ -1982,6 +1997,4 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
   }
-
-  onImageUploadedToConnect(connectFileId: string) {}
 }
