@@ -9,14 +9,12 @@ import { Actions, ofType } from '@ngrx/effects';
 import * as AutoRenameSelectors from './auto-rename.selectors';
 
 /**
- * `AutoRenameApiImpl` exposes auto rename state as defined by the API interface
+ * `AutoRenameApiService` exposes feature state as defined within the interface
  *
- * The state can be injected by using the AutoRenameApi abstract type it extends
+ * Note: This class is responsible for satisfying the AutoRenameApi. It is not intended to be used directly.
  */
-@Injectable({
-  providedIn: 'root',
-})
-export class AutoRenameApiImpl extends AutoRenameApi {
+@Injectable({ providedIn: 'root'})
+export class AutoRenameApiService extends AutoRenameApi {
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   autoRenameCancelled$: Observable<void>;
   autoRenameCompleted$: Observable<void>;

@@ -6,7 +6,7 @@ import * as fromAutoRename from './+state/auto-rename.reducer';
 import { AutoRenameEffects } from './+state/auto-rename.effects';
 import { clearFeatureState } from './+state/auto-rename.reducer';
 import { AutoRenameConfig } from './config/auto-rename.config';
-import { AutoRenameApiImpl } from './+state/auto-rename-api.service';
+import { AutoRenameApiService } from './+state/auto-rename-api.service';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 
 @NgModule({
@@ -17,7 +17,7 @@ import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
     }),
     EffectsModule.forFeature([AutoRenameEffects]),
   ],
-  providers:[ { provide: AutoRenameApi , useExisting: AutoRenameApiImpl }]
+  providers:[ { provide: AutoRenameApi , useExisting: AutoRenameApiService }]
 })
 export class SharedEstimatingAutoRenameDataAccessModule {
   static forRoot(config: AutoRenameConfig): ModuleWithProviders<SharedEstimatingAutoRenameDataAccessModule> {
