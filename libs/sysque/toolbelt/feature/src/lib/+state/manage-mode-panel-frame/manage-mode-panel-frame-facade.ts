@@ -29,20 +29,23 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     private backendService: BackendService,
     private stateManager: SystemStateManager,
   ) { }
+  getLocalStorageForDuplicateKeyStatus(): boolean {
+   return this.localStorageService.getStorage("ExecutePasteLogic");
+  }
 
-  executePasteFittingAction(replaceFitting: DuplicateItemStatus[]): void {
+  executePasteFittingAction(replaceFitting: PastedItemsInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceFitting]);
   }
 
-  checkClearanceType(srcSystem: string, destSystem: string): boolean {
+  CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
   }
 
-  checkForDuplicateFittingsInDestination(fitting: PastedItemsInfo): DuplicateItemStatus[] {
+  checkForDuplicateItemsInDestination(fitting: PastedItemsInfo[]): PastedItemsInfo[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [fitting]);
   }
 
-  getReplaceFittingUpdate(): DuplicateItemStatus[] {
+  getReplaceFittingUpdate(): PastedItemsInfo[] {
     return this.localStorageService.getStorage(GlobalConstants.ReplaceFittingUpdate);
   }
 

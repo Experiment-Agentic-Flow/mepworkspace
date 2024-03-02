@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChildren,} from '@angular/core';
+import { AfterViewInit, Component, Inject, Input, OnInit, QueryList, ViewChildren,} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, of } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -15,7 +15,6 @@ import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-inf
 import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { SystemCategories } from '../../models/system-categories';
-import { DuplicateItemStatus } from '../../models/duplicate-items-status';
 
 @Component({
   selector: 'sysque-manage-src-mode-panel-frame',
@@ -27,8 +26,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() isSystemSource: boolean;
   @Input() key: string;
   @Input() showRootPath: boolean;
-  @Output() pasteError: EventEmitter<string> = new EventEmitter<string>();
-  @Output() showDuplicateError: EventEmitter<DuplicateItemStatus[]> = new EventEmitter<DuplicateItemStatus[]>();
   destState: SysqueElectricalState = new SysqueElectricalState();
   sourceState: SysqueElectricalState = new SysqueElectricalState();
   categoryList$: Observable<TabDescription[]>;

@@ -274,7 +274,7 @@ it('should handle context menu item click', () => {
   jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(mockFittings);
   // Mock the necessary dependencies and their return values
   jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
-  jest.spyOn(component, 'checkIfExists').mockImplementation();
+  jest.spyOn(component, 'checkForDuplicateItems').mockImplementation();
   jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
   const emitSpy = jest.spyOn(component.pasteError, 'emit');
   component.onContextMenuItemClick(event);
@@ -283,7 +283,7 @@ it('should handle context menu item click', () => {
   expect(facade.getManageModeSourceState).toHaveBeenCalled();
   expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
   expect(emitSpy).not.toHaveBeenCalled();
-  expect(component.checkIfExists).toHaveBeenCalled();
+  expect(component.checkForDuplicateItems).toHaveBeenCalled();
   expect(component.onPasteEventLogic).toHaveBeenCalled();
 });
 
@@ -291,7 +291,7 @@ it('should emit paste error when validatePasteScenario returns false', () => {
   const event = { itemData: { text: 'Paste' } };
   // Mock the necessary dependencies and their return values
  jest.spyOn(component, 'validatePasteScenario').mockReturnValue(false);
-  jest.spyOn(component, 'checkIfExists').mockImplementation();
+  jest.spyOn(component, 'checkForDuplicateItems').mockImplementation();
   jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
   const emitSpy = jest.spyOn(component.pasteError, 'emit');
   component.onContextMenuItemClick(event);
@@ -300,7 +300,7 @@ it('should emit paste error when validatePasteScenario returns false', () => {
   expect(facade.getManageModeSourceState).toHaveBeenCalled();
   expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
   expect(emitSpy).toHaveBeenCalledWith(component.warningMsg);
-  expect(component.checkIfExists).not.toHaveBeenCalled();
+  expect(component.checkForDuplicateItems).not.toHaveBeenCalled();
   expect(component.onPasteEventLogic).not.toHaveBeenCalled();
 });
 
@@ -375,9 +375,9 @@ it('should update local storage and not call onPasteEventLogic if replaceFitting
 
 it('should remove fitting', () => {
   const item: Item =fittingItem1;
-  const removeFittingSpy =  jest.spyOn(component, 'removeFitting');
+  const removeFittingSpy =  jest.spyOn(component, 'removeItem');
 
-  component.removeFitting(item);
+  component.removeItem(item);
 
   expect(removeFittingSpy).toHaveBeenCalledWith(item);
 });
@@ -416,7 +416,7 @@ it('should return false and set warningMsg if selectedCategory is different in d
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
   component.pasteInfo = new PastedItemsInfo();
-  component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
+  component.pasteInfo.Category = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType');
   jest.spyOn(component,"getSelectedInformation").mockReturnValue();
   const result = component.validatePasteScenario(destState, sourceState);
@@ -444,7 +444,7 @@ it('should call facade.checkClearanceType if the selectedCategory in sourceState
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
   component.pasteInfo = new PastedItemsInfo();
-  component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
+  component.pasteInfo.Category = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType').mockReturnValue([]);
 
   component.validatePasteScenario(destState, sourceState);
@@ -460,7 +460,7 @@ it('should return true if facade.checkClearanceType returns true', () => {
   destState.selectedCategory = 'Ladder Cable Tray';
   sourceState.selectedCategory = 'Ladder Cable Tray';
   component.pasteInfo = new PastedItemsInfo();
-  component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
+  component.pasteInfo.Category = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType').mockReturnValue([]);
 
   const result = component.validatePasteScenario(destState, sourceState);
@@ -475,7 +475,7 @@ it('should return false and set warningMsg if facade.checkClearanceType returns 
   sourceState.selectedCategory = 'Ladder Cable Tray';
 
   component.pasteInfo = new PastedItemsInfo();
-  component.pasteInfo.SrcCategory = 'Ladder Cable Tray';
+  component.pasteInfo.Category = 'Ladder Cable Tray';
   jest.spyOn(facade, 'checkClearanceType');
  
 
@@ -502,14 +502,14 @@ it('should get selected information', () => {
 
   expect(component.pasteInfo.SrcSystemName).toEqual(testSrcSystemName);
   expect(component.pasteInfo.DestSystemName).toEqual(testDestSystemName);
-  expect(component.pasteInfo.SrcCategory).toEqual(testSrcCategory);
+  expect(component.pasteInfo.Category).toEqual(testSrcCategory);
   expect(component.pasteInfo.Items).toEqual(testFItem);
 });
 
 
  it('should check if fitting already exists in destination', () => {
   const replaceResponse :PastedItemsInfo[] = [ {
-    SrcSystemName: 'system1', DestSystemName: 'category1', SrcCategory: 'category1', Items: [fittingItem1],
+    SrcSystemName: 'system1', DestSystemName: 'category1', Category: 'category1', Items: [fittingItem1],
   }];
   component.sourceState = sourceState;
   component.sourceState.fittingList=[fittingItem1];
@@ -518,7 +518,7 @@ it('should get selected information', () => {
   component.sourceState = sourceState;
   component.pasteInfo = new PastedItemsInfo();
 
-  component.checkIfExists();
+  component.checkForDuplicateItems();
 
   expect(component.warningMsg).toBe("'Test Name' is already exists, do you want to replace?");
   expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
@@ -526,9 +526,9 @@ it('should get selected information', () => {
 
 it('should remove fitting', () => {
 
-  const removeFittingSpy = jest.spyOn(component, 'removeFitting');
+  const removeFittingSpy = jest.spyOn(component, 'removeItem');
 
-  component.removeFitting(fittingItem1);
+  component.removeItem(fittingItem1);
 
   expect(removeFittingSpy).toHaveBeenCalledWith(fittingItem1);
 });
