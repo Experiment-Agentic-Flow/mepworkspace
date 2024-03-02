@@ -61,15 +61,15 @@ export interface IManageModePanelFrameFacade {
 
   getLocalStorageUpdateForCopiedFitting(): Item[];
 
-  getReplaceFittingUpdate(): DuplicateItemStatus[];
+  getReplaceFittingUpdate(): PastedItemsInfo[];
 
-  executePasteFittingAction(replaceFitting: DuplicateItemStatus[]): void;
+  executePasteFittingAction(replaceFitting: PastedItemsInfo[]): void;
 
-  checkClearanceType(srcSystem: string, destSystem: string): boolean;
+  CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
   
-  checkForDuplicateFittingsInDestination(fitting: PastedItemsInfo): DuplicateItemStatus[];
+  checkForDuplicateItemsInDestination(fitting: PastedItemsInfo[]): PastedItemsInfo[];
+
+  getLocalStorageForDuplicateKeyStatus(): boolean;
 }
 
-export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(
-  'MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN'
-);
+export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>('MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN');

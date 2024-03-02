@@ -59,7 +59,7 @@ describe('ManageModePanelFrameFacade', () => {
           resetFittingMode: jest.fn(),
           resetManageMode: jest.fn(),
           executePasteFittingAction: jest.fn(),
-          checkClearanceType: jest.fn(),
+          CheckIfClearanceTypeMatchForBothSystems: jest.fn(),
           checkIfAlreadyExistsInDestination: jest.fn(),
           getReplaceFittingUpdate: jest.fn(),
           getLocalStorageUpdateForCopiedFitting: jest.fn(),
@@ -361,17 +361,17 @@ describe('ManageModePanelFrameFacade', () => {
   it('should check clearance type', () => {
     const srcSystem = 'sourceSystem';
     const destSystem = 'destinationSystem';
-    const result = facade.checkClearanceType(srcSystem, destSystem);
+    const result = facade.CheckIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
     expect(result).toBeFalsy();
   });
 
   it('should check if fitting already exists in destination', () => {
-    const fitting: PastedItemsInfo = { SrcSystemName: 'sourceSystem', DestSystemName: 'DestSystem', SrcCategory: 'Sourcecategory', Items: []};
+    const fitting: PastedItemsInfo = { SrcSystemName: 'sourceSystem', DestSystemName: 'DestSystem', Category: 'Sourcecategory', Items: []};
     const fittingStatus: DuplicateItemStatus[] = [];
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
 
-    const result = facade.checkForDuplicateFittingsInDestination(fitting);
+    const result = facade.checkForDuplicateItemsInDestination(fitting);
 
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [fitting]);
     expect(result).toEqual(fittingStatus);
