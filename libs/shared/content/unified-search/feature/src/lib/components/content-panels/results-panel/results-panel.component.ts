@@ -4,7 +4,7 @@ import { map, filter, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content/unified-search/data-access';
+import { SearchFacade, SearchFilterCategory, SearchFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SearchResultOptions } from './results-panel.options';
 import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
@@ -22,11 +22,14 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
 
   isSearching$: Observable<boolean>;
   isComponentBusy = false;
+  filterCategoryHasBeenSelected = false; // true when one of the left panel list entries gets selected
+
   private componentSubscriptionActive = new Subject<void>();
   private readonly unsubscribe = new Subject<void>();
 
   constructor(
     private searchProviderFacade: SearchProviderFacade,
+    private searchFilterFacade: SearchFilterFacade,
     private searchFacade: SearchFacade,
     componentCreatorService: ComponentCreatorService
   ) {
@@ -67,6 +70,8 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         } else {
           component.setSearchResults(searchResults);
         }
+
+        component.showSelectedItemHasNoResultsImage = this.filterCategoryHasBeenSelected && (! searchResults || searchResults.length === 0);
       });
 
     this.searchFacade.selectedSearchResults$
@@ -97,6 +102,18 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         }
         component.paginationMode = provider.searchAdapter.paginationMode;
       });
+
+    combineLatest([this.searchFilterFacade.filterCategories$, this.searchFilterFacade.isLoadingfilters$]).pipe(takeUntil(this.componentSubscriptionActive)).subscribe(([filterCategories, isLoading]) => {
+      if (filterCategories) {
+        component.showNothingToSearchForImage = filterCategories.length === 0 && ! isLoading;
+      }
+    });
+
+    this.searchFilterFacade.selectedFilterCategories$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((selectedFilterCategories) => {
+      if (selectedFilterCategories?.length) {
+        this.filterCategoryHasBeenSelected = selectedFilterCategories.filter(item => !item.hasChildren).length > 0;
+      }
+    });
 
     this.searchFacade.isSearching$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((isSearching) => {
       if (isSearching) {

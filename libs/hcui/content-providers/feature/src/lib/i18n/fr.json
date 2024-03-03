@@ -61,6 +61,12 @@
     "size": "Dimension",
     "itemType": "Type d'article",
     "manufacturer": "Fabricant",
-    "source": "Articles recommandés"
+    "source": "Articles recommandés",
+    "beginYourSearchTextTitle": "Sélectionner une annotation",
+    "beginYourSearchTextMessage": "Sélectionnez une annotation pour afficher les articles recommandés pour l'annotation sélectionnée.",
+    "nothingToSearchForTextTitle": "Aucun article recommandé trouvé",
+    "nothingToSearchForTextMessage": "Pour afficher les éléments recommandés ici, veillez à télécharger un dessin et à examiner d'abord les résultats dans le comptage automatique.",
+    "selectedItemHasNoResultsTextTitle": "Aucun article recommandé trouvé",
+    "selectedItemHasNoResultsTextMessage": "Liez manuellement l'annotation à un article de votre liste d'articles afin d'obtenir des recommandations pour la prochaine fois."
   }
 }

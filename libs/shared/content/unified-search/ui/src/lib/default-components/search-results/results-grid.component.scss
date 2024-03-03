@@ -36,3 +36,24 @@
     height: 100%;
   }
 }
+#nothingToSearchFor {
+  width: 100%;
+  height: 100%;
+  border: 1px solid $col_gray_2;
+
+  .nothing-to-search-for {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+#selectedItemHasNoResults {
+  width: 100%;
+  height: 100%;
+  border: 1px solid $col_gray_2;
+
+  .selected-item-has-no-results {
+    width: 100%;
+    height: 100%;
+  }
+}
