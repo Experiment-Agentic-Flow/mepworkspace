@@ -8,7 +8,7 @@ Graphical Takeoff a Favorite item
 
 Scenario: Graphical TakeOff a count based Trade Service
   Given the estimator for <regionIndustry> has logged in
-  When the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff
+  When the estimator takeoff a Count based Trade Service item from New Favorites in Graphical Takeoff
   Then the new favorite count based Trade Service item is displayed in the audit trail
   
 Examples:
@@ -17,7 +17,7 @@ Examples:
 
 Scenario: Graphical TakeOff a length based Trade Service
   Given the estimator for <regionIndustry> has logged in
-  When the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff
+  When the estimator takeoff a Length based Trade Service item from New Favorites in Graphical Takeoff
   Then the new favorite length based Trade Service item is displayed in the audit trail after graphical takeoff
 
 Examples:
@@ -57,6 +57,15 @@ Scenario: Graphical Takeoff an assembly by adding a favorite Item Library item
   And the estimator add a count based Item Library item to favorite
   When the estimator takeoff after adding a count based Favorites item to a Length only assembly
   Then the custom length and count assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Graphical Takeoff a Trimble assembly
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a length and count Assembly from Favorites in Graphical Takeoff
+  Then the length and count Assembly is displayed in the audit trail
 
 Examples:
   | regionIndustry |

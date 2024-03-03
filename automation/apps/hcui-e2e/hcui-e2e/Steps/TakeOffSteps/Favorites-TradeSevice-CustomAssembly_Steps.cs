@@ -18,6 +18,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateAssembliesHelper _estimateAssembliesHelper;
 
     private string quantity = "  10  ";
+    private int newFavoritesIndex = 1;
 
     private EstimateLineItemData count_Assembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
     private EstimateLineItemData lncAssembly02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[5];
@@ -73,7 +74,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
 
-      _estimateAssembliesHelper.AddFavoriteToEstimateAssemblies();
+      _estimateAssembliesHelper.AddFavoriteToEstimateAssemblies(newFavoritesIndex);
 
       _estimateAssembliesHelper.TakeoffEstimateAssemblies(length_Assembly, quantity, true);
     }
@@ -121,17 +122,27 @@ namespace hcui_e2e.Steps.TakeOffSteps
     }
 
     [Given(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
-    [When(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen();
     }
 
     [Given(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
-    [When(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
+    }
+
+    [When(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void WhenTheEstimatorTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(true);
+    }
+
+    [When(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void WhenTheEstimatorTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen(true);
     }
   }
 }

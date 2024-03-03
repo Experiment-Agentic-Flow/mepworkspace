@@ -27,13 +27,14 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       _waitHelper = waitHelper;
     }
 
-    public void AddItemsToAFavoritesList(EstimateLineItemData searchItem, Common.ToastMessage toastMessage)
+    public void AddItemsToAFavoritesList(EstimateLineItemData searchItem, Common.ToastMessage toastMessage, bool assemblyItem = false)
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
-      _addItemsPage.EnterItemSearchText(searchItem.CatalogNumber);
+      string searchValue = assemblyItem ? searchItem.SearchString : searchItem.CatalogNumber;
+      _addItemsPage.EnterItemSearchText(searchValue);
       _addItemsPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      CommonStepsToClickItemToAFavoritesList(searchItem);
+      _addItemsPage.ClickGrid(searchItem.ItemDescription);
       CommonStepsToAddItemToAFavoritesList(toastMessage);
     }
 
@@ -122,7 +123,7 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       _addItemsPage.WaitForToastMessageToBeVisible();
       _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
       _addItemsPage.WaitForToastMessageToNotBeVisible();
-      _addItemsPage.clickCloseIcon();
+      _addItemsPage.ClickCloseIcon();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
@@ -222,7 +223,7 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
     private void CommonStepsToClickItemToAFavoritesList(EstimateLineItemData searchItem)
     {
       _addItemsPage.WaitForCatalogNumberToBeVisible();
-      _addItemsPage.ClickListAt(searchItem.CatalogNumber);
+      _addItemsPage.ClickGrid(searchItem.ItemDescription);
     }
 
     private void CommonStepsToSelectItemsToAFavoritesList(EstimateLineItemData searchItem)
@@ -233,7 +234,7 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
       _addItemsPage.MoveToContentSourcesDropdownArrow();
       _addItemsPage.ClickContentSourcesDropdownArrow();
       _addItemsPage.WaitForContentSearchInputToBeClickable();
-      _addItemsPage.SelectContentSource(searchItem.ItemSource);
+      _addItemsPage.SelectContentSource(searchItem.Source);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
