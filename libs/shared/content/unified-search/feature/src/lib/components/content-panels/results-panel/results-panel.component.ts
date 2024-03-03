@@ -70,8 +70,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         } else {
           component.setSearchResults(searchResults);
         }
-
-        component.showSelectedItemHasNoResultsImage = this.filterCategoryHasBeenSelected && (! searchResults || searchResults.length === 0);
+        
+        if (component.config?.enableSelectedItemHasNoResultsImage) {
+          component.showSelectedItemHasNoResultsImage = this.filterCategoryHasBeenSelected && (! searchResults || searchResults.length === 0);
+        }
       });
 
     this.searchFacade.selectedSearchResults$
@@ -103,17 +105,21 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         component.paginationMode = provider.searchAdapter.paginationMode;
       });
 
-    combineLatest([this.searchFilterFacade.filterCategories$, this.searchFilterFacade.isLoadingfilters$]).pipe(takeUntil(this.componentSubscriptionActive)).subscribe(([filterCategories, isLoading]) => {
-      if (filterCategories) {
-        component.showNothingToSearchForImage = filterCategories.length === 0 && ! isLoading;
-      }
-    });
-
-    this.searchFilterFacade.selectedFilterCategories$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((selectedFilterCategories) => {
-      if (selectedFilterCategories?.length) {
-        this.filterCategoryHasBeenSelected = selectedFilterCategories.filter(item => !item.hasChildren).length > 0;
-      }
-    });
+    if (component.config?.enableNothingToSearchForImage) {
+      combineLatest([this.searchFilterFacade.filterCategories$, this.searchFilterFacade.isLoadingfilters$]).pipe(takeUntil(this.componentSubscriptionActive)).subscribe(([filterCategories, isLoading]) => {
+        if (filterCategories) {
+          component.showNothingToSearchForImage = filterCategories.length === 0 && ! isLoading;
+        }
+      });
+    }
+    
+    if (component.config?.enableSelectedItemHasNoResultsImage) {
+      this.searchFilterFacade.selectedFilterCategories$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((selectedFilterCategories) => {
+        if (selectedFilterCategories?.length) {
+          this.filterCategoryHasBeenSelected = selectedFilterCategories.filter(item => !item.hasChildren).length > 0;
+        }
+      });
+    }
 
     this.searchFacade.isSearching$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((isSearching) => {
       if (isSearching) {
