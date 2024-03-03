@@ -15,7 +15,7 @@ describe('ResultsPanelComponent', () => {
 
   beforeEach(waitForAsync(() => {
     resultsComponentMock = {
-      config: undefined,
+      config: { enableNothingToSearchForImage: false, enableSelectedItemHasNoResultsImage: false },
       selectedItems: [],
       setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
       setSearchResults: (results: any[]) => {},
@@ -633,23 +633,33 @@ describe('ResultsPanelComponent', () => {
   });
 
   describe('Results Component, searchResults$ sets showSelectedItemHasNoResultsImage', () => {
-    const testCases: { searchResults: { id: '1'}[]; filterCategoryHasBeenSelected: boolean, showSelectedItemHasNoResultsImage: boolean }[] = [
+    const testCases: { enableSelectedItemHasNoResultsImage: boolean, searchResults: { id: '1'}[]; filterCategoryHasBeenSelected: boolean, showSelectedItemHasNoResultsImage: boolean }[] = [
       { 
+        enableSelectedItemHasNoResultsImage: true,
         searchResults: undefined, 
         filterCategoryHasBeenSelected: false,
         showSelectedItemHasNoResultsImage: false
       },
       { 
+        enableSelectedItemHasNoResultsImage: true,
         searchResults: undefined, 
         filterCategoryHasBeenSelected: true,
         showSelectedItemHasNoResultsImage: true 
       },
       { 
+        enableSelectedItemHasNoResultsImage: true,
         searchResults: [], 
         filterCategoryHasBeenSelected: true,
         showSelectedItemHasNoResultsImage: true 
       },
       { 
+        enableSelectedItemHasNoResultsImage: false,
+        searchResults: [], 
+        filterCategoryHasBeenSelected: true,
+        showSelectedItemHasNoResultsImage: false 
+      },
+      { 
+        enableSelectedItemHasNoResultsImage: true,
         searchResults: [ { id: '1'}], 
         filterCategoryHasBeenSelected: true,
         showSelectedItemHasNoResultsImage: false 
@@ -673,6 +683,7 @@ describe('ResultsPanelComponent', () => {
 
         const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
         componentCreatorService.loadComponent = () => of(resultsComponentMock);
+        resultsComponentMock.config.enableSelectedItemHasNoResultsImage = testCase.enableSelectedItemHasNoResultsImage;
 
         const fixture = TestBed.createComponent(ResultsPanelComponent);
         fixture.componentInstance.filterCategoryHasBeenSelected = testCase.filterCategoryHasBeenSelected;
@@ -685,23 +696,33 @@ describe('ResultsPanelComponent', () => {
   });
 
   describe('Results Component, searchFilterFacade: filterCategories$ and isLoadingfilters$ sets showNothingToSearchForImage', () => {
-    const testCases: { filterCategories: SearchFilterCategory[], isLoading: boolean, showNothingToSearchForImage: boolean }[] = [
+    const testCases: { enableNothingToSearchForImage: boolean, filterCategories: SearchFilterCategory[], isLoading: boolean, showNothingToSearchForImage: boolean }[] = [
       { 
+        enableNothingToSearchForImage: true,        
         filterCategories: undefined, 
         isLoading: false,
         showNothingToSearchForImage: false
       },
       { 
+        enableNothingToSearchForImage: true,        
         filterCategories: [], 
         isLoading: false,
         showNothingToSearchForImage: true 
       },
       { 
+        enableNothingToSearchForImage: false,        
+        filterCategories: [], 
+        isLoading: false,
+        showNothingToSearchForImage: false 
+      },
+      { 
+        enableNothingToSearchForImage: true,        
         filterCategories: [], 
         isLoading: true,
         showNothingToSearchForImage: false 
       },
       { 
+        enableNothingToSearchForImage: true,        
         filterCategories: [ { id: '1'} as SearchFilterCategory], 
         isLoading: false,
         showNothingToSearchForImage: false 
@@ -726,6 +747,7 @@ describe('ResultsPanelComponent', () => {
   
         const fixture = TestBed.createComponent(ResultsPanelComponent);
         resultsComponentMock.showNothingToSearchForImage = false;
+        resultsComponentMock.config.enableNothingToSearchForImage = testCase.enableNothingToSearchForImage;
         
         fixture.detectChanges();
         expect(resultsComponentMock.showNothingToSearchForImage).toBe(testCase.showNothingToSearchForImage);
@@ -734,22 +756,31 @@ describe('ResultsPanelComponent', () => {
   });
 
   describe('searchFilterFacade: selectedFilterCategories$ sets filterCategoryHasBeenSelected', () => {
-    const testCases: { selectedFilterCategories: SearchFilterCategory[], filterCategoryHasBeenSelected: boolean }[] = [
+    const testCases: { selectedFilterCategories: SearchFilterCategory[], enableSelectedItemHasNoResultsImage: boolean,filterCategoryHasBeenSelected: boolean }[] = [
       { 
+        enableSelectedItemHasNoResultsImage: true,
         selectedFilterCategories: undefined, 
         filterCategoryHasBeenSelected: false
       },
       { 
+        enableSelectedItemHasNoResultsImage: true,
         selectedFilterCategories: [], 
         filterCategoryHasBeenSelected: false 
       },
       { 
+        enableSelectedItemHasNoResultsImage: true,
         selectedFilterCategories: [ { hasChildren: true } as SearchFilterCategory], 
         filterCategoryHasBeenSelected: false 
       },
       { 
+        enableSelectedItemHasNoResultsImage: true,
         selectedFilterCategories: [ { hasChildren: false } as SearchFilterCategory], 
         filterCategoryHasBeenSelected: true 
+      },      
+      { 
+        enableSelectedItemHasNoResultsImage: false,
+        selectedFilterCategories: [ { hasChildren: false } as SearchFilterCategory], 
+        filterCategoryHasBeenSelected: false 
       },      
     ];
 
@@ -770,7 +801,7 @@ describe('ResultsPanelComponent', () => {
   
         const fixture = TestBed.createComponent(ResultsPanelComponent);
         fixture.componentInstance.filterCategoryHasBeenSelected = false;
-        
+        resultsComponentMock.config.enableSelectedItemHasNoResultsImage = testCase.enableSelectedItemHasNoResultsImage;
         fixture.detectChanges();
         expect(fixture.componentInstance.filterCategoryHasBeenSelected).toBe(testCase.filterCategoryHasBeenSelected);
       });

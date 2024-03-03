@@ -1,7 +1,7 @@
 <div id="resultsView">
-  <mep-grid [hidden]="showBeginYourSearchImage || (config?.enableNothingToSearchForImage && showNothingToSearchForImage) || (config?.enableSelectedItemHasNoResultsImage && showSelectedItemHasNoResultsImage)" #mepGrid [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions"></mep-grid>
 
-  <div id="beginYourSearch" [hidden]="!showBeginYourSearchImage || (config?.enableNothingToSearchForImage && showNothingToSearchForImage) || (config?.enableSelectedItemHasNoResultsImage && showSelectedItemHasNoResultsImage)">
+  <div id="beginYourSearch" [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage">
     <div class="begin-your-search">
       <mep-begin-your-search
         [title]="
@@ -15,7 +15,7 @@
       ></mep-begin-your-search>
     </div>
   </div>
-  <div *ngIf="config?.enableNothingToSearchForImage" id="nothingToSearchFor" [hidden]="!showNothingToSearchForImage || showBeginYourSearchImage || showSelectedItemHasNoResultsImage">
+  <div id="nothingToSearchFor" [hidden]="!showNothingToSearchForImage || showBeginYourSearchImage || showSelectedItemHasNoResultsImage">
     <div class="nothing-to-search-for">
       <mep-nothing-to-search-for
         [title]="
@@ -29,7 +29,7 @@
       ></mep-nothing-to-search-for>
     </div>
   </div>
-  <div *ngIf="config?.enableSelectedItemHasNoResultsImage" id="selectedItemHasNoResults" [hidden]="!showSelectedItemHasNoResultsImage || showBeginYourSearchImage || showNothingToSearchForImage">
+  <div id="selectedItemHasNoResults" [hidden]="!showSelectedItemHasNoResultsImage || showBeginYourSearchImage || showNothingToSearchForImage">
     <div class="selected-item-has-no-results">
       <mep-selected-item-has-no-results
         [title]="
