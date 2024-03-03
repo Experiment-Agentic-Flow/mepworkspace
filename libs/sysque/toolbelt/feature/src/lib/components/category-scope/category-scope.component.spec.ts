@@ -29,7 +29,7 @@ describe('CategoryScopeComponent', () => {
     getTooltipItemInfo: jest.fn().mockReturnValue([]),
     getLocalStorageUpdateForManageDest: jest.fn(),
     enableDisableFitting: jest.fn().mockReturnValue(FittingEnableDisableReturnCodes.Enable),
-    getLocalStorageUpdateForCopiedFitting: jest.fn().mockReturnValue([]),
+    getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     updateLocalStorage: jest.fn().mockReturnValue([]),
   };
 
@@ -690,13 +690,13 @@ describe('CategoryScopeComponent', () => {
     component.setStyle(value, item);
 
     // Assert
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.CopiedFitting, component.copiedFitting);
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.CopiedItems, component.copiedItems);
   });
 
   it('should add the fitting displayPosition to copiedFitting array and update styles when value is "copy"', () => {
     // Arrange
     const value = 'copy';
-    component.copiedFitting = [];
+    component.copiedItems = [];
    
     const imgElement = document.createElement('img');
     imgElement.id = 's_testPosition-src';
@@ -704,7 +704,7 @@ describe('CategoryScopeComponent', () => {
     divElement.id = 's_testPosition-src-d';
     document.body.appendChild(imgElement);
     document.body.appendChild(divElement);
-    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForCopiedFitting').mockReturnValue([]);
+    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
     // Act
     component.setStyle(value, item);
 
@@ -713,7 +713,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should reset style and call ifReplace if cancel is false', () => {
-    const fitting = mockCategoryScopeFacade.getLocalStorageUpdateForCopiedFitting();
+    const fitting = mockCategoryScopeFacade.getLocalStorageUpdateForCopiedItems();
     const replaceItemSpy = jest.spyOn(component, 'replaceItem');
 
     component.resetStyle(fittingItem1, false);

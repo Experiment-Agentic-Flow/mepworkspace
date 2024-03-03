@@ -18,7 +18,6 @@ import { selectSystemInfo } from '../tool-belt.selector';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info';
 import { GlobalConstants } from '../../constants/global-constants';
-import { DuplicateItemStatus } from '../../models/duplicate-items-status';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 
 @Injectable({ providedIn: 'root' })
@@ -29,28 +28,33 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     private backendService: BackendService,
     private stateManager: SystemStateManager,
   ) { }
+
+  getLocalStorageUpdateForCopiedItems(): Item[] {
+    throw new Error('Method not implemented.');
+  }
+  
   getLocalStorageForDuplicateKeyStatus(): boolean {
-   return this.localStorageService.getStorage("ExecutePasteLogic");
+   return this.localStorageService.getStorage(GlobalConstants.CanExecutePasteLogic);
   }
 
-  executePasteFittingAction(replaceFitting: PastedItemsInfo[]): void {
-    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceFitting]);
+  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
   CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [srcSystem, destSystem]);
   }
 
-  checkForDuplicateItemsInDestination(fitting: PastedItemsInfo[]): PastedItemsInfo[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [fitting]);
+  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[] {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
   }
 
-  getReplaceFittingUpdate(): PastedItemsInfo[] {
-    return this.localStorageService.getStorage(GlobalConstants.ReplaceFittingUpdate);
+  getReplaceItemsUpdate(): PastedItemsInfo[] {
+    return this.localStorageService.getStorage(GlobalConstants.ReplaceItemsUpdate);
   }
 
-  getLocalStorageUpdateForCopiedFitting(): Item[] {
-    return this.localStorageService.getStorage(GlobalConstants.SrcCopiedFitting);
+  getLocalStorageUpdateForCopiedItem(): Item[] {
+    return this.localStorageService.getStorage(GlobalConstants.SrcCopiedItems);
   }
 
   selectSystemsForDestination(): Observable<SystemInfo[]> {

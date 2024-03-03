@@ -2,14 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild} from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Observable } from 'rxjs';
-import { DuplicateItemStatus } from '../../models/duplicate-items-status';
-import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import { IManageModePanelFrameFacade,MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
@@ -33,35 +32,34 @@ export class ManageModeComponent implements OnInit {
   warningMessage: string = '';
   showAlert = false;
   replaceAll = false;
-  replace = false;
   showDialog = false;
   alertType = AlertType.Warning;
-  pasteFitting: PastedItemsInfo[] = [];
+  pasteItemInfoList: PastedItemsInfo[] = [];
   duplicateItemList: PastedItemsInfo[];
   duplicateListIndex = 0;
-  fittingName: string = '';
+  itemName: string = '';
   currentItem: Item;
   srcSelectedSystem: string;
   destSelectedSystem: string;
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
-  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) {}
+  constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade) { }
   ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
+
   onDoneClick() {
     this.notifyDoneClick.emit();
   }
-  public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === GlobalConstants.DuplicateFittingUpdate) {
+
+  handleStorageEvent(event: StorageEvent): void {
+    if (event.key === GlobalConstants.DuplicateItemsUpdate) {
       if (event.newValue === '') {
         return;
       }
       const response = JSON.parse(event.newValue);
       if (response) {
         this.onShowDuplicateError(this.duplicateItemList);
-      } else {
-        this.replaceAll = false;
       }
     }
   }
@@ -72,21 +70,23 @@ export class ManageModeComponent implements OnInit {
     this.showAlert = true;
     this.showDialog = false;
   }
+
   onDismissClick() {
     this.warningMessage = '';
     this.alertType = AlertType.Warning;
     this.showAlert = false;
   }
+
   onShowDuplicateError(event: PastedItemsInfo[]) {
     if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
-       this.executePasteLogic();
+      this.executePasteLogic();
       return;
     }
     if (!this.duplicateItemList) {
-      this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, []);
-      this.facade.updateLocalStorage("ExecutePasteLogic", false);
+      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
+      this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
       this.duplicateItemList = event.filter((x) => x.isDuplicate);
-      this.pasteFitting = event;
+      this.pasteItemInfoList = event;
       this.replaceAll = false;
     }
 
@@ -96,19 +96,20 @@ export class ManageModeComponent implements OnInit {
     }
   }
 
-   executePasteLogic() {
-    this.pasteFitting = this.pasteFitting.filter(item => !item.isCancel);
-    if (this.pasteFitting.length > 0) {
-      this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, this.pasteFitting);
-      this.facade.updateLocalStorage("ExecutePasteLogic", true);
+  executePasteLogic() {
+    this.pasteItemInfoList = this.pasteItemInfoList.filter((item) => !item.isCancel);
+    if (this.pasteItemInfoList.length > 0) {
+      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.pasteItemInfoList);
+      this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
     }
     this.duplicateItemList = null;
     this.duplicateListIndex = 0;
+    this.replaceAll = false;
   }
 
   getAlertInfo() {
     {
-      this.fittingName = this.duplicateItemList[this.duplicateListIndex].copiedItem.name;
+      this.itemName = this.duplicateItemList[this.duplicateListIndex].copiedItem.name;
       this.currentItem = this.duplicateItemList[this.duplicateListIndex].copiedItem;
       this.srcSelectedSystem = this.duplicateItemList[this.duplicateListIndex].srcSystemName;
       this.destSelectedSystem = this.duplicateItemList[this.duplicateListIndex].destSystemName;
@@ -119,37 +120,35 @@ export class ManageModeComponent implements OnInit {
 
   onReplaceClick() {
     if (this.replaceAll) {
-      this.replaceAllCheck();
+      this.updateItemsOnReplaceAllCheck();
     } else {
-      this.replaceCheck();
+      this.updateItemsOnReplaceClick();
     }
   }
 
-  replaceCheck() {
+  updateItemsOnReplaceClick() {
     this.showDialog = false;
-    let indexToUpdate = this.pasteFitting.findIndex((item) => item.copiedItem.name === this.fittingName);
-
-    this.pasteFitting[indexToUpdate].isReplace = true;
-    this.child.onReplaceStatus(true);
+    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.pasteItemInfoList[indexToUpdate].isReplace = true;
+    this.onShowDuplicateError(this.duplicateItemList);
   }
 
   onCancelClick() {
     this.showDialog = false;
-    let indexToUpdate = this.pasteFitting.findIndex((item) =>  item.copiedItem.name === this.fittingName);
-    this.pasteFitting[indexToUpdate].isCancel = true;
-  //  this.pasteFitting.splice(indexToUpdate, 1);
+    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.pasteItemInfoList[indexToUpdate].isCancel = true;
     this.child.removeItem(this.currentItem);
   }
+
   onReplaceAll(event: any) {
     {
       this.replaceAll = event.detail;
     }
   }
 
-  replaceAllCheck() {
+  updateItemsOnReplaceAllCheck() {
     this.showDialog = false;
-   // this.pasteFitting.forEach((x) => (x.isReplaceAll = true));
-    this.pasteFitting = this.pasteFitting.map(item => {
+    this.pasteItemInfoList = this.pasteItemInfoList.map((item) => {
       if (item.isDuplicate) {
         return { ...item, isReplaceAll: true };
       } else {

@@ -46,7 +46,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   stateSystemInfo$: Observable<SystemInfo[]>;
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
-  selectedFittings: Item[] = [];
+  selectedItems: Item[] = [];
   categories = SystemCategories.getSystemCategories().slice(2, 7);
 
   constructor(@Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade) {}
@@ -77,8 +77,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.defaultCategory = undefined;
     this.system = undefined;
     this.state = undefined;
-    this.selectedFittings = [];
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, []);
+    this.selectedItems = [];
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -90,10 +90,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     });
   }
 
-  updateFittingList(e: Item) {
-    this.selectedFittings = this.facade.getLocalStorageUpdateForCopiedFitting();
-    this.selectedFittings.push(e);
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, this.selectedFittings);
+  updateCopiedItemList(e: Item) {
+    this.selectedItems = this.facade.getLocalStorageUpdateForCopiedItems();
+    this.selectedItems.push(e);
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, this.selectedItems);
   }
 
   onRightClick(e: MouseEvent) {
@@ -104,13 +104,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     if (e.value === undefined || e.event === undefined) return;
 
     this.clearFittingsAndCategories();
-
     this.state.selectedSystem = e.value;
     this.system = e.value;
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
-
     this.clearFittingsAndCategories();
     this.initializeSystem(e.value);
     this.updateMenuItems();
@@ -122,9 +120,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.categoryList$ = of([]);
-    this.facade.updateLocalStorage(GlobalConstants.CopiedFitting, []);
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, []);
-    this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, []);
+    this.facade.updateLocalStorage(GlobalConstants.CopiedItems, []);
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
+    this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
   private initializeSystem(selectedSystem: any) {

@@ -9,10 +9,10 @@ import { TabDescription } from '../tab-description';
 import { SystemInfo } from '../system-info';
 import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 import { TooltipItem } from '../tooltip-item';
-import { DuplicateItemStatus } from 'libs/sysque/toolbelt/feature/src/lib/models/duplicate-items-status';
 import { PastedItemsInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/pasted-items-info';
 
 export interface IManageModePanelFrameFacade {
+
   selectSystemsForDestination(): Observable<SystemInfo[]>;
 
   selectSystemsForSource(): Observable<SystemInfo[]>;
@@ -59,15 +59,15 @@ export interface IManageModePanelFrameFacade {
 
   getLocalStorageUpdate(): Observable<string>;
 
-  getLocalStorageUpdateForCopiedFitting(): Item[];
+  getLocalStorageUpdateForCopiedItems(): Item[];
 
-  getReplaceFittingUpdate(): PastedItemsInfo[];
+  getReplaceItemsUpdate(): PastedItemsInfo[];
 
-  executePasteFittingAction(replaceFitting: PastedItemsInfo[]): void;
+  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
 
   CheckIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
-  
-  checkForDuplicateItemsInDestination(fitting: PastedItemsInfo[]): PastedItemsInfo[];
+
+  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[];
 
   getLocalStorageForDuplicateKeyStatus(): boolean;
 }
