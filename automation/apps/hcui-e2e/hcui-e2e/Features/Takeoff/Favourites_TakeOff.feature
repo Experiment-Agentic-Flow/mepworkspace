@@ -62,7 +62,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-  @ignore
+@ignore
 Scenario: Full screen Takeoff a length based Trade Service item
   Given the estimator for <regionIndustry> has logged in
   When the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff
@@ -72,7 +72,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
- @ignore
+@ignore
 Scenario: Full screen Takeoff a Count based Item Library item
   Given the estimator for <regionIndustry> has logged in
   When the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff
@@ -82,7 +82,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
- @ignore
+@ignore
 Scenario: Full screen Takeoff a Length based Item Library item
   Given the estimator for <regionIndustry> has logged in
   When the estimator takeoff a Length based Item Library item from Favorites in Full screen Takeoff
@@ -92,7 +92,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
- @ignore
+@ignore
 Scenario: Full screen Takeoff an assembly by adding a favorite Trade service item
   Given the estimator for <regionIndustry> has logged in
   And the estimator add a length based Trade service item to favorite
@@ -103,7 +103,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
- @ignore
+@ignore
 Scenario: Full screen Takeoff an assembly by adding a favorite Item Library item
   Given the estimator for <regionIndustry> has logged in
   And the estimator add a length based Item Library item to favorite
@@ -114,3 +114,12 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@ignore
+Scenario: Full screen Takeoff an assembly 
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator takeoff a length and count based Assembly from Favorites in Full screen Takeoff
+  Then the length and count based Assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |

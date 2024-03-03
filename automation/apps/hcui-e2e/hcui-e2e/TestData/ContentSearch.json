@@ -96,26 +96,24 @@
   },
   // na Elec FavAssembly Item
   {
-    "CatalogNumber": "54C3-1-1/4",
-    "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
-    "Price": "19,029.20",
-    "Labor": "10.000",
+    "CatalogNumber": "TP709",
+    "ItemDescription": "Add-A-Depth Ring for Switch Box",
+    "Price": "10.00",
+    "Labor": "6.000",
     "LaborUnit": "100",
     "PriceUnit": "100",
-    "Material": "material",
-    "ItemType": "Plaster Rings",
-    "Manufacturer": "ABB Steel City",
+    "Manufacturer": "Crouse-Hinds",
     "Source": "Trade Service",
     "Drawing": "No drawing",
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "WorkBreakdown": "WBS",
-    "NetPrice": "19,029.20",
+    "NetPrice": "10.00",
     "MeasureType": "Count Based",
     "Count": "10.00",
-    "Size": "1-1/4\" D",
-    "TotalLabor": "1.000",
-    "TotalPrice": "1,902.92"
+    "Size": "No Size",
+    "TotalLabor": "0.600",
+    "TotalPrice": "1.00"
   },
   // NA Elec Count based Assembly
   {
@@ -675,10 +673,12 @@
     "Size": "No Size",
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
     "MeasureType": "Count Based",
+    "Source": "Trade Service",
     "Price": "10.00",
     "Labor": "6.000",
     "PriceUnit": "100",
-    "LaborUnit": "100"
+    "LaborUnit": "100",
+    "WorkBreakdown": "WBS"
   },
   // Assembly Library assembly
   {
