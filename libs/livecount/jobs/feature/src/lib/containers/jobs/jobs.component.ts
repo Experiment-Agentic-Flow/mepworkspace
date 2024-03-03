@@ -73,4 +73,8 @@ export class JobsComponent {
       this.stateService.loadAllEstimates();
     }
   }
+
+  onRowDblClick(estimate: Estimate) {
+    this.stateService.selectEstimate(estimate.id);
+  }
 }
