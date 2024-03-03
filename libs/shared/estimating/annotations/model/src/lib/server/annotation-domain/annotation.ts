@@ -4,6 +4,7 @@ import { AutoCountTakeoffAnnotation } from './annotations/auto-count-takeoff-ann
 import { CircleAnnotation } from './annotations/circle-annotation';
 import { DimensionAnnotation } from './annotations/dimension-annotation';
 import { FreehandHighlighterAnnotation } from './annotations/freehand-highlighter-annotation';
+import { ImageAnnotation } from './annotations/image-annotation';
 import { LengthTakeoffAnnotation } from './annotations/length-takeoff-annotation';
 import { LineHighlighterAnnotation } from './annotations/line-highlighter-annotation';
 import { LinkedViewAnnotation } from './annotations/linked-view-annotation';
@@ -30,4 +31,5 @@ export type NonTakeoffAnnotation =
   | LineHighlighterAnnotation
   | FreehandHighlighterAnnotation
   | DimensionAnnotation
-  | LinkedViewAnnotation;
+  | LinkedViewAnnotation
+  | ImageAnnotation;

@@ -78,7 +78,7 @@ describe('RecommendedItemsSearchService', () => {
   });
 
   describe('getRecommendedTakeoffItems', () => {
-    it('should return a distinct list by itemId of recommended estimate line items', () => {
+    it('should return a list of recommended estimate line items', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(RecommendedItemsSearchService);
       let emittedResult = null;
@@ -101,16 +101,6 @@ describe('RecommendedItemsSearchService', () => {
           itemType: "test type",
           sizeString: "3x4x5",
         },
-        {
-          id: "7891011",
-          itemId: "654321",
-          catalog: Catalog.ItemLibrary,
-          itemDescription: "Recommended Item description",
-          manufacturer: "ELEC Ltd",
-          catalogNumber: "CAT_123",
-          itemType: "test type",
-          sizeString: "3x4x5",
-        }
       ]);
       expect(emittedResult).toEqual(
         [

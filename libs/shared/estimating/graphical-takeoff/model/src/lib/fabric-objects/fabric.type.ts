@@ -18,7 +18,7 @@ export enum MiscFabricType {
 declare global {
   namespace fabric {
     interface Image {
-      type: MiscFabricType.image;
+      type: MiscFabricType.image | AnnotationType.connectImage;
     }
     interface Text {
       type: MiscFabricType.text;

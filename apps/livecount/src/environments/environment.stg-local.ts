@@ -9,7 +9,8 @@ export const environment: IEnvironment = {
   type: 'stg',
   production: false,
   productId: '77a8fe40-dd4b-4c02-b800-2deae40086f5',
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
@@ -18,17 +19,12 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
-  estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata',
-  estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
-  drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
-  trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
@@ -59,7 +55,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isProjectAddressVisible: false
+    isProjectAddressVisible: false,
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -69,7 +65,7 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',
-  psetsURI:'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
+  psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
   quantityTakeoffURI: '', // TODO: Add URL once it is ready
   modelsServiceURI:'https://model-api11.stage.connect.trimble.com/models/',
 };

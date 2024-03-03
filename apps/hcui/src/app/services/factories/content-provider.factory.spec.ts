@@ -23,6 +23,7 @@ import {
   ItemLibraryContentProvider,
   RecommendedItemsContentProvider,
   AssembliesContentProvider,
+  WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -36,6 +37,8 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
@@ -47,7 +50,7 @@ describe('ContentProviderFactory ', () => {
       featureItemManager$: of(true),
       featureHvacIndustry$: of(false),
       featureDevTopazDiscoveryNAMech$: of(false),
-      license$: of(),
+      license$: of({features: []} as TrimbleLicense),
       featureDevFavouritesNewUX$: EMPTY,
     };
     const appSettingsFacadeStub = {
@@ -65,6 +68,7 @@ describe('ContentProviderFactory ', () => {
     const assembliesNaContentProvider = {};
     const assembliesUkElectricalContentProvider = {};
     const assembliesUkMechanicalContentProvider = {};
+    const workbenchAssembliesContentProvider = {};
     const workbenchAssembliesElectricalContentProvider = {};
     const workbenchAssembliesMechanicalContentProvider = {};
     const estimateFacade = {
@@ -107,6 +111,7 @@ describe('ContentProviderFactory ', () => {
         { provide: AssembliesNAContentProvider, useFactory: () => assembliesNaContentProvider },
         { provide: AssembliesUKElectricalContentProvider, useFactory: () => assembliesUkElectricalContentProvider },
         { provide: AssembliesUKMechanicalContentProvider, useFactory: () => assembliesUkMechanicalContentProvider },
+        { provide: WorkbenchAssembliesContentProvider, useFactory: () => workbenchAssembliesContentProvider },
         {
           provide: WorkbenchAssembliesElectricalContentProvider,
           useFactory: () => workbenchAssembliesElectricalContentProvider,
@@ -194,6 +199,7 @@ describe('ContentProviderFactory ', () => {
       spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevFavouritesNewUX$ = of(false);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const subject = TestBed.inject(ContentProviderFactory);
       let assembliesProviders;
@@ -210,6 +216,7 @@ describe('ContentProviderFactory ', () => {
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevFavouritesNewUX$ = of(false);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
       applicationSettings.applicationSettings$ = of({ region: Discriminator.CA } as ApplicationSettings);
@@ -231,6 +238,7 @@ describe('ContentProviderFactory ', () => {
       workbenchAssembliesMechanicalContentProvider.providerKey = Catalog.AssemblyLibrary;
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
       licenseFacade.featureDevFavouritesNewUX$ = of(false);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
@@ -336,6 +344,30 @@ describe('ContentProviderFactory ', () => {
         expect(assembliesProviders).toEqual([assembliesContentProvider]);
       });
     });
+
+    [Discriminator.US, Discriminator.CA, Discriminator.UK].forEach((region) => {
+      it(`should return single workbench assemblies provider for supported region when new favorites UX is enabled`, () => {
+        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+        assembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
+        const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
+        workbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
+        const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        applicationSettings.applicationSettings$ = of({ region } as ApplicationSettings);
+        const assembliesFacade = TestBed.inject(AssembliesFacade);
+        assembliesFacade.isRootFoldersLoaded$ = of(false);
+        estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDevFavouritesNewUX$ = of(true);
+        licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
+
+        const subject = TestBed.inject(ContentProviderFactory);
+        let assembliesProviders;
+        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+
+        expect(assembliesProviders).toEqual([assembliesContentProvider, workbenchAssembliesContentProvider]);
+      });
+    });
   });
 
   describe('hvacContentProviders$', () => {
@@ -424,6 +456,7 @@ describe('ContentProviderFactory ', () => {
     it('should return the discoveryUKElectrical, Item Library and assembliesUkElectrical as Providers when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
       discoveryUKElectricalContentProvider.providerKey = Catalog.TopazNaElectrical;
@@ -455,6 +488,7 @@ describe('ContentProviderFactory ', () => {
     it('should return the discoveryUKMechanical, Item Library and assembliesUkMechanical as Providers when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Mechanical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
       discoveryUKMechanicalContentProvider.providerKey = Catalog.TopazComponent;
@@ -490,6 +524,7 @@ describe('ContentProviderFactory ', () => {
   when the when the license is non-eu and the estimate industry is Electrical`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
@@ -529,6 +564,7 @@ describe('ContentProviderFactory ', () => {
         And the Assembly library provider if the craft table feature is enabled`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
@@ -664,6 +700,7 @@ describe('ContentProviderFactory ', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.featureImproveFavorites$ = of(false);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
       discoveryUKElectricalContentProvider.providerKey = Catalog.TopazComponent;
@@ -696,6 +733,7 @@ describe('ContentProviderFactory ', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.featureImproveFavorites$ = of(false);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
       discoveryUKMechanicalContentProvider.providerKey = Catalog.TopazComponent;
@@ -728,6 +766,7 @@ describe('ContentProviderFactory ', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.featureImproveFavorites$ = of(false);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -761,6 +800,7 @@ describe('ContentProviderFactory ', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.featureImproveFavorites$ = of(false);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
