@@ -1,8 +1,9 @@
 <input
   #fileInput
-  id="fileInput"
+  id="add-image-file-input"
   type="file"
-  [accept]="acceptedFilesExtensionsSting"
+  style="display: none"
+  [accept]="acceptedFilesExtensionsString"
   [multiple]="false"
   (change)="onOpenFiles($event)"
   (cancel)="onCancel()"

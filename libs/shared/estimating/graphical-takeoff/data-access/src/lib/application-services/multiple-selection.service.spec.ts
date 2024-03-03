@@ -3,12 +3,10 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, take } from 'rxjs';
 import { ActiveCanvasService, NextTakeoff } from '../framework/+state/active.canvas.service';
 import { MultipleSelectionService } from './multiple-selection.service';
-import { StateService } from './state.service';
 
 describe('MultipleSelectionService', () => {
   let activeCanvasService: ActiveCanvasService;
   let multipleSelectionService: MultipleSelectionService;
-  let stateService: StateService;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService, {
@@ -16,11 +14,7 @@ describe('MultipleSelectionService', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [
-        MultipleSelectionService,
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
-        { provide: StateService, useValue: stateService },
-      ],
+      providers: [MultipleSelectionService, { provide: ActiveCanvasService, useValue: activeCanvasService }],
     });
   });
 
@@ -38,17 +32,17 @@ describe('MultipleSelectionService', () => {
         });
     });
 
-      it('should return true if add takeoff is not active', (done) => {
-        activeCanvasService.nextTakeoff$ = of(null);
+    it('should return true if add takeoff is not active', (done) => {
+      activeCanvasService.nextTakeoff$ = of(null);
 
-        multipleSelectionService = TestBed.inject(MultipleSelectionService);
+      multipleSelectionService = TestBed.inject(MultipleSelectionService);
 
-        multipleSelectionService.canSelectMultipleAnnotationGroups$
-          .pipe(take(1))
-          .subscribe((canSelectMultipleAnnotationGroups) => {
-            expect(canSelectMultipleAnnotationGroups).toBe(true);
-            done();
-          });
-      });
+      multipleSelectionService.canSelectMultipleAnnotationGroups$
+        .pipe(take(1))
+        .subscribe((canSelectMultipleAnnotationGroups) => {
+          expect(canSelectMultipleAnnotationGroups).toBe(true);
+          done();
+        });
+    });
   });
 });

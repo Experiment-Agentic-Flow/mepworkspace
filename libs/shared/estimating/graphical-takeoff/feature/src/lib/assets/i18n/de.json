@@ -13,5 +13,9 @@
     "duplicateDrawingName": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
     "cancel": "Abbrechen",
     "save": "Speichern"
+  },
+  "projectsWithoutConnect": {
+    "title": "[Add Image]",
+    "addImageWithoutConnectMessage": "[In order to add images to the drawing you need to associate this job with a Trimble Connect project.]"
   }
 }
