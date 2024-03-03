@@ -690,13 +690,13 @@ describe('CategoryScopeComponent', () => {
     component.setStyle(value, item);
 
     // Assert
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.CopiedItems, component.copiedItems);
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.CopiedItems, component.copiedItemNameList);
   });
 
   it('should add the fitting displayPosition to copiedFitting array and update styles when value is "copy"', () => {
     // Arrange
     const value = 'copy';
-    component.copiedItems = [];
+    component.copiedItemNameList = [];
    
     const imgElement = document.createElement('img');
     imgElement.id = 's_testPosition-src';

@@ -18,6 +18,7 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
   templateUrl: './manage-mode.component.html',
   styleUrls: ['./manage-mode.component.scss'],
 })
+
 export class ManageModeComponent implements OnInit {
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
   @Output() replaceStatus = new EventEmitter<boolean[]>();

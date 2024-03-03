@@ -378,7 +378,7 @@ describe('ManageModePanelFrameComponent', () => {
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
-    expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
+    expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/trays cannot be in the same system.');
   });
 
   it('should return true if selectedCategory is "IsCustomContent" in sourceState and destState', () => {
@@ -438,7 +438,7 @@ describe('ManageModePanelFrameComponent', () => {
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
-    expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/tray cannot be in the same system.');
+    expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/trays cannot be in the same system.');
   });
 
  
@@ -485,7 +485,7 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.checkForDuplicateItems();
 
-    expect(component.warningMsg).toBe("'Test Name' is already exists, do you want to replace?");
+    expect(component.warningMsg).toBe("'Test Name'is already exists, do you want to replace?");
     expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
   });
 

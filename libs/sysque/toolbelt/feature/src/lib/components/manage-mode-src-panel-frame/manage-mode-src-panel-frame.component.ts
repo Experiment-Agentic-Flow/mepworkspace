@@ -26,8 +26,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() isSystemSource: boolean;
   @Input() key: string;
   @Input() showRootPath: boolean;
-  destState: SysqueElectricalState = new SysqueElectricalState();
-  sourceState: SysqueElectricalState = new SysqueElectricalState();
   categoryList$: Observable<TabDescription[]>;
   fittingsList$: Observable<Item[]>;
   systemInfo$: Observable<SystemInfo[]>;

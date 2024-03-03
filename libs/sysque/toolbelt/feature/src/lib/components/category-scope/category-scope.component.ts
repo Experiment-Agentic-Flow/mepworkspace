@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {  Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, Output,  QueryList,  ViewChild,  ViewChildren,} from '@angular/core';
+import {  Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -53,7 +53,7 @@ export class CategoryScopeComponent {
   // because will be used in the clearTimeout-browser-function
   tooltipTimeout: any;
   showTooltip: boolean = true;
-  copiedItems: string[] = [];
+  copiedItemNameList: string[] = [];
 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
 
@@ -172,29 +172,29 @@ export class CategoryScopeComponent {
   }
 
   setStyle(value: string, item: Item) {
-    this.copiedItems = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
+    this.copiedItemNameList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
     const img = document.getElementById('s_' + item.displayPosition + '-src');
     const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
     if (value == GlobalConstants.Copy) {
-      this.copiedItems.push('s_' + item.displayPosition);
+      this.copiedItemNameList.push('s_' + item.displayPosition);
       img.style.opacity = '0.5';
       img.style.border = '2px solid rgba(0, 0, 0, 0.22)';
       divElement.style.backgroundColor = '#f3f3f3';
     }
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, this.copiedItems);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, this.copiedItemNameList);
   }
 
   resetStyle(item: Item, cancel: boolean) {
-    const itemList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
+    const itemIdList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
     if (cancel) {
-      this.cancelClick(itemList, item);
+      this.cancelClick(itemIdList, item);
       } else {
-      this.replaceItem(itemList);
+      this.replaceItem(itemIdList);
     }
   }
 
-   replaceItem(itemList: string[]) {
-    itemList.forEach((element) => {
+   replaceItem(itemIdList: string[]) {
+    itemIdList.forEach((element) => {
       const img = document.getElementById(element + '-src');
       const divElement = document.getElementById(element + '-src-d');
       this.setImgStyle(img, divElement);
@@ -208,10 +208,10 @@ export class CategoryScopeComponent {
     img.style.opacity = 'unset';
   }
 
-   cancelClick(itemList: string[], item: Item) {
-    const fIndex = itemList.findIndex((element) => element === 's_' + item.displayPosition);
-    itemList.splice(fIndex, 1);
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, itemList);
+   cancelClick(itemIdList: string[], item: Item) {
+    const fIndex = itemIdList.findIndex((element) => element === 's_' + item.displayPosition);
+    itemIdList.splice(fIndex, 1);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, itemIdList);
     const img = document.getElementById('s_' + item.displayPosition + '-src');
     const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
     this.setImgStyle(img, divElement);
