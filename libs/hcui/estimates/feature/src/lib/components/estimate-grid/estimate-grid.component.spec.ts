@@ -47,6 +47,7 @@ describe('HcuiEstimateGridComponent', () => {
         isModelBased: false,
         subJobs: [],
         version: 2,
+        availableLaborUnits: [],
       },
       {
         id: 'abcd',
@@ -73,6 +74,7 @@ describe('HcuiEstimateGridComponent', () => {
         isModelBased: false,
         subJobs: [],
         version: 2,
+        availableLaborUnits: [],
       },
     ];
 
@@ -123,10 +125,10 @@ describe('HcuiEstimateGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [
         HcuiEstimateGridComponent,
@@ -376,7 +378,6 @@ describe('HcuiEstimateGridComponent', () => {
 
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
-     
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = fixture.componentInstance;
@@ -433,6 +434,22 @@ describe('HcuiEstimateGridComponent', () => {
       component.onClosePopup();
 
       expect(component.autoCreateEstimateMode).toBeFalsy();
+    });
+  });
+
+  describe('onRowDblClick', () => {
+    it('it should trigger a selectEstimate action', () => {
+      const expectedEstimate = {
+        id: '123587'
+      } as HcuiEstimateViewModel;
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const estimateSelectSpy = spyOn(estimatesFacade, 'selectEstimate');
+      const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
+      const component = testFixture.componentInstance;
+
+      component.onRowDblClick(expectedEstimate);
+
+      expect(estimateSelectSpy).toHaveBeenCalledOnceWith(expectedEstimate.id);
     });
   });
 });

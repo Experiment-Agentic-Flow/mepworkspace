@@ -15,6 +15,7 @@
     "systems": "Systeme",
     "closeoutInfo": "Ausschreibungsinformationen",
     "laborUnits": "Arbeitseinheiten",
+    "disabledLaborUnitsTooltip": "Labor Units for an estimate cannot currently be changed",
     "deleteEstimate": "Offerte löschen",
     "laborNotHavingMCAA": "MCAA-Arbeitseinheiten können nicht kopiert werden, da MCAA nicht vorhanden ist. Klicken",
     "laborExpiredMCAA": "MCAA-Arbeitseinheiten können aufgrund des abgelaufenen MCAA-Tokens nicht kopiert werden. Klicken",

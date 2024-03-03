@@ -1,22 +1,20 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
-import { AutoRenameConfig } from '../config/auto-rename.config';
+
+import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { AutoRenameService } from './auto-rename.service';
 
 describe('AutoRenameService', () => {
-  const config: AutoRenameConfig = {
-    drawingsURI: '',
-  };
-
   const patternBaseUri = 'http://pattern.service/patternservice';
+  const drawingsBaseUri = 'http://drawings.service/drawingsservice';
 
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         AutoRenameService,
-        { provide: AutoRenameConfig, useValue: config },
+        { provide: DRAWINGS_BASE_URI, useValue: drawingsBaseUri },
         { provide: PATTERN_BASE_URI, useValue: patternBaseUri },
       ],
     })
@@ -69,10 +67,6 @@ describe('AutoRenameService', () => {
 
   describe('renameDrawings', () => {
     it('should call the specified URI with selected drawing image and drawing name, sheet number coordinates ', () => {
-      const config = TestBed.inject(AutoRenameConfig);
-      const uri = 'https://drawings-config';
-      config.drawingsURI = uri;
-
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(AutoRenameService);
       const emits = [];
@@ -90,7 +84,7 @@ describe('AutoRenameService', () => {
           },
         ])
         .subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.drawingsURI}/drawing/rename`);
+      const testRequest = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/rename`);
       testRequest.flush(true);
 
       expect(testRequest.request.method).toEqual('POST');

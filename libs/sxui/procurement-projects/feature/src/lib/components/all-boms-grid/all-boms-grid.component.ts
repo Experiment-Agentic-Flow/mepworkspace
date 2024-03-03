@@ -1,11 +1,11 @@
-import { Component, OnInit, ViewChild } from "@angular/core";
+import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { AllBomsGridConfig } from "./configuration/all-boms-grid-config";
 import { AllBomsGridColumnDefinition } from "./configuration/all-boms-grid-column-definition";
 import { MEPGridComponent, MEPGridOptions, createScrollOptions, createSelectionOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
-import { filter, take } from "rxjs";
+import { Subject, filter, take, takeUntil } from "rxjs";
 import { TranslocoService } from "@ngneat/transloco";
-import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
+import { BomsService } from "../../services/boms.services";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 @Component({
@@ -14,8 +14,10 @@ import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
   styleUrls: ['./all-boms-grid.component.scss'],
   providers: [AllBomsGridConfig, AllBomsGridColumnDefinition]
 })
-export class AllBomsGridComponent implements OnInit {
+export class AllBomsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  readonly unsubscribe$ = new Subject<void>();
+  
   gridOptions: MEPGridOptions;
   selectedBomsCount: number;
   isBusy = false;
@@ -24,6 +26,7 @@ export class AllBomsGridComponent implements OnInit {
     private gridConfig: AllBomsGridConfig, 
     private projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
+    private bomsService: BomsService,
     private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
@@ -55,53 +58,34 @@ export class AllBomsGridComponent implements OnInit {
 
   setupDataSource(): void {
     this.isBusy = true;
+    this.bomsService.loadAllBoms();
 
-    this.loadAllBoms().then((boms) => {
+    this.projectsFacade.isLoadBomsFailure$.pipe(take(1)).subscribe((_) => {
       this.isBusy = false;
-      
-      if(boms.length === 0) {
+      this.toastService.error(this.translocoService.translateObject('procurementProjects.loadBomsFailure'));
+      this.gridOptions.noDataText = this.translocoService.translateObject('procurementProjects.projectDetails.bomListGrid.noData');
+    });
+
+    this.projectsFacade.boms$.pipe(takeUntil(this.unsubscribe$), filter((response) => response !== undefined)).subscribe((response) => {      
+      if(response.items.length === 0) {
+        this.isBusy = false;
         this.gridOptions.noDataText = this.translocoService.translateObject('procurementProjects.projectDetails.bomListGrid.noData');
       } else {
-        this.projectsFacade.selectedBom$.pipe(take(1)).subscribe((selectedBom) => {
-          boms = boms.filter((bom) => bom.id !== selectedBom.id);
-        });
-        
-        this.gridOptions.dataSource = boms;
+        if(response.pageNumber === response.totalPages) {
+          this.isBusy = false;
+          this.projectsFacade.selectedBom$.pipe(take(1)).subscribe((selectedBom) => {
+            this.gridOptions.dataSource = response.items.filter((bom) => bom.id !== selectedBom.id);
+          });
+        }
       }
-    });
-  }
-
-  async loadAllBoms() {
-    let boms: BomModel[];
-    this.projectsFacade.refreshBoms();
-
-    const response = await this.loadBomsPerPage();
-    boms = [...response.boms];
-
-    for (let index = 2; index <= response.totalPages; index++) {
-      const nextPageResponse = await this.loadBomsPerPage(index);
-      boms = boms.concat(nextPageResponse.boms);
-    }
-
-    return boms;
-  }
-
-  async loadBomsPerPage(pageNumber = 1): Promise<{ boms: BomModel[], totalPages: number }> {
-    return new Promise((resolve) => {
-      this.projectsFacade.loadBoms('', pageNumber, 100);
-
-      this.projectsFacade.isLoadBomsFailure$.pipe(take(1)).subscribe((_) => {
-        this.toastService.error(this.translocoService.translateObject('procurementProjects.loadBomsFailure'));
-        resolve({ boms: [], totalPages: 0 });
-      });
-
-      this.projectsFacade.boms$.pipe(filter((response) => response !== undefined)).subscribe((response) => {
-        resolve({ boms: response.items, totalPages: response.totalPages });
-      });
     });
   }
 
   onSelectionChanged = (event) => {
     this.projectsFacade.selectedBoms(event?.selectedRowsData || [])
   };
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 }

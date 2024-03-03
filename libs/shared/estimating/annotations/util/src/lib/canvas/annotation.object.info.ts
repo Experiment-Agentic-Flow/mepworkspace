@@ -125,12 +125,13 @@ export class AnnotationObjectInfo {
       case AnnotationGroupType.arrow:
       case AnnotationGroupType.autoCountTakeoff:
       case AnnotationGroupType.circle:
-      case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.dimension:
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.image:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.linkedView:
+      case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.note:
       case AnnotationGroupType.polygon:
       case AnnotationGroupType.polygonWorkspace:

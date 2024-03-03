@@ -23,6 +23,7 @@ describe('Estimates Selectors', () => {
     dueDate: Date,
     measurementSystem: MeasurementSystem,
     laborUnits: LaborUnits,
+    availableLaborUnits: LaborUnits[],
     priceUpdateAvailable: Boolean,
     datePriceUpdateAvailable: Date,
     physicalDrawings: PhysicalDrawing[],
@@ -50,6 +51,7 @@ describe('Estimates Selectors', () => {
     dueDate,
     measurementSystem,
     laborUnits,
+    availableLaborUnits,
     priceUpdateAvailable,
     datePriceUpdateAvailable,
     physicalDrawings,
@@ -69,7 +71,7 @@ describe('Estimates Selectors', () => {
   beforeEach(() => {
     storeState = {
       estimates: {
-        estimateList: [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), MeasurementSystem.MetricScale, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])],
+        estimateList: [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), MeasurementSystem.MetricScale, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])],
         error: new EstimateError('add', 'error'),
         loaded: true,
         selectedEstimate: undefined,
@@ -124,7 +126,7 @@ describe('Estimates Selectors', () => {
   });
 
   it("getSelectedEstimate() should return the current 'error' storeState", () => {
-    const estimate = createEstimate('1', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
+    const estimate = createEstimate('1', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
     let result = estimatesQuery.getSelectedEstimate(storeState);
     expect(result).toBeUndefined();
 
