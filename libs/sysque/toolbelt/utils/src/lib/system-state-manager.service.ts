@@ -1,6 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
+
 import { Inject } from '@angular/core';
 import { GlobalConstants } from '../../../feature/src/lib/constants/global-constants';
 import { BehaviorSubject, Observable, of } from 'rxjs';

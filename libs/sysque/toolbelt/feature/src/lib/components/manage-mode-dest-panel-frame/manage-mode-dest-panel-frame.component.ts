@@ -23,6 +23,7 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
   templateUrl: './manage-mode-dest-panel-frame.component.html',
   styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
 })
+
 export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
@@ -49,8 +50,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   stateSystemInfo$: Observable<SystemInfo[]>;
   stateCategoryList$: Observable<TabDescription[]>;
   stateFittingsList$: Observable<Item[]>;
-  sourceSystem: string;
-  destSystem: string;
   warningMsg: string = '';
   copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
   copiedItemList: PastedItemsInfo[] = [];
@@ -157,7 +156,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         this.warningMsg =
           "Fittings belong to '" +
           sourceState.selectedCategory +
-          "' tab, Please paste in '" +
+          "' tab.Please paste in '" +
           sourceState.selectedCategory +
           "' tab.";
         return false;

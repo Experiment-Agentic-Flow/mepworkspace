@@ -288,9 +288,9 @@ export class GlobalConstants {
     public static TitleForDisableEnablePosition: string = 'Enable/disable position';
     public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
     public static CustomContentFitting='Fittings belong to CustomContent tab.Please paste in CustomContent tab.';
-    public static BothSelectedSystemSame: string = 'Fittings are copied from selected system, Please paste in another system.';
-    public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/tray cannot be in the same system.';
-    public static DoReplaceExistingItem: string = "' is already exists, do you want to replace?";
+    public static BothSelectedSystemSame: string = 'Fittings are copied from selected system.Please paste in another system.';
+    public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
+    public static DoReplaceExistingItem: string = "'is already exists, do you want to replace?";
     public static InternetConnectionError: string = 'Connection to the internet is not detected and is required.Please Connect to the internet and Try Again.';
     public static SelectFittingToApply: string = 'Please Select Fittings to Apply Panel/Circuit Data.';
     public static SuccessfullyApplied: string = 'Panel/Circuit Data successfully applied.';
