@@ -17,11 +17,11 @@
         <dx-dialog>
           <div class="dialog-content">
             <p class="dialog-title">Replace Item</p>
-            <p class="dialog-body">Do you wish to replace the [{{fittingName}}] in [{{destSelectedSystem}}] </p>
+            <p class="dialog-body">Do you wish to replace the [{{itemName}}] in [{{destSelectedSystem}}] </p>
           </div>
          
           <span>
-            <modus-checkbox class="replaceCheckBox" (checkboxClick)="onReplaceAll($event)" 
+            <modus-checkbox class="replaceCheckBox" (checkboxClick)="onReplaceAll($event)"  [checked]="replaceAll"
             [label]="'Do this for additional occurrences'"></modus-checkbox>
           </span>
           <div class="button-grid">

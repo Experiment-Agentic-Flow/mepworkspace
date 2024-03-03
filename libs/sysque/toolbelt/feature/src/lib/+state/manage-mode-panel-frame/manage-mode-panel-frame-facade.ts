@@ -27,11 +27,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
     private stateManager: SystemStateManager,
-  ) { }
-
-  getLocalStorageUpdateForCopiedItems(): Item[] {
-    throw new Error('Method not implemented.');
-  }
+  ) { }  
   
   getLocalStorageForDuplicateKeyStatus(): boolean {
    return this.localStorageService.getStorage(GlobalConstants.CanExecutePasteLogic);
@@ -53,7 +49,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     return this.localStorageService.getStorage(GlobalConstants.ReplaceItemsUpdate);
   }
 
-  getLocalStorageUpdateForCopiedItem(): Item[] {
+  getLocalStorageUpdateForCopiedItems(): Item[] {
     return this.localStorageService.getStorage(GlobalConstants.SrcCopiedItems);
   }
 

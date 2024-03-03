@@ -67,7 +67,7 @@ describe('ManageModePanelFrameFacade', () => {
           CheckIfClearanceTypeMatchForBothSystems: jest.fn(),
           checkIfAlreadyExistsInDestination: jest.fn(),
           getReplaceItemsUpdate: jest.fn(),
-          getLocalStorageUpdateForCopiedItem: jest.fn(),
+          getLocalStorageUpdateForCopiedItems: jest.fn(),
         } },
       ],
     });
@@ -397,7 +397,7 @@ describe('ManageModePanelFrameFacade', () => {
   
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedFittings);
   
-    const result = facade.getLocalStorageUpdateForCopiedItem();
+    const result = facade.getLocalStorageUpdateForCopiedItems();
   
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems);
     expect(result).toEqual(expectedFittings);

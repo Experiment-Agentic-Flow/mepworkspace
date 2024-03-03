@@ -138,6 +138,10 @@ export class ManageModeComponent implements OnInit {
     this.showDialog = false;
     let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.pasteItemInfoList[indexToUpdate].isCancel = true;
+    if(this.replaceAll)
+    {
+      this.replaceAll = false;
+    }
     this.child.removeItem(this.currentItem);
   }
 
