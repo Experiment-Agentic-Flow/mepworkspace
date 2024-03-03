@@ -323,16 +323,16 @@ describe('ManageModeComponent', () => {
     expect(onShowDuplicateErrorSpy).not.toHaveBeenCalled();
   });
 
-  it('should call iupdateItemsOnReplaceAllCheck method when replaceAll is true', () => {
+  it('should call updateItemsOnReplaceAllCheck method when replaceAll is true', () => {
     // Arrange
     component.replaceAll = true;
-    const iupdateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
+    const updateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
 
     // Act
     component.onReplaceClick();
 
     // Assert
-    expect(iupdateItemsOnReplaceAllCheckSpy).toHaveBeenCalled();
+    expect(updateItemsOnReplaceAllCheckSpy).toHaveBeenCalled();
   });
 
   it('should call updateItemsOnReplaceClick method when replaceAll is false', () => {

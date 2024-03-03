@@ -185,16 +185,16 @@ export class CategoryScopeComponent {
   }
 
   resetStyle(item: Item, cancel: boolean) {
-    const copieditems = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
+    const itemList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
     if (cancel) {
-      this.cancelClick(copieditems, item);
+      this.cancelClick(itemList, item);
       } else {
-      this.replaceItem(copieditems);
+      this.replaceItem(itemList);
     }
   }
 
-   replaceItem(copieditems: string[]) {
-    copieditems.forEach((element) => {
+   replaceItem(itemList: string[]) {
+    itemList.forEach((element) => {
       const img = document.getElementById(element + '-src');
       const divElement = document.getElementById(element + '-src-d');
       this.setImgStyle(img, divElement);
@@ -208,10 +208,10 @@ export class CategoryScopeComponent {
     img.style.opacity = 'unset';
   }
 
-   cancelClick(copieditems: string[], item: Item) {
-    const fIndex = copieditems.findIndex((element) => element === 's_' + item.displayPosition);
-    copieditems.splice(fIndex, 1);
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, copieditems);
+   cancelClick(itemList: string[], item: Item) {
+    const fIndex = itemList.findIndex((element) => element === 's_' + item.displayPosition);
+    itemList.splice(fIndex, 1);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, itemList);
     const img = document.getElementById('s_' + item.displayPosition + '-src');
     const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
     this.setImgStyle(img, divElement);
