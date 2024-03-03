@@ -12,11 +12,10 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import {IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
+import { IManageModePanelFrameFacade, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN} from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SystemCategories } from '../../models/system-categories';
-import { DuplicateItemStatus } from '../../models/duplicate-items-status';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 
 @Component({
@@ -32,7 +31,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   @Output() pasteError: EventEmitter<string> = new EventEmitter<string>();
   @Output() showDuplicateError: EventEmitter<PastedItemsInfo[]> = new EventEmitter<PastedItemsInfo[]>();
   sourceState: SysqueElectricalState = new SysqueElectricalState();
-  // replaceItems: PastedItemsInfo[] = [];
   categoryList$: Observable<TabDescription[]>;
   fittingsList$: Observable<Item[]>;
   systemInfo$: Observable<SystemInfo[]>;
@@ -54,10 +52,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   sourceSystem: string;
   destSystem: string;
   warningMsg: string = '';
-  showAlert = false;
-  aaa:"";
-  pasteInfo: PastedItemsInfo = new PastedItemsInfo();
-  copiedItems: PastedItemsInfo[] = [];
+  copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
+  copiedItemList: PastedItemsInfo[] = [];
   categories = SystemCategories.getSystemCategories().slice(2, 7);
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
@@ -107,68 +103,35 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
     });
   }
-  onContextMenuItemClick(event) {
-   if(event.itemData.text === 'Paste') {
-    this.warningMsg = '';
-    this.pasteInfo=new PastedItemsInfo();
-    this.sourceState = this.facade.getManageModeSourceState();
-    if (this.validatePasteScenario(this.state, this.sourceState) === false) {
-      this.pasteError.emit(this.warningMsg);
-    } else {
-      this.checkForDuplicateItems()
-      }
-    
-  }
-}
 
-  onReplaceStatus(replaceAll:boolean) {
-    debugger;
-    this.facade.updateLocalStorage(GlobalConstants.DuplicateFittingUpdate, true);
-   // this.replaceItems = this.facade.getReplaceFittingUpdate();
-    // if (this.replaceItems.length > 0) {
-    //   this.onPasteEventLogic(this.replaceItems);
-    // }
+  onContextMenuItemClick(event) {
+    if (event.itemData.text === 'Paste') {
+      this.warningMsg = '';
+      this.copiedItemInfo = new PastedItemsInfo();
+      this.sourceState = this.facade.getManageModeSourceState();
+      if (this.validatePasteScenario(this.state, this.sourceState) === false) {
+        this.pasteError.emit(this.warningMsg);
+      } else {
+        this.checkForDuplicateItems();
+      }
+    }
   }
 
   removeItem(item: Item) {
-    debugger;
-  //  const index = this.copiedItems.findIndex((i) => i.copiedItem.name === item.name);
-    // if (index !== -1) {}
-      //this.copiedItems.splice(index, 1);
-      this.categoryScope.resetStyle(item, true);
-      const srcCopied = this.facade.getLocalStorageUpdateForCopiedFitting();
-      const srcCopiedIndex = srcCopied.findIndex((i) => i.name === item.name);
-      if (srcCopiedIndex !== -1) {
-        srcCopied.splice(srcCopiedIndex, 1);
-      }
-      this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, srcCopied);
-      // if(this.pasteInfo.Items.length >0) {
-      this.facade.updateLocalStorage(GlobalConstants.DuplicateFittingUpdate, true);
-    //  }
-      // else {
-      //   this.facade.updateLocalStorage(GlobalConstants.DuplicateFittingUpdate, false);
-      // }
-    
+    this.resetItemStyle(item, true);
+    const srcCopied = this.facade.getLocalStorageUpdateForCopiedItems();
+    const srcCopiedIndex = srcCopied.findIndex((i) => i.name === item.name);
+    if (srcCopiedIndex !== -1) {
+      srcCopied.splice(srcCopiedIndex, 1);
+    }
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, srcCopied);
+    this.facade.updateLocalStorage(GlobalConstants.DuplicateItemsUpdate, true);
   }
 
   onPasteEventLogic(copiedItems: PastedItemsInfo[]) {
-    debugger;
-    this.facade.executePasteFittingAction(copiedItems);
-
-    // const lists = replaceItems.filter((item) => {
-    //   item.isReplace = true;
-    // });
-    // // lists.forEach((item) => {
-    //   this.pasteInfo.Items.filter(() => lists.includes(item));
-    // });
-    // this.pasteInfo.Items.forEach((item) => {
-    //   if (this.state.fittingList.findIndex((i) => i.name === item.name) === -1) {
-    //     this.state.fittingList.push(item);
-    //   }
-    // });
-
+    this.facade.executePasteItemsAction(copiedItems);
     this.updateStatus();
-    this.resetStyle();
+    this.resetItemStyle(null,false);
   }
 
   updateStatus() {
@@ -176,12 +139,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
     this.fittingsList$ = of(this.fittingsList);
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedFitting, []);
-    this.facade.updateLocalStorage(GlobalConstants.ReplaceFittingUpdate, []);
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
+    this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
   }
 
-  resetStyle() {
-    this.categoryScope.resetStyle(null, false);
+  resetItemStyle(item: Item,isCancel: boolean) {
+    this.categoryScope.resetStyle(item, isCancel);
   }
 
   validatePasteScenario(destState: SysqueElectricalState, sourceState: SysqueElectricalState): boolean {
@@ -191,7 +154,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
     if (sourceState.selectedCategory != GlobalConstants.IsCustomContent) {
       if (sourceState.selectedCategory != destState.selectedCategory) {
-        this.warningMsg =  "Fittings belong to '" +  sourceState.selectedCategory + "' tab, Please paste in '" +  sourceState.selectedCategory + "' tab.";
+        this.warningMsg =
+          "Fittings belong to '" +
+          sourceState.selectedCategory +
+          "' tab, Please paste in '" +
+          sourceState.selectedCategory +
+          "' tab.";
         return false;
       }
     } else {
@@ -201,48 +169,46 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
     }
 
-    this.getSelectedInformation();
+    this.getSelectedItemsDetails();
     const result = this.categories.filter((category) => {
-      if (category.text == this.pasteInfo.category) {
+      if (category.text == this.copiedItemInfo.category) {
         return true;
       }
     });
     if (result) {
-      const response = this.facade.CheckIfClearanceTypeMatchForBothSystems(this.sourceState.selectedSystem, this.state.selectedSystem);
+      const response = this.facade.CheckIfClearanceTypeMatchForBothSystems(
+        this.sourceState.selectedSystem,
+        this.state.selectedSystem
+      );
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
         return false;
       }
     }
-
     return true;
   }
 
-  getSelectedInformation() {
-    const list = this.facade.getLocalStorageUpdateForCopiedFitting();
-    
-    this.copiedItems=[];
+  getSelectedItemsDetails() {
+    const list = this.facade.getLocalStorageUpdateForCopiedItems();
+    this.copiedItemList = [];
     list.forEach((item) => {
-      this.pasteInfo = new PastedItemsInfo();
-      this.pasteInfo.copiedItem = item;
-      this.pasteInfo.srcSystemName = this.sourceState.selectedSystem;
-      this.pasteInfo.destSystemName = this.state.selectedSystem;
-      this.pasteInfo.category = this.state.selectedCategory;
-      this.copiedItems.push(this.pasteInfo);
+      this.copiedItemInfo = new PastedItemsInfo();
+      this.copiedItemInfo.copiedItem = item;
+      this.copiedItemInfo.srcSystemName = this.sourceState.selectedSystem;
+      this.copiedItemInfo.destSystemName = this.state.selectedSystem;
+      this.copiedItemInfo.category = this.state.selectedCategory;
+      this.copiedItemList.push(this.copiedItemInfo);
     });
-
-    }
+  }
 
   checkForDuplicateItems() {
-    debugger
-    const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItems);
-    let filteredList = duplicateItemLists.filter(item => item.isDuplicate);
+     const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
+    let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
       this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
       this.showDuplicateError.emit(duplicateItemLists);
     } else {
-     // this.replaceItems = this.facade.getReplaceFittingUpdate();
-      this.onPasteEventLogic(this.copiedItems);
+      this.onPasteEventLogic(this.copiedItemList);
     }
   }
 
@@ -388,14 +354,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.fittingsList$ = of([]);
       this.fittingsList = [];
     }
-    if (
-      event &&
-      event.key == "ExecutePasteLogic" &&
-      event.newValue === "true"
-    ) {
-      this.copiedItems = this.facade.getReplaceFittingUpdate();
-      this.onPasteEventLogic(this.copiedItems);
-      
+    if (event && event.key == GlobalConstants.CanExecutePasteLogic && event.newValue === 'true') {
+      this.copiedItemList = this.facade.getReplaceItemsUpdate();
+      this.onPasteEventLogic(this.copiedItemList);
     }
   }
 

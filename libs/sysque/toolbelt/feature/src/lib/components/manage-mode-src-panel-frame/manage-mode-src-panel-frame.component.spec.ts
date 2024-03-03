@@ -29,7 +29,7 @@ describe('ManageModePanelFrameComponent', () => {
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
       getFittings: jest.fn().mockReturnValue(of([])),
-      getLocalStorageUpdateForCopiedFitting: jest.fn().mockReturnValue([]),
+      getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -250,12 +250,12 @@ it('should update fitting list', () => {
     width: 'testWidth',    errorRodLength: 'testErrorRodLength',    errorHangerColor: 'testErrorHangerColor',    rodDiameter: 'testRodDiameter',    noOverride: false,
     itemType: 'testItemType',    isEditViewSettings: false,    isHanger: 'testIsHanger',    isSysQueConnectOn: false,    offSetType: 'testOffsetType',    bendType: 'testBendType',
     defaultFor: 'testDefaultFor',    position: 'testPosition',    specId: 'testSpecId'  };
-  component.selectedFittings=[];
-  jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedFitting').mockReturnValue([]);
+  component.selectedItems=[];
+  jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
   const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
 
-  component.updateFittingList(e);
-  expect(component.selectedFittings).toEqual([e]);
-  expect(updateLocalStorageSpy).toHaveBeenCalledWith('srcCopiedFitting', [ e]);
+  component.updateCopiedItemList(e);
+  expect(component.selectedItems).toEqual([e]);
+  expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [ e]);
 });
 });

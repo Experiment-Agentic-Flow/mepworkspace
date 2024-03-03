@@ -25,6 +25,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
     }
+    
     updateLocalStorage(key:string,value:any): void {
          this.localStorageService.updateStorage(key, value);
     }
@@ -57,7 +58,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return this.backendService.enableDisableFitting(menuItemFitting, itemName);
     }
 
-    getLocalStorageUpdateForCopiedFitting(): string[] {
-       return this.localStorageService.getStorage(GlobalConstants.CopiedFitting);
+    getLocalStorageUpdateForCopiedItems(): string[] {
+       return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
     }
 }

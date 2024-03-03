@@ -20,7 +20,7 @@ export interface ICategoryScopeFacade {
     getLocalStorageUpdateForManageDest(): void;
     enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes;
     updateLocalStorage(key:string,value:any): void
-    getLocalStorageUpdateForCopiedFitting(): string[]
+    getLocalStorageUpdateForCopiedItems(): string[]
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

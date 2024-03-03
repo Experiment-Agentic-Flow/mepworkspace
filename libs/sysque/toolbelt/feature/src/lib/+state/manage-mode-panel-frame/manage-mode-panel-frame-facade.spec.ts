@@ -16,7 +16,6 @@ import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.action
 import { selectSystemInfo } from '../tool-belt.selector';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { GlobalConstants } from '../../constants/global-constants';
-import { DuplicateItemStatus } from '../../models/duplicate-items-status';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 
 describe('ManageModePanelFrameFacade', () => {
@@ -31,6 +30,12 @@ describe('ManageModePanelFrameFacade', () => {
     },
   };
   let stateManager: SystemStateManager;
+
+  const item: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',    sizeRange: 'Test Size Range',
+  serviceColor: 'Test Service Color',    shape: 'Test Shape',    serviceType: 'Test Service Type',    leadLength: '5',    bendRadius: '2',    id: '123',    isDefault: false,    image: '',
+  isDisabled: false,    tooltipItems: [],    lengthTooltip: '10',    name: 'Test Name',    fittingType: 'Elbow',    category: 'Test Category',    unit: '',    spacing: '',    distFromFittings: '',
+  distFromCouplings: '',    distFromBeam: '',    diameter: '',    depth: '',    width: '',    errorRodLength: '',    errorHangerColor: '',    rodDiameter: '',    noOverride: false,
+  tooltipVisible: true,    itemType: '',    isEditViewSettings: false,    isHanger: '',    isSysQueConnectOn: false,    offSetType: '',    bendType: '',    specId: '',    defaultFor: '',    position: ''  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -58,11 +63,11 @@ describe('ManageModePanelFrameFacade', () => {
           saveChanges: jest.fn(),
           resetFittingMode: jest.fn(),
           resetManageMode: jest.fn(),
-          executePasteFittingAction: jest.fn(),
+          executePasteItemsAction: jest.fn(),
           CheckIfClearanceTypeMatchForBothSystems: jest.fn(),
           checkIfAlreadyExistsInDestination: jest.fn(),
-          getReplaceFittingUpdate: jest.fn(),
-          getLocalStorageUpdateForCopiedFitting: jest.fn(),
+          getReplaceItemsUpdate: jest.fn(),
+          getLocalStorageUpdateForCopiedItem: jest.fn(),
         } },
       ],
     });
@@ -350,10 +355,10 @@ describe('ManageModePanelFrameFacade', () => {
   });
 
   it('should execute paste fitting action', () => {
-    const replaceFitting: DuplicateItemStatus[] = [];
+    const replaceFitting: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequest = jest.fn();
   
-    facade.executePasteFittingAction(replaceFitting);
+    facade.executePasteItemsAction(replaceFitting);
   
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.LogicToExecuteForPasteItems, [replaceFitting]);
   });
@@ -367,23 +372,23 @@ describe('ManageModePanelFrameFacade', () => {
   });
 
   it('should check if fitting already exists in destination', () => {
-    const fitting: PastedItemsInfo = { SrcSystemName: 'sourceSystem', DestSystemName: 'DestSystem', Category: 'Sourcecategory', Items: []};
-    const fittingStatus: DuplicateItemStatus[] = [];
+    const pastedItemInfo: PastedItemsInfo[] = [{ srcSystemName: 'sourceSystem', destSystemName: 'DestSystem', category: 'Sourcecategory', copiedItem:item, isDuplicate: false, isReplace: false, isReplaceAll: false, isCancel: false }];
+    const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
 
-    const result = facade.checkForDuplicateItemsInDestination(fitting);
+    const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo);
 
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [fitting]);
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [pastedItemInfo]);
     expect(result).toEqual(fittingStatus);
   });
 
   it('should return the replaceFittingUpdate from localStorage', () => {
-    const replaceFittingUpdate: DuplicateItemStatus[] = [];
+    const replaceFittingUpdate: PastedItemsInfo[] = [];
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(replaceFittingUpdate);
   
-    const result = facade.getReplaceFittingUpdate();
+    const result = facade.getReplaceItemsUpdate();
   
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceFittingUpdate);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate);
     expect(result).toEqual(replaceFittingUpdate);
   });
 
@@ -392,9 +397,9 @@ describe('ManageModePanelFrameFacade', () => {
   
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedFittings);
   
-    const result = facade.getLocalStorageUpdateForCopiedFitting();
+    const result = facade.getLocalStorageUpdateForCopiedItem();
   
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedFitting);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems);
     expect(result).toEqual(expectedFittings);
   });
 });

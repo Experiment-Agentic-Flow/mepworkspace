@@ -270,11 +270,12 @@ export class GlobalConstants {
 
     //keys for copy fittings
 
-    public static CopiedFitting : string="copiedFitting";
-    public static DuplicateFittingUpdate: string = "duplicateFittingUpdate";
-    public static ReplaceFittingUpdate: string = "replaceFittingUpdate";
-    public static SrcCopiedFitting: string ="srcCopiedFitting";
+    public static CopiedItems : string="copiedItems";
+    public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
+    public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
+    public static SrcCopiedItems: string ="srcCopiedItems";
     public static IsCustomContent: string = "IsCustomContent";
+    public static CanExecutePasteLogic: string = "CanExecutePasteLogic";
     
     
     //Keys for messages

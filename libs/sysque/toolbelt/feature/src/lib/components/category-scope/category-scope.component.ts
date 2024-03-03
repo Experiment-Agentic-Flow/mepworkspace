@@ -29,7 +29,7 @@ export class CategoryScopeComponent {
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
   @Input() key: string;
-  @Output() fittingListChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
   windowName: string;
   fittings: Item[];
   defaultItems: any;
@@ -53,7 +53,7 @@ export class CategoryScopeComponent {
   // because will be used in the clearTimeout-browser-function
   tooltipTimeout: any;
   showTooltip: boolean = true;
-  copiedFitting: string[] = [];
+  copiedItems: string[] = [];
 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
 
@@ -142,7 +142,7 @@ export class CategoryScopeComponent {
       case GlobalConstants.Copy:
         {
           this.setStyle(GlobalConstants.Copy, item);
-          this.fittingListChanged.emit(item);
+          this.copiedItemListChanged.emit(item);
         }
         break;
     }
@@ -172,34 +172,34 @@ export class CategoryScopeComponent {
   }
 
   setStyle(value: string, item: Item) {
-    this.copiedFitting = this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
+    this.copiedItems = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
     const img = document.getElementById('s_' + item.displayPosition + '-src');
     const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
     if (value == GlobalConstants.Copy) {
-      this.copiedFitting.push('s_' + item.displayPosition);
+      this.copiedItems.push('s_' + item.displayPosition);
       img.style.opacity = '0.5';
       img.style.border = '2px solid rgba(0, 0, 0, 0.22)';
       divElement.style.backgroundColor = '#f3f3f3';
     }
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedFitting, this.copiedFitting);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, this.copiedItems);
   }
 
   resetStyle(item: Item, cancel: boolean) {
-    const fitting = this.categoryFacade.getLocalStorageUpdateForCopiedFitting();
+    const copieditems = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
     if (cancel) {
-      this.cancelClick(fitting, item);
+      this.cancelClick(copieditems, item);
       } else {
-      this.replaceItem(fitting);
+      this.replaceItem(copieditems);
     }
   }
 
-   replaceItem(fitting: string[]) {
-    fitting.forEach((element) => {
+   replaceItem(copieditems: string[]) {
+    copieditems.forEach((element) => {
       const img = document.getElementById(element + '-src');
       const divElement = document.getElementById(element + '-src-d');
       this.setImgStyle(img, divElement);
     });
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedFitting, []);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, []);
   }
 
    setImgStyle(img: HTMLElement, divElement: HTMLElement) {
@@ -208,10 +208,10 @@ export class CategoryScopeComponent {
     img.style.opacity = 'unset';
   }
 
-   cancelClick(fitting: string[], item: Item) {
-    const fIndex = fitting.findIndex((element) => element === 's_' + item.displayPosition);
-    fitting.splice(fIndex, 1);
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedFitting, fitting);
+   cancelClick(copieditems: string[], item: Item) {
+    const fIndex = copieditems.findIndex((element) => element === 's_' + item.displayPosition);
+    copieditems.splice(fIndex, 1);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, copieditems);
     const img = document.getElementById('s_' + item.displayPosition + '-src');
     const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
     this.setImgStyle(img, divElement);
