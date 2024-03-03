@@ -30,9 +30,26 @@ export class RecommendedItemsContentProvider implements ContentProvider {
                 gridOptions: createGridOptions({
                   columns: this.getGridColumns(),
                 }),
-                //Still to implement
-                beginYourSearchTextTitle: "",
-                beginYourSearchTextMessage: ""
+                beginYourSearchTextTitle: this.translocoService.translate(
+                  `${featureScopeName}.recommendedItems.beginYourSearchTextTitle`
+                ),
+                beginYourSearchTextMessage: this.translocoService.translate(
+                  `${featureScopeName}.recommendedItems.beginYourSearchTextMessage`
+                ),
+                enableNothingToSearchForImage: true,
+                nothingToSearchForTextTitle: this.translocoService.translate(
+                  `${featureScopeName}.recommendedItems.nothingToSearchForTextTitle`
+                ),
+                nothingToSearchForTextMessage: this.translocoService.translate(
+                  `${featureScopeName}.recommendedItems.nothingToSearchForTextMessage`
+                ),
+                enableSelectedItemHasNoResultsImage: true,
+                selectedItemHasNoResultsTextTitle: this.translocoService.translate(
+                  `${featureScopeName}.recommendedItems.selectedItemHasNoResultsTextTitle`
+                ),
+                selectedItemHasNoResultsTextMessage: this.translocoService.translate(
+                  `${featureScopeName}.recommendedItems.selectedItemHasNoResultsTextMessage`
+                ),                
               },
             },
           },

@@ -1,7 +1,7 @@
 import { EventEmitter } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content/unified-search/data-access';
+import { SearchFacade, SearchFilterCategory, SearchFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective, MockService } from 'ng-mocks';
@@ -28,6 +28,8 @@ describe('ResultsPanelComponent', () => {
       enableColumnFilter: false,
       enableMultiSelect: false,
       showBeginYourSearchImage: true,
+      showNothingToSearchForImage: false,
+      showSelectedItemHasNoResultsImage: false
     };
 
     const componentCreatorServiceStub = MockService(ComponentCreatorService, {
@@ -51,12 +53,19 @@ describe('ResultsPanelComponent', () => {
       updatePageSize() {},
     });
 
+    const searchFilterFacadeStub = MockService(SearchFilterFacade, {
+      filterCategories$: EMPTY,
+      isLoadingfilters$: EMPTY,
+      selectedFilterCategories$: EMPTY
+    });    
+
     TestBed.configureTestingModule({
       declarations: [ResultsPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
-        { provide: SearchFacade, useFactory: () => searchFacadeStub },
+        { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
+        { provide: SearchFacade, useFactory: () => searchFacadeStub },        
       ],
     }).compileComponents();
   }));
@@ -620,6 +629,151 @@ describe('ResultsPanelComponent', () => {
       selectedSearchResultsSubject.next([{ id: '1' }, { id: '2' }]);
 
       expect(resultsComponentMock.selectedItems).toEqual([{ id: '1' }]);
+    });
+  });
+
+  describe('Results Component, searchResults$ sets showSelectedItemHasNoResultsImage', () => {
+    const testCases: { searchResults: { id: '1'}[]; filterCategoryHasBeenSelected: boolean, showSelectedItemHasNoResultsImage: boolean }[] = [
+      { 
+        searchResults: undefined, 
+        filterCategoryHasBeenSelected: false,
+        showSelectedItemHasNoResultsImage: false
+      },
+      { 
+        searchResults: undefined, 
+        filterCategoryHasBeenSelected: true,
+        showSelectedItemHasNoResultsImage: true 
+      },
+      { 
+        searchResults: [], 
+        filterCategoryHasBeenSelected: true,
+        showSelectedItemHasNoResultsImage: true 
+      },
+      { 
+        searchResults: [ { id: '1'}], 
+        filterCategoryHasBeenSelected: true,
+        showSelectedItemHasNoResultsImage: false 
+      },
+    ];
+    
+    testCases.forEach(testCase => {
+      it('should set showSelectedItemHasNoResultsImage', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{
+          id: '1',
+          searchAdapter: { paginationMode: 'client' },
+        });
+
+        const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+        searchFacade.searchResults$ = of(testCase.searchResults);
+        searchFacade.pageNumber$ = of(1);
+        searchFacade.totalResultsCount$ = of(1);
+
+        resultsComponentMock.showSelectedItemHasNoResultsImage = false;
+
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        fixture.componentInstance.filterCategoryHasBeenSelected = testCase.filterCategoryHasBeenSelected;
+        
+        fixture.detectChanges();
+
+        expect(resultsComponentMock.showSelectedItemHasNoResultsImage).toBe(testCase.showSelectedItemHasNoResultsImage);
+      });
+    });
+  });
+
+  describe('Results Component, searchFilterFacade: filterCategories$ and isLoadingfilters$ sets showNothingToSearchForImage', () => {
+    const testCases: { filterCategories: SearchFilterCategory[], isLoading: boolean, showNothingToSearchForImage: boolean }[] = [
+      { 
+        filterCategories: undefined, 
+        isLoading: false,
+        showNothingToSearchForImage: false
+      },
+      { 
+        filterCategories: [], 
+        isLoading: false,
+        showNothingToSearchForImage: true 
+      },
+      { 
+        filterCategories: [], 
+        isLoading: true,
+        showNothingToSearchForImage: false 
+      },
+      { 
+        filterCategories: [ { id: '1'} as SearchFilterCategory], 
+        isLoading: false,
+        showNothingToSearchForImage: false 
+      },
+    ];
+    
+    testCases.forEach(testCase => {
+      it('should set setShowNothingToSearchForImage', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+  
+        const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+        searchFacade.searchResults$ = of([]);
+  
+        const searchFilterFacade = TestBed.inject(SearchFilterFacade) as SearchFilterFacade;
+        searchFilterFacade.filterCategories$ = of(testCase.filterCategories);
+        searchFilterFacade.isLoadingfilters$ = of(testCase.isLoading);
+  
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+  
+        componentCreatorService.loadComponent = () => of(resultsComponentMock);
+  
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        resultsComponentMock.showNothingToSearchForImage = false;
+        
+        fixture.detectChanges();
+        expect(resultsComponentMock.showNothingToSearchForImage).toBe(testCase.showNothingToSearchForImage);
+      });
+    });
+  });
+
+  describe('searchFilterFacade: selectedFilterCategories$ sets filterCategoryHasBeenSelected', () => {
+    const testCases: { selectedFilterCategories: SearchFilterCategory[], filterCategoryHasBeenSelected: boolean }[] = [
+      { 
+        selectedFilterCategories: undefined, 
+        filterCategoryHasBeenSelected: false
+      },
+      { 
+        selectedFilterCategories: [], 
+        filterCategoryHasBeenSelected: false 
+      },
+      { 
+        selectedFilterCategories: [ { hasChildren: true } as SearchFilterCategory], 
+        filterCategoryHasBeenSelected: false 
+      },
+      { 
+        selectedFilterCategories: [ { hasChildren: false } as SearchFilterCategory], 
+        filterCategoryHasBeenSelected: true 
+      },      
+    ];
+
+    testCases.forEach(testCase => {
+      it('should set filterCategoryHasBeenSelected', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+  
+        const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+        searchFacade.searchResults$ = of([]);
+  
+        const searchFilterFacade = TestBed.inject(SearchFilterFacade) as SearchFilterFacade;
+        searchFilterFacade.selectedFilterCategories$ = of(testCase.selectedFilterCategories);
+  
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+  
+        componentCreatorService.loadComponent = () => of(resultsComponentMock);
+  
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        fixture.componentInstance.filterCategoryHasBeenSelected = false;
+        
+        fixture.detectChanges();
+        expect(fixture.componentInstance.filterCategoryHasBeenSelected).toBe(testCase.filterCategoryHasBeenSelected);
+      });
     });
   });
 });

@@ -1,7 +1,7 @@
 <div id="resultsView">
-  <mep-grid [hidden]="showBeginYourSearchImage" #mepGrid [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid [hidden]="showBeginYourSearchImage || (config?.enableNothingToSearchForImage && showNothingToSearchForImage) || (config?.enableSelectedItemHasNoResultsImage && showSelectedItemHasNoResultsImage)" #mepGrid [gridOptions]="gridOptions"></mep-grid>
 
-  <div id="beginYourSearch" [hidden]="!showBeginYourSearchImage">
+  <div id="beginYourSearch" [hidden]="!showBeginYourSearchImage || (config?.enableNothingToSearchForImage && showNothingToSearchForImage) || (config?.enableSelectedItemHasNoResultsImage && showSelectedItemHasNoResultsImage)">
     <div class="begin-your-search">
       <mep-begin-your-search
         [title]="
@@ -15,4 +15,33 @@
       ></mep-begin-your-search>
     </div>
   </div>
+  <div *ngIf="config?.enableNothingToSearchForImage" id="nothingToSearchFor" [hidden]="!showNothingToSearchForImage || showBeginYourSearchImage || showSelectedItemHasNoResultsImage">
+    <div class="nothing-to-search-for">
+      <mep-nothing-to-search-for
+        [title]="
+          config.nothingToSearchForTextTitle ||
+          ('contentSearch.defaultComponents.searchResults.nothingToSearchFor.title' | transloco)
+        "
+        [message]="
+          config.nothingToSearchForTextMessage ||
+          ('contentSearch.defaultComponents.searchResults.nothingToSearchFor.message' | transloco)
+        "
+      ></mep-nothing-to-search-for>
+    </div>
+  </div>
+  <div *ngIf="config?.enableSelectedItemHasNoResultsImage" id="selectedItemHasNoResults" [hidden]="!showSelectedItemHasNoResultsImage || showBeginYourSearchImage || showNothingToSearchForImage">
+    <div class="selected-item-has-no-results">
+      <mep-selected-item-has-no-results
+        [title]="
+          config.selectedItemHasNoResultsTextTitle ||
+          ('contentSearch.defaultComponents.searchResults.selectedItemHasNoResults.title' | transloco)
+        "
+        [message]="
+          config.selectedItemHasNoResultsTextMessage ||
+          ('contentSearch.defaultComponents.searchResults.selectedItemHasNoResults.message' | transloco)
+        "
+      ></mep-selected-item-has-no-results>
+    </div>
+  </div>  
+
 </div>
