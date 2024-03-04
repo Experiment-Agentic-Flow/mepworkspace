@@ -23,6 +23,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private NavigationMenuPage _navigationMenuPage;
     private List<EstimateLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CloseoutData.json"));
     private int index = 1;
+    private int deleteIndex = 2;
 
     public RentalEquipmentSteps(ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage)
     {
@@ -80,7 +81,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Then(@"the footer should show the new edited total price")]
     public void ThenTheFooterShouldShowTheNewEditedTotalPrice()
     {
-      _waitHelper.PowerNap("mediumS");
+      _waitHelper.PowerNap("medium");
       Assert.Equal(closeoutDataList[2].EquipCostInFooter, _rentalEquipmentPage.ReturnInitialCostInFooter());
       Assert.Equal(closeoutDataList[2].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
     }
@@ -105,14 +106,14 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void WhenTheEstimatorClicksTheDeleteIconForAnItem()
     {
       WhenTheEstimatorAddsANewRentalEquipment();
-      _rentalEquipmentPage.DeleteEquipmentRow(2);
+      _rentalEquipmentPage.DeleteEquipmentRow(deleteIndex);
       _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator clicks view text within the Rental Equipment section")]
     public void WhenTheEstimatorClicksViewTextWithinTheRentalEquipmentSection()
     {
-      _rentalEquipmentPage.ClickViewlinkinRentalEquipment(0);
+      _rentalEquipmentPage.ClickViewlinkinRentalEquipment();
     }
 
     [When(@"the estimator edits an item within the grid")]

@@ -35,7 +35,7 @@ namespace hcui_e2e.Pages.Closeout
 
     public void ClickRateType() => ActionsHelper.Click(_byRateType);
 
-    public void ClickViewlinkinRentalEquipment(int index) => ActionsHelper.Click(_byRentalEquipmentviewLink,index);
+    public void ClickViewlinkinRentalEquipment() => ActionsHelper.Click(_byRentalEquipmentviewLink);
 
     public void DeleteEquipmentRow(int index) => ActionsHelper.Click(_byDeleteEquipmentButton,index);
 
