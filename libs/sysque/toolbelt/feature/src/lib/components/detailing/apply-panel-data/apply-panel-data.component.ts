@@ -49,10 +49,10 @@ export class ApplyPanelDataComponent implements OnInit {
   projectIndex: number = 0;
   panelIndex: number = 0;
   componentAlertTitle: string = '';
-  msgcontent: string = '';
-  isShoiwWindow: boolean = false;
+  msgContent: string = '';
+  isShowWindow: boolean = false;
   selectedItem: SelectedPanelDataItems;
-  selectedCircuit: CircuitList[] = [];
+  selectedCircuits: CircuitList[] = [];
   warningMessage: string;
   alertType: string;
   showDismissBtn: boolean = true;
@@ -109,8 +109,8 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private handleShowWindow(): void {
-    if (!this.isShoiwWindow) {
-      this.isShoiwWindow = this.toolbeltFacade.showWindow();
+    if (!this.isShowWindow) {
+      this.isShowWindow = this.toolbeltFacade.showWindow();
     }
   }
 
@@ -297,7 +297,7 @@ export class ApplyPanelDataComponent implements OnInit {
   private populateSelectedCircuits() {
     this.circuitCheck.forEach((circuit) => {
       circuit = circuit.trim();
-      this.selectedCircuit.push({ circuitName: circuit, isSelected: true });
+      this.selectedCircuits.push({ circuitName: circuit, isSelected: true });
     });
   }
 
@@ -305,12 +305,12 @@ export class ApplyPanelDataComponent implements OnInit {
     this.selectedItem = {
       selectedProjectName: this.project,
       selectedPanelName: this.panel,
-      selectedCircuitLists: this.selectedCircuit,
+      selectedCircuitLists: this.selectedCircuits,
     };
   }
 
   private applyPanelData() {
-    if(this.selectedCircuit.length > 0)
+    if(this.selectedCircuits.length > 0)
     {
     this.panelDataFacade.applyPanelData(this.selectedItem);
     }
@@ -338,16 +338,16 @@ export class ApplyPanelDataComponent implements OnInit {
     switch (JSON.parse(response)) {
       case PanelCircuitDataReturnCodes.NoSelection:
         this.componentAlertTitle = 'Structure Selection Required...';
-        this.msgcontent = 'Please Select Some Structure.';
+        this.msgContent = 'Please Select Some Structure.';
         break;
       case PanelCircuitDataReturnCodes.SelectionMismatch:
         this.componentAlertTitle = 'Selection Mismatch...';
-        this.msgcontent = 'Please Select Conduits..and Try Again.';
+        this.msgContent = 'Please Select Conduits..and Try Again.';
         break;
       default:
         break;
     }
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
-    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, this.msgcontent);
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, this.msgContent);
   }
 }
