@@ -1,7 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import { error } from 'jquery';
 
 @Component({
   selector: 'mep-content-list-container',
@@ -16,7 +15,7 @@ export class ContentListContainerComponent implements OnInit {
 
   ngOnInit() {
     if (!this.options) {
-      throw error('content list options have not been provided');
+      throw new Error('Content list options have not been provided');
     }
     this.scopeService.setScope(this.options.scope);
   }
