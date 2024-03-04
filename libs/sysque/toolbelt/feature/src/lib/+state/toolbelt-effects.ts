@@ -8,7 +8,7 @@ import {
   InitializeRootPath, InitializeRootPathSuccess, initializeProjectListSuccess, initializeProjectList, initializeWireFillList, initializeWireFillListSuccess,
   getProcessFittingStatus, getProcessFittingStatusSuccess, checkPanelSystem, checkPanelSystemSuccess, InitializePanelList, InitializePanelListSuccess,
   getDockableCircuitListSuccess, getDockableCircuitList, updateIsClearance,
-  updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues,
+  updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues, GetProjectsListSuccess,
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
@@ -37,6 +37,17 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .InitializeSystemInfo()
           .pipe(map((data) => InitializeSystemInfoSuccess({ systemInfo: data })))
+      )
+    );
+  });
+
+  GetProjectsList$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(getFittingsListAction),
+      concatMap(() =>
+        this.backendService
+          .getProjectsList()
+          .pipe(map((data) => GetProjectsListSuccess({ projectList: data })))
       )
     );
   });

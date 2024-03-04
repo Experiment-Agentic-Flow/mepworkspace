@@ -19,7 +19,7 @@ import {
   UpdateSystemInfo, InitializeRootPath, initializeProjectList, initializeProjectListSuccess, initializeWireFillList, initializeWireFillListSuccess,
   getProcessFittingStatus, getProcessFittingStatusSuccess, InitializePanelList, InitializePanelListSuccess,
   getDockableCircuitList, getDockableCircuitListSuccess,  updateIsHangerNeeded,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetHangerAndClearanceValues, GetHangerAndClearanceValuesSuccess,
+  updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetHangerAndClearanceValues, GetHangerAndClearanceValuesSuccess, GetProjectsList, GetProjectsListSuccess,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
@@ -54,6 +54,15 @@ describe('ToolbeltEffects', () => {
         id: 'test',
         inVisibility: 'test',
       },
+    ])
+  );
+
+  backendService.getProjectsList = jest.fn(() => 
+    of([
+      {
+        project_Name: 'test',
+        id : 1
+      }
     ])
   );
 
@@ -272,6 +281,15 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'InitializeSystemInfo');
     effects.InitializeSystemInfo$.subscribe((res) => {
       expect(res).toEqual(InitializeSystemInfoSuccess({ systemInfo: res.systemInfo }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should populate project list', () => {
+    actions$ = of(GetProjectsList);
+    const spy = jest.spyOn(backendService, 'getProjectsList');
+    effects.GetProjectsList$.subscribe((res) => {
+      expect(res).toEqual(GetProjectsListSuccess ({ projectList: res.projectList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

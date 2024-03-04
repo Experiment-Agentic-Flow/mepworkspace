@@ -7,7 +7,7 @@ import {
   setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
   UpdateRootPathSuccess, InitializeRootPathSuccess, updateOnlyFittingSuccess, initializeProjectListSuccess, initializeWireFillListSuccess,
   getProcessFittingStatusSuccess, checkPanelSystemSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, GetHangerAndClearanceValuesSuccess,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess,
+  updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess, GetProjectsListSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -17,6 +17,7 @@ import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reduce
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BooleanObject } from '../models/boolean-object';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { ProjectList } from '../models/paneldata-info';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -287,5 +288,17 @@ describe('ToolBelt Reducer', () => {
     const action = CheckInvalidShortcutsSuccess({ invalidShortcut });
     const result = toolbeltReducer(initialState, action);
     expect(result.invalidShortcut).toEqual(invalidShortcut);
+  });
+
+  it('should handle GetProjectsListSuccess', () => {
+    const projectList: ProjectList[] = [
+      {
+        project_Name: '',
+        id: 1,
+      },
+    ];
+    const action = GetProjectsListSuccess({ projectList: projectList });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.projects).toEqual(projectList);
   });
 });

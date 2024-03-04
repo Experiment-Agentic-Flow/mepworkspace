@@ -3,7 +3,7 @@ import {  InitializeHangerSpecificationsSuccess,  InitializeRootPathSuccess,  In
   ShowSysquePopupAction,  UpdateSystemInfoSuccess,  UpdateRootPathSuccess,  getCategoryListActionSuccess,  getFittingsListActionSuccess,
   setAddFittingModeAction,  setManageModeAction,  initializeProjectListSuccess,  initializeWireFillListSuccess,  getProcessFittingStatusSuccess,
   checkPanelSystemSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  GetHangerAndClearanceValuesSuccess,  updateIsClearanceSuccess,
-  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess,} from './toolbelt.actions';
+  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess, GetProjectsListSuccess,} from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
@@ -15,6 +15,8 @@ import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
 import { GlobalConstants } from '../constants/global-constants';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { ProjectList } from '../models/paneldata-info';
+import { state } from '@angular/animations';
 export const toolBeltFeatureKey = 'ToolBelt';
 
 export interface ToolBeltState {
@@ -46,6 +48,7 @@ export interface ToolBeltState {
   updatedIsOnlyFitting: BooleanObject;
   updated: BooleanObject;
   invalidShortcut: ElectricalSettingsReturnCodes;
+  projects: ProjectList[];
 }
 
 export const initialState: ToolBeltState = {
@@ -75,7 +78,8 @@ export const initialState: ToolBeltState = {
   isClearanceUpdated: { value: false } as BooleanObject,
   updatedIsOnlyFitting: { value: false } as BooleanObject,
   updated: { value: false } as BooleanObject,
-  invalidShortcut: ElectricalSettingsReturnCodes.Success
+  invalidShortcut: ElectricalSettingsReturnCodes.Success,
+  projects: [],
 };
 
 export const toolbeltReducer = createReducer(
@@ -198,4 +202,9 @@ export const toolbeltReducer = createReducer(
     ...state,
     invalidShortcut: action.invalidShortcut
   })),
+
+  on(GetProjectsListSuccess, (state, action) => ({
+    ...state,
+    projects: action.projectList
+  }))
 );

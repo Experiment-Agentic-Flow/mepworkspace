@@ -93,8 +93,7 @@ export class AddNewSpecificationComponent implements OnInit {
             case AddProjectReturnCodes.Success:
             {
                 this.showAlert(GlobalConstants.PROJECT_ADDED_SUCCESSFULLY, AlertType.Success);
-                localStorage.removeItem(GlobalConstants.ADD_NEW_PROJECT_SUCCESS);
-                localStorage.setItem(GlobalConstants.ADD_NEW_PROJECT_SUCCESS, 'true');
+                this.notifyForUpdateSystemList();
                 setTimeout(() => this.closeWindow(), 4000);
                 break;
             }
@@ -119,5 +118,12 @@ export class AddNewSpecificationComponent implements OnInit {
                 break;
             }
         }
+    }
+
+    notifyForUpdateSystemList() {
+        if(this.componentTitle == 'Add Project'){
+            localStorage.removeItem(GlobalConstants.PROJECT_CREATION_SUCCESS) ;
+            localStorage.setItem(GlobalConstants.PROJECT_CREATION_SUCCESS, 'true')
+        }  
     }
 }

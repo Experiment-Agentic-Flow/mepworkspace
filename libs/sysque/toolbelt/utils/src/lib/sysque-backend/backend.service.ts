@@ -176,9 +176,9 @@ export class BackendService {
     return of(result as ElectricalSettingsReturnCodes);
   }
 
-  getProjectsList(): ProjectList[]{
+  getProjectsList(): Observable<ProjectList[]>{
     const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectsList);
-    return result as ProjectList[];
+    return of(result as ProjectList[]);
   }
 
   addProject(isRename: boolean, newProjectName: string, oldName?: string): AddProjectReturnCodes{
