@@ -3,7 +3,7 @@
  */
 
 import { SysquePopupConfig } from "../models/sysque-popup-config";
-import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator,PanelDataDialogCreator, ConfigurationLocationDialogCreator, PlaceCouplingDialogCreator, ConvertSystemDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, AddFittingsDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddFamilyInformationDialogCreator, AddFamilyInformationWithDiagramDialogCreator} from "./popup-dialog.creator";
+import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator,PanelDataDialogCreator, ConfigurationLocationDialogCreator, PlaceCouplingDialogCreator, ConvertSystemDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, AddFittingsDialogCreator, ElectricalSettingsDialogCreator, AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddFamilyInformationDialogCreator, AddFamilyInformationWithDiagramDialogCreator, SystemManagerDialogCreator} from "./popup-dialog.creator";
 
 import { PopupDialog } from "./popup-dialog.interface";
 import { GlobalConstants } from "../constants/global-constants";
@@ -28,6 +28,7 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
         case GlobalConstants.SPECIFICATION_SETTINGS_DIALOG: return create(new SpecificationSettingsDialogCreator(), sysquePopupConfig);
         case GlobalConstants.ADD_FAMILY_INFORMATION_DIALOG: return create(new AddFamilyInformationDialogCreator(), sysquePopupConfig);
         case GlobalConstants.ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG: return create(new AddFamilyInformationWithDiagramDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.SYSTEM_MANAGER_DIALOG: return create(new SystemManagerDialogCreator(), sysquePopupConfig);
 
         default: return null;
     }
