@@ -16,6 +16,7 @@ import {
   FavoritesContentProvider,
   ItemLibraryContentProvider,
   RecommendedItemsContentProvider,
+  WorkbenchAssembliesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesMechanicalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
@@ -72,7 +73,8 @@ export class ContentProviderFactory {
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade,
     private recommendedItemsContentProvider: RecommendedItemsContentProvider,
-    private assembliesContentProvider: AssembliesContentProvider
+    private assembliesContentProvider: AssembliesContentProvider,
+    private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
     this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
@@ -99,17 +101,30 @@ export class ContentProviderFactory {
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
+      this.licenseFacade.license$.pipe(
+        filter((license) => !!license),
+        map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)
+      ),
       this.licenseFacade.featureDevFavouritesNewUX$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([customerRegion, isRootFoldersLoaded, selectedEstimate, isFavoritesNewUXEnabled]) => {
-        return this.getAssembliesContentProviders(
+      map(
+        ([
           customerRegion,
           isRootFoldersLoaded,
-          selectedEstimate.industry,
-          isFavoritesNewUXEnabled
-        );
-      })
+          selectedEstimate,
+          isWorkbenchAssembliesEnabled,
+          isFavoritesNewUXEnabled,
+        ]) => {
+          return this.getAssembliesContentProviders(
+            customerRegion,
+            isRootFoldersLoaded,
+            selectedEstimate.industry,
+            isWorkbenchAssembliesEnabled,
+            isFavoritesNewUXEnabled
+          );
+        }
+      )
     );
 
     this.takeoffAssemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
@@ -210,6 +225,7 @@ export class ContentProviderFactory {
     customerRegion: string,
     isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
+    isWorkbenchAssembliesEnabled: boolean,
     isFavoritesNewUXEnabled: boolean
   ) {
     const contentProviders: ContentProvider[] = [];
@@ -234,19 +250,28 @@ export class ContentProviderFactory {
       }
     }
 
-    if (
-      isRootFoldersLoaded &&
-      this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
-        estimateIndustry,
-      ])
-    ) {
-      if (estimateIndustry === DiscriminatorIndustry.Electrical) {
-        contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
-      }
-      if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
-        contentProviders.push(this.workbenchAssembliesMechanicalContentProvider);
+    if (isWorkbenchAssembliesEnabled) {
+      if (isFavoritesNewUXEnabled) {
+        contentProviders.push(this.workbenchAssembliesContentProvider);
+      } else {
+        if (
+          isRootFoldersLoaded &&
+          this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+            regionsIndustries,
+            customerRegion,
+            [estimateIndustry]
+          )
+        ) {
+          if (estimateIndustry === DiscriminatorIndustry.Electrical) {
+            contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
+          }
+          if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
+            contentProviders.push(this.workbenchAssembliesMechanicalContentProvider);
+          }
+        }
       }
     }
+
     return contentProviders;
   }
 

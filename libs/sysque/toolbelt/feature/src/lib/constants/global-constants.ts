@@ -20,6 +20,9 @@ export class GlobalConstants {
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
     public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Setting";
+    public static ADD_FAMILY_INFORMATION_DIALOG: string = "Add Family Information";
+    public static ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG: string = "Add Family Information With Diagram";
+    public static SYSTEM_MANAGER_DIALOG: string = "System Manager";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
 
     //local storage keys
@@ -34,9 +37,10 @@ export class GlobalConstants {
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
-    public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
-    public static DOCKABLE_CIRCUIT: string =  'dockableCircuit'
+    public static PANEL_DATA_RESPONSE: string = 'applyPanelDataResponse';
+    public static DOCKABLE_CIRCUIT: string = 'dockableCircuit';
     public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
+    public static CONFIGURATION_LOCATION: string = 'configurationLocation';
     public static PROJECT_CREATION_SUCCESS: string = "addNewProjectSuccess";
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
@@ -228,6 +232,7 @@ export class GlobalConstants {
     public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
     public static EnableDisableFitting: string = 'EnableDisableFitting'
     public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
+    public static GetConfigurationLocation: string = 'GetConfigurationLocationPath'
     public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
     public static OnApplyShortcutsClick: string = 'OnApplyShortcutsClick'
     public static LoadSystemModifiersKeys: string = 'LoadSystemModifiersKeys'
@@ -301,5 +306,8 @@ export const dialogMap = new Map<string, string>([
     ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG],
     ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
     ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
+    ["add-family-information-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_DIALOG],
+    ["add-family-information-with-diagram-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG],
+    ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
     ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG]
 ])

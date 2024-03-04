@@ -21,10 +21,11 @@ namespace sxui_e2e.Helper
     private OrderDetailPage _orderDetailPage;
     private OrderFieldsData _orderFieldsDataEdits;
     private Spinners _spinner;
+    private Toast _toast;
     private WaitHelper _waitHelper;
 
     public OrderHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, BOMListPage bOMListPage, MyQuotesOrdersPage myQuotesOrdersPage, NavigationPanelPage navigationPanelPage,
-                      OrderDetailPage orderDetailPage, ProjectDetailsPage projectDetailPage, Spinners spinner, WaitHelper waitHelper)
+                      OrderDetailPage orderDetailPage, ProjectDetailsPage projectDetailPage, Spinners spinner, WaitHelper waitHelper, Toast toast)
     {
       _navigationPanelPage = navigationPanelPage;
       _bOMDetailPage = bOMDetailPage;
@@ -36,6 +37,7 @@ namespace sxui_e2e.Helper
       _orderFieldsData = _orderFieldsDataAll[0];
       _orderFieldsDataEdits = _orderFieldsDataAll[1];
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
+      _toast = toast;
     }
 
     public void AssertOrderDetails(bool edit = false)
@@ -198,8 +200,8 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickSaveButton();
       _spinner.WaitForBigBlueSpinnerToBeVisible();
-      _orderDetailPage.WaitUntilToastVisible();
-      _orderDetailPage.WaitUntilToastInvisible();
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
       GoToOrders();
     }
 
@@ -216,7 +218,8 @@ namespace sxui_e2e.Helper
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _orderDetailPage.WaitUntilToastVisible();
+      _toast.WaitForToastSuccessToBeVisible();
+      _orderDetailPage.WaitUntilSendOrderToastSuccessVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessInVisible();
     }
   }

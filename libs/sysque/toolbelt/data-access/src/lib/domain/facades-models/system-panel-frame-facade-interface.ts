@@ -71,6 +71,8 @@ export interface ISystemPanelFrameFacade {
   downloadUnreferencedFamilies(systemName: string): boolean;
 
   checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
+
+  getConfigurationLocation(): void;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(
