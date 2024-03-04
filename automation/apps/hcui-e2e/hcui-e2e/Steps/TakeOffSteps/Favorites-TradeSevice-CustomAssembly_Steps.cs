@@ -74,6 +74,20 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
 
+      _estimateAssembliesHelper.AddFavoriteToEstimateAssemblies();
+
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(length_Assembly, quantity, true);
+    }
+
+    [When(@"the estimator takeoff after adding a length based new Favorites item to a Length only assembly")]
+    public void WhenTheEstimatorTakeoffAfterAddingALengthBasedNewFavoritesItemToALengthOnlyAssembly()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+
+      _assembliesHelper.CommonStepsToSearchForAssemblies(length_Assembly.Source, length_Assembly.SearchString);
+
+      _assembliesHelper.CommonStepsBeforeTakeoffAssembly();
+
       _estimateAssembliesHelper.AddFavoriteToEstimateAssemblies(newFavoritesIndex);
 
       _estimateAssembliesHelper.TakeoffEstimateAssemblies(length_Assembly, quantity, true);
