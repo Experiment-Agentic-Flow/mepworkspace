@@ -34,6 +34,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   }
 
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
+    debugger;
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 

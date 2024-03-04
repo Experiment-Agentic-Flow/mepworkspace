@@ -120,12 +120,7 @@ export class ApplyPanelDataComponent implements OnInit {
         return;
       }
       const response = JSON.parse(event.newValue);
-      if (response == PanelCircuitDataReturnCodes.Error) {
-        this.showSysqueAlert(
-         GlobalConstants.InternetConnectionError,
-          AlertType.Error
-        );
-      } else if (response == PanelCircuitDataReturnCodes.NoSelection) {
+      if (response == PanelCircuitDataReturnCodes.NoSelection) {
         this.showSysqueAlert(GlobalConstants.SelectFittingToApply, AlertType.Warning);
       }
       else if (response == PanelCircuitDataReturnCodes.Success) {

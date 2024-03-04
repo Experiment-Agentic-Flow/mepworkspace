@@ -485,7 +485,7 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.checkForDuplicateItems();
 
-    expect(component.warningMsg).toBe("'Test Name'is already exists, do you want to replace?");
+    expect(component.warningMsg).toBe("'Test Name'already exists. Do you want to replace?");
     expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
   });
 
