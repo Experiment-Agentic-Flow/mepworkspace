@@ -9,7 +9,7 @@ import {
   getProcessFittingStatus, getProcessFittingStatusSuccess, checkPanelSystem, checkPanelSystemSuccess, InitializePanelList, InitializePanelListSuccess,
   getDockableCircuitListSuccess, getDockableCircuitList, updateIsClearance, updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, 
   updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues, 
-  GetConfigurationLocation, GetConfigurationLocationSuccess, GetProjectsListSuccess,
+  GetConfigurationLocation, GetConfigurationLocationSuccess, GetProjectsListSuccess, onAddProjectClickActionSuccess, onAddProjectClickAction,
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
@@ -82,6 +82,17 @@ export class ToolbeltEffects {
         this.backendService
           .sendPopupRouting(action.route, action.width, action.height)
           .pipe(map((data) => data && sendPopupRoutingActionSuccess({ response: data })))
+      )
+    );
+  });
+
+  OnAddProjectClickAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(onAddProjectClickAction),
+      concatMap((action) =>
+        this.backendService
+          .onAddProjectClick(action.width, action.height)
+          .pipe(map((data) => data && onAddProjectClickActionSuccess({ response: data })))
       )
     );
   });

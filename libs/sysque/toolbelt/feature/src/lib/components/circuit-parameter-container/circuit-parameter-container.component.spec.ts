@@ -16,7 +16,7 @@ describe('CircuitParameterContainerComponent', () => {
   specFacade.closeWindow = jest.fn().mockReturnValue(of(true));
   specFacade.windowResize = jest.fn();
   specFacade.showWindow = jest.fn();
-  specFacade.sendPopupRoutingAction = jest.fn();
+  specFacade.onAddProjectClick = jest.fn();
   specFacade.getProjectsList = jest.fn().mockReturnValue(of([{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }]));
   specFacade.updateProjectList = jest.fn();
     
@@ -104,9 +104,11 @@ describe('CircuitParameterContainerComponent', () => {
   });
 
   it('should call onAddProject method when onAddProject is called', () => {
-    jest.spyOn(component, 'onAddProject');
+    jest.spyOn(specFacade, 'onAddProjectClick');
+
     component.onAddProject();
-    expect(component.onAddProject).toHaveBeenCalled();
+
+    expect(specFacade.onAddProjectClick).toHaveBeenCalled();
   });
   
   it('should hide alert when hideAlert is called', () => {
@@ -122,11 +124,11 @@ describe('CircuitParameterContainerComponent', () => {
   });
 
   it('should handle context menu item for create', () => {
-    const sendPopupRoutingActionSpy = jest.spyOn(specFacade, 'sendPopupRoutingAction');
+    const onAddProjectClickSpy = jest.spyOn(specFacade, 'onAddProjectClick');
 
     component.onAddProject();
 
-    expect(sendPopupRoutingActionSpy).toHaveBeenCalled();
+    expect(onAddProjectClickSpy).toHaveBeenCalled();
   });
 
   it('should update project list', () => {

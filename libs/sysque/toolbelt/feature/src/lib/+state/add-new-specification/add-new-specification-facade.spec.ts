@@ -6,6 +6,7 @@ import { AddNewSpecificationFacade } from "./add-new-specification-facade";
 import { TestBed } from "@angular/core/testing";
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { of } from "rxjs";
+import { AddProjectInfo } from "../../models/add-project-info";
 
 describe('AddNewSpecificationFacade', () => {
     let facade: AddNewSpecificationFacade;
@@ -65,11 +66,14 @@ describe('AddNewSpecificationFacade', () => {
     });
 
     it('should addProject be called', () => {
-        const isRename: boolean = false;
-        const newProjectName: string = 'newProjectName';
         const sendRequestSpy = jest.spyOn(backendService, "addProject");
+        const addProjectInfo: AddProjectInfo = {
+            isRename: false,
+            newProjectName: 'newProjectName',
+            oldProjectName: ''
+        }
 
-        facade.addProject(isRename, newProjectName);
+        facade.addProject(addProjectInfo);
 
         expect(sendRequestSpy).toHaveBeenCalled();
     });

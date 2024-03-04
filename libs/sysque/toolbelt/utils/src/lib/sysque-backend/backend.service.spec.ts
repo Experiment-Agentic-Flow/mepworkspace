@@ -20,6 +20,7 @@ import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-pr
 import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
 import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
 import { of } from 'rxjs';
+import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -412,8 +413,13 @@ describe('BackendService', () => {
 
   it('should return a return code when addProject is called', () => {
     jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(AddProjectReturnCodes.Success);
+    const addProjectInfo: AddProjectInfo = {
+      isRename: false,
+      newProjectName: 'newProjectName',
+      oldProjectName: ''
+    };
 
-    const result = service.addProject(false, 'newProjectName', '');
+    const result = service.addProject(addProjectInfo);
 
     expect(result).toEqual(AddProjectReturnCodes.Success);
   });
@@ -445,5 +451,15 @@ describe('BackendService', () => {
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemFitting, itemName]);
     expect(result).toBe(FittingEnableDisableReturnCodes.Enable);
+  });
+
+  it('should send request for onAddProjectClick', () => {
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest');
+    const width: number = 123;
+    const height: number = 123;
+    
+    service.onAddProjectClick(width, height);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.OnAddProjectClick, [width, height]);
   });
 });

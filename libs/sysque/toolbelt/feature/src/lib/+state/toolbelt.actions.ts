@@ -67,6 +67,16 @@ export const sendPopupRoutingActionSuccess = createAction(
   props<{ response: string }>()
 );
 
+export const onAddProjectClickAction = createAction(
+  ToolbeltActionsNames.onAddProjectClickAction(),
+  props<{ width: number; height: number }>()
+);
+
+export const onAddProjectClickActionSuccess = createAction(
+  ToolbeltActionsNames.onAddProjectClickActionSuccess(),
+  props<{ response: string }>()
+);
+
 export const sendClosePopupAction = createAction(ToolbeltActionsNames.sendClosePopupAction());
 
 export const sendClosePopupActionSuccess = createAction(

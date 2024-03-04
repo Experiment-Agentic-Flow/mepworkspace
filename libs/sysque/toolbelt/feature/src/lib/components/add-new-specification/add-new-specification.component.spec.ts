@@ -112,6 +112,7 @@ describe('AddNewSpecificationComponent', () => {
     it('should call addNewProject for component title "Add Project" on addNewSpecification', () => {
         const spy = jest.spyOn(component, 'addNewProject');
         component.componentTitle = 'Add Project';
+        component.specificationName = 'test';
 
         component.addNewSpecification();
         
@@ -123,6 +124,7 @@ describe('AddNewSpecificationComponent', () => {
         const spy2 = jest.spyOn(component, 'showAlert');
         const spy3 = jest.spyOn(component, 'closeWindow');
         const spy4 = jest.spyOn(component, 'notifyForUpdateSystemList');
+        component.specificationName = 'test';
 
         component.addNewProject();
         
@@ -137,6 +139,7 @@ describe('AddNewSpecificationComponent', () => {
     it('should call addProject and showAlert with project already exists on addNewProject', () => {
         const spy1 = jest.spyOn(facade, 'addProject').mockReturnValue(AddProjectReturnCodes.AlreadyExists);
         const spy2 = jest.spyOn(component, 'showAlert');
+        component.specificationName = 'test';
 
         component.addNewProject();
         
@@ -147,6 +150,7 @@ describe('AddNewSpecificationComponent', () => {
     it('should call addProject and showAlert with no internet on addNewProject', () => {
         const spy1 = jest.spyOn(facade, 'addProject').mockReturnValue(AddProjectReturnCodes.NoInternet);
         const spy2 = jest.spyOn(component, 'showAlert');
+        component.specificationName = 'test';
 
         component.addNewProject();
         
@@ -157,6 +161,7 @@ describe('AddNewSpecificationComponent', () => {
     it('should call addProject and showAlert with error on addNewProject', () => {
         const spy1 = jest.spyOn(facade, 'addProject').mockReturnValue(AddProjectReturnCodes.Error);
         const spy2 = jest.spyOn(component, 'showAlert');
+        component.specificationName = 'test';
 
         component.addNewProject();
         
@@ -167,6 +172,7 @@ describe('AddNewSpecificationComponent', () => {
     it('should call addProject and showAlert with service unavailable on addNewProject', () => {
         const spy1 = jest.spyOn(facade, 'addProject').mockReturnValue(AddProjectReturnCodes.ServiceUnavailable);
         const spy2 = jest.spyOn(component, 'showAlert');
+        component.specificationName = 'test';
 
         component.addNewProject();
         
