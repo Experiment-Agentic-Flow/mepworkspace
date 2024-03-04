@@ -33,8 +33,6 @@ import {
   StateService as AppSettingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
-
-import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   SharedContentDistributorManagementFeatureModule,
   StateService as SharedContentDistributorManagementStateServiceInterface,
@@ -255,7 +253,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedPlatformGainsightUtilModule,
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
-    SharedContentDistributorManagementDataAccessModule,
     SxuiProcurementProjectsFeatureModule,
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
