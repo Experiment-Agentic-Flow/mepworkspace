@@ -81,3 +81,22 @@ export const DISTRIBUTOR_HOST_OVERRIDE_URI = new InjectionToken<string>(
     factory: () => '',
   }
 );
+
+export const CONTRACTOR_INTEGRATION_BASE_URI = new InjectionToken<string>('CONTRACTOR_INTEGRATION_BASE_URI', {
+  providedIn: 'root',
+  factory: () => {
+    const serviceHostOverrideURI = inject(CONTRACTOR_INTEGRATION_HOST_OVERRIDE_URI);
+    const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
+    let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/supplier-xchange`;
+
+    return `${serviceHostOverrideURI || cloudApiURI}/contractor-integration`;
+  },
+});
+
+export const CONTRACTOR_INTEGRATION_HOST_OVERRIDE_URI = new InjectionToken<string>(
+  'CONTRACTOR_INTEGRATION_HOST_OVERRIDE_URI',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);
