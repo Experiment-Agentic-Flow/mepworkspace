@@ -129,6 +129,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   onPasteEventLogic(copiedItems: PastedItemsInfo[]) {
     this.facade.executePasteItemsAction(copiedItems);
+    this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
     this.resetItemStyle(null,false);
   }
