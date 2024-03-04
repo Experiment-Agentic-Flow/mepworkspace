@@ -7,7 +7,7 @@ import $ from 'jquery';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemView, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
@@ -47,12 +47,12 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupGridOptions();
 
-    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
+    combineLatest([this.assembliesFacade.assemblyItems$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([assemblyItems, topazItems]) => {
-        if (topazItems.length === 0) {
-          return;
-        }
+      .subscribe(([assemblyItems]) => {
+        // if (assemblyItems.length === 0) {
+        //   return;
+        // }
         this.mepGrid?.dxGrid?.instance?.selectRows(this.currentSelection, true);
         //Check if updating the data source is required
         //If no update is needed set 'gridDataSourceUpdateRequired' to 'true' in order to wait for the next action that might require update
@@ -60,12 +60,12 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
           this.gridDataSourceUpdateRequired = true;
           return;
         }
-        const items = assemblyItems.map((item) => ({
-          ...(topazItems?.find((i) => i.id === item.sourceId) ?? {}),
-          ...item,
-        }));
+        // const items = assemblyItems.map((item) => ({
+        //   ...(topazItems?.find((i) => i.id === item.sourceId) ?? {}),
+        //   ...item,
+        // }));
 
-        this.assemblyItemViews = items.map((item) => {
+        this.assemblyItemViews = assemblyItems.map((item) => {
           return {
             id: item.id,
             topazId: item.sourceId,
@@ -75,7 +75,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             quantity: { value: item.quantity, oldValue: item.quantity },
             price: item.price,
             labor: item.labor,
-            measureType: item.measureType,
+            measureType: MeasureType.Count,
             hasMateria3DImage: item.hasMateria3DImage,
           };
         });

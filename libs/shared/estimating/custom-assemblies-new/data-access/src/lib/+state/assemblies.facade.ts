@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   ListCategories,
   MeasureType,
   SplitterConfig,
@@ -27,7 +27,6 @@ export class AssembliesFacade {
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
   error$ = this.store.select(assembliesQuery.getError);
   saveListStatus$ = this.store.select(assembliesQuery.getSaveListStatus);
-  topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
   expandedListsKeys$ = this.store.select(assembliesQuery.getExpandedListsKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
@@ -92,15 +91,11 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   }
 
-  addTopazItem(topazItems: TopazItem[]) {
-    this.store.dispatch(AssembliesActions.addTopazItem({ topazItems }));
-  }
-
-  addAssemblyItem(assemblyItem: AssemblyItem) {
+  addAssemblyItem(assemblyItem: AssemblyItemUi) {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
   }
 
-  updateAssemblyItems(assemblyItems: AssemblyItem[]) {
+  updateAssemblyItems(assemblyItems: AssemblyItemUi[]) {
     this.store.dispatch(AssembliesActions.updateAssemblyItems({ assemblyItems }));
   }
 

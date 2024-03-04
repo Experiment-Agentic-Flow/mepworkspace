@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Assembly, AssemblyItem, CalculationBaseType, CreateAssemblyRequest, ContentList, MeasureType, TopazItem, ReplaceAssemblyRequest, AssemblyResponse, AssemblyItemResponse } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, AssemblyItemUi, CalculationBaseType, CreateAssemblyRequest, ContentList, MeasureType, TopazItem, ReplaceAssemblyRequest, AssemblyResponse, AssemblyItemResponse } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -17,23 +17,27 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 
-function mapDiscoveryItemResponseToTopazItem(item: DiscoveryItemResponse): TopazItem {
+function mapDiscoveryItemResponseToAssemblyItem(item: DiscoveryItemResponse): AssemblyItemUi {
   const itemSources = discoveryItemMapper.determineModelSources(item);
   const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
 
-  const topazItem: TopazItem = {
-    id: item.componentId,
+  const assemblyItem: AssemblyItemUi = {
+    id: '', //blank until will be saved
+    source: 'topaz',
+    sourceId: item.componentId,
     itemDescription: item.product.name,
     size: discoveryItemMapper.componentSize(item),
     price: priceLaborDetail.unitPrice ?? 0,
     labor: priceLaborDetail.laborHours ?? 0,
     priceUnit: priceLaborDetail.priceQuantity ?? 1,
     laborUnit: priceLaborDetail.laborQuantity ?? 1,
-    measureType: item.attributes.measureType as MeasureType,
     hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
+    calculationBase: CalculationBaseType.Count, //todo - edit based on measureType
+    quantity: 1,
+    frequency: 1
   };
 
-  return topazItem;
+  return assemblyItem;
 }
 
 @Injectable()
@@ -215,7 +219,7 @@ export class AssembliesEffects {
       ofType(AssembliesActions.loadAssemblyItems),
       switchMap((action) =>
         this.assembliesService.getAllItems(action.selectedAssemblyId).pipe(
-          map((items: AssemblyItem[]) => {
+          map((items: AssemblyItemUi[]) => {
             return AssembliesActions.loadAssemblyItemsSuccess({assemblyId: action.selectedAssemblyId, items: items});
           }),
           catchError((error) => {
@@ -231,9 +235,12 @@ export class AssembliesEffects {
     () =>
       this.actions$.pipe(
         ofType(AssembliesActions.loadAssemblyItemsSuccess),
-        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER_NEW]))
+        switchMap((action) => 
+        {
+          this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER_NEW]);
+          return of(AssembliesActions.searchForTopazItems({ topazIds: action.items.map((item) => item.sourceId)}));
+        })
       ),
-    { dispatch: false }
   );
 
   moveAssembly$ = createEffect(() =>
@@ -262,8 +269,8 @@ export class AssembliesEffects {
       switchMap((action) => {
         return this.stateService.getItemsDetails(action.topazIds).pipe(
           map((items) => {
-            const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemResponseToTopazItem(item));
-            return AssembliesActions.addTopazItem({ topazItems });
+            const assemblyItems: AssemblyItemUi[] = items.map((item) => mapDiscoveryItemResponseToAssemblyItem(item));
+            return AssembliesActions.addAssemblyItems({ assemblyItems }); 
           }),
           catchError((error) => {
             this.toastService.error(error.message);

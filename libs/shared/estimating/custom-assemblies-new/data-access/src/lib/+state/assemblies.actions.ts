@@ -1,10 +1,9 @@
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   ContentList,
   MeasureType,
   SplitterConfig,
-  TopazItem,
   ListCategories,
   ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
@@ -63,7 +62,7 @@ export const loadAssemblyItems = createAction(
 );
 export const loadAssemblyItemsSuccess = createAction(
   '[Assemblies_new] Load Assembly Items Success',
-  props<{ assemblyId: string, items: AssemblyItem[] }>()
+  props<{ assemblyId: string, items: AssemblyItemUi[] }>()
 );
 
 export const loadAssemblyItemsFailure = createAction(
@@ -92,9 +91,9 @@ export const saveAssembly = createAction('[Assemblies_new] Save Assembly', props
 export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success', props<{ assembly: Assembly }>());
 export const saveAssemblyFailure = createAction('[Assemblies_new] Save Assembly Failure', props<{ error: any }>());
 
-export const addTopazItem = createAction('[Assemblies_new] Add Topaz Item', props<{ topazItems: TopazItem[] }>());
+export const addAssemblyItem = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItem: AssemblyItemUi }>());
 
-export const addAssemblyItem = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItem: AssemblyItem }>());
+export const addAssemblyItems = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItems: AssemblyItemUi[] }>());
 
 export const updateAssemblyItem = createAction(
   '[Assemblies_new] Update Assembly Item',
@@ -103,7 +102,7 @@ export const updateAssemblyItem = createAction(
 
 export const updateAssemblyItems = createAction(
   '[Assemblies_new] Update Assembly Items',
-  props<{ assemblyItems: AssemblyItem[] }>()
+  props<{ assemblyItems: AssemblyItemUi[] }>()
 );
 
 export const searchForTopazItems = createAction('[Assemblies_new] Search Topaz Items', props<{ topazIds: string[] }>());
