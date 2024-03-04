@@ -28,7 +28,8 @@ namespace hcui_e2e.Helpers.Estimates
     private CreateEstimateDataModel _createMechanicalMCAAEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[2];
     private CreateEstimateDataModel _createTemplateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[3];
     private AssertHelper.AssertHelper _assertHelper;
-    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager, AssertHelper.AssertHelper assertHelper)
+    private ProjectHelper _projectHelper;
+    public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ProjectHelper projectHelper, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager, AssertHelper.AssertHelper assertHelper)
     {
       _estimatePopUpPage = estimatePopUpPage;
       _estimatesPage = estimatesPage;
@@ -38,6 +39,7 @@ namespace hcui_e2e.Helpers.Estimates
       _spinner = spinner;
       _webDriverManager = webDriverManager;
       _assertHelper = assertHelper;
+      _projectHelper = projectHelper;
     }
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;
@@ -59,6 +61,8 @@ namespace hcui_e2e.Helpers.Estimates
 
     public void CancelEstimateFromProjectPageNewProject()
     {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectHelper.NavigateToProjects();
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createEstimateData);
       _estimatePopUpPage.SelectCreatNewProject();
@@ -95,6 +99,7 @@ namespace hcui_e2e.Helpers.Estimates
 
     public void CreateEstimateFromProjectPageNewProject()
     {
+      _projectHelper.NavigateToProjects();
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createEstimateData);
       _estimatePopUpPage.SelectCreatNewProject();
@@ -103,7 +108,7 @@ namespace hcui_e2e.Helpers.Estimates
     }
 
     public void CreateEstimateFromProjectPageSelectExistingProject(string projectName)
-    {
+    { 
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createEstimateData);
       _estimatePopUpPage.SelectProject(projectName);

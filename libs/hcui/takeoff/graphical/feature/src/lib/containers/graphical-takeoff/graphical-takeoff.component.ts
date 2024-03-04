@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import { NavigationStart, Router } from '@angular/router';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -17,6 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ActiveCanvasService,
   CanvasManager,
@@ -105,10 +106,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private takeoffPanelFacade: TakeoffPanelFacade,
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService
   ) {
-    stateService.selectedDrawing$
-      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
-      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
-
+    this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
     this.closeAndOpenBottomPanelDuringReviewOnDrawing();
 
@@ -128,10 +126,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-
-    combineLatest([this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$, this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$])   
+    combineLatest([
+      this.takeoffPanelFacade.isTakeoffPanelOpenForEdit$,
+      this.takeoffPanelFacade.isTakeoffPanelOpenForLinking$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isTakeoffPanelOpenForEdit,isTakeoffPanelOpenForLinking]) => {
+      .subscribe(([isTakeoffPanelOpenForEdit, isTakeoffPanelOpenForLinking]) => {
         this.disableGraphicalTakeoff = isTakeoffPanelOpenForEdit || isTakeoffPanelOpenForLinking;
       });
 
@@ -143,7 +143,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.resetOnTakeoffFinished();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
-    this.onTakeOffToolbarAuditTrail();
 
     this.stateService.userId$
       .pipe(
@@ -385,18 +384,47 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
-    combineLatest([this.stateService.currentAnnotationLinkedQty$,this.coreTakeoffFacade.isInLinkingMode$]).pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([qty,inLinkingMode]) => {
+    combineLatest([this.stateService.currentAnnotationLinkedQty$, this.coreTakeoffFacade.isInLinkingMode$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([qty, inLinkingMode]) => {
         if (!inLinkingMode) {
           this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
         }
-    });
+      });
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
     this.stateService.currentAnnotationLinkedQty$.pipe(takeUntil(this.unsubscribe$)).subscribe((qty) => {
       this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
     });
+  }
+
+  private handleDrawingChanged() {
+    this.stateService.selectedDrawing$
+      .pipe(
+        distinctUntilChanged(),
+        takeUntil(this.unsubscribe$),
+        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$)
+      )
+      .subscribe(([selectedDrawing, isTakeoffPanelOpen]) => {
+        if (isTakeoffPanelOpen) {
+          this.takeoffPanelFacade.takeoffPanelCancelled();
+        }
+
+        this.activeDrawing = selectedDrawing;
+        this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
+
+        if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
+          this.onTakeOffToolbarAuditTrail();
+          this.activeToolbarItem = ToolbarOptions.AuditTrail;
+        }
+
+        if (this.isScaleSet || !selectedDrawing.isDigitalDrawing) {
+          this.openAndEnableBottomPanel();
+        } else {
+          this.closeAndDisableBottomPanel();
+        }
+      });
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
@@ -547,26 +575,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     return !this.activeDrawing?.isDigitalDrawing;
   }
 
-  // Happens when a drawing is changed from within the main graphical takeoff component.
-  /* TODO: This function needs revisiting; should we listen to active drawing change separately? I don't think we need to listen to this output */
-  onHandleOnCanvasDrawingChanged({ drawingId, isScaleSet, isDigitalDrawing, drawingName }) {
-    if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
-      return;
-    }
-
-    this.isScaleSet = isScaleSet;
-    this.closeAndDisableBottomPanel();
-
-    if (isScaleSet || !isDigitalDrawing) {
-      if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
-        this.onTakeOffToolbarAuditTrail();
-        this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
-        this.activeToolbarItem = ToolbarOptions.AuditTrail;
-      }
-      this.openAndEnableBottomPanel();
-    }
-  }
-
   onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
     this.stateService.startDeleteTakeoff({
       estimateLineItemId: itemId,
@@ -615,6 +623,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   openAndEnableBottomPanel() {
+    if (!this.isScaleSet && this.activeDrawing.isDigitalDrawing) {        
+      return;
+    }
+
     this.disableBottomPanel$.next(false);
     this.isBottomPanelOpen = true;
     this.expandBottomPanel();

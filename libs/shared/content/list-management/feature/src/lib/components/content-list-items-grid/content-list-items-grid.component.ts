@@ -16,7 +16,7 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 
@@ -30,6 +30,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   private isDeleteButtonDisabled$ = new BehaviorSubject<boolean>(true);
   private isReadonlyContentList$ = new BehaviorSubject<boolean>(false);
+  private isNewRowActive$ = new BehaviorSubject<boolean>(false);
   private selectedItemId: string;
 
   hasNoLists = false;
@@ -81,7 +82,14 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.onEditCanceled = (e) => {
+      if(e.changes.some(change => change.type === 'insert'))
+      {
+        this.isNewRowActive$.next(false);
+      }
+    };
     this.gridOptions.onInitNewRow = (e) => {
+      this.isNewRowActive$.next(true);
       e.promise = new Promise<any>((resolve) => {
         this.itemResolverProvider
           .getCurrentResolver()
@@ -139,11 +147,12 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
-        disableItem$: this.isReadonlyContentList$,
+        disableItem$: combineLatest([this.isReadonlyContentList$, this.isNewRowActive$]).pipe(
+          map(([isReadOnly, isNewRowActive]) => isReadOnly || isNewRowActive)),
         hideItem$: of(!this.isCreateItemEnabled),
-        tooltipText$: this.isReadonlyContentList$.pipe(
-          map((isReadonly) => {
-            const tooltipKey = isReadonly ? 'itemReadonlyTooltip' : 'createItem';
+        tooltipText$: combineLatest([this.isReadonlyContentList$, this.isNewRowActive$]).pipe(
+          map(([isReadonly, isNewRowActive]) => {
+            const tooltipKey = isReadonly ? 'itemReadonlyTooltip' : isNewRowActive ? 'creatingItemTooltip' : 'createItem';
             return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${tooltipKey}`);
           })
         ),

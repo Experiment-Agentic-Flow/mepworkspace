@@ -13,10 +13,10 @@ module.exports = function (config) {
         emitWarning: false,
         global: {
           // https://jira.trimble.tools/browse/HON-23367: Improve test coverage
-          statements: 91,
-          branches: 82,
-          functions: 96,
-          lines: 91,
+          statements: 95,
+          branches: 90,
+          functions: 100,
+          lines: 95,
         },
       },
     },
