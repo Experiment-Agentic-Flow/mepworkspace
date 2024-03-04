@@ -12,7 +12,7 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
 
   constructor(private stateService: StateService) {}
 
-  resolveItem(itemProvider: string, itemId: string): Observable<ResolvedListItem> {
+  resolveSearchItem(itemProvider: string, itemId: string): Observable<ResolvedListItem> {
     if (itemProvider === TOPAZ_ASSEMBLIES_PROVIDER_KEY || itemProvider === WORKBENCH_ASSEMBLIES_PROVIDER_KEY) {
       return this.stateService.assemblyProviders$.pipe(
         map((providers) => providers.find((p) => p.providerKey === itemProvider)),
