@@ -96,6 +96,7 @@
   },
   // na Elec FavAssembly Item
   {
+    "SearchString": "TP709",
     "CatalogNumber": "TP709",
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
     "Price": "10.00",
@@ -669,6 +670,7 @@
   },
   // NA Electrical trade service drilldown search
   {
+    "SearchString": "TP709",
     "CatalogNumber": "TP709",
     "Size": "No Size",
     "ItemDescription": "Add-A-Depth Ring for Switch Box",

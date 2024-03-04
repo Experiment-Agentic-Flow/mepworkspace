@@ -17,7 +17,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
   public class FavoritesListsSteps
   {
     private CommonHelper _commonHelper;
-    private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
+    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private FavoritesListsPage _favoritesListsPage;
     private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string _favoritesListNameEdited = "TestFirstListNameEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -126,7 +126,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void WhenTheEstimatorAddsItemsToAFavoritesList()
     {
       _takeoffFavoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
-      _takeoffFavoritesListsHelper.AddItemToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
+      _takeoffFavoritesListsHelper.AddItemToAFavoritesList(_scenarioRegionIndustry, contentData[5]);
     }
 
     [When(@"the estimator adds the item to the favourites list from an item")]

@@ -82,7 +82,16 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickFavoritesFirstItem(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _addAssemblyPage.ClickFirstDataRow();
+
+      if (index == 0)
+      {
+        _addAssemblyPage.ClickFirstDataRow();
+      }
+      else
+      {
+        _addAssemblyPage.ClickNewFavFirstDataRow();
+      }
+
       _addAssemblyPage.ClickAddItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickClosePanel();
