@@ -13,8 +13,8 @@ export class AddNewProjectDialog implements PopupDialog {
         sysquePopupConfig.data = null;
         sysquePopupConfig.dragEnabled = true;
         sysquePopupConfig.visible = true;
-        sysquePopupConfig.width = 360;
-        sysquePopupConfig.height = 214;
+        sysquePopupConfig.width = 520;
+        sysquePopupConfig.height = 230;
         sysquePopupConfig.componentTitle = "Add Project";
         sysquePopupConfig.hideOnOutsideClick = false;
         sysquePopupConfig.showCloseButton = true;

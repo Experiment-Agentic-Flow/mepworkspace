@@ -5,7 +5,7 @@ import { of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { WorkbenchAssembliesMechanicalContentProvider } from './workbench-assemblies-mechanical-content-provider';
 
-import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItem, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyLibrarySearchAdapter,
@@ -14,7 +14,6 @@ import {
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-  WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -40,7 +39,7 @@ describe('WorkbenchAssembliesMechanicalContentProvider', () => {
     });
 
     const workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory, {
-      getSearchConfig: (provider: WorkbenchAssembliesProvider) =>
+      getSearchConfig: () =>
         of({
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           providerName: 'Assembly Library',
@@ -86,7 +85,7 @@ describe('WorkbenchAssembliesMechanicalContentProvider', () => {
     const expectedConfig = { provider: 'na-mech' } as any;
     const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(WorkbenchAssembliesProvider.Mechanical)
+      .withArgs(DiscriminatorIndustry.Mechanical)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);

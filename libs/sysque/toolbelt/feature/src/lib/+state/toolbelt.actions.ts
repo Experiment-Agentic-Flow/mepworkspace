@@ -206,3 +206,10 @@ export const CheckInvalidShortcutsSuccess = createAction(
   ToolbeltActionsNames.checkInvalidShortcutsSuccess(),
   props<{ invalidShortcut: ElectricalSettingsReturnCodes }>()
 );
+
+export const GetConfigurationLocation = createAction(ToolbeltActionsNames.getConfigurationLocation());
+
+export const GetConfigurationLocationSuccess = createAction(
+  ToolbeltActionsNames.getConfigurationLocationSuccess(),
+  props<{ configurationLocation: string }>()
+);

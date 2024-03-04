@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -97,10 +97,6 @@ describe('DrawingGridComponent', () => {
     },
   };
 
-  const mockDrawingConfig = <any>{
-    drawingsConvertURI: 'test-url',
-  };
-
   const scalesServiceStub = {
     scales$: of([]),
   };
@@ -187,7 +183,6 @@ describe('DrawingGridComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
-        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: TranslocoService },
         { provide: ToastService, useValue: toastService },
         { provide: StateService, useFactory: () => stateService },

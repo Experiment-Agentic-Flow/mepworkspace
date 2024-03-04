@@ -7,16 +7,16 @@ import {
 } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
+import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { AutoRenameConfig } from '../config/auto-rename.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AutoRenameService {
   constructor(
-    @Inject(AutoRenameConfig) private autoRenameConfig: AutoRenameConfig,
+    @Inject(DRAWINGS_BASE_URI) private drawingsBaseUri,
     @Inject(PATTERN_BASE_URI) private patternBaseUri: string,
     private httpClient: HttpClient
   ) {}
@@ -50,7 +50,7 @@ export class AutoRenameService {
   }
 
   renameDrawings(renameDrawings: Array<DrawingRename>): Observable<boolean> {
-    return this.httpClient.post<boolean>(`${this.autoRenameConfig.drawingsURI}/drawing/rename`, {
+    return this.httpClient.post<boolean>(`${this.drawingsBaseUri}/drawing/rename`, {
       drawings: renameDrawings.map((renameDrawing) => ({
         id: renameDrawing.id,
         name: renameDrawing.extractedDrawingName,

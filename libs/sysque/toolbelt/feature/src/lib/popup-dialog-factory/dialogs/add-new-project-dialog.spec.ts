@@ -23,8 +23,8 @@ describe('AddNewProjectDialog', () => {
 
         expect(sysquePopupConfig.dragEnabled).toEqual(true);
         expect(sysquePopupConfig.visible).toEqual(true);
-        expect(sysquePopupConfig.width).toEqual(360);
-        expect(sysquePopupConfig.height).toEqual(214);
+        expect(sysquePopupConfig.width).toEqual(520);
+        expect(sysquePopupConfig.height).toEqual(230);
         expect(sysquePopupConfig.componentTitle).toEqual('Add Project');
         expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
         expect(sysquePopupConfig.showCloseButton).toEqual(true);

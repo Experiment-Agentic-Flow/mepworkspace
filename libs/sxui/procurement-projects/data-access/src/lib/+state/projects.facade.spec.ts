@@ -336,9 +336,21 @@ describe('ProjectsFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.selectedBomLines(['id-1', 'id-2']);
+      subject.selectedBomLines([mockBomLine]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.selectedBomLines({ selectedBomLines: ['id-1', 'id-2'] }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.selectedBomLines({ selectedBomLines: [mockBomLine] }));
+    });
+  });
+
+  describe('selectedBoms', () => {
+    it('should dispatch an action to selectedBoms', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.selectedBoms([mockBom1, mockBom2]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.selectedBoms({ selectedBoms: [mockBom1, mockBom2] }));
     });
   });
 
@@ -355,11 +367,11 @@ describe('ProjectsFacade', () => {
         ProductType: 'ProductType',
         Size: 'Size',
         CrossReferences: [{
-          Source: 'Topaz',
-          Identifier: '123'
+          source: 'Topaz',
+          identifier: '123'
         },{
-          Source: 'Topaz',
-          Identifier: '123'
+          source: 'Topaz',
+          identifier: '123'
         }]
       } as BomLineInterface;
 

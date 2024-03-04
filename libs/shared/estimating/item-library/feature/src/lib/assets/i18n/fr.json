@@ -6,10 +6,14 @@
     "size": "Taille",
     "manufacturer": "Fabricant",
     "price": "Prix",
-    "labor": "Main d'œuvre",
-    "quantityIs": "La quantité est",
+    "laborHours": "Main d'œuvre",
+    "measureType": "Takeoff Base",
+    "measureTypeLookup": {
+      "count": "Basé sur le comptage",
+      "length": "Basé sur la longueur"
+    },
     "catalogNumber": "Référence catalogue",
-    "priceUnit": "Unité de prix",
-    "laborUnit": "Unité de travail"
+    "priceQuantity": "Unité de prix",
+    "laborQuantity": "Unité de travail"
   }
 }

@@ -14,7 +14,6 @@ import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-  WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
@@ -62,7 +61,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
       subject
-        .getSearchConfig(WorkbenchAssembliesProvider.Electrical)
+        .getSearchConfig(DiscriminatorIndustry.Electrical)
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerName).toEqual(expectedProviderName);
@@ -72,7 +71,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       subject
-        .getSearchConfig(WorkbenchAssembliesProvider.Mechanical)
+        .getSearchConfig(DiscriminatorIndustry.Mechanical)
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
@@ -86,7 +85,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
         .and.returnValue(<any>{});
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       subject
-        .getSearchConfig(WorkbenchAssembliesProvider.Mechanical)
+        .getSearchConfig(DiscriminatorIndustry.Mechanical)
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.searchAdapter).toEqual(<any>{});
@@ -102,7 +101,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       subject
-        .getSearchConfig(WorkbenchAssembliesProvider.Mechanical)
+        .getSearchConfig(DiscriminatorIndustry.Mechanical)
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
@@ -115,7 +114,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-    subject.getSearchConfig(WorkbenchAssembliesProvider.Electrical).subscribe();
+    subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -129,7 +128,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
     const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-    subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical).subscribe();
+    subject.getSearchConfig(DiscriminatorIndustry.Mechanical).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });

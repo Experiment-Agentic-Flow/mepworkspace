@@ -1,10 +1,18 @@
+import { Injectable } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { FabricDecoration } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { CanvasBackgroundManager } from './canvas-background.manager';
 
+import { LocalizationUtilities } from './localization-utilities';
+
+@Injectable({
+  providedIn: 'root',
+})
 export default class Calculate {
+  constructor(private localizationUtilities: LocalizationUtilities) {}
+
   static getMagnitudeBetweenPoints(x1: number, y1: number, x2: number, y2: number): number {
     return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
   }
@@ -110,7 +118,7 @@ export default class Calculate {
     return (angle * 180) / Math.PI;
   }
 
-  static setAndRenderPolygonArea(polygon: any, render = true) {
+  setAndRenderPolygonArea(polygon: any, render = true) {
     if (!polygon?.points || polygon.group) {
       return;
     }
@@ -158,10 +166,11 @@ export default class Calculate {
     polygon.area = area;
 
     if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+      const areaFormatted = this.localizationUtilities.localizeNumber(area);
       ActiveCanvas.polygonAreaText.set({
         left: polygonCenter.x + 25,
         top: polygonCenter.y + 25,
-        text: `${Config.area}: ${area.toFixed(2)}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
+        text: `${Config.area}: ${areaFormatted}`,
       });
 
       if (ActiveCanvas.polygonAreaText.canvas === ActiveCanvas.canvas) {
@@ -171,7 +180,7 @@ export default class Calculate {
     }
   }
 
-  static setAndRenderPolygonPerimeter(polygon: any, render = true) {
+  setAndRenderPolygonPerimeter(polygon: any, render = true) {
     if (!polygon?.points || polygon.group) {
       return;
     }
@@ -205,10 +214,11 @@ export default class Calculate {
 
     // render the perimeter text on the object
     if (render && Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
+      const calcLengthFormatted = this.localizationUtilities.localizeNumber(calcLength);
       ActiveCanvas.polygonLengthText.set({
         left: polygonCenter.x,
         top: polygonCenter.y,
-        text: `${Config.perimeter}: ${calcLength.toFixed(2)}${Config.DRAWINGSCALE.drawingUoM.abbreviation}`,
+        text: `${Config.perimeter}: ${calcLengthFormatted}`,
       });
 
       if (ActiveCanvas.polygonLengthText.canvas === ActiveCanvas.canvas) {

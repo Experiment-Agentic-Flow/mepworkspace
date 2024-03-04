@@ -151,5 +151,10 @@
     "isometricMultiPageWarningToast": "U kunt de run niet doortekenen op een tekening met isometrische schaal. Selecteer een andere tekening.",
     "detachedWindowTooltip": "In nieuw tabblad openen ",
     "noDrawing": "Geen tekening"
+  },
+  "linkEstimate": {
+    "messageLeft": "In order to add files to the ",
+    "messageMiddle": "Document Manager ",
+    "messageRight": "you need to associate this job with a Trimble Connect project."
   }
 }

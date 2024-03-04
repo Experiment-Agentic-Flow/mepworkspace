@@ -9,6 +9,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { filter, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -27,6 +28,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   isNewEstimate: boolean;
   user: string;
   projectId: string;
+  selectedEstimateId: string;
 
   constructor(
     private gridConfig: AllEstimateGridConfig,
@@ -65,6 +67,15 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.setManageEstimateFormFields(managedEstimate);
         this.isManageEstimatePopUpVisible = true;
       });
+      
+    this.estimatesFacade.selectedEstimateLoaded$.pipe(
+      filter((selectedEstimateLoaded) => {
+        return selectedEstimateLoaded === true && !!this.selectedEstimateId
+      }),
+      takeUntilDestroyed(this.destroy)
+    ).subscribe(() => {
+      this.estimatesFacade.selectEstimate(this.selectedEstimateId);
+    })
     this.user = this.route.snapshot.data['user'];
   }
 
@@ -87,6 +98,11 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   private setManageEstimateFormFields(estimate: HcuiEstimate) {
     const selectedEstimate = cloneDeep(estimate);
     this.estimateViewModel = selectedEstimate;
-    this.projectId = selectedEstimate.projectId;
+    this.projectId = selectedEstimate.projectId ?? NO_PROJECT;
+  }
+  
+  onRowDblClick(estimate: HcuiEstimateViewModel) {
+    this.selectedEstimateId = estimate.id;
+    this.estimatesFacade.getEstimateData(estimate.id);
   }
 }

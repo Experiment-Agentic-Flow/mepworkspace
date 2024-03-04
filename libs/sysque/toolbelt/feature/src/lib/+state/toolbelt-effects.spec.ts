@@ -17,9 +17,10 @@ import {
   InitializeHangerSpecificationsSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, sendClosePopupAction,
   sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess, getFittingsListAction, getFittingsListActionSuccess,
   UpdateSystemInfo, InitializeRootPath, initializeProjectList, initializeProjectListSuccess, initializeWireFillList, initializeWireFillListSuccess,
-  getProcessFittingStatus, getProcessFittingStatusSuccess, InitializePanelList, InitializePanelListSuccess,
-  getDockableCircuitList, getDockableCircuitListSuccess,  updateIsHangerNeeded,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetHangerAndClearanceValues, GetHangerAndClearanceValuesSuccess, GetProjectsList, GetProjectsListSuccess,
+  getProcessFittingStatus, getProcessFittingStatusSuccess, InitializePanelList, InitializePanelListSuccess, getDockableCircuitList, getDockableCircuitListSuccess, 
+  updateIsHangerNeeded,updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, 
+  CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetHangerAndClearanceValues, GetHangerAndClearanceValuesSuccess, 
+  GetConfigurationLocationSuccess, GetConfigurationLocation, GetProjectsList, GetProjectsListSuccess,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
@@ -167,6 +168,7 @@ describe('ToolbeltEffects', () => {
   backendService.sendPopupRouting = jest.fn(() => of('ok'));
   backendService.sendClosePopupAction = jest.fn(() => of('ok'));
   backendService.checkInvalidShortcutsOnOpening = jest.fn(() => of(ElectricalSettingsReturnCodes.Success));
+  backendService.getConfigurationLocation = jest.fn(() => of('test'));
 
   curateSearchService.getCurateSearchOption = jest.fn(() =>
     of({
@@ -452,6 +454,15 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(backendService, 'checkInvalidShortcutsOnOpening');
     effects.CheckInvalidShortcut$.subscribe((result) => {
       expect(result).toEqual(CheckInvalidShortcutsSuccess({ invalidShortcut: result.invalidShortcut }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should get configuration location', () => {
+    actions$ = of(GetConfigurationLocation);
+    const spy = jest.spyOn(backendService, 'getConfigurationLocation');
+    effects.GetConfigurationLocation$.subscribe((res) => {
+      expect(res).toEqual(GetConfigurationLocationSuccess({ configurationLocation: 'test' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

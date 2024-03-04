@@ -88,6 +88,11 @@ export class BackendService {
     return of(result as boolean);
   }
 
+  getConfigurationLocation(): Observable<string>{
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetConfigurationLocation);
+    return of(result as string);
+  }
+
   getTreeViewRootDirectory(): Observable<FittingTreeView[]> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetTreeViewRootDirectory);
     return of(convertFileForlderItemsToTreeViewItems(result as FileOrFolder[]));
@@ -131,7 +136,7 @@ export class BackendService {
   }
 
   applyButtonClick(id: string): Observable<any> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.OnApplyButtonClick, [id]);
+    this.messageHandler.sendRequest(GlobalConstants.OnApplyButtonClick, [id]);
     return of('OK');
   }
 

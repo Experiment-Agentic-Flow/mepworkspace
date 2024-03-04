@@ -27,8 +27,8 @@ export class AddNewSpecificationComponent implements OnInit {
     isAddNameValid: boolean = true;
     warningMessage: string;
     alertType: string;
-    alertHeight = 264;
-    nonAlertHeight = 214;
+    alertHeight = 280;
+    nonAlertHeight = 230;
 
     constructor(@Inject(ADD_NEW_SPECIFICATION_FACADE_TOKEN) private facade: IAddNewSpecificationFacade) {
         this.dragEnabled = true;

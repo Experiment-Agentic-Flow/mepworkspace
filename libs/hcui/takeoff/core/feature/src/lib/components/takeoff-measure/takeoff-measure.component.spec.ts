@@ -23,29 +23,30 @@ describe('TakeoffMeasureComponent', () => {
   const updateTakeoffCountSubject$ = new Subject<{ quantity: number }>();
   const updateTakeoffLengthSubject$ = new Subject<{ quantity: number }>();
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
       takeoffMeasure$: EMPTY,
       isInEditMode$: EMPTY,
+      isInLinkingMode$: EMPTY,
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isTakeoffMeasureReadOnly$: of(false),
       measureTypeSelected: (x) => {},
       updateTakeoffCount$: updateTakeoffCountSubject$.asObservable(),
       updateTakeoffLength$: updateTakeoffLengthSubject$.asObservable(),
-      measureIsNotEditable$: EMPTY,
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        FormsModule, ReactiveFormsModule
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [
         TakeoffMeasureComponent,
@@ -54,9 +55,7 @@ describe('TakeoffMeasureComponent', () => {
         MockComponent(NgSelectComponent),
         NgOptionStub,
       ],
-      providers: [
-        { provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
-      ],
+      providers: [{ provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade }],
     })
       .overrideComponent(TakeoffMeasureComponent, {
         set: {
@@ -69,7 +68,7 @@ describe('TakeoffMeasureComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {});
 
@@ -109,7 +108,7 @@ describe('TakeoffMeasureComponent', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-     
+
       fixture.detectChanges();
 
       spyOn(component.measureForm, 'setErrors');
@@ -127,13 +126,13 @@ describe('TakeoffMeasureComponent', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-     
+
       fixture.detectChanges();
 
       spyOn(component.measureForm, 'setErrors');
-      takeoffSubject.next(<any>{ measureType: ItemMeasureType.Length});
+      takeoffSubject.next(<any>{ measureType: ItemMeasureType.Length });
 
-      expect(component.measureForm.setErrors).not.toHaveBeenCalled();    
+      expect(component.measureForm.setErrors).not.toHaveBeenCalled();
     });
 
     it('should not set errors to null if the form is valid and in edit mode', () => {
@@ -145,7 +144,7 @@ describe('TakeoffMeasureComponent', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-     
+
       fixture.detectChanges();
 
       spyOn(component.measureForm, 'setErrors');
@@ -154,7 +153,6 @@ describe('TakeoffMeasureComponent', () => {
       expect(component.measureForm.setErrors).not.toHaveBeenCalled();
     });
   });
-
 
   describe('Measure Type Control', () => {
     describe('Value Changes', () => {
@@ -548,14 +546,21 @@ describe('TakeoffMeasureComponent', () => {
         });
       });
     });
-    describe('Is Not Editable', () => {
+    describe('Is not Editable', () => {
       [
-        true,
-        false
+        { isTakeoffMeasureReadOnly: true, inEditMode: true, inLinkingMode: true, expected: true },
+        { isTakeoffMeasureReadOnly: true, inEditMode: false, inLinkingMode: true, expected: true },
+        { isTakeoffMeasureReadOnly: true, inEditMode: false, inLinkingMode: false, expected: false },
+        { isTakeoffMeasureReadOnly: false, inEditMode: true, inLinkingMode: true, expected: false },
       ].forEach((test) => {
-        it(`should make the count control not editable when the measureIsNotEditable$ is ${test}`, () => {
-          const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);          
-          mockTakeoffMeasureFacade.measureIsNotEditable$ = of(test);
+        it(`should make the count control ${test.expected ? 'not' : ''} editable when the takeoff is ${
+          !test.isTakeoffMeasureReadOnly ? 'not' : ''
+        } readonly 
+          and in edit mode is ${test.inEditMode} and inLinkingMode is ${test.inLinkingMode} `, () => {
+          const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+          mockTakeoffMeasureFacade.isInEditMode$ = of(test.inEditMode);
+          mockTakeoffMeasureFacade.isInLinkingMode$ = of(test.inLinkingMode);
+          mockTakeoffMeasureFacade.isTakeoffMeasureReadOnly$ = of(test.isTakeoffMeasureReadOnly);
 
           const fixture = setupFixture().fixture;
           fixture.detectChanges();
@@ -564,7 +569,7 @@ describe('TakeoffMeasureComponent', () => {
           const countInput = fixture.debugElement
             .query(By.css(`[data-test-input='count']`))
             .injector.get(DxNumberBoxComponent);
-          expect(countInput.disabled).toBe(test);
+          expect(countInput.disabled).toBe(test.expected);
         });
       });
     });
@@ -837,10 +842,10 @@ describe('TakeoffMeasureComponent', () => {
     });
   });
 
-  it('ngAfterViewInit shoud be focus Count input when isFocused is true', fakeAsync(()=>{
+  it('ngAfterViewInit shoud be focus Count input when isFocused is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(TakeoffMeasureComponent);
     const component = fixture.componentInstance;
-    component.isFocused =true;
+    component.isFocused = true;
     component.takeoffForm = new FormGroup({});
     component.countInput = <any>{ instance: { focus() {} } };
     const countFocusSpy = spyOn(component.countInput.instance, 'focus');

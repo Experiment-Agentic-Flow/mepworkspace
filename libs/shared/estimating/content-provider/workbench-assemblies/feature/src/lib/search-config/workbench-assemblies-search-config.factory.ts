@@ -7,9 +7,7 @@ import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-  WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { ColumnFactory } from './columns/column.factory';
 import { featureScopeName } from '../transloco.scope';
 
@@ -26,14 +24,14 @@ export class WorkbenchAssembliesSearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(provider: WorkbenchAssembliesProvider): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(industries: string | string[]): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.columnFactory.getColumns(),
     ]).pipe(
       map(([providerName, columns]) => {
         const config = {
-          searchAdapter: this.factory.createAdapter(this.getRootFolderPath(provider)),
+          searchAdapter: this.factory.createAdapter(industries),
           providerName,
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           components: {
@@ -50,14 +48,5 @@ export class WorkbenchAssembliesSearchConfigFactory {
       take(1)
     );
     return config$;
-  }
-
-  private getRootFolderPath(provider: WorkbenchAssembliesProvider): string {
-    switch (provider) {
-      case WorkbenchAssembliesProvider.Electrical:
-        return DiscriminatorIndustry.Electrical;
-      case WorkbenchAssembliesProvider.Mechanical:
-        return DiscriminatorIndustry.Mechanical;
-    }
   }
 }
