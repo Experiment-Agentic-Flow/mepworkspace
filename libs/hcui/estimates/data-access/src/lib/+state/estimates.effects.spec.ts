@@ -34,7 +34,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
+      translate() { },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -70,7 +70,7 @@ describe('HcuiEstimatesEffects', () => {
       providers: [
         HcuiEstimatesEffects,
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
+        { provide: ToastService, useFactory: () => MockService(ToastService, { success() { }, error() { } }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
@@ -408,7 +408,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('loadCustomerEstimates$', () => {
-    it('should call loadCustomerEstimatesSuccess and set projectName from userProjects list if projectId exist here', () => {
+    it('should call loadCustomerEstimatesSuccess and set projectName from userProjects list and hasAccessToProject on true if projectId exist here', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimates = [
@@ -443,6 +443,7 @@ describe('HcuiEstimatesEffects', () => {
           dueDate: new Date(),
           createdDate: new Date(),
           status: 'Draft',
+          hasAccessToProject: true
         },
       ] as EstimateInfo[];
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(of(estimates));
@@ -459,8 +460,8 @@ describe('HcuiEstimatesEffects', () => {
     it('should call loadCustomerEstimatesSuccess and set projectName to Project without access when projectId is not in userProjects list ', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const spyTransloco = spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.projectWithoutAccess')
-        .and.returnValue('Project without access');
+        .withArgs('mepEstimates.notInvitedToProject')
+        .and.returnValue('Not Invited to Project');
 
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
@@ -490,12 +491,13 @@ describe('HcuiEstimatesEffects', () => {
         {
           id: 'a',
           name: 'estimate 1',
-          projectName: 'Project without access',
+          projectName: 'Not Invited to Project',
           projectId: 'test1',
           estimatorName: 'test 1',
           dueDate: new Date(),
           createdDate: new Date(),
           status: 'Draft',
+          hasAccessToProject: false
         },
       ] as EstimateInfo[];
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(of(estimates));
@@ -607,6 +609,7 @@ describe('HcuiEstimatesEffects', () => {
           name: 'name',
           projectId: 'project-id-1',
           projectName: 'project-name-1',
+          hasAccessToProject: true
         } as HcuiEstimate,
       });
 
@@ -629,8 +632,8 @@ describe('HcuiEstimatesEffects', () => {
       ] as ProjectResponse[]);
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.projectWithoutAccess')
-        .and.returnValue('Project without access');
+        .withArgs('mepEstimates.notInvitedToProject')
+        .and.returnValue('Not Invited to Project');
       estimatesFacade.managedEstimate$ = of(editedEstimate);
       const serviceSpy = spyOn(serviceStub, 'updateEstimate').and.returnValue(of(editedEstimate));
 
@@ -650,7 +653,8 @@ describe('HcuiEstimatesEffects', () => {
           id: 'estimate-id-1',
           name: 'name',
           projectId: 'project-id-1',
-          projectName: 'Project without access',
+          projectName: 'Not Invited to Project',
+          hasAccessToProject: false
         } as HcuiEstimate,
       });
 
@@ -690,6 +694,7 @@ describe('HcuiEstimatesEffects', () => {
           name: 'name',
           projectId: null,
           projectName: undefined,
+          hasAccessToProject: true
         } as HcuiEstimate,
       });
 
@@ -742,6 +747,7 @@ describe('HcuiEstimatesEffects', () => {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
               projectName: undefined,
+              hasAccessToProject: true
             } as HcuiEstimate,
           }),
           b: EstimateActions.changeLaborUnits({
@@ -828,6 +834,7 @@ describe('HcuiEstimatesEffects', () => {
                 id: 'estimate-id-1',
                 laborUnits: LaborUnits.TrimbleLabor,
                 projectName: undefined,
+                hasAccessToProject: true
               } as HcuiEstimate,
             }),
             b: EstimateActions.changeLaborSavingStatus({ change: false }),
