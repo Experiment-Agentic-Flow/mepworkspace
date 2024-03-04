@@ -21,12 +21,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private CommonHelper _commonHelper;
     private FavoritesHelper _favoritesHelper;
     private ItemLibraryHelper _itemLibraryHelper;
+    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
+    private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
+    private List<EstimateLineItemData> item = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
     private Spinners _spinner;
-    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
-    private List<EstimateLineItemData> item = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
+    private string _scenarioRegionIndustry;
     private string quantity = "10";
 
     public Favorites_TakeoffSteps(
@@ -56,14 +57,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [Then(@"the favorite Trade Service item is displayed in the audit trail")]
-    public void ThenTheFavoriteTradeServiceItemIsDisplayedInTheAuditTrail()
-    {
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[5], 0);
-      _projectHelper.DeleteAllProjects();
-    }
-
     [When(@"the estimator take off a favorite Assembly item")]
     public void WhenTheEstimatorTakeOffAFavoritesAssemblyItem()
     {
@@ -78,6 +71,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       _favoritesHelper.SearchForFavorites();
       _commonHelper.Takeoff(item[9], quantity);
+    }
+
+    [When(@"the estimator takeoff a length and count based Assembly from Favorites in Full screen Takeoff")]
+    public void WhenTheEstimatorTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullScreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullscreen();
+    }
+
+    [Then(@"the length and count based Assembly is displayed in the audit trail")]
+    public void ThenTheLengthAndCountBasedAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, estimateLineItems[11], 0);
     }
   }
 }
