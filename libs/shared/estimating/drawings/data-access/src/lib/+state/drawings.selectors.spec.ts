@@ -60,8 +60,6 @@ describe('Drawings Selectors', () => {
         calibratedDrawingScale: createScales('vici'),
         scales: [createScales('veni', 5), createScales('vidi', 50)],
         selectedDrawingIds: [],
-        pendingConversions: [],
-        conversionResults: [],
         isDrawingSwapComplete: false,
         isDrawingSwapError: false,
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },

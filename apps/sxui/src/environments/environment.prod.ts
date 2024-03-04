@@ -1,6 +1,7 @@
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -26,13 +27,12 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://cloud.api.trimble.com/supplier-xchange/procurementorder',
-  contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   productId: '034e1eb1-10c4-455a-a2fc-ed5fb532c84e',
   production: true,
   redirectUrl: 'https://supplierxchange.trimble.com/login',
   region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_sxui_prod&response_type=code&redirect_uri=',

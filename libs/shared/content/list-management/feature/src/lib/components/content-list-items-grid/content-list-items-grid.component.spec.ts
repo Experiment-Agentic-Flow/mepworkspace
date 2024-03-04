@@ -1,28 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ContentListItemsGridComponent } from './content-list-items-grid.component';
+import { By } from '@angular/platform-browser';
 import {
   ContentListGridFacade,
   CustomStoreProviderService,
+  ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { EMPTY, Subject, of } from 'rxjs';
-import CustomStore from 'devextreme/data/custom_store';
-import { By } from '@angular/platform-browser';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { featureScopeName } from '../../transloco.scope';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { featureScopeName } from '../../transloco.scope';
+import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 
 describe('ContentListItemsGridComponent', () => {
   let fixture: ComponentFixture<ContentListItemsGridComponent>;
   let component: ContentListItemsGridComponent;
 
   beforeEach(async () => {
+    const listItemResolverProvider = MockService(ListItemResolverProvider);
     const customStoreProviderService = MockService(CustomStoreProviderService);
-
     const contentListGridFacade = MockService(ContentListGridFacade);
     contentListGridFacade.selectedList$ = new Subject<ContentList>();
     contentListGridFacade.itemDeletedFailure$ = EMPTY;
@@ -48,6 +49,7 @@ describe('ContentListItemsGridComponent', () => {
         MockComponent(MepToolbarComponent),
       ],
       providers: [
+        { provide: ListItemResolverProvider, useFactory: () => listItemResolverProvider },
         {
           provide: ContentListGridFacade,
           useFactory: () => contentListGridFacade,
@@ -83,7 +85,7 @@ describe('ContentListItemsGridComponent', () => {
       .compileComponents();
   });
 
-  function initializeComponent() {
+  function initializeComponent(withDetectChanges = true) {
     fixture = TestBed.createComponent(ContentListItemsGridComponent);
     component = fixture.componentInstance;
     component.columnOptions = [
@@ -92,7 +94,7 @@ describe('ContentListItemsGridComponent', () => {
         dataField: 'test',
       },
     ];
-    fixture.detectChanges();
+    if (withDetectChanges) fixture.detectChanges();
   }
 
   it('should create', () => {
@@ -627,4 +629,189 @@ describe('ContentListItemsGridComponent', () => {
       });
     });
   });
+
+  describe('Create List Item', () => {
+    describe('Toolbar button', () => {
+      const queryCreateToolbarButton = () =>
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createContentListItem');
+
+      [
+        { isCreateItemEnabled: true, isHidden: false },
+        { isCreateItemEnabled: false, isHidden: true },
+      ].forEach((testCase) => {
+        it('should show / hide the create button based on the create item configuration option', () => {
+          initializeComponent(false);
+          component.isCreateItemEnabled = testCase.isCreateItemEnabled;
+          fixture.detectChanges();
+
+          const createButton = queryCreateToolbarButton();
+          let isButtonHidden;
+          createButton.hideItem$.subscribe((isHidden) => {
+            isButtonHidden = isHidden;
+          });
+
+          expect(createButton).toEqual(expect.objectContaining({ template: 'createAction' }));
+          expect(isButtonHidden).toBe(testCase.isHidden);
+        });
+      });
+
+      [
+        { isSeeded: true, isDisabled: true },
+        { isSeeded: false, isDisabled: false },
+      ].forEach((testCase) => {
+        it('should enable / disable the button based on if the selected list is a seed list', () => {
+          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+          contentListGridFacade.selectedList$ = of({
+            isSeeded: testCase.isSeeded,
+          } as ContentList);
+
+          initializeComponent();
+
+          const createButton = queryCreateToolbarButton();
+          let isButtonDisabled;
+          createButton.disableItem$.subscribe((isDisabled) => {
+            isButtonDisabled = isDisabled;
+          });
+
+          expect(createButton).toEqual(expect.objectContaining({ template: 'createAction' }));
+          expect(isButtonDisabled).toBe(testCase.isDisabled);
+        });
+      });
+
+      it('should disable the create button when a new row is being edited', () => {
+        initializeComponent();
+
+        const createButton = queryCreateToolbarButton();
+        let isButtonDisabled;
+        createButton.disableItem$.subscribe((isDisabled) => {
+          isButtonDisabled = isDisabled;
+        });
+
+        // Adding
+        component.gridOptions.onInitNewRow({} as any);
+
+        expect(isButtonDisabled).toBeTruthy();
+      });
+
+      it('should re-enable the create button when a new row is cancelled', () => {
+        initializeComponent();
+
+        const createButton = queryCreateToolbarButton();
+        let isButtonDisabled;
+        createButton.disableItem$.subscribe((isDisabled) => {
+          isButtonDisabled = isDisabled;
+        });
+
+        // Adding
+        component.gridOptions.onInitNewRow({} as any);
+        component.gridOptions.onEditCanceled({ changes: [{ type: 'insert'}] } as any);
+
+        expect(isButtonDisabled).toBeFalsy();
+      });
+
+      it('should display a readonly tooltip when the the button is disabled due to a seed list being selected', () => {
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({isSeeded: true} as ContentList);
+
+        initializeComponent();
+
+        let actualToolTipText;
+        const createButton = queryCreateToolbarButton();
+        createButton.tooltipText$.subscribe(tooltipText => actualToolTipText = tooltipText);
+
+        expect(actualToolTipText).toEqual('listManagement.contentListsGrid.toolbar.itemReadonlyTooltip');
+      });
+
+      it('should display a default tooltip when the the button is enabled', () => {
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({isSeeded: false} as ContentList);
+
+        initializeComponent();
+
+        let actualToolTipText;
+        const createButton = queryCreateToolbarButton();
+        createButton.tooltipText$.subscribe(tooltipText => actualToolTipText = tooltipText);
+
+        expect(actualToolTipText).toEqual('listManagement.contentListsGrid.toolbar.createItem');
+      });
+
+      it('should display a disabled tooltip when the user is creating a new item already', () => {
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({isSeeded: false} as ContentList);
+
+        initializeComponent();
+        component.gridOptions.onInitNewRow({} as any);
+
+        let actualToolTipText;
+        const createButton = queryCreateToolbarButton();
+        createButton.tooltipText$.subscribe(tooltipText => actualToolTipText = tooltipText);
+
+        expect(actualToolTipText).toEqual('listManagement.contentListsGrid.toolbar.creatingItemTooltip');
+      });
+
+      it('should display the button with translated text', () => {
+        initializeComponent();
+        const createButton = queryCreateToolbarButton();
+
+        expect(createButton.text).toEqual('listManagement.contentListsGrid.toolbar.createItem');
+      });
+    });
+
+    describe('New Row', () => {
+      it('should add a new row when the create item button is clicked', () => {
+        initializeComponent();
+        component.mepGrid = { dxGrid: { instance: { addRow: jest.fn() } } } as any;
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createContentListItem').itemClicked({});
+
+        expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
+      });
+
+      it('should populate the new row with default data', async () => {
+        const defaultNewItem = {
+          description: '',
+          source: 'Source',
+          sourceIdentifier: '',
+          itemProps: { price: 0.0, priceQuantity: 1, laborHours: 0.0, laborQuantity: 1, measureType: 'count' },
+        };
+
+        const itemResolverProvider = TestBed.inject(ListItemResolverProvider);
+        jest.spyOn(itemResolverProvider, 'getCurrentResolver').mockReturnValue({
+          resolveNewItem() {
+            return of(defaultNewItem);
+          },
+        } as any);
+        initializeComponent();
+        const newRowArgs: { promise: PromiseLike<any> } = { promise: null };
+        component.gridOptions.onInitNewRow(newRowArgs as any);
+        const newRowData = await newRowArgs.promise;
+
+        expect(newRowData).toEqual(defaultNewItem);
+      });
+    });
+  });
+
+  describe('Grid view', () => {
+    const mepGridElementQuery = () => {
+      return fixture.debugElement.query(By.css('#itemsGrid')).nativeElement as HTMLElement;
+    };
+    it('should show a "compact" view when editing of list items is enabled', () => {
+      initializeComponent(false);
+      component.selectedListId = 'listId'
+      component.isCreateItemEnabled = true;
+      fixture.detectChanges();
+      const mepGridElement = mepGridElementQuery();
+
+      expect(mepGridElement.className).toEqual('mep-grid mep-grid-compact');
+    })
+
+    it('should show a "list" view when editing of list items is disabled', () => {
+      initializeComponent(false);
+      component.selectedListId = 'listId'
+      component.isCreateItemEnabled = false;
+      fixture.detectChanges();
+      const mepGridElement = mepGridElementQuery();
+
+      expect(mepGridElement.className).toEqual('mep-grid mep-grid-list');
+    })
+  })
 });

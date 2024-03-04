@@ -89,6 +89,7 @@ describe('FabricExtensionsObject', () => {
         'baseStroke',
         'baseStrokeDashArray',
         'baseVertexStroke',
+        'connectFileId',
         'connectionIds',
         'counted',
         'detailScale',
@@ -133,6 +134,7 @@ describe('FabricExtensionsObject', () => {
         'subJobId',
         'description',
         'customDescription',
+        'sourceName',
       ];
 
       const fabricObject = new fabric.Object();

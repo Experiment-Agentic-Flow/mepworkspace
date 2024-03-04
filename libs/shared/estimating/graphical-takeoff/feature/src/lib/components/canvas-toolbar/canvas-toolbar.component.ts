@@ -73,7 +73,7 @@ export class CanvasToolbarComponent implements OnInit, OnChanges, OnDestroy {
         binding,
         (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
           const e: ExtendedKeyboardEvent = event;
-          e.returnValue = false; // Prevent bubbling
+          this.preventBubbling(e);
 
           if (tool.enabled && (!this.readOnly || this.readOnlyExceptCommands?.includes(tool.command))) {
             this.activateTool(tool);
@@ -87,6 +87,19 @@ export class CanvasToolbarComponent implements OnInit, OnChanges, OnDestroy {
 
       this.toolHotkeyService.addOrReplaceHotkey(hotkey);
     });
+  }
+
+  private preventBubbling(event: ExtendedKeyboardEvent) {
+    // We don't usually want to allow bubbling here - for example if a user sets F11 as a keyboard shortcut, we want to
+    // prevent bubbling so that the default browser action of setting full screen is not executed. We want to allow
+    // Ctrl+V so that we can handle the 'paste' event in a way that does not require additional browser permissions.
+
+    if (event.code === 'KeyV' && event.ctrlKey) {
+      return;
+    }
+
+    // prevent bubbling
+    event.returnValue = false;
   }
 
   private unbindKeys(tools: CanvasCommand[]) {

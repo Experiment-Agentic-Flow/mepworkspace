@@ -19,7 +19,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom, takeUntil } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
@@ -170,6 +170,24 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             console.error('Load Customer Estimates Error', error);
             this.apiErrorRaise(error, 'loadCustomerEstimates');
             return of(HcuiEstimateActions.loadCustomerEstimatesFailed({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  getEstimateData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.getEstimateData),
+      switchMap((action) => {
+        return this.estimateDataService.getEstimate(action.id).pipe(
+          map((data) => {
+            return HcuiEstimateActions.getEstimateDataSuccess({ estimate: data });
+          }),
+          catchError((error) => {
+            console.error('Estimate Load Error', error);
+            this.apiErrorRaise(error, 'getEstimateData');
+            return of(HcuiEstimateActions.getEstimateDataFailure({ error }));
           })
         );
       })

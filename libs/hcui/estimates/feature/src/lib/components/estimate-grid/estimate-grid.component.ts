@@ -139,6 +139,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onRowDblClick(estimate: HcuiEstimateViewModel) {
+    this.estimatesFacade.selectEstimate(estimate.id);
   }
 
   // check that everything is in order for proceeding with the create-estimate request

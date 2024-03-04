@@ -70,13 +70,15 @@ describe('SharedGraphicalTakeoffEffects', () => {
     spyOnAllFunctions(activeCanvasService);
 
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), 
+      imports: [
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -92,20 +94,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
         provideMockActions(() => actions),
         provideMockStore(),
       ],
-    });
-  });
-
-  describe('init$', () => {
-    it('success', () => {
-      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff() });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-
-      expect(effects.init$).toBeObservable(
-        hot('-a-|', {
-          a: SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffSuccess({ sharedGraphicalTakeoff: [] }),
-        })
-      );
     });
   });
 
