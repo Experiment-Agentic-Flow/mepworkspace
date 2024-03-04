@@ -95,7 +95,8 @@
     },
     "industry": {
       "mechanical": "CVS",
-      "electrical": "Électricité"
+      "electrical": "Électricité",
+      "hvac": "CVC"
     },
     "projectPlaceholder": "Sélectionnez le projet",
     "selectProject": "Sélectionnez le projet",
