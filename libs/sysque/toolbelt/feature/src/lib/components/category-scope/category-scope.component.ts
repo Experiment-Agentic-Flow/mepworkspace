@@ -189,11 +189,11 @@ export class CategoryScopeComponent {
     if (cancel) {
       this.cancelClick(itemIdList, item);
       } else {
-      this.replaceItem(itemIdList);
+      this.replaceItems(itemIdList);
     }
   }
 
-   replaceItem(itemIdList: string[]) {
+   replaceItems(itemIdList: string[]) {
     itemIdList.forEach((element) => {
       const img = document.getElementById(element + '-src');
       const divElement = document.getElementById(element + '-src-d');

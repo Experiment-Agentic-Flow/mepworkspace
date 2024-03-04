@@ -714,7 +714,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should reset style and call ifReplace if cancel is false', () => {
     const fitting = mockCategoryScopeFacade.getLocalStorageUpdateForCopiedItems();
-    const replaceItemSpy = jest.spyOn(component, 'replaceItem');
+    const replaceItemSpy = jest.spyOn(component, 'replaceItems');
 
     component.resetStyle(fittingItem1, false);
 

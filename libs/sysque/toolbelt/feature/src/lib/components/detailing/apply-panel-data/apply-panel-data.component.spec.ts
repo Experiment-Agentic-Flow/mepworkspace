@@ -244,22 +244,6 @@ describe('ApplyPanelDataComponent', () => {
 
     expect(showSysqueAlertSpy).not.toHaveBeenCalled();
   });
-
-  it('should handle storage event and show error alert when receiving error response', () => {
-    const event = new StorageEvent('storage', {
-      key: GlobalConstants.PANEL_DATA_RESPONSE,
-      newValue: JSON.stringify(PanelCircuitDataReturnCodes.Error),
-    });
-    const showSysqueAlertSpy = jest.spyOn(component, 'showSysqueAlert');
-
-    component.handleStorageEvent(event);
-
-    expect(showSysqueAlertSpy).toHaveBeenCalledWith(
-      'Connection to the internet is not detected and is required.Please Connect to the internet and Try Again.',
-      AlertType.Error
-    );
-  });
-
   it('should handle storage event and show warning alert when receiving no selection response', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.PANEL_DATA_RESPONSE,
@@ -269,10 +253,7 @@ describe('ApplyPanelDataComponent', () => {
 
     component.handleStorageEvent(event);
 
-    expect(showSysqueAlertSpy).toHaveBeenCalledWith(
-      'Please Select Fittings to Apply Panel/Circuit Data.',
-      AlertType.Warning
-    );
+    expect(showSysqueAlertSpy).toHaveBeenCalledWith(GlobalConstants.SelectFittingToApply, AlertType.Warning);
   });
   it('should handle storage event and show success alert when receiving success response', () => {
     // Arrange

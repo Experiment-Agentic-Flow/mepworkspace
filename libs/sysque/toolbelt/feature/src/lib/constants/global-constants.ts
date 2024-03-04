@@ -185,7 +185,6 @@ export class GlobalConstants {
     public static Fitting2Docked: string = "FromAddFittingModeToDockedMode";
     public static Fitting2Manage: string = "FromFittingModeToManageMode";
     public static Manage2Fitting: string = "FromManageModeToAddFittingMode";
-    public static DestManage2Docked: string = "FromDestManageModeToDockableMode";
     public static GetSystems: string    = "GetSystems";
     public static HangerSpecification: string    = "hangerSpecifications";
 
@@ -274,7 +273,7 @@ export class GlobalConstants {
     public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
     public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
     public static SrcCopiedItems: string ="srcCopiedItems";
-    public static IsCustomContent: string = "IsCustomContent";
+    public static IsCustomContent: string = "isCustomContent";
     public static CanExecutePasteLogic: string = "CanExecutePasteLogic";
     
     
@@ -287,12 +286,11 @@ export class GlobalConstants {
     public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
     public static TitleForDisableEnablePosition: string = 'Enable/disable position';
     public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
-    public static CustomContentFitting='Fittings belong to CustomContent tab.Please paste in CustomContent tab.';
-    public static BothSelectedSystemSame: string = 'Fittings are copied from selected system.Please paste in another system.';
+    public static CustomContentFitting='Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
+    public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
     public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
-    public static DoReplaceExistingItem: string = "'is already exists, do you want to replace?";
-    public static InternetConnectionError: string = 'Connection to the internet is not detected and is required.Please Connect to the internet and Try Again.';
-    public static SelectFittingToApply: string = 'Please Select Fittings to Apply Panel/Circuit Data.';
+    public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
+    public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
     public static SuccessfullyApplied: string = 'Panel/Circuit Data successfully applied.';
 }
 

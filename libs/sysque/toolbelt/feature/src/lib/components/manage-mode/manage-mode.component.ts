@@ -80,8 +80,8 @@ export class ManageModeComponent implements OnInit {
 
   onShowDuplicateError(event: PastedItemsInfo[]) {
     if (this.duplicateItemList && this.duplicateListIndex > this.duplicateItemList.length - 1) {
-      this.executePasteLogic();
-      return;
+      this.executePasteLogic();   
+      return;  
     }
     if (!this.duplicateItemList) {
       this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
