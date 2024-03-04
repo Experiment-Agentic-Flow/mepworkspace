@@ -275,7 +275,7 @@ export class GlobalConstants {
     public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
     public static SrcCopiedItems: string ="srcCopiedItems";
     public static IsCustomContent: string = "isCustomContent";
-    public static CanExecutePasteLogic: string = "CanExecutePasteLogic";
+    public static CanExecutePasteLogic: string = "canExecutePasteLogic";
     
     
     //Keys for messages
