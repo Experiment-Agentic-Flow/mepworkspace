@@ -19,10 +19,10 @@ export class GlobalConstants {
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
     public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
-    public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Setting";
     public static ADD_FAMILY_INFORMATION_DIALOG: string = "Add Family Information";
     public static ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG: string = "Add Family Information With Diagram";
     public static SYSTEM_MANAGER_DIALOG: string = "System Manager";
+    public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
     public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
 
     //local storage keys
@@ -253,6 +253,9 @@ export class GlobalConstants {
     public static GetMaterialTypes: string = 'GetMaterialTypes'
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
+    public static LogicToExecuteForPasteItems: string = 'LogicToExecuteForPasteItems'
+    public static CheckIfClearanceTypeMatchForBothSystems: string = 'CheckIfClearanceTypeMatchForBothSystems'
+    public static CheckForDuplicateItems: string = 'CheckForDuplicateItems'
     public static GetProjectsList: string = 'GetProjectsList'
     public static AddProject: string = 'AddProject'
 
@@ -270,9 +273,20 @@ export class GlobalConstants {
     public static DownloadLatestFitting: string = 'download latest fitting';
     public static SetAsDefault: string = 'set as default';
     public static RemoveDefault: string = 'remove default';
+    public static Copy : string = 'copy';
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
 
+    //keys for copy fittings
+
+    public static CopiedItems : string="copiedItems";
+    public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
+    public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
+    public static SrcCopiedItems: string ="srcCopiedItems";
+    public static IsCustomContent: string = "isCustomContent";
+    public static CanExecutePasteLogic: string = "canExecutePasteLogic";
+    
+    
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
     public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
@@ -282,6 +296,12 @@ export class GlobalConstants {
     public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
     public static TitleForDisableEnablePosition: string = 'Enable/disable position';
     public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
+    public static CustomContentFitting='Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
+    public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
+    public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
+    public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
+    public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
+    public static SuccessfullyApplied: string = 'Panel/Circuit Data successfully applied.';
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
 }
 
