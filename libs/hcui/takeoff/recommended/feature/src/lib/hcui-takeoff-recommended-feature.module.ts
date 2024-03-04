@@ -4,6 +4,7 @@ import { RecommendedTakeoffSearchComponent } from './container/recommended-takeo
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 
 @NgModule({
   imports: [
@@ -11,6 +12,7 @@ import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/as
     HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
     HcuiTakeoffAssembliesFeatureModule,
+    HcuiTakeoffCustomItemsFeatureModule,
   ],
   declarations: [
     RecommendedTakeoffSearchComponent
