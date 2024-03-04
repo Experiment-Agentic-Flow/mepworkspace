@@ -13,6 +13,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/aut
 import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -32,6 +33,8 @@ import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
+import { AddImageWithoutConnectComponent } from './components/add-image-without-connect/add-image-without-connect.component';
+import { AddImageComponent } from './components/add-image/add-image.component';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
@@ -83,6 +86,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedViewsFeatureModule,
+    SharedEstimatingEstimatesFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule,
     AngularSvgIconModule.forRoot({
@@ -101,27 +105,29 @@ import { featureScopeFactory } from './transloco.scope';
     SharedPlatformProjectFilesFeatureModule,
   ],
   declarations: [
+    AddImageComponent,
+    AddImageWithoutConnectComponent,
     CanvasComponent,
     CanvasContextMenuComponent,
-    MainGraphicalTakeoffComponent,
-    MainGraphicalTakeoffToolbarComponent,
+    CanvasNavigationToolbarComponent,
+    CanvasToolbarComponent,
+    CompareDrawingsComponent,
+    CompareDrawingsListComponent,
+    CompareDrawingsToolbarComponent,
     DetachedGraphicalTakeoffComponent,
     DetachedGraphicalTakeoffToolbarComponent,
-    FiltersAndViewsPanelComponent,
-    DrawingsListPanelComponent,
-    CanvasToolbarComponent,
-    CanvasNavigationToolbarComponent,
-    HoverPanelComponent,
-    CompareDrawingsComponent,
     DrawingCompareSidePanelComponent,
+    DrawingsListPanelComponent,
+    ExportOverlayPopupComponent,
+    FiltersAndViewsPanelComponent,
+    HoverPanelComponent,
+    MainGraphicalTakeoffComponent,
+    MainGraphicalTakeoffToolbarComponent,
+    OverlaySettingsComponent,
+    RenameDrawingComponent,
+    RenameDrawingMenuComponent,
     SavedOverlaysComponent,
     SaveOverlayModalComponent,
-    CompareDrawingsToolbarComponent,
-    CompareDrawingsListComponent,
-    ExportOverlayPopupComponent,
-    OverlaySettingsComponent,
-    RenameDrawingMenuComponent,
-    RenameDrawingComponent,
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [

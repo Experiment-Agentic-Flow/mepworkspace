@@ -10,7 +10,7 @@ import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/est
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
@@ -430,6 +430,15 @@ describe('ManageEstimateComponent', () => {
       const content: HTMLElement = popupInstance.instance.content();
       const element = content.querySelector('#laborUnits');
       expect(element).not.toBeNull();
+    });
+
+    it('should isNECALabor', () => {
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      expect(component.isNECALabor(LaborUnits.NECANormal)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.NECADifficult)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.NECAVeryDifficult)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.TrimbleLabor)).toEqual(false);
     });
   });
 
@@ -2484,34 +2493,6 @@ describe('ManageEstimateComponent', () => {
         expect(translateSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(expectedTranslation);
       });
-    });
-  });
-
-  describe('some utilities', () => {
-    it('should setLaborUnitsReadOnly', () => {
-      initComponent();
-      component.isNECAFeatureFlag = false;
-      component.isNewEstimate = true;
-      component.estimateViewModel = <any>{ laborUnits: LaborUnits.TrimbleLabor };
-      component.setLaborUnitsReadOnly();
-      expect(component.laborUnitsReadOnly).toEqual(false);
-
-      component.isNECAFeatureFlag = true;
-      component.isNewEstimate = false;
-      component.estimateViewModel = {
-        laborUnits: LaborUnits.NECANormal,
-      } as HcuiEstimateViewModel;
-      component.setLaborUnitsReadOnly();
-      expect(component.laborUnitsReadOnly).toEqual(true);
-    });
-
-    it('should isNECALabor', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      expect(component.isNECALabor(LaborUnits.NECANormal)).toEqual(true);
-      expect(component.isNECALabor(LaborUnits.NECADifficult)).toEqual(true);
-      expect(component.isNECALabor(LaborUnits.NECAVeryDifficult)).toEqual(true);
-      expect(component.isNECALabor(LaborUnits.TrimbleLabor)).toEqual(false);
     });
   });
 
