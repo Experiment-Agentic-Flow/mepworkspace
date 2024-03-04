@@ -1,4 +1,12 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.TestData;
+using MEP.automation.project.Helper;
+using Newtonsoft.Json;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Steps.GraphicalTakeOffSteps
@@ -6,13 +14,23 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
   [Binding]
   public class GraphicalTakeoff_Favorites_Steps
   {
+    private AssertHelper _assertHelper;
     private CommonHelper _commonHelper;
+    private ProjectHelper _projectHelper;
+    private string _scenarioRegionIndustry;
+    private List<EstimateLineItemData> graphicalContentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
+    private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ItemLibrary.json"));
+    private List<EstimateLineItemData> customAssemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomAssembly.json"));
 
     public GraphicalTakeoff_Favorites_Steps(
-       CommonHelper commonHelper
+       AssertHelper assertHelper, CommonHelper commonHelper, ProjectHelper projectHelper,
+       ScenarioContext scenarioContext
       )
     {
+      _assertHelper = assertHelper;
       _commonHelper = commonHelper;
+      _projectHelper = projectHelper;
+      _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
     [When(@"the estimator takeoff a Count based Trade Service item from New Favorites in Graphical Takeoff")]
@@ -49,6 +67,48 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorTakeoffALengthAndCountAssemblyFromFavoritesInGraphicalTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInGraphical();
+    }
+
+    [Then(@"the new favorite count based Trade Service item is displayed in the audit trail")]
+    public void ThenTheNewFavoriteCountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[8], 0);
+    }
+
+    [Then(@"the new favorite length based Trade Service item is displayed in the audit trail after graphical takeoff")]
+    public void ThenTheNewFavoriteLengthBasedTradeServiceItemIsDisplayedInTheAuditTrailAfterGraphicalTakeoff()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[9], 0);
+    }
+
+    [Then(@"the Count based Item Library item  is displayed in the audit trail")]
+    public void ThenTheCountBasedItemLibraryItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[0], 0);
+    }
+
+    [Then(@"the Length based Item Library item  is displayed in the audit trail")]
+    public void ThenTheLengthBasedItemLibraryItemIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, itemLibraryData[1], 0);
+    }
+
+    [Then(@"the Audit trail is displayed with the custom length and count assembly")]
+    public void ThenTheCustomLnCAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[0], 0);
+    }
+
+    [Then(@"the custom length and count assembly is displayed in the audit trail")]
+    public void ThenTheCustomLengthAndCountAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, customAssemblyData[1], 0);
+    }
+
+    [Then(@"the length and count Assembly is displayed in the audit trail")]
+    public void ThenTheLengthAndCountAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[6], 0);
     }
   }
 }
