@@ -28,11 +28,13 @@ export interface CustomItemsTakeoffPartialState {
 
 export const customItemsTakeoffReducer = createReducer(
   initialState,
-  on(CustomItemsTakeoffSearchActions.contentSelected, (state, action) => ({
-    ...state,
-    contentCatalog: action.content.catalog,
-    contentSize: action.content.sizeString,
-    isDisplayTakeoffCustomItemPanel: true,
+  on(
+    CustomItemsTakeoffSearchActions.contentSelected,
+    CustomItemsTakeoffSearchActions.recommendedContentSelected, (state, action) => ({
+      ...state,
+      contentCatalog: action.content.catalog,
+      contentSize: action.content.sizeString,
+      isDisplayTakeoffCustomItemPanel: true,
   })),
 
   on(CustomItemsTakeoffSearchActions.createCustomItem, (state, action) => ({
