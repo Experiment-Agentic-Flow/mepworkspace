@@ -17,11 +17,16 @@ describe('CategoryScopeFacade', () => {
   beforeEach(() => {
     localStorageServiceMock = {
       localStorageUpdate$: new BehaviorSubject<string>('test'),
+      getLocalStorageUpdateForCopiedItems: jest.fn(),
+      updateLocalStorage: jest.fn(),
+      getStorage: jest.fn(),
+      updateStorage: jest.fn(),
     };
     backendServiceMock = {
       downloadFitting: jest.fn(),
       setRemoveDefaultFitting: jest.fn(),
       enableDisableFitting: jest.fn(),
+   
       messageHandler: {
         sendRequest: jest.fn(),
       },
@@ -454,4 +459,117 @@ describe('CategoryScopeFacade', () => {
 
     expect(backendServiceMock.enableDisableFitting).toHaveBeenCalled();
   });
+
+  it('should return an array of copied items from local storage', () => {
+    // Arrange
+    const item1: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const item2: Item = {
+      description: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: ''
+    };
+    const copiedItems = [{item1}, {item2}];
+    jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(copiedItems);
+
+    // Act
+    const result = facade.getLocalStorageUpdateForCopiedItems();
+
+    // Assert
+    expect(result).toEqual(copiedItems);
+    expect(localStorageServiceMock.getStorage).toHaveBeenCalledWith(GlobalConstants.CopiedItems);
+  });
+
+  it('should call updateStorage method of localStorageService with the provided key and value', () => {
+    // Arrange
+    const key = 'testKey';
+    const value = 'testValue';
+    const updateStorageSpy = jest.spyOn(localStorageServiceMock, 'updateStorage');
+
+    // Act
+    facade.updateLocalStorage(key, value);
+
+    // Assert
+    expect(updateStorageSpy).toHaveBeenCalledWith(key, value);
+  });
+
 });

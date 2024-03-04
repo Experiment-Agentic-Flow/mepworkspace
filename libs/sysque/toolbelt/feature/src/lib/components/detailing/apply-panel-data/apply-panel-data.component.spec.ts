@@ -220,14 +220,14 @@ describe('ApplyPanelDataComponent', () => {
 
     component.saveData();
 
-    expect(component.selectedCircuit).toEqual([
+    expect(component.selectedCircuits).toEqual([
       { circuitName: 'circuit1', isSelected: true },
       { circuitName: 'circuit2', isSelected: true },
     ]);
     expect(component.selectedItem).toEqual({
       selectedProjectName: component.project,
       selectedPanelName: component.panel,
-      selectedCircuitLists: component.selectedCircuit,
+      selectedCircuitLists: component.selectedCircuits,
     });
   });
 
@@ -295,7 +295,7 @@ describe('ApplyPanelDataComponent', () => {
     component.showAlert(response);
 
     expect(component.componentAlertTitle).toBe('Structure Selection Required...');
-    expect(component.msgcontent).toBe('Please Select Some Structure.');
+    expect(component.msgContent).toBe('Please Select Some Structure.');
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, 'Structure Selection Required...');
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Please Select Some Structure.');
   });
@@ -307,7 +307,7 @@ describe('ApplyPanelDataComponent', () => {
     component.showAlert(response);
 
     expect(component.componentAlertTitle).toBe('Selection Mismatch...');
-    expect(component.msgcontent).toBe('Please Select Conduits..and Try Again.');
+    expect(component.msgContent).toBe('Please Select Conduits..and Try Again.');
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, 'Selection Mismatch...');
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(
       GlobalConstants.MSG_CONTENT,
