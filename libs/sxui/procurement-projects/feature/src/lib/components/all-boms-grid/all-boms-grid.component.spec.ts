@@ -276,4 +276,36 @@ describe('AllBomsGridComponent', () => {
       expect(selectedBomStub).toHaveBeenCalledWith([]);
     });
   });
+
+  describe('onEditorPreparing', () => {
+    it('should set right id for textBox search field of grid', () => {
+      const fixture = TestBed.createComponent(AllBomsGridComponent);
+      const component = fixture.componentInstance;
+      const event = {
+        index: 0,
+        parentType: "filterRow",
+        editorName: "dxTextBox"
+      } as any;
+
+      fixture.detectChanges();
+      component.onEditorPreparing(event);
+
+      expect(event.editorOptions.inputAttr.id).toEqual("bomNameSearchField"); 
+    });
+
+    it('should set right id for dataBox search field of grid', () => {
+      const fixture = TestBed.createComponent(AllBomsGridComponent);
+      const component = fixture.componentInstance;
+      const event = {
+        index: 2,
+        parentType: "filterRow",
+        editorName: "dxDateBox"
+      } as any;
+
+      fixture.detectChanges();
+      component.onEditorPreparing(event);
+
+      expect(event.editorOptions.inputAttr.id).toEqual("lastUpdateSearchField"); 
+    });
+  });
 });

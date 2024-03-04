@@ -121,8 +121,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
-  @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();  
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
     countedCount: number;
@@ -512,12 +511,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.closeFilterAndViewsPanel();
         }
 
-        this.canvasDrawingChanged.emit({
-          drawingId: this.activeDrawing.id,
-          isScaleSet: this.isScaleSet,
-          isDigitalDrawing: this.activeDrawing.isDigitalDrawing,
-          drawingName: this.activeDrawing.name,
-        });
       });
 
     this.stateService.selectedEstimateId$

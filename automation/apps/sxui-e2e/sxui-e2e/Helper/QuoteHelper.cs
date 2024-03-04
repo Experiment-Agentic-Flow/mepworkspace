@@ -29,8 +29,9 @@ public class QuoteHelper
   private readonly QuoteDetailsPage _quoteDetailPage;
   private readonly QuotesFields _quotesFields;
   private readonly Spinners _spinner;
+  private readonly Toast _toast;
 
-  public QuoteHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, OrderHelper orderHelper, QuoteDetailsPage quoteDetailPage, Spinners spinner)
+  public QuoteHelper(BOMDetailPage bOMDetailPage, BomHelper bOMHelper, OrderHelper orderHelper, QuoteDetailsPage quoteDetailPage, Spinners spinner, Toast toast)
   {
     var orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
     var pricingFieldsDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
@@ -52,6 +53,7 @@ public class QuoteHelper
     _quoteDetailPage = quoteDetailPage;
     _quotesFields = quotesFieldsDataAll[0];
     _spinner = spinner;
+    _toast = toast;
   }
 
   public static string QuoteNumber { get; set; }
@@ -96,8 +98,8 @@ public class QuoteHelper
     _quoteDetailPage.WaitForConfirmationDialog();
     _quoteDetailPage.ClickModalYesButton();
     _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    _quoteDetailPage.WaitUntilToastPopupIsVisible();
-    _quoteDetailPage.WaitUntilToastPopupIsInvisible();
+    _toast.WaitForToastSuccessToBeVisible();
+    _toast.WaitForToastSuccessToBeInvisible();
   }
 
   public void SubmitQuote()
@@ -110,8 +112,8 @@ public class QuoteHelper
     _quoteDetailPage.WaitForConfirmationDialog();
     _quoteDetailPage.ClickModalYesButton();
     _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    _quoteDetailPage.WaitUntilToastPopupIsVisible();
-    _quoteDetailPage.WaitUntilToastPopupIsInvisible();
+    _toast.WaitForToastSuccessToBeVisible();
+    _toast.WaitForToastSuccessToBeInvisible();
     _spinner.WaitForBigBlueSpinnerToBeInvisible();
   }
 
