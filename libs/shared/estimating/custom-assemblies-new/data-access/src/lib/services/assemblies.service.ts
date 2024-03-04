@@ -5,7 +5,7 @@ import { map, mergeMap } from 'rxjs/operators';
 import { Observable, forkJoin, of } from 'rxjs';
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   AssemblyResponse,
   CreateAssemblyRequest,
   CreateAssemblyResponse,
@@ -47,7 +47,7 @@ export class AssembliesService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstAssembliesPage), ...assembliesRequests]) //TODO - deprecated
+        return forkJoin([[of(firstAssembliesPage), ...assembliesRequests]]) 
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
@@ -63,11 +63,11 @@ export class AssembliesService {
     );
   }
 
-  private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItem>> {
-    return this.httpClient.get<PageResponse<AssemblyItem>>(`${this.assembliesConfig.assemblyURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItemUi>> {
+    return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assembliesConfig.assemblyURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  getAllItems(assemblyId: string): Observable<AssemblyItem[]> {
+  getAllItems(assemblyId: string): Observable<AssemblyItemUi[]> {
     const pageNumber = 1;
     // call getassemblies for first page to get the total pages number
     return this.getItems(assemblyId, pageNumber).pipe(
@@ -95,8 +95,8 @@ export class AssembliesService {
       // extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other assemblies are added, updated or deleted in the same time, that will influence the page items resulted.
       // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated. 
-      map((pageResponses: PageResponse<AssemblyItem>[]) => {
-        const duplicateValidationMethod = (item1: AssemblyItem, item2: AssemblyItem) => {
+      map((pageResponses: PageResponse<AssemblyItemUi>[]) => {
+        const duplicateValidationMethod = (item1: AssemblyItemUi, item2: AssemblyItemUi) => {
           return item1.id === item2.id;
         }
 
@@ -105,7 +105,7 @@ export class AssembliesService {
     );
   }
 
-  private extractItemsFromPages<T extends AssemblyResponse | AssemblyItem>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
+  private extractItemsFromPages<T extends AssemblyResponse | AssemblyItemUi>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
     let itemsList: T[] = [];
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
       if (itemsPage.items && itemsPage.itemCount > 0) {

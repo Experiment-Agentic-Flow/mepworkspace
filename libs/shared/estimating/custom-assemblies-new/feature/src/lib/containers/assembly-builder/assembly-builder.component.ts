@@ -10,7 +10,7 @@ import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AssembliesFacade, ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyItem, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -55,7 +55,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
   assemblyName: string;
-  assemblyItems: AssemblyItem[];
+  assemblyItems: AssemblyItemUi[];
   isSpinnerVisible$: Observable<boolean>;
   access3DViewer: boolean = false;
   private hasUnsavedChanges = false; // TODO - check how to handle this
@@ -91,7 +91,18 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     // this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
     //   this.hasUnsavedChanges = !assemblySaved;
     // });
+      
+    // this.assembliesFacade.assemblyItems$
+    //   .pipe(takeUntil(this.unsubscribe$))
+    //   .subscribe((assemblyItems) => {
+    //     const searchForTopazItems = assemblyItems
+    //       .filter((item) => item.source === 'topaz')
+    //       .map((item) => item.sourceId);
 
+    //     if (searchForTopazItems.length > 0) {
+    //       this.assembliesFacade.searchForTopazItems(searchForTopazItems);
+    //     }
+    //   });
     // //TODO
     // this.assetManager.updatedItems$
     //   .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))

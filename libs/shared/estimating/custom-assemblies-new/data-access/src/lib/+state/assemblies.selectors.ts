@@ -13,7 +13,6 @@ const getSelectedList = createSelector(getAssembliesState, (state) => state.sele
 const getSelectedAssembly = createSelector(getAssembliesState, (state) => state.selectedAssembly);
 const getError = createSelector(getAssembliesState, (state) => state.error);
 const getSaveListStatus = createSelector(getAssembliesState, (state) => state.saveListStatus);
-const getTopazItems = createSelector(getAssembliesState, (state) => state.topazItems);
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
 const getExpandedListsKeys = createSelector(getAssembliesState, (state) => state.expandedListsKeys);
 const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
@@ -37,7 +36,6 @@ export const assembliesQuery = {
   getSelectedAssembly,
   getError,
   getSaveListStatus,
-  getTopazItems,
   getIsSpinnerVisible,
   getExpandedListsKeys,
   getAllAssemblies,

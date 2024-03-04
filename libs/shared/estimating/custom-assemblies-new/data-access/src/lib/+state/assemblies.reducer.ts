@@ -1,6 +1,6 @@
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   ContentList,
   ListCategories,
   ListStatusMode,
@@ -16,11 +16,10 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies_new'; // TODO replace with ass
 export interface AssembliesState {
   lists: ContentList[];
   selectedCategories: ListCategories;
-  assemblyItems: AssemblyItem[];
+  assemblyItems: AssemblyItemUi[];
   selectedAssembly: Assembly;
   error: any;
   saveListStatus: string;
-  topazItems: TopazItem[];
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
   isSavingAssembly: boolean;
@@ -43,7 +42,6 @@ export const initialState: AssembliesState = {
   selectedAssembly: null,
   error: null,
   saveListStatus: null,
-  topazItems: [],
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
   isSavingAssembly: false,
@@ -269,7 +267,6 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
     ...state,
-    assemblyItems: action.items,
     isSpinnerVisible: false,
   })),
   on(AssembliesActions.loadAssemblyItemsFailure, (state) => ({
@@ -346,20 +343,11 @@ const assembliesReducer = createReducer(
     selectedAssembly: action.assembly,
   })),
   on(AssembliesActions.deleteAssemblyItem, (state, action) => {
-    const assemblyItemsWithoutDeleted: AssemblyItem[] = state.assemblyItems.filter((item) => item.id !== action.id);
+    const assemblyItemsWithoutDeleted: AssemblyItemUi[] = state.assemblyItems.filter((item) => item.id !== action.id);
 
     return {
       ...state,
       assemblyItems: assemblyItemsWithoutDeleted,
-    };
-  }),
-  on(AssembliesActions.addTopazItem, (state, action) => {
-    const allTopazItems: TopazItem[] = [...action.topazItems, ...state.topazItems];
-    const uniqueTopazItems = [...new Map(allTopazItems.map((item) => [item.id, item])).values()];
-    return {
-      ...state,
-      isSpinnerVisible: false,
-      topazItems: [...uniqueTopazItems],
     };
   }),
   on(AssembliesActions.searchForTopazItemsFailure, (state) => {
@@ -371,6 +359,10 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.addAssemblyItem, (state, action) => ({
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
+  })),
+  on(AssembliesActions.addAssemblyItems, (state, action) => ({
+    ...state,
+    assemblyItems: [...action.assemblyItems],
   })),
   on(AssembliesActions.updateAssemblyItem, (state, action) => {
     const updatedItems = state.assemblyItems.map((item) =>
