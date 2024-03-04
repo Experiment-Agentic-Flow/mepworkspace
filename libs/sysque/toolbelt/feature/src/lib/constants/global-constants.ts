@@ -21,6 +21,7 @@ export class GlobalConstants {
     public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
     public static ADD_FAMILY_INFORMATION_DIALOG: string = "Add Family Information";
     public static ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG: string = "Add Family Information With Diagram";
+    public static SYSTEM_MANAGER_DIALOG: string = "System Manager";
     public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
 
     //local storage keys
@@ -316,6 +317,7 @@ export const dialogMap = new Map<string, string>([
     ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
     ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
     ["add-family-information-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_DIALOG],
-    ["add-family-information-with-diagram-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG]
+    ["add-family-information-with-diagram-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG],
+    ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG]
 
 ])
