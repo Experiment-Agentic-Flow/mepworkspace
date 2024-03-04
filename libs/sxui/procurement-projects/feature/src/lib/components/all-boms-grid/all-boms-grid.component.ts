@@ -54,6 +54,7 @@ export class AllBomsGridComponent implements OnInit, OnDestroy {
 
     //event handler
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
   }
 
   setupDataSource(): void {
@@ -84,6 +85,19 @@ export class AllBomsGridComponent implements OnInit, OnDestroy {
   onSelectionChanged = (event) => {
     this.projectsFacade.selectedBoms(event?.selectedRowsData || [])
   };
+
+  onEditorPreparing = (event) => {
+    const searchFieldIds: string[] = ['bomNameSearchField', 'projectSearchField', 'lastUpdateSearchField'];
+
+    if(event.parentType === "filterRow" && (event.editorName === "dxTextBox" || event.editorName === "dxDateBox")) {
+      event.editorOptions = {
+        ...event.editorOptions,
+        inputAttr: {
+          id: searchFieldIds[event.index]
+        }
+      }
+    }
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
