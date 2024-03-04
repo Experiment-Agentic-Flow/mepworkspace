@@ -6,7 +6,7 @@ import { TestBed } from "@angular/core/testing";
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { of } from "rxjs";
 import { MockStore } from "@ngrx/store/testing";
-import { sendPopupRoutingAction } from "../toolbelt.actions";
+import { onAddProjectClickAction } from "../toolbelt.actions";
 import { ProjectList } from "../../models/paneldata-info";
 
 describe('SpecificationSettingsFacade', () => {
@@ -62,14 +62,13 @@ describe('SpecificationSettingsFacade', () => {
     });
 
     it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
-        const route = 'testRoute';
         const width = 100;
         const height = 100;
         const dispatchSpy = jest.spyOn(store, 'dispatch');
     
-        facade.sendPopupRoutingAction(route, width, height);
+        facade.onAddProjectClick(width, height);
     
-        expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route, width, height }));
+        expect(dispatchSpy).toHaveBeenCalledWith(onAddProjectClickAction({ width, height }));
     });
 
     it('should return projects list', () => {

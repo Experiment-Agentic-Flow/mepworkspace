@@ -7,6 +7,7 @@ import { IAddNewSpecificationFacade } from "../../../../../data-access/src/lib/d
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { AddProjectReturnCodes } from "../../models/add-project-return-codes";
 import { Store } from "@ngrx/store";
+import { AddProjectInfo } from "../../models/add-project-info";
 
 @Injectable({
     providedIn: 'root'
@@ -28,7 +29,7 @@ export class AddNewSpecificationFacade implements IAddNewSpecificationFacade {
         this.backendService.onShowWindow();
     }
 
-    addProject(isRename: boolean, newProjectName: string, oldName?: string): AddProjectReturnCodes{
-        return this.backendService.addProject(isRename, newProjectName, oldName? oldName : '');
+    addProject(addProjectInfo: AddProjectInfo): AddProjectReturnCodes{
+        return this.backendService.addProject(addProjectInfo);
     }
 }

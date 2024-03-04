@@ -32,6 +32,10 @@ export class ToolbeltActionsNames {
 
   static sendPopupRoutingActionSuccess = (): string => '[Toolbelt] Send popup routing action success';
 
+  static onAddProjectClickAction = (): string => '[Toolbelt] on add project click action';
+
+  static onAddProjectClickActionSuccess = (): string => '[Toolbelt] on add project click action success';
+
   static getCategoryListAction = (): string => '[Toolbelt] Get category list action';
 
   static getCategoryListActionSuccess = (): string => '[Toolbelt] Get category list action success';

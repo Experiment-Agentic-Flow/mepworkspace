@@ -10,7 +10,7 @@ export interface ISpecificationSettingsFacade {
     closeWindow(): void;
     windowResize(height: number): void;
     showWindow(): void;
-    sendPopupRoutingAction(route: string, width: number, height: number): any;
+    onAddProjectClick(width: number, height: number): any;
     getProjectsList(): Observable<ProjectList[]>;
     updateProjectList(): void;
 }

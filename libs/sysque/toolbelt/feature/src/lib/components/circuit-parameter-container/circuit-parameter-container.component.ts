@@ -109,11 +109,7 @@ export class CircuitParameterContainerComponent implements OnInit {
   onAddProject() {
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.ADD_NEW_PROJECT_DIALOG);
-    this.specFacade.sendPopupRoutingAction(
-      GlobalConstants.ADD_NEW_PROJECT_DIALOG,
-      sysquePopupConfig.width,
-      sysquePopupConfig.height
-    );
+    this.specFacade.onAddProjectClick(sysquePopupConfig.width, sysquePopupConfig.height);
   }
 
   storageEventListener(event: StorageEvent){

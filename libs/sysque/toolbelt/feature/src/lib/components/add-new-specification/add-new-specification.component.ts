@@ -7,6 +7,7 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
 import { ADD_NEW_SPECIFICATION_FACADE_TOKEN, IAddNewSpecificationFacade } from "../../../../../data-access/src/lib/domain/facades-models/add-new-specification-facade-interface";
 import { GlobalConstants } from '../../constants/global-constants';
 import { AddProjectReturnCodes } from '../../models/add-project-return-codes';
+import { AddProjectInfo } from '../../models/add-project-info';
 
 @Component({
   selector: 'add-new-specification',
@@ -88,7 +89,15 @@ export class AddNewSpecificationComponent implements OnInit {
     }
 
     addNewProject(){
-        const result: AddProjectReturnCodes = this.facade.addProject(false, this.specificationName);
+        if(!this.specificationName){
+            return;
+        }
+        const addProjectInfo: AddProjectInfo = {
+            isRename: false,
+            newProjectName: this.specificationName,
+            oldProjectName: ''
+        };
+        const result: AddProjectReturnCodes = this.facade.addProject(addProjectInfo);
         switch (result) {
             case AddProjectReturnCodes.Success:
             {

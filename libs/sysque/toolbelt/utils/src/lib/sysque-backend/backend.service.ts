@@ -19,6 +19,7 @@ import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fi
 import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes';
 import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
+import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
 
 @Injectable({
   providedIn: 'root',
@@ -36,6 +37,11 @@ export class BackendService {
       this.popupRoutingValue = `dialog/${routingKey}`;
       this.messageHandler.sendRequest(GlobalConstants.OnToolBeltItemClick, [this.popupRoutingValue, width, height]);
     }
+    return of('OK');
+  }
+
+  onAddProjectClick(width: number, height: number) {
+    this.messageHandler.sendRequest(GlobalConstants.OnAddProjectClick, [width, height]);
     return of('OK');
   }
 
@@ -186,8 +192,8 @@ export class BackendService {
     return of(result as ProjectList[]);
   }
 
-  addProject(isRename: boolean, newProjectName: string, oldName?: string): AddProjectReturnCodes{
-    const result = this.messageHandler.sendRequest(GlobalConstants.AddProject, [isRename, newProjectName, oldName ? oldName : '']);
+  addProject(addProjectInfo: AddProjectInfo): AddProjectReturnCodes{
+    const result = this.messageHandler.sendRequest(GlobalConstants.AddProject, [addProjectInfo]);
     return result as AddProjectReturnCodes;
   }
 

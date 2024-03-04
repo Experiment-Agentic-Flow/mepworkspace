@@ -258,6 +258,7 @@ export class GlobalConstants {
     public static CheckForDuplicateItems: string = 'CheckForDuplicateItems'
     public static GetProjectsList: string = 'GetProjectsList'
     public static AddProject: string = 'AddProject'
+    public static OnAddProjectClick: string = 'OnAddProjectClick'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';

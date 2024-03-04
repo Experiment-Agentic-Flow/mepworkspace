@@ -20,13 +20,14 @@ import {
   getProcessFittingStatus, getProcessFittingStatusSuccess, InitializePanelList, InitializePanelListSuccess, getDockableCircuitList, getDockableCircuitListSuccess, 
   updateIsHangerNeeded,updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, 
   CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetHangerAndClearanceValues, GetHangerAndClearanceValuesSuccess, 
-  GetConfigurationLocationSuccess, GetConfigurationLocation, GetProjectsList, GetProjectsListSuccess,
+  GetConfigurationLocationSuccess, GetConfigurationLocation, GetProjectsList, GetProjectsListSuccess, onAddProjectClickAction, onAddProjectClickActionSuccess,
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { on } from 'events';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -36,6 +37,8 @@ describe('ToolbeltEffects', () => {
   const curateSearchService = <CurateSearchService>{};
   const buildingDataApiService = <BuildingDataApiService>{};
 
+  backendService.onAddProjectClick = jest.fn(() => of('ok'));
+  
   dataInitializerService.InitializeToolbeltAccordionGroupsFromJson = jest.fn(() =>
     of([
       {
@@ -319,6 +322,15 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(backendService, 'sendPopupRouting');
     effects.SendPopupRoutingAction$.subscribe((res) => {
       expect(res).toEqual(sendPopupRoutingActionSuccess({ response: res.response }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should send width and height for add project dialog', () => {
+    actions$ = of(onAddProjectClickAction);
+    const spy = jest.spyOn(backendService, 'onAddProjectClick');
+    effects.OnAddProjectClickAction$.subscribe((res) => {
+      expect(res).toEqual(onAddProjectClickActionSuccess({ response: res.response }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
