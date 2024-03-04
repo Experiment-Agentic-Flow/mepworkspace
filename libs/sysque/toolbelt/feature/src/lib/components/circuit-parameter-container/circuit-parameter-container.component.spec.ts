@@ -6,6 +6,7 @@ import { SysQuePopupComponent } from '../../../../../../shared/ui/src/lib/compon
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { SpecificationStates } from '../../models/specification-states';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('CircuitParameterContainerComponent', () => {
   let component: CircuitParameterContainerComponent;
@@ -16,7 +17,8 @@ describe('CircuitParameterContainerComponent', () => {
   specFacade.windowResize = jest.fn();
   specFacade.showWindow = jest.fn();
   specFacade.sendPopupRoutingAction = jest.fn();
-  specFacade.getProjectsList = jest.fn().mockReturnValue([{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }]);
+  specFacade.getProjectsList = jest.fn().mockReturnValue(of([{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }]));
+  specFacade.updateProjectList = jest.fn();
     
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -48,9 +50,10 @@ describe('CircuitParameterContainerComponent', () => {
   it('should populate projects list when ngOnInit is called', () => {
     const projectsMock = [{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }];
     jest.spyOn(component, 'getProjectList');
-    jest.spyOn(specFacade, 'getProjectsList').mockReturnValue(projectsMock);
+    jest.spyOn(specFacade, 'getProjectsList').mockReturnValue(of(projectsMock));
     const spy1 = jest.spyOn(component, 'showAlert');
     const spy2 = jest.spyOn(specFacade, 'showWindow');
+    const spy3 = jest.spyOn(window, 'addEventListener');
     component.projects = [];
 
     component.ngOnInit();
@@ -58,6 +61,7 @@ describe('CircuitParameterContainerComponent', () => {
     expect(component.projects).toEqual(['Project 1', 'Project 2']);
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalled();
+    expect(spy3).toHaveBeenCalled();
   });
 
   it('should initialize menuState with correct values', () => {
@@ -127,11 +131,24 @@ describe('CircuitParameterContainerComponent', () => {
 
   it('should update project list', () => {
     const projectsMock = [{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }];
-    jest.spyOn(specFacade, 'getProjectsList').mockReturnValue(projectsMock);
+    jest.spyOn(specFacade, 'getProjectsList').mockReturnValue(of(projectsMock));
     component.projects = [];
 
     component.getProjectList();
 
     expect(component.projects).toEqual(['Project 1', 'Project 2']);
+  });
+
+  it('should update porject list when key', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.PROJECT_CREATION_SUCCESS
+    });
+    const spy1 = jest.spyOn(component, 'getProjectList');
+    const spy2 = jest.spyOn(specFacade, 'updateProjectList');
+
+    component.storageEventListener(event)
+
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
   });
 });

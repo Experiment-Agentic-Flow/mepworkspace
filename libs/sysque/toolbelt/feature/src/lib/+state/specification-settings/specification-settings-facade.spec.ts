@@ -79,4 +79,12 @@ describe('SpecificationSettingsFacade', () => {
 
         expect(result).toEqual(projectsMock);
     });
+
+    it('should dispatch GetProjectsList when updateProjectList is called', () => {
+        const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+        facade.updateProjectList();
+
+        expect(dispatchSpy).toHaveBeenCalled();
+    });
 });

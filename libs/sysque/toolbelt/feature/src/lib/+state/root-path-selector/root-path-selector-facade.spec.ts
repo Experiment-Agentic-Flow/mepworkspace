@@ -68,7 +68,8 @@ describe('RootPathSelectorFacade', () => {
             isClearanceUpdated : {value: false } as BooleanObject,
             updatedIsOnlyFitting : {value: false } as BooleanObject,
             updated: {value: false } as BooleanObject,
-            invalidShortcut: ElectricalSettingsReturnCodes.Success
+            invalidShortcut: ElectricalSettingsReturnCodes.Success,
+            projects: [],
         }
         store.setState(state);
     });

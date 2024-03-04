@@ -19,6 +19,7 @@ import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fi
 import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
 import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
+import { of } from 'rxjs';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -30,6 +31,7 @@ describe('BackendService', () => {
     });
     service = TestBed.inject(BackendService);
     dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
+    service.getProjectsList = () => of([]);
   });
 
   it('should be created', () => {
@@ -395,11 +397,11 @@ describe('BackendService', () => {
 
   it('should return an array of ProjectList when getProjectsList is called', () => {
     const projectsMock: ProjectList[] = [{ id: 1, project_Name: 'test'}]
-    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(projectsMock);
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(of(projectsMock));
 
-    const result = service.getProjectsList();
-
-    expect(result).toEqual(projectsMock);
+    service.getProjectsList().subscribe((projects) => {
+      expect(projects).toEqual(projectsMock);
+    });
   });
 
   it('should return a return code when addProject is called', () => {

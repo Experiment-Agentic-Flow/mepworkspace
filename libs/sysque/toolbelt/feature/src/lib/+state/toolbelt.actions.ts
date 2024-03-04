@@ -8,6 +8,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { ProjectList } from '../models/paneldata-info';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -21,6 +22,13 @@ export const InitializeSystemInfo = createAction(ToolbeltActionsNames.Initialize
 export const InitializeSystemInfoSuccess = createAction(
   ToolbeltActionsNames.InitializeSystemInfoSuccess(),
   props<{ systemInfo: SystemInfo[] }>()
+);
+
+export const GetProjectsList = createAction(ToolbeltActionsNames.GetProjectsList());
+
+export const GetProjectsListSuccess = createAction(
+  ToolbeltActionsNames.GetProjectsListSuccess(),
+  props<{ projectList: ProjectList[] }>()
 );
 
 export const UpdateSystemInfo = createAction(ToolbeltActionsNames.UpdateSystemInfo());

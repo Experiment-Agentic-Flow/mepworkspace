@@ -8,6 +8,10 @@ export class ToolbeltActionsNames {
 
   static InitializeSystemInfoSuccess = (): string => '[Toolbelt] InitializeSystemInfo Success';
 
+  static GetProjectsList = (): string => '[Toolbelt] GetProjectsList';
+
+  static GetProjectsListSuccess = (): string => '[Toolbelt] GetProjectsList Success';
+
   static UpdateSystemInfo = (): string => '[Toolbelt] UpdateSystemInfo';
 
   static UpdateSystemInfoSuccess = (): string => '[Toolbelt] UpdateSystemInfo Success';

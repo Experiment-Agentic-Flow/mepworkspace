@@ -6,8 +6,9 @@ import { Injectable } from "@angular/core";
 import { ISpecificationSettingsFacade } from "../../../../../data-access/src/lib/domain/facades-models/specification-settings-facade-interface";
 import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { Store } from '@ngrx/store';
-import { sendPopupRoutingAction } from "../toolbelt.actions";
+import { GetProjectsList, sendPopupRoutingAction } from "../toolbelt.actions";
 import { ProjectList } from "../../models/paneldata-info";
+import { Observable } from "rxjs";
 
 @Injectable({
     providedIn: 'root'
@@ -33,7 +34,11 @@ export class SpecificationSettingsFacade implements ISpecificationSettingsFacade
         this.store.dispatch(sendPopupRoutingAction({ route, width: width, height: height }));
     }
 
-    getProjectsList(): ProjectList[]{
+    getProjectsList(): Observable<ProjectList[]>{
         return this.backendService.getProjectsList();
     }
+
+    updateProjectList() {
+        this.store.dispatch(GetProjectsList());
+      }
 }

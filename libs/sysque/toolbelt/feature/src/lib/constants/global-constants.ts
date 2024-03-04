@@ -37,7 +37,7 @@ export class GlobalConstants {
     public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
     public static DOCKABLE_CIRCUIT: string =  'dockableCircuit'
     public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
-    public static ADD_NEW_PROJECT_SUCCESS: string = "addNewProjectSuccess";
+    public static PROJECT_CREATION_SUCCESS: string = "addNewProjectSuccess";
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";

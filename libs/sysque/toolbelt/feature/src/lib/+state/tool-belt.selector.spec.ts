@@ -23,6 +23,7 @@ import {
   selectIsClearance,
   selectOnlyFitting,
   selectInvalidShortcut,
+  getProjectList,
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
@@ -67,7 +68,8 @@ describe('toolbelt Selectors', () => {
             isClearanceUpdated: { value: false } as BooleanObject,
             updatedIsOnlyFitting: { value: false } as BooleanObject,
             updated: { value: false } as BooleanObject,
-            invalidShortcus: ElectricalSettingsReturnCodes.Success
+            invalidShortcus: ElectricalSettingsReturnCodes.Success,
+            projects: [],
           },
         }),
       ],
@@ -89,6 +91,12 @@ describe('toolbelt Selectors', () => {
 
   it('should select the system definition', () => {
     const result = selectSystemInfo.projector(state);
+    expect(result).toEqual([]);
+  });
+
+  it('should select the getProjectList', () => {
+    const result = getProjectList.projector(state);
+    
     expect(result).toEqual([]);
   });
 

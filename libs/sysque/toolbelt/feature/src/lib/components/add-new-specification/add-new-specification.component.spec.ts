@@ -122,11 +122,13 @@ describe('AddNewSpecificationComponent', () => {
         const spy1 = jest.spyOn(facade, 'addProject').mockReturnValue(AddProjectReturnCodes.Success);
         const spy2 = jest.spyOn(component, 'showAlert');
         const spy3 = jest.spyOn(component, 'closeWindow');
+        const spy4 = jest.spyOn(component, 'notifyForUpdateSystemList');
 
         component.addNewProject();
         
         expect(spy1).toHaveBeenCalled();
         expect(spy2).toHaveBeenCalledWith(GlobalConstants.PROJECT_ADDED_SUCCESSFULLY, AlertType.Success);
+        expect(spy4).toHaveBeenCalled();
         expect(spy3).not.toHaveBeenCalled();
         jest.runAllTimers();
         expect(spy3).toHaveBeenCalled();
@@ -171,4 +173,14 @@ describe('AddNewSpecificationComponent', () => {
         expect(spy1).toHaveBeenCalled();
         expect(spy2).toHaveBeenCalledWith(GlobalConstants.SERVICE_UNAVAILABLE, AlertType.Warning);
     });
+
+    it('should set PROJECT_CREATION_SUCCESS in localStorage if componentTitle is "Add Project"', () => {
+        component.componentTitle = 'Add Project';
+    
+        component.notifyForUpdateSystemList();
+    
+        const projectCreationSuccessValue = localStorage.getItem(GlobalConstants.PROJECT_CREATION_SUCCESS);
+    
+        expect(projectCreationSuccessValue).toEqual('true');
+      });
 });
