@@ -19,6 +19,8 @@ export interface ICategoryScopeFacade {
     setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes;
     getLocalStorageUpdateForManageDest(): void;
     enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes;
+    updateLocalStorage(key:string,value:any): void
+    getLocalStorageUpdateForCopiedItems(): string[]
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');
