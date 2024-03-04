@@ -202,13 +202,14 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((data) => {
             let projectName = allUserProjects.find((project) => project.id === data.projectId)?.name;
+
             const hasAccessToProject = Boolean(projectName  ||  !(!projectName && data.projectId));
 
-            projectName = !projectName && data.projectId ? this.translocoService.translate('mepEstimates.notInvitedToProject') : projectName;
+            projectName = !hasAccessToProject ? this.translocoService.translate('mepEstimates.notInvitedToProject') : projectName;
             const estimateWithProjectName: HcuiEstimate = {
               ...data,
-              projectName: projectName,
-              hasAccessToProject: hasAccessToProject
+              projectName,
+              hasAccessToProject
             };
             const emits: Action[] = [
               HcuiEstimateActions.editEstimateFromAllEstimatesPageSuccess({
