@@ -34,10 +34,7 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 
-import {
-  ContractorIntegrationConfig,
-  SharedContentDistributorManagementDataAccessModule,
-} from '@hcworkspace/shared/content/distributor/management/data-access';
+import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   SharedContentDistributorManagementFeatureModule,
   StateService as SharedContentDistributorManagementStateServiceInterface,
@@ -89,7 +86,6 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
-import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
@@ -202,10 +198,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       provide: DistributorFilesConfig,
       useValue: distributorFilesConfig,
     },
-    {
-      provide: ContractorIntegrationConfig,
-      useValue: contractorIntegrationConfig,
-    },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: OrdersDataAccessStateServiceInterface,
@@ -263,9 +255,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedPlatformGainsightUtilModule,
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
-    SharedContentDistributorManagementDataAccessModule.forRoot(
-      contractorIntegrationConfig
-    ),
+    SharedContentDistributorManagementDataAccessModule,
     SxuiProcurementProjectsFeatureModule,
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
