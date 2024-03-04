@@ -1,6 +1,7 @@
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -32,7 +33,7 @@ export const environment: IEnvironment = {
   redirectUrl: '',
   region: 'EU',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl: '',
