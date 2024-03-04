@@ -123,6 +123,15 @@ namespace sxui_e2e.Helper
       _bOMDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }
 
+    public void SelectItemsOpenCopyBOMItemsModal()
+    {
+      _bOMDetailPage.ClickCheckbox(1);
+      _bOMDetailPage.ClickCheckbox(2);
+      _bOMDetailPage.ClickCheckbox(3);
+      _bOMDetailPage.ClickKebabMenu();
+      _bOMDetailPage.ClickCopyItemsToAnotherBomButton();
+    }
+
     public string ValidateProjectHasNoBom()
     {
       _bOMListPage.ClickProjectNameBreadCrumb();
