@@ -40,10 +40,12 @@ namespace sxui_e2e.Pages
 
     #region Modal Copy BOM Items locators
 
-    private By _modalBomDescription = By.Id("bomDescription");
-    private By _modalBomName = By.Id("bomName");
+    private By _modalAssignToProjectDropDown = By.Id("dropDownAssignToProject");
+    private By _modalAssignToProjectDropDownItem = By.CssSelector(".project-item");
+    private By _modalBomDescription = By.Id("newBomDescription");
+    private By _modalBomName = By.Id("newBomName");
     private By _modalButtonCopyItemsToBOMs = By.Id("copyBtn");
-    private By _modalCheckbox = By.CssSelector("#allBomsGrid .dx-checkbox-icon");
+    private By _modalCheckbox = By.CssSelector("#allBomsGrid .dx-data-row .dx-checkbox-icon");
     private By _modalCreateBOMButton = By.Id("createBtn");
     private By _modalTabCreateNew = By.Id("createNewTab");
 
@@ -93,6 +95,12 @@ namespace sxui_e2e.Pages
     public void ClickOrderButton() => ActionsHelper.Click(_buttonOrder);
 
     public void ClickYesDeleteButton() => ActionsHelper.Click(_modalButtonYesDelete);
+
+    public void EnterAssignToProject(string project)
+    {
+      ActionsHelper.Click(_modalAssignToProjectDropDown);
+      ActionsHelper.ClickOnEqualText(_modalAssignToProjectDropDownItem, project);
+    }
 
     public void EnterBomName(string name) => ActionsHelper.SendKeys(_modalBomName, name);
 
