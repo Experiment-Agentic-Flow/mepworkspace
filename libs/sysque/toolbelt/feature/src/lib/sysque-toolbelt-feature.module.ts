@@ -83,6 +83,7 @@ import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotat
 import { ManageModeDestPanelFrameComponent } from './components/manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 import { AddFamilyInformation } from './components/add-family-information/add-family-information.component';
 import { AddFamilyInformationWithDiagram } from './components/add-family-information-with-diagram/add-family-information-with-diagram.component';
+import { SystemManagerComponent } from './components/system-manager/system-manager.component';
 
 @NgModule({
   imports: [
@@ -170,6 +171,7 @@ import { AddFamilyInformationWithDiagram } from './components/add-family-informa
     PanelCircuitFilterComponent,
     AddFamilyInformation,
     AddFamilyInformationWithDiagram,
+    SystemManagerComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -224,6 +226,7 @@ import { AddFamilyInformationWithDiagram } from './components/add-family-informa
     PanelCircuitFilterComponent,
     AddFamilyInformation,
     AddFamilyInformationWithDiagram,
+    SystemManagerComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

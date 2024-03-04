@@ -6,10 +6,14 @@
     "size": "Size",
     "manufacturer": "Manufacturer",
     "price": "Price",
-    "labor": "Labour",
-    "quantityIs": "Quantity Is",
+    "laborHours": "Labour",
+    "measureType": "Takeoff Base",
+    "measureTypeLookup": {
+      "count": "Count Based",
+      "length": "Length Based"
+    },
     "catalogNumber": "Catalogue Number",
-    "priceUnit": "Price Unit",
-    "laborUnit": "Labour Unit"
+    "priceQuantity": "Price Unit",
+    "laborQuantity": "Labour Unit"
   }
 }
