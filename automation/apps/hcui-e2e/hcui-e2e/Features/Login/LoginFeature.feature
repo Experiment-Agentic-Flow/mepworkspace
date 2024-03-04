@@ -3,7 +3,7 @@ Feature: Login
 
 Scenario: Login to application
 	Given the estimator for <regionIndustry> has logged in
-	Then the estimator is presented with the projects list page
+	Then the estimator is presented with the all estimates page
 
 	Examples:
 		| regionIndustry |
@@ -18,10 +18,10 @@ Scenario: Login to application
 
 Scenario: Signout and cancel
   Given the estimator for <regionIndustry> has logged in
-  And the projects list page has loaded
+  And the all estimates page has loaded
 	When the estimator for <regionIndustry> selects to signout
 	And then cancels the signout process
-	Then the estimator remains on projects list page
+	Then the estimator remains on all estimates page
 
 	Examples:
 		| regionIndustry |

@@ -37,7 +37,8 @@ import {
   AnnotationSettingsReducer,
   AnnotationSettingsFacade,
   AddFamilyInformationFacade,
-  AddFamilyInformationWithDiagramFacade
+  AddFamilyInformationWithDiagramFacade,
+  SystemManagerFacade
 
 } from '@hcworkspace/sysque/toolbelt/feature';
 
@@ -87,6 +88,7 @@ import { ELECTRICAL_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-acce
 import { ElectricalSettingsKey, ElectricalSettingsReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/electrical-settings/electrical-settings-reducer';
 import { ElectricalSettingsEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/electrical-settings/electrical-settings-effects';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
+import { SYSTEM_MANAGER_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 
 @NgModule({
   declarations: [AppComponent],
@@ -168,7 +170,9 @@ import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-acce
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useClass: AnnotationSettingsFacade},
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useClass: AddFamilyInformationFacade},
         { provide: ADD_FAMILY_INFORMATION_WITH_DIAGRAM_FACADE_TOKEN, useClass: AddFamilyInformationWithDiagramFacade},
-    ],
+        { provide: SYSTEM_MANAGER_FACADE_TOKEN, useClass: SystemManagerFacade},
+   
+      ],
     bootstrap: [AppComponent],    
 })
 export class AppModule { }
