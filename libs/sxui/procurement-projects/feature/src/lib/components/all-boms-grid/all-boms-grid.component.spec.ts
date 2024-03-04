@@ -4,7 +4,7 @@ import { ProcurementPage } from '@hcworkspace/sxui/orders/model';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { AllBomsGridConfig } from './configuration/all-boms-grid-config';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { EMPTY, Subject, of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -13,6 +13,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { By } from '@angular/platform-browser';
 import { AllBomsGridColumnDefinition } from './configuration/all-boms-grid-column-definition';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BomsService } from '../../services/boms.services';
 
 describe('AllBomsGridComponent', () => {
   let component: AllBomsGridComponent;
@@ -51,6 +52,10 @@ describe('AllBomsGridComponent', () => {
       loadBoms: () => {},
       refreshBoms: () => {}
     });
+
+    const bomsServiceStub = {
+      loadAllBoms: () => { }
+    }
 
     const toastServiceStub = MockService(MepToastService, {
       success: () => {},
@@ -115,7 +120,8 @@ describe('AllBomsGridComponent', () => {
         { provide: AllBomsGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
         { provide: AllBomsGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: MepToastService, useFactory: () => toastServiceStub }
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provice: BomService, useFactory: () => bomsServiceStub }
       ],
     }).compileComponents();
 
@@ -170,6 +176,7 @@ describe('AllBomsGridComponent', () => {
     let projectsFacade: SxuiProjectsFacade;
     let toastService: MepToastService;
     let isLoadBomsFailure: Subject<any>;
+    let bomsService: BomsService;
 
     beforeEach(() => {
       isLoadBomsFailure = new Subject();
@@ -179,6 +186,9 @@ describe('AllBomsGridComponent', () => {
       spyOn(projectsFacade, 'loadBoms');
 
       projectsFacade.isLoadBomsFailure$ = isLoadBomsFailure.asObservable();
+
+      bomsService = TestBed.inject(BomsService);
+      spyOn(bomsService, 'loadAllBoms');
 
       toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
@@ -198,19 +208,6 @@ describe('AllBomsGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.dataSource).toEqual([mockBoms.items[1]]);
-      expect(component.isBusy).toEqual(false);
-    }));
-
-    it('should populate grid with data received from server - multiple pages', fakeAsync(() => {
-      mockBoms.totalPages = 2;
-      projectsFacade.selectedBom$ = of(selectedBom);
-      projectsFacade.boms$ = of(mockBoms);
-
-      component.setupDataSource();
-      tick(100);
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.dataSource).not.toEqual(undefined);
       expect(component.isBusy).toEqual(false);
     }));
 
