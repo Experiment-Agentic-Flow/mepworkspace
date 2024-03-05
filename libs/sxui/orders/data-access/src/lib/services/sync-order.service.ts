@@ -12,18 +12,18 @@ import {
   SyncOrder,
   SyncPricing,
   WorkBreakDown } from '@hcworkspace/sxui/orders/model';
-import { Injectable } from "@angular/core";
+import { Inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { OrdersDataAccessConfig } from "../config/orders-data-access.config";
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HttpClient } from '@angular/common/http';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { CONTRACTOR_INTEGRATION_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SyncOrderService {
-  constructor(private httpClient: HttpClient, private config: OrdersDataAccessConfig) {}
+  constructor(@Inject(CONTRACTOR_INTEGRATION_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
 
   syncOrder(order: OrderResponse, orderLines: OrderLineResponse[], sessionToken: SessionToken): Observable<string> {
     const syncOrder = new SyncOrder();
@@ -116,7 +116,7 @@ export class SyncOrderService {
     }
   });
 
-    return this.httpClient.post<string>(`${this.config.contractorIntegrationURI}/purchaseOrders`, syncOrder);
+    return this.httpClient.post<string>(`${this.baseUri}/v3/purchaseOrders`, syncOrder);
   }
 
   private allPropertiesAreNull(obj: any): boolean {

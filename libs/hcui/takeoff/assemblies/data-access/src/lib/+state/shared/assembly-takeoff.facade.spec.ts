@@ -53,4 +53,19 @@ describe('AssemblyTakeoffFacade', () => {
       );
     });
   });
+
+  describe('takeoffRecommendedAssembly', () => {
+    it('should dispatch the takeoffRecommendedAssembly action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      subject.takeoffRecommendedAssembly('catalog', 'item-id', <any>{id: '123'});
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyTakeoffAction.takeoffRecommendedAssembly({ catalog: 'catalog', itemId: 'item-id', annotationGroup: <any>{id: '123'} })
+      );
+    });
+  });
+
 });

@@ -48,22 +48,16 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   assembliesURI: 'https://euservices.trimbleplatform.com/assemblyservices',
   assetsURI: 'https://euservices.trimbleplatform.com/asset',
-  azureSignalRConnectionInfoURI: '', // no prod-eu url yet  
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
-  contractorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/contractor-integration/v3',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  drawingConvertServerlessURI: '', // no prod-eu url yet
-  trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
-  trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
-  drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   favoriteURI: 'https://euservices.trimbleplatform.com/inventories/favorite',

@@ -1,14 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SharedGraphicalTakeoffEffects } from './+state/shared-graphical-takeoff.effects';
 import { SharedGraphicalTakeoffFacade } from './+state/shared-graphical-takeoff.facade';
 import * as fromSharedGraphicalTakeoff from './+state/shared-graphical-takeoff.reducer';
 import { featureScopeFactory } from './transloco.scope';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
   imports: [

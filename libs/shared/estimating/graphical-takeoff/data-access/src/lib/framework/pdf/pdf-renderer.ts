@@ -24,6 +24,7 @@ export class PdfRenderer {
     pdfFilePath: string,
     dpi: number,
     targetViewport: RenderViewport,
+    offset: { x: number; y: number } = { x: 0, y: 0 },
     pageNumber = PdfLoader.FIRST_PAGE_NUMBER
   ): Promise<fabric.Image> {
     this._renderTask?.cancel();
@@ -34,12 +35,11 @@ export class PdfRenderer {
 
       const { width, height } = page.getViewport({ scale });
 
-      const legacyOffsetX = Config.DEFAULT_CENTER_LEFT * targetViewport.scale; // TODO: calculating legacy offset can be moved outside this method, it's not the responsibility of the pdf loader
-      const offsetXFromCenterToTopLeft = -width / 2 + legacyOffsetX;
+      const offsetXFromCenterToTopLeft = -width / 2 + offset.x * targetViewport.scale;
       const offsetX = offsetXFromCenterToTopLeft + targetViewport.x;
 
-      const legacyOffsetY = Config.DEFAULT_CENTER_TOP * targetViewport.scale; // TODO: calculating legacy offset can be moved outside this method, it's not the responsibility of the pdf loader
-      const offsetYFromCenterToTopLeft = -height / 2 + legacyOffsetY;
+      
+      const offsetYFromCenterToTopLeft = -height / 2 + offset.y * targetViewport.scale;
       const offsetY = offsetYFromCenterToTopLeft + targetViewport.y;
 
       const viewport = page.getViewport({ scale, offsetX, offsetY });
