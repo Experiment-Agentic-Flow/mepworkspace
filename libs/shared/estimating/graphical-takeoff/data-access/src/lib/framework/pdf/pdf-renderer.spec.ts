@@ -118,10 +118,11 @@ describe('PdfRenderer', () => {
   describe('renderPdfV2', () => {
     it('should generate fabric image from given PDF', async () => {
       const pdfFilePath = 'testUrl';
-      const pageNumber = 0;
       const targetViewport: RenderViewport = { height: 600, scale: 4, width: 300, x: 9, y: -5 };
+      const offset = {x: Config.DEFAULT_CENTER_LEFT, y: Config.DEFAULT_CENTER_TOP};
+      const pageNumber = 0;
 
-      const generatedImage = await pdfRenderer.renderPdfV2(pdfFilePath, 96, targetViewport, pageNumber);
+      const generatedImage = await pdfRenderer.renderPdfV2(pdfFilePath, 96, targetViewport, offset, pageNumber);
 
       expect(pdfPageProxy.render).toHaveBeenCalled();
 
