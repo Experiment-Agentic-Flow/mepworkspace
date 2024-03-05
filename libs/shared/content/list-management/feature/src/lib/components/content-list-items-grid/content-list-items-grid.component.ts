@@ -39,7 +39,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @Input() columnOptions: MEPColumnOptions[];
 
-  @Input() set isAddListItemOpen(value: boolean) {
+  @Input() set isAddListItemOpen(value: boolean) { // TODO: Rework, this component should not have knowledge of AddListItemOpen state
     if (!value) {
       this.mepGrid?.dxGrid.instance.refresh();
     }
@@ -77,8 +77,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         allowUpdating: this.isCreateItemEnabled,
         selectTextOnEditStart: true,
       }),
-    });
+    });    
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
+    this.gridOptions.errorRowEnabled = false;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.onInitNewRow = (e) => {
@@ -90,7 +91,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
           .subscribe((newItem) => resolve((e.data = newItem)));
       });
     };
-
+    this.gridOptions.sorting = { mode: 'multiple' };
+    this.gridOptions.repaintChangesOnly = true;
     // HON-25599: Improve encapsulation of toolbar configuration
     this.gridOptions.toolbarOptions.items = [
       {

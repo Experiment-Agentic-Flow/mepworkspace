@@ -26,7 +26,9 @@ export class ItemLibraryGridColumnDefinition {
         allowEditing: true,
         caption: this.translocoService.translate(`${featureScopeName}.columns.description`),
         dataField: 'description',
-        sortIndex: 0
+        sortIndex: 0,
+        sortOrder: 'desc',
+        //validationRules: [{ type: 'required', message: 'required' }],
       }),
 
       createColumnOptions({

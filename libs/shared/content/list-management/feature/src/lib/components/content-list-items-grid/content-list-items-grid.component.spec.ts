@@ -103,177 +103,114 @@ describe('ContentListItemsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
-    describe('gridOptions configuration', () => {
-      describe('noDataInfographic', () => {
-        it('should set a translate no data infographic title', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-          contentListGridFacade.selectedList$ = of({
-            id: '1234',
-            description: 'test1',
-          } as ContentList);
-
-          const translocoService = TestBed.inject(TranslocoService);
-          jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
-            if (key === `${featureScopeName}.contentListsGrid.noItems`) {
-              return 'translated-title';
-            }
-            return '' as any;
-          });
-
-          initializeComponent();
-
-          const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-          expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual('translated-title');
-        });
-
-        it('should set a translate no data infographic message', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-          contentListGridFacade.selectedList$ = of({
-            id: '1234',
-            description: 'test1',
-          } as ContentList);
-
-          const translocoService = TestBed.inject(TranslocoService);
-          jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
-            if (key === `${featureScopeName}.contentListsGrid.noItemsDescription`) {
-              return 'translated-message';
-            }
-            return '' as any;
-          });
-
-          initializeComponent();
-
-          const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-          expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual('translated-message');
-        });
-
-        it('should configure no data infographic to show always', () => {
-          const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-          contentListGridFacade.selectedList$ = of({
-            id: '1234',
-            description: 'test1',
-          } as ContentList);
-
-          initializeComponent();
-
-          const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-          expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
-        });
-      });
-
-      it('should configure the ToolBar on the Grid', () => {
-        initializeComponent();
-
-        expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
-          expect.objectContaining({
-            template: 'deleteAction',
-            location: 'after',
-          })
-        );
-        expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
-          expect.objectContaining({
-            template: 'createAction',
-            location: 'after',
-          })
-        );
-      });
-
-      it('should set the dataSource to a CustomStore by calling createCustomStore with correct listId', () => {
+  describe('gridOptions configuration', () => {
+    describe('noDataInfographic', () => {
+      it('should set a translate no data infographic title', () => {
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
         contentListGridFacade.selectedList$ = of({
           id: '1234',
           description: 'test1',
         } as ContentList);
 
-        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-        let capturedListIdResolver: () => string;
-        jest
-          .spyOn(customStoreProviderService, 'createCustomStore')
-          .mockImplementation((listIdResolver: () => string) => {
-            capturedListIdResolver = listIdResolver;
-            return new CustomStore();
-          });
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+          if (key === `${featureScopeName}.contentListsGrid.noItems`) {
+            return 'translated-title';
+          }
+          return '' as any;
+        });
 
         initializeComponent();
 
-        const resolvedListId = capturedListIdResolver();
-        expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
-        expect(resolvedListId).toEqual('1234');
-        expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual('translated-title');
+      });
+
+      it('should set a translate no data infographic message', () => {
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+          if (key === `${featureScopeName}.contentListsGrid.noItemsDescription`) {
+            return 'translated-message';
+          }
+          return '' as any;
+        });
+
+        initializeComponent();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual('translated-message');
+      });
+
+      it('should configure no data infographic to show always', () => {
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({
+          id: '1234',
+          description: 'test1',
+        } as ContentList);
+
+        initializeComponent();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
       });
     });
 
-    it('should set selectedListId', () => {
-      const expectedContentList = {
+    it('should configure the ToolBar on the Grid', () => {
+      initializeComponent();
+
+      expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
+        expect.objectContaining({
+          template: 'deleteAction',
+          location: 'after',
+        })
+      );
+      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+        expect.objectContaining({
+          template: 'createAction',
+          location: 'after',
+        })
+      );
+    });
+
+    it('should set the dataSource to a CustomStore configured with the current listId', () => {
+      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+      contentListGridFacade.selectedList$ = of({
         id: '1234',
         description: 'test1',
-      } as ContentList;
+      } as ContentList);
 
-      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-      contentListGridFacade.selectedList$ = of(expectedContentList);
+      const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+      let capturedListIdResolver: () => string;
+      jest
+        .spyOn(customStoreProviderService, 'createCustomStore')
+        .mockImplementation((listIdResolver: () => string) => {
+          capturedListIdResolver = listIdResolver;
+          return new CustomStore();
+        });
 
       initializeComponent();
 
-      expect(component.selectedListId).toEqual(expectedContentList.id);
+      const resolvedListId = capturedListIdResolver();
+      expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
+      expect(resolvedListId).toEqual('1234');
+      expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
     });
+  });
 
-    it('should set isReadonlyContentList$', () => {
-      const expectedContentList = {
+  describe('Grid refresh', () => {
+    it('should refresh the entire grid when selectedList is changed', () => {
+      initializeComponent();
+      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+      contentListGridFacade.selectedList$ = of({
         id: '1234',
         description: 'test1',
-        isSeeded: true,
-      } as ContentList;
-
-      const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-      contentListGridFacade.selectedList$ = of(expectedContentList);
-
-      initializeComponent();
-
-      const emits = [];
-      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((value) => emits.push(value));
-
-      expect(emits[0]).toEqual(expectedContentList.isSeeded);
-    });
-
-    it('should show add item to list button', () => {
-      fixture = TestBed.createComponent(ContentListItemsGridComponent);
-      component = fixture.componentInstance;
-      component.columnOptions = [
-        {
-          caption: 'test',
-          dataField: 'test',
-        },
-      ];
-      component.isAddItemToListEnabled = true;
-      fixture.detectChanges();
-
-      const emits = [];
-      component.gridOptions.toolbarOptions.items[1].hideItem$.subscribe((value) => emits.push(value));
-
-      expect(emits[0]).toBeFalsy();
-    });
-
-    it('should hide add item to list button', () => {
-      fixture = TestBed.createComponent(ContentListItemsGridComponent);
-      component = fixture.componentInstance;
-      component.columnOptions = [
-        {
-          caption: 'test',
-          dataField: 'test',
-        },
-      ];
-      component.isAddItemToListEnabled = false;
-      fixture.detectChanges();
-
-      const emits = [];
-      component.gridOptions.toolbarOptions.items[1].hideItem$.subscribe((value) => emits.push(value));
-
-      expect(emits[0]).toBeTruthy();
-    });
-
-    it('should refresh the grid when isAddListItemOpen is false', () => {
-      initializeComponent();
+      } as ContentList);
 
       component.mepGrid = <any>{
         dxGrid: {
@@ -283,47 +220,21 @@ describe('ContentListItemsGridComponent', () => {
         },
       };
 
-      component.isAddListItemOpen = false;
-      fixture.detectChanges();
+      component.ngOnInit();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
-    describe('selectedList', () => {
-      it('should set selectedListId when selectedList is changed', () => {
-        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        contentListGridFacade.selectedList$ = of({
-          id: '1234',
-          description: 'test1',
-        } as ContentList);
+    it('should only redraw changes after updates and not refresh the entire grid', () => {
+      initializeComponent();
 
-        initializeComponent();
-
-        expect(component.selectedListId).toEqual('1234');
-      });
-
-      it('should refresh the grid when selectedList is changed', () => {
-        initializeComponent();
-        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        contentListGridFacade.selectedList$ = of({
-          id: '1234',
-          description: 'test1',
-        } as ContentList);
-
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: {
-              refresh: jest.fn(),
-            },
-          },
-        };
-
-        component.ngOnInit();
-
-        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-      });
-    });
-  });
+      expect(component.gridOptions).toEqual(
+        expect.objectContaining({
+          repaintChangesOnly: true,
+        })
+      );
+    })
+  })
 
   describe('Toolbar Item', () => {
     describe('deleteContentListItem', () => {
@@ -630,6 +541,62 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
+  describe('Add List Item', () => {
+    it('should show add item to list button when the option to add items is enabled', () => {
+      fixture = TestBed.createComponent(ContentListItemsGridComponent);
+      component = fixture.componentInstance;
+      component.columnOptions = [
+        {
+          caption: 'test',
+          dataField: 'test',
+        },
+      ];
+      component.isAddItemToListEnabled = true;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[1].hideItem$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toBeFalsy();
+    });
+
+    it('should hide add item to list button when the option to add items is disabled', () => {
+      fixture = TestBed.createComponent(ContentListItemsGridComponent);
+      component = fixture.componentInstance;
+      component.columnOptions = [
+        {
+          caption: 'test',
+          dataField: 'test',
+        },
+      ];
+      component.isAddItemToListEnabled = false;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.gridOptions.toolbarOptions.items[1].hideItem$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toBeTruthy();
+    });
+
+    it('should refresh the grid when isAddListItemOpen is false', () => {
+      initializeComponent();
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jest.fn(),
+          },
+        },
+      };
+
+      component.isAddListItemOpen = false;
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+  })
+
   describe('Create List Item', () => {
     describe('Toolbar button', () => {
       const queryCreateToolbarButton = () =>
@@ -680,26 +647,26 @@ describe('ContentListItemsGridComponent', () => {
 
       it('should display a readonly tooltip when the the button is disabled', () => {
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        contentListGridFacade.selectedList$ = of({isSeeded: true} as ContentList);
+        contentListGridFacade.selectedList$ = of({ isSeeded: true } as ContentList);
 
         initializeComponent();
 
         let actualToolTipText;
         const createButton = queryCreateToolbarButton();
-        createButton.tooltipText$.subscribe(tooltipText => actualToolTipText = tooltipText);
+        createButton.tooltipText$.subscribe((tooltipText) => (actualToolTipText = tooltipText));
 
         expect(actualToolTipText).toEqual('listManagement.contentListsGrid.toolbar.itemReadonlyTooltip');
       });
 
       it('should display a default tooltip when the the button is enabled', () => {
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        contentListGridFacade.selectedList$ = of({isSeeded: false} as ContentList);
+        contentListGridFacade.selectedList$ = of({ isSeeded: false } as ContentList);
 
         initializeComponent();
 
         let actualToolTipText;
         const createButton = queryCreateToolbarButton();
-        createButton.tooltipText$.subscribe(tooltipText => actualToolTipText = tooltipText);
+        createButton.tooltipText$.subscribe((tooltipText) => (actualToolTipText = tooltipText));
 
         expect(actualToolTipText).toEqual('listManagement.contentListsGrid.toolbar.createItem');
       });
@@ -751,22 +718,32 @@ describe('ContentListItemsGridComponent', () => {
     };
     it('should show a "compact" view when editing of list items is enabled', () => {
       initializeComponent(false);
-      component.selectedListId = 'listId'
+      component.selectedListId = 'listId';
       component.isCreateItemEnabled = true;
       fixture.detectChanges();
       const mepGridElement = mepGridElementQuery();
 
       expect(mepGridElement.className).toEqual('mep-grid mep-grid-compact');
-    })
+    });
 
     it('should show a "list" view when editing of list items is disabled', () => {
       initializeComponent(false);
-      component.selectedListId = 'listId'
+      component.selectedListId = 'listId';
       component.isCreateItemEnabled = false;
       fixture.detectChanges();
       const mepGridElement = mepGridElementQuery();
 
       expect(mepGridElement.className).toEqual('mep-grid mep-grid-list');
-    })
-  })
+    });
+
+    it('should disable the devextreme native error row', () => {
+      initializeComponent();
+
+      expect(component.gridOptions).toEqual(
+        expect.objectContaining({
+          errorRowEnabled: false,
+        })
+      );
+    });
+  });
 });

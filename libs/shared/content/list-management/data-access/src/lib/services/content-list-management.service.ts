@@ -68,7 +68,7 @@ export class ContentListManagementService {
     return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
   }
 
-  loadListItems(listId: string, sourceFilters: string[]): Observable<ContentListItem[]> {
+  loadListItems(listId: string, sourceFilters: string[] = []): Observable<ContentListItem[]> {
     const queryParams = new URLSearchParams();
 
     for (const sourceFilter of sourceFilters) {

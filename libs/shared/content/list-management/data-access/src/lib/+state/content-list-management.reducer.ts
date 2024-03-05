@@ -1,12 +1,16 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentList, ContentListTreeState } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem, ContentListTreeState, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import cloneDeep from 'lodash/cloneDeep';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
 
 export interface ContentListManagementState {
+  createdItem: ContentListItem,
+  itemCreatedFailure: { item: ResolvedListItem },
+  error: string
   lists: ContentList[];
+  listItems: ContentListItem[],
   selectedList: ContentList;
   expandedListIds: string[];
   listsLoaded?: boolean;
@@ -21,7 +25,11 @@ export interface ContentListManagementPartialState {
 
 export const initialState: ContentListManagementState = {
   lists: [],
-  selectedList: undefined,
+  listItems: [],
+  createdItem: null,
+  itemCreatedFailure: undefined,
+  error: null,
+  selectedList: null,
   expandedListIds: [],
   listsLoaded: false,
   categories: [],
@@ -43,6 +51,7 @@ const contentListManagementReducer = createReducer(
       ...state,
       categories: [...action.categories],
       lists: [],
+      listItems: [],
       listsLoaded: false,
       selectedList: undefined,
       expandedListIds: [],
@@ -53,6 +62,8 @@ const contentListManagementReducer = createReducer(
   on(ContentListManagementActions.listSelected, (state, action) => ({
     ...state,
     selectedList: action.selectedList,
+    listItems: [],
+    newItem: null
   })),
   on(ContentListManagementActions.listCollapsed, (state, action) => {
     const descendants = getDescendants(state.lists, action.listId);
@@ -182,7 +193,35 @@ const contentListManagementReducer = createReducer(
   on(ContentListManagementActions.listsReloadedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
-  }))
+  })),
+  on(ContentListManagementActions.listsItemsLoadSuccess, (state, action) => {
+    return {
+      ...state,
+      listItems: action.items
+    }
+  }),
+  on(ContentListManagementActions.itemCreated, (state) => {
+    return {
+      ...state,
+      createdItem: null,
+      itemCreatedFailure: null
+    }
+  }),
+  on(ContentListManagementActions.itemCreatedSuccess, (state, action) => {
+    return {
+      ...state,
+      createdItem: action.item,
+      listItems: [...state.listItems, action.item],
+      itemCreatedFailure: null
+    }
+  }),
+  on(ContentListManagementActions.itemCreatedFailure, (state, action) => {
+    return {
+      ...state,
+      createdItem: null,
+      itemCreatedFailure: { item: action.item }
+    }
+  })
 );
 
 export function getDescendants(lists: ContentList[], listId: string) {
