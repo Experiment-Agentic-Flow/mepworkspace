@@ -12,7 +12,8 @@ describe('AddNewSpecificationFacade', () => {
     let facade: AddNewSpecificationFacade;
     let backendService: BackendService;
     let localStorageService :LocalStorageService = <LocalStorageService><unknown>{
-        updateDispatchLocalStorage: jest.fn()
+        updateDispatchLocalStorage: jest.fn(),
+        updateStorage: jest.fn()
     }
 
     backendService = {} as BackendService;
