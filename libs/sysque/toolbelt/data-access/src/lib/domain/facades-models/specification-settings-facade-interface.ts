@@ -3,15 +3,15 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
+import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
 import { Observable } from 'rxjs';
 
 export interface ISpecificationSettingsFacade {
     closeWindow(): void;
     windowResize(height: number): void;
     showWindow(): void;
-    onAddProjectClick(width: number, height: number): any;
-    getProjectsList(): Observable<ProjectList[]>;
+    onAddProjectClick(width: number, height: number): void;
+    getProjectsList(): Observable<ProjectRecords[]>;
     updateProjectList(): void;
 }
 

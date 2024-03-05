@@ -18,7 +18,7 @@ import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
 import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes';
-import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
+import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
 import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
 
 @Injectable({
@@ -40,9 +40,8 @@ export class BackendService {
     return of('OK');
   }
 
-  onAddProjectClick(width: number, height: number) {
+  onAddProjectClick(width: number, height: number): void {
     this.messageHandler.sendRequest(GlobalConstants.OnAddProjectClick, [width, height]);
-    return of('OK');
   }
 
   onShowWindow() {
@@ -187,9 +186,9 @@ export class BackendService {
     return of(result as ElectricalSettingsReturnCodes);
   }
 
-  getProjectsList(): Observable<ProjectList[]>{
+  getProjectsList(): Observable<ProjectRecords[]>{
     const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectsList);
-    return of(result as ProjectList[]);
+    return of(result as ProjectRecords[]);
   }
 
   addProject(addProjectInfo: AddProjectInfo): AddProjectReturnCodes{

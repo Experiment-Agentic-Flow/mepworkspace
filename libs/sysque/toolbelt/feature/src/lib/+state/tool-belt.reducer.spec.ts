@@ -17,7 +17,7 @@ import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reduce
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BooleanObject } from '../models/boolean-object';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
-import { ProjectList } from '../models/paneldata-info';
+import { ProjectRecords } from '../models/project-records';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -298,10 +298,10 @@ describe('ToolBelt Reducer', () => {
   });
 
   it('should handle GetProjectsListSuccess', () => {
-    const projectList: ProjectList[] = [
+    const projectList: ProjectRecords[] = [
       {
         project_Name: '',
-        id: 1,
+        id: '1',
       },
     ];
     const action = GetProjectsListSuccess({ projectList: projectList });

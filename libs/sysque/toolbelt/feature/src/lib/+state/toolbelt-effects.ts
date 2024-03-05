@@ -15,6 +15,7 @@ import {
 import { BackendService, DataInitializerService } from '../../../../utils/src';
 import { BooleanObject } from '../models/boolean-object';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { of } from 'rxjs';
 
 @Injectable()
 export class ToolbeltEffects {
@@ -86,16 +87,13 @@ export class ToolbeltEffects {
     );
   });
 
-  OnAddProjectClickAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(onAddProjectClickAction),
-      concatMap((action) =>
-        this.backendService
-          .onAddProjectClick(action.width, action.height)
-          .pipe(map((data) => data && onAddProjectClickActionSuccess({ response: data })))
-      )
-    );
-  });
+  OnAddProjectClickAction$ = createEffect(() => this.actions$.pipe(
+    ofType(onAddProjectClickAction),
+    concatMap((action) => {
+      this.backendService.onAddProjectClick(action.width, action.height);
+      return of(onAddProjectClickActionSuccess());
+    })
+  ));
 
   CategoryListAction$ = createEffect(() => {
     return this.actions$.pipe(

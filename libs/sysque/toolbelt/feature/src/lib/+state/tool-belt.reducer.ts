@@ -16,8 +16,7 @@ import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
 import { GlobalConstants } from '../constants/global-constants';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
-import { ProjectList } from '../models/paneldata-info';
-import { state } from '@angular/animations';
+import { ProjectRecords } from '../models/project-records';
 export const toolBeltFeatureKey = 'ToolBelt';
 
 export interface ToolBeltState {
@@ -50,7 +49,7 @@ export interface ToolBeltState {
   updated: BooleanObject;
   invalidShortcut: ElectricalSettingsReturnCodes;
   configurationLocation: string;
-  projects: ProjectList[];
+  projects: ProjectRecords[];
 }
 
 export const initialState: ToolBeltState = {

@@ -27,7 +27,6 @@ import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/bu
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { FittingTreeView } from '../models/fitting-tree-view-vm';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
-import { on } from 'events';
 
 describe('ToolbeltEffects', () => {
   let actions$: Observable<any>;
@@ -65,7 +64,7 @@ describe('ToolbeltEffects', () => {
     of([
       {
         project_Name: 'test',
-        id : 1
+        id : '1'
       }
     ])
   );
@@ -330,7 +329,7 @@ describe('ToolbeltEffects', () => {
     actions$ = of(onAddProjectClickAction);
     const spy = jest.spyOn(backendService, 'onAddProjectClick');
     effects.OnAddProjectClickAction$.subscribe((res) => {
-      expect(res).toEqual(onAddProjectClickActionSuccess({ response: res.response }));
+      expect(res).toEqual(onAddProjectClickActionSuccess());
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

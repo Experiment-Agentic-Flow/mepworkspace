@@ -15,6 +15,7 @@ describe('AddNewSpecificationComponent', () => {
     facade.windowResize = jest.fn();
     facade.showWindow = jest.fn();
     facade.addProject = jest.fn();
+    facade.updateDispatchLocalStorage = jest.fn();
     
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -182,11 +183,10 @@ describe('AddNewSpecificationComponent', () => {
 
     it('should set PROJECT_CREATION_SUCCESS in localStorage if componentTitle is "Add Project"', () => {
         component.componentTitle = 'Add Project';
+        const spy = jest.spyOn(facade, 'updateDispatchLocalStorage');
     
         component.notifyForUpdateSystemList();
     
-        const projectCreationSuccessValue = localStorage.getItem(GlobalConstants.PROJECT_CREATION_SUCCESS);
-    
-        expect(projectCreationSuccessValue).toEqual('true');
+        expect(spy).toHaveBeenCalled();
       });
 });

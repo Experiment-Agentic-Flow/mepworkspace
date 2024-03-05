@@ -3,7 +3,7 @@
  */
 
 export class ProjectList {
-    project_Name: string
+    projectName: string
     id: number
 }
 
