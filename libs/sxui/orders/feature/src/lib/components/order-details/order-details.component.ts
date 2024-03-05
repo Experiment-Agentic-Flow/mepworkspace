@@ -601,10 +601,10 @@ export class OrderDetailsComponent implements OnInit {
 
   private changeTab(isOrderDeliveryFormValid: boolean, isOrderDetailFormValid: boolean) {
     const selectedTab = !isOrderDeliveryFormValid && isOrderDetailFormValid ? 1 : 0;
-    const modusTabs = this.document.querySelector('modus-tabs').shadowRoot.querySelector('.modus-tabs');
-    (modusTabs.children.item(selectedTab) as any).click();
-    modusTabs.children.item(selectedTab === 0 ? 1 : 0).classList.remove('active');
-    modusTabs.children.item(selectedTab).classList.add('active');
+    const modusTabs = this.document.querySelector('modus-tabs')?.shadowRoot?.querySelector('.modus-tabs');
+    (modusTabs?.children.item(selectedTab) as any)?.click();
+    this.tabs[selectedTab === 0 ? 1 : 0].active = false;
+    this.tabs[selectedTab].active = true;
   }
 
   // the requiredByDate comes with a min value from the server
