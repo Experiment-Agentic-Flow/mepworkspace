@@ -19,7 +19,7 @@ export class ContractorService {
 
   getContractorDetails(contractorIds: string[]): Observable<BatchResponse<ContactResponseItem>> {
     const body = { userIds: contractorIds };
-    const url = `${this.baseUri}/v1/contacts`;
+    const url = `${this.baseUri}/contacts`;
     return this.httpClient.post<BatchResponse<ContactResponseItem>>(url, body);
   }
 

@@ -1,23 +1,21 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Observable } from 'rxjs';
-import { DistributorFilesConfig } from '../config/distributor-files.config';
-
-const defaultVersion = 'v1';
+import { DISTRIBUTOR_FILE_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DistributorFilesService {
-  constructor(private httpClient: HttpClient, private config: DistributorFilesConfig) {
+  constructor(@Inject(DISTRIBUTOR_FILE_BASE_URI) private baseUri: string, private httpClient: HttpClient) {
   }
 
   getPriceColumns(pageNumber: number, pageSize: number): Observable<HttpResponse<Paginated<string>>> {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
-    const url = `${this.config.distributorFilesURI}/${defaultVersion}/pricefiles/pricecolumns?${searchParams.toString()}`;
+    const url = `${this.baseUri}/pricefiles/pricecolumns?${searchParams.toString()}`;
     return this.httpClient.get<Paginated<string>>(url, { observe: 'response' });
   }
 }
