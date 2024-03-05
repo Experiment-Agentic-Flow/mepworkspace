@@ -64,4 +64,18 @@ describe('EstimateAssembliesTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffActions.refreshEstimateAssemblies());
     });
   });
+
+  describe('takeoffRecommendedEstimateAssembly', () => {
+    it('should dispatch the recommendedContentSelected action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(EstimateAssembliesTakeoffFacade);
+      const content = {id: 'id', description: "test"}
+      const annotationGroup = {id: 'id', annotations: []};
+
+      subject.takeoffRecommendedEstimateAssembly(<any>content, <any>annotationGroup);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffActions.recommendedContentSelected(<any>{content, annotationGroup}));
+    });
+  });
 });

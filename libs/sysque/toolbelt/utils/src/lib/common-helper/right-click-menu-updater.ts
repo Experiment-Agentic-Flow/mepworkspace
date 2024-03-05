@@ -102,7 +102,7 @@ export class RightClickMenuUpdater {
   }
 
   dockableTakeOffAndTakeOffCuIn(item: Item) {
-    if (item.isHanger == null || (item.isHanger == '' && !item.isEnabled)) {
+    if ((item.isHanger == null || item.isHanger == '') && !item.isDisabled) {
       this.menuItems.push({ text: 'Take Off', items: this.takeOffItems });
 
       if (item.offSetType != null && item.offSetType != '' && item.fittingType == 'MultiPort' 
@@ -119,7 +119,7 @@ export class RightClickMenuUpdater {
     const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.toLowerCase().includes('saddle'));
     const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.toLowerCase().includes('stub'));
 
-    switch (item.isEnabled) {
+    switch (item.isDisabled) {
       case true:
         this.menuItems.push({ text: 'Enable' });
         if (!item.isEditViewSettings) {
@@ -148,7 +148,7 @@ export class RightClickMenuUpdater {
   }
 
   dockableForSelectedShapes(item: Item, defaultCategory: string) {
-    if (item.isHanger && !item.isEnabled) {
+    if (item.isHanger && !item.isDisabled) {
       if (defaultCategory === 'Conduit' || defaultCategory === 'FieldFabConduit') {
         this.menuItems.push({ text: 'Take Off as MultiRack Hanger', items: this.takeOffItems });
       }
@@ -156,7 +156,7 @@ export class RightClickMenuUpdater {
       this.menuItems.push({ text: 'Place Hanger' });
     }
 
-    if (!item.isEnabled && item.shape != 'Assemblies' && !item.isEditViewSettings) {
+    if (!item.isDisabled && item.shape != 'Assemblies' && !item.isEditViewSettings) {
       this.menuItems.push({ text: 'Edit' });
     }
 
@@ -202,7 +202,7 @@ export class RightClickMenuUpdater {
     const isOffSetTypeSaddle = (item.offSetType != null && item.offSetType.toLowerCase().includes('saddle'));
     const isOffSetTypeStub = (item.offSetType != null && item.shape != 'Conduit' && item.offSetType.toLowerCase().includes('stub'));
 
-    switch (item.isEnabled) {
+    switch (item.isDisabled) {
       case true:
         this.menuItems.push({ text: 'Enable' }, { text: 'Delete' });
         break;
@@ -223,7 +223,7 @@ export class RightClickMenuUpdater {
   }
 
   addFittingsManageModeForSelectedShapes(item: Item) {
-    if(!item.isEnabled){
+    if(!item.isDisabled){
       this.menuItems.push({ text: 'Edit' }, { text: 'Delete' });
     }
   }

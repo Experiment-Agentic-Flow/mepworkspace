@@ -13,6 +13,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-receive-controller';
 import { ApplyIdClick, ChangeDialogDimensions } from './apply-id-actions';
 import { selectValidSelection } from './apply-id-selector';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 describe('ApplyIdFacade', () => {
     let actions$: Observable<any>;
@@ -22,6 +23,9 @@ describe('ApplyIdFacade', () => {
     let messageService: ReceiveMessageHandler;
     const initialState = {
         validSelection: ApplyConduitIdReturnCodes.ValidSelection
+    }
+    let localStorageService = <LocalStorageService><unknown>{
+        updateDispatchLocalStorage: jest.fn()
     }
 
     beforeEach(() => {
@@ -33,16 +37,17 @@ describe('ApplyIdFacade', () => {
                 {
                     provide: ReceiveMessageHandler,
                     useValue: {
-                        registerController: jest.fn(() => new ApplyIdReceiveController()),
+                        registerController: jest.fn(() => new ApplyIdReceiveController(localStorageService)),
                     }
                 },
+                { provide: LocalStorageService, useValue: localStorageService },
                 provideMockStore({ initialState })],
         });
         store = TestBed.inject(MockStore);
 
         messageService = TestBed.inject(ReceiveMessageHandler);
 
-        facade = new ApplyIdFacade(store, messageService);
+        facade = new ApplyIdFacade(store, messageService, localStorageService);
 
         state = {
             validSelection: ApplyConduitIdReturnCodes.ValidSelection

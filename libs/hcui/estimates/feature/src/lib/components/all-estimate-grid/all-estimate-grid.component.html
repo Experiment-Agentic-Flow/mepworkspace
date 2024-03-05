@@ -1,6 +1,7 @@
-<div  id="allEstimatesGrid" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
+<div id="allEstimatesGrid" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <ng-container>
-    <mep-estimate-grid *ngIf="isDataLoaded"
+    <mep-estimate-grid
+      *ngIf="isDataLoaded"
       id="mepEstimateGrid"
       #mepEstimateGrid
       [dataSource]="allEstimates"
@@ -8,18 +9,20 @@
       [hideCreateEstimateButton]="hideCreateEstimateButton"
       [hideEditEstimateButton]="hideEditEstimateButton"
       (createEstimateEvent)="onCreateEstimate()"
+      (editEstimateEvent)="onEditEstimate($event)"
+      (rowDoubleClickEvent)="onRowDblClick($event)"
     >
     </mep-estimate-grid>
 
     <mep-manage-estimate
       manageEstimateComponent
       (close)="onClosePopup()"
-      [isPopUpVisible]="isCreateEstimatePopUpVisible"
+      [isPopUpVisible]="isManageEstimatePopUpVisible"
       [estimateViewModel]="estimateViewModel"
       [isNewEstimate]="isNewEstimate"
+      [isEstimateFromAllEstimatesPage]="true"
       [isProjectSelectionEnabled]="true"
+      [projectId]="projectId"
     ></mep-manage-estimate>
-
-
   </ng-container>
 </div>

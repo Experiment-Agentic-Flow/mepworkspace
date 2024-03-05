@@ -1,4 +1,4 @@
-import { ModuleWithProviders, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -6,8 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import * as fromDistributorManagement from './+state/distributor-management.reducer';
 import { DistributorManagementEffects } from './+state/distributor-management.effects';
 import { DistributorManagementFacade } from './+state/distributor-management.facade';
-import { ContractorIntegrationConfig } from './config/contractor-integration.config';
-import { DistributorConfig } from './config/distributor.config';
 
 @NgModule({
   imports: [
@@ -22,17 +20,4 @@ import { DistributorConfig } from './config/distributor.config';
     DistributorManagementFacade
   ],
 })
-export class SharedContentDistributorManagementDataAccessModule {
-  static forRoot(
-    distributorConfig: DistributorConfig,
-    contractorConfig: ContractorIntegrationConfig,
-  ): ModuleWithProviders<SharedContentDistributorManagementDataAccessModule> {
-    return {
-      ngModule: SharedContentDistributorManagementDataAccessModule,
-      providers: [
-        { provide: DistributorConfig, useValue: distributorConfig },
-        { provide: ContractorIntegrationConfig, useValue: contractorConfig }
-      ],
-    };
-  }
-}
+export class SharedContentDistributorManagementDataAccessModule { }

@@ -39,6 +39,7 @@ describe('Estimates Reducer', () => {
       dueDate: dueDate,
       createdDate: new Date(),
       laborUnits: laborUnits,
+      availableLaborUnits: [],
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
@@ -76,11 +77,11 @@ describe('Estimates Reducer', () => {
       );
 
       const oldState = {
-         ...initialState,
-         loadedEstimates: [
-          estimate
-        ]
-      };
+        ...initialState,
+        loadedEstimates: [
+         estimate
+       ]
+     };
 
       delete oldState.allEstimatesInfo;
 

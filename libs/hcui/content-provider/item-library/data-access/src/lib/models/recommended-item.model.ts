@@ -10,4 +10,5 @@ export class RecommendedItemViewModel {
   catalogNumber: string;
   itemType: string;
   size: string;
+  estimateId: string;
 }

@@ -13,24 +13,22 @@ import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-ty
 import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
 import { of } from 'rxjs';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
-import { TOOLBELT_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 
 
 describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
   let fixture: ComponentFixture<ConfigurationLocationComponent>;
   const mockConfigurationLocationFacade = {
+    showWindow: jest.fn(),
     folderSelection: jest.fn(),
     setFolderPath: jest.fn(),
     getFolderPath: jest.fn(),
     windowResize: jest.fn(),
     updateSystemInfo: jest.fn(),
-    closeWindow: jest.fn()
+    closeWindow: jest.fn(),
+    getLocalStorage: jest.fn(),
+    updateLocalStorage: jest.fn()
   };
-
-  const mockToolbeltFacade = {
-    showWindow: jest.fn()
-  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -38,7 +36,7 @@ describe('ConfigurationLocationComponent', () => {
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule, SysQueSharedUiModule],
       providers: [
         { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade }]
+      ]
     }).compileComponents();
   });
 
@@ -53,6 +51,7 @@ describe('ConfigurationLocationComponent', () => {
     component.defaultLocation = '';
     component.isDisabledPath = true;
     component.isDisabledButton = true;
+    component.dockedState.selectedSystem = 'Test selected system';
   });
 
   it('should create the component', () => {
@@ -60,7 +59,7 @@ describe('ConfigurationLocationComponent', () => {
   });
 
   it('should call showWindow method of toolbeltFacade on initialization', () => {
-    const spy = jest.spyOn(mockToolbeltFacade, 'showWindow');
+    const spy = jest.spyOn(mockConfigurationLocationFacade, 'showWindow');
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -109,6 +108,10 @@ describe('ConfigurationLocationComponent', () => {
     component.folderChange = '';
     component.onRevertClick();
     expect(component.folderName).toBe('path/to/default-location.xml');
+    expect(component.folderChange).toBe('path/to/default-location.xml');
+    expect(component.revertButtonClicked).toBeTruthy();
+    expect(component.isDisabledPath).toBeTruthy();
+    expect(component.isDisabledButton).toBeTruthy();
   });
 
   it('should set visible to false and send request to close the window', () => {
@@ -119,14 +122,32 @@ describe('ConfigurationLocationComponent', () => {
     expect(windowClose).toHaveBeenCalled();
   });
 
-  it('should call changeFolderPath, update folderName and call closeWindow on onApplyClick', () => {
-    const changeFolderPathSpy = jest.spyOn(mockConfigurationLocationFacade, 'updateSystemInfo');
-    const closeWindowSpy = jest.spyOn(component, 'closeWindow');
-
+  it('should call configurationLocationFacade methods with correct parameters and set properties to correct values when revertButtonClicked is true', () => {
+    component.defaultLocation = 'Test default location';
+    const spy = jest.spyOn(mockConfigurationLocationFacade, 'setFolderPath');
+    component.revertButtonClicked = true;
+    const spyUpdateDock = jest.spyOn(component, 'updateDockState');
+    const spyCloseWindow = jest.spyOn(component, 'closeWindow');
     component.onApplyClick();
 
-    expect(changeFolderPathSpy).toHaveBeenCalled();
-    expect(closeWindowSpy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+    expect(spyUpdateDock).toHaveBeenCalled();
+    expect(spyCloseWindow).toHaveBeenCalled();
+    expect(component.folderName).toBe(component.defaultLocation);
+  });
+
+  it('should call configurationLocationFacade methods with correct parameters and set properties to correct values when revertButtonClicked is false', () => {
+    component.folderChange = 'Test folder change';
+    component.revertButtonClicked = false;
+    const spy = jest.spyOn(mockConfigurationLocationFacade, 'setFolderPath');
+    const spyUpdateDock = jest.spyOn(component, 'updateDockState');
+    const spyCloseWindow = jest.spyOn(component, 'closeWindow');
+    component.onApplyClick();
+
+    expect(spy).toHaveBeenCalled();
+    expect(spyUpdateDock).toHaveBeenCalled();
+    expect(spyCloseWindow).toHaveBeenCalled();
+    expect(component.folderName).toBe(component.folderChange);
   });
 
   it('should not found the XML file', () => {
@@ -165,12 +186,6 @@ describe('ConfigurationLocationComponent', () => {
     expect(alertSpy).toHaveBeenCalledWith("Directory requires administrative privileges", AlertType.Warning);
   });
 
-  it('should set the new folder path', () => {
-    const setFolderPath = jest.spyOn(mockConfigurationLocationFacade, 'setFolderPath')
-    component.onApplyClick();
-    expect(setFolderPath).toHaveBeenCalled();
-  });
-
   it('should make the buttons enabled', () => {
     const response = of({
       folderPath: 'test',
@@ -178,7 +193,32 @@ describe('ConfigurationLocationComponent', () => {
     });
     jest.spyOn(mockConfigurationLocationFacade, 'folderSelection').mockReturnValue(response);
     component.onFileSelected();
-    expect(component.isDisabledPath).toBe(false);
-    expect(component.isDisabledButton).toBe(false);
+    expect(component.isDisabledPath).toBeFalsy()
+    expect(component.isDisabledButton).toBeTruthy();
+  });
+
+  it('should disable the button if folder change is the same as default location', () => {
+    const response = of({
+      folderPath: 'test',
+      statusCode: ConfigurationLocationReturnCodes.Success
+    });
+    component.defaultLocation = 'test';
+    component.folderChange = 'test';
+    jest.spyOn(mockConfigurationLocationFacade, 'folderSelection').mockReturnValue(response);
+    component.onFileSelected();
+    expect(component.isDisabledPath).toBeFalsy()
+    expect(component.isDisabledButton).toBeTruthy();
+  });
+
+  it('should update dock state', () => {
+    const newSystems = 'New systems';
+    const result = jest.spyOn(mockConfigurationLocationFacade, 'getLocalStorage').mockReturnValue(newSystems);
+    const spy = jest.spyOn(mockConfigurationLocationFacade, 'updateLocalStorage');
+    const systemSpy = jest.spyOn(mockConfigurationLocationFacade, 'updateSystemInfo');
+    component.updateDockState();
+    expect(component.dockedState.selectedSystem).toBe('');
+    expect(result).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+    expect(systemSpy).toHaveBeenCalled();
   });
 });

@@ -13,30 +13,28 @@ import {  SystemStateManager } from "../../../../../utils/src/lib/system-state-m
 import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper//tooltip-item-info";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
+import { GlobalConstants } from "../../constants/global-constants";
 
 @Injectable({providedIn:'root'})
 export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
-    tooltipInfo = new TooltipItemInfo();
 
-    constructor(private store:Store, private localStorageService:LocalStorageService,private backendService:BackendService, private stateManager: SystemStateManager){
-
+    constructor(private store:Store, private localStorageService:LocalStorageService, private backendService:BackendService, private stateManager: SystemStateManager){
     }
+
     getDockedState(): SysqueElectricalState {
         return this.stateManager.getDockedModeState();
     }
     
-    
     getAddFittingState(): SysqueElectricalState {
         return this.stateManager.getAddFittingModeState();
     }
-
 
     notifyGetFittingsListAction(systemName: string, categoryName: string):Item[] {
         const result = this.backendService.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [systemName, categoryName]);
         return result as Item[];       
     }
 
-    notifyGetCategoryListAction(systemName:string) {
+    notifyGetCategoryListAction(systemName:string): Observable<TabDescription[]> {
         if(!systemName){return;}
         const result = this.backendService.messageHandler.sendRequest('GetCategories', [systemName]);
         return of(result as TabDescription[]);
@@ -85,12 +83,16 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade{
         this.stateManager.setAddFittingState(addFittingState)
     }
 
+    getFittings(systemName: string, categoryName: string): Item[] {
+        return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    }
+
     selectSystems():Observable<SystemInfo[]>{
         const state = this.stateManager.getAddFittingModeState();
         return of(state.systemList)
     }
 
     getTooltipItemInfo(fittingItem: Item): TooltipItem[]{
-        return this.tooltipInfo.getTooltipItemInfo(fittingItem);
+        return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
     }
 }

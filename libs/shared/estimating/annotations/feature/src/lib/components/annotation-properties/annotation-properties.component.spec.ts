@@ -9,7 +9,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
@@ -24,7 +24,6 @@ describe('AnnotationPropertiesComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let stateService: StateService;
   let annotationObjectInfo: AnnotationObjectInfo;
-
 
   beforeEach(async () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -45,10 +44,11 @@ describe('AnnotationPropertiesComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        AngularSvgIconModule.forRoot(), HttpClientTestingModule
+        AngularSvgIconModule.forRoot(),
+        HttpClientTestingModule,
       ],
       declarations: [
         AnnotationPropertiesComponent,
@@ -132,119 +132,157 @@ describe('AnnotationPropertiesComponent', () => {
     });
   });
 
-
-  describe('isAnnotationPropertiesOpen', () => {
-    [
-      null,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
-    ].forEach((annotationGroup) =>
-      it(`isAnnotationPropertiesOpen returns selected annotation value when pin is false`, (done) => {
-        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+  describe('isOpen$', () => {
+    describe('if panel is NOT pinned', () => {
+      beforeEach(() => {
         annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
         annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+      });
+
+      it('should emit true, when the selected annotation is supported', async () => {
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          annotations: [{ groupType: AnnotationGroupType.dimension }],
+        } as AnnotationGroup);
 
         createComponent();
         component.ngOnInit();
 
-        const emits = [];
-        component.isOpen$.subscribe((value) => {
-          emits.push(value);
-          done();
-        });
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBe(
-          annotationGroup && annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
-        );
-      })
-    );
+        const isOpen = await firstValueFrom(component.isOpen$);
 
-    it(`isAnnotationPropertiesOpen returns false when pin is true and panel is closed`, (done) => {
-      const annotationGroup = {
-        annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }],
-      } as AnnotationGroup;
-      annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
-      annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
-      annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
-
-      createComponent();
-      component.ngOnInit();
-
-      const emits = [];
-      component.isOpen$.subscribe((value) => {
-        emits.push(value);
-        done();
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledWith(true);
+        expect(isOpen).toBe(true);
+        expect(component.showNoSelectedAnnotationMessage).toBe(false);
       });
-      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toBe(false);
-    });
 
-    it(`isAnnotationPropertiesOpen returns false when pin is true and panel is closed`, (done) => {
-      const annotationGroup = {
-        annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }],
-      } as AnnotationGroup;
-      annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
-      annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
-      annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
-
-      createComponent();
-      component.ngOnInit();
-
-      const emits = [];
-      component.isOpen$.subscribe((value) => {
-        emits.push(value);
-        done();
-      });
-      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toBe(false);
-    });
-
-    it(`isAnnotationPropertiesOpen returns true and doesn't display any panel message to user when pin is true, panel is open, and selection is valid`, (done) => {
-      const annotationGroup = {
-        annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }],
-      } as AnnotationGroup;
-      annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
-      annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
-      annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
-
-      createComponent();
-      component.ngOnInit();
-
-      const emits = [];
-      component.isOpen$.subscribe((value) => {
-        emits.push(value);
-        done();
-      });
-      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
-      expect(component.showNoSelectedAnnotationMessage).toBe(false);
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toBe(true);
-    });
-
-    [null, { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup].forEach(
-      (annotationGroup) =>
-        it(`isAnnotationPropertiesOpen returns true and displays a panel message to user when pin is true, panel is open, and selection is invalid`, (done) => {
-          annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
-          annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
-          annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
+      [AnnotationGroupType.linkedView, AnnotationGroupType.image].forEach((groupType) =>
+        it(`should emit false, when the selected annotation is NOT supported (${groupType})`, async () => {
+          annotationsFacade.selectedAnnotationGroup$ = of({
+            annotations: [{ groupType }],
+          } as AnnotationGroup);
 
           createComponent();
           component.ngOnInit();
 
-          const emits = [];
-          component.isOpen$.subscribe((value) => {
-            emits.push(value);
-            done();
-          });
-          expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
-          expect(component.showNoSelectedAnnotationMessage).toBe(true);
-          expect(emits.length).toEqual(1);
-          expect(emits[0]).toBe(true);
+          const isOpen = await firstValueFrom(component.isOpen$);
+
+          expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledWith(false);
+          expect(isOpen).toBe(false);
         })
-    );
+      );
+
+      it('should emit false, when no annotation is selected', async () => {
+        annotationsFacade.selectedAnnotationGroup$ = of(undefined);
+
+        createComponent();
+        component.ngOnInit();
+
+        const isOpen = await firstValueFrom(component.isOpen$);
+
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledWith(false);
+        expect(isOpen).toBe(false);
+      });
+    });
+
+    describe('if panel is pinned open', () => {
+      beforeEach(() => {
+        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
+      });
+
+      it('should emit true and NOT show "no selected" message, when the selected annotation is supported', async () => {
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          annotations: [{ groupType: AnnotationGroupType.dimension }],
+        } as AnnotationGroup);
+
+        createComponent();
+        component.ngOnInit();
+
+        const isOpen = await firstValueFrom(component.isOpen$);
+
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
+        expect(isOpen).toBe(true);
+        expect(component.showNoSelectedAnnotationMessage).toBe(false);
+      });
+
+      [AnnotationGroupType.linkedView, AnnotationGroupType.image].forEach((groupType) =>
+        it(`should emit true and show "no selected" message, when the selected annotation is NOT supported (${groupType})`, async () => {
+          annotationsFacade.selectedAnnotationGroup$ = of({
+            annotations: [{ groupType }],
+          } as AnnotationGroup);
+
+          createComponent();
+          component.ngOnInit();
+
+          const isOpen = await firstValueFrom(component.isOpen$);
+
+          expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
+          expect(isOpen).toBe(true);
+          expect(component.showNoSelectedAnnotationMessage).toBe(true);
+        })
+      );
+
+      it('should emit true and show "no selected" message, when no annotation is selected', async () => {
+        annotationsFacade.selectedAnnotationGroup$ = of(undefined);
+
+        createComponent();
+        component.ngOnInit();
+
+        const isOpen = await firstValueFrom(component.isOpen$);
+
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
+        expect(isOpen).toBe(true);
+        expect(component.showNoSelectedAnnotationMessage).toBe(true);
+      });
+    });
+
+    describe('if panel is pinned closed', () => {
+      beforeEach(() => {
+        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+      });
+
+      it('should emit false, when the selected annotation is supported', async () => {
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          annotations: [{ groupType: AnnotationGroupType.dimension }],
+        } as AnnotationGroup);
+
+        createComponent();
+        component.ngOnInit();
+
+        const isOpen = await firstValueFrom(component.isOpen$);
+
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
+        expect(isOpen).toBe(false);
+      });
+
+      [AnnotationGroupType.linkedView, AnnotationGroupType.image].forEach((groupType) =>
+        it(`should emit false, when the selected annotation is NOT supported (${groupType})`, async () => {
+          annotationsFacade.selectedAnnotationGroup$ = of({
+            annotations: [{ groupType }],
+          } as AnnotationGroup);
+
+          createComponent();
+          component.ngOnInit();
+
+          const isOpen = await firstValueFrom(component.isOpen$);
+
+          expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
+          expect(isOpen).toBe(false);
+        })
+      );
+
+      it('should emit false, when no annotation is selected', async () => {
+        annotationsFacade.selectedAnnotationGroup$ = of(undefined);
+
+        createComponent();
+        component.ngOnInit();
+
+        const isOpen = await firstValueFrom(component.isOpen$);
+
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
+        expect(isOpen).toBe(false);
+      });
+    });
   });
 
   describe('canApplyFillColor$', () => {

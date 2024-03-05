@@ -22,7 +22,7 @@ export interface TakeoffIdState {
 
 export const takeoffIdReducer = createReducer(
   { value: undefined },
-  on(CoreTakeoffAction.contentLoading, (state) => ({
+  on(CoreTakeoffAction.contentLoading, CoreTakeoffAction.contentLoadingForLinking, (state) => ({
     ...state,
     value: Guid.create().toString(),
   })),

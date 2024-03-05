@@ -4,7 +4,7 @@ import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcwork
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Observable } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
@@ -19,38 +19,67 @@ export class AssemblyLibrarySearchService {
     private discoverySearchService: DiscoverySearchService
   ) {}
 
-  getAssembliesByKeywordSearch(rootFolderPath: string, resultSetsize: number, searchString: string): Observable<AssemblyLibrarySearchResponse> {
-    return this.getRootFolders(rootFolderPath).pipe(switchMap(reponse => {
-      const params = new HttpParams()
-      .set('searchString', searchString)
-      .set('size', resultSetsize)
-      .set('verbose', false)
-      .set('rootFolderId', reponse[0].id);
+  getAssembliesByKeywordSearch(
+    rootFolderPath: string | string[],
+    resultSetsize: number,
+    searchString: string
+  ): Observable<AssemblyLibrarySearchResponse> {
+    return this.getRootFolders(rootFolderPath).pipe(
+      switchMap((responses) => {
+        let searchAssemblies$: Observable<AssemblyLibrarySearchResponse>[] = responses.map((response) => {
+          const params = new HttpParams()
+            .set('searchString', searchString)
+            .set('size', resultSetsize)
+            .set('verbose', false)
+            .set('rootFolderId', response.id);
+          return this.httpClient
+            .get<any>(`${this.config.assetServiceURI}/files/search`, {
+              params,
+            })
+            .pipe(
+              map((response) => {
+                const searchResponse: AssemblyLibrarySearchResponse = {
+                  totalItems: response.count,
+                  items: response.files.map((fileItem) => this.mapFileToAssembly(fileItem)),
+                };
 
-      return this.httpClient
-      .get<any>(`${this.config.assetServiceURI}/files/search`, {
-        params,
+                return searchResponse;
+              })
+            );
+        });
+
+        return forkJoin(searchAssemblies$).pipe(
+          map((responses) => {
+            const searchResponse: AssemblyLibrarySearchResponse = responses.reduce(
+              (acc, response) => {
+                acc.totalItems += response.totalItems;
+                acc.items.push(...response.items);
+                return acc;
+              },
+              { totalItems: 0, items: [] }
+            );
+
+            return searchResponse;
+          })
+        );
       })
-      .pipe(
-        map((response) => {
-          const searchResponse: AssemblyLibrarySearchResponse = {
-            totalItems: response.count,
-            items: response.files.map((fileItem) => this.mapFileToAssembly(fileItem)),
-          };
-
-          return searchResponse;
-        })
-      );
-    })) 
+    );
   }
 
-  getRootFolders(rootFolderPath: string): Observable<AssemblyLibraryFolderResponse[]> {
+  getRootFolders(rootFolderPath: string | string[]): Observable<AssemblyLibraryFolderResponse[]> {
     let params = new HttpParams();
-    params = params.append('SubFolders', rootFolderPath);
+
+    if (Array.isArray(rootFolderPath)) {
+      rootFolderPath.forEach((path) => {
+        params = params.append('SubFolders', path);
+      });
+    } else {
+      params = params.append('SubFolders', rootFolderPath);
+    }
 
     return this.httpClient.get<AssemblyLibraryFolderResponse[]>(`${this.config.assetServiceURI}/folders/root-folders`, {
       params,
-    });
+    }).pipe(map((response) => response.sort((a, b) => a.name.localeCompare(b.name))));
   }
 
   getFoldersByParentId(parentId: string): Observable<AssemblyLibraryFolderResponse[]> {
@@ -110,7 +139,7 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  // given an assembly, reload it components as discoveryItems and remap 
+  // given an assembly, reload it components as discoveryItems and remap
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
     const componentList = assembly.components.map((component) => component.componentId);
     return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
@@ -120,8 +149,11 @@ export class AssemblyLibrarySearchService {
       })
     );
   }
-  
-  mapItemDetailsToAssemblyComponents(disoveryItems: DiscoveryItemResponse[], components: LengthCountAssemblyComponent[]) {
+
+  mapItemDetailsToAssemblyComponents(
+    disoveryItems: DiscoveryItemResponse[],
+    components: LengthCountAssemblyComponent[]
+  ) {
     return components.map((component) => {
       // NOTE: This comment and the line that follows will be obsolete soon
       // As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
@@ -130,8 +162,8 @@ export class AssemblyLibrarySearchService {
       return discoveryItemMapper.mapFromDiscoveryItemResponse(
         disoveryItems.find((x) => x.componentId === component.componentId),
         component
-      )
-    });    
+      );
+    });
   }
 
   getAssembly(assemblyId): Observable<LengthCountAssemblyDetail> {
