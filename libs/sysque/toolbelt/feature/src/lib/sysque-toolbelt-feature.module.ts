@@ -84,6 +84,7 @@ import { ManageModeDestPanelFrameComponent } from './components/manage-mode-dest
 import { AddFamilyInformation } from './components/add-family-information/add-family-information.component';
 import { AddFamilyInformationWithDiagram } from './components/add-family-information-with-diagram/add-family-information-with-diagram.component';
 import { SystemManagerComponent } from './components/system-manager/system-manager.component';
+import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
 
 @NgModule({
   imports: [
@@ -111,7 +112,8 @@ import { SystemManagerComponent } from './components/system-manager/system-manag
     DxTooltipModule,
     DxTextBoxModule,
     DxProgressBarModule,
-    DxDataGridModule
+    DxDataGridModule,
+    DxListModule,
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -171,7 +173,8 @@ import { SystemManagerComponent } from './components/system-manager/system-manag
     PanelCircuitFilterComponent,
     AddFamilyInformation,
     AddFamilyInformationWithDiagram,
-    SystemManagerComponent
+    SystemManagerComponent,
+    SystemManagerRowTemplateComponent,
   ],
   exports: [
     ShiftSegmentComponent,
@@ -226,7 +229,8 @@ import { SystemManagerComponent } from './components/system-manager/system-manag
     PanelCircuitFilterComponent,
     AddFamilyInformation,
     AddFamilyInformationWithDiagram,
-    SystemManagerComponent
+    SystemManagerComponent,
+    SystemManagerRowTemplateComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

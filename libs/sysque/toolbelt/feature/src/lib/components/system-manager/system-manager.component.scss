@@ -215,3 +215,42 @@
 ::ng-deep .ticons {
     margin-top: -19px !important;
 }
+
+::ng-deep .dx-list .dx-empty-message, .dx-list-item-content {
+    padding: 6px !important;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+::ng-deep .dx-list-search{
+   
+    width: 200px;
+    margin-left: 280px;
+    margin-top: -60px;
+}
+
+::ng-deep .dx-list-item {
+    border-top: 0px !important;
+    padding-right: 20px;
+}
+
+::ng-deep .dx-scrollable-wrapper {
+   margin-top: 40px;
+}
+
+::ng-deep .dx-list-item-selected {
+    background-color: unset !important;
+    padding-right: 20px !important;
+}
+
+::ng-deep .dx-state-hover{
+    background-color: unset !important;
+    padding-right: 20px !important;
+}
+
+.gray-background{
+    background-color: rgba(0, 0, 0, 0.02)
+}
+
+.white-background{
+    background-color:rgba(255, 255, 255, 0.7);
+}
