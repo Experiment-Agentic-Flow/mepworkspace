@@ -90,7 +90,7 @@ describe('LivecountJobsFeatureStateService', () => {
   it('should create Estimate', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     spyOn(estimatesFacade, 'createEstimate');
-    
+
     const service: LivecountJobsFeatureStateService = TestBed.inject(LivecountJobsFeatureStateService);
 
     service.createEstimate({id: '123', projectId: '1234'} as any);
@@ -98,5 +98,17 @@ describe('LivecountJobsFeatureStateService', () => {
     expect(estimatesFacade.createEstimate).toHaveBeenCalled();
     expect(projectsFacade.selectProject).toHaveBeenCalledOnceWith('1234');
 
+  });
+
+  it('should select Estimate', () => {
+    const selectedEstimateId: string = '123456';
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOn(estimatesFacade, 'selectEstimate');
+
+    const service: LivecountJobsFeatureStateService = TestBed.inject(LivecountJobsFeatureStateService);
+
+    service.selectEstimate(selectedEstimateId);
+
+    expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(selectedEstimateId);
   });
 });

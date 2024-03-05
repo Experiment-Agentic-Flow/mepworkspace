@@ -151,5 +151,10 @@
     "isometricMultiPageWarningToast": "Sie können den Lauf nicht auf einer isometrischen Massstabszeichnung fortsetzen. Bitte wählen Sie eine andere Zeichnung.",
     "detachedWindowTooltip": "In neuem Tab öffnen",
     "noDrawing": "Keine Zeichnung"
+  },
+  "linkEstimate": {
+    "messageLeft": "In order to add files to the ",
+    "messageMiddle": "Document Manager ",
+    "messageRight": "you need to associate this job with a Trimble Connect project."
   }
 }

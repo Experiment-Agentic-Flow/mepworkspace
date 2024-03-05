@@ -226,7 +226,6 @@ describe('TakeoffContentService', () => {
               itemDescription: 'item-description',
               itemId: 'item-id',
               itemType: 'item-type',
-              installationType: 'item-installation-type',
               labor: 0.03,
               laborValues: {
                 [LaborUnits.NECANormal]: 5.0,

@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import {
@@ -6,6 +7,7 @@ import {
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ProjectNameCellTemplateComponent } from '../templates/project-name-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -26,6 +28,10 @@ export class AllEstimateGridConfig {
     columnName.allowSorting = true;
 
     const columnProjectName = this.columnDefinitions.projectName;
+    columnProjectName.customCellTemplate = {
+      templateName: 'projectNameCellTemplate',
+      component: ProjectNameCellTemplateComponent,
+    },
 
     this.allowReorderingAndResizing(columnProjectName);
     columnProjectName.allowSorting = true;
