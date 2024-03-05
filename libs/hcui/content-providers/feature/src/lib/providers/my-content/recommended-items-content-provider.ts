@@ -37,6 +37,7 @@ export class RecommendedItemsContentProvider implements ContentProvider {
                   `${featureScopeName}.recommendedItems.beginYourSearchTextMessage`
                 ),
                 enableNothingToSearchForImage: true,
+                nothingToSearchForImagePath: 'assets/images/no-recommended-items.svg',
                 nothingToSearchForTextTitle: this.translocoService.translate(
                   `${featureScopeName}.recommendedItems.nothingToSearchForTextTitle`
                 ),
@@ -44,6 +45,7 @@ export class RecommendedItemsContentProvider implements ContentProvider {
                   `${featureScopeName}.recommendedItems.nothingToSearchForTextMessage`
                 ),
                 enableSelectedItemHasNoResultsImage: true,
+                selectedItemHasNoResultsImagePath: 'assets/images/no-recommended-items.svg',
                 selectedItemHasNoResultsTextTitle: this.translocoService.translate(
                   `${featureScopeName}.recommendedItems.selectedItemHasNoResultsTextTitle`
                 ),

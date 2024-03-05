@@ -8,6 +8,7 @@ import { Component, Input, OnInit } from '@angular/core';
 export class SelectedItemHasNoResultsComponent implements OnInit {
   @Input() title: string;
   @Input() message: string;
+  @Input() image: string;
 
   constructor() {}
 

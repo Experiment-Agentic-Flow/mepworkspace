@@ -17,6 +17,8 @@ export interface ResultsComponentConfig {
   nothingToSearchForTextTitle?: string;
   // Message text that will appear in the results panel when circumstances lead to nothing to search for
   nothingToSearchForTextMessage?: string;
+  // Path of image that will appear in the results panel when circumstances lead to nothing to search for
+  nothingToSearchForImagePath?: string;
 
   // Showing the selectedItemHasNoResultsImage is an optional feature of a search
   enableSelectedItemHasNoResultsImage?: boolean;
@@ -24,4 +26,6 @@ export interface ResultsComponentConfig {
   selectedItemHasNoResultsTextTitle?: string;  
   // Message text that will appear in the results panel when the selected left panel item has no results
   selectedItemHasNoResultsTextMessage?: string;  
+  // Path of image that will appear in the results panel when the selected left panel item has no results
+  selectedItemHasNoResultsImagePath?: string;  
 }
