@@ -7,6 +7,7 @@ const getAllLists = createSelector(getAssembliesState, (state) => state.lists);
 const getSelectedCategories = createSelector(getAssembliesState, (state) => state.selectedCategories);
 
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
+const getTrackingAssemblyItems = createSelector(getAssembliesState, (state) => state.trackingAssemblyItems);
 
 const getSelectedList = createSelector(getAssembliesState, (state) => state.selectedList);
 
@@ -34,6 +35,7 @@ export const assembliesQuery = {
   getSelectedList,
   getAssemblyItems,
   getSelectedAssembly,
+  getTrackingAssemblyItems,
   getError,
   getSaveListStatus,
   getIsSpinnerVisible,

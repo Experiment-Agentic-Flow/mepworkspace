@@ -93,7 +93,7 @@ export const saveAssemblyFailure = createAction('[Assemblies_new] Save Assembly 
 
 export const addAssemblyItem = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItem: AssemblyItemUi }>());
 
-export const addAssemblyItems = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItems: AssemblyItemUi[] }>());
+export const addAssemblyItems = createAction('[Assemblies_new] Add Assembly Items', props<{ assemblyItems: AssemblyItemUi[] }>());
 
 export const updateAssemblyItem = createAction(
   '[Assemblies_new] Update Assembly Item',
@@ -105,10 +105,10 @@ export const updateAssemblyItems = createAction(
   props<{ assemblyItems: AssemblyItemUi[] }>()
 );
 
-export const searchForTopazItems = createAction('[Assemblies_new] Search Topaz Items', props<{ topazIds: string[] }>());
-export const searchForTopazItemsSuccess = createAction('[Assemblies_new] Search Topaz Items Success');
-export const searchForTopazItemsFailure = createAction(
-  '[Assemblies_new] Search Topaz Items Failure',
+export const searchForItems = createAction('[Assemblies_new] Search Items', props<{ assemblyItems: AssemblyItemUi[] }>());
+export const searchForItemsSuccess = createAction('[Assemblies_new] Search Items Success');
+export const searchForItemsFailure = createAction(
+  '[Assemblies_new] Search Items Failure',
   props<{ error: any }>()
 );
 

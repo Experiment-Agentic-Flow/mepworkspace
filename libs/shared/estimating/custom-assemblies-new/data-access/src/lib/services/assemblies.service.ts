@@ -20,7 +20,6 @@ import {
 export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
 
-
   private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyResponse>> {
     return this.httpClient.get<PageResponse<AssemblyResponse>>(`${this.assembliesConfig.assemblyURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
@@ -146,4 +145,10 @@ export class AssembliesService {
         })
       );
   }
+  
+  // saveAssemblyItems(currentAssemblyItems: AssemblyItemUi[], trackingAssemblyItem: AssemblyItemUi[]) : Observable<any> {
+    
+    
+  //   return this.httpClient.put<ReplaceAssemblyResponse>(`${this.assembliesConfig.assemblyURI}/assemblies/`);
+  // }
 }

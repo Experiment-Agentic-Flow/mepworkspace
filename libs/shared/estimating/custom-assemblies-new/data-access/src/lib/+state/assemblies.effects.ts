@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Assembly, AssemblyItemUi, CalculationBaseType, CreateAssemblyRequest, ContentList, MeasureType, TopazItem, ReplaceAssemblyRequest, AssemblyResponse, AssemblyItemResponse } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -17,13 +17,11 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 
-function mapDiscoveryItemResponseToAssemblyItem(item: DiscoveryItemResponse): AssemblyItemUi {
+function getTopazData(item: DiscoveryItemResponse) {
   const itemSources = discoveryItemMapper.determineModelSources(item);
   const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
 
-  const assemblyItem: AssemblyItemUi = {
-    id: '', //blank until will be saved
-    source: 'topaz',
+  const topazData = {
     sourceId: item.componentId,
     itemDescription: item.product.name,
     size: discoveryItemMapper.componentSize(item),
@@ -32,12 +30,9 @@ function mapDiscoveryItemResponseToAssemblyItem(item: DiscoveryItemResponse): As
     priceUnit: priceLaborDetail.priceQuantity ?? 1,
     laborUnit: priceLaborDetail.laborQuantity ?? 1,
     hasMateria3DImage: itemSources.find((cont) => cont === 'materia') !== undefined,
-    calculationBase: CalculationBaseType.Count, //todo - edit based on measureType
-    quantity: 1,
-    frequency: 1
   };
 
-  return assemblyItem;
+  return topazData;
 }
 
 @Injectable()
@@ -231,18 +226,6 @@ export class AssembliesEffects {
     )
   );
 
-  loadAssemblyItemsSuccess$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssembliesActions.loadAssemblyItemsSuccess),
-        switchMap((action) => 
-        {
-          this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER_NEW]);
-          return of(AssembliesActions.searchForTopazItems({ topazIds: action.items.map((item) => item.sourceId)}));
-        })
-      ),
-  );
-
   moveAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.moveAssembly),
@@ -262,20 +245,47 @@ export class AssembliesEffects {
       })
     )
   );
+  
+  loadAssemblyItemsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.loadAssemblyItemsSuccess),
+        switchMap((action) => 
+        {
+          this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER_NEW]);
+          return of(AssembliesActions.searchForItems({ assemblyItems: action.items }));
+        })
+      ),
+  );
 
-  searchForTopazItems$ = createEffect(() =>
+  searchForItems$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssembliesActions.searchForTopazItems),
+      ofType(AssembliesActions.searchForItems),
       switchMap((action) => {
-        return this.stateService.getItemsDetails(action.topazIds).pipe(
+        //TODO - Add support for non-topaz, create a fork join to get all the items
+        const topazItemIds = action.assemblyItems.map((item) => item.sourceId);
+        return this.stateService.getItemsDetails(topazItemIds).pipe(
           map((items) => {
-            const assemblyItems: AssemblyItemUi[] = items.map((item) => mapDiscoveryItemResponseToAssemblyItem(item));
-            return AssembliesActions.addAssemblyItems({ assemblyItems }); 
+            const topazResponses = items.map((item) => getTopazData(item));
+            const modifiedItems = action.assemblyItems.map((item) => {
+              const matchingTopazItem = topazResponses.find((topazItem) => topazItem.sourceId === item.sourceId);
+              return {
+                ...item,
+                itemDescription: matchingTopazItem.itemDescription,
+                size: matchingTopazItem.size,
+                price: matchingTopazItem.price,
+                labor: matchingTopazItem.labor,
+                priceUnit: matchingTopazItem.priceUnit,
+                laborUnit: matchingTopazItem.laborUnit,
+                hasMateria3DImage: matchingTopazItem.hasMateria3DImage
+              };
+            });
+            return AssembliesActions.addAssemblyItems({ assemblyItems: modifiedItems });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
-            return of(AssembliesActions.searchForTopazItemsFailure({ error }));
-          })
+            return of(AssembliesActions.searchForItemsFailure({ error }));
+          }) 
         );
       })
     )
