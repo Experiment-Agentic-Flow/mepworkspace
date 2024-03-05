@@ -12,7 +12,7 @@ export const CONTRACTOR_BASE_URI = new InjectionToken<string>('CONTRACTOR_BASE_U
     const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
     let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/supplier-xchange`;
 
-    return `${serviceHostOverrideURI || cloudApiURI}/contractor/v1`;
+    return `${serviceHostOverrideURI || cloudApiURI}/contractor`;
   },
 });
 
@@ -28,7 +28,7 @@ export const DISTRIBUTOR_FILE_BASE_URI = new InjectionToken<string>('DISTRIBUTOR
     const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
     let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/supplier-xchange`;
 
-    return `${serviceHostOverrideURI || cloudApiURI}/distributor-file/v1`;
+    return `${serviceHostOverrideURI || cloudApiURI}/distributor-file`;
   },
 });
 

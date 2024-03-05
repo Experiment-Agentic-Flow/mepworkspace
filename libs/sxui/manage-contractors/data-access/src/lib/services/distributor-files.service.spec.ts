@@ -13,7 +13,7 @@ describe('DistributorFilesTsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorFilesService, { provide: DISTRIBUTOR_FILE_BASE_URI, useFactory: () => 'http://distributor-file/v1' }],
+      providers: [DistributorFilesService, { provide: DISTRIBUTOR_FILE_BASE_URI, useFactory: () => 'http://distributor-file' }],
     });
     service = TestBed.inject(DistributorFilesService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -38,8 +38,8 @@ describe('DistributorFilesTsService', () => {
       const payload = { pageNumber: 1, pageSize: 100 }
       const distributorFilesURI = TestBed.inject(DISTRIBUTOR_FILE_BASE_URI);
 
-      let expectedUrl = `${distributorFilesURI}/pricefiles/pricecolumns?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
-      const mockHttpResponse = new HttpResponse({ status: 200, body: mockPriceColumns, url: `${distributorFilesURI}/pricefiles/pricecolumns?PageNumber=1&PageSize=100` });
+      let expectedUrl = `${distributorFilesURI}/v1/pricefiles/pricecolumns?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
+      const mockHttpResponse = new HttpResponse({ status: 200, body: mockPriceColumns, url: `${distributorFilesURI}/v1/pricefiles/pricecolumns?PageNumber=1&PageSize=100` });
 
       const results = [];
 
