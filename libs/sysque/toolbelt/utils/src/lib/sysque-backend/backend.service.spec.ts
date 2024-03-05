@@ -16,7 +16,11 @@ import { ElectricalSettingsStatusChanges } from '../../../../feature/src/lib/mod
 import { ElectricalSettingsReturnCodes } from '../../../../feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
+import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
+import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
+import { of } from 'rxjs';
+import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -28,6 +32,7 @@ describe('BackendService', () => {
     });
     service = TestBed.inject(BackendService);
     dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
+    service.getProjectsList = () => of([]);
   });
 
   it('should be created', () => {
@@ -397,6 +402,28 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should return an array of ProjectRecords when getProjectsList is called', () => {
+    const projectsMock: ProjectRecords[] = [{ id: '1', project_Name: 'test'}]
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(of(projectsMock));
+
+    service.getProjectsList().subscribe((projects) => {
+      expect(projects).toEqual(projectsMock);
+    });
+  });
+
+  it('should return a return code when addProject is called', () => {
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(AddProjectReturnCodes.Success);
+    const addProjectInfo: AddProjectInfo = {
+      isRename: false,
+      newProjectName: 'newProjectName',
+      oldProjectName: ''
+    };
+
+    const result = service.addProject(addProjectInfo);
+
+    expect(result).toEqual(AddProjectReturnCodes.Success);
+  });
+
   it('should send setRemoveDefaultFitting notification with the correct parameters', () => {
     const itemName: string = 'name';
     const menuItemFitting: MenuItemsFittingsConfig = {
@@ -424,5 +451,15 @@ describe('BackendService', () => {
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemFitting, itemName]);
     expect(result).toBe(FittingEnableDisableReturnCodes.Enable);
+  });
+
+  it('should send request for onAddProjectClick', () => {
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest');
+    const width: number = 123;
+    const height: number = 123;
+    
+    service.onAddProjectClick(width, height);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.OnAddProjectClick, [width, height]);
   });
 });

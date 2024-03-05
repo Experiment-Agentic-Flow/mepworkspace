@@ -155,9 +155,6 @@
     <Compile Update="TestData\LinkedLength\VerticalTakeoff\Elevation\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="TestData\LinkedManualCount\Common\Common.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
     <Compile Update="TestData\NamedViews\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -249,27 +246,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\UnlinkedLength\VerticalTakeoff\Elevation\Metric.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\UnlinkedManualCount\AddToRun\ImperialMetric.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\UnlinkedManualCount\BasicDraw\ImperialMetric.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\UnlinkedManualCount\Common\Common.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\UnlinkedManualCount\Merge\ImperialMetric.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\UnlinkedManualCount\Split\ImperialMetric.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\UnlinkedManualCount\Uncount\ImperialMetric.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\UnlinkedManualCount\Undo\ImperialMetric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\AutoCount\ValuesSliderAutoCount.cs">
@@ -398,8 +374,8 @@
     <None Update="TestData\LinkedLength\VerticalTakeoff\Elevation\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\LinkedManualCount\Common\Common.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    <None Update="TestData\ManualCountData\ManualCountData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Models\ModelFiles.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -516,27 +492,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\UnlinkedLength\VerticalTakeoff\Elevation\Metric.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedManualCount\AddToRun\ImperialMetric.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedManualCount\BasicDraw\ImperialMetric.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedManualCount\Common\Common.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedManualCount\Merge\ImperialMetric.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedManualCount\Split\ImperialMetric.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedManualCount\Uncount\ImperialMetric.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\UnlinkedManualCount\Undo\ImperialMetric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AutoCount\ValuesSliderAutoCount.json">

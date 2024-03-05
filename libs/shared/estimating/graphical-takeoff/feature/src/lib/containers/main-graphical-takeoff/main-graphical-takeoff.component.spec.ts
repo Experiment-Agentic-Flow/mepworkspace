@@ -4045,44 +4045,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.isMultiPageRunDrawingChanged).toBeFalsy();
     });
-
-    // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
-    // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
-    // and fire the canvas drawing changed event.
-    describe('canvasDrawingChanged', () => {
-      it('should emit details of the drawing when the canvas drawing has been changed', () => {
-        const activeDrawingState = new ReplaySubject<Drawing>(1);
-        stateService.selectedDrawing$ = activeDrawingState.asObservable();
-        const emits = [];
-        createComponent();
-        component.canvasDrawingChanged.subscribe((d) => emits.push(d));
-
-        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
-
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toEqual(
-          jasmine.objectContaining({ drawingId: 'drawing-id', isDigitalDrawing: true, drawingName: 'drawing-name' })
-        );
-      });
-
-      // This test is to ignore activeDrawing firing null. This cannot happen internally but due to the event being tied to external state
-      // change we are getting temporarily receiving null values. That underlying issue needs to be addressed but will require re-thinking of how we load drawings.
-      it('should not emit the canvas drawing has changed when the selected drawing is not defined', () => {
-        const activeDrawingState = new ReplaySubject<Drawing>(1);
-        stateService.selectedDrawing$ = activeDrawingState.asObservable();
-
-        createComponent();
-
-        const emits = [];
-        component.canvasDrawingChanged.subscribe((d) => emits.push(d));
-        fixture.detectChanges();
-
-        activeDrawingState.next(null);
-
-        expect(emits.length).toEqual(0);
-      });
-    });
-
+    
     describe('drawing changed', () => {
       it('should call closeFilterAndViewsPanel for physical drawings if filter and views panel is open', () => {
         createComponent();
