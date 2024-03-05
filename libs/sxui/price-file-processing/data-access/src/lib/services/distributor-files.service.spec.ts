@@ -13,7 +13,7 @@ describe('DistributorFilesTsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorFilesService, { provide: DISTRIBUTOR_FILE_BASE_URI, useFactory: () => 'http://distributor-file/v1' }],
+      providers: [DistributorFilesService, { provide: DISTRIBUTOR_FILE_BASE_URI, useFactory: () => 'http://distributor-file' }],
     });
     service = TestBed.inject(DistributorFilesService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -49,7 +49,7 @@ describe('DistributorFilesTsService', () => {
       const payload = { pageNumber: 1, pageSize: 100 }
       const distributorFilesURI = TestBed.inject(DISTRIBUTOR_FILE_BASE_URI);
 
-      let expectedUrl = `${distributorFilesURI}/pricefiles/metrics?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
+      let expectedUrl = `${distributorFilesURI}/v1/pricefiles/metrics?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
 
       const results = [];
 
