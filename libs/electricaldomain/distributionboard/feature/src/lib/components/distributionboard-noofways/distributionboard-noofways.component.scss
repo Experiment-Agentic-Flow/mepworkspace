@@ -13,8 +13,8 @@
 .db-noofways-sub-container {
     display: flex;
     align-items: flex-start;
-    gap: 16px;
     align-self: stretch;
+    flex-direction: column;
 }
 
 .db-noofways-label-inputtext-container {
