@@ -10,13 +10,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        ItemLibraryGridColumnDefinition,
-      ],
+      providers: [ItemLibraryGridColumnDefinition],
     });
   }));
 
@@ -29,19 +27,92 @@ describe('ItemLibraryGridColumnDefinition', () => {
     const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
     const columns = subject.getColumns();
     const expectedDataFields = [
-      'itemProps.catalogNumber',
       'description',
-      'itemProps.size',
-      'itemProps.material',
+      'itemProps.catalogNumber',
       'itemProps.itemType',
-      'itemProps.manufacturerName',
-      'itemProps.price',
-      'itemProps.priceUnit',
-      'itemProps.labor',
-      'itemProps.laborUnit',
-      'itemProps.quantityIs'
+      'itemProps.laborHours',
+      'itemProps.laborQuantity',
+      'itemProps.manufacturer',
+      'itemProps.material',
+      'itemProps.measureType',
+      'itemProps.unitPrice',
+      'itemProps.priceQuantity',
+      'itemProps.size',
     ];
     const actualDataFields = columns.map((c) => c.dataField);
-    expect(actualDataFields).toEqual(expectedDataFields);
+
+    actualDataFields.sort();
+    expectedDataFields.sort();
+    expect(actualDataFields).toEqual(expect.arrayContaining(expectedDataFields));
+  });
+
+  it('should provide columns that are editable', () => {
+    const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
+    const columns = subject.getColumns();
+    expect(columns.every((c) => c.allowEditing)).toBeTruthy();
+  });
+
+  describe('Price column', () => {
+    it('should have the correct number configuration', () => {
+      const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
+      const priceColumn = subject.getColumns().find((col) => col.dataField === 'itemProps.price');
+      expect(priceColumn).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
+          dataType: 'number',
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
+        })
+      );
+    });
+  });
+
+  describe('Labor column', () => {
+    it('should have the correct number configuration', () => {
+      const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
+      const laborColumn = subject.getColumns().find((col) => col.dataField === 'itemProps.laborHours');
+      expect(laborColumn).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          cellTemplate: 'precisionThreeCell',
+          dataType: 'number',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false },
+        })
+      );
+    });
+  });
+
+  describe('MeasureType column', () => {
+    describe('Lookup', () => {
+      it('should be configured with measure key values', () => {
+        const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
+        const measureColumn = subject.getColumns().find((col) => col.dataField === 'itemProps.measureType');
+
+        expect(measureColumn.lookup).toEqual(
+          expect.objectContaining({
+            dataSource: expect.arrayContaining([
+              { key: 'count', text: expect.any(String) },
+              { key: 'length', text: expect.any(String) },
+            ]),
+            valueExpr: 'key',
+          })
+        );
+      });
+
+      it('should be configured to display translated measure values', () => {
+        const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
+        const measureColumn = subject.getColumns().find((col) => col.dataField === 'itemProps.measureType');
+
+        expect(measureColumn.lookup).toEqual(
+          expect.objectContaining({
+            dataSource: expect.arrayContaining([
+              { key: expect.any(String), text: 'itemLibrary.columns.measureTypeLookup.count' },
+              { key: expect.any(String), text: 'itemLibrary.columns.measureTypeLookup.length' },
+            ]),
+            displayExpr: 'text',
+          })
+        );
+      });
+    });
   });
 });

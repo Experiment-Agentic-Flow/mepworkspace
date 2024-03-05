@@ -476,8 +476,9 @@
   [config]="snackbarService.manageSymbolPointsConfig"
 ></mep-snackbar>
 
-<mep-upload-image-to-connect
-  [(isOpenFilesBrowser)]="isOpenFilesBrowser"
-  (onCloseFilesBrowser)="isOpenFilesBrowser = false"
-  (onImageUploaded)="onImageUploadedToConnect($event)"
-></mep-upload-image-to-connect>
+<mep-add-image [isOpen]="isOpenFilesBrowser" (onClose)="isOpenFilesBrowser = false"></mep-add-image>
+
+<mep-add-image-without-connect
+  [isOpen]="isAddImageNoProjectPopupVisible$ | async"
+  (close)="onCloseAddImageNoProjectPopup()"
+></mep-add-image-without-connect>

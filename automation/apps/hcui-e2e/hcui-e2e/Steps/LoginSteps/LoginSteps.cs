@@ -32,23 +32,24 @@ namespace hcui_e2e.Steps.LoginSteps
       _webDriverManager.SwitchWebDriver(regionIndustry);
     }
 
-    [Then(@"the estimator is presented with the projects list page")]
-    public void ThenTheEstimatorIsTakenToTheProjectsPage()
+    
+    [Then(@"the estimator is presented with the all estimates page")]
+    public void ThenTheEstimatorIsPresentedWithTheAllEstimatesPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("projects");
+      waitHelper.WaitUntilUrlContains("all-estimates");
 
       string URL = _projectHelper.GetUrl();
-      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects",URL);
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates", URL);
     }
 
-    [Given(@"the projects list page has loaded")]
-    public void GivenTheProjectsListPageHasLoaded()
+    [Given(@"the all estimates page has loaded")]
+    public void GivenTheAllEstimatesPageHasLoaded()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("projects");
+      waitHelper.WaitUntilUrlContains("all-estimates");
     }
-
+    
     [When(@"the estimator for (.*) selects to signout")]
     public void WhenTheEstimatorSelectsToSignout(string regionIndustry)
     {
@@ -62,11 +63,11 @@ namespace hcui_e2e.Steps.LoginSteps
       _userSettingsPage.ClickCancelSignOutButton();
     }
 
-    [Then(@"the estimator remains on projects list page")]
-    public void ThenTheEstimatorRemainsInProjectsPage()
+    [Then(@"the estimator remains on all estimates page")]
+    public void ThenTheEstimatorRemainsOnAllEstimatesPage()
     {
       string URL = _projectHelper.GetUrl();
-      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects",URL);
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates", URL);
     }
   }
 }
