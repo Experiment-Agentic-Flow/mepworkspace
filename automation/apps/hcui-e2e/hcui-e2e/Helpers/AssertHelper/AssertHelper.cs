@@ -126,9 +126,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     {
       WaitForWhiteAndTinySpinners();
 
-      // The below line is commented out until HON-25692 is fixed
-
-      //_contentSearchPage.ClickAuditTrailLink();
+      _contentSearchPage.ClickAuditTrailLink();
 
       WaitForWhiteAndTinySpinners();
 
