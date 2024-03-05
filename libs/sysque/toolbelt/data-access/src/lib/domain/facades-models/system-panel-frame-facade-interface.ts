@@ -66,8 +66,6 @@ export interface ISystemPanelFrameFacade {
 
   updateSystemList(): void;
   
-  updateSystemList():void;
-  
   getFittings(systemName: string, categoryName: string): Item[];
 
   downloadUnreferencedFamilies(systemName: string): boolean;
