@@ -26,7 +26,8 @@
           config.nothingToSearchForTextMessage ||
           ('contentSearch.defaultComponents.searchResults.nothingToSearchFor.message' | transloco)
         "
-      ></mep-nothing-to-search-for>
+        [image]="config.nothingToSearchForImagePath"
+    ></mep-nothing-to-search-for>
     </div>
   </div>
   <div id="selectedItemHasNoResults" [hidden]="!showSelectedItemHasNoResultsImage || showBeginYourSearchImage || showNothingToSearchForImage">
@@ -40,6 +41,7 @@
           config.selectedItemHasNoResultsTextMessage ||
           ('contentSearch.defaultComponents.searchResults.selectedItemHasNoResults.message' | transloco)
         "
+        [image]="config.selectedItemHasNoResultsImagePath"
       ></mep-selected-item-has-no-results>
     </div>
   </div>  

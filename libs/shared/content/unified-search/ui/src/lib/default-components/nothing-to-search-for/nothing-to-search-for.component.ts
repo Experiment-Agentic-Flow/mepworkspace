@@ -8,6 +8,7 @@ import { Component, Input, OnInit } from '@angular/core';
 export class NothingToSearchForComponent implements OnInit {
   @Input() title: string;
   @Input() message: string;
+  @Input() image: string;
 
   constructor() {}
 
