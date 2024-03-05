@@ -6,6 +6,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { EstimateAssembliesTakeoffFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 
 
 @Component({
@@ -24,6 +25,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
     private stateService: TakeoffRecommendedFeatureStateServiceInterface,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private estimateAssemblyTakeoffFacade: EstimateAssembliesTakeoffFacade
   ) {}
 
   ngOnInit() {
@@ -44,11 +46,16 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
       const annotationGroup = annotationGroups.find((group) => group.id === selectedItem.annotationGroupId);
       
       switch (catalog) {
+        case Catalog.EstimateAssembly:
+          this.showLibraryTakeoffPanel = false;
+          this.showAssemblyTakeoffPanel = true;
+          this.stateService.setCurrentAnnotationGroup(annotationGroup);
+          this.estimateAssemblyTakeoffFacade.takeoffRecommendedEstimateAssembly(selectedItem, annotationGroup);
+          break;
         case Catalog.Assemblies:
         case Catalog.AssemblyLibrary:
           this.showLibraryTakeoffPanel = false;
           this.showAssemblyTakeoffPanel = true;
-          
           this.stateService.setCurrentAnnotationGroup(annotationGroup);
           this.assemblyTakeoffFacade.takeoffRecommendedAssembly(catalog, itemId, annotationGroup);
           break;
