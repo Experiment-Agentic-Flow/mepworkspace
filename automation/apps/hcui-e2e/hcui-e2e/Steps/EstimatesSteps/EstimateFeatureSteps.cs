@@ -205,6 +205,12 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimateHelper.CreateTemplateEstimate();
     }
 
+    [Given(@"the estimator creates a template estimate by selecting a new project")]
+    public void GivenTheEstimatorCreatesATemplateEstimateBySelectingANewProject()
+    {
+      _estimateHelper.CreateTemplateEstimateFromProjectsPage();
+    }
+
     [Given(@"the estimator navigates to estimates page")]
     public void GivenTheEstimatorNavigatesToEstimatesPage()
     {

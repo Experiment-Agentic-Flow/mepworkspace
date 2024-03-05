@@ -206,6 +206,16 @@ namespace hcui_e2e.Helpers.Estimates
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void CreateTemplateEstimateFromProjectsPage()
+    {
+      _projectHelper.NavigateToProjects();
+      _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createTemplateEstimateData);
+      _estimatePopUpPage.SelectCreatNewProject();
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     public void CreateEstimateBasedOnExistingEstimate(CreateEstimateDataModel createEstimateBasedOnTemplateData, CreateEstimateDataModel templateEstimateData)
     {
       _estimatesPage.ClickCreateEstimateButton();
