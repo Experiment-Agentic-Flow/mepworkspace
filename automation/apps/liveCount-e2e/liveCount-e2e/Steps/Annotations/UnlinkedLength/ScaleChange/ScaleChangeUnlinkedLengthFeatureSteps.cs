@@ -2,7 +2,6 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.DefaultDrawingScales;
 using liveCount_e2e.TestData.LengthData;
-using liveCount_e2e.TestData.UnlinkedLength.ScaleChange;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Helper;
