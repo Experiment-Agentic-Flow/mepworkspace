@@ -22,10 +22,7 @@ import { StateService as OrdersFeatureStateServiceInterface } from '@hcworkspace
 import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
 import { SearchStateService as SearchFeatureStateServiceInterface } from '@hcworkspace/sxui/search/feature';
 import { SearchFeatureStateService } from './module-services/search-feature-state.service';
-import {
-  StateService as OrdersDataAccessStateServiceInterface,
-  SxuiOrdersDataAccessModule,
-} from '@hcworkspace/sxui/orders/data-access';
+import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import {
@@ -98,12 +95,10 @@ import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.se
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
-import { ordersDataAccessConfig } from './module-configs/orders-data-access.config';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
@@ -254,7 +249,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
     SxuiProcurementProjectsFeatureModule,
-    SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     SxuiManageContractorsFeatureModule,
