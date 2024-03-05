@@ -28,7 +28,12 @@ describe('AddNewSpecificationFacade', () => {
             providers: [
                 AddNewSpecificationFacade,                
                 { provide: BackendService, useClass: backendService },
-                { provide: LocalStorageService, useValue: { updateDispatchLocalStorage: jest.fn() }}
+                { provide: LocalStorageService, useValue: 
+                    { 
+                        updateDispatchLocalStorage: jest.fn() ,
+                        updateStorage: jest.fn()
+                    }
+                }
             ],
         });
 
@@ -82,10 +87,12 @@ describe('AddNewSpecificationFacade', () => {
     it('should update dispatch local storage', () => {
         const key: string = 'key';
         const value = true;
-        const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+        const spy1 = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+        const spy2 = jest.spyOn(localStorageService, 'updateStorage');
 
         facade.updateDispatchLocalStorage(key, value)
 
-        expect(spy).toHaveBeenCalled();
+        expect(spy1).toHaveBeenCalled();
+        expect(spy2).toHaveBeenCalled();
     });
 });

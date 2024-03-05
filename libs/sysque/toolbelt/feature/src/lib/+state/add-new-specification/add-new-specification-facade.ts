@@ -33,6 +33,7 @@ export class AddNewSpecificationFacade implements IAddNewSpecificationFacade {
     }
 
     updateDispatchLocalStorage(key: string, value: any) {
+        this.localStorageService.updateStorage(key, undefined);
         this.localStorageService.updateDispatchLocalStorage(key, value);
     }
 }
