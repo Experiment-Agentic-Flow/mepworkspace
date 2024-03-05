@@ -41,14 +41,15 @@ describe('TopNavigationComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        RouterTestingModule
+        RouterTestingModule,
       ],
       declarations: [
         TopNavigationComponent,
@@ -124,21 +125,21 @@ describe('TopNavigationComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith([subject.userHome]);
   });
 
-  it('should set IsSidebarExpanded when toggleSidebar is called', () => {
+  it('should set IsSidebarExpanded when toggleSidebar is called', async () => {
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
 
     const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.isSidebarExpanded$ = of(false);
     const setIsSidebarExpandedSpy = spyOn(navigationFacade, 'setIsSidebarExpanded');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const component = fixture.componentInstance;
-    component.isSidebarExpanded = false;
     fixture.detectChanges();
 
-    component.toggleSidebar();
+    await component.toggleSidebar();
 
-    expect(setIsSidebarExpandedSpy).toHaveBeenCalledWith(!component.isSidebarExpanded);
+    expect(setIsSidebarExpandedSpy).toHaveBeenCalledWith(true);
   });
 
   it('should set header icon', () => {
