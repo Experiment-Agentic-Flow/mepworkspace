@@ -1,13 +1,9 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { config } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
 import { DistributorFilesService } from './distributor-files.service';
 import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
-import {
-  DistributorFilesConfig
-} from "../../../../../manage-contractors/data-access/src/lib/config/distributor-files.config";
-
+import { DISTRIBUTOR_FILE_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 
 describe('DistributorFilesTsService', () => {
   let service: DistributorFilesService;
@@ -17,7 +13,7 @@ describe('DistributorFilesTsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorFilesService, { provide: DistributorFilesConfig, useFactory: () => config }],
+      providers: [DistributorFilesService, { provide: DISTRIBUTOR_FILE_BASE_URI, useFactory: () => 'http://distributor-file/v1' }],
     });
     service = TestBed.inject(DistributorFilesService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -51,10 +47,9 @@ describe('DistributorFilesTsService', () => {
 
     it('should get metrics columns', ()=> {
       const payload = { pageNumber: 1, pageSize: 100 }
-      const config = TestBed.inject(DistributorFilesConfig);
-      config.distributorFilesURI = 'http://distributorFilesServiceUrl';
+      const distributorFilesURI = TestBed.inject(DISTRIBUTOR_FILE_BASE_URI);
 
-      let expectedUrl = `http://distributorFilesServiceUrl/v1/pricefiles/metrics?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
+      let expectedUrl = `${distributorFilesURI}/pricefiles/metrics?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
 
       const results = [];
 

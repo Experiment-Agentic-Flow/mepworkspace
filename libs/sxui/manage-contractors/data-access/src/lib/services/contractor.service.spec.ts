@@ -35,7 +35,7 @@ describe('ContractorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ContractorService, { provide: CONTRACTOR_BASE_URI, useFactory: () => 'http://contractorServiceUrl' }],
+      providers: [ContractorService, { provide: CONTRACTOR_BASE_URI, useFactory: () => 'http://contractor/v1' }],
     });
     service = TestBed.inject(ContractorService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -145,13 +145,13 @@ describe('ContractorService', () => {
       var contractorIds = []
       subject.getContractorDetails(contractorIds).subscribe((result)=>results.push(result))
 
-      const request = httpTestingController.expectOne(`${contractorURI}/v1/contacts`);
+      const request = httpTestingController.expectOne(`${contractorURI}/contacts`);
       request.flush(mockContractorDetails);
 
       expect(results[0]).toEqual(mockContractorDetails);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual(`${contractorURI}/v1/contacts`);
+      expect(request.request.url).toEqual(`${contractorURI}/contacts`);
       expect(request.request.body).toEqual({userIds: contractorIds})
     });
   });

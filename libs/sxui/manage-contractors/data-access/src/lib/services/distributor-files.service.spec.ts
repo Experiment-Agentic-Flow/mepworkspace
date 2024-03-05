@@ -1,10 +1,9 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { config } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
 import { HttpResponse } from '@angular/common/http';
 import { DistributorFilesService } from './distributor-files.service';
-import { DistributorFilesConfig } from '../config/distributor-files.config';
+import { DISTRIBUTOR_FILE_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 
 describe('DistributorFilesTsService', () => {
   let service: DistributorFilesService;
@@ -14,7 +13,7 @@ describe('DistributorFilesTsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DistributorFilesService, { provide: DistributorFilesConfig, useFactory: () => config }],
+      providers: [DistributorFilesService, { provide: DISTRIBUTOR_FILE_BASE_URI, useFactory: () => 'http://distributor-file/v1' }],
     });
     service = TestBed.inject(DistributorFilesService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -37,11 +36,10 @@ describe('DistributorFilesTsService', () => {
   describe('getPriceColumns', ()=>{
     it('should get price columns', ()=>{
       const payload = { pageNumber: 1, pageSize: 100 }
-      const config = TestBed.inject(DistributorFilesConfig);
-      config.distributorFilesURI = 'http://distributorFilesServiceUrl';
+      const distributorFilesURI = TestBed.inject(DISTRIBUTOR_FILE_BASE_URI);
 
-      let expectedUrl = `http://distributorFilesServiceUrl/v1/pricefiles/pricecolumns?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
-      const mockHttpResponse = new HttpResponse({ status: 200, body: mockPriceColumns, url: 'http://distributorFilesServiceUrl/v1/pricefiles/pricecolumns?PageNumber=1&PageSize=100' });
+      let expectedUrl = `${distributorFilesURI}/pricefiles/pricecolumns?PageNumber=${payload.pageNumber}&PageSize=${payload.pageSize}`;
+      const mockHttpResponse = new HttpResponse({ status: 200, body: mockPriceColumns, url: `${distributorFilesURI}/pricefiles/pricecolumns?PageNumber=1&PageSize=100` });
 
       const results = [];
 
