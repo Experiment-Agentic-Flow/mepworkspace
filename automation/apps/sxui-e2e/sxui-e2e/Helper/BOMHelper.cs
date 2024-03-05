@@ -128,11 +128,13 @@ namespace sxui_e2e.Helper
 
     public void SelectItemsOpenCopyBOMItemsModal()
     {
+      _bOMDetailPage.WaitUntilManufacturerVisible();
       _bOMDetailPage.ClickCheckbox(1);
       _bOMDetailPage.ClickCheckbox(2);
       _bOMDetailPage.ClickCheckbox(3);
       _bOMDetailPage.ClickKebabMenu();
       _bOMDetailPage.ClickCopyItemsToAnotherBomButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public string ValidateProjectHasNoBom()
