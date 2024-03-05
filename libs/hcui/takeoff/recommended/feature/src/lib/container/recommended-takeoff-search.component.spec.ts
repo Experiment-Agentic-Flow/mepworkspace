@@ -2,37 +2,42 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RecommendedTakeoffSearchComponent } from './recommended-takeoff-search.component';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-services/state.service';
 import { MockComponent, MockService } from 'ng-mocks';
+import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, Subject, of } from 'rxjs';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 
 describe('RecommendedTakeoffSearchComponent', () => {
   let component: RecommendedTakeoffSearchComponent;
   let fixture: ComponentFixture<RecommendedTakeoffSearchComponent>;
 
-  const stateService = MockService(TakeoffRecommendedFeatureStateServiceInterface, { 
+  const stateService = MockService(TakeoffRecommendedFeatureStateServiceInterface, {
     searchProviderConfigs$: EMPTY,
     annotationGroups$: EMPTY,
     setCurrentAnnotationGroup: jest.fn(),
   });
-  
+
   const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffFinished$: EMPTY });
   const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
   const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
+  const customItemsTakeoffSearchFacade = MockService(CustomItemsTakeoffSearchFacade);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        RecommendedTakeoffSearchComponent,       
+        RecommendedTakeoffSearchComponent,
       ],
       providers: [
+        // provideMockStore({}),
         { provide: TakeoffRecommendedFeatureStateServiceInterface, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
-        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },      ],
+        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
+        { provide: CustomItemsTakeoffSearchFacade, useFactory: () => customItemsTakeoffSearchFacade },      ],
     }).compileComponents();
   });
 
@@ -79,18 +84,18 @@ describe('RecommendedTakeoffSearchComponent', () => {
   });
 
   describe('onTakeoffClicked', () => {
-    it(`should show the library takeoff panel, close any other open panels, set the current annotation group 
+    it(`should show the library takeoff panel, close any other open panels, set the current annotation group
       and emit the takeoffRecommendedLibraryContent action when the item selected is an item library item`, () => {
       const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
       const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       jest.spyOn(libraryTakeoffFacade, 'takeoffRecommendedLibraryContent');
       const mockAnnotationGroups = [{ id: 'AN_123' }];
-    
+
       mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
       jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
       component.showLibraryTakeoffPanel = false;
       component.showAssemblyTakeoffPanel = true;
-      
+
       component.onTakeoffClicked({
         item: { sourceId: '1', source: Catalog.TopazComponent, annotationGroupId: 'AN_123' }
       });
@@ -104,18 +109,18 @@ describe('RecommendedTakeoffSearchComponent', () => {
       Catalog.Assemblies,
       Catalog.AssemblyLibrary,
     ].forEach((catalog) => {
-      it(`should show the assembly takeoff panel, close any other open panels, set the current annotation group 
+      it(`should show the assembly takeoff panel, close any other open panels, set the current annotation group
         and emit the takeoffRecommendedAssembly action when the item selected is an assembly`, () => {
         const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
         const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
         jest.spyOn(assemblyTakeoffFacade, 'takeoffRecommendedAssembly');
         const mockAnnotationGroups = [{ id: 'AN_123' }];
-      
+
         mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
         jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
         component.showLibraryTakeoffPanel = true;
         component.showAssemblyTakeoffPanel = false;
-        
+
         component.onTakeoffClicked({
           item: { sourceId: '1', source: catalog, annotationGroupId: 'AN_123' }
         });

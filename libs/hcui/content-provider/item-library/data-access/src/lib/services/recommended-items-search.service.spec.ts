@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 const config: MyContentDataAccessConfig = <any>{};
 
@@ -44,8 +44,8 @@ describe('RecommendedItemsSearchService', () => {
       const mockAnotation9 = <any>{ id: 'abc1416', sourceName: 'Triplex 789', annotations: [{ item: 1 }, { item: 2 }, { item: 4 }], estimateLineItemId: '8910'  };
 
       const mockAnnotationList = [
-        mockAnotation7, mockAnotation8, mockAnotation9, 
-        mockAnotation5, mockAnotation2, mockAnotation3, 
+        mockAnotation7, mockAnotation8, mockAnotation9,
+        mockAnotation5, mockAnotation2, mockAnotation3,
         mockAnotation6, mockAnotation4, mockAnotation1
       ];
 
@@ -87,7 +87,7 @@ describe('RecommendedItemsSearchService', () => {
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl = `${estimateLineItemURI}/v2/estimatelineitem/records/items-by-annotationsourcename/Test source`;
-      
+
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
       request.flush([
@@ -100,21 +100,23 @@ describe('RecommendedItemsSearchService', () => {
           catalogNumber: "CAT_123",
           itemType: "test type",
           sizeString: "3x4x5",
+          measureType: ItemMeasureType.Count
         },
       ]);
       expect(emittedResult).toEqual(
         [
           {
             id: "123456",
-            sourceId: "654321",
-            source: Catalog.ItemLibrary,
+            itemId: "654321",
+            catalog: Catalog.ItemLibrary,
             sortOrder: 1,
-            description: "Recommended Item description",
+            itemDescription: "Recommended Item description",
             manufacturer: "ELEC Ltd",
             catalogNumber: "CAT_123",
             itemType: "test type",
-            size: "3x4x5",
+            sizeString: "3x4x5",
             annotationGroupId: "ag123456",
+            measureType: ItemMeasureType.Count
           }
         ]
       )
