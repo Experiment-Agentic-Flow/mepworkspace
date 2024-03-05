@@ -131,7 +131,7 @@ export class AddNewSpecificationComponent implements OnInit {
 
     notifyForUpdateSystemList() {
         if(this.componentTitle == 'Add Project'){
-            this.facade.updateDispatchLocalStorage(GlobalConstants.PROJECT_CREATION_SUCCESS, true);
+            this.facade.updateDispatchLocalStorage(GlobalConstants.PROJECT_CREATION_SUCCESS, 'false');
         }  
     }
 }
