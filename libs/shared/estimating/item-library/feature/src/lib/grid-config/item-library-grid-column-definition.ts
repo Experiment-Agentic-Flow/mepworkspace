@@ -59,7 +59,7 @@ export class ItemLibraryGridColumnDefinition {
         alignment: 'right',
         allowEditing: true,
         caption: `${this.translocoService.translate(`${featureScopeName}.columns.price`)}`,
-        dataField: 'itemProps.price',
+        dataField: 'itemProps.unitPrice',
         dataType: 'number',
         cellTemplate: 'precisionTwoCell',
         editorOptions: { format: '#0.00', step: 0, showClearButton: false },

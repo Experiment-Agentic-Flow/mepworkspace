@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ContentListItemsGridComponent } from './content-list-items-grid.component';
+import { By } from '@angular/platform-browser';
 import {
   ContentListGridFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { CONTENT_LIST_ITEM_RESOLVER, ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { EMPTY, Subject, of } from 'rxjs';
-import CustomStore from 'devextreme/data/custom_store';
-import { By } from '@angular/platform-browser';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { featureScopeName } from '../../transloco.scope';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { featureScopeName } from '../../transloco.scope';
+import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 
 describe('ContentListItemsGridComponent', () => {
   let fixture: ComponentFixture<ContentListItemsGridComponent>;
@@ -645,7 +645,38 @@ describe('ContentListItemsGridComponent', () => {
         });
       });
 
-      it('should display a readonly tooltip when the the button is disabled', () => {
+      it('should disable the create button when a new row is being edited', () => {
+        initializeComponent();
+
+        const createButton = queryCreateToolbarButton();
+        let isButtonDisabled;
+        createButton.disableItem$.subscribe((isDisabled) => {
+          isButtonDisabled = isDisabled;
+        });
+
+        // Adding
+        component.gridOptions.onInitNewRow({} as any);
+
+        expect(isButtonDisabled).toBeTruthy();
+      });
+
+      it('should re-enable the create button when a new row is cancelled', () => {
+        initializeComponent();
+
+        const createButton = queryCreateToolbarButton();
+        let isButtonDisabled;
+        createButton.disableItem$.subscribe((isDisabled) => {
+          isButtonDisabled = isDisabled;
+        });
+
+        // Adding
+        component.gridOptions.onInitNewRow({} as any);
+        component.gridOptions.onEditCanceled({ changes: [{ type: 'insert'}] } as any);
+
+        expect(isButtonDisabled).toBeFalsy();
+      });
+
+      it('should display a readonly tooltip when the the button is disabled due to a seed list being selected', () => {
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
         contentListGridFacade.selectedList$ = of({ isSeeded: true } as ContentList);
 
@@ -669,6 +700,20 @@ describe('ContentListItemsGridComponent', () => {
         createButton.tooltipText$.subscribe((tooltipText) => (actualToolTipText = tooltipText));
 
         expect(actualToolTipText).toEqual('listManagement.contentListsGrid.toolbar.createItem');
+      });
+
+      it('should display a disabled tooltip when the user is creating a new item already', () => {
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        contentListGridFacade.selectedList$ = of({isSeeded: false} as ContentList);
+
+        initializeComponent();
+        component.gridOptions.onInitNewRow({} as any);
+
+        let actualToolTipText;
+        const createButton = queryCreateToolbarButton();
+        createButton.tooltipText$.subscribe(tooltipText => actualToolTipText = tooltipText);
+
+        expect(actualToolTipText).toEqual('listManagement.contentListsGrid.toolbar.creatingItemTooltip');
       });
 
       it('should display the button with translated text', () => {

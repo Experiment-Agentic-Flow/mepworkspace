@@ -25,7 +25,7 @@ describe('TRANSLOCO LOADER', () => {
 	});
 
 	it('should have defined options for transloco service', () => {
-		expect(getTranslocoConfig().availableLangs).toEqual(['en-US', 'en-GB', 'nl']);
+		expect(getTranslocoConfig().availableLangs).toEqual(['en-US', 'en-GB', 'nl', 'fr']);
 		expect(getTranslocoConfig().defaultLang).toBeDefined();
 		expect(getTranslocoConfig().fallbackLang).toBeDefined();
 		expect(getTranslocoConfig().missingHandler.useFallbackTranslation).toBe(true);
