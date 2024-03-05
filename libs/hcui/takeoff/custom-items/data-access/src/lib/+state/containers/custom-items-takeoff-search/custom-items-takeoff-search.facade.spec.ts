@@ -6,10 +6,11 @@ import { Store } from '@ngrx/store';
 import { CustomItemsTakeoffPartialState } from '../../custom-items-takeoff.reducer';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CustomItemsTakeoffSearchFacade', () => {
   let store: MockStore<CustomItemsTakeoffPartialState>;
-  
+
   const mockLineItem: EstimateLineItem = {
     id: '345667',
     catalog: Catalog.Luckins,
@@ -43,7 +44,7 @@ describe('CustomItemsTakeoffSearchFacade', () => {
       imports: [],
       providers: [CustomItemsTakeoffSearchFacade, provideMockStore({})],
     });
-    
+
     store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffPartialState>;
   });
 
@@ -74,7 +75,7 @@ describe('CustomItemsTakeoffSearchFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(customItemsTakeoffSearchActions.createCustomItem());
     });
   });
-  
+
   describe('initiateReplaceItem', () => {
     it('should dispatch the initiateReplaceItem action', () => {
       const expected = mockLineItem;
@@ -84,6 +85,20 @@ describe('CustomItemsTakeoffSearchFacade', () => {
       subject.initiateReplaceItem(expected);
 
       expect(dispatchSpy).toHaveBeenCalledWith(customItemsTakeoffSearchActions.initiateReplaceItem(expected));
+    });
+  });
+
+  describe('takeoffRecommendedCustomItem', () => {
+    it('should dispatch the recommendedContentSelected action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
+      const annotationGroup = { id: 'id' } as AnnotationGroup;
+      const subject = TestBed.inject(CustomItemsTakeoffSearchFacade);
+      subject.takeoffRecommendedCustomItem(content, annotationGroup);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(customItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
     });
   });
 });

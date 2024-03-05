@@ -13,6 +13,7 @@ import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
 import * as createCustomItemPanelActions from './create-custom-item-panel/create-custom-item-panel.actions';
 import * as customItemTakeoffPanelActions from './custom-items-takeoff-panel/custom-items-takeoff-panel.actions';
 import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CustomItemsTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -119,6 +120,104 @@ describe('CustomItemsTakeoffEffects', () => {
     });
   });
 
+  describe('loadingRecommendedCustomItem$', () => {
+    it('should dispatch a CoreTakeoffAction.contentLoadingForLinking action when content has been selected for takeoff', () => {
+      const content = {
+        catalog: Catalog.Custom,
+        itemId: 'itemId',
+      } as EstimateLineItem;
+
+      const annotationGroup = { id: 'id' } as AnnotationGroup;
+
+      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+      const emits = [];
+      effect.loadingRecommendedCustomItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.contentLoadingForLinking({ catalog: content.catalog, itemId: content.itemId })
+      );
+    });
+  });
+
+  describe('loadRecommendedCustomItem$', () => {
+    it('should dispatch a CoreTakeoffAction.detailsLoaded action with mapped content details form action EstimateLineItem object with annotationGroup', () => {
+      const content = {
+        catalog: Catalog.Custom,
+        itemId: 'itemId',
+        catalogNumber: 'cat-no',
+        itemDescription: 'assembly',
+        measureType: ItemMeasureType.Count,
+        manufacturer: 'Trimble',
+      } as EstimateLineItem;
+
+      const annotationGroup = {
+        id: 'id',
+        annotations: [<Annotation>{ id: '111', type: 'circle' }],
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+
+      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+
+      const emits = [];
+      effect.loadRecommendedCustomItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.detailsLoaded({
+          count: 1,
+          length: undefined,
+          isLinked: true,
+          details: {
+            catalog: 'Custom',
+            catalogNumber: 'cat-no',
+            description: 'assembly',
+            itemId: 'itemId',
+            measureType: ItemMeasureType.Count,
+            manufacturer: 'Trimble',
+          },
+        })
+      );
+    });
+
+    it('should dispatch a CoreTakeoffAction.detailsLoaded action with mapped content details form action EstimateLineItem object without annotationGroup', () => {
+      const content = {
+        catalog: Catalog.Custom,
+        itemId: 'itemId',
+        catalogNumber: 'cat-no',
+        itemDescription: 'assembly',
+        measureType: ItemMeasureType.Count,
+        manufacturer: 'Trimble',
+      } as EstimateLineItem;
+
+      const annotationGroup = undefined;
+
+      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+
+      const emits = [];
+      effect.loadRecommendedCustomItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.detailsLoaded({
+          count: undefined,
+          length: undefined,
+          isLinked: false,
+          details: {
+            catalog: 'Custom',
+            catalogNumber: 'cat-no',
+            description: 'assembly',
+            itemId: 'itemId',
+            measureType: ItemMeasureType.Count,
+            manufacturer: 'Trimble',
+          },
+        })
+      );
+    });
+  });
+
   describe('pricingDetails$', () => {
     it('should map content details loaded action into takeoff price loaded action', () => {
       const content = {
@@ -182,7 +281,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
-      
+
       expect(emits[0]).toEqual(
         jasmine.objectContaining(
           TakeoffOrchestratorAction.generateLineItem({
