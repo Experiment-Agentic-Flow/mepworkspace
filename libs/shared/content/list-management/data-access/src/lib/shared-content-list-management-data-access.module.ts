@@ -19,6 +19,5 @@ import { ContentListManagementEffects } from './+state/content-list-management.e
     ),
     EffectsModule.forFeature([ContentListManagementEffects]),
   ],
-  providers: [ContentListManagementService],
 })
 export class SharedContentListManagementDataAccessModule {}

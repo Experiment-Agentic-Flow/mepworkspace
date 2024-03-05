@@ -1,8 +1,7 @@
-import { environment } from '../../environments/environment';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { environment } from '../../environments/environment';
 
 export const estimatesConfig: EstimatesConfig = {
-  drawingsURI: '',
   applicationId: environment.applicationId,
   licenseFeatures: [],
 };

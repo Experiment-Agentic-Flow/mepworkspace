@@ -28,14 +28,3 @@ export const getIsInLinkingMode = createSelector(
   getTakeoffMeasureState,
   (state: TakeoffMeasureState) => state.isInLinkingMode
 );
-
-export const getIsMeasureNotEditable = createSelector(
-  getIsTakeoffMeasureReadOnly,
-  getIsInEditMode,
-  getIsInLinkingMode,
-  (isTakeoffMeasureReadOnly: boolean, isInEditMode: boolean, isInLinkingMode: boolean) => {
-    if (isTakeoffMeasureReadOnly === true){
-      return isInEditMode === true || isInLinkingMode === true;
-    }
-    return false;
-  });
