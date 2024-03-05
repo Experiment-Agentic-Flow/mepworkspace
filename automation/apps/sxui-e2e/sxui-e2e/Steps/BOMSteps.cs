@@ -144,9 +144,12 @@ namespace sxui_e2e.Steps
     [Then(@"the BOM is created with the copied items")]
     public void ThenTheBOMIsCreatedWithTheCopiedItems()
     {
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectName());
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnBOMName());
+      Assert.Equal(($"{_scenarioContext.ScenarioInfo.Title}_new"), _bomDetailPage.ReturnNewBOMName());
+      _setUpTearDownHelper.DeleteBomDeleteAllProjects();
       //assert BOM Detail page for all 3 items
       //delete both BOMs
-      //delete all projects
     }
 
     [Then(@"the BOM is deleted")]

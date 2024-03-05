@@ -15,9 +15,9 @@ namespace sxui_e2e.Pages
     private By _breadcrumbBOMName = By.Id("bomName");
     private By _breadcrumbDropdown = By.CssSelector(".breadcrumb-ellipsis-content");
     private By _breadcrumbDropdownItem = By.CssSelector(".breadcrumb-ellipsis-item");
+    private By _breadcrumbNewBomName = By.Id("newBom");
     private By _breadcrumbProjectName = By.Id("projectName");
     private By _buttonAddItems = By.Id("bomOpenSearchPage");
-    private By _buttonClose = By.Id("modalCancel");
     private By _buttonCopyItems = By.Id("copyText");
     private By _buttonCreateQuote = By.Id("bomOpenQuotePage");
     private By _buttonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
@@ -74,8 +74,6 @@ namespace sxui_e2e.Pages
 
     public void ClickCheckbox(int index = 0) => ActionsHelper.Click(_checkbox, index: index);
 
-    public void ClickCloseButton() => ActionsHelper.Click(_buttonClose);
-
     public void ClickCopyBomItemsCheckbox() => ActionsHelper.Click(_modalCheckbox);
 
     public void ClickCopyItemsToAnotherBomButton() => ActionsHelper.Click(_buttonCopyItems);
@@ -118,6 +116,8 @@ namespace sxui_e2e.Pages
 
     public string ReturnManufacturerName(int index) => ActionsHelper.ReturnText(_gridManufacturerName, index: index);
 
+    public string ReturnNewBOMName() => ActionsHelper.ReturnText(_breadcrumbNewBomName);
+
     public string ReturnNumberOfOrders() => ActionsHelper.ReturnText(_numberOfOrders);
 
     public string ReturnOrderedQuantity(int index) => ActionsHelper.ReturnText(_gridOrderedQuantity, index: index);
@@ -133,8 +133,6 @@ namespace sxui_e2e.Pages
     public string ReturnSupplierName() => ActionsHelper.ReturnText(_gridSupplierName);
 
     public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_gridSupplierPrice);
-
-    public void WaitUntilAddItemsButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_buttonAddItems);
 
     public void WaitUntilBOmDeleteItemButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_bomDeleteItem);
 
@@ -153,8 +151,6 @@ namespace sxui_e2e.Pages
     public void WaitUntilCreateQuoteButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_buttonCreateQuote);
 
     public void WaitUntilGetPricesButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_buttonGetPricesButton);
-
-    public void WaitUntilGetPricesButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_buttonGetPricesButton);
 
     public void WaitUntilManufacturerVisible() => WaitHelper.WaitUntilElementIsVisible(_gridManufacturerName);
 
