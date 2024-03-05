@@ -1,0 +1,34 @@
+{
+    "noModelList": {
+      "title": "Il n'y a pas de modèles à afficher!",
+      "message": "Cliquez sur Ajouter des modèles pour ajouter votre premier modèle à cette liste."
+    },
+    "newModelList": {
+      "name": "Nom",
+      "status": "Statut",
+      "dateFormat": "jj/mm/aaaa",
+      "uploaded": "Téléchargé",
+      "modelStatus": {
+        "none": "Aucun",
+        "inProgress": "En cours",
+        "complete": "Terminé"
+      },
+      "addModels": "Ajouter des modèles",
+      "addModelsTo": "Ajouter des modèles du gestionnaire de documents à",
+      "canSelectMoreFiles": ". Vous pouvez sélectionner plusieurs fichiers à la fois.",
+      "modelName": "Nom du modèle",
+      "modelsSelected": "modèles sélectionnés",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "delete": "Supprimer",
+      "selectContextMenu": {
+        "all": "Tous"
+      },
+      "addModelTakeoffItemsCompleted":"Décrochement 3D terminé",
+      "addModelTakeoffItemsFailed":"Le décollage 3D a échoué"
+    },
+    "validations": {
+      "modelNameRequiredMessage": "Le nom du modèle est requis"
+    }
+  }
+  

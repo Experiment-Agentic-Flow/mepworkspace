@@ -1,0 +1,257 @@
+{
+    "dateTimeFormat": "jj/mm/aaaa, hh:mm",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "name": "Nom",
+    "edit": "Modifier",
+    "remove": "Retirer",
+    "start": "Commencer",
+    "continue": "Continuer",
+    "statusLabel": "Statut",
+    "ok": "OK",
+    "clear": "Clair",
+    "cancelButton": "Annuler",
+    "deleteButton": "Supprimer",
+    "permanentlyDeleteItem": "Supprimer permanent l'article ?",
+    "yesDelete": "Oui supprimez",
+    "allText": "Tous",
+    "currentUser": {
+      "signOut": "Se déconnecter"
+    },
+    "customer": {
+      "customerSelected": "Client sélectionné",
+      "changeSelectedCustomer": "Modifier le client sélectionné",
+      "customerRequired": "Le client est requis",
+      "chooseYourCompany": "Choisissez votre entreprise",
+      "company": "Entreprise",
+      "continue": "Continuer"
+    },
+    "error": {
+      "errorPageTitle": "Oops! Quelque chose s'est mal passé.",
+      "errorPageCardMessage": "Il y a eu une erreur avec votre session. Veuillez vous déconnecter et vous connecter à nouveau pour continuer votre estimation. Nous sommes vraiment désolés pour l'inconvénient!",
+      "errorPageButtonText": "Se déconnecter"
+    },
+    "menu": {
+      "takeoff": "Décoller"
+    },
+    "drawings": {
+      "convertDrawing": "Échec du traitement du dessin",
+      "editDrawingName": "Échec de la mise à jour de l'état du dessin vers ",
+      "physicalDrawing": "Dessin physique",
+      "physicalDrawingPlaceholder": "Vous pouvez effectuer un décollage contre ces dessins en entrant manuellement les quantités dans votre estimation.",
+      "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer.",
+      "drawingExportSuccess": "Le dessin a été téléchargé avec succès.",
+      "saveDrawingOverlaySuccess": "La superposition a été enregistrée avec succès",
+      "saveDrawingOverlayError": "La superposition n'a pas été enregistrée",
+      "deleteDrawingOverlaySuccess": "La superposition a été supprimée avec succès",
+      "deleteDrawingOverlayError": "La superposition n'a pas été supprimée"
+    },
+    "ticksheet": {
+      "noDrawing": "Pas de dessin"
+    },
+    "status": {
+      "draft": "Draft",
+      "lost": "Perdu",
+      "pending": "En attente",
+      "won": "Gagné"
+    },
+    "graphicalTakeoff": {
+      "drawingScale": {
+        "noScaleSet": "Aucune échelle définie",
+        "isometricScaleName": "Pas à l'échelle",
+        "meters": "Mètre",
+        "feet": "Pieds"
+      },
+      "annotationMergeToast": {
+        "toastContent": "Sélectionnez l'annotation pour fusionner",
+        "cancelButton": "Annuler"
+      },
+      "annotationSplitToast": {
+        "toastContent": "Sélectionnez la section pour rester lié à l'estimation",
+        "cancelButton": "Annuler"
+      },
+      "split": {
+        "success": "L'annotation a été divisée avec succès",
+        "failure": "L'annotation n'a pas été divisée avec succès"
+      },
+      "styles": {
+        "companyStylesMigrationFailed": "Échec de la configuration des styles"
+      }
+    },
+    "estimateTakeoff": {
+      "deleteItem": {
+        "successDeleteGeneric": "Supprimé avec succès",
+        "failureDelete": "Échec de la suppression de l'estimation"
+      }
+    },
+    "takeoff": {
+      "footer": {
+        "rectangle": "Rectangle",
+        "circle": "Cercle",
+        "note": "Note",
+        "pan": "Poêle",
+        "select": "Sélectionner",
+        "zoomIn": "Agrandir",
+        "zoomOut": "Dézoomer",
+        "actualSize": "Taille actuelle",
+        "fitToWindow": "Ajuster à la fenêtre",
+        "polygon": "Polygone",
+        "area": "Zone",
+        "dimension": "Dimension",
+        "arrow": "Flèche",
+        "rectangleWorkspace": "Espace de travail rectangulaire",
+        "polygonWorkspace": "Espace de travail polygone",
+        "highlighter": "Surligneur",
+        "freeHandHighlighter": "Surligneur à main levée",
+        "linkedView": "Vue liée",
+        "count": "Compter",
+        "length": "Longueur",
+        "autoCount": "Comptage automatique",
+        "activatePolarMode": "Activer le mode polaire",
+        "deactivatePolarMode": "Désactiver le mode polaire",
+        "searchResults": "Résultats de recherche",
+        "activateCrosshair": "Montrer des traverses",
+        "deactivateCrosshair": "Masquer des traverses",
+        "hideAnnotations": "Masquer les annotations",
+        "showAnnotations": "Montrer des annotations",
+        "keyboardShortcuts": "Raccourcis clavier:",
+        "showOrHideHelpMenu": "Afficher / masquer ce menu d'aide",
+        "autoCountSearch": "Nouvelle recherche de comptage automatique",
+        "disconnect": "Mesure de longueur déconnectée",
+        "uncount": "Points non conçus",
+        "undo": "Annuler",
+        "copy": "Copie",
+        "paste": "Pâte",
+        "addToRun": "Ajouter à Run",
+        "previousDrawing": "Dessin précédent",
+        "nextDrawing": "Dessin suivant",
+        "previouslySelectedDrawing": "Dessin précédemment vu",
+        "nextSelectedDrawing": "Dessin visual par la suite",
+        "setActiveStyle": "Définir le style actif",
+        "setActiveLayer": "Définir le calque actif"
+      },
+      "drawingScale": {
+        "noScale": "Aucune échelle",
+        "noScaleSet": "Aucune échelle définie",
+        "calibrateDrawing": "Calibrer le dessin"
+      }
+    },
+    "canvas": {
+      "endRun": "Moyen détourné",
+      "cancelRun": "Annuler Run",
+      "perimeter": "Périmètre",
+      "area": "Zone",
+      "rectangleWorkspaceLabel": "Espace de travail",
+      "polygonWorkspaceLabel": "Espace de travail polygone",
+      "calibratedScaleName": "Calibré",
+      "stickyNoteText": "Entrez votre note",
+      "drawingCompare": "Dessin Comparez",
+      "renameDrawing": "Renommer le dessin",
+      "measurementSummary": "Aperçu des mesures",
+      "addImage": "Ajouter une image",
+      "downloadActiveDrawing": "Télécharger le dessin actif",
+      "selection": {
+        "onlyPoints": "Seuls les points peuvent être sélectionnés",
+        "onlyPointsFromSameGroup": "Seuls les points de la même exécution ou du même groupe peuvent être sélectionnés"
+      },
+      "copy-paste": {
+        "rulesWarningMessages": {
+          "selectMinimumTwoPoints": "Vous devez sélectionner un minimum de 2 points.",
+          "notSelectMultiPagePoints": "Vous ne devez pas inclure dans la sélection des points d'exécution de plusieurs pages.",
+          "copyNotSupportedForSelectedAnnotations": "La copie n'est pas prise en charge pour la ou les annotations sélectionnées",
+          "cannotPasteOnDrawingWithInvalidScale": "Ne peut pas coller sur un dessin avec une échelle non valide.",
+          "cannotPasteOnDrawingWithIsometricScale": "Ne peut pas coller cette annotation sur un dessin avec une échelle isométrique / pas à l'échelle.",
+          "cannotPasteIsometricAnnotationOnScaledDrawing": "Ne peut pas coller cette annotation sur un dessin à l'échelle."
+        }
+      },
+      "legend": {
+        "show": "Activer la légende du dessin",
+        "hide": "Désactiver la légende du dessin",
+        "header": {
+          "style": "Style",
+          "quantity": "Quantité",
+          "description": "Description",
+          "type": "Taper",
+          "estimator": "Estimateur"
+        },
+        "itemCount": "Compter",
+        "itemLength": "Longueur"
+      }
+    },
+    "leftNavigation": {
+      "jobs": "Emplois",
+      "drawings": "Dessins",
+      "models": "Des modèles",
+      "quantityTakeoff": "Coldage de quantité",
+      "takeoff": "Décoller",
+      "settings": "Paramètres",
+      "projects": "Projets",
+      "attachments": "Gestionnaire de documents"
+    },
+    "settingsMenu": {
+      "termsOfService": "Conditions d'utilisation",
+      "signOut": "Se déconnecter",
+      "signOutConfirm": "Êtes-vous certain de vouloir vous déconnecter?",
+      "signOutCancel": "Annuler",
+      "manageAccount": "Gérer son compte",
+      "tooltip": {
+        "mainMenu": "Menu principal",
+        "home": "Maison",
+        "help": "Aide",
+        "profile": "Profil",
+        "mcaaTokenExpired": "Le jeton MCAA a expiré. Cliquez"
+      },
+      "companySettings": "Paramètres de la société",
+      "inviteOthersToThisProject": "Invitez les autres à ce projet",
+      "changeAssociatedProject": "Modifier le projet associé"
+    },
+    "subJob": {
+      "selectSubJob": "Sélectionnez Sub Job",
+      "continueWithMasterJob": "Continuez avec Master Job"
+    },
+    "sharedAnnotationsDataAccess": {
+      "split": {
+        "success": "L'annotation a été divisée avec succès",
+        "failure": "L'annotation n'a pas été divisée avec succès"
+      },
+      "merge": {
+        "success": "Les annotations ont été fusionnées avec succès",
+        "failure": "Les annotations n'ont pas été fusionnées avec succès"
+      },
+      "failedSoftDeleteAnnotations": "Échec de la suppression de l'annotation",
+      "failedToSaveAnnotations": "Échec de la sauvegarde des annotations",
+      "drawingCompare": {
+        "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
+      }
+    },
+    "cannotDeleteTakeoffToast": "L'annotation du décollage est liée à un élément d'estimation. Veuillez élaborer d'abord ou supprimer l'élément de l'estimation",
+    "linkedView": {
+      "nextStepToast": {
+        "content": "Appuyez sur le bouton Suivant lorsque vous êtes prêt à placer le deuxième nœud, puis placez le deuxième nœud",
+        "nextButton": "Suivant",
+        "cancelButton": "Annuler"
+      }
+    },
+    "invalidLicense": {
+      "title": "Uh-oh. Aucune licence n'a été trouvée.",
+      "message": "Aucune licence LiveCount associée à cet e-mail n'a été trouvée. Ne laissez pas votre temps avec LiveCount End! Contactez votre administrateur système dès aujourd'hui pour renouveler votre licence.",
+      "logOut": "Se déconnecter"
+    },
+    "projects": {
+      "selectProjects": "Sélectionnez le projet",
+      "selectProjectsDescription": "Afin de télécharger des dessins et de les utiliser pour le décollage, vous devez associer ce travail à un projet Trimble Connect. Souhaitez-vous choisir un projet existant ou créer un nouveau projet?",
+      "createNew": "Créer un nouveau",
+      "selectExisting": "Sélectionnez existant",
+      "selectExistingProject": "Sélectionnez le projet existant",
+      "selectExistingProjectsDescription": "Choisissez le projet auquel vous souhaitez ajouter ce travail.",
+      "beAwareOnlyProjectsSharedAreVisible": "Veuillez noter que seuls les projets que vous avez créés vous-même ou ceux partagés avec vous seront visibles.",
+      "cancel": "Annuler",
+      "selectProject": "Sélectionnez le projet",
+      "searchTextForExistingProjects": "Recherche"
+    },
+    "calendar": {
+      "today": "Aujourd'hui"
+    }
+  }
+  

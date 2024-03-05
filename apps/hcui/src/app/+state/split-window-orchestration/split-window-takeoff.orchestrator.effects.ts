@@ -1,15 +1,14 @@
-import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import * as AnnotationAction from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
@@ -55,6 +54,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
               estimateLineItemId: action.details.itemId,
               measureType: action.details.measureType,
               takeoffIdValue: takeoffStarted.id,
+              isAssembly: action.details.isAssembly,
             })
           );
         })
