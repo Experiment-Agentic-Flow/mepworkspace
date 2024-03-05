@@ -1,0 +1,314 @@
+[
+  {
+    // 0 Scenario : Draw a 3 segment unlinked length annotation Add To Run 1 segment- Imperial
+    "totalCount": "5 of 5",
+    "totalLength": "13.17 ft",
+    "totalSegments": "4 of 4"
+  },
+  {
+    // 1 Scenario : Draw a 3 segment unlinked length annotation Add To Run 1 segment - Metric
+    "totalCount": "5 of 5",
+    "totalLength": "20.91 m",
+    "totalSegments": "4 of 4"
+  },
+  {
+    // 2 Scenario : Draw a 1 segment unlinked length annotation  - Imperial
+    "totalCount": "2 of 2",
+    "totalLength": "8.67 ft",
+    "totalSegments": "1 of 1"
+  },
+  {
+    // 3 Scenario : Draw a 3 segment unlinked length annotation  - Imperial
+    "totalCount": "4 of 4",
+    "totalLength": "8.8 ft",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 4 Scenario : Draw a 1 segment unlinked length annotation using default layer and style - Metric
+    "totalCount": "2 of 2",
+    "totalLength": "13.77 m",
+    "totalSegments": "1 of 1"
+  },
+  {
+    // 5 Scenario : Draw a 3 segment unlinked length annotation using default layer and style - Metric
+    "totalCount": "4 of 4",
+    "totalLength": "13.97 m",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 6 Delete Point - Imperial
+    "totalCount": "3 of 3",
+    "totalLength": "6.13 ft",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 7 Delete Point - Metric
+    "totalCount": "3 of 3",
+    "totalLength": "9.74 m",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 8 Scenario : Draw a 3 segment unlinked length annotation then insert point - Imperial
+    "totalCount": "5 of 5",
+    "totalLength": "8.81 ft",
+    "totalSegments": "4 of 4"
+  },
+  {
+    // 9 Scenario : Draw a 3 segment unlinked length annotation then insert point - Metric
+    "totalCount": "5 of 5",
+    "totalLength": "13.96 m",
+    "totalSegments": "4 of 4"
+  },
+  {
+    // 10 Scenario : Draw a 3 segment unlinked isometric length annotation
+    "totalLength": "500 ft"
+  },
+  {
+    // 11 Scenario : Draw a 3 segment unlinked isometric length annotation
+    "totalLength": "500 m"
+  },
+  {
+    // 12 Scenario : Merge two unlinked lengths - Imperial
+    "totalCount": "4 of 4",
+    "totalLength": "8.8 ft",
+    "totalSegments": "2 of 3"
+  },
+  {
+    // 13 Scenario : Cancel Length Merge Group 1 - Imperial
+    "totalCount": "2 of 2",
+    "totalLength": "3.47 ft",
+    "totalSegments": "1 of 1"
+  },
+  {
+    // 14 Scenario : Cancel Length Merge Group 2 - Imperial
+    "totalCount": "2 of 2",
+    "totalLength": "5.33 ft",
+    "totalSegments": "1 of 1"
+  },
+  {
+    // 15 Scenario : Merge two unlinked lengths - Metric
+    "totalCount": "4 of 4",
+    "totalLength": "13.97 m",
+    "totalSegments": "2 of 3"
+  },
+  {
+    // 16 Scenario : Cancel Length Merge Group 1 - Metric
+    "totalCount": "2 of 2",
+    "totalLength": "5.5 m",
+    "totalSegments": "1 of 1"
+  },
+  {
+    // 17 Scenario : Cancel Length Merge Group 2 - Metric
+    "totalCount": "2 of 2",
+    "totalLength": "8.47 m",
+    "totalSegments": "1 of 1"
+  },
+  {
+    // 18 Scenario : Moved Start Point 3 Segment Run - Imperial
+    "totalCount": "4 of 4",
+    "totalLength": "11.56 ft",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 19 Scenario : Moved Interior Point 3 Segment Run - Imperial
+    "totalCount": "4 of 4",
+    "totalLength": "12.59 ft",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 20 Scenario : Moved End Point 3 Segment Run - Imperial
+    "totalCount": "4 of 4",
+    "totalLength": "10.5 ft",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 21 Scenario : Moved Start Point 3 Segment Run - Metric
+    "totalCount": "4 of 4",
+    "totalLength": "18.35 m",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 22 Scenario : Moved Interior Point 3 Segment Run - Metric
+    "totalCount": "4 of 4",
+    "totalLength": "19.98 m",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 23 Scenario : Moved End Point 3 Segment Run - Metric
+    "totalCount": "4 of 4",
+    "totalLength": "16.68 m",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 24 Scenario : Basic MultiPage Length Run across 2 drawings
+    "totalCount": "5 of 5",
+    "totalLength": "18.93 ft",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 25 Scenario : Basic MultiPage Length Run across 2 drawings
+    "totalCount": "5 of 5",
+    "totalLength": "30.07 m",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 26 Scenario : Scale Change Imperial
+    "totalCount": "4 of 4",
+    "totalLength": "17.6 ft",
+    "totalSegments": "3 of 3",
+    "totalLengthCalibrated": "82.5 ft"
+  },
+  {
+    // 27 Scenario : Scale Change Metric
+    "totalCount": "4 of 4",
+    "totalLength": "2.1 m",
+    "totalSegments": "3 of 3",
+    "totalLengthOneTo1000": "27.94 m",
+    "totalLengthCalibrated": "82.51 m"
+  },
+  {
+    // 28 Scenario : Split an unlinked length on point Group 1 - Imperial
+    "totalCount": "3 of 3",
+    "totalLength": "5.65 ft",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 29 Scenario : Split an unlinked length on point Group 2 - Imperial
+    "totalCount": "2 of 2",
+    "totalLength": "2.67 ft",
+    "totalSegments": "1 of 1"
+  },
+  {
+    // 30 Scenario : Split an unlinked length on segment Group 1 - Imperial
+    "totalCount": "3 of 3",
+    "totalLength": "2.99 ft",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 31 Scenario : Split an unlinked length on segment Group 2 - Imperial
+    "totalCount": "3 of 3",
+    "totalLength": "5.34 ft",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 32 Scenario : Split an unlinked length on point Group 1 - Metric
+    "totalCount": "3 of 3",
+    "totalLength": "8.97 m",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 33 Scenario : Split an unlinked length on point Group 2 - Metric
+    "totalCount": "2 of 2",
+    "totalLength": "4.23 m",
+    "totalSegments": "1 of 1"
+  },
+  {
+    // 34 Scenario : Split an unlinked length on segment Group 1 - Metric
+    "totalCount": "3 of 3",
+    "totalLength": "4.74 m",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 35 Scenario : Split an unlinked length on segment Group 2 - Metric
+    "totalCount": "3 of 3",
+    "totalLength": "8.46 m",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 36 Scenario : Uncount 1 point in a 3 Segment Run - Imperial / Metric
+    "totalCount": "3 of 4"
+  },
+  {
+    // 37 Scenario : Uncount 1 segment in a 3 Segment Run - Imperial
+    "totalCount": "4 of 4",
+    "totalLength": "3.47 ft",
+    "totalSegments": "2 of 3"
+  },
+  {
+    // 38 Scenario : Uncount all points in a 3 Segment Run - Imperial
+    "totalCount": "0 of 4",
+    "totalLength": "8.8 ft",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 39 Scenario : Uncount 1 segment in a 3 Segment Run - Metric
+    "totalCount": "4 of 4",
+    "totalLength": "5.5 m",
+    "totalSegments": "2 of 3"
+  },
+  {
+    // 40 Scenario : Uncount all points in a 3 Segment Run - Metric
+    "totalCount": "0 of 4",
+    "totalLength": "13.97 m",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 41 Scenario : Draw a 3 segment unlinked length annotation Undo 1 Point - Imperial
+    "totalCount": "3 of 3",
+    "totalLength": "6.13 ft",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 42 Scenario : Draw a 3 segment unlinked length annotation Undo 1 Point - Metric
+    "totalCount": "3 of 3",
+    "totalLength": "9.74 m",
+    "totalSegments": "2 of 2"
+  },
+  {
+    // 43 Scenario : Draw unlinked 3 segment run with adders - Imperial
+    "adders": "10.5",
+    "totalCount": "4 of 4",
+    "totalLength": "32.47 ft",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 44 Scenario : Update Adders - Imperial
+    "totalLength": "132.47 ft"
+  },
+  {
+    // 45 Scenario : Draw unlinked 3 segment run with adders - Metric
+    "adders": "33.33",
+    "totalCount": "4 of 4",
+    "totalLength": "84.86 m",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 46 Scenario : Update Adders - Metric
+    "totalLength": "219.3 m"
+  },
+  {
+    // 47 Scenario : Draw unlinked 3 segment run with elevation - Imperial
+    "elevation": "20.05",
+    "totalCount": "5 of 4",
+    "totalLength": "31.52 ft",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 48 Scenario : Update Elevation - Imperial
+    "totalLength": "100.97 ft"
+  },
+  {
+    // 49 Scenario : Draw unlinked 3 segment run with elevation - Metric
+    "elevation": "-30.33",
+    "totalCount": "5 of 4",
+    "totalLength": "48.53 m",
+    "totalSegments": "3 of 3"
+  },
+  {
+    // 50 Scenario : Update Elevation - Metric
+    "totalLength": "67.65 m"
+  },
+  {
+    // 51 Scenario : Draw a 2 segment disconnected linked length annotation Common Data
+    "totalCount": "4 of 4",
+    "totalSegments": "1 of 3"
+  },
+  {
+    // 52 Disconnected Linked Length Annotation - Imperial
+    "totalLength": "3.47 ft"
+  },
+  {
+    // 53 Disconnected Linked Length Annotation - Metric
+    "totalLength": "5.5 m"
+  }
+]
