@@ -55,6 +55,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _spinner = spinners;
     }
 
     [When(@"the estimator choose to take off a count only Assembly and count based Favorites item")]

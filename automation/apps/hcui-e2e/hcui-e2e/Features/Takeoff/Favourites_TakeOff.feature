@@ -96,7 +96,7 @@ Examples:
 Scenario: Full screen Takeoff an assembly by adding a favorite Trade service item
   Given the estimator for <regionIndustry> has logged in
   And the estimator add a length based Trade service item to favorite
-  When the estimator takeoff after adding a length based Favorites item to a Length only assembly
+  When the estimator takeoff after adding a length based new Favorites item to a Length only assembly
   Then the Audit trail is displayed with the custom length only Assembly
 
 Examples:
@@ -107,7 +107,7 @@ Examples:
 Scenario: Full screen Takeoff an assembly by adding a favorite Item Library item
   Given the estimator for <regionIndustry> has logged in
   And the estimator add a length based Item Library item to favorite
-  When the estimator takeoff after adding a length based Favorites item to a Length only assembly
+  When the estimator takeoff after adding a length based new Favorites item to a Length only assembly
   Then the custom length only Assembly is displayed in the audit trail
 
 Examples:
