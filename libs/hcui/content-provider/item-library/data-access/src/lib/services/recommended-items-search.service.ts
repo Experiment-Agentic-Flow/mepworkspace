@@ -49,14 +49,15 @@ export class RecommendedItemsSearchService implements OnDestroy {
       const mappedItems = items.map(item => {
         return {
           id: item.id,
-          sourceId: item.itemId,
-          source: item.catalog,
+          itemId: item.itemId,
+          catalog: item.catalog,
           sortOrder: 1,
-          description: item.itemDescription,
+          itemDescription: item.itemDescription,
           manufacturer: item.manufacturer,
           catalogNumber: item.catalogNumber,
           itemType: item.itemType,
-          size: item.sizeString,
+          sizeString: item.sizeString,
+          measureType: item.measureType,
           annotationGroupId: annotationGroupId
         }
       });

@@ -1,13 +1,15 @@
-import { Catalog } from '@hcworkspace/data-models/estimate-models'
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models'
 
 export class RecommendedItemViewModel {
   id: string;
-  sourceId: string;
-  source: Catalog;
+  itemId: string;
+  catalog: Catalog;
   sortOrder: number;
-  description: string;
+  itemDescription: string;
   manufacturer: string;
   catalogNumber: string;
   itemType: string;
-  size: string;
+  sizeString: string;
+  measureType: ItemMeasureType;
+  annotationGroupId: string;
 }

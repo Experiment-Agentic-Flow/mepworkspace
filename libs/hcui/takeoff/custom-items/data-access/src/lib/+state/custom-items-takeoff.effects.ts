@@ -115,30 +115,27 @@ export class CustomItemsTakeoffEffects {
   //   // map((content) => CustomItemsTakeoffSearchActions.contentSelected ({ content }))
   //   ));
 
-  loadRecommendedCustomItem$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(CustomItemsTakeoffSearchActions.recommendedContentSelected),
-    withLatestFrom(this.store.select(CustomItemsTakeoffQuery.getCustomItemsTakeoffState)),
-    map((action, state) =>
-      CoreTakeoffAction.detailsLoaded({
-        details: {
-          // catalog: action.content.catalog,
-          // catalogNumber: action.content.catalogNumber,
-          // description: action.content.itemDescription,
-          // itemId: action.content.itemId,
-          // measureType: action.content.measureType,
-          // manufacturer: action.content.manufacturer,
-          catalog: Catalog.Custom,
-          catalogNumber: '',
-          description: '',
-          itemId: '',
-          measureType: ItemMeasureType.Count,
-          manufacturer: '',
-          itemType: '',
-        },
-      })
-    )
+  
+
+loadRecommendedCustomItem$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CustomItemsTakeoffSearchActions.recommendedContentSelected),
+  map((action) =>
+    CoreTakeoffAction.detailsLoaded({
+      count: !!action.annotationGroup ? action.annotationGroup?.annotations.length : undefined,
+      length: undefined,
+      isLinked: !!action.annotationGroup,
+      details: {
+        catalog: action.content.catalog,
+        catalogNumber: action.content.catalogNumber,
+        description: action.content.itemDescription,
+        itemId: action.content.itemId,
+        measureType: action.content.measureType,
+        manufacturer: action.content.manufacturer,
+      },
+    })
   )
+)
 );
 
   pricingDetails$ = createEffect(() =>
