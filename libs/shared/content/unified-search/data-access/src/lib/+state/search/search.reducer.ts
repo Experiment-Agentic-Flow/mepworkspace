@@ -98,6 +98,7 @@ const reducer = createReducer<SearchState>(
     SearchActions.searchCancelled,
     SearchProviderActions.searchProviderSelected,
     SearchFilterActions.filterCategoriesSelected,
+    SearchFilterActions.loadFilterCategoriesSuccess,
     (state, action) => {
       return {
         ...initialSearchState,

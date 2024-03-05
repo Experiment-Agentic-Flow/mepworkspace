@@ -19,9 +19,12 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom, takeUntil } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { Action } from '@ngrx/store';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -114,7 +117,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDuplicateEstimateSuccess$ = hub
-        .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('DuplicateEstimateCompleted')
+          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('DuplicateEstimateCompleted')
           .pipe(
             map((duplicateResult) => {
               return HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: duplicateResult });
@@ -159,7 +162,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       switchMap((action) => {
         return this.estimateDataService.loadCustomerEstimates().pipe(
           map((estimatesList) => {
-
             const allEstimates = this.updateProjectNameForEstimates(estimatesList, action.userProjects);
 
             return HcuiEstimateActions.loadCustomerEstimatesSuccess({ allEstimates: allEstimates });
@@ -174,20 +176,108 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
+  getEstimateData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.getEstimateData),
+      switchMap((action) => {
+        return this.estimateDataService.getEstimate(action.id).pipe(
+          map((data) => {
+            return HcuiEstimateActions.getEstimateDataSuccess({ estimate: data });
+          }),
+          catchError((error) => {
+            console.error('Estimate Load Error', error);
+            this.apiErrorRaise(error, 'getEstimateData');
+            return of(HcuiEstimateActions.getEstimateDataFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  manageEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.manageEstimate),
+      switchMap((action) => {
+        return this.estimateDataService.getEstimate(action.id).pipe(
+          map((data) => {
+            return HcuiEstimateActions.manageEstimateSuccess({ managedEstimate: data });
+          }),
+          catchError((error) => {
+            console.error('Manage Estimate Error', error);
+            this.apiErrorRaise(error, 'manageEstimate');
+            return of(HcuiEstimateActions.manageEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  editEstimateFromAllEstimatesPage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.editEstimateFromAllEstimatesPage),
+      withLatestFrom(this.projectsFacade.allUserProjects$, this.estimatesFacade.managedEstimate$),
+      switchMap(([action, allUserProjects, managedEstimate]) => {
+        return this.estimateDataService.updateEstimate(action.estimate).pipe(
+          mergeMap((data) => {
+            let projectName = allUserProjects.find((project) => project.id === data.projectId)?.name;
+
+            const hasAccessToProject = Boolean(projectName  ||  !(!projectName && data.projectId));
+
+            projectName = !hasAccessToProject ? this.translocoService.translate('mepEstimates.notInvitedToProject') : projectName;
+            const estimateWithProjectName: HcuiEstimate = {
+              ...data,
+              projectName,
+              hasAccessToProject
+            };
+            const emits: Action[] = [
+              HcuiEstimateActions.editEstimateFromAllEstimatesPageSuccess({
+                estimate: estimateWithProjectName,
+              }),
+            ];
+            if (
+              action.estimate.region === 'US' &&
+              action.estimate.industry === DiscriminatorIndustry.Mechanical &&
+              action.estimate.version === 2 &&
+              action.estimate.laborUnits !== managedEstimate.laborUnits
+            ) {
+              emits.push(
+                EstimateActions.changeLaborUnits({
+                  estimate: action.estimate,
+                  oldLaborUnits: managedEstimate.laborUnits,
+                })
+              );
+            } else {
+              emits.push(EstimateActions.changeLaborSavingStatus({ change: false }));
+            }
+            return emits;
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
+            console.error('Error', error);
+
+            return of(HcuiEstimateActions.editEstimateFromAllEstimatesPageFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   private updateProjectNameForEstimates(estimates, projects) {
     const allEstimatesInfo: EstimateInfo[] = [];
 
-    let projectMap = new Map(projects.map(project => [project.id, project.name]));
+    let projectMap = new Map(projects.map((project) => [project.id, project.name]));
 
-    estimates.forEach(estimate => {
+    estimates.forEach((estimate) => {
       let newEstimate = {
         ...estimate,
       };
+      newEstimate.hasAccessToProject = true;
 
       if (projectMap.has(estimate.projectId)) {
         newEstimate.projectName = projectMap.get(estimate.projectId);
       } else if (estimate.projectId) {
-        newEstimate.projectName = this.translocoService.translate('mepEstimates.projectWithoutAccess');
+        newEstimate.projectName = this.translocoService.translate('mepEstimates.notInvitedToProject');
+        newEstimate.hasAccessToProject = false;
       }
 
       allEstimatesInfo.push(newEstimate);

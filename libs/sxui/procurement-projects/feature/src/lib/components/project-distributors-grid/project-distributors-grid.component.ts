@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Properties } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectDistributorsGridColumnDefinition } from './configuration/project-distributors-grid-column-definition';
 import { ProjectDistributorsGridConfig } from './configuration/project-distributors-grid-config';
@@ -97,7 +97,7 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((relationships) => {
+    this.stateService.relationships$.pipe(takeUntil(this.unsubscribe$), filter((relationships) => !!relationships)).subscribe((relationships) => {
       this.gridOptions.dataSource = relationships.items;
     });
   }

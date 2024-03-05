@@ -1,5 +1,5 @@
 <div
-  id="right-click-target-id-{{key}}" (contextmenu)="onRightClick($event)"
+  id="right-click-target-id-{{ key }}"
   style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100%"
   [ngClass]="{
     's-panel-frame': true,
@@ -8,12 +8,12 @@
   }"
 >
   <div style="display: flex; height: 30px">
-    <sysque-select-system 
-      (valueChanged)="onValueChanged($event)" 
-      [systemInfo$]="systemInfo$" 
+    <sysque-select-system
+      (valueChanged)="onValueChanged($event)"
+      [systemInfo$]="systemInfo$"
       [selectedSystem]="system"
-      [panelName]="'manageModePanel'" 
-      ></sysque-select-system>
+      [panelName]="'manageModePanel'"
+    ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
         <modus-button button-style="borderless" (click)="contextMenu.showContextMenu($event)">
@@ -23,7 +23,7 @@
       <sysque-context-menu
         #contextMenu
         target="#modus-button"
-        (contextMenuItemSelected)="handleContextMenuItem($event )"
+        (contextMenuItemSelected)="handleContextMenuItem($event)"
         [menuItems]="menuItems"
       ></sysque-context-menu>
     </div>
@@ -38,7 +38,10 @@
         [manageMode]="true"
         [categoryList$]="categoryList$"
         [fittingsList]="fittingsList$ | async"
+        [defaultCategory]="defaultCategory"
+        [selectedSystem]="system"
         (categoryChanged)="onCategoryChanged($event)"
+        (copiedItemListChanged) ="updateCopiedItemList($event)"
       >
       </sysque-category-scope>
 
@@ -47,7 +50,8 @@
         *ngIf="this.key === 'dest'"
         [dataSource]="destinationMenuItems" 
         target="#right-click-target-id-{{key}}" 
-        (onShowing)="onContextMenuShowing($event)">
+        (onShowing)="onContextMenuShowing($event)"    
+        >
       </dx-context-menu>
  
   </ng-container>
@@ -61,4 +65,3 @@
     <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
   </div>
 </div>
-

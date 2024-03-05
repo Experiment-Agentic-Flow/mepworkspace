@@ -9,10 +9,6 @@ import {
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import {
-  AutomaticFittingsFacade,
-  AutomaticFittingsToggleFacade,
-} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -20,9 +16,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  AnnotationGroup,
-  LengthTakeoffCircleAnnotation,
-  LengthTakeoffLineAnnotation,
+  AnnotationGroup
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
@@ -78,7 +72,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
-  currentAnnotation$: Observable<AnnotationGroup>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
@@ -101,7 +94,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
-  isFittingGenerationEnabled$ = this.automaticFittingsToggleFacade.isFittingGenerationEnabled$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -120,8 +112,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private assembliesFacade: AssembliesFacade,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
-    private automaticFittingsToggleFacade: AutomaticFittingsToggleFacade,
-    private automaticFittingsFacade: AutomaticFittingsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -147,7 +137,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         return searchConfigs;
       })
     );
-    this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
     this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -226,7 +215,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
     this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
 
-    this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
@@ -285,26 +273,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   combinePrimaryDrawing() {
     this.splitPrimaryDrawingFacade.combinePrimaryDrawing();
-  }
-
-  addConnector(
-    currentAnnotationId: string,
-    currentAnnotationDescription: string,
-    connector: LengthTakeoffCircleAnnotation,
-    line: LengthTakeoffLineAnnotation
-  ) {
-    this.automaticFittingsFacade.addConnector(connector, line, {
-      id: currentAnnotationId,
-      description: currentAnnotationDescription,
-    });
-  }
-
-  removeLastConnector() {
-    this.automaticFittingsFacade.removeLastConnector();
-  }
-
-  clearSolutionsFromState() {
-    this.automaticFittingsFacade.clearSolutionsFromState();
   }
 
   ngOnDestroy() {

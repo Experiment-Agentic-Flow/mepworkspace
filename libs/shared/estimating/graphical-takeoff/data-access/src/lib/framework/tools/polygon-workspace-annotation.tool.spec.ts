@@ -17,6 +17,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import { PolygonWorkspaceAnnotationTool } from './polygon-workspace-annotation.tool';
+import { LocalizationUtilities } from '../core/localization-utilities';
 
 describe('PolygonWorkspaceAnnotationTool', () => {
   let tool: PolygonWorkspaceAnnotationTool;
@@ -24,6 +25,7 @@ describe('PolygonWorkspaceAnnotationTool', () => {
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
   let event: any;
+  let localizationUtilities: LocalizationUtilities;
 
   const points = [
     { x: 10, y: 10 },
@@ -35,8 +37,11 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
+    localizationUtilities = MockService(LocalizationUtilities);
+    spyOnAllFunctions(localizationUtilities);
+
     workspaceUtil = MockService(WorkspaceUtil);
-    tool = new PolygonWorkspaceAnnotationTool(workspaceUtil, utilities);
+    tool = new PolygonWorkspaceAnnotationTool(workspaceUtil, utilities, localizationUtilities);
     const proto = Object.getPrototypeOf(tool);
     spyOn(proto, 'endWorkspaceRun');
 
@@ -228,6 +233,8 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     it(`should display length decoration without detailScaleMultiplier when drawing scale is not ${ScaleType.NoScale}`, () => {
       Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.SCALEMULTIPLIER = 1;
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('17.32m');
 
       tool.onMouseUp(event);
       tool.onMouseMove(event);
@@ -245,12 +252,14 @@ describe('PolygonWorkspaceAnnotationTool', () => {
 
     it(`should display length decoration with detailScaleMultiplier when drawing scale is not ${ScaleType.NoScale}`, () => {
       Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
 
       const mockDetailScale = {
         workspaceId: 'workspaceId',
         detailScaleMultiplier: 5.7,
       };
       spyResults.workspaceUtil.getDetailScale = mockDetailScale;
+      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('98.72m');
 
       tool.onMouseUp(event);
       tool.onMouseMove(event);

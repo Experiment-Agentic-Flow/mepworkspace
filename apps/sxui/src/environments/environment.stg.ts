@@ -1,6 +1,7 @@
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -25,14 +26,12 @@ export const environment: IEnvironment = {
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
-  procurementOrderURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/procurementorder',
-  contractorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
   productId: '95dd6a01-315b-4f64-b915-27222d3a2a24',
   production: true,
   redirectUrl: 'https://stg-sxui.trimbleplatform.ninja/login',
   region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
@@ -51,7 +50,5 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
-  distributorURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
-  distributorFilesURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-file',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
 };

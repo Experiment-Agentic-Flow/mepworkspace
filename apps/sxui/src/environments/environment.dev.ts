@@ -26,8 +26,6 @@ export const environment: IEnvironment = {
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
-  procurementOrderURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/procurementorder',
-  contractorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
   productId: '45b59d64-4284-48f5-9e74-5004e5c4da1e',
   production: false,
   redirectUrl: 'https://dev-sxui.trimbleplatform.ninja/login',
@@ -51,7 +49,5 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
-  distributorURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
-  distributorFilesURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-file',
   topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz',
 };

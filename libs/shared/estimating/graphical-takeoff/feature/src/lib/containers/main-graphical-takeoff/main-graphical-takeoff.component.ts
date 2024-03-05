@@ -9,6 +9,7 @@ import {
   TemplateRef,
   ViewChild,
   effect,
+  untracked,
 } from '@angular/core';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -88,6 +89,7 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -119,8 +121,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
-  @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();  
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
     countedCount: number;
@@ -330,7 +331,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
+  readonly isAddImageNoProjectPopupVisible$ = this.sharedGraphicalTakeoffFacade.showAddImageNoProjectPopup$;
+
   isOpenFilesBrowser = false;
+  isEstimateLinkedToProject: boolean;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -359,7 +363,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {
-      this.snackbarService.toggleManageSymbolPoints(this.symbolPointsFacade.manageSymbolPointsSignal());
+      const context = this.symbolPointsFacade.activeContext();
+
+      // making use of untracked because handler may dispatch ngrx actions, leading to "Writing to signals is not allowed" errors
+      untracked(() => {
+        this.handleSymbolPointContextChange(context);
+      });
     });
   }
 
@@ -502,12 +511,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.closeFilterAndViewsPanel();
         }
 
-        this.canvasDrawingChanged.emit({
-          drawingId: this.activeDrawing.id,
-          isScaleSet: this.isScaleSet,
-          isDigitalDrawing: this.activeDrawing.isDigitalDrawing,
-          drawingName: this.activeDrawing.name,
-        });
       });
 
     this.stateService.selectedEstimateId$
@@ -607,6 +610,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.handleAutoCountContextChange();
     this.handleAutoCountToolCancelled();
+    this.handleSymbolPointToolCancelled();
 
     this.stateService.selectedSearchId$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSearchId) => {
       this.selectedSearchId = selectedSearchId;
@@ -696,6 +700,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.drawResults$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
       this.canvasManager.drawSearchResults(action.resultsToDraw);
     });
+
+    this.estimateFacade.isEstimateLinkedToProject$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isEstimateLinkedToProject) => {
+        this.isEstimateLinkedToProject = isEstimateLinkedToProject;
+      });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -742,6 +752,24 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
+  private handleSymbolPointToolCancelled() {
+    this.activeCanvasService.activeTool$
+      .pipe(
+        pairwise(),
+        filter(
+          ([previousCanvasTool, activeCanvasTool]) =>
+            previousCanvasTool?.source === this.toolsProvider.customSymbolPoint.id &&
+            activeCanvasTool?.source !== this.toolsProvider.customSymbolPoint.id
+        ),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() => {
+        if (this.symbolPointsFacade.activeContext().type === SymbolPointContextType.drawing) {
+          this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+        }
+      });
+  }
+
   private handleAutoCountContextChange() {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
       this.snackbarService.toggleAutoCountDraw(false);
@@ -771,6 +799,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       }
     });
+  }
+
+  private handleSymbolPointContextChange(context: SymbolPointContext) {
+    this.canvasManager.cancelRun(false);
+    this.snackbarService.toggleManageSymbolPoints(false);
+
+    switch (context.type) {
+      case SymbolPointContextType.drawing: {
+        this.snackbarService.toggleManageSymbolPoints(true);
+        this.processCommand(this.toolsProvider.customSymbolPoint);
+        break;
+      }
+      case SymbolPointContextType.defining:
+        break;
+      case SymbolPointContextType.none:
+        break;
+    }
   }
 
   streamActiveScale() {
@@ -893,7 +938,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.addImage) {
-      this.isOpenFilesBrowser = true;
+      this.isEstimateLinkedToProject
+        ? (this.isOpenFilesBrowser = true)
+        : this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
       return;
     }
 
@@ -1023,6 +1070,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onFilterAndViewsPanelClose() {
     this.closeFilterAndViewsPanel();
+  }
+
+  onCloseAddImageNoProjectPopup() {
+    this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(false);
   }
 
   closeFilterAndViewsPanel() {
@@ -1243,6 +1294,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
           case this.toolsProvider.autoRenameDrawing.id: {
             this.autoRenameFacade.snapshotTaken(patternSearchArea);
+            break;
+          }
+          case this.toolsProvider.customSymbolPoint.id: {
+            this.symbolPointsFacade.activeContext.set({
+              type: SymbolPointContextType.defining,
+              area: patternSearchArea,
+              sourcePngUrl: this.activeDrawing.pngPath,
+            });
             break;
           }
         }
@@ -1929,8 +1988,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onManageSymbolPointsCancelled() {
-    this.symbolPointsFacade.toggleManageSymbolPoints(false);
+    this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
   }
-
-  onImageUploadedToConnect(connectFileId: string) {}
 }

@@ -5,4 +5,5 @@ import { Observable } from 'rxjs';
 export abstract class TakeoffRecommendedFeatureStateServiceInterface {  
   abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
+  abstract setCurrentAnnotationGroup(annotationGroup: AnnotationGroup);
 }

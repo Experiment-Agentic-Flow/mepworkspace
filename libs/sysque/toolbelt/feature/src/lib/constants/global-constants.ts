@@ -19,7 +19,10 @@ export class GlobalConstants {
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
     public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
-    public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Setting";
+    public static ADD_FAMILY_INFORMATION_DIALOG: string = "Add Family Information";
+    public static ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG: string = "Add Family Information With Diagram";
+    public static SYSTEM_MANAGER_DIALOG: string = "System Manager";
+    public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -28,12 +31,15 @@ export class GlobalConstants {
     public static SYSTEM_INFO: string = "systemInfo";
     public static DOCKED_SYSTEM_STATE: string = "dockedSystemState";
     public static ADD_FITTING_SYSTEM_STATE: string = "addFittingSystemState";
+    public static ADD_FITTING_INFO: string = "addToSystemResponse";
     public static MANAGE_MODE_SYSTEM_STATE: string = "manageModeSystemState";
     public static SYSTEM_CREATION_SUCCESS: string = "systemCreationSuccess";
     public static MSG_TITLE: string = "msgTitle";
     public static MSG_CONTENT: string = "msgContent";
-    public static PANEL_DATA_RESPONSE: string =  'applyPanelDataResponse'
-    public static DOCKABLE_CIRCUIT: string =  'dockableCircuit'
+    public static PANEL_DATA_RESPONSE: string = 'applyPanelDataResponse';
+    public static DOCKABLE_CIRCUIT: string = 'dockableCircuit';
+    public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
+    public static CONFIGURATION_LOCATION: string = 'configurationLocation';
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
@@ -56,6 +62,8 @@ export class GlobalConstants {
     public static SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "SaveAnnotationSettingsInfo";
     public static GET_DISPLAY_UNITS_METHOD_NAME: string = "GetDisplayUnits";
     public static GET_TAG_LOCATION_PATH_METHOD_NAME: string = "GetTagLocationPath";
+    public static IS_CURRENT_SELECTION_VALID_METHOD_NAME: string = "IsCurrentSelectionValid";
+    public static APPLY_DATA_METHOD_NAME: string = "ApplyData";
 
     // cable tray data selections from local storage
     public static CABLE_TRAY_SIZE_DATA_SELECTION_NAME = 'cableTraySizeDataSelection';
@@ -140,9 +148,38 @@ export class GlobalConstants {
     public static ELEVATION_FITTINGS_LOCATION_LABEL: string = "Fittings Elevation Tag Location";
     public static ITEM_NUMBER_FITTINGS_LOCATION_LABEL: string = "Fittings Item Number Tag Location";
     public static SPOOL_FITTINGS_LOCATION_LABEL: string = "Fittings Spool Tag Location";
+
+    // annotation settings messages
+    public static APPLY_DATA_SUCCESS: string = "Annotation Applied successfully.";
+    public static PLEASE_SELECT_ONE_ELEMENT: string = "Please select at least one element.";
+    public static VIEW_3D_UNLOCKED: string = "3D View is unlocked.";
+    public static SELECTED_TAG_WRONG_CATEGORY: string = "Selected Tag is not of the Correct Category.";
     //#endregion
 
-
+    // add to system messages 
+    public static BACKUP_FAMILY: string = "Can't use backup family";
+    public static NOT_METRIC_FAMILY: string = "Please verify whether family is in Metric or not before adding";
+    public static NOT_IMPERIAL_FAMILY: string = "Please verify whether family is in Imperial or not before adding";
+    public static FILE_NOT_AVAILABLE: string = "File not available";
+    public static INTERNET_CONNECTION: string = "Connection to the internet is not detected and it is required";
+    public static ALREADY_EXIST: string = "This fitting is already present in selected system";
+    public static BUILDING_LAYOUT_TAB: string = "Please add content to 'BuildingLayout' tab";
+    public static ACCESORIES_CUSTOM_CONTENT_TAB: string = "Please add content to 'Accessories / CustomContent' tab";
+    public static ASSEMBLIES_TAB: string = "Please add content to 'Assemblies' tab";
+    public static CUSTOM_CONTENT_TAB: string = "Please add content to 'CustomContent' tab";
+    public static ACCESORIES_TAB: string = "Please add content to 'Accessories' tab";
+    public static CONDUIT_FIELD_FAB_TAB: string = "Please add content to 'Conduit/FieldFab' tab";
+    public static LADDER_CABLE_TRAY_TAB: string = "Please add content to 'Ladder Cable Tray' tab";
+    public static CLEARANCE_FITTINGS: string = "Clearance and non-Clearance type fittings/tray cannot be in the same system";
+    public static CHANNEL_CABLE_TRAY: string = "Please add content to 'Channel Cable Tray' tab";
+    public static WIRE_MESH_CABLE_TRAY: string = "Please add content to 'Wire Mesh Cable Tray / BusWay / WireWay' tab";
+    public static FAMILY_NOT_FOUND: string = "Family not found";
+    public static UPDATED_FAMILIES: string = "Please use updated families and try again";
+    public static ERROR: string = "Family cannot be null";
+    public static WRONG_TAB: string = "Please add content to the correct tab";
+    public static JUNCTION_BOX: string = "Please add only junction boxes to 'Accessories' tab.";
+    public static BUILDING_LAYOUT_FAMILY: string = "This is not valid building data family.";
+    //#endregion
 
     // System State Manager Keys
     public static Docked2Fitting: string = "FromDockedModeToAddFittingMode";
@@ -184,6 +221,34 @@ export class GlobalConstants {
     public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
     public static rootPath: string= 'rootPath'
     public static SelectionExists: string = 'SelectionExists'
+    public static DownloadFitting: string = 'DownloadFitting'
+    public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
+    public static EnableDisableFitting: string = 'EnableDisableFitting'
+    public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
+    public static GetConfigurationLocation: string = 'GetConfigurationLocationPath'
+    public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
+    public static OnApplyShortcutsClick: string = 'OnApplyShortcutsClick'
+    public static LoadSystemModifiersKeys: string = 'LoadSystemModifiersKeys'
+    public static LoadSystem: string = 'LoadSystem'
+    public static OnImportClick: string = 'OnImportClick'
+    public static OnBrowseClick: string = 'OnBrowseClick'
+    public static ChangeHeight: string = 'ChangeHeight'
+    public static OnApplyButtonClick: string = 'OnApplyButtonClick'
+    public static OnToolBeltItemClick: string = 'OnToolBeltItemClick'
+    public static ShowWindow: string = 'ShowWindow'
+    public static OnCloseWindow: string = 'OnCloseWindow'
+    public static OnClosePopupAction: string = 'OnClosePopupAction'
+    public static GetCurateGroups: string = 'GetCurateGroups'
+    public static GetInstallTypes: string = 'GetInstallTypes'
+    public static GetManufacturers: string = 'GetManufacturers'
+    public static GetProductTypes: string = 'GetProductTypes'
+    public static GetSubProductTypes: string = 'GetSubProductTypes'
+    public static GetMaterialTypes: string = 'GetMaterialTypes'
+    public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
+    public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
+    public static LogicToExecuteForPasteItems: string = 'LogicToExecuteForPasteItems'
+    public static CheckIfClearanceTypeMatchForBothSystems: string = 'CheckIfClearanceTypeMatchForBothSystems'
+    public static CheckForDuplicateItems: string = 'CheckForDuplicateItems'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -195,6 +260,39 @@ export class GlobalConstants {
     public static Conduit : string = 'Conduit';
     public static FieldFabConduit: string = 'FieldFabConduit';
     
+    //Keys for right click menu options
+    public static DownloadLatestFitting: string = 'download latest fitting';
+    public static SetAsDefault: string = 'set as default';
+    public static RemoveDefault: string = 'remove default';
+    public static Copy : string = 'copy';
+    public static Enable: string = 'enable';
+    public static Disable: string = 'disable';
+
+    //keys for copy fittings
+
+    public static CopiedItems : string="copiedItems";
+    public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
+    public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
+    public static SrcCopiedItems: string ="srcCopiedItems";
+    public static IsCustomContent: string = "isCustomContent";
+    public static CanExecutePasteLogic: string = "canExecutePasteLogic";
+    
+    
+    //Keys for messages
+    public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
+    public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
+    public static TitleForDefaultPosition: string = 'Setting default position';
+    public static BodyForUnavailableDefaultPosition: string = ' not available to set Default Position.';
+    public static BodyForNoSystemDef: string = 'No SystemDef available.';
+    public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
+    public static TitleForDisableEnablePosition: string = 'Enable/disable position';
+    public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
+    public static CustomContentFitting='Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
+    public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
+    public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
+    public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
+    public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
+    public static SuccessfullyApplied: string = 'Panel/Circuit Data successfully applied.';
 }
 
 // map between routing and the dialog name
@@ -217,5 +315,9 @@ export const dialogMap = new Map<string, string>([
     ["add-fitting", GlobalConstants.ADD_FITTING_DIALOG],
     ["annotation-settings-dialog", GlobalConstants.ANNOTATION_SETTINGS_DIALOG],
     ["specification-settings-dialog", GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
-    ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG]
+    ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
+    ["add-family-information-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_DIALOG],
+    ["add-family-information-with-diagram-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG],
+    ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG]
+
 ])

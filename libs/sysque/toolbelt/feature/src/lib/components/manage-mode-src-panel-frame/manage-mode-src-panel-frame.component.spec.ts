@@ -1,5 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
-import {  ManageModeSrcPanelFrameComponent } from './manage-mode-src-panel-frame.component';
+import { ManageModeSrcPanelFrameComponent } from './manage-mode-src-panel-frame.component';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -14,7 +18,6 @@ import { QueryList } from '@angular/core';
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
-
   beforeEach(() => {
     facade = {
       getManageModeSourceState: jest.fn().mockReturnValue(new SysqueElectricalState()),
@@ -25,6 +28,8 @@ describe('ManageModePanelFrameComponent', () => {
       updateLocalStorage: jest.fn(),
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
+      getFittings: jest.fn().mockReturnValue(of([])),
+      getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -76,16 +81,6 @@ describe('ManageModePanelFrameComponent', () => {
     expect(contextMenu2.visible).toBe(false);
   });
 
-  it('should call preventDefault when onRightClick is called', () => {
-    const event = {
-      preventDefault: jest.fn()
-    } as unknown as MouseEvent;
-
-    component.onRightClick(event);
-
-    expect(event.preventDefault).toHaveBeenCalled();
-  });
-
   it('should handle value change', () => {
     const testValue = 'testValue';
     component.onValueChanged({ value: testValue, event: {}});
@@ -129,6 +124,7 @@ describe('ManageModePanelFrameComponent', () => {
   
   it('should initialize categoryList$ on ngAfterViewInit', () => {
     const testCategoryList = [];
+    jest.spyOn(component.facade, 'getFittings').mockReturnValue([]);
     component.state.categoryList = testCategoryList;
     component.ngAfterViewInit();
     component.categoryList$.subscribe(value => {
@@ -138,6 +134,7 @@ describe('ManageModePanelFrameComponent', () => {
   
   it('should initialize fittingsList on ngAfterViewInit', () => {
     const testFittingList = [];
+    jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
     component.ngAfterViewInit();
     expect(component.fittingsList).toEqual(testFittingList);
@@ -145,6 +142,7 @@ describe('ManageModePanelFrameComponent', () => {
   
   it('should initialize fittingsList$ on ngAfterViewInit', () => {
     const testFittingList = [];
+    jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
     component.ngAfterViewInit();
     component.fittingsList$.subscribe(value => {
@@ -191,46 +189,11 @@ describe('ManageModePanelFrameComponent', () => {
   });
   
   it('should filter out empty tooltip items', () => {
-    const fittingItem: Item = {
-      fittingType: '',
-      angle: null,
-      connectors: undefined,
-      displayPosition: 'Top',
-      manufacturer: 'Manufacturer1',
-      sizeRange: '1-2',
-      shape: 'Round',
-      lengthTooltip: '5',
-      serviceType: 'Type2',
-      serviceColor: 'Red',
-      leadLength: '3',
-      bendRadius: '1',
-      description: '',
-      id: '',
-      isDefault: false,
-      image: '',
-      isEnabled: false,
-      tooltipItems: [],
-      name: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: ''
-    };
+    const fittingItem: Item = { fittingType: '', angle: null,      connectors: undefined,      displayPosition: 'Top',      manufacturer: 'Manufacturer1',      sizeRange: '1-2',
+      shape: 'Round',      lengthTooltip: '5',      serviceType: 'Type2',      serviceColor: 'Red',      leadLength: '3',      bendRadius: '1',      description: '',      id: '',
+      isDefault: false,      image: '',      isDisabled: false,      tooltipItems: [],      name: '',      category: '',      unit: '',      spacing: '',      distFromFittings: '',
+      distFromCouplings: '',      distFromBeam: '',      diameter: '',      depth: '',      width: '',      errorRodLength: '',      errorHangerColor: '',      rodDiameter: '',
+      noOverride: false,      itemType: '',      isEditViewSettings: false,      isHanger: '',      isSysQueConnectOn: false,      offSetType: '',      bendType: '',      defaultFor: '', position: '',  specId: '' };
   
     const expectedTooltipItems: TooltipItem[] = [
       { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
@@ -248,20 +211,18 @@ it('should set default category and fitting list', (done) => {
   const mockCategories = [{ tabName: "test",tabType: "test", isCustomContent: "true"}]; 
   const mockFittings = [];
   component.categoryList$ = of(mockCategories);
-  facade.notifyGetFittingsListAction = jest.fn().mockReturnValue(mockFittings);
+  facade.getFittings = jest.fn().mockReturnValue(mockFittings);
 
   component.setDefaultCategoryAndFittingList();
 
   setTimeout(() => {
     expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
     expect(component.state.selectedCategory).toEqual(mockCategories[0].tabName);
-    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
+    expect(facade.getFittings).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
     expect(component.state.fittingList).toEqual(mockFittings);
     done();
   });
 });
-
-
 
 it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
   const systemActions = [
@@ -281,5 +242,20 @@ it('should call updateSystemList and selectSystems when storage event key is in 
     expect(facade.selectSystems).toHaveBeenCalled();
   });
 });
+it('should update fitting list', () => {
+  const e: Item = {    fittingType: 'testFittingType',    angle: "45",    connectors: 'connector1',    displayPosition: 'Top',    manufacturer: 'testManufacturer',    sizeRange: '1-2',
+    shape: 'Round',    lengthTooltip: '5',    serviceType: 'Type2',    serviceColor: 'Red',    leadLength: '3',    bendRadius: '1',    description: 'testDescription',    id: 'testId',
+    isDefault: false,    image: 'testImage',    isDisabled: false,    tooltipItems: [],    name: 'testName',    category: 'testCategory',    unit: 'testUnit',    spacing: 'testSpacing',
+    distFromFittings: 'testDistFromFittings',    distFromCouplings: 'testDistFromCouplings',    distFromBeam: 'testDistFromBeam',    diameter: 'testDiameter',    depth: 'testDepth',
+    width: 'testWidth',    errorRodLength: 'testErrorRodLength',    errorHangerColor: 'testErrorHangerColor',    rodDiameter: 'testRodDiameter',    noOverride: false,
+    itemType: 'testItemType',    isEditViewSettings: false,    isHanger: 'testIsHanger',    isSysQueConnectOn: false,    offSetType: 'testOffsetType',    bendType: 'testBendType',
+    defaultFor: 'testDefaultFor',    position: 'testPosition',    specId: 'testSpecId'  };
+  component.selectedItems=[];
+  jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
+  const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
 
+  component.updateCopiedItemList(e);
+  expect(component.selectedItems).toEqual([e]);
+  expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [ e]);
+});
 });

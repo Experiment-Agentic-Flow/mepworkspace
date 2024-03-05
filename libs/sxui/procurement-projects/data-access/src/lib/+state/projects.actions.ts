@@ -14,7 +14,9 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { createAction, props } from '@ngrx/store';
 
-export const selectedBomLines = createAction('[Procurement Projects] Get Selected Bom Lines', props<{ selectedBomLines: string[] }>());
+export const selectedBomLines = createAction('[Procurement Projects] Get Selected Bom Lines', props<{ selectedBomLines: BomLineResponse[] }>());
+
+export const selectedBoms = createAction('[Procurement Projects] Get Selected Boms', props<{ selectedBoms: BomModel[] }>());
 
 export const loadBom = createAction('[Procurement Projects] Load Bom', props<{ bomId: string }>());
 

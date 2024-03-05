@@ -24,10 +24,12 @@ namespace sxui_e2e.Helper
     private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
+    private Toast _toast;
     private WebDriverManager _webDriverManager;
 
     public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailsPage projectDetailPage, ScenarioContext scenarioContext,
-      Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WebDriverManager webDriverManager, ProjectHelper projectHelper)
+            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage,
+            WebDriverManager webDriverManager, ProjectHelper projectHelper, Toast toast)
     {
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
       _bOMDetailPage = bOMDetailPage;
@@ -39,6 +41,7 @@ namespace sxui_e2e.Helper
       _spinner = spinner;
       _webDriverManager = webDriverManager;
       _projectHelper = projectHelper;
+      _toast = toast;
     }
 
     public void ClickMyBOMsLink()
@@ -62,8 +65,8 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickCreateBOMButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _bOMListPage.WaitUntilToastPopupIsVisible();
-      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -82,8 +85,8 @@ namespace sxui_e2e.Helper
       // BOM SelectAll checkbox should be enabled
       _bOMDetailPage.ClickBOMDeleteItemButton();
       _bOMDetailPage.ClickYesDeleteButton();
-      _bOMListPage.WaitUntilToastPopupIsVisible();
-      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -99,8 +102,8 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickBOMFirstRow();
       _bOMListPage.ClickBOMDeleteButton();
       _bOMListPage.ClickConfirmBomDeleteButton();
-      _bOMListPage.WaitUntilToastPopupIsVisible();
-      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
     }
 
     public void DeleteFirstItemFromBOM()
@@ -110,8 +113,8 @@ namespace sxui_e2e.Helper
       _bOMDetailPage.ClickCheckbox(1);
       _bOMDetailPage.ClickBOMDeleteItemButton();
       _bOMDetailPage.ClickYesDeleteButton();
-      _bOMListPage.WaitUntilToastPopupIsVisible();
-      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
       _bOMDetailPage.ClickCheckbox(0);
       _bOMDetailPage.WaitUntilCheckboxChecked();
     }
