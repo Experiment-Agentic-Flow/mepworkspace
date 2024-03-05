@@ -21,6 +21,7 @@ import { AnnotationSettingsDialog } from "./dialogs/annotation-settings-dialog";
 import { SpecificationSettingsDialog } from "./dialogs/specification-settings-dailog";
 import { AddFamilyInformationDialog } from "./dialogs/add-family-information-dialog";
 import { AddFamilyInformationWithDiagramDialog } from "./dialogs/add-family-information-with-diagram-dialog";
+import { SystemManagerDialog } from "./dialogs/system-manager-dialog";
 
 
 export abstract class PopupDialogCreator {
@@ -156,5 +157,13 @@ export class AddFamilyInformationWithDiagramDialogCreator extends PopupDialogCre
 
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
         return new AddFamilyInformationWithDiagramDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }    
+}
+
+//Create an instance for System Manager Dialog
+export class SystemManagerDialogCreator extends PopupDialogCreator {    
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new SystemManagerDialog().create(sysquePopupConfig as SysquePopupConfig);
     }    
 }

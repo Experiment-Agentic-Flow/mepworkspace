@@ -35,7 +35,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
       'itemProps.manufacturer',
       'itemProps.material',
       'itemProps.measureType',
-      'itemProps.price',
+      'itemProps.unitPrice',
       'itemProps.priceQuantity',
       'itemProps.size',
     ];
