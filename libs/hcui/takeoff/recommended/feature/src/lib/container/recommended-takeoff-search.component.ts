@@ -39,8 +39,8 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
 
   onTakeoffClicked(e) {
     const selectedItem = e.item;
-    const itemId = selectedItem.sourceId;
-    const catalog = selectedItem.source;
+    const itemId = selectedItem.itemId;
+    const catalog = selectedItem.catalog;
 
     this.stateService.annotationGroups$.pipe(take(1)).subscribe((annotationGroups) => {
       const annotationGroup = annotationGroups.find((group) => group.id === selectedItem.annotationGroupId);
