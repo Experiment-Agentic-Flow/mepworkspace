@@ -641,6 +641,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
+        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -653,6 +654,23 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateLengthSpy).toHaveBeenCalledWith(null);
       });
 
+      it('should not set annotation quantities if in linking mode', () => {
+        const quantitySubject = new BehaviorSubject<any>(undefined);
+        stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
+        stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
+
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
+        coreTakeoffFacade.isInLinkingMode$ = of(true);
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        fixture.detectChanges();
+
+        quantitySubject.next({ countedLength: 1 });
+        quantitySubject.next({});
+        expect(updateLengthSpy).not.toHaveBeenCalled();
+      });
+
       it('should update the takeoff length when a length annotation is drawn', () => {
         const quantitySubject = new BehaviorSubject<any>({ countedLength: 0 });
 
@@ -661,6 +679,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
+        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
