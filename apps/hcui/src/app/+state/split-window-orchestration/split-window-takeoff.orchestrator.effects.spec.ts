@@ -100,6 +100,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
             description: 'test',
             itemId: '1',
             measureType: ItemMeasureType.Length,
+            isAssembly: false,
           } as TakeoffDetail & { measureType: ItemMeasureType },
         }),
       });
@@ -113,6 +114,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
           estimateLineItemId: '1',
           measureType: ItemMeasureType.Length,
           takeoffIdValue: expectedTakeoffIdValue,
+          isAssembly: false,
         })
       );
     });
