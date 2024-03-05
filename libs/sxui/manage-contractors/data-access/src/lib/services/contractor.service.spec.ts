@@ -35,7 +35,7 @@ describe('ContractorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ContractorService, { provide: CONTRACTOR_BASE_URI, useFactory: () => 'http://contractorServiceUrl' }],
+      providers: [ContractorService, { provide: CONTRACTOR_BASE_URI, useFactory: () => 'http://contractor' }],
     });
     service = TestBed.inject(ContractorService);
     httpTestingController = TestBed.inject(HttpTestingController);

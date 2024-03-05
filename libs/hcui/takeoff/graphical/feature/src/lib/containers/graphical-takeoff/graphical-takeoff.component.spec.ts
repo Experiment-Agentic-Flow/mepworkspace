@@ -507,6 +507,36 @@ describe('GraphicalTakeoffComponent', () => {
         };
         expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
+
+      it(`should not call settakeofftool when in linking mode`, () => {
+        stateService.userId$ = of('user123');
+        stateService.userName$ = of('Test user');
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        stateService.selectedEstimateId$ = of('EST_123');
+        spyOn(component, 'closeAndDisableBottomPanel');
+        component.activeDrawing = {
+          id: 'Draw1',
+          isDigitalDrawing: true,
+        };
+
+        fixture.detectChanges();
+
+        takeoffSubject.next({
+          id: 'test-takeoff-id',
+          measureType: ItemMeasureType.Count,
+          description: 'test description',
+          isInLinkingMode: true,
+        } as any);
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        const expectedTakeoffTool = {
+          ...toolsProvider.manualCountTakeoffAnnotation,
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
+        };
+        expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+      });
     });
 
     describe('takeoffFinished$', () => {
