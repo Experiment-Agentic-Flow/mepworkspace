@@ -20,6 +20,7 @@ import { PriceFileUploadComponent } from './components/price-file-upload/price-f
 import { SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PriceFileProcessingComponent } from './containers/price-file-processing.component';
+import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 
 export const priceFileProcessingFeatureRoute: Route[] = [
   {
@@ -47,7 +48,8 @@ export const priceFileProcessingFeatureRoute: Route[] = [
     SharedUserInterfaceToggleButtonModule,
     FormsModule,
     SharedUserInterfaceMepAppliedResultFilterModule,
-    SharedUserInterfaceMepGridModule
+    SharedUserInterfaceMepGridModule,
+    SxuiManageContractorsDataAccessModule
   ],
   declarations: [
     PriceFileProcessingCustomCellTemplateComponent,

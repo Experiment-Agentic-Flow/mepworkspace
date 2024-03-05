@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 
 import {
   CreateOrdersRequest,
@@ -16,7 +16,7 @@ import {
   ProcurementPage,
   Paginated
 } from '@hcworkspace/sxui/orders/model';
-import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
+import { PROCUREMENT_ORDER_BASE_URI } from '@hcworkspace/sxui/orders/tokens';
 
 const defaultVersion = "v1";
 const secondVersion = "v2";
@@ -25,14 +25,14 @@ const secondVersion = "v2";
   providedIn: 'root',
 })
 export class OrderService {
-  constructor(private httpClient: HttpClient, private config: OrdersDataAccessConfig) {}
+  constructor(@Inject(PROCUREMENT_ORDER_BASE_URI) private baseUri: string, private httpClient: HttpClient) {}
 
   createOrders(createOrdersRequest: CreateOrdersRequest): Observable<CreateOrderResponse> {
-    return this.httpClient.post<CreateOrderResponse>(`${this.config.procurementOrderURI}/${secondVersion}/orders`, createOrdersRequest);
+    return this.httpClient.post<CreateOrderResponse>(`${this.baseUri}/${secondVersion}/orders`, createOrdersRequest);
   }
 
   getOrderById(id: string): Observable<OrderResponse> {
-    return this.httpClient.get<OrderResponse>(`${this.config.procurementOrderURI}/${secondVersion}/orders/${id}`);
+    return this.httpClient.get<OrderResponse>(`${this.baseUri}/${secondVersion}/orders/${id}`);
   }
 
   getOrderSummaries(projectId = '', pageNumber = 1, pageSize = 100): Observable<ProcurementPage<OrderSummaryResponse>> {
@@ -43,7 +43,7 @@ export class OrderService {
     }
 
     const searchParams = new URLSearchParams(paramsObj);
-    const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/summaries?${searchParams.toString()}`;
+    const url = `${this.baseUri}/${secondVersion}/orders/summaries?${searchParams.toString()}`;
 
     return this.httpClient.get<ProcurementPage<OrderSummaryResponse>>(url);
   }
@@ -52,18 +52,18 @@ export class OrderService {
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), OrderId: orderId, };
     const searchParams = new URLSearchParams(paramsObj);
 
-    const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines?${searchParams.toString()}`;
+    const url = `${this.baseUri}/${secondVersion}/orderLines?${searchParams.toString()}`;
     return this.httpClient.get<Paginated<OrderLineResponse>>(url);
   }
 
   deleteOrder(id: string) {
-    const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${id}`;
+    const url = `${this.baseUri}/${secondVersion}/orders/${id}`;
 
     return this.httpClient.delete(url, { observe: 'response' });
   }
 
   deleteOrderLine(orderLine: string) {
-    const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines/${orderLine}`;
+    const url = `${this.baseUri}/${secondVersion}/orderLines/${orderLine}`;
 
     return this.httpClient.delete(url, { observe: 'response' });
   }
@@ -92,7 +92,7 @@ export class OrderService {
       isDigital: orderResponse.isDigital
     } as UpdateOrderRequest;
 
-    const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${orderResponse.id}`;
+    const url = `${this.baseUri}/${secondVersion}/orders/${orderResponse.id}`;
 
     return this.httpClient.put(url, updateOrderRequest, { observe: 'response' });
   }
@@ -104,7 +104,7 @@ export class OrderService {
       items: items
     } as UpdateOrderLinesRequest;
 
-    const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines`;
+    const url = `${this.baseUri}/${secondVersion}/orderLines`;
 
     return this.httpClient.put<BatchResponse>(url, updateOrderLineRequest);
   }
@@ -114,7 +114,7 @@ export class OrderService {
       isDigital: order.isDigital,
       contractorName
     };
-    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${secondVersion}/orders/${order.id}?action=Send`, sendOrderRequest);
+    return this.httpClient.post<boolean>(`${this.baseUri}/${secondVersion}/orders/${order.id}?action=Send`, sendOrderRequest);
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
@@ -123,7 +123,7 @@ export class OrderService {
       uom: uom,
       quantity: newQuantity,
     };
-    return this.httpClient.post<number>(`${this.config.procurementOrderURI}/${defaultVersion}/orderline/calculatetotalprice`, request);
+    return this.httpClient.post<number>(`${this.baseUri}/${defaultVersion}/orderline/calculatetotalprice`, request);
   }
 
   private mapOrderLines(orderLines: OrderLineResponse[]): UpdateOrderLineView[] {

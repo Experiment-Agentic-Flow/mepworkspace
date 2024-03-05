@@ -11,4 +11,5 @@ export enum ConvertOptionReturnCodes
     IsWireMeshAndClearance=8,
     NoSelectionCt = 9,
     None = 10,
+    Error = 11
 }

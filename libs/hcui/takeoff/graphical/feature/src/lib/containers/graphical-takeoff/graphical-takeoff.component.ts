@@ -27,7 +27,8 @@ import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { TakeoffAutomaticFittingService, TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
@@ -347,7 +348,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.closeAndDisableBottomPanel();
 
-      if (!(<any>takeoff).isInEditMode) {
+      if (!(<any>takeoff).isInEditMode && !(<any>takeoff).isInLinkingMode) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
       }
       this.takeoffAutomaticFittingService.initFittingsGeneration(takeoff.measureType, takeoff.isAssembly === true);
@@ -394,8 +395,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntil(this.unsubscribe$)).subscribe((qty) => {
-      this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
+    combineLatest([this.stateService.currentAnnotationLinkedQty$,this.coreTakeoffFacade.isInLinkingMode$]).pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([qty,inLinkingMode]) => {
+        if (!inLinkingMode) {
+          this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
+        }
     });
   }
 

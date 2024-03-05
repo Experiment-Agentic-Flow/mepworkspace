@@ -40,6 +40,7 @@ import { SelectEstimateComponent } from './components/select-estimate/select-est
 import { ProjectEstimatesResolverService } from './services/project-estimates-resolver.service';
 import { AllEstimatesComponent } from './containers/all-estimates/all-estimates.component';
 import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all-estimate-grid.component';
+import { ProjectNameCellTemplateComponent } from './components/all-estimate-grid/templates/project-name-cell-template.component';
 
 @NgModule({
   imports: [
@@ -81,6 +82,7 @@ import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all
     SelectEstimateComponent,
     AllEstimatesComponent,
     HcuiAllEstimateGridComponent,
+    ProjectNameCellTemplateComponent
   ],
   exports: [EstimatesComponent, ManageEstimateComponent, AllEstimatesComponent, HcuiAllEstimateGridComponent],
   providers: [
