@@ -52,6 +52,19 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
   });
 
+  describe('Description column', () => {
+    it('should be the primary sort column in descending order', () => {
+      const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
+      const column = subject.getColumns().find((col) => col.dataField === 'description');
+      expect(column).toEqual(
+        expect.objectContaining({
+          sortIndex: 0,
+          sortOrder: 'desc'
+        })
+      );
+    });
+  });
+
   describe('Price column', () => {
     it('should have the correct number configuration', () => {
       const subject = TestBed.inject(ItemLibraryGridColumnDefinition);

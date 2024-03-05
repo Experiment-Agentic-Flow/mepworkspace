@@ -9,6 +9,7 @@ describe('ContentListManagement Reducer', () => {
   beforeEach(() => {
     initialState = {
       lists: [],
+      listItems: [],
       selectedList: undefined,
       expandedListIds: [],
       listsLoaded: false,
