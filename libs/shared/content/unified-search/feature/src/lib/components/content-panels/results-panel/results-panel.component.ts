@@ -73,6 +73,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         
         if (component.config?.enableSelectedItemHasNoResultsImage) {
           component.showSelectedItemHasNoResultsImage = this.filterCategoryHasBeenSelected && (! searchResults || searchResults.length === 0);
+          if (component.showSelectedItemHasNoResultsImage) {
+            component.showBeginYourSearchImage = false;
+            component.showNothingToSearchForImage = false;
+          }    
         }
       });
 
@@ -109,6 +113,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       combineLatest([this.searchFilterFacade.filterCategories$, this.searchFilterFacade.isLoadingfilters$]).pipe(takeUntil(this.componentSubscriptionActive)).subscribe(([filterCategories, isLoading]) => {
         if (filterCategories) {
           component.showNothingToSearchForImage = filterCategories.length === 0 && ! isLoading;
+          if (component.showNothingToSearchForImage) {
+            component.showBeginYourSearchImage = false;    
+            component.showSelectedItemHasNoResultsImage = false;    
+          }
         }
       });
     }
