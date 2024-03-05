@@ -6,7 +6,7 @@ import { SpecificationStates } from '../../models/specification-states';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { ProjectList } from '../../models/paneldata-info';
+import { ProjectRecords } from '../../models/project-records';
 
 @Component({
   selector: 'sysque-circuit-parameter-container',
@@ -99,7 +99,8 @@ export class CircuitParameterContainerComponent implements OnInit {
 
   getProjectList() {
     this.projects = [];
-    this.specFacade.getProjectsList().subscribe((projectList: ProjectList[]) => {
+    this.specFacade.getProjectsList().subscribe((projectList: ProjectRecords[]) => {
+      console.log('projectList', projectList);
       projectList.forEach((project) => {
         this.projects.push(project.project_Name);
       });
@@ -113,11 +114,8 @@ export class CircuitParameterContainerComponent implements OnInit {
   }
 
   storageEventListener(event: StorageEvent){
-    const projectAction = [ GlobalConstants.PROJECT_CREATION_SUCCESS ];
-
-    this.getProjectList();
-
-    if(event && projectAction.includes(event.key)){
+    if(event && event.key === GlobalConstants.PROJECT_CREATION_SUCCESS){
+      this.getProjectList();
       this.specFacade.updateProjectList();
     }
   }

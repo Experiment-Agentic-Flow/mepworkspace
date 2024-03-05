@@ -22,12 +22,13 @@ import {
     ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
 import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { ProjectList } from '../../models/paneldata-info';
 
 describe('ApplyPanelDataEffects', () => {
     let actions$: Observable<any>;
     let effects: ApplyPanelDataEffects;
     const panelDataService = <PanelDataService>{};
-    panelDataService.getProjectData = jest.fn(() => of([{ project_Name: 'project1', id: 1 }]));
+    panelDataService.getProjectData = jest.fn(() => of([{ projectName: 'project1', id: 1 }]));
     panelDataService.getPanelData = jest.fn(() => of([{ panelName: 'panel1', id: 1 }]));
     panelDataService.getCircuitData = jest.fn(() => of([{ circuitName: 'circuit1', isSelected: false, id: 1 }]));
     panelDataService.changeDialogDimensions = jest.fn(() => of('ok'));
@@ -52,7 +53,7 @@ describe('ApplyPanelDataEffects', () => {
     });
 
     it('should dispatch InitializeProjectDataSuccess when InitializeProjectData action is dispatched', () => {
-        const mockData = [{ project_Name: 'project1', id: 1 }];
+        const mockData: ProjectList[] = [{ projectName: 'project1', id: 1 }];
         panelDataService.getProjectData = jest.fn(() => of(mockData));
         actions$ = of(InitializeProjectData);
 

@@ -4,16 +4,15 @@
 
 import { Injectable } from "@angular/core";
 import { IAddNewSpecificationFacade } from "../../../../../data-access/src/lib/domain/facades-models/add-new-specification-facade-interface";
-import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
+import { BackendService, LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { AddProjectReturnCodes } from "../../models/add-project-return-codes";
-import { Store } from "@ngrx/store";
 import { AddProjectInfo } from "../../models/add-project-info";
 
 @Injectable({
     providedIn: 'root'
 })
 export class AddNewSpecificationFacade implements IAddNewSpecificationFacade {
-    constructor(public backendService: BackendService) { }
+    constructor(public backendService: BackendService, public localStorageService: LocalStorageService) { }
 
     closeWindow() {
         this.backendService.onCloseWindow();
@@ -31,5 +30,9 @@ export class AddNewSpecificationFacade implements IAddNewSpecificationFacade {
 
     addProject(addProjectInfo: AddProjectInfo): AddProjectReturnCodes{
         return this.backendService.addProject(addProjectInfo);
+    }
+
+    updateDispatchLocalStorage(key: string, value: any) {
+        this.localStorageService.updateDispatchLocalStorage(key, value);
     }
 }

@@ -7,7 +7,7 @@ import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { of } from "rxjs";
 import { MockStore } from "@ngrx/store/testing";
 import { onAddProjectClickAction } from "../toolbelt.actions";
-import { ProjectList } from "../../models/paneldata-info";
+import { ProjectRecords } from "../../models/project-records";
 
 describe('SpecificationSettingsFacade', () => {
     let facade: SpecificationSettingsFacade;
@@ -16,7 +16,7 @@ describe('SpecificationSettingsFacade', () => {
    
     backendService = {} as BackendService;
     backendService.messageHandler = {} as any;
-    backendService.getProjectsList = jest.fn().mockReturnValue([{ id: 1, project_Name: 'test' }]);
+    backendService.getProjectsList = jest.fn().mockReturnValue([{ id: '1', project_Name: 'test' }]);
     store = {} as MockStore;
     store.dispatch = jest.fn();
 
@@ -72,7 +72,7 @@ describe('SpecificationSettingsFacade', () => {
     });
 
     it('should return projects list', () => {
-        const projectsMock: ProjectList[] = [{ id: 1, project_Name: 'test'}]
+        const projectsMock: ProjectRecords[] = [{ id: '1', project_Name: 'test'}]
 
         const result = facade.getProjectsList();
 

@@ -4,13 +4,16 @@
 
 import { AddNewSpecificationFacade } from "./add-new-specification-facade";
 import { TestBed } from "@angular/core/testing";
-import { BackendService } from '../../../../../../../sysque/toolbelt/utils/src';
+import { BackendService, LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src';
 import { of } from "rxjs";
 import { AddProjectInfo } from "../../models/add-project-info";
 
 describe('AddNewSpecificationFacade', () => {
     let facade: AddNewSpecificationFacade;
     let backendService: BackendService;
+    let localStorageService :LocalStorageService = <LocalStorageService><unknown>{
+        updateDispatchLocalStorage: jest.fn()
+    }
 
     backendService = {} as BackendService;
     backendService.messageHandler = {} as any;
@@ -24,14 +27,12 @@ describe('AddNewSpecificationFacade', () => {
             imports: [],
             providers: [
                 AddNewSpecificationFacade,                
-                {
-                    provide: BackendService,
-                    useClass: backendService,
-                }
+                { provide: BackendService, useClass: backendService },
+                { provide: LocalStorageService, useValue: { updateDispatchLocalStorage: jest.fn() }}
             ],
         });
 
-        facade = new AddNewSpecificationFacade(backendService);
+        facade = new AddNewSpecificationFacade(backendService, localStorageService);
     });
 
     it('should be created', () => {
@@ -76,5 +77,15 @@ describe('AddNewSpecificationFacade', () => {
         facade.addProject(addProjectInfo);
 
         expect(sendRequestSpy).toHaveBeenCalled();
+    });
+
+    it('should update dispatch local storage', () => {
+        const key: string = 'key';
+        const value = true;
+        const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+        facade.updateDispatchLocalStorage(key, value)
+
+        expect(spy).toHaveBeenCalled();
     });
 });

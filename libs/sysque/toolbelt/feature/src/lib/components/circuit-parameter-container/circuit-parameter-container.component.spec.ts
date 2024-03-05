@@ -7,6 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { SpecificationStates } from '../../models/specification-states';
 import { GlobalConstants } from '../../constants/global-constants';
+import { ProjectRecords } from '../../models/project-records';
 
 describe('CircuitParameterContainerComponent', () => {
   let component: CircuitParameterContainerComponent;
@@ -48,7 +49,7 @@ describe('CircuitParameterContainerComponent', () => {
   });
 
   it('should populate projects list when ngOnInit is called', () => {
-    const projectsMock = [{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }];
+    const projectsMock: ProjectRecords[] = [{ id: '1', project_Name: 'Project 1' }, { id: '2', project_Name: 'Project 2' }];
     jest.spyOn(component, 'getProjectList');
     jest.spyOn(specFacade, 'getProjectsList').mockReturnValue(of(projectsMock));
     const spy1 = jest.spyOn(component, 'showAlert');
@@ -132,7 +133,7 @@ describe('CircuitParameterContainerComponent', () => {
   });
 
   it('should update project list', () => {
-    const projectsMock = [{ id: 1, project_Name: 'Project 1' }, { id: 2, project_Name: 'Project 2' }];
+    const projectsMock: ProjectRecords[] = [{ id: '1', project_Name: 'Project 1' }, { id: '2', project_Name: 'Project 2' }];
     jest.spyOn(specFacade, 'getProjectsList').mockReturnValue(of(projectsMock));
     component.projects = [];
 

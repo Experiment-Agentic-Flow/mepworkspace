@@ -11,6 +11,7 @@ export interface IAddNewSpecificationFacade {
     windowResize(height: number): void;
     showWindow(): void;
     addProject(addProjectInfo: AddProjectInfo): AddProjectReturnCodes;
+    updateDispatchLocalStorage(key: string, value: any): any;
 }
 
 export const ADD_NEW_SPECIFICATION_FACADE_TOKEN = new InjectionToken<IAddNewSpecificationFacade>('ADD_NEW_SPECIFICATION_FACADE_TOKEN');

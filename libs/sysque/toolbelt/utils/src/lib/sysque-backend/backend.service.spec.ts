@@ -18,7 +18,7 @@ import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
 import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
-import { ProjectList } from 'libs/sysque/toolbelt/feature/src/lib/models/paneldata-info';
+import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
 import { of } from 'rxjs';
 import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
 
@@ -402,8 +402,8 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should return an array of ProjectList when getProjectsList is called', () => {
-    const projectsMock: ProjectList[] = [{ id: 1, project_Name: 'test'}]
+  it('should return an array of ProjectRecords when getProjectsList is called', () => {
+    const projectsMock: ProjectRecords[] = [{ id: '1', project_Name: 'test'}]
     jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(of(projectsMock));
 
     service.getProjectsList().subscribe((projects) => {
