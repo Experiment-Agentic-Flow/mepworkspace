@@ -5,11 +5,12 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -24,7 +25,8 @@ export class MenuEstimatesConfig {
     private projectsFacade: ProjectsFacade,
     private myDistributorsMenuService: MyDistributorsMenuService,
     private myContentMenuService: MyContentMenuService,
-    private allEstimatesService: AllEstimatesMenuService
+    private allEstimatesService: AllEstimatesMenuService,
+    private license: LicenseFacade
   ) {
     this.getMenuItems();
   }
@@ -60,19 +62,30 @@ export class MenuEstimatesConfig {
       })
     );
 
-    const attachmentsLink$ = this.projectsFacade.selectedProjectId$.pipe(
-      map((selectedProjectId) => {
-        return !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
-      })
-    );
+    const attachmentsLink$ = combineLatest([
+      this.projectsFacade.selectedProjectId$.pipe(take(1)),
+      this.license.featureDevEstimatesLandingPage$.pipe(take(1))
+    ]).pipe(map(([selectedProjectId, isEstimatesLandingPageEnabled]) => {
+      if(isEstimatesLandingPageEnabled) {
+        return [this.menuDefinition.attachments()];
+      }
+        
+      return !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
+    }));
 
-    const estimatesLink$ = this.projectsFacade.selectedProjectId$.pipe(
-      map((selectedProjectId) => {
-        const estimatesMenu = this.menuDefinition.estimates();
-        estimatesMenu.link = `/${selectedProjectId}${estimatesMenu.link}`;
-        return [estimatesMenu];
-      })
-    );
+    const estimatesLink$ = combineLatest([
+      this.projectsFacade.selectedProjectId$.pipe(take(1)),
+      this.license.featureDevEstimatesLandingPage$.pipe(take(1))
+    ]).pipe(map(([selectedProjectId, isEstimatesLandingPageEnabled]) => {
+      const estimatesMenu = this.menuDefinition.estimates();
+      estimatesMenu.link = `/${selectedProjectId}${estimatesMenu.link}`;
+
+      if(isEstimatesLandingPageEnabled) {
+        return (selectedProjectId === NO_PROJECT) ? [] : [estimatesMenu];
+      }
+
+      return [estimatesMenu];
+    }));
 
     const projects = [this.menuDefinition.projects(), this.menuDefinition.separator()];
 
