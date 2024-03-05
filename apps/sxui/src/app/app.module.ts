@@ -104,7 +104,6 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
-import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
@@ -113,8 +112,6 @@ import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price
 import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-search-feature.module';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { distributorFilesConfig } from './module-configs/distributor-files.config';
-import { DistributorFilesConfig } from 'libs/sxui/manage-contractors/data-access/src/lib/config/distributor-files.config';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
@@ -187,10 +184,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       provide: JobContentsConfig,
       useValue: jobContentsConfig,
     },
-    {
-      provide: DistributorFilesConfig,
-      useValue: distributorFilesConfig,
-    },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: OrdersDataAccessStateServiceInterface,
@@ -252,7 +245,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     SxuiManageContractorsFeatureModule,
-    SxuiManageContractorsDataAccessModule,
     SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
     SxuiJobAnalysisFeatureModule,

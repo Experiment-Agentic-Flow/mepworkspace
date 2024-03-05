@@ -1,0 +1,29 @@
+[
+  {
+    // 0 - Scenario : Add 1 point to existing manual point group via add to run
+    "totalCount": "6 of 6"
+  },
+  {
+    // 1 - Scenario : Draw a 5 point manual count group
+    "totalCount": "5 of 5"
+  },
+  {
+    // 2 - Scenario : Cancel Merge for  manual count - group 1
+    // 2 - Scenario : Split Group 1
+    "totalCount": "2 of 2"
+  },
+  {
+    // 3 -  Scenario : Cancel Merge for  manual count - group 2
+    // 3 - Scenario : Split Group 2
+    "totalCount": "3 of 3"
+  },
+  {
+    // 4 - Scenario : Uncount 1 point in a 5 point manual count point group
+    "totalCount": "4 of 5"
+  },
+  {
+    // 5 - Scenario : Undo 1 point in a 5 point manual count group
+    "totalCount": "4 of 4"
+  }
+
+]
