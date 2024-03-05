@@ -6,6 +6,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import * as createCustomItemDetailActions from './create-custom-item-detail/create-custom-item-detail.actions';
 import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
 import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CustomItemsTakeoffReducer', () => {
   let state: CustomItemsTakeoffState;
@@ -38,6 +39,30 @@ describe('CustomItemsTakeoffReducer', () => {
         } as EstimateLineItem;
 
         const result = customItemsTakeoffReducer(state, CustomItemsTakeoffSearchActions.contentSelected({ content }));
+
+        expect(result.contentCatalog).toEqual(Catalog.Custom);
+        expect(result.contentSize).toEqual('1x2x3');
+        expect(result.isDisplayTakeoffCustomItemPanel).toEqual(true);
+      });
+    });
+  });
+
+  describe('recommendedContentSelected', () => {
+    [ItemMeasureType.Count, ItemMeasureType.Length].forEach((itemMeasurementType) => {
+      it('should set the catalog and sizeString from the current content being taken off and isDisplayTakeoffCustomItemPanel on true', () => {
+        const content = {
+          catalog: Catalog.Custom,
+          itemId: 'itemId',
+          catalogNumber: 'cat-no',
+          itemDescription: 'assembly',
+          measureType: itemMeasurementType,
+          manufacturer: 'Trimble',
+          sizeString: '1x2x3',
+        } as EstimateLineItem;
+
+        const annotationGroup = { id: 'id' } as AnnotationGroup;
+
+        const result = customItemsTakeoffReducer(state, CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
 
         expect(result.contentCatalog).toEqual(Catalog.Custom);
         expect(result.contentSize).toEqual('1x2x3');
