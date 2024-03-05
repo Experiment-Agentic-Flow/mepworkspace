@@ -9,6 +9,7 @@ export interface NavigationState {
   topbarElements: TopBarElements;
   activeMenu: string[];
   isSidebarExpanded: boolean;
+  isSidebarExpandedOverride: boolean;
   isSidebarShown: boolean;
   title: string;
   homeRoute: string;
@@ -29,7 +30,8 @@ export const initialState: NavigationState = {
   menuType: undefined,
   topbarElements: undefined,
   activeMenu: [],
-  isSidebarExpanded: false,
+  isSidebarExpanded: true,
+  isSidebarExpandedOverride: false,
   isSidebarShown: false,
   title: undefined,
   homeRoute: '',
@@ -68,6 +70,7 @@ const navigationReducer = createReducer(
     return {
       ...state,
       isSidebarExpanded: action.isSidebarExpanded,
+      isSidebarExpandedOverride: action.isSidebarExpanded,
     };
   }),
   on(NavigationActions.setIsSidebarShown, (state, action) => {
