@@ -50,9 +50,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     combineLatest([this.assembliesFacade.assemblyItems$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([assemblyItems]) => {
-        // if (assemblyItems.length === 0) {
-        //   return;
-        // }
         this.mepGrid?.dxGrid?.instance?.selectRows(this.currentSelection, true);
         //Check if updating the data source is required
         //If no update is needed set 'gridDataSourceUpdateRequired' to 'true' in order to wait for the next action that might require update
@@ -60,10 +57,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
           this.gridDataSourceUpdateRequired = true;
           return;
         }
-        // const items = assemblyItems.map((item) => ({
-        //   ...(topazItems?.find((i) => i.id === item.sourceId) ?? {}),
-        //   ...item,
-        // }));
 
         this.assemblyItemViews = assemblyItems.map((item) => {
           return {
@@ -75,7 +68,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             quantity: { value: item.quantity, oldValue: item.quantity },
             price: item.price,
             labor: item.labor,
-            measureType: MeasureType.Count,
+            measureType: item.calculationBase === 'Count' ? MeasureType.Count : MeasureType.Length,
             hasMateria3DImage: item.hasMateria3DImage,
           };
         });
@@ -141,6 +134,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   private addNoDataText(event: any) {
+    if (this.assemblyItemViews.length != 0) {
+      return;
+    }
+
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
 
     if (noDataSpan.length > 0) {

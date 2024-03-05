@@ -17,6 +17,7 @@ export interface AssembliesState {
   lists: ContentList[];
   selectedCategories: ListCategories;
   assemblyItems: AssemblyItemUi[];
+  trackingAssemblyItems: AssemblyItemUi[];
   selectedAssembly: Assembly;
   error: any;
   saveListStatus: string;
@@ -39,6 +40,7 @@ export const initialState: AssembliesState = {
   selectedCategories: null,
   selectedList: null,
   assemblyItems: [],
+  trackingAssemblyItems: [],
   selectedAssembly: null,
   error: null,
   saveListStatus: null,
@@ -350,7 +352,7 @@ const assembliesReducer = createReducer(
       assemblyItems: assemblyItemsWithoutDeleted,
     };
   }),
-  on(AssembliesActions.searchForTopazItemsFailure, (state) => {
+  on(AssembliesActions.searchForItemsFailure, (state) => {
     return {
       ...state,
       isSpinnerVisible: false,
@@ -363,6 +365,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.addAssemblyItems, (state, action) => ({
     ...state,
     assemblyItems: [...action.assemblyItems],
+    trackingAssemblyItems: [...action.assemblyItems],
   })),
   on(AssembliesActions.updateAssemblyItem, (state, action) => {
     const updatedItems = state.assemblyItems.map((item) =>

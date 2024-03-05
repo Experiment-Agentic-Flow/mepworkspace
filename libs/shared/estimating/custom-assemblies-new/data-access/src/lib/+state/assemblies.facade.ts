@@ -24,6 +24,7 @@ export class AssembliesFacade {
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
   selectedList$ = this.store.select(assembliesQuery.getSelectedList);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
+  trackingAssemblyItems$ = this.store.select(assembliesQuery.getTrackingAssemblyItems);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
   error$ = this.store.select(assembliesQuery.getError);
   saveListStatus$ = this.store.select(assembliesQuery.getSaveListStatus);
@@ -107,8 +108,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.updateAssemblyItem({ id, quantity }));
   }
 
-  searchForTopazItems(topazIds: string[]) {
-    this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
+  searchForItems(assemblyItems: AssemblyItemUi[]) {
+    this.store.dispatch(AssembliesActions.searchForItems({ assemblyItems }));
   }
 
   moveAssembly(assemblyId: string, moveRequest: ReplaceAssemblyRequest) {

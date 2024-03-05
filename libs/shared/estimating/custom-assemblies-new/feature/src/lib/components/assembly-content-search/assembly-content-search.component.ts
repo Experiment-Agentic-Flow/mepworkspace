@@ -71,30 +71,23 @@ export class AssemblyContentSearchComponent implements OnInit {
       } else if (itemData0.priceQuantity) {
           laborUnit = itemData0.priceQuantity;
       }
-      // const topazItem: TopazItem = {
-      //   id: itemData0.id,
-      //   itemDescription: itemData0.itemDescription,
-      //   size: itemData0.size,
-      //   price: itemData0.unitPrice ?? 0,
-      //   labor: itemData0.laborHours ?? 0,
-      //   priceUnit,
-      //   laborUnit,
-      //   measureType: itemData0.measureType,
-      //   hasMateria3DImage: itemData0.modelSources?.find((cont) => cont === 'materia') !== undefined,
-      // };
 
-      // this.assembliesFacade.addTopazItem([topazItem]);
-
-      // const assemblyItem : AssemblyItem = {
-      //   id: Guid.create().toString(),
-      //   sourceId: topazItem.id,
-      //   quantity: 0,
-      //   calculationBase: CalculationBaseType.Count,
-      //   source: 'topaz',
-      //   size: topazItem.size,
-      //   frequency: 0
-      // };
-      // this.assembliesFacade.addAssemblyItem(assemblyItem);
+      const assemblyItem : AssemblyItemUi = {
+        id: Guid.create().toString(),
+        sourceId: itemData0.id,
+        source: 'topaz',
+        calculationBase: item.calculationBase === 'Count' ? CalculationBaseType.Count : CalculationBaseType.Length,
+        quantity: 1,
+        frequency: 1,
+        itemDescription: itemData0.itemDescription,
+        size: itemData0.size,
+        price: itemData0.unitPrice ?? 0,
+        labor: itemData0.laborHours ?? 0,
+        priceUnit: priceUnit,
+        laborUnit: laborUnit,
+        hasMateria3DImage: false
+      };
+      this.assembliesFacade.addAssemblyItem(assemblyItem);
     });
   }
 }
