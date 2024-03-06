@@ -12,6 +12,7 @@ import {
   MEPGridOptions,
   createEditingOptions,
   createGridOptions,
+  createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -79,12 +80,19 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         selectTextOnEditStart: true,
       }),
     });
+    this.gridOptions.onSelectionChanged = (e) => {
+      console.log(e);
+      this.isDeleteButtonDisabled$.next(e.selectedRowKeys.length != 1);
+      this.selectedItemId = e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0].id : null;
+    }
+    this.gridOptions.selection = createSelectionOptions({ 
+      showRowSelector: this.isCreateItemEnabled
+    });
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.onEditCanceled = (e) => {
-      if(e.changes.some(change => change.type === 'insert'))
-      {
+      if (e.changes.some((change) => change.type === 'insert')) {
         this.isNewRowActive$.next(false);
       }
     };
@@ -148,11 +156,16 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
         disableItem$: combineLatest([this.isReadonlyContentList$, this.isNewRowActive$]).pipe(
-          map(([isReadOnly, isNewRowActive]) => isReadOnly || isNewRowActive)),
+          map(([isReadOnly, isNewRowActive]) => isReadOnly || isNewRowActive)
+        ),
         hideItem$: of(!this.isCreateItemEnabled),
         tooltipText$: combineLatest([this.isReadonlyContentList$, this.isNewRowActive$]).pipe(
           map(([isReadonly, isNewRowActive]) => {
-            const tooltipKey = isReadonly ? 'itemReadonlyTooltip' : isNewRowActive ? 'creatingItemTooltip' : 'createItem';
+            const tooltipKey = isReadonly
+              ? 'itemReadonlyTooltip'
+              : isNewRowActive
+              ? 'creatingItemTooltip'
+              : 'createItem';
             return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${tooltipKey}`);
           })
         ),
@@ -169,21 +182,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`),
       showOnlyOnInitialLoad: false,
     };
-
-    this.gridOptions.onRowClick = this.onRowClick.bind(this);
-    this.gridOptions.onContentReady = this.onContentReady.bind(this);
-  }
-
-  private onRowClick(e: { data: ContentListItem }) {
-    this.selectedItemId = e.data.id;
-
-    if (this.isReadonlyContentList$.value === true) return;
-
-    this.isDeleteButtonDisabled$.next(false);
-  }
-
-  private onContentReady() {
-    this.isDeleteButtonDisabled$.next(true);
   }
 
   // TODO: Create ticket to split this function or perhaps move responsbility
