@@ -204,18 +204,18 @@ export class BackendService {
     return result as boolean;
   }
 
-  setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [itemName, menuItemFitting, isDefault]);
+  setRemoveDefaultFitting(menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes {
+    const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [menuItemFitting, isDefault]);
     return result as FittingDefaultReturnCodes;
   }
 
-  enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.EnableDisableFitting, [menuItemFitting, itemName]);
+  enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig): FittingEnableDisableReturnCodes {
+    const result = this.messageHandler.sendRequest(GlobalConstants.EnableDisableFitting, [menuItemFitting]);
     return result as FittingEnableDisableReturnCodes;
   }
 
-  deleteFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): DeleteFittingReturnCode{
-    const result = this.messageHandler.sendRequest(GlobalConstants.DeleteFitting, [menuItemFitting, itemName]);
+  deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteFittingReturnCode{
+    const result = this.messageHandler.sendRequest(GlobalConstants.DeleteFitting, [menuItemFitting]);
     return result as DeleteFittingReturnCode;
   }
 }

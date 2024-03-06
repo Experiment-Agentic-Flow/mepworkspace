@@ -373,26 +373,26 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
-    const itemName: string = 'name';
     const menuItemFitting: MenuItemsFittingsConfig = {
       selectedSystem: 'system',
-      selectedCategory: 'category'
+      selectedCategory: 'category',
+      selectedItem: 'item'
     };
     const isDefault: boolean = true;
 
-    facade.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+    facade.setRemoveDefaultFitting(menuItemFitting, isDefault);
 
     expect(backendServiceMock.setRemoveDefaultFitting).toHaveBeenCalled();
   });
 
   it('should call backendService.deleteFitting when deleteFitting is called', () => {
-    const itemName: string = 'name';
     const menuItemFitting: MenuItemsFittingsConfig = {
       selectedSystem: 'system',
-      selectedCategory: 'category'
+      selectedCategory: 'category',
+      selectedItem: 'item'
     };
 
-    facade.deleteFitting(menuItemFitting, itemName);
+    facade.deleteFitting(menuItemFitting);
 
     expect(backendServiceMock.deleteFitting).toHaveBeenCalled();
   });
@@ -461,13 +461,13 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
-    const itemName: string = 'name';
     const menuItemFitting: MenuItemsFittingsConfig = {
       selectedSystem: 'system',
-      selectedCategory: 'category'
+      selectedCategory: 'category',
+      selectedItem: 'item'
     };
 
-    facade.enableDisableFitting(menuItemFitting, itemName);
+    facade.enableDisableFitting(menuItemFitting);
 
     expect(backendServiceMock.enableDisableFitting).toHaveBeenCalled();
   });
