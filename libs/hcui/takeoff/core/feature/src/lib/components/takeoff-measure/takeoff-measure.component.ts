@@ -22,7 +22,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
   @Input() minLengthValue = 0;
   @Input() isMeasureTypeReadOnly = false;
   @Input() isFocused = false;
-  @Input() alwaysShowClearButton = false;
 
   @Output() lengthChanged = new EventEmitter();
   @Output() countChanged = new EventEmitter();
