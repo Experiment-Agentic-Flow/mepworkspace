@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { AfterViewInit, Component, Inject, Input, OnInit } from '@angular/core';
 import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
 
 @Component({
@@ -6,10 +6,10 @@ import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
   templateUrl: './system-manager-row-template.component.html',
   styleUrls: ['./system-manager-row-template.component.scss'],
 })
-export class SystemManagerRowTemplateComponent {
+export class SystemManagerRowTemplateComponent  {
+
  @Input() rowVm: SystemManagerRowVm;
  menuItems:string[] = ['Edit', 'Delete', 'Copy'];
-
   switchClick(event: any) {
     console.log('switchClick', event);
   }
@@ -17,4 +17,5 @@ export class SystemManagerRowTemplateComponent {
   handleContextMenuItem(event: any) {
     console.log('handleContextMenuItemClick', event);
   }
+
 }
