@@ -20,18 +20,6 @@ export const itemResolveSuccess = createAction(
 
 export const itemResolveFailure = createAction('[Content List Management] Item Resolve Failure');
 
-export const itemCreated = createAction('[Content List Management] Item Created', props<{ item: ResolvedListItem }>());
-
-export const itemCreatedSuccess = createAction(
-  '[Content List Management] Item Created Success',
-  props<{ item: ContentListItem }>()
-);
-
-export const itemCreatedFailure = createAction(
-  '[Content List Management] Item Created Failure',
-  props<{ item: ResolvedListItem }>()
-);
-
 export const itemDeleted = createAction(
   '[Content List Management] Item Deleted',
   props<{ listId: string; itemId: string }>()

@@ -68,7 +68,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
   describe('Price column', () => {
     it('should have the correct number configuration', () => {
       const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
-      const priceColumn = subject.getColumns().find((col) => col.dataField === 'itemProps.price');
+      const priceColumn = subject.getColumns().find((col) => col.dataField === 'itemProps.unitPrice');
       expect(priceColumn).toEqual(
         expect.objectContaining({
           alignment: 'right',

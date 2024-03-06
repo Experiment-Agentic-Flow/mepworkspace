@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
   ContentListGridFacade,
+  ContentListItemFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
@@ -11,9 +12,11 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
+import dxDataGrid from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 
@@ -24,10 +27,15 @@ describe('ContentListItemsGridComponent', () => {
   beforeEach(async () => {
     const listItemResolverProvider = MockService(ListItemResolverProvider);
     const customStoreProviderService = MockService(CustomStoreProviderService);
-    const contentListGridFacade = MockService(ContentListGridFacade);
-    contentListGridFacade.selectedList$ = new Subject<ContentList>();
-    contentListGridFacade.itemDeletedFailure$ = EMPTY;
-    contentListGridFacade.itemDeletedSuccess$ = EMPTY;
+    const contentListGridFacade = MockService(ContentListGridFacade, {
+      selectedList$: new Subject<ContentList>(),
+      itemDeletedFailure$: EMPTY,
+      itemDeletedSuccess$: EMPTY,
+    });
+    const contentListItemFacade = MockService(ContentListItemFacade, {
+      itemCreatedSuccess$: EMPTY,
+      itemCreatedFailure$: EMPTY,
+    });
 
     const mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
@@ -50,6 +58,10 @@ describe('ContentListItemsGridComponent', () => {
       ],
       providers: [
         { provide: ListItemResolverProvider, useFactory: () => listItemResolverProvider },
+        {
+          provide: ContentListItemFacade,
+          useFactory: () => contentListItemFacade,
+        },
         {
           provide: ContentListGridFacade,
           useFactory: () => contentListGridFacade,
@@ -95,6 +107,16 @@ describe('ContentListItemsGridComponent', () => {
       },
     ];
     if (withDetectChanges) fixture.detectChanges();
+  }
+
+  function getMockDxDataGrid() {
+    return {
+      instance: MockService(dxDataGrid, {
+        addRow: jest.fn(),
+        cancelEditData: jest.fn(),
+        refresh: jest.fn(),
+      }),
+    } as DxDataGridComponent;
   }
 
   it('should create', () => {
@@ -187,12 +209,10 @@ describe('ContentListItemsGridComponent', () => {
 
       const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
       let capturedListIdResolver: () => string;
-      jest
-        .spyOn(customStoreProviderService, 'createCustomStore')
-        .mockImplementation((listIdResolver: () => string) => {
-          capturedListIdResolver = listIdResolver;
-          return new CustomStore();
-        });
+      jest.spyOn(customStoreProviderService, 'createCustomStore').mockImplementation((listIdResolver: () => string) => {
+        capturedListIdResolver = listIdResolver;
+        return new CustomStore();
+      });
 
       initializeComponent();
 
@@ -205,22 +225,18 @@ describe('ContentListItemsGridComponent', () => {
 
   describe('Grid refresh', () => {
     it('should refresh the entire grid when selectedList is changed', () => {
-      initializeComponent();
       const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-      contentListGridFacade.selectedList$ = of({
+      const listMock = {
         id: '1234',
-        description: 'test1',
-      } as ContentList);
+      } as ContentList;
+      const listSubject = new BehaviorSubject(listMock);
+      contentListGridFacade.selectedList$ = listSubject.asObservable();
 
-      component.mepGrid = <any>{
-        dxGrid: {
-          instance: {
-            refresh: jest.fn(),
-          },
-        },
-      };
+      initializeComponent();
+      component.mepGrid.dxGrid = getMockDxDataGrid();
 
-      component.ngOnInit();
+      listMock.id = '234';
+      listSubject.next(listMock);
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
@@ -233,8 +249,8 @@ describe('ContentListItemsGridComponent', () => {
           repaintChangesOnly: true,
         })
       );
-    })
-  })
+    });
+  });
 
   describe('Toolbar Item', () => {
     describe('deleteContentListItem', () => {
@@ -402,81 +418,46 @@ describe('ContentListItemsGridComponent', () => {
       });
 
       it('should show success toast when an item has been deleted with success and refresh the grid', () => {
-        initializeComponent();
-
-        component.mepGrid = <any>{
-          dxGrid: {
-            instance: {
-              refresh: jest.fn(),
-            },
-          },
-        };
-
-        const mepDialogService = TestBed.inject(MepDialogService);
-        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
-          afterClosed$: of(true),
-        });
-
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        contentListGridFacade.itemDeletedSuccess$ = of({} as any);
-        contentListGridFacade.selectedList$ = of({
-          id: '1234',
-          description: 'test1',
-        } as ContentList);
-
+        const deleteSuccessSubject = new Subject<any>();
+        contentListGridFacade.itemDeletedSuccess$ = deleteSuccessSubject;
         const toastService = TestBed.inject(MepToastService);
         jest.spyOn(toastService, 'success');
         const translocoService = TestBed.inject(TranslocoService);
-        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
-          if (key === `${featureScopeName}.contentListsGrid.itemDeletedSuccess`) {
-            return 'success';
-          }
+        jest.spyOn(translocoService, 'translate');
 
-          return '' as any;
-        });
+        initializeComponent();
+        component.mepGrid = <any>{
+          dxGrid: getMockDxDataGrid(),
+        };
 
-        component.ngOnInit();
+        // Act
+        deleteSuccessSubject.next({});
 
-        component.gridOptions.onRowClick({ data: { id: '4567' } } as any);
-        component.gridOptions.toolbarOptions.items[0].itemClicked('test');
-
-        expect(toastService.success).toHaveBeenCalledWith('success');
+        // Assert
+        expect(toastService.success).toHaveBeenCalledWith(`${featureScopeName}.contentListsGrid.itemDeletedSuccess`);
         expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
       });
 
-      it('should show error toast when an item has not been deleted', () => {
-        initializeComponent();
-
-        const mepDialogService = TestBed.inject(MepDialogService);
-        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
-          afterClosed$: of(true),
-        });
-
+      it('should show error toast when an item failed to be deleted', () => {
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        contentListGridFacade.itemDeletedFailure$ = of({} as any);
-        contentListGridFacade.selectedList$ = of({
-          id: '1234',
-          description: 'test1',
-        } as ContentList);
-
+        const deleteFailureSubject = new Subject<any>();
+        contentListGridFacade.itemDeletedFailure$ = deleteFailureSubject;
         const toastService = TestBed.inject(MepToastService);
         jest.spyOn(toastService, 'error');
         const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate');
 
-        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
-          if (key === `${featureScopeName}.contentListsGrid.itemDeletedFailure`) {
-            return 'error';
-          }
+        initializeComponent();
+        component.mepGrid = <any>{
+          dxGrid: getMockDxDataGrid(),
+        };
 
-          return '' as any;
-        });
+        // Act
+        deleteFailureSubject.next({});
 
-        component.ngOnInit();
-
-        component.gridOptions.onRowClick({ data: { id: '4567' } } as any);
-        component.gridOptions.toolbarOptions.items[0].itemClicked('test');
-
-        expect(toastService.error).toHaveBeenCalledWith('error');
+        // Assert
+        expect(toastService.error).toHaveBeenCalledWith(`${featureScopeName}.contentListsGrid.itemDeletedFailure`);
       });
     });
 
@@ -582,11 +563,7 @@ describe('ContentListItemsGridComponent', () => {
       initializeComponent();
 
       component.mepGrid = <any>{
-        dxGrid: {
-          instance: {
-            refresh: jest.fn(),
-          },
-        },
+        dxGrid: getMockDxDataGrid(),
       };
 
       component.isAddListItemOpen = false;
@@ -594,8 +571,7 @@ describe('ContentListItemsGridComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
-
-  })
+  });
 
   describe('Create List Item', () => {
     describe('Toolbar button', () => {
@@ -671,7 +647,23 @@ describe('ContentListItemsGridComponent', () => {
 
         // Adding
         component.gridOptions.onInitNewRow({} as any);
-        component.gridOptions.onEditCanceled({ changes: [{ type: 'insert'}] } as any);
+        component.gridOptions.onEditCanceled({ changes: [{ type: 'insert' }] } as any);
+
+        expect(isButtonDisabled).toBeFalsy();
+      });
+
+      it('should re-enable the create button when a new row is saved', () => {
+        initializeComponent();
+
+        const createButton = queryCreateToolbarButton();
+        let isButtonDisabled;
+        createButton.disableItem$.subscribe((isDisabled) => {
+          isButtonDisabled = isDisabled;
+        });
+
+        // Adding
+        component.gridOptions.onInitNewRow({} as any);
+        component.gridOptions.onSaved({ changes: [{ type: 'insert' }] } as any);
 
         expect(isButtonDisabled).toBeFalsy();
       });
@@ -704,14 +696,14 @@ describe('ContentListItemsGridComponent', () => {
 
       it('should display a disabled tooltip when the user is creating a new item already', () => {
         const contentListGridFacade = TestBed.inject(ContentListGridFacade);
-        contentListGridFacade.selectedList$ = of({isSeeded: false} as ContentList);
+        contentListGridFacade.selectedList$ = of({ isSeeded: false } as ContentList);
 
         initializeComponent();
         component.gridOptions.onInitNewRow({} as any);
 
         let actualToolTipText;
         const createButton = queryCreateToolbarButton();
-        createButton.tooltipText$.subscribe(tooltipText => actualToolTipText = tooltipText);
+        createButton.tooltipText$.subscribe((tooltipText) => (actualToolTipText = tooltipText));
 
         expect(actualToolTipText).toEqual('listManagement.contentListsGrid.toolbar.creatingItemTooltip');
       });
@@ -727,7 +719,7 @@ describe('ContentListItemsGridComponent', () => {
     describe('New Row', () => {
       it('should add a new row when the create item button is clicked', () => {
         initializeComponent();
-        component.mepGrid = { dxGrid: { instance: { addRow: jest.fn() } } } as any;
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
         component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createContentListItem').itemClicked({});
 
         expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
@@ -754,7 +746,26 @@ describe('ContentListItemsGridComponent', () => {
 
         expect(newRowData).toEqual(defaultNewItem);
       });
+
+      it('should remove the new row when the selected list changes', () => {
+        const contentListGridFacade = TestBed.inject(ContentListGridFacade);
+        const listMock = {
+          id: '1234',
+        } as ContentList;
+        const listSubject = new BehaviorSubject(listMock);
+        contentListGridFacade.selectedList$ = listSubject.asObservable();
+
+        initializeComponent();
+        component.mepGrid.dxGrid = getMockDxDataGrid();
+
+        listMock.id = '234';
+        listSubject.next(listMock);
+
+        expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+      });
     });
+
+    describe('Toasts', () => {});
   });
 
   describe('Grid view', () => {
