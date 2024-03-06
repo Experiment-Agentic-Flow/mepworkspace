@@ -12,7 +12,6 @@ export interface IFittingTreeViewFacade {
   getTreeViewItems(): Observable<any>;
   updateSelectorForResult(): void;
   getLocalStorageUpdate(): BehaviorSubject<string>;
-  resetTreeViewResultInformation(): void;
 }
 
 export const FITTING_TREE_VIEW_FACADE_TOKEN = new InjectionToken<IFittingTreeViewFacade>(

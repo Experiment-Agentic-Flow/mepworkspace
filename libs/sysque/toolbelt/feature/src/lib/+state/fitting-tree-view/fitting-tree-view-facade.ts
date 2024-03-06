@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Inject, Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { IFittingTreeViewFacade } from '../../../../../data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
 import { Store } from '@ngrx/store';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -25,13 +25,6 @@ export class FittingTreeViewFacade implements IFittingTreeViewFacade {
 
   getResultInformationFromTreeViewFolder(validItems: FittingTreeView[]) {
     this.store.dispatch(GetResultInformationFromTreeViewFolder({ treeViewItems: validItems }));
-  }
-
-  resetTreeViewResultInformation(){
-    this.localStorageService.updateDispatchLocalStorage('resetResults', []);
-    this.store.subscribe(state => {
-      state.treeViewResultInformation = [];
-    })
   }
 
   updateTreeViewNodeOnExpansionChanged(itemData: any): Observable<any> {
