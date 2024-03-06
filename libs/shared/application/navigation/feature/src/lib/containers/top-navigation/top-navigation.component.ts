@@ -2,7 +2,7 @@ import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 
@@ -16,7 +16,6 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
 
   currentTopBarElements: TopBarElements;
   headerIcon: string;
-  isSidebarExpanded: boolean;
   userHome: string;
   defaultTopBarElements: TopBarElements = {
     isToggleAndTitleHidden: false,
@@ -46,10 +45,6 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
         this.currentTopBarElements = topBarElements ?? this.defaultTopBarElements;
       });
 
-    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
-      this.isSidebarExpanded = isSidebarExpanded;
-    });
-
     this.navigationFacade.homeRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe((homeRoute) => {
       this.userHome = homeRoute;
     });
@@ -57,8 +52,10 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     this.headerText$ = this.stateService.headerText$;
   }
 
-  toggleSidebar() {
-    this.navigationFacade.setIsSidebarExpanded(!this.isSidebarExpanded);
+  async toggleSidebar() {
+    const isSidebarExpanded = await firstValueFrom(this.navigationFacade.isSidebarExpanded$);
+
+    this.navigationFacade.setIsSidebarExpanded(!isSidebarExpanded);
   }
 
   goToHome() {

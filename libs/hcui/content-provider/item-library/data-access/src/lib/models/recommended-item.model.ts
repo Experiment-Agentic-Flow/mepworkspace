@@ -11,5 +11,6 @@ export class RecommendedItemViewModel {
   itemType: string;
   sizeString: string;
   measureType: ItemMeasureType;
+  estimateId: string;
   annotationGroupId: string;
 }

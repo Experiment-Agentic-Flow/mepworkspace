@@ -105,7 +105,7 @@ export class AssemblyMapperService {
   };
 
 
-  mapEstimateLineItemToAssembly(item: EstimateLineItem, content: EstimateLineItem[]): Assembly {
+  mapEstimateLineItemToAssembly(item: Partial<EstimateLineItem>, content: EstimateLineItem[]): Assembly {
     return {
       id: item.id,
       assemblyType: item.assemblyType,
