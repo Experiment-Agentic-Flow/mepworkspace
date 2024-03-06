@@ -17,31 +17,28 @@ export class DistributionboardNoofwaysComponent {
 
   noOfWays: Observable<number | undefined>;
   noOfWaysOption: Observable<NumberOptions | undefined>;
-  isValidNoOfWays: boolean;
 
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
-      this.isValidNoOfWays = true;
       this.noOfWays = distributionBoardFacade.noOfWays$!;
-      this.noOfWaysOption = distributionBoardFacade.noOfWaysOptions$;
+      this.noOfWaysOption = distributionBoardFacade.noOfWaysOptions$;      
   }
 
-  checkIfNoOfWaysValid(noofways: number, opts: NumberOptions): boolean {
-    this.isValidNoOfWays = noofways !== null && isNumberValid(noofways, opts, false);
-    return this.isValidNoOfWays;
+  checkIfNoOfWaysValid(noofways: number, numberOfWaysOptions: NumberOptions): boolean {
+    return isNumberValid(noofways, numberOfWaysOptions, false);
   }
 
-  onUpdateNoOfWays(ways : number): void {
-    if(this.isValidNoOfWays){
-      this.distributionBoardFacade.updateNoOfWays(ways);
+  onUpdateNoOfWays(noOfWays : number, numberOfWaysOptions: NumberOptions): void {
+    if(this.checkIfNoOfWaysValid(noOfWays, numberOfWaysOptions)){
+      this.distributionBoardFacade.updateNoOfWays(noOfWays);
     }
   }
 
-  checkApplyBtnStatus() : void {
-    this.distributionBoardFacade.updateApplyEnable(this.isValidNoOfWays);
+  checkApplyBtnStatus(noOfWays : number, numberOfWaysOptions: NumberOptions) : void { 
+      this.distributionBoardFacade.updateApplyEnable(this.checkIfNoOfWaysValid(noOfWays, numberOfWaysOptions));
   }
 
-  getNoOfWaysError(propertyName: string, ways: number, numberOptions: NumberOptions): string {
-    if(!this.isValidNoOfWays && !Number.isInteger(ways)){
+  getNoOfWaysError(propertyName: string, noOfWays: number, numberOptions: NumberOptions): string {
+    if(!Number.isInteger(noOfWays)){
       return numberValidationError(propertyName, false, 'number', numberOptions);
     }
     else{
