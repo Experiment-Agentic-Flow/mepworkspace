@@ -1,3 +1,7 @@
+import { AssemblyTakeoffPanelComponent } from './../../../../../assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
+import { CustomItemsTakeoffPanelComponent } from './../../../../../custom-items/feature/src/lib/components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
+import { LibraryTakeoffPanelComponent } from './../../../../../library/feature/src/lib/components/library-takeoff-panel/library-takeoff-panel.component';
+import { TakeoffSearchComponent } from './../../../../../core/feature/src/lib/components/takeoff-search/takeoff-search.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RecommendedTakeoffSearchComponent } from './recommended-takeoff-search.component';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-services/state.service';
@@ -32,9 +36,13 @@ describe('RecommendedTakeoffSearchComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         RecommendedTakeoffSearchComponent,
+        MockComponent(TakeoffSearchComponent),
+        MockComponent(LibraryTakeoffPanelComponent),
+        MockComponent(AssemblyTakeoffPanelComponent),
+        MockComponent(CustomItemsTakeoffPanelComponent),
       ],
       providers: [
-        // provideMockStore({}),
+        provideMockStore({}),
         { provide: TakeoffRecommendedFeatureStateServiceInterface, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
@@ -79,11 +87,13 @@ describe('RecommendedTakeoffSearchComponent', () => {
       component = fixture.componentInstance;
       component.showLibraryTakeoffPanel = true;
       component.showAssemblyTakeoffPanel = true;
+      component.showCustomTakeoffPanel = true;
       fixture.detectChanges();
       takeOffFinishedSubject.next();
 
       expect(component.showLibraryTakeoffPanel).toEqual(false);
       expect(component.showAssemblyTakeoffPanel).toEqual(false);
+      expect(component.showCustomTakeoffPanel).toEqual(false);
     });
   });
 
@@ -99,6 +109,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
       jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
       component.showLibraryTakeoffPanel = false;
       component.showAssemblyTakeoffPanel = true;
+      component.showCustomTakeoffPanel = false;
 
       component.onTakeoffClicked({
         item: { itemId: '1', catalog: Catalog.TopazComponent, annotationGroupId: 'AN_123' }
@@ -122,6 +133,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
       jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
       component.showLibraryTakeoffPanel = true;
       component.showAssemblyTakeoffPanel = false;
+      component.showCustomTakeoffPanel = false;
 
       component.onTakeoffClicked({
         item: { itemId: '1', catalog: Catalog.EstimateAssembly, annotationGroupId: 'AN_123' }
@@ -129,6 +141,28 @@ describe('RecommendedTakeoffSearchComponent', () => {
 
       expect(component.showLibraryTakeoffPanel).toEqual(false);
       expect(component.showAssemblyTakeoffPanel).toEqual(true);
+      expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.TopazComponent, '1', { id: 'AN_123' });
+      expect(mockStateService.setCurrentAnnotationGroup).toHaveBeenCalledWith({ id: 'AN_123' });
+    });
+
+    it(`should show the custom takeoff panel, close any other open panels, set the current annotation group
+      and emit the takeoffRecommendedCustomItem action when the item selected is an estimate item`, () => {
+      const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
+      const customItemsTakeoffSearchFacade = TestBed.inject(CustomItemsTakeoffSearchFacade);
+      jest.spyOn(customItemsTakeoffSearchFacade, 'takeoffRecommendedCustomItem');
+      const mockAnnotationGroups = [{ id: 'AN_123' }];
+
+      mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
+      jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
+      component.showLibraryTakeoffPanel = false;
+      component.showAssemblyTakeoffPanel = false;
+      component.showCustomTakeoffPanel = true;
+
+      component.onTakeoffClicked({
+        item: { itemId: '1', catalog: Catalog.Custom, annotationGroupId: 'AN_123' }
+      });
+
+      expect(component.showCustomTakeoffPanel).toEqual(true);
       expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.TopazComponent, '1', { id: 'AN_123' });
       expect(mockStateService.setCurrentAnnotationGroup).toHaveBeenCalledWith({ id: 'AN_123' });
     });
@@ -148,6 +182,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
         jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
         component.showLibraryTakeoffPanel = true;
         component.showAssemblyTakeoffPanel = false;
+        component.showCustomTakeoffPanel = false;
 
         component.onTakeoffClicked({
           item: { itemId: '1', catalog: catalog, annotationGroupId: 'AN_123' }
@@ -174,14 +209,29 @@ describe('RecommendedTakeoffSearchComponent', () => {
         jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
         component.showLibraryTakeoffPanel = true;
         component.showAssemblyTakeoffPanel = true;
+        component.showCustomTakeoffPanel = true;
+
 
         component.onTakeoffClicked({
           item: { itemId: '1', catalog: catalog, annotationGroupId: 'AN_123' }
         });
 
-        expect(component.showLibraryTakeoffPanel).toEqual(true);
-        expect(component.showAssemblyTakeoffPanel).toEqual(true);
+        expect(component.showLibraryTakeoffPanel).toEqual(false);
+        expect(component.showAssemblyTakeoffPanel).toEqual(false);
+        expect(component.showCustomTakeoffPanel).toEqual(false);
       });
+    });
+  });
+
+  describe('resetShowTakeoffPanel', () => {
+    it('should be called when takeoff is clicked', () => {
+      const resetShowTakeoffPanelSpy = jest.spyOn(component, 'resetShowTakeoffPanel');
+
+      component.onTakeoffClicked({
+        item: { itemId: '1', catalog: Catalog.TopazComponent, annotationGroupId: 'AN_123' }
+      });
+
+      expect(resetShowTakeoffPanelSpy).toHaveBeenCalled();
     });
   });
 
