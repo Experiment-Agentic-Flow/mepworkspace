@@ -12,7 +12,8 @@
           config.beginYourSearchTextMessage ||
           ('contentSearch.defaultComponents.searchResults.beginYourSearch.message' | transloco)
         "
-      ></mep-begin-your-search>
+        [image]="config.beginYourSearchImagePath"
+        ></mep-begin-your-search>
     </div>
   </div>
   <div id="nothingToSearchFor" [hidden]="!showNothingToSearchForImage || showBeginYourSearchImage || showSelectedItemHasNoResultsImage">
