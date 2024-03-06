@@ -1,49 +1,48 @@
 import { TestBed } from '@angular/core/testing';
-import { QuantityTakeoffFeatureStateService } from './quantity-takeoff-feature-state.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { MockService } from 'ng-mocks';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { EMPTY, of } from 'rxjs';
-import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { QuantityTakeoffFeatureStateService } from './quantity-takeoff-feature-state.service';
 
 describe('QuantityTakeoffFeatureStateService', () => {
-  let annotationsFacadeStub: AnnotationsFacade;
-  let mepAuthenticateFacadeStub: MepAuthenticateFacade;
-  let mepGridViewsFacadeStub: MepGridViewsFacade;
+  let annotationsFacade: AnnotationsFacade;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
+  let mepGridViewsFacade: MepGridViewsFacade;
+  let modelsFacade: ModelsFacade;
 
   beforeEach(() => {
-    annotationsFacadeStub = MockService(AnnotationsFacade);
-    annotationsFacadeStub.isAnnotationGroupDeleted$ = EMPTY;
-    annotationsFacadeStub.isAnnotationGroupError$ = EMPTY;
-    annotationsFacadeStub.annotationsSaved$ = EMPTY;
-    spyOnAllFunctions(annotationsFacadeStub);
+    annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade.isAnnotationGroupDeleted$ = EMPTY;
+    annotationsFacade.isAnnotationGroupError$ = EMPTY;
+    annotationsFacade.annotationsSaved$ = EMPTY;
+    spyOnAllFunctions(annotationsFacade);
 
-    mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
+    mepGridViewsFacade = MockService(MepGridViewsFacade, {
       views$: EMPTY,
       selectedView$: EMPTY,
       createdView$: EMPTY,
       isGridViewUpdated$: EMPTY,
       isApplicationSettingsGroupExists$: EMPTY,
     });
-    spyOnAllFunctions(mepGridViewsFacadeStub);
+    spyOnAllFunctions(mepGridViewsFacade);
 
-    mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       userId$: EMPTY,
     });
+
+    modelsFacade = MockService(ModelsFacade);
 
     TestBed.configureTestingModule({
       providers: [
         QuantityTakeoffFeatureStateService,
-        { provide: AnnotationsFacade, useValue: annotationsFacadeStub },
-        {
-          provide: MepAuthenticateFacade,
-          useFactory: () => mepAuthenticateFacadeStub,
-        },
-        {
-          provide: MepGridViewsFacade,
-          useFactory: () => mepGridViewsFacadeStub,
-        },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
+        { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
+        { provide: ModelsFacade, useValue: modelsFacade },
       ],
     });
   });
@@ -58,7 +57,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.loadAnnotationsForDrawing('1');
 
-    expect(annotationsFacadeStub.loadAnnotationsForDrawing).toHaveBeenCalledWith('1');
+    expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('1');
   });
 
   it('should toggle Create View Dialog', () => {
@@ -66,11 +65,11 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.showCreateViewDialog(true);
 
-    expect(mepGridViewsFacadeStub.showCreateViewDialog).toHaveBeenCalledWith(true);
+    expect(mepGridViewsFacade.showCreateViewDialog).toHaveBeenCalledWith(true);
   });
 
   it('should set userId$ with the userId$ from MepAuthenticateFacade', () => {
-    mepAuthenticateFacadeStub.userId$ = of('userId');
+    mepAuthenticateFacade.userId$ = of('userId');
 
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     let result = '';
@@ -119,7 +118,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.saveAnnotationGroups(annotationGroups);
 
-    expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
+    expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
   });
 
   it('should delete a list of annotation groups by quantity takeoff item id', () => {
@@ -128,11 +127,11 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.deleteAnnotationGroupsByQuantityTakeoffIds([quantityTakeoffId]);
 
-    expect(annotationsFacadeStub.deleteAnnotationGroupsByItemIds).toHaveBeenCalledWith([quantityTakeoffId]);
+    expect(annotationsFacade.deleteAnnotationGroupsByItemIds).toHaveBeenCalledWith([quantityTakeoffId]);
   });
 
   it('should set isAnnotationGroupDeleted$ from AnnotationsFacade', () => {
-    annotationsFacadeStub.isAnnotationGroupDeleted$ = of(true);
+    annotationsFacade.isAnnotationGroupDeleted$ = of(true);
 
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     let result = false;
@@ -142,7 +141,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
   });
 
   it('should set isAnnotationGroupDeletionFailed$ from AnnotationsFacade', () => {
-    annotationsFacadeStub.isAnnotationGroupError$ = of(true);
+    annotationsFacade.isAnnotationGroupError$ = of(true);
 
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     let result = false;
@@ -158,7 +157,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       replacedAnnotationGroups: [],
       correlationId: '1',
     };
-    annotationsFacadeStub.annotationsSaved$ = of(annotationsSaved);
+    annotationsFacade.annotationsSaved$ = of(annotationsSaved);
 
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     let result = {};
@@ -174,7 +173,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.getAllMepGridViews();
 
-    expect(mepGridViewsFacadeStub.getAllMepGridViews).toHaveBeenCalledWith(viewSettingsGroupKey);
+    expect(mepGridViewsFacade.getAllMepGridViews).toHaveBeenCalledWith(viewSettingsGroupKey);
   });
 
   it('should save Mep Grid View', () => {
@@ -185,7 +184,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.saveMepGridView(view);
 
-    expect(mepGridViewsFacadeStub.saveMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, view);
+    expect(mepGridViewsFacade.saveMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, view);
   });
 
   it('should update Mep Grid View', () => {
@@ -195,7 +194,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.updateMepGridView('1', '', '');
 
-    expect(mepGridViewsFacadeStub.updateMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, '1', '', '');
+    expect(mepGridViewsFacade.updateMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, '1', '', '');
   });
 
   it('should set Selected View', () => {
@@ -204,7 +203,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.setSelectedView(view);
 
-    expect(mepGridViewsFacadeStub.setSelectedView).toHaveBeenCalledWith(view);
+    expect(mepGridViewsFacade.setSelectedView).toHaveBeenCalledWith(view);
   });
 
   it('should check Application Settings whether the Group Exists', () => {
@@ -214,7 +213,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.checkApplicationSettingsGroupExists();
 
-    expect(mepGridViewsFacadeStub.checkApplicationSettingsGroupExists).toHaveBeenCalledWith(viewSettingsGroupKey);
+    expect(mepGridViewsFacade.checkApplicationSettingsGroupExists).toHaveBeenCalledWith(viewSettingsGroupKey);
   });
 
   it('should set Is Grid Updated Flag', () => {
@@ -222,7 +221,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     service.setIsGridUpdated(true);
 
-    expect(mepGridViewsFacadeStub.setIsGridUpdated).toHaveBeenCalledWith(true);
+    expect(mepGridViewsFacade.setIsGridUpdated).toHaveBeenCalledWith(true);
   });
 
   it('should get All Document Names', () => {
