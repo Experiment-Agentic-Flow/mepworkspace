@@ -9,6 +9,7 @@ using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using sxui_e2e.TestData.BOMData;
 using TechTalk.SpecFlow;
 
 namespace sxui_e2e.Helper
@@ -17,6 +18,8 @@ namespace sxui_e2e.Helper
   {
     private BOMCreation _bOMCreation;
     private BOMDetailPage _bOMDetailPage;
+    private BomLine _bomLine;
+    private List<BomLine> _bomLines;
     private BOMListPage _bOMListPage;
     private NavigationPanelPage _navigationPanelPage;
     private ProjectDetailsPage _projectDetailPage;
@@ -29,7 +32,7 @@ namespace sxui_e2e.Helper
 
     public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailsPage projectDetailPage, ScenarioContext scenarioContext,
             Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage,
-            WebDriverManager webDriverManager, ProjectHelper projectHelper, Toast toast)
+            WebDriverManager webDriverManager, ProjectHelper projectHelper, Toast toast, BomLine bomLine)
     {
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
       _bOMDetailPage = bOMDetailPage;
@@ -42,6 +45,7 @@ namespace sxui_e2e.Helper
       _webDriverManager = webDriverManager;
       _projectHelper = projectHelper;
       _toast = toast;
+      _bomLine = bomLine;
     }
 
     public void ClickMyBOMsLink()
@@ -129,9 +133,16 @@ namespace sxui_e2e.Helper
     public void SelectItemsOpenCopyBOMItemsModal()
     {
       _bOMDetailPage.WaitUntilManufacturerVisible();
-      _bOMDetailPage.ClickCheckbox(1);
-      _bOMDetailPage.ClickCheckbox(2);
-      _bOMDetailPage.ClickCheckbox(3);
+
+      for (int i = 1; i < 4; i++)
+      {
+        _bOMDetailPage.ClickCheckbox(i);
+        _bomLine.Manufacturer = _bOMDetailPage.ReturnManufacturerName(i);
+        _bomLine.CatalogNumber = _bOMDetailPage.ReturnCatalogNumber(i);
+        _bomLine.ItemDecscription = _bOMDetailPage.ReturnItemDescription(i);
+        _bomLines.Add(_bomLine);
+      }
+
       _bOMDetailPage.ClickKebabMenu();
       _bOMDetailPage.ClickCopyItemsToAnotherBomButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

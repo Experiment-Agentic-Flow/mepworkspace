@@ -236,6 +236,7 @@ namespace sxui_e2e.Steps
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bomDetailPage.WaitUntilToastVisible();
       _bomDetailPage.WaitUntilToastInvisible();
+      _bomHelper.SelectAllItemsInBOM();
     }
 
     [When(@"the user creates a BOM from the BOM List page")]
