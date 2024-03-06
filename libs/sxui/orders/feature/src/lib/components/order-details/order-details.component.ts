@@ -603,7 +603,7 @@ export class OrderDetailsComponent implements OnInit {
     const selectedTab = !isOrderDeliveryFormValid && isOrderDetailFormValid ? 1 : 0;
     const modusTabs = this.document.querySelector('modus-tabs')?.shadowRoot?.querySelector('.modus-tabs');
     (modusTabs?.children.item(selectedTab) as any)?.click();
-    this.tabs[selectedTab === 0 ? 1 : 0].active = false;
+    this.tabs.forEach(x => x.active = false);
     this.tabs[selectedTab].active = true;
   }
 
