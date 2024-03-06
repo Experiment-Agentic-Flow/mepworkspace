@@ -7,7 +7,7 @@
   [hideOnOutsideClick]="hideOnOutsideClick"
   (onHiding)="closeWindow()"  
 >
-  <div class="content-container">
+  <div class="content-container" >
     <div class="specification-name-container">
       <input type="text" [(ngModel)]="specificationName" placeholder="Name" class="specification-name-input" pattern="[a-zA-Z].*" (input)="onUserInputChanged()"/>
     </div>

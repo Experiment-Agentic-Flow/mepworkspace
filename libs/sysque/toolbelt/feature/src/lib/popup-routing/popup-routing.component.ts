@@ -47,17 +47,16 @@ export class PopupRoutingComponent implements OnInit {
     }
   }
 
-
-showSysquePopup(dialogName: string) {
-  const itemName = this.getItemNameBasedOnActionName(dialogName);
-  if(!itemName){return;}
-  let sysquePopupConfig = new SysquePopupConfig();
-  let dialog = createDialog(sysquePopupConfig, itemName);
-  if (dialog === null) {
-    return;
+  showSysquePopup(dialogName: string) {
+    const itemName = this.getItemNameBasedOnActionName(dialogName);
+    if(!itemName){return;}
+    let sysquePopupConfig = new SysquePopupConfig();
+    let dialog = createDialog(sysquePopupConfig, itemName);
+    if (dialog === null) {
+      return;
+    }
+    sysquePopupConfig && this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
   }
-  sysquePopupConfig && this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
-}
 
   getItemNameBasedOnActionName(actionName: string) {
     if (dialogMap.has(actionName)) {

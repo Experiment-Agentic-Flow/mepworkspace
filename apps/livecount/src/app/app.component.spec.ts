@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -9,19 +11,17 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { storeStub } from 'apps/livecount/stubs/angularStubs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { environment } from '../environments/environment';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
-import { environment } from '../environments/environment';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -61,6 +61,8 @@ describe('AppComponent', () => {
     navigationFacade = MockService(NavigationFacade, {
       menuType$: EMPTY,
       isMenuTypeLoaded$: EMPTY,
+      isSidebarExpandedOverride$: EMPTY,
+      isSidebarExpanded$: EMPTY,
     });
     spyOnAllFunctions(navigationFacade);
 
@@ -119,6 +121,12 @@ describe('AppComponent', () => {
 
   it('should create the app', () => {
     expect(createComponent()).toBeTruthy();
+  });
+
+  it('should set state of sidebar', () => {
+    navigationFacade.isSidebarExpandedOverride$ = of(true);
+    createComponent();
+    expect(navigationFacade.setIsSidebarExpanded).toHaveBeenCalledWith(true);
   });
 
   it(`should have as title 'livecount'`, () => {
@@ -355,7 +363,7 @@ describe('AppComponent', () => {
         },
       ]);
     });
-    
+
     it('it should set locale based on application settings region', () => {
       const fixture = TestBed.createComponent(AppComponent);
 
