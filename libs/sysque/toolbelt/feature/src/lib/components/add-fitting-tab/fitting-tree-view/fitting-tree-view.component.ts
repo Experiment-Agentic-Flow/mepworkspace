@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 import { Subscription } from 'rxjs';
 import {
@@ -22,10 +22,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
   dataSource: FittingTreeView[] = [];
   subscription: Subscription;
 
-  constructor(
-    @Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade,
-    private cdr: ChangeDetectorRef
-  ) {}
+  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
 
   ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
@@ -34,7 +31,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
 
     this.fittingTreeViewFacade.getLocalStorageUpdate().subscribe((key) => {
       if (key === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
-        this.treeView.instance.unselectAll();
+        this.treeView.instance.collapseAll();
       }
     });
   }
@@ -64,7 +61,6 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
     }
     localStorage.setItem('selectorForResult', 'treeView');
-    this.cdr.detectChanges();
   }
 
   onItemClick(e: any) {
