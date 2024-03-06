@@ -26,7 +26,7 @@ describe('CategoryScopeFacade', () => {
       downloadFitting: jest.fn(),
       setRemoveDefaultFitting: jest.fn(),
       enableDisableFitting: jest.fn(),
-   
+      deleteFitting: jest.fn(),
       messageHandler: {
         sendRequest: jest.fn(),
       },
@@ -383,6 +383,18 @@ describe('CategoryScopeFacade', () => {
     facade.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
 
     expect(backendServiceMock.setRemoveDefaultFitting).toHaveBeenCalled();
+  });
+
+  it('should call backendService.deleteFitting when deleteFitting is called', () => {
+    const itemName: string = 'name';
+    const menuItemFitting: MenuItemsFittingsConfig = {
+      selectedSystem: 'system',
+      selectedCategory: 'category'
+    };
+
+    facade.deleteFitting(menuItemFitting, itemName);
+
+    expect(backendServiceMock.deleteFitting).toHaveBeenCalled();
   });
 
   it('should send request in backend service when getFittings is called', () => {

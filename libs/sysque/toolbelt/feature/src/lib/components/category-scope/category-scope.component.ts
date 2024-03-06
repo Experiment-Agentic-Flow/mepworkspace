@@ -14,6 +14,7 @@ import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/feature/src/lib/mo
 import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
+import { DeleteFittingReturnCode } from '../../models/delete-fitting-return-code';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -44,7 +45,10 @@ export class CategoryScopeComponent {
   downloadProgress = 10;
   dialogTitle = '';
   dialogBody = '';
-  borderColor = '';
+  buttonOkOrYes = '';
+  isButtonNoDisabled = true;
+  rightClickOption = '';
+  itemName = '';
   dockedState = new SysqueElectricalState();
   targetWidth: number = window.innerWidth - 300;
   targetHeight: number;
@@ -121,9 +125,6 @@ export class CategoryScopeComponent {
   }
 
   onContextMenuItemClick($event, item: Item, i: number) {
-    if (this.key === 'src') {
-      this.categoryFacade.getLocalStorageUpdateForManageDest();
-    }
     switch ($event.itemData.text.toLowerCase()) {
       case GlobalConstants.DownloadLatestFitting: {
         this.downloadFittingLogic(item, i);
@@ -132,19 +133,30 @@ export class CategoryScopeComponent {
       case GlobalConstants.SetAsDefault:
       case GlobalConstants.RemoveDefault: {
         this.setRemoveDefaultLogic($event, item, i);
+        this.updateManageDest();
         break;
       }
       case GlobalConstants.Enable:
       case GlobalConstants.Disable: {
         this.enableDisableFittingLogic($event, item, i);
+        this.updateManageDest();
         break;
       }
-      case GlobalConstants.Copy:
-        {
-          this.setStyle(GlobalConstants.Copy, item);
-          this.copiedItemListChanged.emit(item);
-        }
+      case GlobalConstants.Copy: {
+        this.setStyle(GlobalConstants.Copy, item);
+        this.copiedItemListChanged.emit(item);
         break;
+      }
+      case  GlobalConstants.Delete: {
+        this.deleteFittingLogic(item.name);
+        break;
+      }
+    }
+  }
+
+  updateManageDest(){
+    if (this.key === 'src') {
+      this.categoryFacade.getLocalStorageUpdateForManageDest();
     }
   }
 
@@ -170,6 +182,165 @@ export class CategoryScopeComponent {
       });
     }, 1500);
   }
+
+  setDialogProperties(itemDescription: string) {
+    this.isLoading = true;
+    this.loadingMessage = itemDescription;
+    this.showClose = false;
+    this.alertType = AlertType.Info;
+    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemDescription;
+  }
+
+  updateTootltip(itemDescription: string, i: number) {
+    this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
+    for (let index = 0; index < this.fittings.length; index++) {
+      if (this.fittings[index].description === itemDescription) {
+        this.fittingsList[i] = this.fittings[index];
+        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+      }
+    }
+  }
+
+  setErrorDialogMessages() {
+    this.dialogTitle = GlobalConstants.TitleForUnableToDownloadLatestFitting;
+    this.dialogBody = GlobalConstants.BodyForUnableToDownloadLatestFitting;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
+
+  //#endregion
+
+  //#region Set/Remove default & enable/disable logic
+
+  setRemoveDefaultLogic($event, item: Item, i: number) {
+    if (!item.name || !this.defaultCategory || !this.selectedSystem) {
+      this.caseErrorDefault();
+      return;
+    }
+    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
+      selectedCategory: this.defaultCategory,
+      selectedSystem: this.selectedSystem
+    };
+    const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
+    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(
+      item.name,
+      menuItemsFittingsConfig,
+      isDefault
+    );
+    switch (result) {
+      case FittingDefaultReturnCodes.SetAsDefault:
+      case FittingDefaultReturnCodes.RemoveAsDefault: {
+        this.casesSetOrRemoveDefault(item, i, isDefault);
+        break;
+      }
+      case FittingDefaultReturnCodes.NotAvailable: {
+        this.caseNotAvailableDefault(item.name);
+        break;
+      }
+      case FittingDefaultReturnCodes.NoSystemDef: {
+        this.caseNoSystemDefDefault();
+        break;
+      }
+      case FittingDefaultReturnCodes.Error: {
+        this.caseErrorDefault();
+        break;
+      }
+    }
+  }
+
+  casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean) {
+    item.isDefault = isDefault;
+    this.updateFittingsList();
+  }
+
+  updateFittingsList() {
+    this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
+    for (let index = 0; index < this.fittingsList.length; index++) {
+      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index]);
+    }
+  }
+
+  caseNotAvailableDefault(itemName: string) {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
+    this.dialogBody = itemName + GlobalConstants.BodyForUnavailableDefaultPosition;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
+
+  caseNoSystemDefDefault() {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
+    this.dialogBody = GlobalConstants.BodyForNoSystemDef;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
+
+  caseErrorDefault() {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
+    this.dialogBody = GlobalConstants.BodyForErrorDefaultPosition;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
+
+  //#endregion
+
+  //#region Enable/Disable logic
+
+  enableDisableFittingLogic($event, item: Item, i: number) {
+    if (!item.name || !this.defaultCategory || !this.selectedSystem) {
+      this.caseErrorEnableDisable();
+      return;
+    }
+    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
+      selectedCategory: this.defaultCategory,
+      selectedSystem: this.selectedSystem
+    };
+    const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(
+      menuItemsFittingsConfig,
+      item.name
+    );
+    switch (result) {
+      case FittingEnableDisableReturnCodes.Enable:
+      case FittingEnableDisableReturnCodes.Disable: {
+        this.casesEnableOrDisable();
+        break;
+      }
+      case FittingEnableDisableReturnCodes.NoSystemDef: {
+        this.caseNoSystemDefEnableDisable();
+        break;
+      }
+      case FittingEnableDisableReturnCodes.Error: {
+        this.caseErrorEnableDisable();
+        break;
+      }
+    }
+  }
+
+  casesEnableOrDisable() {
+    this.updateFittingsList();
+  }
+
+  caseNoSystemDefEnableDisable() {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
+    this.dialogBody = GlobalConstants.BodyForNoSystemDef;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
+
+  caseErrorEnableDisable() {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
+    this.dialogBody = GlobalConstants.BodyForErrorDisableEnablePosition;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
+
+  //#endregion
+
+  //#region Copy logic
 
   setStyle(value: string, item: Item) {
     this.copiedItemNameList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
@@ -217,155 +388,100 @@ export class CategoryScopeComponent {
     this.setImgStyle(img, divElement);
   }
 
-  setDialogProperties(itemDescription: string) {
-    this.isLoading = true;
-    this.loadingMessage = itemDescription;
-    this.showClose = false;
-    this.alertType = AlertType.Info;
-    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemDescription;
+  //#endregion
+
+  //#region Delete logic
+
+  deleteFittingLogic(itemName: string) {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
+    this.dialogBody = GlobalConstants.BodyForDeleteFitting;
+    this.buttonOkOrYes = 'YES';
+    this.isButtonNoDisabled = false;
+    this.rightClickOption = GlobalConstants.Delete;
+    this.itemName = itemName;
   }
 
-  updateTootltip(itemDescription: string, i: number) {
-    this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
-    for (let index = 0; index < this.fittings.length; index++) {
-      if (this.fittings[index].description === itemDescription) {
-        this.fittingsList[i] = this.fittings[index];
-        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[i]);
+  responsesOfDelete(response: DeleteFittingReturnCode){
+    switch (response) {
+      case DeleteFittingReturnCode.Success: {
+        this.updateFittingsList();
+        this.isError = false;
+        break;
+      }
+      case DeleteFittingReturnCode.NotAvailable: {
+        this.caseNotAvailableDelete();
+        break;
+      }
+      case DeleteFittingReturnCode.NoSystemDef: {
+        this.caseNoSystemDefDelete();
+        break;
+      }
+      case DeleteFittingReturnCode.Error: {
+        this.caseErrorDelete();
+        break;
       }
     }
   }
 
-  setErrorDialogMessages() {
-    this.dialogTitle = GlobalConstants.TitleForUnableToDownloadLatestFitting;
-    this.dialogBody = GlobalConstants.BodyForUnableToDownloadLatestFitting;
+  caseNotAvailableDelete() {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
+    this.dialogBody = GlobalConstants.BodyForUnableDelete + this.defaultCategory + ' is required.';
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
   }
 
-  //#endregion
+  caseNoSystemDefDelete() {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
+    this.dialogBody = GlobalConstants.BodyForNoSystemDef;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
 
-  //#region Set/Remove default & enable/disable logic
+  caseErrorDelete() {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
+    this.dialogBody = GlobalConstants.BodyForErrorDelete;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
 
-  setRemoveDefaultLogic($event, item: Item, i: number) {
-    if (!item.name || !this.defaultCategory || !this.selectedSystem) {
+  deleteFittingYes(){
+    if (!this.itemName || !this.defaultCategory || !this.selectedSystem) {
+      this.caseErrorDelete();
       return;
     }
     const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
       selectedCategory: this.defaultCategory,
       selectedSystem: this.selectedSystem
     };
-    const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(
-      item.name,
-      menuItemsFittingsConfig,
-      isDefault
-    );
-    switch (result) {
-      case FittingDefaultReturnCodes.SetAsDefault:
-      case FittingDefaultReturnCodes.RemoveAsDefault: {
-        this.casesSetOrRemoveDefault(item, i, isDefault);
-        break;
-      }
-      case FittingDefaultReturnCodes.NotAvailable: {
-        this.caseNotAvailable(item.name);
-        break;
-      }
-      case FittingDefaultReturnCodes.NoSystemDef: {
-        this.caseNoSystemDefDefault();
-        break;
-      }
-      case FittingDefaultReturnCodes.Error: {
-        this.caseErrorDefault();
-        break;
-      }
-    }
+    this.responsesOfDelete(this.categoryFacade.deleteFitting(menuItemsFittingsConfig, this.itemName));
+    this.updateManageDest();
+    this.rightClickOption = '';
   }
 
-  casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean) {
-    item.isDefault = isDefault;
-    this.updateFittingsList();
-  }
-
-  updateFittingsList() {
-    this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
-    for (let index = 0; index < this.fittingsList.length; index++) {
-      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index]);
-    }
-  }
-
-  caseNotAvailable(itemName: string) {
-    this.isError = true;
-    this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
-    this.dialogBody = itemName + GlobalConstants.BodyForUnavailableDefaultPosition;
-  }
-
-  caseNoSystemDefDefault() {
-    this.isError = true;
-    this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
-    this.dialogBody = GlobalConstants.BodyForNoSystemDef;
-  }
-
-  caseErrorDefault() {
-    this.isError = true;
-    this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
-    this.dialogBody = GlobalConstants.BodyForErrorDefaultPosition;
-  }
-
-  //#endregion
-
-  //#region Enable/Disable logic
-
-  enableDisableFittingLogic($event, item: Item, i: number) {
-    if (!item.name || !this.defaultCategory || !this.selectedSystem) {
-      return;
-    }
-    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
-      selectedCategory: this.defaultCategory,
-      selectedSystem: this.selectedSystem
-    };
-    const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(
-      menuItemsFittingsConfig,
-      item.name
-    );
-    switch (result) {
-      case FittingEnableDisableReturnCodes.Enable:
-      case FittingEnableDisableReturnCodes.Disable: {
-        this.casesEnableOrDisable();
-        break;
-      }
-      case FittingEnableDisableReturnCodes.NoSystemDef: {
-        this.caseNoSystemDefEnableDisable();
-        break;
-      }
-      case FittingEnableDisableReturnCodes.Error: {
-        this.caseErrorEnableDisable();
-        break;
-      }
-    }
-  }
-
-  casesEnableOrDisable() {
-    this.updateFittingsList();
-  }
-
-  caseNoSystemDefEnableDisable() {
-    this.isError = true;
-    this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
-    this.dialogBody = GlobalConstants.BodyForNoSystemDef;
-  }
-
-  caseErrorEnableDisable() {
-    this.isError = true;
-    this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
-    this.dialogBody = GlobalConstants.BodyForErrorDisableEnablePosition;
-  }
-
-  //#endregion
+  //#endregion 
 
   handleComplete(e) {
     alert('Completed');
   }
 
   onOkClick() {
+    if (this.buttonOkOrYes === 'OK') {
+      this.isError = false;
+      return;
+    }
+    if(this.rightClickOption === GlobalConstants.Delete) {
+      this.deleteFittingYes();
+    }
+    this.isButtonNoDisabled = true;
+  }
+
+  onNoClick() {
     this.isError = false;
+    this.isButtonNoDisabled = true;
   }
 
   onCategoryChanged(e: any) {

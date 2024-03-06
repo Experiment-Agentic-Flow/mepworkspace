@@ -231,6 +231,7 @@ export class GlobalConstants {
     public static DownloadFitting: string = 'DownloadFitting'
     public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
     public static EnableDisableFitting: string = 'EnableDisableFitting'
+    public static DeleteFitting: string = 'DeleteFitting'
     public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
     public static GetConfigurationLocation: string = 'GetConfigurationLocationPath'
     public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
@@ -277,6 +278,7 @@ export class GlobalConstants {
     public static Copy : string = 'copy';
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
+    public static Delete: string = 'delete';
 
     //keys for copy fittings
 
@@ -304,6 +306,11 @@ export class GlobalConstants {
     public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
     public static SuccessfullyApplied: string = 'Panel/Circuit Data successfully applied.';
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
+    public static TitleForDeleteFitting: string = 'Delete Fitting';
+    public static BodyForDeleteFitting: string = 'Are you sure you want to delete the selected fitting?';
+    public static BodyForUnableDelete: string = "Can't delete. At least one ";
+    public static BodyForSuccesDelete: string = "Fitting deleted successfully.";
+    public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
 }
 
 // map between routing and the dialog name
