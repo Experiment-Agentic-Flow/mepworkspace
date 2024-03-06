@@ -30,6 +30,7 @@ export class RecommendedItemsContentProvider implements ContentProvider {
                 gridOptions: createGridOptions({
                   columns: this.getGridColumns(),
                 }),
+                beginYourSearchImagePath: 'assets/images/no-recommended-items.svg',
                 beginYourSearchTextTitle: this.translocoService.translate(
                   `${featureScopeName}.recommendedItems.beginYourSearchTextTitle`
                 ),

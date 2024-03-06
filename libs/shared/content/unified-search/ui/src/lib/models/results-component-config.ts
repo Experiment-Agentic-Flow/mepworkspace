@@ -10,6 +10,8 @@ export interface ResultsComponentConfig {
    * Message text that will appear in the results panel before a search has taken place. This will revert to the default message if not set.
    **/
   beginYourSearchTextMessage?: string;
+  // Path of image that will appear in the results panel when user has not started any searching actions
+  beginYourSearchImagePath?: string;
 
   // Showing the nothingToSearchForImage is an optional feature of a search
   enableNothingToSearchForImage?: boolean;
