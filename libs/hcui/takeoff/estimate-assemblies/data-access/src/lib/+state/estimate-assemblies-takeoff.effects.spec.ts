@@ -147,7 +147,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
   describe('loadingRecommendedEstimateAssembly$', () => {
     it('should dispatch a contentLoadingForLinking action when recommended content has been selected for takeoff', () => {
       const estimateItem = {
-        source: Catalog.Custom,
+        catalog: Catalog.Custom,
         id: '1234',
       };
 
@@ -451,7 +451,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       effect.loadRecommendedEstimateAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      const selectedContent = {catalog: 'test-catalog', itemId: 'item-id', description: "Test Recommended Assembly"};
+      const selectedContent = {catalog: 'test-catalog', itemId: 'item-id', itemDescription: "Test Recommended Assembly"};
       actions$.next(
         EstimateAssembliesTakeoffActions.recommendedContentSelected( 
           { content: selectedContent as any, annotationGroup: <any>{id: '123', annotations: [{id: '12345'}, {id:'56789'}] } } 
