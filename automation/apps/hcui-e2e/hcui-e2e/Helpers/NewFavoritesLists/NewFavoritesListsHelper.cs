@@ -174,7 +174,6 @@ namespace hcui_e2e.Helpers.NewFavoritesLists
           _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
           _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
           _newFavoritesListsPage.WaitForCancelButtonToBeInvisible();
-          _newFavoritesListsPage.WaitForFavoritesListsToBeVisible();
           i--;
           numberOfFavoriteLists--;
         }

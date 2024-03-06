@@ -433,16 +433,39 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInGraphical()
+    public void CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInGraphical(bool isNewFavorites = false)
     {
       NavigateToAppropriateFavoritesPageAndAddItem(_lengthAndCountBasedAssembly, true);
-      CommonStepsToTakeoffALengthAndCountAssemblyInGraphical();
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      if (isNewFavorites)
+      {
+        _favoritesHelper.SearchForFavoritesInGraphical(indexForNewFavorites);
+      }
+      else
+      {
+        _favoritesHelper.SearchForFavoritesInGraphical();
+      }
+      TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullscreen()
+    public void CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullscreen(bool isNewFavorites = false)
     {
       NavigateToAppropriateFavoritesPageAndAddItem(_lengthAndCountBasedAssembly, true);
-      CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen();
+      CommonStepsTillTakeOffWithoutDrawings();
+
+      if (isNewFavorites)
+      {
+        _favoritesHelper.SearchForFavorites(indexForNewFavorites);
+      }
+      else
+      {
+        _favoritesHelper.SearchForFavorites();
+      }
+
+      Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
 
     public void CommonStepsToTakeoffACountBasedItemLibraryItemInFullscreen()
