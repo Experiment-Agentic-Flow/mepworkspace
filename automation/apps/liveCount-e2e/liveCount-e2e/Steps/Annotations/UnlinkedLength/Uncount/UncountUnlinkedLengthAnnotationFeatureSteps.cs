@@ -29,12 +29,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
     #region Length Data
 
     private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
-    private LengthData annotationPropertiesImperial3Segment = data[0];
+    private LengthData annotationPropertiesImperial3Segment = data[3];
     private LengthData annotationPropertiesImperialMetricUnlinkedUncountedPoint = data[36];
     private LengthData annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints = data[38];
     private LengthData annotationPropertiesImperialUnlinkedUncountedSegment = data[37];
     private LengthData annotationPropertiesMetric3Segment = data[5];
-    private LengthData annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints = data[38];
+    private LengthData annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints = data[40];
     private LengthData annotationPropertiesMetricUnlinkedUncountedSegment = data[39];
 
     #endregion Length Data

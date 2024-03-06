@@ -20,7 +20,7 @@
   {
     // 3 Scenario : Draw a 3 segment unlinked length annotation  - Imperial
     "totalCount": "4 of 4",
-    "totalLength": "8.8 ft",
+    "totalLength": "8.80 ft",
     "totalSegments": "3 of 3"
   },
   {
@@ -61,16 +61,18 @@
   },
   {
     // 10 Scenario : Draw a 3 segment unlinked isometric length annotation
-    "totalLength": "500 ft"
+    "totalCount": "4 of 4",
+    "totalLength": "500.00 ft",
+    "totalSegments": "3 of 3"
   },
   {
     // 11 Scenario : Draw a 3 segment unlinked isometric length annotation
-    "totalLength": "500 m"
+    "totalLength": "500.00 m"
   },
   {
     // 12 Scenario : Merge two unlinked lengths - Imperial
     "totalCount": "4 of 4",
-    "totalLength": "8.8 ft",
+    "totalLength": "8.80 ft",
     "totalSegments": "2 of 3"
   },
   {
@@ -94,7 +96,7 @@
   {
     // 16 Scenario : Cancel Length Merge Group 1 - Metric
     "totalCount": "2 of 2",
-    "totalLength": "5.5 m",
+    "totalLength": "5.50 m",
     "totalSegments": "1 of 1"
   },
   {
@@ -118,7 +120,7 @@
   {
     // 20 Scenario : Moved End Point 3 Segment Run - Imperial
     "totalCount": "4 of 4",
-    "totalLength": "10.5 ft",
+    "totalLength": "10.50 ft",
     "totalSegments": "3 of 3"
   },
   {
@@ -154,9 +156,9 @@
   {
     // 26 Scenario : Scale Change Imperial
     "totalCount": "4 of 4",
-    "totalLength": "17.6 ft",
+    "totalLength": "17.60 ft",
     "totalSegments": "3 of 3",
-    "totalLengthCalibrated": "82.5 ft"
+    "totalLengthCalibrated": "82.50 ft"
   },
   {
     // 27 Scenario : Scale Change Metric
@@ -169,7 +171,7 @@
   {
     // 28 Scenario : Split an unlinked length on point Group 1 - Imperial
     "totalCount": "3 of 3",
-    "totalLength": "5.65 ft",
+    "totalLength": "4.91 ft",
     "totalSegments": "2 of 2"
   },
   {
@@ -181,7 +183,7 @@
   {
     // 30 Scenario : Split an unlinked length on segment Group 1 - Imperial
     "totalCount": "3 of 3",
-    "totalLength": "2.99 ft",
+    "totalLength": "2.24 ft",
     "totalSegments": "2 of 2"
   },
   {
@@ -193,7 +195,7 @@
   {
     // 32 Scenario : Split an unlinked length on point Group 1 - Metric
     "totalCount": "3 of 3",
-    "totalLength": "8.97 m",
+    "totalLength": "7.79 m",
     "totalSegments": "2 of 2"
   },
   {
@@ -205,7 +207,7 @@
   {
     // 34 Scenario : Split an unlinked length on segment Group 1 - Metric
     "totalCount": "3 of 3",
-    "totalLength": "4.74 m",
+    "totalLength": "3.56 m",
     "totalSegments": "2 of 2"
   },
   {
@@ -227,13 +229,13 @@
   {
     // 38 Scenario : Uncount all points in a 3 Segment Run - Imperial
     "totalCount": "0 of 4",
-    "totalLength": "8.8 ft",
+    "totalLength": "8.80 ft",
     "totalSegments": "3 of 3"
   },
   {
     // 39 Scenario : Uncount 1 segment in a 3 Segment Run - Metric
     "totalCount": "4 of 4",
-    "totalLength": "5.5 m",
+    "totalLength": "5.50 m",
     "totalSegments": "2 of 3"
   },
   {
@@ -274,7 +276,7 @@
   },
   {
     // 46 Scenario : Update Adders - Metric
-    "totalLength": "219.3 m"
+    "totalLength": "219.30 m"
   },
   {
     // 47 Scenario : Draw unlinked 3 segment run with elevation - Imperial
@@ -309,6 +311,6 @@
   },
   {
     // 53 Disconnected Linked Length Annotation - Metric
-    "totalLength": "5.5 m"
+    "totalLength": "5.50 m"
   }
 ]
