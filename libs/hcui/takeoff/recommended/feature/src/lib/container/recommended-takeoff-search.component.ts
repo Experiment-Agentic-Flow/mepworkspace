@@ -6,6 +6,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { EstimateAssembliesTakeoffFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 
@@ -27,6 +28,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
     private stateService: TakeoffRecommendedFeatureStateServiceInterface,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private estimateAssemblyTakeoffFacade: EstimateAssembliesTakeoffFacade,
     private customItemsTakeoffSearchFacade: CustomItemsTakeoffSearchFacade,
   ) {}
 
@@ -51,6 +53,12 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
       this.resetShowTakeoffPanel();
 
       switch (catalog) {
+        case Catalog.EstimateAssembly:
+          this.showLibraryTakeoffPanel = false;
+          this.showAssemblyTakeoffPanel = true;
+          this.stateService.setCurrentAnnotationGroup(annotationGroup);
+          this.estimateAssemblyTakeoffFacade.takeoffRecommendedEstimateAssembly(selectedItem, annotationGroup);
+          break;
         case Catalog.Assemblies:
         case Catalog.AssemblyLibrary:
           this.showAssemblyTakeoffPanel = true;
@@ -63,6 +71,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
           this.customItemsTakeoffSearchFacade.takeoffRecommendedCustomItem(selectedItem, annotationGroup);
           break;
         case Catalog.TopazComponent:
+          this.showAssemblyTakeoffPanel = false;
           this.showLibraryTakeoffPanel = true;
           this.stateService.setCurrentAnnotationGroup(annotationGroup);
           this.libraryTakeoffFacade.takeoffRecommendedLibraryContent(catalog, itemId, annotationGroup);

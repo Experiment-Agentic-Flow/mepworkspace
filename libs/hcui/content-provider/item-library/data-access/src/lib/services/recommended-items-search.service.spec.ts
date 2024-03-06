@@ -100,7 +100,8 @@ describe('RecommendedItemsSearchService', () => {
           catalogNumber: "CAT_123",
           itemType: "test type",
           sizeString: "3x4x5",
-          measureType: ItemMeasureType.Count
+          estimateId: "123",
+          measureType: "count",
         },
       ]);
       expect(emittedResult).toEqual(
@@ -116,7 +117,8 @@ describe('RecommendedItemsSearchService', () => {
             itemType: "test type",
             sizeString: "3x4x5",
             annotationGroupId: "ag123456",
-            measureType: ItemMeasureType.Count
+            estimateId: "123",
+            measureType: ItemMeasureType.Count,
           }
         ]
       )
