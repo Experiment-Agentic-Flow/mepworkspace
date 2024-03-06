@@ -14,6 +14,7 @@ import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-c
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
+import { DeleteFittingReturnCode } from '../../models/delete-fitting-return-code';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -31,6 +32,7 @@ describe('CategoryScopeComponent', () => {
     enableDisableFitting: jest.fn().mockReturnValue(FittingEnableDisableReturnCodes.Enable),
     getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     updateLocalStorage: jest.fn().mockReturnValue([]),
+    deleteFitting: jest.fn().mockRejectedValue(DeleteFittingReturnCode.Success),
   };
 
   const fittingItem1: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',
@@ -384,14 +386,16 @@ describe('CategoryScopeComponent', () => {
     component.key = 'src';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+    const spy1 = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+    const spy2 = jest.spyOn(component, 'updateManageDest');
     jest.spyOn(component, 'setRemoveDefaultLogic');
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
 
     component.onContextMenuItemClick(event, fittingItem1, index);
 
     expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
-    expect(spy).toHaveBeenCalled();
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
   });
 
   it('should handle "remove default"', () => {
@@ -434,11 +438,11 @@ describe('CategoryScopeComponent', () => {
     jest
       .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
       .mockReturnValue(FittingDefaultReturnCodes.NotAvailable);
-    jest.spyOn(component, 'caseNotAvailable');
+    jest.spyOn(component, 'caseNotAvailableDefault');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
 
-    expect(component.caseNotAvailable).toHaveBeenCalled();
+    expect(component.caseNotAvailableDefault).toHaveBeenCalled();
   });
 
   it('should handle SetRemoveDefaultStatesReturnCodes.NoSystemDef', () => {
@@ -469,6 +473,112 @@ describe('CategoryScopeComponent', () => {
     expect(component.caseErrorDefault).toHaveBeenCalled();
   });
 
+  it('should handle "delete"', () => {
+    component.fittingsList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Delete } };
+    const index = 0;
+    jest.spyOn(component, 'deleteFittingLogic');
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(component.deleteFittingLogic).toHaveBeenCalled();
+  });
+
+  it('should show dialog for delete', () => {
+    const itemName: string = 'Test Name';
+
+    component.deleteFittingLogic(itemName);
+
+    expect(component.isError).toBeTruthy();
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForDeleteFitting);
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForDeleteFitting);
+    expect(component.buttonOkOrYes).toBe('YES');
+    expect(component.isButtonNoDisabled).toBeFalsy();
+    expect(component.rightClickOption).toBe(GlobalConstants.Delete);
+    expect(component.itemName).toBe(itemName);
+  });
+
+  it('should handle option YES for delete with parameters null', () => {
+    component.itemName = null;
+    component.selectedSystem = null;
+    component.defaultCategory = null;
+    jest.spyOn(component, 'caseErrorDelete'); 
+
+    component.deleteFittingYes();
+
+    expect(component.caseErrorDelete).toHaveBeenCalled();
+  });
+
+  it('should handle option YES for delete with parameters not null', () => {
+    component.itemName = "Test Name";
+    component.selectedSystem = "Test System";
+    component.defaultCategory = "Test Category";
+    component.rightClickOption = GlobalConstants.Delete;
+    jest.spyOn(component, 'responsesOfDelete'); 
+    const spy = jest.spyOn(component, 'updateManageDest');
+
+    component.deleteFittingYes();
+
+    expect(component.rightClickOption).toBe('');
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle DeleteFittingReturnCode.Success', () => {
+    component.isError = true;
+    component.buttonOkOrYes = 'YES';
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = "Test Name";
+    component.defaultCategory = "Test Category";
+    component.defaultCategory = "Test Category";
+    const spy = jest.spyOn(component, 'updateFittingsList');
+
+    component.responsesOfDelete(DeleteFittingReturnCode.Success);
+
+    expect(spy).toHaveBeenCalled();
+    expect(component.isError).toBeFalsy();
+  });
+
+  it('should handle DeleteFittingReturnCode.NotAvailable', () => {
+    component.buttonOkOrYes = 'YES';
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = "Test Name";
+    component.defaultCategory = "Test Category";
+    component.defaultCategory = "Test Category";
+    const spy = jest.spyOn(component, 'caseNotAvailableDelete');
+
+    component.responsesOfDelete(DeleteFittingReturnCode.NotAvailable);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle DeleteFittingReturnCode.NoSystemDef', () => {
+    component.buttonOkOrYes = 'YES';
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = "Test Name";
+    component.defaultCategory = "Test Category";
+    component.defaultCategory = "Test Category";
+    const spy = jest.spyOn(component, 'caseNoSystemDefDelete');
+
+    component.responsesOfDelete(DeleteFittingReturnCode.NoSystemDef);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle DeleteFittingReturnCode.Error', () => {
+    component.buttonOkOrYes = 'YES';
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = "Test Name";
+    component.defaultCategory = "Test Category";
+    component.defaultCategory = "Test Category";
+    const spy = jest.spyOn(component, 'caseErrorDelete');
+
+    component.responsesOfDelete(DeleteFittingReturnCode.Error);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should set isMenuUpdated to false when onDocumentRightClick is called', () => {
     const mockEvent = new MouseEvent('contextmenu');
 
@@ -477,10 +587,38 @@ describe('CategoryScopeComponent', () => {
     expect(component.isMenuUpdated).toBeFalsy();
   });
 
-  it('should set isError to false when onOKClick is called', () => {
+  it('should set isError to false when button is OK', () => {
+    component.buttonOkOrYes = 'OK';
     component.onOkClick();
 
     expect(component.isError).toBeFalsy();
+  });
+
+  it('should update manade dest if key is "src"', () => {
+    component.key = 'src';
+    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+
+    component.updateManageDest();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call deleteFittingYes when button is YES and option Delete', () => {
+    component.buttonOkOrYes = 'YES';
+    component.rightClickOption = GlobalConstants.Delete;
+    const spy = jest.spyOn(component, 'deleteFittingYes');
+
+    component.onOkClick();
+
+    expect(component.isButtonNoDisabled).toBeTruthy();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set isError to false and isButtonNoDisabled to true when onNoClick is clicked', () => {
+    component.onNoClick();
+
+    expect(component.isError).toBeFalsy();
+    expect(component.isButtonNoDisabled).toBeTruthy();
   });
 
   it('should set dialogTitle and dialogBody when setErrorDialogMessages is called', () => {
@@ -521,14 +659,16 @@ describe('CategoryScopeComponent', () => {
     component.key = 'src';
     const event = { itemData: { text: GlobalConstants.Enable } };
     const index = 0;
-    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+    const spy1 = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+    const spy2 = jest.spyOn(component, 'updateManageDest');
     jest.spyOn(component, 'enableDisableFittingLogic');
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
 
     component.onContextMenuItemClick(event, fittingItem1, index);
 
     expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
-    expect(spy).toHaveBeenCalled();
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
   });
 
   it('should handle "disable"', () => {
