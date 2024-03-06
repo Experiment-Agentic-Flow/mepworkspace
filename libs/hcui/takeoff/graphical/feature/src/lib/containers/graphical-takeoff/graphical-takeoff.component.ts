@@ -413,7 +413,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$)
       )
       .subscribe(([selectedDrawing, isTakeoffPanelOpen]) => {
-        this.activeDrawing = selectedDrawing;        
+        // const drawingChanged =
+        //   this.activeDrawing?.id !== selectedDrawing.id || this.activeDrawing?.scaleId !== selectedDrawing.scaleId;
+        this.activeDrawing = selectedDrawing;
+
+        // if (!drawingChanged) {
+        //   return;
+        // }
+
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
 
         if (isTakeoffPanelOpen) {
