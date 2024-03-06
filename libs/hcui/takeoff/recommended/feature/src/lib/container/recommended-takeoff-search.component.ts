@@ -54,7 +54,6 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
 
       switch (catalog) {
         case Catalog.EstimateAssembly:
-          this.showLibraryTakeoffPanel = false;
           this.showAssemblyTakeoffPanel = true;
           this.stateService.setCurrentAnnotationGroup(annotationGroup);
           this.estimateAssemblyTakeoffFacade.takeoffRecommendedEstimateAssembly(selectedItem, annotationGroup);
@@ -71,7 +70,6 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
           this.customItemsTakeoffSearchFacade.takeoffRecommendedCustomItem(selectedItem, annotationGroup);
           break;
         case Catalog.TopazComponent:
-          this.showAssemblyTakeoffPanel = false;
           this.showLibraryTakeoffPanel = true;
           this.stateService.setCurrentAnnotationGroup(annotationGroup);
           this.libraryTakeoffFacade.takeoffRecommendedLibraryContent(catalog, itemId, annotationGroup);
