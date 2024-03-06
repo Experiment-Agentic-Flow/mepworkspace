@@ -23,7 +23,7 @@ export class SystemManagerComponent implements OnInit {
 
   itemRendered(e) {
     e.itemData.index = e.itemIndex;
-    this.listDataSource.find((x) => x === e.itemData).index = e.itemIndex;
+    //this.listDataSource.find((x) => x === e.itemData).index = e.itemIndex;
     const dragIcon = e.itemElement.children[1];
     dragIcon.style.visibility = 'hidden';
     e.itemElement.onmouseenter = (x) => {
@@ -36,9 +36,5 @@ export class SystemManagerComponent implements OnInit {
       e.itemData.dragButtonVisible = false
 
     };
-  }
-
-  mouseOver(e) {
-    console.log('mouseover', e);
   }
 }
