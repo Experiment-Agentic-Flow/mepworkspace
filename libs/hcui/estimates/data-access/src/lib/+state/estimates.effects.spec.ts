@@ -566,7 +566,8 @@ describe('HcuiEstimatesEffects', () => {
           region: null,
           industry: null,
           contentLanguage: null,
-          isModelBased: false
+          isModelBased: false,
+          availableLaborUnits: null
         } as Estimate;
 
       const serviceSpy = spyOn(serviceStub, 'getEstimate').and.returnValue(of(expectedEstimate));
