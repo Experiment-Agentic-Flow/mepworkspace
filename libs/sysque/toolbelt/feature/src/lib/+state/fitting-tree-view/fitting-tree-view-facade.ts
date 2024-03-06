@@ -1,25 +1,41 @@
-import { Inject, Injectable } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { ChangeDetectorRef, Inject, Injectable } from '@angular/core';
 import { IFittingTreeViewFacade } from '../../../../../data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
 import { Store } from '@ngrx/store';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { GetResultInformationFromTreeViewFolder, UpdateTreeViewNodeOnExpansionChanged } from './fitting-tree-view-actions';
 import { selectTreeViewItems, selectUpdatedTreeViewItem } from './fitting-tree-view-selector';
-import {ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade  } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
+import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
+import { FittingTreeViewState } from './fitting-tree-view-reducer';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FittingTreeViewFacade implements IFittingTreeViewFacade {
-  constructor(private store: Store,  @Inject(ADD_FITTING_TAB_FACADE_TOKEN)  private addFittingTabFacade: IAddFittingTabFacade, public localStorageService: LocalStorageService) {}
+  constructor(
+    private store: Store<FittingTreeViewState>,
+    @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade,
+    public localStorageService: LocalStorageService
+  ) {}
 
-  GetResultInformationFromTreeViewFolder(validItems: FittingTreeView[]) {
+  getResultInformationFromTreeViewFolder(validItems: FittingTreeView[]) {
     this.store.dispatch(GetResultInformationFromTreeViewFolder({ treeViewItems: validItems }));
   }
 
+  resetTreeViewResultInformation(){
+    this.localStorageService.updateDispatchLocalStorage('resetResults', []);
+    this.store.subscribe(state => {
+      state.treeViewResultInformation = [];
+    })
+  }
+
   updateTreeViewNodeOnExpansionChanged(itemData: any): Observable<any> {
-   this.addFittingTabFacade.notifySelectorChange.next('treeView');
+    this.addFittingTabFacade.notifySelectorChange.next('treeView');
     this.store.dispatch(UpdateTreeViewNodeOnExpansionChanged({ treeViewItem: itemData }));
     return this.store.select(selectUpdatedTreeViewItem);
   }
@@ -28,11 +44,11 @@ export class FittingTreeViewFacade implements IFittingTreeViewFacade {
     return this.store.select(selectTreeViewItems);
   }
 
-  updateSelectorForResult(){
+  updateSelectorForResult() {
     this.addFittingTabFacade.notifySelectorChange.next('treeView');
   }
 
-  getLocalStorageUpdate():BehaviorSubject<string>{
-    return this.localStorageService.localStorageUpdate$
+  getLocalStorageUpdate(): BehaviorSubject<string> {
+    return this.localStorageService.localStorageUpdate$;
   }
 }
