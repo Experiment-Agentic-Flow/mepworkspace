@@ -5,7 +5,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
@@ -62,30 +62,31 @@ export class MenuEstimatesConfig {
       })
     );
 
-    const attachmentsLink$ = combineLatest([
-      this.projectsFacade.selectedProjectId$.pipe(take(1)),
-      this.license.featureDevEstimatesLandingPage$.pipe(take(1))
-    ]).pipe(map(([selectedProjectId, isEstimatesLandingPageEnabled]) => {
-      if(isEstimatesLandingPageEnabled) {
-        return [this.menuDefinition.attachments()];
-      }
-        
-      return !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
-    }));
+    const menuTypes$ = (menuType: 'attachments' | 'estimates') => this.projectsFacade.selectedProjectId$.pipe(
+      withLatestFrom(this.license.featureDevEstimatesLandingPage$),
+      map(([selectedProjectId, isEstimatesLandingPageEnabled]) => {
+        switch (menuType) {
+          case 'attachments':
+            if (isEstimatesLandingPageEnabled) {
+              return [this.menuDefinition.attachments()];
+            }
 
-    const estimatesLink$ = combineLatest([
-      this.projectsFacade.selectedProjectId$.pipe(take(1)),
-      this.license.featureDevEstimatesLandingPage$.pipe(take(1))
-    ]).pipe(map(([selectedProjectId, isEstimatesLandingPageEnabled]) => {
-      const estimatesMenu = this.menuDefinition.estimates();
-      estimatesMenu.link = `/${selectedProjectId}${estimatesMenu.link}`;
+            return !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
+          case 'estimates':
+            const estimatesMenu = this.menuDefinition.estimates();
+            estimatesMenu.link = `/${selectedProjectId}${estimatesMenu.link}`;
 
-      if(isEstimatesLandingPageEnabled) {
-        return (selectedProjectId === NO_PROJECT) ? [] : [estimatesMenu];
-      }
+            if (isEstimatesLandingPageEnabled) {
+              return (selectedProjectId === NO_PROJECT) ? [] : [estimatesMenu];
+            }
 
-      return [estimatesMenu];
-    }));
+            return [estimatesMenu];
+        }
+      }));
+
+    const attachmentsLink$ = menuTypes$('attachments');
+
+    const estimatesLink$ = menuTypes$('estimates');
 
     const projects = [this.menuDefinition.projects(), this.menuDefinition.separator()];
 
