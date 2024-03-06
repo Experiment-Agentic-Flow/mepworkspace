@@ -894,7 +894,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = annotationGroups$;
 
       const featureSnackbarConfig: FeatureSnackbarConfig = {
-        id: 'featureSnackbar',
+        id: 'automateTakeoff',
         type: 'snack-feature',
         okBtnText: 'automateTakeoff.toast.reviewBtn',
         icon: 'stars',
