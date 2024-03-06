@@ -28,7 +28,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       _waitHelper = waitHelper;
     }
 
-    public void AddItemsToAFavoritesList(string regionIndustry, EstimateLineItemData searchItem)
+    public void AddItemToAFavoritesList(string regionIndustry, EstimateLineItemData searchItem)
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
       _addItemsPage.EnterItemSearchText(searchItem.SearchString);
@@ -379,21 +379,21 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       }
     }
 
-    public void SearchForFavorites()
+    public void SearchForFavorites(int index = 0)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickFavoritesLink();
       _waitHelper.WaitUntilUrlContains("estimate-takeoff/favorite/favorite-takeoff");
-      _contentSearchPage.ClickFavoritesFirstItem();
+      _contentSearchPage.ClickFavoritesFirstItem(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void SearchForFavoritesInGraphical()
+    public void SearchForFavoritesInGraphical(int index = 0)
     {
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.ClickFavoritesLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _contentSearchPage.ClickFavoritesFirstItem();
+      _contentSearchPage.ClickFavoritesFirstItem(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
@@ -427,7 +427,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       _addItemsPage.MoveToContentSourcesDropdownArrow();
       _addItemsPage.ClickContentSourcesDropdownArrow();
       _addItemsPage.WaitForContentSearchInputToBeClickable();
-      _addItemsPage.SelectContentSource(searchItem.ItemSource);
+      _addItemsPage.SelectContentSource(searchItem.Source);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
