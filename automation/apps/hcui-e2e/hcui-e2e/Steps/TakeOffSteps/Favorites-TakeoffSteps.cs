@@ -76,7 +76,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator takeoff a length and count based Assembly from Favorites in Full screen Takeoff")]
     public void WhenTheEstimatorTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullScreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullscreen();
+      _commonHelper.CommonStepsToTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullscreen(true);
     }
 
     [Then(@"the length and count based Assembly is displayed in the audit trail")]
