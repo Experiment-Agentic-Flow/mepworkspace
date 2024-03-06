@@ -54,7 +54,6 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
-  contractorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.stage.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.stage.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
@@ -62,7 +61,6 @@ export const environment: IEnvironment = {
     drawingCompareFeaturePercent: 40,
   },
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
-  profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   favoriteURI: 'https://stg-services.trimbleplatform.ninja/inventories/favorite',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',

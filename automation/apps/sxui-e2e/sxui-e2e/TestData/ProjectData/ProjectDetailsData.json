@@ -3,10 +3,10 @@
     "NumberOfBomsAfterDelete": "0"
   },
   {
-    "Supplier": "",
+    "Supplier": "SX - Test Distributor - Manual",
     "Type": "Quote",
     "BomName": "Verify Quote on Project Detail Page",
-    "RequiredByDate": "12/31/0001",
+    "RequiredByDate": "10/31/2026",
     "TotalCost": "6,281",
     "TotalQuantity": "2,852"
   }

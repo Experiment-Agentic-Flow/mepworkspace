@@ -95,7 +95,8 @@
   },
   "industry": {
     "mechanical": "Mechanical",
-    "electrical": "Electrical"
+    "electrical": "Electrical",
+    "hvac": "HVAC"
   },
   "projectPlaceholder": "Select Project",
   "selectProject": "Select Project",
