@@ -17,12 +17,12 @@ export interface ICategoryScopeFacade {
     downloadFitting(itemId: string): boolean;
     getFittings(systemName: string, categoryName: string): Item[];
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];
-    setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes;
+    setRemoveDefaultFitting(menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes;
     getLocalStorageUpdateForManageDest(): void;
-    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes;
+    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig): FittingEnableDisableReturnCodes;
     updateLocalStorage(key:string,value:any): void;
     getLocalStorageUpdateForCopiedItems(): string[];
-    deleteFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): DeleteFittingReturnCode;
+    deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteFittingReturnCode;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

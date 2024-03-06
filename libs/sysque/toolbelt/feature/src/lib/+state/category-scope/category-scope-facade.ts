@@ -47,23 +47,23 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         return new TooltipItemInfo().getTooltipItemInfo(fittingItem);
     }
 
-    setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes{
-        return this.backendService.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+    setRemoveDefaultFitting(menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes{
+        return this.backendService.setRemoveDefaultFitting(menuItemFitting, isDefault);
     }
 
     getLocalStorageUpdateForManageDest(): void {
         this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
     }
 
-    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes{
-        return this.backendService.enableDisableFitting(menuItemFitting, itemName);
+    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig): FittingEnableDisableReturnCodes{
+        return this.backendService.enableDisableFitting(menuItemFitting);
     }
 
     getLocalStorageUpdateForCopiedItems(): string[] {
        return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
     }
 
-    deleteFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): DeleteFittingReturnCode{
-        return this.backendService.deleteFitting(menuItemFitting, itemName);
+    deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteFittingReturnCode{
+        return this.backendService.deleteFitting(menuItemFitting);
     }
 }

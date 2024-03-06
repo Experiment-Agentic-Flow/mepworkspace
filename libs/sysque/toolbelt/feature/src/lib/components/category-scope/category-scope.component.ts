@@ -219,14 +219,11 @@ export class CategoryScopeComponent {
     }
     const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
       selectedCategory: this.defaultCategory,
-      selectedSystem: this.selectedSystem
+      selectedSystem: this.selectedSystem,
+      selectedItem: item.name
     };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(
-      item.name,
-      menuItemsFittingsConfig,
-      isDefault
-    );
+    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(menuItemsFittingsConfig, isDefault);
     switch (result) {
       case FittingDefaultReturnCodes.SetAsDefault:
       case FittingDefaultReturnCodes.RemoveAsDefault: {
@@ -295,12 +292,10 @@ export class CategoryScopeComponent {
     }
     const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
       selectedCategory: this.defaultCategory,
-      selectedSystem: this.selectedSystem
+      selectedSystem: this.selectedSystem,
+      selectedItem: item.name
     };
-    const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(
-      menuItemsFittingsConfig,
-      item.name
-    );
+    const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(menuItemsFittingsConfig);
     switch (result) {
       case FittingEnableDisableReturnCodes.Enable:
       case FittingEnableDisableReturnCodes.Disable: {
@@ -455,9 +450,10 @@ export class CategoryScopeComponent {
     }
     const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
       selectedCategory: this.defaultCategory,
-      selectedSystem: this.selectedSystem
+      selectedSystem: this.selectedSystem,
+      selectedItem: this.itemName
     };
-    this.responsesOfDelete(this.categoryFacade.deleteFitting(menuItemsFittingsConfig, this.itemName));
+    this.responsesOfDelete(this.categoryFacade.deleteFitting(menuItemsFittingsConfig));
     this.updateManageDest();
     this.rightClickOption = '';
   }

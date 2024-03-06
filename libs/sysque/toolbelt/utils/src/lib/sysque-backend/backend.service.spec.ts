@@ -426,45 +426,45 @@ describe('BackendService', () => {
   });
 
   it('should send setRemoveDefaultFitting notification with the correct parameters', () => {
-    const itemName: string = 'name';
     const menuItemFitting: MenuItemsFittingsConfig = {
       selectedSystem: 'system',
-      selectedCategory: 'category'
+      selectedCategory: 'category',
+      selectedItem: 'item'
     };
     const isDefault: boolean = true;
     const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(FittingDefaultReturnCodes.SetAsDefault);
 
-    const result = service.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+    const result = service.setRemoveDefaultFitting(menuItemFitting, isDefault);
 
-    expect(spy).toHaveBeenCalledWith('SetRemoveDefaultFitting', [itemName, menuItemFitting, isDefault]);
+    expect(spy).toHaveBeenCalledWith('SetRemoveDefaultFitting', [menuItemFitting, isDefault]);
     expect(result).toBe(FittingDefaultReturnCodes.SetAsDefault);
   });
 
   it('should send enableDisableFitting notification with the correct parameters', () => {
-    const itemName: string = 'name';
     const menuItemFitting: MenuItemsFittingsConfig = {
       selectedSystem: 'system',
-      selectedCategory: 'category'
+      selectedCategory: 'category',
+      selectedItem: 'item'
     };
     const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(FittingEnableDisableReturnCodes.Enable);
 
-    const result = service.enableDisableFitting(menuItemFitting, itemName);
+    const result = service.enableDisableFitting(menuItemFitting);
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemFitting, itemName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemFitting]);
     expect(result).toBe(FittingEnableDisableReturnCodes.Enable);
   });
 
   it('should send deleteFitting notification with the correct parameters', () => {
-    const itemName: string = 'name';
     const menuItemFitting: MenuItemsFittingsConfig = {
       selectedSystem: 'system',
-      selectedCategory: 'category'
+      selectedCategory: 'category',
+      selectedItem: 'item'
     };
     const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(DeleteFittingReturnCode.Success);
 
-    const result = service.deleteFitting(menuItemFitting, itemName);
+    const result = service.deleteFitting(menuItemFitting,);
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.DeleteFitting, [menuItemFitting, itemName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DeleteFitting, [menuItemFitting]);
     expect(result).toBe(DeleteFittingReturnCode.Success);
   });
 
