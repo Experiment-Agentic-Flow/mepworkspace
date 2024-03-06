@@ -155,9 +155,6 @@
     <Compile Update="TestData\LinkedLength\VerticalTakeoff\Elevation\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="TestData\LinkedManualCount\Common\Common.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
     <Compile Update="TestData\NamedViews\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -317,8 +314,8 @@
     <None Update="TestData\LinkedLength\VerticalTakeoff\Elevation\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\LinkedManualCount\Common\Common.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    <None Update="TestData\ManualCountData\ManualCountData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Models\ModelFiles.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>

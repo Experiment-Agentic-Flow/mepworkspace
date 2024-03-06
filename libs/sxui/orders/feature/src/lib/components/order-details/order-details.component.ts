@@ -1,5 +1,5 @@
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
@@ -17,6 +17,7 @@ import isEqual from 'lodash.isequal';
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { RelationshipResponse, RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { of } from 'rxjs';
+import { DOCUMENT } from "@angular/common";
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -44,7 +45,6 @@ export class OrderDetailsComponent implements OnInit {
   isDraft = false;
   isQuote = false;
   enableERPValidation = false;
-  selectedTab: number;
   sameAddressIsCheck: boolean;
   erpJobCode: string;
   vendorCode: string;
@@ -113,7 +113,8 @@ export class OrderDetailsComponent implements OnInit {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private orderStatusService: OrderStatusService,
     private stateService: StateService,
-    private cdref: ChangeDetectorRef
+    private cdref: ChangeDetectorRef,
+    @Inject(DOCUMENT) private document: Document,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -221,18 +222,18 @@ export class OrderDetailsComponent implements OnInit {
         if(response.orderResponse.phaseType === PhaseTypeEnum.Quote) {
           this.relationships = this.relationships.filter((relationship) => relationship.status === RelationshipStatus.Approved);
         }
-  
+
         if(response.orderResponse.phaseType === PhaseTypeEnum.Order && !response.orderResponse.erpSync.vendorCode) {
           this.vendorCode = this.relationships.find((relationship) => relationship.distributor.id === response.orderResponse.supplierId)?.erpVendorCode;
         } else {
           this.vendorCode = response.orderResponse.erpSync.vendorCode;
         }
-  
+
         if(!this.supplierControl.value && this.isQuote && this.isDraft) {
           this.statusControl.disable();
           this.isStatusDisabled = true;
         }
-  
+
         if(response.orderResponse.supplierName !== undefined) {
           this.stateService.loadContacts(1, 100, response.orderResponse.supplierId);
         }
@@ -599,7 +600,11 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private changeTab(isOrderDeliveryFormValid: boolean, isOrderDetailFormValid: boolean) {
-    this.selectedTab = !isOrderDeliveryFormValid && isOrderDetailFormValid ? 1 : 0;
+    const selectedTab = !isOrderDeliveryFormValid && isOrderDetailFormValid ? 1 : 0;
+    const modusTabs = this.document.querySelector('modus-tabs')?.shadowRoot?.querySelector('.modus-tabs');
+    (modusTabs?.children.item(selectedTab) as any)?.click();
+    this.tabs.forEach(x => x.active = false);
+    this.tabs[selectedTab].active = true;
   }
 
   // the requiredByDate comes with a min value from the server
