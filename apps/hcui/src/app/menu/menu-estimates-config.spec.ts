@@ -356,35 +356,6 @@ describe('MenuEstimatesConfig', () => {
   });
 
   describe('attachments link', () => {
-    it('should include the attachments link for an estimate with no project with "featureDevEstimatesLandingPage$" feature flag true', () => {
-      const projectId = 'noproject';
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectedProjectId$ = of(projectId);
-      myAllEstimatesMenuServiceStub.allEstimatesManagement$ = of([{ id: 'menuAllEstimates' } as Menu]);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevEstimatesLandingPage$ = of(true);
-
-      const subject = TestBed.inject(MenuEstimatesConfig);
-
-      const emissions = [];
-      subject.menuOptions$.subscribe((v) => {
-        emissions.push(v);
-      });
-
-      expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
-      expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
-      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
-      expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
-      expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
-      expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
-      expect(emissions[0].menuTop[6].id).toEqual('menuEstimateTakeoff');
-      expect(emissions[0].menuTop[7].id).toEqual('menuSummary');
-      expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
-    });
-
     ['123456', undefined, null, ''].forEach((projectId) =>
       it('should include the attachments link in the following scenarios', () => {
         const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -600,7 +571,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
   });
 
-  it(`should not include estimates link for estimate without projectId when "featureDevEstimatesLandingPage$" feature flag true`, () => {
+  it(`should not include estimates link and include the attachments link for estimate without projectId when "featureDevEstimatesLandingPage$" feature flag true`, () => {
     const projectId = 'noproject';
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
