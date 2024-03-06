@@ -81,10 +81,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.configureGridOptions();
 
     this.contentListGridFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
+      this.mepGrid?.dxGrid.instance.cancelEditData();
       this.selectedListId = list?.id;
       this.isReadonlyContentList$.next(list?.isSeeded);
-
-      this.mepGrid?.dxGrid.instance.cancelEditData();
       this.refreshGrid();
     });
   }
