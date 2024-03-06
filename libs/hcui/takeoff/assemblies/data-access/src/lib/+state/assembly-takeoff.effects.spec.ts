@@ -741,7 +741,7 @@ describe('AssemblyTakeoffEffects', () => {
       { action: AssemblyItemsAction.assemblyCustomItemAdded({ item: null, inEditOrLinkingMode : false}) },
       { action: AssemblyItemsAction.assemblyFavoriteItemAdded({ catalog: 'catalog', itemId: '1', inEditOrLinkingMode : false }) },
       { action: AssemblyItemsAction.assemblyLibraryItemAdded({ catalog: 'catalog', itemId: '1', inEditOrLinkingMode : false }) },
-      
+      { action: AssemblyAction.assemblyLoaded({ assembly: <any>{id: "124"} }) },
     ];
     testCases.forEach((testCase) => {
       it('should calculate the assembly price and labor using the latest values in state', fakeAsync(() => {

@@ -29,6 +29,7 @@ namespace hcui_e2e.Helpers.Estimates
     private CreateEstimateDataModel _createTemplateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimateData.json"))[3];
     private AssertHelper.AssertHelper _assertHelper;
     private ProjectHelper _projectHelper;
+
     public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ProjectHelper projectHelper, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner, WebDriverManager webDriverManager, AssertHelper.AssertHelper assertHelper)
     {
       _estimatePopUpPage = estimatePopUpPage;
@@ -108,7 +109,7 @@ namespace hcui_e2e.Helpers.Estimates
     }
 
     public void CreateEstimateFromProjectPageSelectExistingProject(string projectName)
-    { 
+    {
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createEstimateData);
       _estimatePopUpPage.SelectProject(projectName);
@@ -192,16 +193,22 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectStatus(editEstimateData.Status);
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
-      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
-      {
-        _estimatePopUpPage.SelectLaborUnits(editEstimateData.LaborUnits);
-        _estimatePopUpPage.SelectMeasurementUnits(editEstimateData.MeasurementUnits);
-      }
     }
+
     public void CreateTemplateEstimate()
     {
       _estimatesPage.ClickCreateEstimateButton();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createTemplateEstimateData);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CreateTemplateEstimateFromProjectsPage()
+    {
+      _projectHelper.NavigateToProjects();
+      _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createTemplateEstimateData);
+      _estimatePopUpPage.SelectCreatNewProject();
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -223,6 +230,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatesPage.IsCreateEstimateButtonDisplayed();
       _assertHelper.AssertEstimateGrid(estimateData, 0);
     }
+
     #endregion Private Methods
   }
 }

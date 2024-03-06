@@ -497,6 +497,7 @@
       "@hcworkspace/shared/platform/projects/data-access": ["libs/shared/platform/projects/data-access/src/index.ts"],
       "@hcworkspace/shared/platform/projects/feature": ["libs/shared/platform/projects/feature/src/index.ts"],
       "@hcworkspace/shared/platform/projects/model": ["libs/shared/platform/projects/model/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/tokens": ["libs/shared/platform/projects/tokens.ts"],
       "@hcworkspace/shared/platform/terms-of-service/data-access": [
         "libs/shared/platform/terms-of-service/data-access/src/index.ts"
       ],
@@ -570,6 +571,7 @@
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
+      "@hcworkspace/sxui/orders/tokens": ["libs/sxui/orders/tokens.ts"],
       "@hcworkspace/sxui/price-file-processing/data-access": [
         "libs/sxui/price-file-processing/data-access/src/index.ts"
       ],

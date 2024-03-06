@@ -22,6 +22,7 @@ import {
     ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
 import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
+import { ProjectList } from '../../models/paneldata-info';
 
 describe('ApplyPanelDataEffects', () => {
     let actions$: Observable<any>;
@@ -52,7 +53,7 @@ describe('ApplyPanelDataEffects', () => {
     });
 
     it('should dispatch InitializeProjectDataSuccess when InitializeProjectData action is dispatched', () => {
-        const mockData = [{ projectName: 'project1', id: 1 }];
+        const mockData: ProjectList[] = [{ projectName: 'project1', id: 1 }];
         panelDataService.getProjectData = jest.fn(() => of(mockData));
         actions$ = of(InitializeProjectData);
 

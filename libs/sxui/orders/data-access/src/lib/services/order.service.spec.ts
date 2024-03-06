@@ -10,9 +10,9 @@ import {
   ResolutionEnum,
   Paginated
 } from '@hcworkspace/sxui/orders/model';
-import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { PROCUREMENT_ORDER_BASE_URI } from '@hcworkspace/sxui/orders/tokens';
 
 describe('OrderService', () => {
   let mockAddress: CivicAddress;
@@ -101,11 +101,9 @@ describe('OrderService', () => {
       }
     } as OrderLineResponse;
 
-    const config: OrdersDataAccessConfig = <any>{};
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [OrderService, { provide: OrdersDataAccessConfig, useFactory: () => config }],
+      providers: [OrderService, { provide: PROCUREMENT_ORDER_BASE_URI, useFactory: () => 'http://procurementorder' }],
     });
   });
 
@@ -116,9 +114,7 @@ describe('OrderService', () => {
 
   describe('Create Orders', () => {
     it('should create orders', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
 
@@ -133,13 +129,13 @@ describe('OrderService', () => {
         } as CreateOrdersRequest)
         .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orders`);
       request.flush(['1', '2']);
 
       expect(results[0]).toEqual(['1', '2']);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orders`);
       expect(request.request.body).toEqual({
         bomId: 'bom-id-1',
         bomName: 'bom-name-1',
@@ -152,41 +148,37 @@ describe('OrderService', () => {
 
   describe('Delete Order', () => {
     it('should delete order', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
 
       const results = [];
       subject.deleteOrder('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/1`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orders/1`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/1`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orders/1`);
     });
   });
 
   describe('Delete Order Line', () => {
     it('should delete order line', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
 
       const results = [];
       subject.deleteOrderLine('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orderLines/1`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orderLines/1`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orderLines/1`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orderLines/1`);
     });
   });
 
@@ -196,9 +188,7 @@ describe('OrderService', () => {
       { status: ProgressStatusEnum.InProgress }
     ].forEach((event) => {
       it('should update order', () => {
-        const config = TestBed.inject(OrdersDataAccessConfig);
-        config.procurementOrderURI = 'http://procurementorderuri';
-
+        const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
         const httpTestingController = TestBed.inject(HttpTestingController);
         const subject = TestBed.inject(OrderService);
 
@@ -214,19 +204,17 @@ describe('OrderService', () => {
           .updateOrder(mockOrder2)
           .subscribe((result) => results.push(result));
 
-        const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/${mockOrder2.id}`);
+        const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orders/${mockOrder2.id}`);
         request.flush(true);
 
         expect(results[0]).toBeTruthy();
         expect(request.request.method).toEqual('PUT');
-        expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/${mockOrder2.id}`);
+        expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orders/${mockOrder2.id}`);
       });
     });
 
     it('should update partial order', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
 
@@ -248,20 +236,18 @@ describe('OrderService', () => {
         .updateOrder(mockOrder2)
         .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/${mockOrder2.id}`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orders/${mockOrder2.id}`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('PUT');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/${mockOrder2.id}`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orders/${mockOrder2.id}`);
     });
   });
 
   describe('Update Order Line', () => {
     it('should update order line', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
 
@@ -270,29 +256,28 @@ describe('OrderService', () => {
         .updateOrderLine(mockOrder1.id, { items: [mockOrderLine] } as Paginated<OrderLineResponse>)
         .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orderLines`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orderLines`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('PUT');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orderLines`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orderLines`);
     });
   });
 
   describe('Send Order', () => {
     it('should send order', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);      
-
       const mockContractorName = 'testContractorName';
       const subject = TestBed.inject(OrderService);
       const results = [];
+
       subject
         .sendOrder(mockOrder1, mockContractorName)
         .subscribe((result) => results.push(result));
 
-      const url = `http://procurementorderuri/v2/orders/${mockOrder1.id}?action=Send`;
+      const url = `${procurementOrderURI}/${secondVersion}/orders/${mockOrder1.id}?action=Send`;
       const request = httpTestingController.expectOne(url);
       request.flush(true);
 
@@ -304,21 +289,19 @@ describe('OrderService', () => {
 
   describe('getOrderById', () => {
     it('should get order by id', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
-
       const results = [];
+
       subject.getOrderById('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/1`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orders/1`);
       request.flush(mockOrder1);
 
       expect(results[0]).toEqual(mockOrder1);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/1`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orders/1`);
     });
   });
 
@@ -329,20 +312,17 @@ describe('OrderService', () => {
     ].forEach((event) => {
       it('should get orderSummaries with provided pageSize and pageNumber', () => {
         let expectedUrl: string;
-        const config = TestBed.inject(OrdersDataAccessConfig);
-        config.procurementOrderURI = 'http://procurementorderuri';
-
+        const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
         const httpTestingController = TestBed.inject(HttpTestingController);
         const subject = TestBed.inject(OrderService);
-
         const results = [];
 
         subject.getOrderSummaries(event.projectId, event.pageNumber, event.pageSize).subscribe((result) => results.push(result));
 
         if(event.projectId) {
-          expectedUrl = `http://procurementorderuri/v2/orders/summaries?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}&ProjectId=${event.projectId}`;
+          expectedUrl = `${procurementOrderURI}/${secondVersion}/orders/summaries?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}&ProjectId=${event.projectId}`;
         } else {
-          expectedUrl = `http://procurementorderuri/v2/orders/summaries?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}`
+          expectedUrl = `${procurementOrderURI}/${secondVersion}/orders/summaries?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}`
         }
 
         const request = httpTestingController.expectOne(expectedUrl);
@@ -355,82 +335,72 @@ describe('OrderService', () => {
     });
 
     it('should get orderSummaries with default pageSize and pageNumber', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
-
       const results = [];
 
       subject.getOrderSummaries().subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders/summaries?PageNumber=1&PageSize=100`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orders/summaries?PageNumber=1&PageSize=100`);
       request.flush(mockOrderViews);
 
       expect(results[0]).toEqual(mockOrderViews);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders/summaries?PageNumber=1&PageSize=100`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orders/summaries?PageNumber=1&PageSize=100`);
     });
   });
 
   describe('getOrderLinesByOrderId', () => {
     it('should get order lines by order id', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
-
       const results = [];
+
       subject.getOrderLinesByOrderId('1', 1, 10,).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orderLines?PageNumber=1&PageSize=10&OrderId=1`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orderLines?PageNumber=1&PageSize=10&OrderId=1`);
       request.flush(mockOrderLine);
 
       expect(results[0]).toEqual(mockOrderLine);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orderLines?PageNumber=1&PageSize=10&OrderId=1`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orderLines?PageNumber=1&PageSize=10&OrderId=1`);
     });
 
     it('should get order lines by order id with default pageSize and pageNumber', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
-
       const results = [];
 
       subject.getOrderLinesByOrderId('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orderLines?PageNumber=1&PageSize=100&OrderId=1`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${secondVersion}/orderLines?PageNumber=1&PageSize=100&OrderId=1`);
       request.flush(mockOrderViews);
 
       expect(results[0]).toEqual(mockOrderViews);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orderLines?PageNumber=1&PageSize=100&OrderId=1`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${secondVersion}/orderLines?PageNumber=1&PageSize=100&OrderId=1`);
     });
   });
 
   describe('calculateOrderLineTotalPrice', () => {
     it('should recalculate total price', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
-
+      const procurementOrderURI = TestBed.inject(PROCUREMENT_ORDER_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(OrderService);
-
       const results = [];
+
       subject.calculateOrderLineTotalPrice(100, 1, 2).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/orderline/calculatetotalprice`);
+      const request = httpTestingController.expectOne(`${procurementOrderURI}/${defaultVersion}/orderline/calculatetotalprice`);
       request.flush(123);
 
       expect(results[0]).toEqual(123);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/orderline/calculatetotalprice`);
+      expect(request.request.url).toEqual(`${procurementOrderURI}/${defaultVersion}/orderline/calculatetotalprice`);
       expect(request.request.body).toEqual({ unitPrice: 100, uom: 1, quantity: 2 });
     });
   });
