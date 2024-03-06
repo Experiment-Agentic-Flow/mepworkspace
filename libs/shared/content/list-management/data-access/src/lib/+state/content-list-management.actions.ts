@@ -108,10 +108,3 @@ export const listRenamedFailure = createAction('[Content List Management] List R
 export const listsReloadedFailure = createAction('[Content List Management] Lists Reloaded Failure');
 
 export const clearState = createAction('[Content List Management] Clear state');
-
-export const listsItemsLoadSuccess = createAction(
-  '[Content List Management] Lists Items Load Success',
-  props<{ items: ContentListItem[] }>()
-);
-
-export const listsItemsLoadFailure = createAction('[Content List Management] Lists Items Load Failure');
