@@ -5,14 +5,14 @@
         </div>
         
         <div class="input-container medium"
-             [ngClass]="{'error' : checkIfNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts) === false }">
+             [ngClass]="{'error' : checkIfNoOfWaysValid(noOfWaysSettings.ways!, noOfWaysSettings.opts!) === false }">
             <input inputmode="numeric" maxlength="10" type="number" name="ways" id="ways"
-                [(ngModel)]="noOfWaysSettings.ways"
-                (change)="onUpdateNoOfWays(noOfWaysSettings.ways)"
-                (keyup)="checkApplyBtnStatus()" 
+                [(ngModel)]="noOfWaysSettings.ways!"
+                (change)="onUpdateNoOfWays(noOfWaysSettings.ways!, noOfWaysSettings.opts!)"
+                (keyup)="checkApplyBtnStatus(noOfWaysSettings.ways!, noOfWaysSettings.opts!)" 
                 onkeypress="return event.charCode >= 48 && event.charCode <= 57"/>
         </div>
-        <label *ngIf="!checkIfNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts)"
+        <label *ngIf="!checkIfNoOfWaysValid(noOfWaysSettings.ways!, noOfWaysSettings.opts!)"
                 class="sub-text error"> {{getNoOfWaysError('Number of ways', noOfWaysSettings!.ways, noOfWaysSettings!.opts)}}</label>
     </div>
 </div>

@@ -15,6 +15,6 @@ export const applyDbChangesSuccess = createAction('[Apply Db Changes] Success', 
 export const applyDbChangesFailure = createAction('[Apply Db Changes] Failure', props<{error: any}>());
 
 export const setPhase = createAction('[Set Db Phase]', props<{ phase: Phase }>());
-export const setNoOfWays = createAction('[Set No Of Ways]', props<{ noOfWays: number}>());
+export const setNoOfWays = createAction('[Set Db No Of Ways]', props<{ noOfWays: number}>());
 
-export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
+export const setApplyEnabled = createAction('[Enable Db Apply button]', props<{isApplyEnabled: boolean}>());
