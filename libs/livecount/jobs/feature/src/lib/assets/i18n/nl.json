@@ -95,7 +95,8 @@
   },
   "industry": {
     "mechanical": "Werktuigbouwkunde",
-    "electrical": "Elektrotechniek"
+    "electrical": "Elektrotechniek",
+    "hvac": "Luchtbehandeling"
   },
   "projectPlaceholder": "Selecteer project",
   "selectProject": "Selecteer project",

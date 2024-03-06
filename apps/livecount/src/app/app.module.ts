@@ -106,7 +106,7 @@ import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { ProfilesConfig, ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -153,7 +153,6 @@ import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-aut
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { models3DConfig } from './module-configs/models-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
@@ -340,7 +339,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },
     { provide: ProjectsConfig, useValue: projectsConfig },
-    { provide: ProfilesConfig, useValue: profilesConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,
