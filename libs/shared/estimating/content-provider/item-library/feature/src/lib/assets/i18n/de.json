@@ -1,0 +1,16 @@
+{
+  "columns": {
+    "catalogNumber": "Katalognummer",
+    "description": "Artikel Bezeichnung",
+    "itemType": "Elementtyp",
+    "labor": "Arbeit (Std)",
+    "laborQuantity": "Arbeit Einheit",
+    "manufacturer": "Hersteller",
+    "material": "Material",
+    "price": "Preis",
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "priceQuantity": "Preis Einheit",
+    "sizeString": "Abmessung"
+  },
+  "providerName": "Artikelbibliothek"
+}
