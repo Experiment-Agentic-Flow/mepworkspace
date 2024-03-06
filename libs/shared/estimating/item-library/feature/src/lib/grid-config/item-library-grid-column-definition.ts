@@ -28,7 +28,6 @@ export class ItemLibraryGridColumnDefinition {
         dataField: 'description',
         sortIndex: 0,
         sortOrder: 'desc',
-        //validationRules: [{ type: 'required', message: 'required' }],
       }),
 
       createColumnOptions({

@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListManagementActions from './content-list-management.actions';
 import * as ContentListSelectors from './content-list-management.selectors';
@@ -6,10 +6,10 @@ import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs
 import { Observable, forkJoin, of, race, throwError } from 'rxjs';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import { Store } from '@ngrx/store';
-import { ContentList, ErrorMessage, UpdateListResponse } from '@hcworkspace/shared/content/list-management/model';
-import { contentListManagementQuery } from './content-list-management.selectors';
+import { ErrorMessage, UpdateListResponse } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListQuery } from './content-list-management.selectors';
 import { ListItemResolverProvider } from '../..';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+// HON-25727: Split into dedicated list / list items effects
 @Injectable()
 export class ContentListManagementEffects {
   constructor(
@@ -17,71 +17,13 @@ export class ContentListManagementEffects {
     private store: Store,
     private contentListManagementService: ContentListManagementService,
     private itemResolverProvider: ListItemResolverProvider,
-    private toaster: MepToastService
   ) {}
 
-  // TODO: Move to dedicated items effects
-  loadListItems$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementActions.listSelected),
-      switchMap((action) => {
-        return this.contentListManagementService.loadListItems(action.selectedList.id).pipe(
-          map((items) => {
-            return ContentListManagementActions.listsItemsLoadSuccess({ items });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.listsItemsLoadFailure());
-          })
-        );
-      })
-    )
-  );
-
-  itemCreated$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementActions.itemCreated),
-      withLatestFrom(this.store.select(contentListManagementQuery.getSelectedList)),
-      switchMap(([action, selectedList]) =>
-        this.contentListManagementService.addItemToList(selectedList.id, action.item).pipe(
-          map((item) => {
-            return ContentListManagementActions.itemCreatedSuccess({ item });
-          }),
-          catchError(() => {
-            return of(ContentListManagementActions.itemCreatedFailure({ item: action.item }));
-          })
-        )
-      )
-    )
-  );
-
-  itemCreatedSuccessToast$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ContentListManagementActions.itemCreatedSuccess),
-        tap(() => {
-          // TODO: translations
-         this.toaster.success('Item successfully added');
-        })
-      ),
-    { dispatch: false }
-  );
-
-  itemCreatedFailureToast$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ContentListManagementActions.itemCreatedFailure),
-        tap(() => {
-          // TODO: translations
-          this.toaster.error('Item was not successfully saved');
-        })
-      ),
-    { dispatch: false }
-  );
-
+  
   addItemToList$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.itemResolveSuccess),
-      withLatestFrom(this.store.select(contentListManagementQuery.getSelectedList)),
+      withLatestFrom(this.store.select(ContentListQuery.getSelectedList)),
       concatMap(([action, selectedList]) => {
         return this.contentListManagementService.addItemToList(selectedList.id, action.item).pipe(
           map((item) => {
@@ -128,12 +70,11 @@ export class ContentListManagementEffects {
     )
   );
 
-  // TODO: Move to dedicated List effects
   loadLists$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.loadLists),
       withLatestFrom(
-        this.store.select(ContentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory)
+        this.store.select(ContentListSelectors.ContentListQuery.getContentListTreeStatesByCategory)
       ),
       switchMap(([action, contentListTreeStatesByCategory]) => {
         const loadListsCalls: Observable<any>[] = [];
@@ -167,7 +108,7 @@ export class ContentListManagementEffects {
   listExpanded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.listExpanded),
-      withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
+      withLatestFrom(this.store.select(ContentListSelectors.ContentListQuery.getCategories)),
       switchMap(([action, categories]) =>
         race(
           this.existingCategoryEffectsCancelled$,
@@ -274,7 +215,7 @@ export class ContentListManagementEffects {
   listsReloaded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.listDeletedSuccess, ContentListManagementActions.listMovedSuccess),
-      withLatestFrom(this.store.select(ContentListSelectors.contentListManagementQuery.getCategories)),
+      withLatestFrom(this.store.select(ContentListSelectors.ContentListQuery.getCategories)),
       switchMap(([_, categories]) =>
         race(
           this.existingCategoryEffectsCancelled$,
