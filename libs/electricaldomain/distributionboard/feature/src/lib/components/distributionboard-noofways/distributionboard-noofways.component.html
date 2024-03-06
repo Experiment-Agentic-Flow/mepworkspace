@@ -1,21 +1,18 @@
 <div *ngIf="{ ways: noOfWays | async, opts: noOfWaysOption | async  } as noOfWaysSettings">
-    <div class="db-noofways-container" *ngIf="noOfWaysSettings.ways !== undefined && noOfWaysSettings.opts !== undefined">
-        <div class="db-noofways-sub-container">
-            <div class="modus-text-input db-noofways-label-inputtext-container">
-                <label class="label-text-normal db-noofways-label-text">Number Of Ways</label>
-            </div>
-            <div class="modus-text-input db-noofways-text-input">
-                <div class="input-container medium"
-                     [ngClass]="{'error' : checkIfNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts) === false }">
-                    <input inputmode="numeric" maxlength="10" type="number" name="ways" id="ways"
-                        [(ngModel)]="noOfWaysSettings.ways"
-                        (change)="onUpdateNoOfWays(noOfWaysSettings.ways)"
-                        (keyup)="checkApplyBtnStatus()" />
-                </div>
-                <label *ngIf="!checkIfNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts)"
-                        class="sub-text error"> Number of ways should be greater than or equal to 
-                        {{noOfWaysSettings.opts.minValue}} and less than or equal to {{noOfWaysSettings.opts.maxValue}}</label>
-            </div>
+    <div class="modus-text-input" style="padding-left: 16px;" *ngIf="noOfWaysSettings.ways !== undefined && noOfWaysSettings.opts !== undefined">
+        <div>
+            <label class="label-text-normal" style="line-height: 32px;">Number Of Ways</label>
         </div>
+        
+        <div class="input-container medium"
+             [ngClass]="{'error' : checkIfNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts) === false }">
+            <input inputmode="numeric" maxlength="10" type="number" name="ways" id="ways"
+                [(ngModel)]="noOfWaysSettings.ways"
+                (change)="onUpdateNoOfWays(noOfWaysSettings.ways)"
+                (keyup)="checkApplyBtnStatus()" 
+                onkeypress="return event.charCode >= 48 && event.charCode <= 57"/>
+        </div>
+        <label *ngIf="!checkIfNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts)"
+                class="sub-text error"> {{getNoOfWaysError('Number of ways', noOfWaysSettings!.ways, noOfWaysSettings!.opts)}}</label>
     </div>
 </div>
