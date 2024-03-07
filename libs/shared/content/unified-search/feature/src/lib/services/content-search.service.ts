@@ -96,7 +96,8 @@ export class ContentSearchService {
     this.componentRegistrationService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchFilter,
-      searchProviderConfig.components.filterComponent?.componentOverride || SearchFilterTreeComponent
+      searchProviderConfig.components.filterComponent?.componentOverride || SearchFilterTreeComponent,
+      searchProviderConfig.components.filterComponent?.componentConfig
     );
 
     this.componentRegistrationService.registerComponent(

@@ -35,6 +35,11 @@ export class RecommendedItemsContentProvider implements ContentProvider {
                 beginYourSearchTextMessage: ""
               },
             },
+            filterComponent: {
+              componentConfig: {
+                heading: "Unlinked Annotations"
+              },
+            },
           },
         };
       });
@@ -58,11 +63,11 @@ export class RecommendedItemsContentProvider implements ContentProvider {
         caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.catalogNumber`),
       }),
       createColumnOptions({
-        dataField: 'description',
+        dataField: 'itemDescription',
         caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.description`),
       }),
       createColumnOptions({
-        dataField: 'size',
+        dataField: 'sizeString',
         caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.size`),
       }),
       createColumnOptions({
@@ -76,11 +81,11 @@ export class RecommendedItemsContentProvider implements ContentProvider {
         allowFiltering: true,
       }),
       createColumnOptions({
-        dataField: 'source',
+        dataField: 'catalog',
         caption: this.translocoService.translate(`${featureScopeName}.recommendedItems.source`),
         allowFiltering: true,
         calculateDisplayValue: (rowData) => {
-          return this.getTranslatedItemsSource(rowData.source);
+          return this.getTranslatedItemsSource(rowData.catalog);
         },
       }),
     ];
