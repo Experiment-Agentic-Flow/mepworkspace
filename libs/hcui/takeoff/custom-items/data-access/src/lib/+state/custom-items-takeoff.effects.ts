@@ -71,7 +71,7 @@ export class CustomItemsTakeoffEffects {
   loadingRecommendedCustomItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomItemsTakeoffSearchActions.recommendedContentSelected),
-      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.content.catalog, itemId: action.content.itemId})
+      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.content.catalog, itemId: action.content.itemId })
       )
     )
   );
@@ -99,7 +99,7 @@ export class CustomItemsTakeoffEffects {
 
   pricingDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffSearchActions.contentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffSearchActions.recommendedContentSelected),
       map((action) =>
         CoreTakeoffAction.pricingLoaded({
           price: action.content.unitPrice,
@@ -111,7 +111,7 @@ export class CustomItemsTakeoffEffects {
 
   laborDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffSearchActions.contentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffSearchActions.recommendedContentSelected),
       map((action) =>
         CoreTakeoffAction.laborLoaded({
           labor: action.content.labor,

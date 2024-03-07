@@ -59,7 +59,11 @@ export class RecommendedItemsSearchService implements OnDestroy {
           sizeString: item.sizeString,
           measureType: item.measureType,
           annotationGroupId: annotationGroupId,
-          estimateId: item.estimateId
+          estimateId: item.estimateId,
+          unitPrice: item.unitPrice,
+          priceQuantity: item.priceQuantity,
+          labor: item.labor,
+          laborQuantity: item.laborQuantity,
         }
       });
 

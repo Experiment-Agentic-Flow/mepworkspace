@@ -237,6 +237,34 @@ describe('CustomItemsTakeoffEffects', () => {
         })
       );
     });
+
+    it('should map recommended content details loaded action into takeoff price loaded action', () => {
+      const content = {
+        unitPrice: 1.12,
+        priceQuantity: 100,
+      } as EstimateLineItem;
+
+      const annotationGroup = {
+        id: 'id',
+        annotations: [<Annotation>{ id: '111', type: 'circle' }],
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+
+      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+
+      const emits = [];
+      effect.pricingDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.pricingLoaded({
+          price: 1.12,
+          priceQuantity: 100,
+        })
+      );
+    });
   });
 
   describe('laborDetails$', () => {
@@ -246,6 +274,34 @@ describe('CustomItemsTakeoffEffects', () => {
         laborQuantity: 100,
       } as EstimateLineItem;
       actions$.next(CustomItemsTakeoffSearchActions.contentSelected({ content }));
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+
+      const emits = [];
+      effect.laborDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.laborLoaded({
+          labor: 1.123,
+          laborQuantity: 100,
+        })
+      );
+    });
+
+    it('should map recommended content details loaded action into takeoff labor loaded action', () => {
+      const content = {
+        labor: 1.123,
+        laborQuantity: 100,
+      } as EstimateLineItem;
+
+      const annotationGroup = {
+        id: 'id',
+        annotations: [<Annotation>{ id: '111', type: 'circle' }],
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+
+      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
