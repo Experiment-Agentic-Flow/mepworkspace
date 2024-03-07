@@ -6,5 +6,7 @@ Success = 2,
 ValidSelection = 3,
 Error=4,
 InValidSelection =5,
-None = 6
+None = 6,
+CableTrayMismatch = 7,
+ConduitMismatch = 8,
 }

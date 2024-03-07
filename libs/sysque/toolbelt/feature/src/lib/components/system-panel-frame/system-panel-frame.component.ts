@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ChangeDetectorRef, Component, HostListener, Inject, Input, NgZone, OnInit, ViewChild } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -20,6 +24,9 @@ import { RootPathSelectorComponent } from '../root-path-selector/root-path-selec
 import { PanelDetails } from '../../models/panel-detail';
 import { BooleanObject } from '../../models/boolean-object';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
+import { SelectedPanelDataItem } from '../../models/selected-panelData-items';
+import { CircuitList } from '../../models/paneldata-info';
+import { PanelCircuitDataReturnCodes } from '../../models/panelcircuitdata-return-codes';
 @Component({
   selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
@@ -75,6 +82,11 @@ export class SystemPanelFrameComponent implements OnInit {
   alertMessage: string;
   showClose = false;
   downloadProgress = 10;
+  disableApplyBtn = true;
+  selectedItem: SelectedPanelDataItem;
+  selectedCircuits: CircuitList[] = [];
+  componentAlertTitle: string;
+  msgContent: string;
 
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
@@ -293,6 +305,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.dockedState.checkBoxConfigs = [];
     this.checkBoxConfigs = [];
     this.panelsList = [];
+    this.disableApplyBtn = true;
   }
 
   private initializeSystem(selectedSystem: any) {
@@ -373,10 +386,21 @@ export class SystemPanelFrameComponent implements OnInit {
 
   getUpdatedCircuit(event: any) {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    const selectionExist = this.facade.getLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS);
     if (event.checked == false) {
       this.checkedCircuit = this.checkedCircuit.filter((item) => item.label !== event.label);
-    } else {
+      if (this.checkedCircuit.length == 0) {
+        this.disableApplyBtn = true;
+      }
+    }
+    else {
       this.checkedCircuit.push(event);
+       if (selectionExist=="true") {
+       this.disableApplyBtn = false;
+      }
+      else {
+        this.disableApplyBtn = true;
+      }
     }
     this.dockedState.checkBoxConfigs = this.checkedCircuit;
     this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
@@ -384,11 +408,11 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   onPanelValueChanged(event: any) {
-    debugger;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.checkBoxConfigs = [];
     this.checkedCircuit = [];
     this.circuitList$ = of([]);
+    this.disableApplyBtn = true;
     this.facade.getCircuitList(event.PanelName, event.ProjectName);
     this.circuitList$ = this.facade.selectCircuitList();
     this.circuitList$.subscribe((data) => {
@@ -492,5 +516,71 @@ export class SystemPanelFrameComponent implements OnInit {
       this.stateCategoryList$ = of([]);
       this.fittingsList = [];
     }
+
+    if(event && event.key === GlobalConstants.ELEMENT_SELECTION_STATUS){
+      this.enableApplyBtn(JSON.parse(event.newValue));
+    }
+
+    if (event && event.key === GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE) {
+      
+      this.showAlertWindow(event);
   }
 }
+  showAlertWindow(event: StorageEvent) {  
+    const response = JSON.parse(event.newValue);
+    switch (response) {
+      case PanelCircuitDataReturnCodes.InValidSelection:
+        this.componentAlertTitle = GlobalConstants.SelectDockableApplyPanelErrorTitle;
+        this.msgContent = GlobalConstants.SelectDockableApplyPanelErrorBody;
+        break;
+      case PanelCircuitDataReturnCodes.Success:
+        this.componentAlertTitle = GlobalConstants.SelectDockableApplyPanelApplied;
+        this.msgContent = GlobalConstants.SelectDockableApplyPanelAppliedBody;
+        break;
+      case PanelCircuitDataReturnCodes.CableTrayMismatch:
+        this.componentAlertTitle = GlobalConstants.SelectDockableApplyPanelMismatch;
+        this.msgContent = GlobalConstants.SelectDockableApplyPanelSelectConduitBody;
+        break;
+      case PanelCircuitDataReturnCodes.ConduitMismatch:
+        this.componentAlertTitle =  GlobalConstants.SelectDockableApplyPanelMismatch;
+        this.msgContent = GlobalConstants.SelectDockableApplyPanelSelectCableBody;
+        break;
+        default:
+        break;
+    }
+    this.facade.updateLocalStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
+    this.facade.updateLocalStorage(GlobalConstants.MSG_CONTENT, this.msgContent);
+  }
+
+  applyPanelData() {
+   
+    this.populateSelectedCircuits();
+    this.selectedItem = {
+    selectedProjectName: this.dockedState.projectAndPanelName[0],
+    selectedPanelName: this.dockedState.projectAndPanelName[1],
+    selectedCircuitLists: this.selectedCircuits,
+    selectedSystemName: this.dockedState.selectedSystem,
+    
+    
+  };
+    this.facade.applyPanelData(this.selectedItem);
+  }
+  
+   populateSelectedCircuits() {
+    this.selectedCircuits=[];
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+   this.dockedState.checkBoxConfigs.forEach((element) => {
+    this.selectedCircuits.push({circuitName:element.label,isSelected:element.checked});
+   });
+  }
+
+  enableApplyBtn(newValue: string) {
+    if(newValue=="true" &&  this.checkedCircuit.length > 0){
+     this.disableApplyBtn = false;
+  }
+  else{
+    this.disableApplyBtn = true;
+  }
+}
+}
+

@@ -51,6 +51,8 @@ export class GlobalConstants {
     public static PANEL_LIST: string = "panelList";
     public static PROJECT_LIST: string = "projectList";
     public static SCOPE: string = "scope";
+    public static ELEMENT_SELECTION_STATUS: string = "ElementSelectionStatus";
+    public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
 
     //#region Annotation Settings data
     
@@ -246,6 +248,7 @@ export class GlobalConstants {
     public static GetMaterialTypes: string = 'GetMaterialTypes'
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
+    public static ApplyPanelData: string = 'ApplyPanelData'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -273,6 +276,19 @@ export class GlobalConstants {
     public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
     public static TitleForDisableEnablePosition: string = 'Enable/disable position';
     public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
+    public static SelectApplyPanelFittings: string = 'Please Select Fittings to Apply Panel/Circuit Data.';
+    public static SelectApplyPanelSelectionRequired: string = 'Structure Selection Required';
+    public static SelectApplyPanelSelectionMismatch: string = 'Selection Mismatch';
+    public static SelectApplyPanelSelectionStructure: string = 'Please select some structure.';
+    public static SelectApplyPanelSelectConduit: string = 'Please select conduits and try again.';
+    public static SelectApplyPanelSuccessfully: string = 'Panel/Circuit Data successfully applied.';
+    public static SelectDockableApplyPanelErrorTitle: string = 'Panel/Circuit Data Failed';
+    public static SelectDockableApplyPanelErrorBody: string ='InValid Fittings selection to Apply Panel/Circuit Data';
+    public static SelectDockableApplyPanelApplied: string = 'Panel/Circuit Data applied';
+    public static SelectDockableApplyPanelAppliedBody: string = 'Panel/Circuit Data Applied for Fitting(s) Successfully.';
+    public static SelectDockableApplyPanelMismatch: string = 'Selection Mismatch';
+    public static SelectDockableApplyPanelSelectConduitBody: string = 'Please select conduits and try again.';
+    public static SelectDockableApplyPanelSelectCableBody: string = 'Please select cableTrays only and try again.';
 }
 
 // map between routing and the dialog name

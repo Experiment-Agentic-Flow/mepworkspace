@@ -7,7 +7,7 @@ import { Observable, of } from 'rxjs';
 import { CircuitList, PanelList, ProjectList } from '../../../../feature/src/lib/models/paneldata-info';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { PanelCircuitDataReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/panelcircuitdata-return-codes';
-import { SelectedPanelDataItems } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panelData-items';
+import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panelData-items';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +21,7 @@ export class PanelDataService {
 
   constructor(private messageHandler: DotNetRequestMessageService) { }
   
-  ApplyPanelData(item: SelectedPanelDataItems): Observable<PanelCircuitDataReturnCodes> {
+  ApplyPanelData(item: SelectedPanelDataItem): Observable<PanelCircuitDataReturnCodes> {
     const result = this.messageHandler.sendRequest('ApplyPanelData', [item]);
     return of(result as PanelCircuitDataReturnCodes);
   }
