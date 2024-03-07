@@ -7,13 +7,15 @@ import {
   getFittingsListAction, getFittingsListActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess,
   InitializeRootPath, InitializeRootPathSuccess, initializeProjectListSuccess, initializeProjectList, initializeWireFillList, initializeWireFillListSuccess,
   getProcessFittingStatus, getProcessFittingStatusSuccess, checkPanelSystem, checkPanelSystemSuccess, InitializePanelList, InitializePanelListSuccess,
-  getDockableCircuitListSuccess, getDockableCircuitList, updateIsClearance,
-  updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues, GetConfigurationLocation, GetConfigurationLocationSuccess,
+  getDockableCircuitListSuccess, getDockableCircuitList, updateIsClearance, updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded, 
+  updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetHangerAndClearanceValuesSuccess, GetHangerAndClearanceValues, 
+  GetConfigurationLocation, GetConfigurationLocationSuccess, GetProjectsListSuccess, onAddProjectClickActionSuccess, onAddProjectClickAction, GetProjectsList,
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
 import { BooleanObject } from '../models/boolean-object';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { of } from 'rxjs';
 
 @Injectable()
 export class ToolbeltEffects {
@@ -37,6 +39,17 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .InitializeSystemInfo()
           .pipe(map((data) => InitializeSystemInfoSuccess({ systemInfo: data })))
+      )
+    );
+  });
+
+  GetProjectsList$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetProjectsList),
+      concatMap(() =>
+        this.backendService
+          .getProjectsList()
+          .pipe(map((data) => data && GetProjectsListSuccess({ projectList: data })))
       )
     );
   });
@@ -73,6 +86,14 @@ export class ToolbeltEffects {
       )
     );
   });
+
+  OnAddProjectClickAction$ = createEffect(() => this.actions$.pipe(
+    ofType(onAddProjectClickAction),
+    concatMap((action) => {
+      this.backendService.onAddProjectClick(action.width, action.height);
+      return of(onAddProjectClickActionSuccess());
+    })
+  ));
 
   CategoryListAction$ = createEffect(() => {
     return this.actions$.pipe(
@@ -117,6 +138,7 @@ export class ToolbeltEffects {
       )
     );
   });
+
   ProjectListAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(initializeProjectList),

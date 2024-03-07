@@ -27,6 +27,7 @@ namespace MEP.automation.project.Helper
     public void CancelCreateProject(string projectName)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.EnterProjectName(projectName);
@@ -51,6 +52,7 @@ namespace MEP.automation.project.Helper
     public void CreateProject(string projectName, ProjectFields projectFields = null)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.EnterProjectName(projectName);
@@ -157,6 +159,7 @@ namespace MEP.automation.project.Helper
     public void ExtendedProjectPopUpPage(ProjectFields projectFields)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.EnterProjectName(projectFields.Name);
@@ -176,7 +179,7 @@ namespace MEP.automation.project.Helper
 
     public void NavigateToProjects()
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _projectsPage.ClickProjectsLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
