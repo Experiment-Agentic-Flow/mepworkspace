@@ -475,7 +475,10 @@ function computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAss
     .filter(updatedItem => !trackingAssemblyItems.some(item => item.id === updatedItem.id));
 
   updatedItems = updatedAssemblyItems
-    .filter(updatedItem => trackingAssemblyItems.some(item => item.id === updatedItem.id));
+    .filter(updatedItem => {
+        const originalItem = trackingAssemblyItems.find(item => item.id === updatedItem.id);
+        return originalItem && JSON.stringify(updatedItem) !== JSON.stringify(originalItem);
+  });
 
   let itemCreateRequests = assemblyItemUiToItemRequest('create', createdItems);
   let itemUpdateRequests = assemblyItemUiToItemRequest('update', updatedItems);
@@ -495,7 +498,7 @@ function assemblyItemUiToItemRequest(operation: string, assemblyItems: AssemblyI
   return assemblyItems.map((item) => {
     const itemRequest: ItemRequest = {
       operation: operation,
-      itemId: operation === 'created' ? null : item.id,
+      itemId: operation === 'create' ? null : item.id,
       Item: {
         sourceId: item.sourceId,
         source: item.source,

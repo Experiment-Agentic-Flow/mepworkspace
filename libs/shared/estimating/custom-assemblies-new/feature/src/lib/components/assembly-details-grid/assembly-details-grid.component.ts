@@ -184,6 +184,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdated = (event) => {
+    console.log(event);
     //set the update status for the assembly items grid on initial value
     this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.none);
     //The data is already in the grid when we update the row quantity so we do not need to update the Data Source
@@ -191,9 +192,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridDataSourceUpdateRequired = false;
     event.data.quantity.oldValue = event.data.quantity.value;
     const updateAssemblyItem = event.data as AssemblyItemView;
-    this.assembliesFacade.updateAssemblyItemIn3D(
+    this.assembliesFacade.updateAssemblyItem(
       updateAssemblyItem.id,
-      updateAssemblyItem.measureType,
       updateAssemblyItem.quantity.value
     );
   };
