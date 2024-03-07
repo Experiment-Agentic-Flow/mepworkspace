@@ -218,7 +218,8 @@ export class AnnotationsFacade {
 
   /**
    * Sets (initializes or replaces) a pending annotation group, which is only available on the client side and not yet 
-   * saved to the server. Call `commitPendingAnnotationGroup` afterwards to save the pending group to the server.
+   * saved to the server. Call `commitPendingAnnotationGroup` afterwards to save the pending group to the server, or 
+   * `discardPendingAnnotationGroup` to discard it.
    * 
    * Example use case: Image annotations are created as pending groups and are only saved to the server once the source 
    * Connect file is saved and we know its id (which can take multiple seconds).
@@ -243,6 +244,10 @@ export class AnnotationsFacade {
 
       this.store.dispatch(AnnotationActions.commitPendingAnnotationGroup(group));
     });
+  }
+
+  discardPendingAnnotationGroup(groupId: string) {
+    this.store.dispatch(AnnotationActions.discardPendingAnnotationGroup(groupId));
   }
 
   splitSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {

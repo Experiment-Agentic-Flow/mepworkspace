@@ -74,6 +74,7 @@ import {
   updateCurrentAdderOrElevationValue,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
+  discardPendingAnnotationGroup,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -250,6 +251,17 @@ export function annotationsReducer(
         annotationGroups,
         pendingAnnotationGroupsById: pendingAnnotationGroups,
       };
+      break;
+    }
+    case discardPendingAnnotationGroup.type: {
+      if (state.pendingAnnotationGroupsById[action.groupId]) {
+        const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
+        delete pendingAnnotationGroups[action.groupId];
+        state = {
+          ...state,
+          pendingAnnotationGroupsById: pendingAnnotationGroups,
+        };
+      }
       break;
     }
 
