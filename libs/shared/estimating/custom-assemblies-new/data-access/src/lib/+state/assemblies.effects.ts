@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest, AssemblyResponse, ItemRequest, ItemsRequest, ItemsResponse } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
@@ -8,7 +7,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
-import { catchError, concatMap, exhaustMap, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
@@ -45,7 +44,6 @@ export class AssembliesEffects {
     private assembliesService: AssembliesService,
     private contentListManagerService: ContentListManagerService,
     private assembliesFacade: AssembliesFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private stateService: StateService
   ) { }
@@ -346,7 +344,7 @@ export class AssembliesEffects {
           };
           
           return forkJoin([
-            //Add error handling in order to prevent unsubscribing from the forkJoin
+            // Add error handling in order to prevent unsubscribing from the forkJoin
             this.assembliesService.saveAssemblyItems(itemsRequest).pipe(catchError((error) => {
               return of(error);
             })),
@@ -367,30 +365,25 @@ export class AssembliesEffects {
               if (editAssemblyResponse instanceof HttpErrorResponse) {
                 errorMessage = 'Error saving assembly';
                 this.toastService.error(errorMessage);
-              } else {
-                const assembly: Assembly = {
-                  id: selectedAssembly.id,
-                  description: replaceAssemblyRequest.description,
-                  created: new Date(editAssemblyResponse.created), // TODO handle parsing with correct format
-                  modified: new Date(editAssemblyResponse.modified)
-                };
-                AssembliesActions.editAssemblySuccess({ assembly }); 
-              }
-
-              if (saveItemsResponse instanceof HttpErrorResponse) {
+                return of(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure(saveItemsResponse));
+              } else if (saveItemsResponse instanceof HttpErrorResponse) {
                 errorMessage = 'Error saving assembly items';
                 this.toastService.error(errorMessage);
-              } else {
-                AssembliesActions.saveAssemblyItemsSuccess({ itemsResponse: saveItemsResponse as ItemsResponse}); 
-              }
+                const assembly: Assembly = {
+                  id: editAssemblyResponse.assemblyId,
+                  description: editAssemblyResponse.description,
+                  created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
+                  modified: new Date(editAssemblyResponse.modified)
+                };
+                return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({assembly}));
+              } 
 
-              // If any error occurred, return failure with the dedicated message
-              if (errorMessage) {
-                return of(AssembliesActions.saveAssemblyFailure({ error: new Error(errorMessage) }));
-              } else {
-                // Return success if everything worked
-                return of(AssembliesActions.saveAssemblySuccess()); 
-              }
+              this.toastService.success(
+                this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+              );
+
+              return of(AssembliesActions.saveAssemblySuccess(
+                { assembly: selectedAssembly, itemsResponse: saveItemsResponse as ItemsResponse }));
             })            
           );
         } else {
@@ -411,7 +404,8 @@ export class AssembliesEffects {
                 created: new Date(createAssemblyResponse.created), //TODO handle parsing with correct format
                 modified: new Date(createAssemblyResponse.modified)
               };
-              return AssembliesActions.editAssemblySuccess({ assembly });
+              //Using the same action to save the assembly name
+              return AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({ assembly });
             }),
             catchError((error) => {
               this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
@@ -422,6 +416,8 @@ export class AssembliesEffects {
       })
     )
   );
+
+
 
   deleteAssembly$ = createEffect(() =>
     this.actions$.pipe(

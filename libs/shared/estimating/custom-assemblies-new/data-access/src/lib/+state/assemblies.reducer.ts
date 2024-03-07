@@ -386,7 +386,7 @@ const assembliesReducer = createReducer(
       isEditingAssemblyItem: isEditingAssemblyItems,
     };
   }),
-  on(AssembliesActions.editAssemblySuccess, (state, action) => {
+  on(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure, (state, action) => {
     let currentAssemblies = [...state.assemblies];
     currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
 
@@ -407,10 +407,13 @@ const assembliesReducer = createReducer(
       isSavingAssembly: false,
     };
   }),
-  on(AssembliesActions.saveAssemblyItemsSuccess, (state, action) => {
+  on(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure, (state, action) => {
     let currentAssemblyItems = [...state.assemblyItems];
     action.itemsResponse.createdItems.forEach((responseItem) => {
-      currentAssemblyItems[responseItem.index].id = responseItem.itemId;
+      currentAssemblyItems[responseItem.index] = {
+        ...currentAssemblyItems[responseItem.index],
+        id: responseItem.itemId,
+      };
     });
     return {
       ...state,
@@ -427,10 +430,27 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.saveAssemblyItemsSuccess, (state, action) => ({
+  on(AssembliesActions.saveAssemblySuccess, (state, action) => {
+  //Save both assembly and assembly items
+  let currentAssemblies = [...state.assemblies];
+  currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
+  currentAssemblies = [action.assembly, ...currentAssemblies];
+
+  let currentAssemblyItems = [...state.assemblyItems];
+  action.itemsResponse.createdItems.forEach((responseItem) => {
+    currentAssemblyItems[responseItem.index] = {
+      ...currentAssemblyItems[responseItem.index],
+      id: responseItem.itemId,
+    };
+  });
+  return {
     ...state,
+    selectedAssembly: action.assembly,
+    assemblies: currentAssemblies,
+    assemblyItems: currentAssemblyItems,
     isSpinnerVisible: false,
-  })),
+    isSavingAssembly: false,
+  }}),
   on(AssembliesActions.moveAssembly, (state) => ({
     ...state,
     isSpinnerVisible: true,
