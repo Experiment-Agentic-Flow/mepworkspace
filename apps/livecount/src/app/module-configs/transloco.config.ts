@@ -11,8 +11,12 @@ switch (browserLang) {
   case 'nl-BE':
     browserLang = 'nl';
     break;
+  case 'fr-CH':
+  case 'fr-FR':
+    browserLang = 'fr';
+    break;
 }
-const availableLangs = ['en-US','en-GB', 'nl'];
+const availableLangs = ['en-US','en-GB', 'nl', 'fr'];
 
 export function getTranslocoConfig()
 {

@@ -18,7 +18,8 @@ export class DistributionBoardFacade {
   phaseOptions$ = this.store.pipe(select(DistributionBoardSelectors.phaseOptions));
   applyEnabled$ = this.store.pipe(select(DistributionBoardSelectors.isApplyEnabled));
   applying$ = this.store.pipe(select(DistributionBoardSelectors.isApplying));
-
+  noOfWays$ = this.store.pipe(select(DistributionBoardSelectors.noOfWays));
+  noOfWaysOptions$ = this.store.pipe(select(DistributionBoardSelectors.noOfWaysOptions));
 
   getDbOptions(projectId: string, dbId: string): void {
     this.store.dispatch(DistributionBoardActions.getDbOptions({ projectId, dbId }));
@@ -30,5 +31,13 @@ export class DistributionBoardFacade {
 
   updatePhase(phase: Phase) : void {
     this.store.dispatch(DistributionBoardActions.setPhase({phase}));
+  }
+
+  updateNoOfWays(noOfWays: number) : void {
+    this.store.dispatch(DistributionBoardActions.setNoOfWays({noOfWays}));
+  }
+
+  updateApplyEnable(isApplyEnabled: boolean): void {
+    this.store.dispatch(DistributionBoardActions.setApplyEnabled({isApplyEnabled}))
   }
 }

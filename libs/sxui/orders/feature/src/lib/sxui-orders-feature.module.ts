@@ -42,6 +42,7 @@ import { ComparisonItemComponent } from './components/comparison-item-component/
 import { ComponentNameCellTemplateComponent } from './components/order-items/templates/component-name-cell-template.component'
 import { MyQuotesOrdersResolver } from './services/my-quotes-orders-resolver.service';
 import { QuotesOrdersListResolver } from './services/quotes-orders-list-resolver.service';
+import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -95,7 +96,8 @@ export const ordersFeatureRoutes: Route[] = [
     MatIconModule,
     MatExpansionModule,
     SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepAppliedResultFilterModule
+    SharedUserInterfaceMepAppliedResultFilterModule,
+    SxuiOrdersDataAccessModule
   ],
   declarations: [
     OrdersComponent,

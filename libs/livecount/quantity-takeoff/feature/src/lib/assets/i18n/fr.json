@@ -1,0 +1,131 @@
+{
+    "columnHeaders": {
+      "itemDescription": "Description de l'article",
+      "itemType": "Type d'élément",
+      "origin": "Origine",
+      "documentName": "Nom du document",
+      "count": "Compter",
+      "length": "Longueur",
+      "width": "Largeur",
+      "height": "Hauteur",
+      "netVolume": "Volume net",
+      "grossVolume": "Volume brut",
+      "bottomSurfaceArea": "Surface inférieure",
+      "topSurfaceArea": "Surface supérieure",
+      "endsSurfaceArea": "Met fin à la surface de la surface",
+      "netReferenceSideSurfaceArea": "Surface de référence nette surface",
+      "netOppositeReferenceSideSurfaceArea": "Surface côté référence opposée nette",
+      "referenceSideOpeningSurfaceArea": "Surface d'ouverture du côté référence",
+      "oppositeReferenceSideOpeningSurfaceArea": "Surface d'ouverture du côté de référence opposée",
+      "perimeter": "Périmètre",
+      "edgePerimeter": "Périmètre de bord",
+      "netBottomSurfaceArea": "Surface nette du fond",
+      "netTopSurfaceArea": "Surface supérieure nette",
+      "edgeSurfaceArea": "Surface de bord",
+      "holeCount": "Nombre de trou",
+      "holePerimeter": "Périmètre de trou",
+      "holeSurfaceArea": "Surface de trou",
+      "referenceSideSurfaceArea": "Surface de référence sur la surface",
+      "oppositeReferenceSideSurfaceArea": "Surface côté référence opposée",
+      "verticalSurfaceArea": "Surface verticale",
+      "elementSurfaceArea": "Surface d'élément",
+      "surfaceArea": "Surface",
+      "floorSurfaceArea": "Surface au sol",
+      "treadSurfaceArea": "Faire marche sur la surface",
+      "sideSurfaceArea": "Surface latérale",
+      "verticalMullions": "Mullions verticaux (longueur)",
+      "horizontalMullions": "Mullions horizontaux (longueur)"
+    },
+    "itemTypes": {
+      "other": "Autre",
+      "beam": "Faisceau",
+      "column": "Colonne",
+      "curtainWall": "Mur-rideau",
+      "door": "Porte",
+      "objectType": "Objet",
+      "opening": "Ouverture",
+      "railing": "Balustrade",
+      "rebar": "Barbe à barres",
+      "roof": "Toit",
+      "room": "Chambre",
+      "slab": "Dalle",
+      "stair": "Escalier",
+      "surface": "Surface",
+      "wall": "Mur",
+      "window": "Fenêtre"
+    },
+    "validations": {
+      "itemDescription": {
+        "isRequired": "La description de l'article est requise"
+      },
+      "itemType":{
+        "isRequired": "Le type d'article est requis"
+      }
+    },
+    "addTakeoff":{
+      "addTakeoffButtonText": "Ajouter le décollage",
+      "addTakeoffPanel":{
+        "panelHeader": "Nouvel article de décollage",
+        "itemDescription": "Description de l'article",
+        "itemType": "Type d'élément",
+        "itemDescriptionPlaceHolder": "Description",
+        "itemTypePlaceHolder": "Sélectionnez le type d'élément",
+        "cancel": "Annuler",
+        "addTakeoff": "Ajouter le décollage",
+        "takeoffQuantities":{
+          "header": "Quantités de décollage",
+          "count": "Compter",
+          "length": "Longueur",
+          "width": "Largeur",
+          "height": "Hauteur",
+          "perimeter": "Périmètre",
+          "elementSurfaceArea": "Surface d'élément",
+          "netVolume": "Volume net",
+          "grossVolume": "Volume brut",
+          "bottomSurfaceArea": "Surface inférieure",
+          "topSurfaceArea": "Surface supérieure",
+          "endsSurfaceArea": "Met fin à la surface de la surface",
+          "netReferenceSideSurfaceArea": "Surface de référence nette surface",
+          "netOppositeReferenceSideSurfaceArea": "Surface côté référence opposée nette",
+          "referenceSideOpeningSurfaceArea": "Surface d'ouverture du côté référence",
+          "oppositeReferenceSideOpeningSurfaceArea": "Surface d'ouverture du côté de référence opposée",
+          "edgePerimeter": "Périmètre de bord",
+          "netBottomSurfaceArea": "Surface nette du fond",
+          "netTopSurfaceArea": "Surface supérieure nette",
+          "edgeSurfaceArea": "Surface de bord",
+          "holeCount": "Nombre de trou",
+          "holePerimeter": "Périmètre de trou",
+          "holeSurfaceArea": "Surface de trou",
+          "referenceSideSurfaceArea": "Surface de référence sur la surface",
+          "oppositeReferenceSideSurfaceArea": "Surface côté référence opposée",
+          "verticalSurfaceArea": "Surface verticale",
+          "surfaceArea": "Surface",
+          "floorSurfaceArea": "Surface au sol",
+          "treadSurfaceArea": "Faire marche sur la surface",
+          "sideSurfaceArea": "Surface latérale",
+          "verticalMullions": "Mullions verticaux (longueur)",
+          "horizontalMullions": "Mullions horizontaux (longueur)"
+        }
+      }
+    },
+    "deleteTakeoff":{
+      "deleteItem":"Effacer l'article",
+      "deleteSuccessful":"Supprimé avec succès",
+      "deleteFailed":"Erreur lors de la suppression"
+    },
+    "takeoffManager":{
+      "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
+    },
+    "linkedAnnotation": "Cette valeur est liée à une annotation et ne peut être modifiée que sur le dessin.",
+    "views": {
+      "defaultView": "Par défaut",
+      "viewSavedSuccessfully": "Votre vue \" {{ViewName}} \" a été enregistrée.",
+      "viewUpdatedSuccessfully": "Les modifications ont été enregistrées sur \" {{ViewName}} \" View."
+    },
+    "origin": {
+      "manual": "Manuel",
+      "model3D": "modèle 3D"
+    },
+    "columnOptions": "Options de colonne"
+  }
+  
