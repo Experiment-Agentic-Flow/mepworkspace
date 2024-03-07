@@ -1,8 +1,13 @@
-import { createReducer, Action, on } from '@ngrx/store';
-import * as AutomaticFittingsAction from './automatic-fittings.actions';
-import * as AutomaticFittingToggleAction from './automatic-fittings-toggle/automatic-fittings-toggle.actions';
-import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Action, createReducer, on } from '@ngrx/store';
+import * as AutomaticFittingsBroadcastAction from './automatic-fittings-broadcast.actions';
+import * as AutomaticFittingsToggleBroadcastActions from './automatic-fittings-toggle/automatic-fittings-toggle-broadcast.actions';
+import * as AutomaticFittingToggleAction from './automatic-fittings-toggle/automatic-fittings-toggle.actions';
+import * as AutomaticFittingsAction from './automatic-fittings.actions';
 
 export const AUTOMATIC_FITTINGS_FEATURE_KEY = 'automaticFittings';
 
@@ -23,49 +28,61 @@ export const initialState: AutomaticFittingsState = {
   connectors: [],
   lineSegments: [],
   connectorToSolve: undefined,
-  partialFittingSolutions: []
+  partialFittingSolutions: [],
 };
 
 const automaticFittingsReducer = createReducer(
   initialState,
-  on(AutomaticFittingToggleAction.generateFittingsToggleInit, (state) => ({
-    ...state,
-    isFittingGenerationEnabled:
-      state.isFittingGenerationEnabled === undefined ? true : state.isFittingGenerationEnabled,
-  })),
-  on(AutomaticFittingToggleAction.generateFittingsToggled, (state) => ({
-    ...state,
-    isFittingGenerationEnabled: !state.isFittingGenerationEnabled,
-  })),
-  on(AutomaticFittingsAction.addConnector, (state, action) => ({
+  on(
+    AutomaticFittingToggleAction.generateFittingsToggleInit,
+    AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit,
+    (state) => ({
+      ...state,
+      isFittingGenerationEnabled:
+        state.isFittingGenerationEnabled === undefined ? true : state.isFittingGenerationEnabled,
+    })
+  ),
+  on(
+    AutomaticFittingToggleAction.generateFittingsToggled,
+    AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggled,
+    (state) => ({
+      ...state,
+      isFittingGenerationEnabled: !state.isFittingGenerationEnabled,
+    })
+  ),
+  on(AutomaticFittingsAction.addConnector, AutomaticFittingsBroadcastAction.broadcastAddConnector, (state, action) => ({
     ...state,
     connectors: [...state.connectors, action.connector],
     lineSegments: [...state.lineSegments, action.lineSegment],
   })),
-  on(AutomaticFittingsAction.removeLastConnector, (state) => {
-    const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
-    return {
-      ...state,
-      connectors: connectorsAfterUndo,
-      lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
-      connectorToSolve: connectorsAfterUndo[connectorsAfterUndo.length - 1],
-      partialFittingSolutions: state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length-1)
-    };
-  }),
+  on(
+    AutomaticFittingsAction.removeLastConnector,
+    AutomaticFittingsBroadcastAction.broadcastRemoveLastConnector,
+    (state) => {
+      const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
+      return {
+        ...state,
+        connectors: connectorsAfterUndo,
+        lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
+        connectorToSolve: connectorsAfterUndo[connectorsAfterUndo.length - 1],
+        partialFittingSolutions: state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length - 1),
+      };
+    }
+  ),
   on(AutomaticFittingsAction.setNextConnector, (state, action) => ({
     ...state,
     connectorToSolve: action.nextConnector,
   })),
-  on(AutomaticFittingsAction.clearSolutions, (state) => ({
+  on(AutomaticFittingsAction.clearSolutions, AutomaticFittingsBroadcastAction.broadcastClearSolutions, (state) => ({
     ...state,
     connectors: [],
     lineSegments: [],
     connectorToSolve: undefined,
-    partialFittingSolutions: []
+    partialFittingSolutions: [],
   })),
   on(AutomaticFittingsAction.generateCustomSolutionSuccess, (state, action) => ({
     ...state,
-    partialFittingSolutions: [...state.partialFittingSolutions, action.partialLineItemFittingSolution]
+    partialFittingSolutions: [...state.partialFittingSolutions, action.partialLineItemFittingSolution],
   }))
 );
 

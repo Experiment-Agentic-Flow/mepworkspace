@@ -19,24 +19,19 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
-  estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata',
-  estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
-  drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
-  trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   notificationsSettings: {
     notificationsURI: 'https://stg-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
-  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', BE: 'nl-BE', NL: 'nl-NL' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
@@ -73,8 +68,8 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
-  profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
   quantityTakeoffURI: '', // TODO: Add URL once it is ready
+  modelsServiceURI:'https://model-api11.stage.connect.trimble.com/models/',
 };

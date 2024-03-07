@@ -65,7 +65,6 @@ import {
   StateService as AttachmentsStateServiceInterface,
   SharedEstimatingAttachmentsFeatureModule,
 } from '@hcworkspace/shared/estimating/attachments/feature';
-import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
@@ -106,7 +105,7 @@ import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { ProfilesConfig, ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -144,9 +143,7 @@ import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
-import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
-import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
@@ -155,7 +152,6 @@ import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-aut
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { models3DConfig } from './module-configs/models-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
@@ -225,7 +221,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
-    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
     LivecountJobsDataAccessModule,
@@ -272,7 +268,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
     LivecountModelsDataAccessModule.forRoot(models3DConfig),
-    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
     SharedUserInterfaceMepSpinnerModule,
     QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,
@@ -342,7 +337,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },
     { provide: ProjectsConfig, useValue: projectsConfig },
-    { provide: ProfilesConfig, useValue: profilesConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,

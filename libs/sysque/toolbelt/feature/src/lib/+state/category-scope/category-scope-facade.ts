@@ -12,8 +12,9 @@ import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { BackendService } from "../../../../../utils/src/lib/sysque-backend/backend.service";
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { GlobalConstants } from "../../constants/global-constants";
-import { MenuItemsFittingsConfig } from "libs/sysque/toolbelt/feature/src/lib/models/menu-items-fittings-config";
+import { MenuItemsFittingsConfig } from "../../models/menu-items-fittings-config";
 import { FittingDefaultReturnCodes } from "../../models/fitting-default-return-codes";
+import { FittingEnableDisableReturnCodes } from "../../models/fitting-enable-disable-return-codes";
 
 @Injectable({
     providedIn: 'root'
@@ -23,6 +24,10 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
     getLocalStorageUpdate(): BehaviorSubject<string> {
         return this.localStorageService.localStorageUpdate$;
+    }
+    
+    updateLocalStorage(key:string,value:any): void {
+         this.localStorageService.updateStorage(key, value);
     }
 
     menuItemsUpdate(item: Item, defaultCategory: string, windowName: string): any{
@@ -47,5 +52,13 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
     getLocalStorageUpdateForManageDest(): void {
         this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
+    }
+
+    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes{
+        return this.backendService.enableDisableFitting(menuItemFitting, itemName);
+    }
+
+    getLocalStorageUpdateForCopiedItems(): string[] {
+       return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
     }
 }

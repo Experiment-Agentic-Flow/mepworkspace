@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -9,7 +9,6 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./add-drawings-without-connect.component.scss'],
 })
 export class AddDrawingsWithoutConnectComponent {
-  @ViewChild('closeModal') private closeModal: ElementRef;
   @Output() close = new EventEmitter();
   @Output() isCreateNewProjectPopupVisible = new EventEmitter<boolean>();
   @Output() isSelectExistingProjectPopupVisible = new EventEmitter<boolean>();

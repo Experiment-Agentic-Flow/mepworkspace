@@ -8,6 +8,7 @@ import { Item } from "../item";
 import { TooltipItem } from "../tooltip-item";
 import { MenuItemsFittingsConfig } from "../../../../../feature/src/lib/models/menu-items-fittings-config";
 import { FittingDefaultReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-default-return-codes";
+import { FittingEnableDisableReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes";
 
 export interface ICategoryScopeFacade {
     getLocalStorageUpdate(): BehaviorSubject<string>;
@@ -17,6 +18,9 @@ export interface ICategoryScopeFacade {
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];
     setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes;
     getLocalStorageUpdateForManageDest(): void;
+    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes;
+    updateLocalStorage(key:string,value:any): void
+    getLocalStorageUpdateForCopiedItems(): string[]
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

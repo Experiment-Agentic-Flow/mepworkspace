@@ -270,6 +270,19 @@ describe('HcuiEstimatesFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.checkEstimatesWithoutProject());
     });
+
+    it('should dispatch a getEstimateData action when getEstimateData is called', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => { });
+      const expectedEstimateId = '123456';
+
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      subject.getEstimateData(expectedEstimateId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.getEstimateData({ id: expectedEstimateId })
+      );
+    });
   });
 
   [

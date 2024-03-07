@@ -3,6 +3,7 @@ import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/s
 import {
   AddNewBomModel,
   BomLineInterface,
+  BomLineResponse,
   BomModel,
   CreateBomDefinitionRequest,
   GetBomLinesRequest,
@@ -24,6 +25,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
   searchOpenedFromBomPage$ = this.store.select(projectsQuery.getSearchOpenedFromState);
   selectedBomLines$ = this.store.select(projectsQuery.getSelectedBomLines);
+  selectedBoms$ = this.store.select(projectsQuery.getSelectedBoms);
   bomImportStarted$ = this.store.select(projectsQuery.getBomImportStarted);
 
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
@@ -120,8 +122,12 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
   }
 
-  selectedBomLines(selectedBomLines: string[]) {
+  selectedBomLines(selectedBomLines: BomLineResponse[]) {
     this.store.dispatch(SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines }))
+  }
+
+  selectedBoms(selectedBoms: BomModel[]) {
+    this.store.dispatch(SxuiProjectsActions.selectedBoms({ selectedBoms: selectedBoms }));
   }
 
   deleteBom(bomId: string) {

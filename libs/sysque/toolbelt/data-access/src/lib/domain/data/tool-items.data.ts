@@ -97,11 +97,6 @@ export const toolGroupsData = [{
             items: []
         },
         {
-            itemName: 'Copy System',
-            itemIcon: 'Copy_System_Electrical.png',
-            items: []
-        },
-        {
             itemName: 'Download Missing Families',
             itemIcon: 'Trade=Electrical, Icon=DownloadMissing, Size=Small, Enabled=True64w.png',
             items: []
@@ -163,11 +158,6 @@ export const toolGroupsData = [{
         {
             itemName: 'System Manager',
             itemIcon: 'Trade=All, Icon=SystemManager, SIze=Small, Enabled=True@2x.png',
-            items: []
-        },
-        {
-            itemName: 'System Visibility',
-            itemIcon: 'Trade=All, Icon=SystemVisability, SIze=Small, Enabled=True@2x.png',
             items: []
         },
     ]

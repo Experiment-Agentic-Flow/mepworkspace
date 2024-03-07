@@ -1,8 +1,8 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders  } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { EstimatesConfig } from '../config/estimate.config';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
+import { ESTIMATE_DATA_BASE_URI } from "@hcworkspace/shared/estimating/estimates/tokens";
 
 @Injectable({
   providedIn: 'root'
@@ -11,8 +11,9 @@ export class EstimateService {
   private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'EstimationConstruct' });
   private readonly apiUri: string;
 
-  constructor(protected client: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
-    this.apiUri = env.estimateDataURI + '/estimate';
+  constructor(protected client: HttpClient,
+    @Inject(ESTIMATE_DATA_BASE_URI) private estimateDataURI) {
+    this.apiUri = this.estimateDataURI + '/estimate';
   }
 
   get(): Observable<MEPEstimateDto[]> {

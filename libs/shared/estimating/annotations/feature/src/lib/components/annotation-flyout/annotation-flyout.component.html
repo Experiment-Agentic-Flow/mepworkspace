@@ -2,13 +2,13 @@
   <div *transloco="let t; read: 'sharedAnnotations.canvas.flyout'">
     <div id="annotation-flyout" *ngIf="canDisplayFlyoutForCurrentRunGroupType">
       <div *ngIf="totalCount">
-        <label> {{ t('totalCount') }}: {{ countedCount }} {{ t('of') }} {{ totalCount }} </label>
+        <label> {{ t('totalCount') }}: {{ countedCount | translocoDecimal }} {{ t('of') }} {{ totalCount | translocoDecimal }} </label>
       </div>
       <div *ngIf="totalSegments">
-        <label> {{ t('totalSegments') }}: {{ countedSegments }} {{ t('of') }} {{ totalSegments }} </label>
+        <label> {{ t('totalSegments') }}: {{ countedSegments | translocoDecimal }} {{ t('of') }} {{ totalSegments | translocoDecimal }} </label>
       </div>
       <div *ngIf="countedLength">
-        <label> {{ t('totalLength') }}: {{ countedLength }} {{ annotationLengthUom }}</label>
+        <label> {{ t('totalLength') }}: {{ countedLength | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }} {{ annotationLengthUom }}</label>
       </div>
     </div>
   </div>

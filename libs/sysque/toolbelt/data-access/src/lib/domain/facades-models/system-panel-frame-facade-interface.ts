@@ -66,13 +66,13 @@ export interface ISystemPanelFrameFacade {
 
   updateSystemList(): void;
   
-  updateSystemList():void;
-  
   getFittings(systemName: string, categoryName: string): Item[];
 
   downloadUnreferencedFamilies(systemName: string): boolean;
 
   checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
+
+  getConfigurationLocation(): void;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(

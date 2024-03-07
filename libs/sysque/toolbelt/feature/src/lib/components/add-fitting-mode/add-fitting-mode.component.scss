@@ -2,9 +2,9 @@
 
 ::ng-deep #sysque-popup {
     .component-title {
-     margin-top: 10px;
-     margin-left: 30px;
-   }
+        margin-top: 10px;
+        margin-left: 30px;
+    }
 }
 
 .add-fittings-container-p {
@@ -36,6 +36,12 @@
 
 }
 
+.info-bar {
+    display: flex;
+    color: black;
+    border-radius: 5px;
+}
+
 .manage-container {
     display: flex;
     flex-direction: row;
@@ -47,7 +53,7 @@
     padding-right: 60px;
     padding-bottom: 24px;
     padding-left: 24px;
-    align-self: stretch !important; 
+    align-self: stretch !important;
 }
 
 .fitting-result {
@@ -60,25 +66,25 @@
     width: 303px;
 }
 
-.container-label{
-    align-self: stretch; 
-    height: 28px; 
-    flex-direction: column; 
-    justify-content: flex-start; 
+.container-label {
+    align-self: stretch;
+    height: 28px;
+    flex-direction: column;
+    justify-content: flex-start;
     align-items: flex-start;
-    gap: 8px; 
+    gap: 8px;
     display: flex;
     margin-top: 18px;
     margin-left: 18px;
 }
 
-.label{
+.label {
     color: rgba(0, 0, 0, 0.90);
-font-size: 20px;
-font-family: $primary-font;
-font-weight: 600;
-line-height: 28px;
-word-wrap: break-word
+    font-size: 20px;
+    font-family: $primary-font;
+    font-weight: 600;
+    line-height: 28px;
+    word-wrap: break-word
 }
 
 .done-scope {
@@ -94,7 +100,6 @@ word-wrap: break-word
     color: rgba(0, 0, 0, 0.36);
     font-size: 14px;
     font-family: $primary-font;
-    font-weight: 400;
     line-height: 20px;
     word-wrap: break-word
 }
@@ -151,8 +156,10 @@ word-wrap: break-word
     width: 372px !important;
     padding: 18px !important;
 }
-.ds-font{
-    font-family: $primary-font !important;;
+
+.ds-font {
+    font-family: $primary-font !important;
+    ;
     font-weight: 400;
     line-height: 20px;
 }

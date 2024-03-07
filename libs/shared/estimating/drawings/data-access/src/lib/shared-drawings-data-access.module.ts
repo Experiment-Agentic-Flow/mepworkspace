@@ -9,7 +9,6 @@ import {
   initialUnSyncedDrawingsState,
   unSyncedDrawingsReducer,
 } from './+state/unsynced-drawings.reducer';
-import { DrawingsDataAccessConfig } from './config/drawings-data-access.config';
 
 @NgModule({
   imports: [
@@ -21,11 +20,4 @@ import { DrawingsDataAccessConfig } from './config/drawings-data-access.config';
     EffectsModule.forFeature([DrawingsEffects]),
   ],
 })
-export class SharedDrawingsDataAccessModule {
-  static forRoot(config: DrawingsDataAccessConfig): ModuleWithProviders<SharedDrawingsDataAccessModule> {
-    return {
-      ngModule: SharedDrawingsDataAccessModule,
-      providers: [{ provide: DrawingsDataAccessConfig, useValue: config }],
-    };
-  }
-}
+export class SharedDrawingsDataAccessModule {}

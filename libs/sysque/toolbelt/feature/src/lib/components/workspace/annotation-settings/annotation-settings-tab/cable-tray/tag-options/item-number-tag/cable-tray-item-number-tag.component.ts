@@ -64,7 +64,7 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
      this.loadData(this.itemNumberDataFromXml);
 
      //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
-     this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.cableTrayItemNumberDataSelection, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
+     this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.itemNumberDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
         GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
    }
   }
@@ -82,10 +82,10 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
     ];
 
     //Location initialization from xml file
-    this.locationPlaceholder = data.tagPath;
+    this.locationPath = data.tagPath;
 
     //Fitting Location initialization from xml file
-    this.fittingLocationPlaceholder = data.fittingTagPath;
+    this.fittingLocationPath = data.fittingTagPath;
 
   }
 

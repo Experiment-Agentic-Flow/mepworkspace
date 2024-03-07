@@ -24,7 +24,7 @@ export class RecommendedItemsSearchService implements OnDestroy {
       map((annotationGroups) => {
         const results = [];
         annotationGroups.forEach(annotationGroup => { 
-          if(!!annotationGroup.sourceName) {
+          if(!!annotationGroup.sourceName && !annotationGroup.estimateLineItemId) {
             results.push({
               annotationGroupId: annotationGroup.id,
               sourceName: annotationGroup.sourceName,
@@ -57,9 +57,11 @@ export class RecommendedItemsSearchService implements OnDestroy {
           catalogNumber: item.catalogNumber,
           itemType: item.itemType,
           size: item.sizeString,
-          annotationGroupId: annotationGroupId
+          annotationGroupId: annotationGroupId,
+          estimateId: item.estimateId
         }
       });
+
       return mappedItems;
     }));
   }

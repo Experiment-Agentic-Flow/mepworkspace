@@ -13,7 +13,6 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
-  profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   consumerKey: '4fcfde90-3d97-4ed6-8025-de3449236c45',
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   shopDcsURI: 'https://cloud.api.trimble.com/construction-hvac/shop-dcs/v1',
