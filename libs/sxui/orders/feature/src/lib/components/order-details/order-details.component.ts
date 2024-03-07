@@ -138,7 +138,6 @@ export class OrderDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupOrderForm();
-    this.setupTabs();
 
     this.orderContacts$ = this.ordersFacade.order$.pipe(
       filter((order) => !!order),
@@ -194,6 +193,7 @@ export class OrderDetailsComponent implements OnInit {
           { emitEvent: false }
         );
         this.setupToolbar();
+        this.setupTabs();
 
         this.deliveryMethods=[
             this.translocoService.translate('orders.delivery'),
