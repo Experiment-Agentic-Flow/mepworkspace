@@ -30,7 +30,7 @@ export class EstimateAssembliesTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateAssembliesTakeoffActions.recommendedContentSelected),
       map((content) => {
-        return CoreTakeoffAction.contentLoadingForLinking({ catalog: content.content.source, itemId: content.content.id });
+        return CoreTakeoffAction.contentLoadingForLinking({ catalog: content.content.catalog, itemId: content.content.id });
       })
     )
   );
@@ -87,7 +87,7 @@ export class EstimateAssembliesTakeoffEffects {
             assembly.annotationGroupId = action.annotationGroup?.id;
             assembly.count = !!action.annotationGroup ? action.annotationGroup?.annotations?.length: undefined;
             assembly.length = undefined;
-            assembly.description = action.content.description;
+            assembly.description = action.content.itemDescription;
 
             let measureType: AssemblyType;
             assembly.items.forEach((item) => {
