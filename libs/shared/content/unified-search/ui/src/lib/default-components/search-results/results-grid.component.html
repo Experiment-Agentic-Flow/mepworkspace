@@ -1,9 +1,9 @@
 <div id="resultsView">
   <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions"></mep-grid>
 
-  <div id="beginYourSearch" [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage">
-    <div class="begin-your-search">
-      <mep-begin-your-search
+  <div id="begin-your-search" [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage">
+    <div class="search-infographic">
+      <mep-search-infographic
         [title]="
           config.beginYourSearchTextTitle ||
           ('contentSearch.defaultComponents.searchResults.beginYourSearch.title' | transloco)
@@ -13,12 +13,12 @@
           ('contentSearch.defaultComponents.searchResults.beginYourSearch.message' | transloco)
         "
         [imagePath]="config.beginYourSearchImagePath"
-        ></mep-begin-your-search>
+      ></mep-search-infographic>
     </div>
   </div>
-  <div id="nothingToSearchFor" [hidden]="!showNothingToSearchForImage || showBeginYourSearchImage || showSelectedItemHasNoResultsImage">
-    <div class="nothing-to-search-for">
-      <mep-nothing-to-search-for
+  <div id="nothing-to-search-for" [hidden]="!showNothingToSearchForImage || showBeginYourSearchImage || showSelectedItemHasNoResultsImage">
+    <div class="search-infographic ">
+      <mep-search-infographic
         [title]="
           config.nothingToSearchForTextTitle ||
           ('contentSearch.defaultComponents.searchResults.nothingToSearchFor.title' | transloco)
@@ -28,12 +28,12 @@
           ('contentSearch.defaultComponents.searchResults.nothingToSearchFor.message' | transloco)
         "
         [imagePath]="config.nothingToSearchForImagePath"
-    ></mep-nothing-to-search-for>
+    ></mep-search-infographic>
     </div>
   </div>
-  <div id="selectedItemHasNoResults" [hidden]="!showSelectedItemHasNoResultsImage || showBeginYourSearchImage || showNothingToSearchForImage">
-    <div class="selected-item-has-no-results">
-      <mep-selected-item-has-no-results
+  <div id="selected-item-has-no-results" [hidden]="!showSelectedItemHasNoResultsImage || showBeginYourSearchImage || showNothingToSearchForImage">
+    <div class="search-infographic">
+      <mep-search-infographic
         [title]="
           config.selectedItemHasNoResultsTextTitle ||
           ('contentSearch.defaultComponents.searchResults.selectedItemHasNoResults.title' | transloco)
@@ -43,7 +43,7 @@
           ('contentSearch.defaultComponents.searchResults.selectedItemHasNoResults.message' | transloco)
         "
         [imagePath]="config.selectedItemHasNoResultsImagePath"
-      ></mep-selected-item-has-no-results>
+      ></mep-search-infographic>
     </div>
   </div>  
 

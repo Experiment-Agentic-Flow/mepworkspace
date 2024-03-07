@@ -8,7 +8,7 @@ import { Component, Input, OnInit } from '@angular/core';
 export class BeginYourSearchComponent implements OnInit {
   @Input() title: string;
   @Input() message: string;
-  @Input() imagePath: string; 
+  @Input() imagePath: string;
 
   constructor() {}
 
