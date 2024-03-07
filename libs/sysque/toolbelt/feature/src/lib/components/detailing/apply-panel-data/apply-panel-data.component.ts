@@ -3,12 +3,12 @@
  */
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
-import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN,} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
-import {IToolbeltFacade, TOOLBELT_FACADE_TOKEN,} from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN, } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import { IToolbeltFacade, TOOLBELT_FACADE_TOKEN, } from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
-import { SelectedPanelDataItem } from '../../../models/selected-panelData-items';
+import { SelectedPanelDataItem } from '../../../models/selected-panel-data-items';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
@@ -19,7 +19,7 @@ import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-ty
 })
 export class ApplyPanelDataComponent implements OnInit {
   @Input() data: any;
-  @Input() visible: boolean=false;
+  @Input() visible: boolean = false;
   @Input() applicationTitle: string;
   @Input() componentTitle: string;
   @Input() width: number;
@@ -32,9 +32,7 @@ export class ApplyPanelDataComponent implements OnInit {
   circuitList: CircuitList[];
   project: string = '';
   panel: string;
-  isSuccess: boolean = false;
   isWarning: boolean = false;
-  isError: boolean = false;
   project$: Observable<ProjectList[]>;
   panel$: Observable<PanelList[]>;
   circuit$: Observable<CircuitList[]>;
@@ -48,8 +46,6 @@ export class ApplyPanelDataComponent implements OnInit {
   checkCircuits: string[] = [];
   projectIndex: number = 0;
   panelIndex: number = 0;
-  componentAlertTitle: string = '';
-  msgContent: string = '';
   isShowWindow: boolean = false;
   selectedItem: SelectedPanelDataItem;
   selectedCircuits: CircuitList[] = [];
@@ -60,7 +56,7 @@ export class ApplyPanelDataComponent implements OnInit {
   constructor(
     @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
     @Inject(TOOLBELT_FACADE_TOKEN) private toolbeltFacade: IToolbeltFacade
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.panelDataFacade.localStorageUpdate(GlobalConstants.PANEL_DATA_RESPONSE, '');
@@ -114,7 +110,7 @@ export class ApplyPanelDataComponent implements OnInit {
     }
   }
 
-  public handleStorageEvent(event: StorageEvent): void {
+  handleStorageEvent(event: StorageEvent): void {
     if (event.key === GlobalConstants.PANEL_DATA_RESPONSE) {
       if (event.newValue === '') {
         return;
@@ -124,16 +120,13 @@ export class ApplyPanelDataComponent implements OnInit {
         this.showSysqueAlert(GlobalConstants.SelectFittingToApply, AlertType.Warning);
       }
       else if (response == PanelCircuitDataReturnCodes.Success) {
-        this.showSuccessAlert();
+        this.showDismissBtn = false;
+        this.showSysqueAlert(GlobalConstants.SelectApplyPanelSuccessfully, AlertType.Success);
+        setTimeout(() => {
+          this.closeWindow();
+        }, 4000);
       }
     }
-  }
-   showSuccessAlert() {
-    this.showDismissBtn = false;
-    this.showSysqueAlert(GlobalConstants.SelectApplyPanelSuccessfully, AlertType.Success);
-    setTimeout(() => {
-      this.closeWindow();
-    }, 4000);
   }
 
   ngOnDestroy(): void {
@@ -287,7 +280,7 @@ export class ApplyPanelDataComponent implements OnInit {
   private handleWarning() {
     if (this.checkCircuits.length === 0) {
       this.isWarning = true;
-      this.showSysqueAlert(GlobalConstants.SelectApplyPanelFittings, AlertType.Warning);
+      this.showSysqueAlert(GlobalConstants.SelectFittingToApply, AlertType.Warning);
     } else {
       this.isWarning = false;
       this.windowResize(450);
@@ -311,9 +304,8 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private applyPanelData() {
-    if(this.selectedCircuits.length > 0)
-    {
-    this.panelDataFacade.applyPanelData(this.selectedItem);
+    if (this.selectedCircuits.length > 0) {
+      this.panelDataFacade.applyPanelData(this.selectedItem);
     }
   }
 
@@ -336,19 +328,21 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   showAlert(response: string) {
+    let componentAlertTitle = "";
+    let msgContent = "";
     switch (JSON.parse(response)) {
       case PanelCircuitDataReturnCodes.NoSelection:
-        this.componentAlertTitle =GlobalConstants.SelectApplyPanelSelectionRequired;
-        this.msgContent = GlobalConstants.SelectApplyPanelSelectionStructure;
+        componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionRequired;
+        msgContent = GlobalConstants.SelectApplyPanelSelectionStructure;
         break;
       case PanelCircuitDataReturnCodes.SelectionMismatch:
-        this.componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
-        this.msgContent = GlobalConstants.SelectApplyPanelSelectConduit;
+        componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+        msgContent = GlobalConstants.SelectApplyPanelSelectConduit;
         break;
       default:
         break;
     }
-    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
-    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, this.msgContent);
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, componentAlertTitle);
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, msgContent);
   }
 }

@@ -9,11 +9,11 @@ import { PanelCircuitDataReturnCodes } from "../models/panelcircuitdata-return-c
 export class DockableReceiveController {
     constructor(private localStorageService: LocalStorageService) {}
 
-    public UpdateSelectionChangesStatus(response: boolean): void {
+    UpdateSelectionChangesStatus(response: boolean): void {
         this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, JSON.stringify(response));
     }
 
-    public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes): void {
+    ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes): void {
         this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE, response);   
     }
 }

@@ -7,7 +7,7 @@ import { Observable, of } from 'rxjs';
 import { CircuitList, PanelList, ProjectList } from '../../../../feature/src/lib/models/paneldata-info';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { PanelCircuitDataReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/panelcircuitdata-return-codes';
-import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panelData-items';
+import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-items';
 
 @Injectable({
   providedIn: 'root',

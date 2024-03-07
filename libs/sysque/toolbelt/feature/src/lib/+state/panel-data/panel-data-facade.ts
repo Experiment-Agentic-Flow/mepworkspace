@@ -8,7 +8,7 @@ import { Store } from '@ngrx/store';
 import { ApplyPanelDataState,ChangeApplyPanelDialogSize,InitializeCircuitData,InitializePanelData, InitializeProjectData,
   ValidatePanelCircuitData,selectCircuitList,selectPanelList, selectProjectList, selectValidElementSelection,} from '../../..';
 import { Observable } from 'rxjs';
-import { SelectedPanelDataItem } from '../../models/selected-panelData-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';

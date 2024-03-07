@@ -277,8 +277,6 @@ describe('ApplyPanelDataComponent', () => {
 
     component.showAlert(response);
 
-    expect(component.componentAlertTitle).toBe(GlobalConstants.SelectApplyPanelSelectionRequired);
-    expect(component.msgContent).toBe(GlobalConstants.SelectApplyPanelSelectionStructure);
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, GlobalConstants.SelectApplyPanelSelectionRequired);
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, GlobalConstants.SelectApplyPanelSelectionStructure);
   });
@@ -289,9 +287,7 @@ describe('ApplyPanelDataComponent', () => {
 
     component.showAlert(response);
 
-    expect(component.componentAlertTitle).toBe(GlobalConstants.SelectApplyPanelSelectionMismatch);
-    expect(component.msgContent).toBe(GlobalConstants.SelectApplyPanelSelectConduit);
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, GlobalConstants.SelectApplyPanelSelectionMismatch);
+   expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, GlobalConstants.SelectApplyPanelSelectionMismatch);
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(
       GlobalConstants.MSG_CONTENT, GlobalConstants.SelectApplyPanelSelectConduit);
   });
