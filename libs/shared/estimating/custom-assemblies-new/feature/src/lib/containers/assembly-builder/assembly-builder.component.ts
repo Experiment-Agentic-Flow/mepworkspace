@@ -194,7 +194,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
           }
           //save assembly when the update is completed
           if (updateStatusAssemblyItemsGrid === UPDATE_STATUS.updateCompleted) {
-            this.assembliesFacade.saveAssembly(this.assemblyName);
+            this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
           }
         }
       });
@@ -230,9 +230,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         //if one or more assembly items have been edited, ensure the assembly item data grid is updated before saving assembly
         this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateNeeded);
       } else {
-        
-
-        this.assembliesFacade.saveAssembly(this.assemblyName);
+        this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
       }
     }
   }

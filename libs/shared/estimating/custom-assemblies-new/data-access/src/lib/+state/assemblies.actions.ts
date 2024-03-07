@@ -6,6 +6,7 @@ import {
   SplitterConfig,
   ListCategories,
   ReplaceAssemblyRequest,
+  ItemsResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -87,8 +88,11 @@ export const createAssembly = createAction('[Assemblies_new] Create Assembly');
 export const createAssemblySuccess = createAction('[Assemblies_new] Create Assembly Success');
 export const createAssemblyFailure = createAction('[Assemblies_new] Create Assembly Failure', props<{ error: any }>());
 
-export const saveAssembly = createAction('[Assemblies_new] Save Assembly', props<{ name: string }>());
-export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success', props<{ assembly: Assembly }>());
+export const saveAssembly = createAction('[Assemblies_new] Save Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
+export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success');
+export const editAssemblySuccess = createAction('[Assemblies_new] Edit Assembly Success', props<{ assembly: Assembly }>());
+export const saveAssemblyItemsSuccess = createAction('[Assemblies_new] Save Assembly Items Success', props<{ itemsResponse: ItemsResponse }>());
+
 export const saveAssemblyFailure = createAction('[Assemblies_new] Save Assembly Failure', props<{ error: any }>());
 
 export const addAssemblyItem = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItem: AssemblyItemUi }>());
