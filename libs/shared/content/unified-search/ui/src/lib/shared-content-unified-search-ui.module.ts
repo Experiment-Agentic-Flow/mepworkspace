@@ -12,9 +12,7 @@ import { ResultsGridComponent } from './default-components/search-results/result
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
-import { NothingToSearchForComponent } from './default-components/nothing-to-search-for/nothing-to-search-for.component';
-import { SelectedItemHasNoResultsComponent } from './default-components/selected-item-has-no-results/selected-item-has-no-results.component';
+import { SearchInfographicComponent } from './default-components/search-infographic/search-infographic.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ResultFilterComponent } from './default-components/result-filter/result-filter.component';
 import { ResultFilterItemComponent } from './default-components/result-filter/result-filter-item/result-filter-item.component';
@@ -48,9 +46,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     ResultsGridComponent,
     CategorySelectorComponent,
     SearchBreadcrumbComponent,
-    BeginYourSearchComponent,
-    NothingToSearchForComponent,
-    SelectedItemHasNoResultsComponent,
+    SearchInfographicComponent,
     ResultFilterComponent,
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
@@ -62,9 +58,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     ResultsGridComponent,
     CategorySelectorComponent,
     SearchBreadcrumbComponent,
-    BeginYourSearchComponent,
-    NothingToSearchForComponent,
-    SelectedItemHasNoResultsComponent,
+    SearchInfographicComponent,
     ResultFilterComponent,
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
