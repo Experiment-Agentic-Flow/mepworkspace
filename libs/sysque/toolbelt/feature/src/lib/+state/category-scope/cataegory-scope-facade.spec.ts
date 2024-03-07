@@ -26,7 +26,7 @@ describe('CategoryScopeFacade', () => {
       downloadFitting: jest.fn(),
       setRemoveDefaultFitting: jest.fn(),
       enableDisableFitting: jest.fn(),
-      deleteFitting: jest.fn(),
+      deleteItem: jest.fn(),
       messageHandler: {
         sendRequest: jest.fn(),
       },
@@ -385,16 +385,16 @@ describe('CategoryScopeFacade', () => {
     expect(backendServiceMock.setRemoveDefaultFitting).toHaveBeenCalled();
   });
 
-  it('should call backendService.deleteFitting when deleteFitting is called', () => {
+  it('should call backendService.deleteItem when deleteFitting is called', () => {
     const menuItemProperties: MenuItemProperties = {
       systemName: 'system',
       categoryName: 'category',
       itemName: 'item'
     };
 
-    facade.deleteFitting(menuItemProperties);
+    facade.deleteItem(menuItemProperties);
 
-    expect(backendServiceMock.deleteFitting).toHaveBeenCalled();
+    expect(backendServiceMock.deleteItem).toHaveBeenCalled();
   });
 
   it('should send request in backend service when getFittings is called', () => {

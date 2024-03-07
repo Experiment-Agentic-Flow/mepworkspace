@@ -148,7 +148,7 @@ export class CategoryScopeComponent {
         break;
       }
       case  GlobalConstants.Delete: {
-        this.deleteFittingLogic(item.name);
+        this.deleteItemlogic(item.name);
         break;
       }
     }
@@ -247,10 +247,10 @@ export class CategoryScopeComponent {
 
   casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean) {
     item.isDefault = isDefault;
-    this.updateFittingsList();
+    this.updateItemsList();
   }
 
-  updateFittingsList() {
+  updateItemsList() {
     this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittingsList.length; index++) {
       this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index]);
@@ -314,7 +314,7 @@ export class CategoryScopeComponent {
   }
 
   casesEnableOrDisable() {
-    this.updateFittingsList();
+    this.updateItemsList();
   }
 
   caseNoSystemDefEnableDisable() {
@@ -387,7 +387,7 @@ export class CategoryScopeComponent {
 
   //#region Delete logic
 
-  deleteFittingLogic(itemName: string) {
+  deleteItemlogic(itemName: string) {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
     this.dialogBody = GlobalConstants.BodyForDeleteFitting;
@@ -400,7 +400,7 @@ export class CategoryScopeComponent {
   responsesOfDelete(response: DeleteItemReturnCodes){
     switch (response) {
       case DeleteItemReturnCodes.Success: {
-        this.updateFittingsList();
+        this.updateItemsList();
         this.isError = false;
         break;
       }
@@ -443,7 +443,7 @@ export class CategoryScopeComponent {
     this.isButtonNoDisabled = true;
   }
 
-  deleteFittingYes(){
+  deleteItemYes(){
     if (!this.itemName || !this.defaultCategory || !this.selectedSystem) {
       this.caseErrorDelete();
       return;
@@ -453,7 +453,7 @@ export class CategoryScopeComponent {
       systemName: this.selectedSystem,
       itemName: this.itemName
     };
-    this.responsesOfDelete(this.categoryFacade.deleteFitting(menuItemProperties));
+    this.responsesOfDelete(this.categoryFacade.deleteItem(menuItemProperties));
     this.updateManageDest();
     this.rightClickOption = '';
   }
@@ -470,7 +470,7 @@ export class CategoryScopeComponent {
       return;
     }
     if(this.rightClickOption === GlobalConstants.Delete) {
-      this.deleteFittingYes();
+      this.deleteItemYes();
     }
     this.isButtonNoDisabled = true;
   }

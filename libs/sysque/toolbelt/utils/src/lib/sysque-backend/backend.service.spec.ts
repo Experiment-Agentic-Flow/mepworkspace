@@ -462,9 +462,9 @@ describe('BackendService', () => {
     };
     const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(DeleteItemReturnCodes.Success);
 
-    const result = service.deleteFitting(menuItemProperties,);
+    const result = service.deleteItem(menuItemProperties,);
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.DeleteFitting, [menuItemProperties]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DeleteItem, [menuItemProperties]);
     expect(result).toBe(DeleteItemReturnCodes.Success);
   });
 

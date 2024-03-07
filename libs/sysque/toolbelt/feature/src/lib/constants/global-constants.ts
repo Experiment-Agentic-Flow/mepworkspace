@@ -231,7 +231,7 @@ export class GlobalConstants {
     public static DownloadFitting: string = 'DownloadFitting'
     public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
     public static EnableDisableFitting: string = 'EnableDisableFitting'
-    public static DeleteFitting: string = 'DeleteFitting'
+    public static DeleteItem: string = 'DeleteItem'
     public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
     public static GetConfigurationLocation: string = 'GetConfigurationLocationPath'
     public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'

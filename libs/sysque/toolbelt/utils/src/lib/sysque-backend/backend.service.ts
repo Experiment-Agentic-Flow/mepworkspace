@@ -214,8 +214,8 @@ export class BackendService {
     return result as FittingEnableDisableReturnCodes;
   }
 
-  deleteFitting(menuItemFitting: MenuItemProperties): DeleteItemReturnCodes{
-    const result = this.messageHandler.sendRequest(GlobalConstants.DeleteFitting, [menuItemFitting]);
+  deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes{
+    const result = this.messageHandler.sendRequest(GlobalConstants.DeleteItem, [menuItemProperties]);
     return result as DeleteItemReturnCodes;
   }
 }
