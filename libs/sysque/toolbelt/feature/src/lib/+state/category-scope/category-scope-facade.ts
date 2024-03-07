@@ -63,7 +63,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
        return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
     }
 
-    deleteFitting(menuItemFitting: MenuItemProperties): DeleteItemReturnCodes{
-        return this.backendService.deleteFitting(menuItemFitting);
+    deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes{
+        return this.backendService.deleteItem(menuItemProperties);
     }
 }
