@@ -310,7 +310,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return undefined;
       }
       return {
-        id: 'featureSnackbar',
+        id: 'automateTakeoff',
         type: 'snack-feature',
         okBtnText: this.translocoService.translate('automateTakeoff.toast.reviewBtn'),
         icon: 'stars',

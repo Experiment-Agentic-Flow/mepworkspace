@@ -25,6 +25,7 @@ describe('ApplyPanelDataComponent', () => {
     localStorageUpdate: jest.fn(),
     closeWindow: jest.fn().mockReturnValue(of(true)),
     applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),
+    
   };
   const mockToolbeltFacade = {
     showWindow: jest.fn().mockReturnValue(of(true)),
@@ -254,10 +255,7 @@ describe('ApplyPanelDataComponent', () => {
 
     component.handleStorageEvent(event);
 
-    expect(showSysqueAlertSpy).toHaveBeenCalledWith(
-      'Please Select Fittings to Apply Panel/Circuit Data.',
-      AlertType.Warning
-    );
+    expect(showSysqueAlertSpy).toHaveBeenCalledWith(GlobalConstants.SelectFittingToApply, AlertType.Warning);
   });
   it('should handle storage event and show success alert when receiving success response', () => {
     // Arrange
@@ -265,7 +263,7 @@ describe('ApplyPanelDataComponent', () => {
       key: GlobalConstants.PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.Success),
     });
-    const showSuccessAlertSpy = jest.spyOn(component, 'showSuccessAlert');
+    const showSuccessAlertSpy = jest.spyOn(component, 'showSysqueAlert');
   
     // Act
     component.handleStorageEvent(event);
