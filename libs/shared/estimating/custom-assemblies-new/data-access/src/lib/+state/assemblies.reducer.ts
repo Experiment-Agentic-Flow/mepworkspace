@@ -386,7 +386,7 @@ const assembliesReducer = createReducer(
       isEditingAssemblyItem: isEditingAssemblyItems,
     };
   }),
-  on(AssembliesActions.saveAssemblySuccess, (state, action) => {
+  on(AssembliesActions.editAssemblySuccess, (state, action) => {
     let currentAssemblies = [...state.assemblies];
     currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
 
@@ -400,15 +400,38 @@ const assembliesReducer = createReducer(
       isSavingAssembly: false,
     };
   }),
-  on(AssembliesActions.saveAssembly, (state, action) => ({
+  on(AssembliesActions.saveAssemblySuccess, (state) => {
+    return {
+      ...state,
+      isSpinnerVisible: false,
+      isSavingAssembly: false,
+    };
+  }),
+  on(AssembliesActions.saveAssemblyItemsSuccess, (state, action) => {
+    let currentAssemblyItems = [...state.assemblyItems];
+    action.itemsResponse.createdItems.forEach((responseItem) => {
+      currentAssemblyItems[responseItem.index].id = responseItem.itemId;
+    });
+    return {
+      ...state,
+      assemblyItems: currentAssemblyItems,
+      isSpinnerVisible: false,
+      isSavingAssembly: false,
+    };
+  }),
+  on(AssembliesActions.saveAssembly, (state) => ({
     ...state,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.saveAssemblyFailure, (state, action) => ({
+  on(AssembliesActions.saveAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.moveAssembly, (state, action) => ({
+  on(AssembliesActions.saveAssemblyItemsSuccess, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.moveAssembly, (state) => ({
     ...state,
     isSpinnerVisible: true,
   })),
