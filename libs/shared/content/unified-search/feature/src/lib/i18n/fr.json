@@ -21,11 +21,11 @@
       },
       "nothingToSearchFor": {
         "title": "Rien à rechercher",
-        "message": "Il n'y a rien à rechercher puisque le panneau de gauche est vide"
+        "message": "Il n'y a rien à rechercher puisqu'il n'y a pas de catégories de recherche."
       },
       "selectedItemHasNoResults": {
         "title": "Aucun article trouvé",
-        "message": "L'élément sélectionné dans le panneau de gauche n'a pas de résultats"
+        "message": "La catégorie de recherche sélectionnée n'a pas de résultats"
       }          
     },
     "resultFilterPanel": {

@@ -21,11 +21,11 @@
       },
       "nothingToSearchFor": {
         "title": "Nothing to Search for",
-        "message": "There is nothing to search for since the left panel is empty"
+        "message": "There is nothing to search for since there are no search categories"
       },
       "selectedItemHasNoResults": {
         "title": "No Items Found",
-        "message": "The selected item in the left panel has no results"
+        "message": "The selected search category has no results "
       }      
     },    
     "resultFilterPanel": {
