@@ -50,10 +50,7 @@ describe('AnnotationEffects', () => {
     ) {},
   };
 
-  const annotationsFacade = {
-    currentAnnotation$: of(<AnnotationGroup>{}),
-    selectedAnnotationGroup$: of(),
-  };
+  let annotationsFacade: AnnotationsFacade;
 
   const drawingFacadeStub = {
     isDrawingSwapComplete$: of(),
@@ -81,6 +78,12 @@ describe('AnnotationEffects', () => {
   };
 
   beforeEach(() => {
+    annotationsFacade = MockService(AnnotationsFacade, {
+      currentAnnotation$: of(<AnnotationGroup>{}),
+      selectedAnnotationGroup$: of(),
+      pendingAnnotationGroupsById$: of({}),
+    });
+
     annotationsService = MockService(AnnotationsService);
     measurementReportService = MockService(MeasurementReportService);
 
@@ -97,13 +100,15 @@ describe('AnnotationEffects', () => {
     spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), 
+      imports: [
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [

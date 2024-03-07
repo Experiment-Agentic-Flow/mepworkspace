@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
   MeasurementReportRequest,
@@ -19,16 +19,18 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Store } from '@ngrx/store';
+import cloneDeep from 'lodash/cloneDeep';
 import { Observable, of } from 'rxjs';
-import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { annotationsQuery } from './annotations.selectors';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable()
 export class AnnotationsFacade {
   annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
+  pendingAnnotationGroupsById$ = this.store.select(annotationsQuery.getPendingAnnotationGroupsById);
+
   annotationsSaved$ = this.store.select(annotationsQuery.getAnnotationsSaved);
   annotationsDeleted$ = this.store.select(annotationsQuery.getAnnotationsDeleted);
 
@@ -91,7 +93,7 @@ export class AnnotationsFacade {
     map((annotationGroup) => {
       const groupType = annotationGroup?.annotations[0].groupType;
 
-      if (groupType === GROUP_TYPE.dimensionLine || groupType === GROUP_TYPE.connectedLine) {
+      if (groupType === AnnotationGroupType.dimension || groupType === AnnotationGroupType.lengthTakeoff) {
         const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
         return parseFloat(countedLength.toFixed(2));
       }
@@ -205,12 +207,42 @@ export class AnnotationsFacade {
   deleteAnnotationGroupById(id: string) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
   }
+
   saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup));
   }
 
   saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups));
+  }
+
+  /**
+   * Sets (initializes or replaces) a pending annotation group, which is only available on the client side and not yet 
+   * saved to the server. Call `commitPendingAnnotationGroup` afterwards to save the pending group to the server.
+   * 
+   * Example use case: Image annotations are created as pending groups and are only saved to the server once the source 
+   * Connect file is saved and we know its id (which can take multiple seconds).
+   */
+  setPendingAnnotationGroup(group: AnnotationGroup) {
+    this.store.dispatch(AnnotationActions.setPendingAnnotationGroup(group));
+  }
+
+  /**
+   * Commits (saves) a previously set pending annotation group to the server.
+   */
+  commitPendingAnnotationGroup(groupId: string, patch: (group: AnnotationGroup) => void) {
+    this.pendingAnnotationGroupsById$.pipe(take(1)).subscribe((pendingGroupsById) => {
+      const pendingGroup = pendingGroupsById[groupId];
+      if (!pendingGroup) {
+        console.error(`Failed to find pending annotation group by id: ${groupId}`);
+        return;
+      }
+
+      const group: AnnotationGroup = cloneDeep(pendingGroup);
+      patch(group);
+
+      this.store.dispatch(AnnotationActions.commitPendingAnnotationGroup(group));
+    });
   }
 
   splitSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {

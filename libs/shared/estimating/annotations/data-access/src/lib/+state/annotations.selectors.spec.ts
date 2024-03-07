@@ -19,6 +19,8 @@ describe('Annotations Selectors', () => {
   beforeEach(() => {
     state = {
       [ANNOTATIONS_FEATURE_KEY]: {
+        drawingId: 'test-drawingId',
+        pendingAnnotationGroupsById: {},
         isAnnotationGroupError: true,
         isAnnotationGroupUpdated: true,
         isAnnotationGroupDeleted: true,
