@@ -37,6 +37,11 @@ export class MainPageBreadcrumbResolver {
         const noProjectText = projectTranslated[1];
         const allEstimatesText = projectTranslated[2];
 
+        let projectBreadCrumb: BreadcrumbData = {
+          path: '/projects',
+          name: projectsText,
+        };
+
         const id = route.params.projectId;
         if (id) {
           selectedProject = allUserProjects.find((pr) => pr.id === id);
@@ -44,11 +49,6 @@ export class MainPageBreadcrumbResolver {
 
         const isProjectSelected = selectedProject && selectedProject.id;
         if (isProjectSelected) {
-          let projectBreadCrumb: BreadcrumbData = {
-            path: '/projects',
-            name: projectsText,
-          };
-
           let projectNameBreadCrumb: BreadcrumbData = {
             name: selectedProject.name,
             path: `${selectedProject.id}/estimates`,
@@ -58,11 +58,6 @@ export class MainPageBreadcrumbResolver {
         } else {
           //TODO: Remove with the 'TruEst_DEV_EstimatesLandingPage' FF
           if (!isEstimatesLandingPageEnabled) {
-            let projectBreadCrumb: BreadcrumbData = {
-              path: '/projects',
-              name: projectsText,
-            };
-
             let projectNameBreadCrumb: BreadcrumbData = {
               name: noProjectText,
               path: 'noproject/estimates',
