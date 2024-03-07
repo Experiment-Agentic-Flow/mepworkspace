@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ContentListManagementPartialState } from './content-list-management.reducer';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { contentListManagementQuery } from './content-list-management.selectors';
+import { ContentListQuery } from './content-list-management.selectors';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Actions, ofType } from '@ngrx/effects';
 
@@ -20,12 +20,12 @@ export class ContentListTreeFacade {
   listRenamedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listRenamedSuccess));
   listRenamedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listRenamedFailure));
 
-  lists$ = this.store.select(contentListManagementQuery.getLists);
-  selectedList$ = this.store.select(contentListManagementQuery.getSelectedList);
-  expandedListIds$ = this.store.select(contentListManagementQuery.getExpandedListIds);
-  listsLoaded$ = this.store.select(contentListManagementQuery.getListsLoadedStatus);
-  categories$ = this.store.select(contentListManagementQuery.getCategories);
-  isSpinnerVisible$ = this.store.select(contentListManagementQuery.getIsSpinnerVisible);
+  lists$ = this.store.select(ContentListQuery.getLists);
+  selectedList$ = this.store.select(ContentListQuery.getSelectedList);
+  expandedListIds$ = this.store.select(ContentListQuery.getExpandedListIds);
+  listsLoaded$ = this.store.select(ContentListQuery.getListsLoadedStatus);
+  categories$ = this.store.select(ContentListQuery.getCategories);
+  isSpinnerVisible$ = this.store.select(ContentListQuery.getIsSpinnerVisible);
 
   loadLists(categories: string[]) {
     this.store.dispatch(ContentListManagementActions.loadLists({ categories }));
