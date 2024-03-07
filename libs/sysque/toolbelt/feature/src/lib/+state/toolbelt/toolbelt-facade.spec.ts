@@ -96,7 +96,8 @@ describe('ToolbeltFacade', () => {
       updatedIsOnlyFitting: { value: false } as BooleanObject,
       updated: { value: false } as BooleanObject,
       invalidShortcut: ElectricalSettingsReturnCodes.Success,
-      configurationLocation: ''
+      configurationLocation: '',
+      projects: [],
     };
     store.setState(state);
   });

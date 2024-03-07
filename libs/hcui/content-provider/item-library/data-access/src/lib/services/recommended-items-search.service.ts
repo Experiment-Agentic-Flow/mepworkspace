@@ -57,7 +57,8 @@ export class RecommendedItemsSearchService implements OnDestroy {
           catalogNumber: item.catalogNumber,
           itemType: item.itemType,
           size: item.sizeString,
-          annotationGroupId: annotationGroupId
+          annotationGroupId: annotationGroupId,
+          estimateId: item.estimateId
         }
       });
 
