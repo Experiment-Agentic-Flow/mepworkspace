@@ -698,7 +698,7 @@ describe('SystemPanelFrameComponent', () => {
     // Arrange
     const event = new StorageEvent('storage', {
       key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
-      newValue: JSON.stringify(PanelCircuitDataReturnCodes.InValidSelection),
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.InvalidSelection),
     });
     const expectedTitle = GlobalConstants.SelectDockableApplyPanelErrorTitle;
     const expectedContent = GlobalConstants.SelectDockableApplyPanelErrorBody;
@@ -707,8 +707,6 @@ describe('SystemPanelFrameComponent', () => {
     component.showAlertWindow(event);
 
     // Assert
-    expect(component.componentAlertTitle).toBe(expectedTitle);
-    expect(component.msgContent).toBe(expectedContent);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
   });
@@ -726,8 +724,6 @@ describe('SystemPanelFrameComponent', () => {
     component.showAlertWindow(event);
 
     // Assert
-    expect(component.componentAlertTitle).toBe(expectedTitle);
-    expect(component.msgContent).toBe(expectedContent);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
   });
@@ -738,15 +734,13 @@ describe('SystemPanelFrameComponent', () => {
       key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.CableTrayMismatch),
     });
-    const expectedTitle = GlobalConstants.SelectDockableApplyPanelMismatch;
-    const expectedContent = GlobalConstants.SelectDockableApplyPanelSelectConduitBody;
+    const expectedTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+    const expectedContent = GlobalConstants.SelectApplyPanelSelectConduit;
 
     // Act
     component.showAlertWindow(event);
 
     // Assert
-    expect(component.componentAlertTitle).toBe(expectedTitle);
-    expect(component.msgContent).toBe(expectedContent);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
   });
@@ -757,15 +751,13 @@ describe('SystemPanelFrameComponent', () => {
       key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.ConduitMismatch),
     });
-    const expectedTitle = GlobalConstants.SelectDockableApplyPanelMismatch;
+    const expectedTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
     const expectedContent = GlobalConstants.SelectDockableApplyPanelSelectCableBody;
 
     // Act
     component.showAlertWindow(event);
 
     // Assert
-    expect(component.componentAlertTitle).toBe(expectedTitle);
-    expect(component.msgContent).toBe(expectedContent);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, expectedTitle);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
   });

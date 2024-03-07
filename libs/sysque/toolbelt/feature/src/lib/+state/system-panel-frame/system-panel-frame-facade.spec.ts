@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
@@ -14,7 +18,7 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 
 import { PanelDetails } from '../../models/panel-detail';
 import { GlobalConstants } from '../../constants/global-constants';
-import { SelectedPanelDataItem } from '../../models/selected-panelData-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
 import { CircuitList } from '../../models/paneldata-info';
 
 describe('SystemPanelFrameFacade', () => {
