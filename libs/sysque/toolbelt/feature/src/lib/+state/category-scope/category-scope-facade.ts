@@ -15,7 +15,7 @@ import { GlobalConstants } from "../../constants/global-constants";
 import { MenuItemsFittingsConfig } from "../../models/menu-items-fittings-config";
 import { FittingDefaultReturnCodes } from "../../models/fitting-default-return-codes";
 import { FittingEnableDisableReturnCodes } from "../../models/fitting-enable-disable-return-codes";
-import { DeleteFittingReturnCode } from "../../models/delete-fitting-return-code";
+import { DeleteItemReturnCodes } from "../../models/delete-item-return-codes";
 
 @Injectable({
     providedIn: 'root'
@@ -63,7 +63,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
        return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
     }
 
-    deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteFittingReturnCode{
+    deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteItemReturnCodes{
         return this.backendService.deleteFitting(menuItemFitting);
     }
 }

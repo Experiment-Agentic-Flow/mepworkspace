@@ -306,10 +306,10 @@ export class GlobalConstants {
     public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
     public static SuccessfullyApplied: string = 'Panel/Circuit Data successfully applied.';
     public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
-    public static TitleForDeleteFitting: string = 'Delete Fitting';
-    public static BodyForDeleteFitting: string = 'Are you sure you want to delete the selected fitting?';
-    public static BodyForUnableDelete: string = "Can't delete. At least one ";
-    public static BodyForSuccesDelete: string = "Fitting deleted successfully.";
+    public static TitleForDeleteFitting: string = 'Delete Process';
+    public static TitleForUnableDelete: string = "At least one ";
+    public static BodyForDeleteFitting: string = 'Do you want to delete?';
+    public static BodyForUnableDelete: string = "Can't delete ";
     public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
 }
 

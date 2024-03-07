@@ -20,7 +20,7 @@ import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-pr
 import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes';
 import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
 import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
-import { DeleteFittingReturnCode } from 'libs/sysque/toolbelt/feature/src/lib/models/delete-fitting-return-code';
+import { DeleteItemReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/delete-item-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -214,8 +214,8 @@ export class BackendService {
     return result as FittingEnableDisableReturnCodes;
   }
 
-  deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteFittingReturnCode{
+  deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteItemReturnCodes{
     const result = this.messageHandler.sendRequest(GlobalConstants.DeleteFitting, [menuItemFitting]);
-    return result as DeleteFittingReturnCode;
+    return result as DeleteItemReturnCodes;
   }
 }
