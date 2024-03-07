@@ -14,8 +14,6 @@ export class ItemLibraryListItemResolver implements ContentListItemResolver {
     var item = {
       description: undefined,
       itemProps: { price: 0.00, priceQuantity: 1, laborHours: 0.000, laborQuantity: 1, measureType: 'count' },
-      source: 'ItemLibrary',
-      sourceIdentifier: Guid.create().toString(),
     }
     return of(item);
   }
