@@ -10,7 +10,7 @@ import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular
 import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade,} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-items-fittings-config';
+import { MenuItemProperties } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-item-properties';
 import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
@@ -217,13 +217,13 @@ export class CategoryScopeComponent {
       this.caseErrorDefault();
       return;
     }
-    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
-      selectedCategory: this.defaultCategory,
-      selectedSystem: this.selectedSystem,
-      selectedItem: item.name
+    const menuItemProperties: MenuItemProperties = {
+      categoryName: this.defaultCategory,
+      systemName: this.selectedSystem,
+      itemName: item.name
     };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(menuItemsFittingsConfig, isDefault);
+    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(menuItemProperties, isDefault);
     switch (result) {
       case FittingDefaultReturnCodes.SetAsDefault:
       case FittingDefaultReturnCodes.RemoveAsDefault: {
@@ -290,12 +290,12 @@ export class CategoryScopeComponent {
       this.caseErrorEnableDisable();
       return;
     }
-    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
-      selectedCategory: this.defaultCategory,
-      selectedSystem: this.selectedSystem,
-      selectedItem: item.name
+    const menuItemProperties: MenuItemProperties = {
+      categoryName: this.defaultCategory,
+      systemName: this.selectedSystem,
+      itemName: item.name
     };
-    const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(menuItemsFittingsConfig);
+    const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(menuItemProperties);
     switch (result) {
       case FittingEnableDisableReturnCodes.Enable:
       case FittingEnableDisableReturnCodes.Disable: {
@@ -448,12 +448,12 @@ export class CategoryScopeComponent {
       this.caseErrorDelete();
       return;
     }
-    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {
-      selectedCategory: this.defaultCategory,
-      selectedSystem: this.selectedSystem,
-      selectedItem: this.itemName
+    const menuItemProperties: MenuItemProperties = {
+      categoryName: this.defaultCategory,
+      systemName: this.selectedSystem,
+      itemName: this.itemName
     };
-    this.responsesOfDelete(this.categoryFacade.deleteFitting(menuItemsFittingsConfig));
+    this.responsesOfDelete(this.categoryFacade.deleteFitting(menuItemProperties));
     this.updateManageDest();
     this.rightClickOption = '';
   }

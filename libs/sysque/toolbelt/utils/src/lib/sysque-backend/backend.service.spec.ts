@@ -14,7 +14,7 @@ import { ElectricalSettingsInformation } from '../../../../feature/src/lib/model
 import { ElectricalSettingsShortcuts } from '../../../../feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsStatusChanges } from '../../../../feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsReturnCodes } from '../../../../feature/src/lib/models/electrical-settings-return-codes';
-import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
+import { MenuItemProperties } from '../../../../feature/src/lib/models/menu-item-properties';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
 import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
@@ -426,45 +426,45 @@ describe('BackendService', () => {
   });
 
   it('should send setRemoveDefaultFitting notification with the correct parameters', () => {
-    const menuItemFitting: MenuItemsFittingsConfig = {
-      selectedSystem: 'system',
-      selectedCategory: 'category',
-      selectedItem: 'item'
+    const menuItemProperties: MenuItemProperties = {
+      systemName: 'system',
+      categoryName: 'category',
+      itemName: 'item'
     };
     const isDefault: boolean = true;
     const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(FittingDefaultReturnCodes.SetAsDefault);
 
-    const result = service.setRemoveDefaultFitting(menuItemFitting, isDefault);
+    const result = service.setRemoveDefaultFitting(menuItemProperties, isDefault);
 
-    expect(spy).toHaveBeenCalledWith('SetRemoveDefaultFitting', [menuItemFitting, isDefault]);
+    expect(spy).toHaveBeenCalledWith('SetRemoveDefaultFitting', [menuItemProperties, isDefault]);
     expect(result).toBe(FittingDefaultReturnCodes.SetAsDefault);
   });
 
   it('should send enableDisableFitting notification with the correct parameters', () => {
-    const menuItemFitting: MenuItemsFittingsConfig = {
-      selectedSystem: 'system',
-      selectedCategory: 'category',
-      selectedItem: 'item'
+    const menuItemProperties: MenuItemProperties = {
+      systemName: 'system',
+      categoryName: 'category',
+      itemName: 'item'
     };
     const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(FittingEnableDisableReturnCodes.Enable);
 
-    const result = service.enableDisableFitting(menuItemFitting);
+    const result = service.enableDisableFitting(menuItemProperties);
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemFitting]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemProperties]);
     expect(result).toBe(FittingEnableDisableReturnCodes.Enable);
   });
 
   it('should send deleteFitting notification with the correct parameters', () => {
-    const menuItemFitting: MenuItemsFittingsConfig = {
-      selectedSystem: 'system',
-      selectedCategory: 'category',
-      selectedItem: 'item'
+    const menuItemProperties: MenuItemProperties = {
+      systemName: 'system',
+      categoryName: 'category',
+      itemName: 'item'
     };
     const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(DeleteItemReturnCodes.Success);
 
-    const result = service.deleteFitting(menuItemFitting,);
+    const result = service.deleteFitting(menuItemProperties,);
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.DeleteFitting, [menuItemFitting]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DeleteFitting, [menuItemProperties]);
     expect(result).toBe(DeleteItemReturnCodes.Success);
   });
 

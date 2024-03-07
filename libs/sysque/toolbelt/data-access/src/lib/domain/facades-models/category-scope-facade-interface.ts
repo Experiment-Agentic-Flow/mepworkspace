@@ -6,7 +6,7 @@ import { InjectionToken } from "@angular/core";
 import { BehaviorSubject } from "rxjs";
 import { Item } from "../item";
 import { TooltipItem } from "../tooltip-item";
-import { MenuItemsFittingsConfig } from "../../../../../feature/src/lib/models/menu-items-fittings-config";
+import { MenuItemProperties } from "../../../../../feature/src/lib/models/menu-item-properties";
 import { FittingDefaultReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-default-return-codes";
 import { FittingEnableDisableReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes";
 import { DeleteItemReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/delete-item-return-codes";
@@ -17,12 +17,12 @@ export interface ICategoryScopeFacade {
     downloadFitting(itemId: string): boolean;
     getFittings(systemName: string, categoryName: string): Item[];
     getTooltipItemInfo(fittingItem: Item): TooltipItem[];
-    setRemoveDefaultFitting(menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes;
+    setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes;
     getLocalStorageUpdateForManageDest(): void;
-    enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig): FittingEnableDisableReturnCodes;
+    enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes;
     updateLocalStorage(key:string,value:any): void;
     getLocalStorageUpdateForCopiedItems(): string[];
-    deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteItemReturnCodes;
+    deleteFitting(menuItemFitting: MenuItemProperties): DeleteItemReturnCodes;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');
