@@ -14,6 +14,7 @@ describe('NavigationFacade', () => {
     topbarElements: undefined,
     activeMenu: [],
     isSidebarExpanded: true,
+    isSidebarExpandedOverride: false,
     isSidebarShown: false,
     title: undefined,
     homeRoute: '',
@@ -91,12 +92,18 @@ describe('NavigationFacade', () => {
       if (selector === navigationQuery.getIsSidebarExpanded) {
         return of(true);
       }
+      if (selector === navigationQuery.getIsSidebarExpandedOverride) {
+        return of(false);
+      }
       return EMPTY;
     });
     const facade = new NavigationFacade(store);
     let isSidebarExpanded;
     facade.isSidebarExpanded$.subscribe((receivedStatus) => (isSidebarExpanded = receivedStatus));
     expect(isSidebarExpanded).toEqual(true);
+    let isSidebarExpandedOverride;
+    facade.isSidebarExpandedOverride$.subscribe((receivedStatus) => (isSidebarExpandedOverride = receivedStatus));
+    expect(isSidebarExpandedOverride).toEqual(false);
   });
 
   it('isSidebarShown$ is updated with the status from the store', () => {

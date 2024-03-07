@@ -13,7 +13,6 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
-  profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
@@ -26,7 +25,6 @@ export const environment: IEnvironment = {
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
-  procurementOrderURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/procurementorder',
   productId: '95dd6a01-315b-4f64-b915-27222d3a2a24',
   production: true,
   redirectUrl: 'https://stg-sxui.trimbleplatform.ninja/login',
@@ -51,6 +49,5 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
-  distributorFilesURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-file',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
 };

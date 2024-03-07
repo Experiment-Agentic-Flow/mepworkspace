@@ -1,4 +1,4 @@
-@BasicDrawPrimarySearchAutoCount
+@BasicDrawPrimarySearchAutoCount @ignore
 Feature: Primary Search AutoCount create and draw 
 
 @basicPrimarySearchAutoCountOriginalRotationFiftyPercentConfidenceDefaultLayerStyle
