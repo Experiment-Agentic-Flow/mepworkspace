@@ -2,7 +2,7 @@ Feature: EstimateWithCreateNewProject
 
 Scenario: Create Estimate without creating a project first test
 	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates an estimate by selecting a new project
+	When the estimator creates an estimate by selecting Create New Project
 	Then Estimate is created and takeoff options page is shown
 	And Estimate details are displayed in estimates overview page grid
 

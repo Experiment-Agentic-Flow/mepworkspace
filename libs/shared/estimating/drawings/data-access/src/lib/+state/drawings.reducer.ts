@@ -643,18 +643,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
   return state;
 }
 
-function getConversionFinishedTime(pages: Page[]) {
-  return pages.map((x) => x.modified).sort((m1, m2) => (m1 < m2 ? 1 : -1))[0];
-}
-
-function sortPagesByPageNumber(pages: Page[]) {
-  return pages.sort((page1, page2) => (page1.pageNumber > page2.pageNumber ? 1 : -1));
-}
-
-function getTotalTimeSeconds(uploaded: Date, finished: Date) {
-  return (finished.getTime() - uploaded.getTime()) / 1000;
-}
-
 /*This function is used to maintain the stacks for historical previous and next drawings
 that the user can go through using the keyboard shortcuts <-Left and Right-> keys
 */
