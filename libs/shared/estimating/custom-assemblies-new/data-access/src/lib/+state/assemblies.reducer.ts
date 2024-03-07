@@ -408,7 +408,6 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure, (state, action) => {
-
     let currentAssemblyItems = [...state.assemblyItems];
     if (action.itemsResponse.createdItems) {
       action.itemsResponse.createdItems.forEach((responseItem) => {
@@ -421,6 +420,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       assemblyItems: currentAssemblyItems,
+      trackingAssemblyItems: currentAssemblyItems, //Reset tracking assembly items
       isSpinnerVisible: false,
       isSavingAssembly: false,
     };
@@ -453,6 +453,7 @@ const assembliesReducer = createReducer(
       selectedAssembly: action.assembly,
       assemblies: currentAssemblies,
       assemblyItems: currentAssemblyItems,
+      trackingAssemblyItems: currentAssemblyItems, //Reset tracking assembly items
       isSpinnerVisible: false,
       isSavingAssembly: false,
     }
