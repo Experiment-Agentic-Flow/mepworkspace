@@ -37,7 +37,7 @@ export class RecommendedItemsContentProvider implements ContentProvider {
             },
             filterComponent: {
               componentConfig: {
-                heading: "Unlinked Annotations"
+                heading: this.translocoService.translate(`${featureScopeName}.recommendedItems.unlinkedAnnotations`),
               },
             },
           },
