@@ -28,7 +28,7 @@ public class SetUpTearDownHelper
 
   public void DeleteBomDeleteAllProjects()
   {
-    _bomHelper.DeleteBOMByDeleteAllBOMItems();
+    _bomHelper.DeleteBomByDeleteAllBomItems();
     _projectHelper.DeleteAllProjects();
   }
 
