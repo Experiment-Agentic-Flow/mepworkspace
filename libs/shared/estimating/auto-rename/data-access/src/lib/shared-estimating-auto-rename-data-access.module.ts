@@ -5,7 +5,7 @@ import { StoreModule } from '@ngrx/store';
 import { AutoRenameEffects } from './+state/auto-rename.effects';
 import * as fromAutoRename from './+state/auto-rename.reducer';
 import { clearFeatureState } from './+state/auto-rename.reducer';
-import { AutoRenameApiService } from './+state/auto-rename-api.service';
+import { AutoRenameApiService } from './api-services/auto-rename-api.service';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 
 @NgModule({

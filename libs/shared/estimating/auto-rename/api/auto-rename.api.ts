@@ -3,8 +3,7 @@ import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 
 /**
- * `AutoRenameApi` defines state that is part of the libraries public interface
- * 
+ * `AutoRenameApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
 export abstract class AutoRenameApi {
   abstract isAutoRenameSnapshotPanelOpen$: Observable<any | undefined>;

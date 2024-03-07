@@ -7,13 +7,15 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { StateService } from '../../../application-services/state.service';
+import { EstimatesApi} from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingRename } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import { DrawingsRenameReviewGridColumnDefinition } from './configuration/drawings-rename-review-grid-column-definition';
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
 import { DrawingsRenameReviewGridExtensionMethods } from './configuration/drawing-rename-review-grid-extension-methods';
 import * as cloneDeep from 'lodash/cloneDeep';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+
 
 @Component({
   selector: 'mep-drawings-rename-review-grid',
@@ -35,7 +37,8 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   constructor(
     private gridConfig: DrawingsRenameReviewGridConfig,
     private drawingsRenameReviewPopupFacade: DrawingsRenameReviewPopupFacade,
-    private stateService: StateService
+    private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi
   ) {}
 
   ngOnInit(): void {
@@ -56,7 +59,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
         );
       });
 
-    this.stateService.estimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimateId) => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimateId) => {
       this.estimateId = estimateId;
     });
   }
@@ -191,7 +194,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   }
 
   private checkIfNameExistsInEstimate(name: string): Observable<boolean> {
-    return this.stateService.checkDrawingNameExistence(this.estimateId, name);
+    return this.drawingsApi.checkDrawingNameExists(this.estimateId, name);
   }
 
   ngOnDestroy(): void {
