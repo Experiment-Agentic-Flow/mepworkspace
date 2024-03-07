@@ -865,50 +865,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
     });
 
-    it('should set AuditTrail as active tab when drawing has scale and active tab is not AuditTrail and open bottom panel', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
-
-      createComponent();
-      component.activeBottomPanel = TakeoffBottomPanelType.Assemblies;
-      fixture.detectChanges();
-
-      const drawing = {
-        id: 'id',
-        isDigitalDrawing: true,
-        name: 'name',
-        scaleId: 'scaleId',
-      } as Drawing;
-
-      selectedDrawingSubject.next(drawing);
-
-      expect(component.activeBottomPanel).toEqual(TakeoffBottomPanelType.AuditTrail);
-      expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
-      expect(component.isBottomPanelOpen).toEqual(true);
-    });
-
-    it('should set AuditTrail as active tab when drawing is not digital and open bottom panel', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
-
-      createComponent();
-      component.activeBottomPanel = TakeoffBottomPanelType.Assemblies;
-      fixture.detectChanges();
-
-      const drawing = {
-        id: 'id',
-        isDigitalDrawing: false,
-        name: 'name',
-        scaleId: null,
-      } as Drawing;
-
-      selectedDrawingSubject.next(drawing);
-
-      expect(component.activeBottomPanel).toEqual(TakeoffBottomPanelType.AuditTrail);
-      expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
-      expect(component.isBottomPanelOpen).toEqual(true);
-    });
-
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
@@ -1689,6 +1645,14 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnDestroy();
 
       expect(disconnectTakeoffHubSpy).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
+    });
+  });
+
+  describe('onInit', () => {
+    it('should set AuditTrail as active panel', () => {
+      createComponent();
+
+      expect(component.activeBottomPanel).toEqual(TakeoffBottomPanelType.AuditTrail);
     });
   });
 
