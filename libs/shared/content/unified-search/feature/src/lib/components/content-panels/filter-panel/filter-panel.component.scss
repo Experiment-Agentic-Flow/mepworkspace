@@ -11,8 +11,15 @@
   overflow: hidden;
 }
 
+.panel-header-title {
+  flex-basis: content;
+  font-weight: $font-weight-bold;
+  font-size: $font-size-14;
+  margin: 20px 0px 0px 28px;
+}
+
 .panel-content {
-  flex: 1;
+  flex-basis: content;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
