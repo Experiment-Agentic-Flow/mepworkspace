@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { ContentListItemResolver, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 import { Observable, of } from 'rxjs';
-import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class ItemLibraryListItemResolver implements ContentListItemResolver {
