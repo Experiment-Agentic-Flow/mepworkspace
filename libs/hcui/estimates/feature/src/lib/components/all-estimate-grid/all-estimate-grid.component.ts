@@ -10,6 +10,9 @@ import { filter, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { HcuiProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -34,7 +37,10 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     private gridConfig: AllEstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private stateService: StateService,
-    private route: ActivatedRoute
+    private projectsFacade: HcuiProjectsFacade,
+    private route: ActivatedRoute,
+    private translocoService: TranslocoService,
+    private mepDialog: MepDialogService
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -47,6 +53,8 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.estimatesFacade.clearSelectedEstimate();
+    this.projectsFacade.resetSelectedProject();
     this.estimatesFacade.allEstimatesInfo$
       .pipe(
         withLatestFrom(this.estimatesFacade.loaded$),
@@ -67,16 +75,26 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.setManageEstimateFormFields(managedEstimate);
         this.isManageEstimatePopUpVisible = true;
       });
-      
-    this.estimatesFacade.selectedEstimateLoaded$.pipe(
-      filter((selectedEstimateLoaded) => {
-        return selectedEstimateLoaded === true && !!this.selectedEstimateId
-      }),
-      takeUntilDestroyed(this.destroy)
-    ).subscribe(() => {
-      this.estimatesFacade.selectEstimate(this.selectedEstimateId);
-    })
+    this.estimatesFacade.selectedEstimateLoaded$
+      .pipe(
+        filter((selectedEstimateLoaded) => {
+          return selectedEstimateLoaded === true && !!this.selectedEstimateId;
+        }),
+        takeUntilDestroyed(this.destroy)
+      )
+      .subscribe(() => {
+        this.estimatesFacade.selectEstimate(this.selectedEstimateId);
+      });
     this.user = this.route.snapshot.data['user'];
+
+    this.projectsFacade.hasDeletedProjectError$
+      .pipe(
+        filter((hasError) => hasError === true),
+        takeUntilDestroyed(this.destroy)
+      )
+      .subscribe((_) => {
+        this.showEstimateUnavailableDialog();
+      });
   }
 
   onCreateEstimate() {
@@ -100,9 +118,20 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     this.estimateViewModel = selectedEstimate;
     this.projectId = selectedEstimate.projectId ?? NO_PROJECT;
   }
-  
+
   onRowDblClick(estimate: HcuiEstimateViewModel) {
     this.selectedEstimateId = estimate.id;
     this.estimatesFacade.getEstimateData(estimate.id);
+  }
+
+  private showEstimateUnavailableDialog() {
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate('mepEstimates.estimateUnavailable.title'),
+      message: this.translocoService.translate('mepEstimates.estimateUnavailable.message'),
+      primaryButtonText: this.translocoService.translate('mepEstimates.estimateUnavailable.okButtonMessage'),
+      dialogWidth: '475px',
+      useInnerHTML:true
+    });
+    this.mepDialog.customDialog(dialogOptions);
   }
 }

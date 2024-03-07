@@ -4,9 +4,16 @@ import { Store } from '@ngrx/store';
 
 import * as fromProjects from './projects.reducer';
 import { Actions } from '@ngrx/effects';
+import * as HcuiProjectsActions from './projects.actions';
+import { projectsQuery } from './projects.selectors';
 
 @Injectable()
 export class HcuiProjectsFacade extends ProjectsFacade {
+  hasDeletedProjectError$ = this.store.select(projectsQuery.getHasDeletedProjectError);
+
+  setDeletedProjectError() {
+    this.store.dispatch(HcuiProjectsActions.setDeletedProjectError());
+  }
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
     protected actions$: Actions,

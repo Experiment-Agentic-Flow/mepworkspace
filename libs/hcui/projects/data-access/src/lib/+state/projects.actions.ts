@@ -12,3 +12,5 @@ export const createProjectFromEstimateCreation = createAction(
   '[Projects] Create Project From Estimate Creation',
   (projectName: string) => ({ projectName })
 );
+
+export const setDeletedProjectError = createAction('[Projects] Set Deleted Project Error');
