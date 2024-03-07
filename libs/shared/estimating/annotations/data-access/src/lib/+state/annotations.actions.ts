@@ -54,6 +54,11 @@ export const commitPendingAnnotationGroupError = createAction(
   (error: any) => ({ error })
 );
 
+export const discardPendingAnnotationGroup = createAction(
+  '[Annotations] Discard Pending Annotation Group',
+  (groupId: string) => ({ groupId })
+);
+
 export const annotationsError = createAction('[Annotations] Annotations Error');
 
 export const loadDrawingAnnotations = createAction('[Annotations] Load Drawing Annotations', (payload: string) => ({
@@ -468,6 +473,7 @@ const allAnnotationActions = union({
   setPendingAnnotationGroup,
   commitPendingAnnotationGroup,
   commitPendingAnnotationGroupSuccess,
+  discardPendingAnnotationGroup,
   splitSaveAnnotationGroups,
   splitSaveAnnotationGroupsSuccess,
   mergeSaveAnnotationGroups,

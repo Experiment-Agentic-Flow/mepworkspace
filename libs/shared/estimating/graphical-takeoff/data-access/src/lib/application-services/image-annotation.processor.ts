@@ -51,7 +51,7 @@ export class ImageAnnotationProcessor {
 
     const connectFileId = await this.projectFilesFacade.uploadFileToFolderByName(file, this.IMAGES_FOLDER_NAME);
     if (!connectFileId) {
-      this.discardPendingAnnotationGroup(groupId);
+      this.annotationsFacade.discardPendingAnnotationGroup(groupId);
       return;
     }
 
@@ -101,10 +101,6 @@ export class ImageAnnotationProcessor {
     };
     this.annotationsFacade.setPendingAnnotationGroup(annotationGroup);
     return cachedImg;
-  }
-
-  private discardPendingAnnotationGroup(groupId: string) {
-    throw new Error('Method not implemented.');
   }
 
   private commitPendingAnnotationGroup(groupId: string, connectFileId: string, cachedImg: HTMLImageElement) {
