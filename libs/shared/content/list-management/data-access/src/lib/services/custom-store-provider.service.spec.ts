@@ -1,36 +1,132 @@
-import { TestBed } from '@angular/core/testing';
-import { CustomStoreProviderService } from './custom-store-provider.service';
-import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
+import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { ContentListItemFacade } from '../+state/list-item/content-list-item.facade';
+import { CustomStoreProviderService } from './custom-store-provider.service';
 
-describe('CustomStoreProviderService', () => {
+describe.only('CustomStoreProviderService', () => {
   beforeEach(() => {
+    const listItemFacade = MockService(ContentListItemFacade, {
+      itemCreatedSuccess$: new Subject<any>(),
+      itemCreatedFailure$: new Subject<any>(),
+    });
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         CustomStoreProviderService,
         { provide: LIST_MANAGEMENT_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
+        { provide: ContentListItemFacade, useFactory: () => listItemFacade },
       ],
     });
   });
 
-  it('should be created', () => {
-    const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-    expect(customStoreProviderService).toBeTruthy();
-  });
+  describe('Custom store', () => {
+    describe('Insert', () => {
+      it('should request the new item be created', () => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.itemCreated = jest.fn();
 
-  it('should return a CustomStore', () => {
-    const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-    const customStore = customStoreProviderService.createCustomStore(() => 'test');
-    expect(customStore).toBeTruthy();
-  });
+        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+        const store = customStoreProviderService.createCustomStore(() => '');
+        const newItem = { description: 'item', source: 'source', sourceIdentifier: 'source-identifier' };
+        store.insert({ ...newItem });
 
-  it('should return a CustomStore with a load function that returns an observable that resolves to an array of objects', () => {
-    const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-    const customStore = customStoreProviderService.createCustomStore(() => 'test');
-    const result = customStore.load({});
-    result.then((res) => {
-      expect(res).toEqual([]);
+        expect(listItemFacade.itemCreated).toHaveBeenCalledWith(newItem);
+      });
+
+      it('should provide a success response when a new item has been created', fakeAsync(() => {
+        const createdListItem: ContentListItem = {
+          id: 'id',
+          listId: 'listId',
+          description: 'item',
+          source: 'source',
+          sourceIdentifier: 'source-identifier',
+          itemProps: {},
+        };
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        const itemCreatedSubject = new BehaviorSubject(null);
+
+        listItemFacade.itemCreatedSuccess$ = itemCreatedSubject.asObservable();
+        listItemFacade.itemCreatedFailure$ = new Subject();
+        
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore(() => '');
+
+        // Act
+        const result = customStore.insert({} as any);
+        tick(100);
+        
+        // Nothing created, promise stil pending
+        expect((result as any).state()).toEqual('pending');
+
+        itemCreatedSubject.next(createdListItem);
+        tick();
+
+        // Item created, promise should resolve
+        expect(result).resolves.toBe(createdListItem);
+      }));
+
+      it('should provide a failure response when an item failure exists that is related to the new item', fakeAsync(() => {
+        const newItem: ResolvedListItem = {
+          description: 'item',
+          source: 'source',
+          sourceIdentifier: 'source-identifier',
+          itemProps: {},
+        };
+
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        const itemCreatedFailureSubject = new BehaviorSubject({ item: null} as any);
+        listItemFacade.itemCreatedFailure$ = itemCreatedFailureSubject.asObservable(); 
+        
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const store = subject.createCustomStore(() => '');
+
+        // Act
+        const result = store.insert(newItem);
+        tick(100);
+
+         // No failure for item, promise stil pending
+        expect((result as any).state()).toEqual('pending');
+
+        itemCreatedFailureSubject.next({ item: newItem});
+        tick();
+
+        // Failure for item, promise should resolve
+        expect(result).rejects.toThrow();
+      }));
+
+       it('should unsubscribe all streams', async() => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+
+        const itemCreatedSuccessSubject = new BehaviorSubject({} as any);
+        listItemFacade.itemCreatedSuccess$ = itemCreatedSuccessSubject.asObservable();
+        
+        const itemCreatedFailureSubject = new BehaviorSubject(null);
+        listItemFacade.itemCreatedFailure$ = itemCreatedFailureSubject.asObservable();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const store = subject.createCustomStore(() => '');
+       
+        await store.insert({});
+
+        expect(itemCreatedSuccessSubject.observed).toBe(false);
+        expect(itemCreatedFailureSubject.observed).toBe(false);
+      })
+    });
+
+    describe('Load', () => {
+      it('should return an observable that resolves to an array of objects', () => {
+        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+        const customStore = customStoreProviderService.createCustomStore(() => 'test');
+        const result = customStore.load({});
+        result.then((res) => {
+          expect(res).toEqual([]);
+        });
+      });
     });
   });
 });

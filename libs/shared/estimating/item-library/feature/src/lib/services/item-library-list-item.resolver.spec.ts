@@ -26,9 +26,9 @@ describe('ItemLibraryListItemResolver', () => {
   describe('resolveNewItem', () => {
     it('should return a new list item with default properties set', () => {
       const expectedNewItem: ResolvedListItem = { 
-        description: '',
+        description: undefined,
         source: "ItemLibrary",
-        sourceIdentifier: '',
+        sourceIdentifier: expect.any(String),
         itemProps: { price: 0.00, priceQuantity: 1, laborHours: 0.000, laborQuantity: 1, measureType: 'count' },
       };
 
