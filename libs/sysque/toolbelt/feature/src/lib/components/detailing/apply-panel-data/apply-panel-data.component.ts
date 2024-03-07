@@ -121,7 +121,7 @@ export class ApplyPanelDataComponent implements OnInit {
       }
       const response = JSON.parse(event.newValue);
       if (response == PanelCircuitDataReturnCodes.NoSelection) {
-        this.showSysqueAlert(GlobalConstants.SelectApplyPanelFittings, AlertType.Warning);
+        this.showSysqueAlert(GlobalConstants.SelectFittingToApply, AlertType.Warning);
       }
       else if (response == PanelCircuitDataReturnCodes.Success) {
         this.showSuccessAlert();
