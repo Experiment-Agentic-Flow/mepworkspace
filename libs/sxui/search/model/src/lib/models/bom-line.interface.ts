@@ -1,3 +1,5 @@
+import { CrossReference } from "@hcworkspace/sxui/procurement-projects/model";
+
 export interface BomLineInterface {
   Description: string,
   Catalog: string,
@@ -5,10 +7,5 @@ export interface BomLineInterface {
   PriceQuantity: number,
   ProductType: string,
   Size: string,
-  CrossReferences: CrossReferenceInterface[]
-}
-
-interface CrossReferenceInterface {
-  Source: string,
-  Identifier: string
+  CrossReferences: CrossReference[]
 }

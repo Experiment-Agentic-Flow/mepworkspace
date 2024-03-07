@@ -89,4 +89,14 @@ describe('Takeoff Panel Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getIsInLinkingMode', () => {
+    it('should return the current state value', () => {
+      panelState.isInLinkingMode = true;
+
+      const result = TakeoffPanelQuery.getIsInLinkingMode(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
 });

@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction, checkPanelSystem, initializeProjectList, initializeWireFillList,
-  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetHangerAndClearanceValues } from '../toolbelt.actions';
+  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetHangerAndClearanceValues, GetConfigurationLocation } from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
@@ -31,6 +31,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
 
   getWireFillList(projectName: string): void {
     this.store.dispatch(initializeWireFillList({ projectName: projectName }));
+  }
+
+  getConfigurationLocation(): void{
+    this.store.dispatch(GetConfigurationLocation());
   }
 
   selectWireFillList(): Observable<string[]> {

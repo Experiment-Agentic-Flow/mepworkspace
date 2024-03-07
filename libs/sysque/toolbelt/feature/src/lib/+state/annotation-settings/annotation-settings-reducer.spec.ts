@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AnnotationSettings, DisplayUnit } from "../../models/annotation-settings";
-import { GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnitsSuccess, GetTagLocationPathSuccess } from "./annotation-settings-actions";
+import { AnnotationSettings, CurrentSelectionResult, DisplayUnit } from "../../models/annotation-settings";
+import { GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnitsSuccess, GetTagLocationPathSuccess, IsCurrentSelectionValidSuccess } from "./annotation-settings-actions";
 import { AnnotationSettingsReducer, AnnotationSettingsState, initialAnnotationSettingsState } from "./annotation-settings-reducer";
 
 describe('AnnotationSettingsReducer', () => {
@@ -41,6 +41,16 @@ describe('AnnotationSettingsReducer', () => {
         const expectedState: AnnotationSettingsState = {
             ...initialAnnotationSettingsState,
             tagLocationPath: 'C:\\ProgramData\\Building Data\\Support',
+        };
+        const result = AnnotationSettingsReducer(initialAnnotationSettingsState, action);
+        expect(result).toEqual(expectedState);
+    });
+
+    it('should return the default state', () => {
+        const action = IsCurrentSelectionValidSuccess ({ response: new CurrentSelectionResult() });
+        const expectedState: AnnotationSettingsState = {
+            ...initialAnnotationSettingsState,
+            currentSelectionResult: new CurrentSelectionResult(),
         };
         const result = AnnotationSettingsReducer(initialAnnotationSettingsState, action);
         expect(result).toEqual(expectedState);

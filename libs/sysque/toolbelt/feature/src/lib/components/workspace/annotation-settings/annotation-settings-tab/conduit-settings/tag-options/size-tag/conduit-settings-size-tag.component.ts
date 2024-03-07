@@ -124,10 +124,10 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
     ];
 
     //Location initialization from xml file
-    this.locationPlaceholder = data.tagPath;
+    this.locationPath = data.tagPath;
 
     //Fitting Location initialization from xml file
-    this.fittingLocationPlaceholder = data.fittingTagPath;
+    this.fittingLocationPath = data.fittingTagPath;
 
   }
 

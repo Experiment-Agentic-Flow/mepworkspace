@@ -1,9 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import {
-  DiscoveryItemResponse,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
@@ -112,6 +110,122 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.url).toEqual(expectedUrl);
       expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
     });
+
+    it('should make a request to the API endpoint with the correct parameters and convert the multiple results to a search response', () => {
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assetServiceURI = 'https://asset.com/assembly';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const searchString = 'test string';
+      const size = 100;
+      const results = [];
+      const rootFolderPath = ['Electrical', 'Mechanical'];
+
+      const serverElectricalResponse = <any>{
+        files: [
+          {
+            id: '1234',
+            assetName: 'assembly 1',
+            assetType: 'struct',
+            path: 'root/electrical/abcd-1234-defa-5678',
+            downloadUrl: 'http://test',
+          },
+          {
+            id: '5678',
+            assetName: 'assembly 2',
+            assetType: 'wire',
+            path: 'root/electrical/abcd-1234-defa-5678',
+            downloadUrl: 'http://test2',
+          },
+        ],
+        count: 2,
+      };
+
+      const serverMechanicalResponse = <any>{
+        files: [
+          {
+            id: '2',
+            assetName: 'assembly 1',
+            assetType: 'struct',
+            path: 'root/mechanical/abcd-1234-defa-5678',
+            downloadUrl: 'http://test',
+          },
+          {
+            id: '3',
+            assetName: 'assembly 2',
+            assetType: 'wire',
+            path: 'root/mechanical/abcd-1234-defa-5678',
+            downloadUrl: 'http://test2',
+          },
+        ],
+        count: 2,
+      };
+
+      const expectedResult = {
+        totalItems: 4,
+        items: [
+          {
+            assemblyId: '1234',
+            name: 'assembly 1',
+            assemblyType: 'struct',
+            path: 'root/electrical',
+            downloadUrl: 'http://test',
+            components: [],
+          },
+          {
+            assemblyId: '5678',
+            name: 'assembly 2',
+            assemblyType: 'wire',
+            path: 'root/electrical',
+            downloadUrl: 'http://test2',
+            components: [],
+          },
+          {
+            assemblyId: '2',
+            name: 'assembly 1',
+            assemblyType: 'struct',
+            path: 'root/mechanical',
+            downloadUrl: 'http://test',
+            components: [],
+          },
+          {
+            assemblyId: '3',
+            name: 'assembly 2',
+            assemblyType: 'wire',
+            path: 'root/mechanical',
+            downloadUrl: 'http://test2',
+            components: [],
+          },
+        ],
+      } as AssemblyLibrarySearchResponse;
+
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      spyOn(subject, 'getRootFolders')
+        .withArgs(rootFolderPath)
+        .and.returnValue(
+          of([
+            { id: 'root-folder-id-1', name: 'Electrical', path: 'Electrical' },
+            { id: 'root-folder-id-2', name: 'Mechanical', path: 'Mechanical' },
+          ] as AssemblyLibraryFolderResponse[])
+        );
+      subject
+        .getAssembliesByKeywordSearch(rootFolderPath, size, searchString)
+        .subscribe((result) => results.push(result));
+
+      const encodeSearch = encodeURIComponent(searchString);
+      const url = `${config.assetServiceURI}/files/search`;
+      const testElectricalRequest = httpTestingController.expectOne(
+        `${url}?searchString=${encodeSearch}&size=${size}&verbose=false&rootFolderId=root-folder-id-1`
+      );
+      testElectricalRequest.flush(serverElectricalResponse);
+      const testMechanicalRequest = httpTestingController.expectOne(
+        `${url}?searchString=${encodeSearch}&size=${size}&verbose=false&rootFolderId=root-folder-id-2`
+      );
+      testMechanicalRequest.flush(serverMechanicalResponse);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(expectedResult);
+    });
   });
 
   describe('getRootFolders', () => {
@@ -138,6 +252,50 @@ describe('AssemblyLibrarySearchService', () => {
       testRequest.flush(rootFolders);
 
       expect(emits[0]).toEqual(rootFolders);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+    it('should get root folders for multiple root path', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assetServiceURI = 'https://asset.com/assembly';
+      const rootFolderPath = ['Electrical', 'Mechanical'];
+      const rootFolders: AssemblyLibraryFolderResponse[] = [
+        {
+          id: 'id-2',
+          path: 'Mechanical',
+          name: 'Mechanical',
+        },
+        {
+          id: 'id-1',
+          path: 'Electrical',
+          name: 'Electrical',
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getRootFolders(rootFolderPath).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${config.assetServiceURI}/folders/root-folders`;
+      const expectedUrlWithParams = `${expectedUrl}?SubFolders=Electrical&SubFolders=Mechanical`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(rootFolders);
+
+      expect(emits[0]).toEqual([
+        {
+          id: 'id-1',
+          path: 'Electrical',
+          name: 'Electrical',
+        },
+        {
+          id: 'id-2',
+          path: 'Mechanical',
+          name: 'Mechanical',
+        },
+      ]);
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(expectedUrl);
@@ -304,14 +462,14 @@ describe('AssemblyLibrarySearchService', () => {
             componentGroup: 'Hangers',
             unitPrice: 0,
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 5.1,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 5.1, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 172.62,
                   uomQuantity: 100,
-                  
+
                   currencyCode: 'USD',
                 },
               },
@@ -333,14 +491,14 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: 'B24-120-GLV' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 10.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 10.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 488.0,
                   uomQuantity: 100,
-                  
+
                   currencyCode: 'USD',
                 },
               },
@@ -362,13 +520,13 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 53.5754,
-                  
+
                   uomQuantity: 100,
                   currencyCode: 'USD',
                 },
@@ -390,13 +548,13 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 53.5754,
-                  
+
                   uomQuantity: 100,
                   currencyCode: 'USD',
                 },
@@ -460,15 +618,15 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 172.62,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 5.1,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
             },
           },
           {
@@ -489,15 +647,15 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 488.0,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 10.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 },
             },
           },
           {
@@ -518,15 +676,15 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 12.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
             },
           },
           {
@@ -547,15 +705,15 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 12.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
             },
           },
         ],
@@ -569,7 +727,7 @@ describe('AssemblyLibrarySearchService', () => {
       const searchService = TestBed.inject(DiscoverySearchService);
       spyOn(searchService, 'getMultipleItemsDetails').and.returnValue(
         of([
-        {
+          {
             componentId: 'comp1',
             product: {
               name: '1-Piece Strut Clamp - Zinc Plated',
@@ -585,18 +743,18 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: 'SCH16B' },
             componentGroup: 'Hangers',
             unitPrice: 0,
-          contributors: [
-            { provider: 'accubid', data: { accubidLabor: 5.1,  uomQuantity: 100 } },
-            {
-              provider: 'traser',
-              data: {},
-              pricing: {
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 5.1, uomQuantity: 100 } },
+              {
+                provider: 'traser',
+                data: {},
+                pricing: {
                   list: 172.62,
                   uomQuantity: 100,
-                  
-                currencyCode: 'USD',
+
+                  currencyCode: 'USD',
+                },
               },
-            },
             ],
           },
           {
@@ -615,15 +773,15 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: 'B24-120-GLV' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 10.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 10.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
-                        data: {},
-                        pricing: {
-                          list: 488.0,
-                          uomQuantity: 100,
+                data: {},
+                pricing: {
+                  list: 488.0,
+                  uomQuantity: 100,
 
-                          currencyCode: 'USD',
+                  currencyCode: 'USD',
                 },
               },
             ],
@@ -644,7 +802,7 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
@@ -672,14 +830,14 @@ describe('AssemblyLibrarySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
-                      list: 53.5754,
-                      
-                      uomQuantity: 100,
+                  list: 53.5754,
+
+                  uomQuantity: 100,
                   currencyCode: 'USD',
                 },
               },
@@ -689,31 +847,31 @@ describe('AssemblyLibrarySearchService', () => {
       );
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
-          assemblyId: 'assembly_1',
-          assemblyType: 'C',
-          components: [
-            {
-              componentId: 'comp1',
-        quantity: 1,
-        frequency: 1,
-            },
-            {
-              componentId: 'comp2',
-              quantity: 2,
-              frequency: 1,
-            },
-            {
-              componentId: 'comp3',
-              quantity: 3,
-              frequency: 1,
-            },
-            {
-              componentId: 'comp4',
-              quantity: 4,
-              frequency: 1,
-            },
-          ],
-        } as LengthCountAssemblyDetail;
+        assemblyId: 'assembly_1',
+        assemblyType: 'C',
+        components: [
+          {
+            componentId: 'comp1',
+            quantity: 1,
+            frequency: 1,
+          },
+          {
+            componentId: 'comp2',
+            quantity: 2,
+            frequency: 1,
+          },
+          {
+            componentId: 'comp3',
+            quantity: 3,
+            frequency: 1,
+          },
+          {
+            componentId: 'comp4',
+            quantity: 4,
+            frequency: 1,
+          },
+        ],
+      } as LengthCountAssemblyDetail;
 
       const emits = [];
       subject.loadAssemblyComponentDetails(assembly).subscribe((results) => emits.push(results));
@@ -725,10 +883,10 @@ describe('AssemblyLibrarySearchService', () => {
           {
             componentId: 'comp1',
             componentName: 'No Size',
-        calculationType: 'Count',
-        quantity: 1,
-        frequency: 1,
-        catalogNumber: 'SCH16B',
+            calculationType: 'Count',
+            quantity: 1,
+            frequency: 1,
+            catalogNumber: 'SCH16B',
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
             productClass: 'Clamps',
@@ -736,19 +894,19 @@ describe('AssemblyLibrarySearchService', () => {
             productLine: 'Zinc Plated Steel Strut Clamps',
             material: 'Steel',
             manufacturerName: 'ERICO',
-        pricing: {
-          provider: 'traser',
+            pricing: {
+              provider: 'traser',
               list: 172.62,
-          currency: 'USD',
-              
+              currency: 'USD',
+
               uomQuantity: 100,
             },
-        labor: {
-          provider: 'accubid',
+            labor: {
+              provider: 'accubid',
               value: 5.1,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
             },
           },
           {
@@ -775,9 +933,9 @@ describe('AssemblyLibrarySearchService', () => {
             labor: {
               provider: 'accubid',
               value: 10.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 },
             },
           },
           {
@@ -798,15 +956,15 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 12.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
             },
           },
           {
@@ -827,7 +985,7 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
@@ -835,7 +993,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
             },
           },
         ],
@@ -843,7 +1001,6 @@ describe('AssemblyLibrarySearchService', () => {
     });
   });
 
- 
   describe('getAssembly', () => {
     it('should return an assembly with component outlines', () => {
       const config = TestBed.inject(AssemblyLibraryDataAccessConfig);

@@ -135,7 +135,6 @@ import {
   SharedAnnotationsFeatureModule,
   StateService as SharedAnnotationsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/feature';
-import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
@@ -174,8 +173,6 @@ import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { AppEndpointModule } from './app-endpoint.module';
 import { annotationsConfig } from './module-configs/annotations.config';
-import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
-import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { scalesConfig } from './module-configs/scales.config';
@@ -207,6 +204,7 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -281,6 +279,10 @@ const env = browserWindow['__environment'] || {};
       useValue: estimatesConfig,
     },
     {
+      provide: ProjectsConfig,
+      useValue: projectConfig,
+    },
+    {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
@@ -311,7 +313,7 @@ const env = browserWindow['__environment'] || {};
     SharedFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
-    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedDrawingsDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
@@ -384,7 +386,6 @@ const env = browserWindow['__environment'] || {};
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedPlatformGainsightUtilModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],
   bootstrap: [AppComponent],
 })

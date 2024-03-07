@@ -81,6 +81,10 @@ import { ConduitSettingsItemNumberTagComponent } from './components/workspace/an
 import { ConduitSettingsSizeTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/size-tag/conduit-settings-size-tag.component';
 import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotation-settings/annotation-settings-tab/conduit-settings/tag-options/spool-tag/conduit-settings-spool-tag.component';
 import { ManageModeDestPanelFrameComponent } from './components/manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
+import { AddFamilyInformation } from './components/add-family-information/add-family-information.component';
+import { AddFamilyInformationWithDiagram } from './components/add-family-information-with-diagram/add-family-information-with-diagram.component';
+import { SystemManagerComponent } from './components/system-manager/system-manager.component';
+import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
 
 @NgModule({
   imports: [
@@ -166,6 +170,10 @@ import { ManageModeDestPanelFrameComponent } from './components/manage-mode-dest
     ConduitFilterComponent,
     ContainmentFilterComponent,
     PanelCircuitFilterComponent,
+    AddFamilyInformation,
+    AddFamilyInformationWithDiagram,
+    SystemManagerComponent,
+    AddNewSpecificationComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -218,6 +226,10 @@ import { ManageModeDestPanelFrameComponent } from './components/manage-mode-dest
     ConduitFilterComponent,
     ContainmentFilterComponent,
     PanelCircuitFilterComponent,
+    AddFamilyInformation,
+    AddFamilyInformationWithDiagram,
+    SystemManagerComponent,
+    AddNewSpecificationComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

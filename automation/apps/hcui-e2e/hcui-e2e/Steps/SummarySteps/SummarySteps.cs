@@ -271,7 +271,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [Given(@"the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff")]
     public void GivenTheEstimatorNavigateToSummaryPageAfterTakeoffACountBasedAssemblyItemInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreen();
       _navigationMenuPage.ClickSummaryLink();
     }
 

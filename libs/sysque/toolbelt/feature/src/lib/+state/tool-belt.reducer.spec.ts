@@ -7,7 +7,7 @@ import {
   setAddFittingModeAction, setManageModeAction, getCategoryListActionSuccess, UpdateSystemInfoSuccess, getFittingsListActionSuccess,
   UpdateRootPathSuccess, InitializeRootPathSuccess, updateOnlyFittingSuccess, initializeProjectListSuccess, initializeWireFillListSuccess,
   getProcessFittingStatusSuccess, checkPanelSystemSuccess, InitializePanelListSuccess, getDockableCircuitListSuccess, GetHangerAndClearanceValuesSuccess,
-  updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess,
+  updateIsHangerNeededSuccess, updateIsClearanceSuccess, CheckInvalidShortcutsSuccess, GetConfigurationLocationSuccess, GetProjectsListSuccess,
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -17,6 +17,7 @@ import { ToolBeltState, initialState, toolbeltReducer } from './tool-belt.reduce
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BooleanObject } from '../models/boolean-object';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { ProjectRecords } from '../models/project-records';
 
 describe('ToolBelt Reducer', () => {
   let state: ToolBeltState;
@@ -158,7 +159,7 @@ describe('ToolBelt Reducer', () => {
         isDefault: false,
         displayPosition: '',
         image: '',
-        isEnabled: false,
+        isDisabled: false,
         connectors: '',
         shape: '',
         lengthTooltip: '',
@@ -196,6 +197,13 @@ describe('ToolBelt Reducer', () => {
     const result = toolbeltReducer(state, action);
 
     expect(result.fittingsList).toEqual(fittingsList);
+  });
+
+  it('should get configuration location', () => {
+    const action = GetConfigurationLocationSuccess({ configurationLocation: '' });
+
+    const state = toolbeltReducer(initialState, action);
+    expect(state.configurationLocation).toEqual('');
   });
 
   it('should get root path', () => {
@@ -287,5 +295,17 @@ describe('ToolBelt Reducer', () => {
     const action = CheckInvalidShortcutsSuccess({ invalidShortcut });
     const result = toolbeltReducer(initialState, action);
     expect(result.invalidShortcut).toEqual(invalidShortcut);
+  });
+
+  it('should handle GetProjectsListSuccess', () => {
+    const projectList: ProjectRecords[] = [
+      {
+        project_Name: '',
+        id: '1',
+      },
+    ];
+    const action = GetProjectsListSuccess({ projectList: projectList });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.projects).toEqual(projectList);
   });
 });

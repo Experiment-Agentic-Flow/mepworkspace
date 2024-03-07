@@ -1,4 +1,5 @@
 export enum WorkbenchAssembliesProvider {
-    Electrical = "WorkbenchAssembliesElectrical",
-    Mechanical = "WorkbenchAssembliesMechanical",
+  Electrical = 'WorkbenchAssembliesElectrical',
+  Mechanical = 'WorkbenchAssembliesMechanical',
+  WorkbenchAssemblies = 'WorkbenchAssemblies',
 }

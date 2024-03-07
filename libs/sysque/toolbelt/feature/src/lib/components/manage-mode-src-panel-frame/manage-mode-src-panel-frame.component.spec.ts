@@ -1,5 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
-import {  ManageModeSrcPanelFrameComponent } from './manage-mode-src-panel-frame.component';
+import { ManageModeSrcPanelFrameComponent } from './manage-mode-src-panel-frame.component';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -14,7 +18,6 @@ import { QueryList } from '@angular/core';
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
-
   beforeEach(() => {
     facade = {
       getManageModeSourceState: jest.fn().mockReturnValue(new SysqueElectricalState()),
@@ -25,7 +28,8 @@ describe('ManageModePanelFrameComponent', () => {
       updateLocalStorage: jest.fn(),
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
-      getFittings: jest.fn().mockReturnValue(of([]))
+      getFittings: jest.fn().mockReturnValue(of([])),
+      getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -185,49 +189,11 @@ describe('ManageModePanelFrameComponent', () => {
   });
   
   it('should filter out empty tooltip items', () => {
-    const fittingItem: Item = {
-      fittingType: '',
-      angle: null,
-      connectors: undefined,
-      displayPosition: 'Top',
-      manufacturer: 'Manufacturer1',
-      sizeRange: '1-2',
-      shape: 'Round',
-      lengthTooltip: '5',
-      serviceType: 'Type2',
-      serviceColor: 'Red',
-      leadLength: '3',
-      bendRadius: '1',
-      description: '',
-      id: '',
-      isDefault: false,
-      image: '',
-      isEnabled: false,
-      tooltipItems: [],
-      name: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: '',
-      defaultFor: '',
-      position: '',
-      specId: ''
-    };
+    const fittingItem: Item = { fittingType: '', angle: null,      connectors: undefined,      displayPosition: 'Top',      manufacturer: 'Manufacturer1',      sizeRange: '1-2',
+      shape: 'Round',      lengthTooltip: '5',      serviceType: 'Type2',      serviceColor: 'Red',      leadLength: '3',      bendRadius: '1',      description: '',      id: '',
+      isDefault: false,      image: '',      isDisabled: false,      tooltipItems: [],      name: '',      category: '',      unit: '',      spacing: '',      distFromFittings: '',
+      distFromCouplings: '',      distFromBeam: '',      diameter: '',      depth: '',      width: '',      errorRodLength: '',      errorHangerColor: '',      rodDiameter: '',
+      noOverride: false,      itemType: '',      isEditViewSettings: false,      isHanger: '',      isSysQueConnectOn: false,      offSetType: '',      bendType: '',      defaultFor: '', position: '',  specId: '' };
   
     const expectedTooltipItems: TooltipItem[] = [
       { header: 'Position', value: fittingItem.displayPosition, valueAsArray: [] },
@@ -276,5 +242,20 @@ it('should call updateSystemList and selectSystems when storage event key is in 
     expect(facade.selectSystems).toHaveBeenCalled();
   });
 });
+it('should update fitting list', () => {
+  const e: Item = {    fittingType: 'testFittingType',    angle: "45",    connectors: 'connector1',    displayPosition: 'Top',    manufacturer: 'testManufacturer',    sizeRange: '1-2',
+    shape: 'Round',    lengthTooltip: '5',    serviceType: 'Type2',    serviceColor: 'Red',    leadLength: '3',    bendRadius: '1',    description: 'testDescription',    id: 'testId',
+    isDefault: false,    image: 'testImage',    isDisabled: false,    tooltipItems: [],    name: 'testName',    category: 'testCategory',    unit: 'testUnit',    spacing: 'testSpacing',
+    distFromFittings: 'testDistFromFittings',    distFromCouplings: 'testDistFromCouplings',    distFromBeam: 'testDistFromBeam',    diameter: 'testDiameter',    depth: 'testDepth',
+    width: 'testWidth',    errorRodLength: 'testErrorRodLength',    errorHangerColor: 'testErrorHangerColor',    rodDiameter: 'testRodDiameter',    noOverride: false,
+    itemType: 'testItemType',    isEditViewSettings: false,    isHanger: 'testIsHanger',    isSysQueConnectOn: false,    offSetType: 'testOffsetType',    bendType: 'testBendType',
+    defaultFor: 'testDefaultFor',    position: 'testPosition',    specId: 'testSpecId'  };
+  component.selectedItems=[];
+  jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
+  const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
 
+  component.updateCopiedItemList(e);
+  expect(component.selectedItems).toEqual([e]);
+  expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [ e]);
+});
 });

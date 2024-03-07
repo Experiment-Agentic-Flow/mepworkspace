@@ -121,8 +121,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
-  @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();  
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
     countedCount: number;
@@ -311,7 +310,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return undefined;
       }
       return {
-        id: 'featureSnackbar',
+        id: 'automateTakeoff',
         type: 'snack-feature',
         okBtnText: this.translocoService.translate('automateTakeoff.toast.reviewBtn'),
         icon: 'stars',
@@ -332,7 +331,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
+  readonly isAddImageNoProjectPopupVisible$ = this.sharedGraphicalTakeoffFacade.showAddImageNoProjectPopup$;
+
   isOpenFilesBrowser = false;
+  isEstimateLinkedToProject: boolean;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -362,7 +364,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
-      
+
       // making use of untracked because handler may dispatch ngrx actions, leading to "Writing to signals is not allowed" errors
       untracked(() => {
         this.handleSymbolPointContextChange(context);
@@ -509,12 +511,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.closeFilterAndViewsPanel();
         }
 
-        this.canvasDrawingChanged.emit({
-          drawingId: this.activeDrawing.id,
-          isScaleSet: this.isScaleSet,
-          isDigitalDrawing: this.activeDrawing.isDigitalDrawing,
-          drawingName: this.activeDrawing.name,
-        });
       });
 
     this.stateService.selectedEstimateId$
@@ -704,6 +700,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.drawResults$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
       this.canvasManager.drawSearchResults(action.resultsToDraw);
     });
+
+    this.estimateFacade.isEstimateLinkedToProject$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isEstimateLinkedToProject) => {
+        this.isEstimateLinkedToProject = isEstimateLinkedToProject;
+      });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -807,8 +809,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case SymbolPointContextType.drawing: {
         this.snackbarService.toggleManageSymbolPoints(true);
         this.processCommand(this.toolsProvider.customSymbolPoint);
+        break;
       }
-      break;
       case SymbolPointContextType.defining:
         break;
       case SymbolPointContextType.none:
@@ -936,7 +938,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.addImage) {
-      this.isOpenFilesBrowser = true;
+      this.isEstimateLinkedToProject
+        ? (this.isOpenFilesBrowser = true)
+        : this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
       return;
     }
 
@@ -1066,6 +1070,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onFilterAndViewsPanelClose() {
     this.closeFilterAndViewsPanel();
+  }
+
+  onCloseAddImageNoProjectPopup() {
+    this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(false);
   }
 
   closeFilterAndViewsPanel() {
@@ -1982,6 +1990,4 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
   }
-
-  onImageUploadedToConnect(connectFileId: string) {}
 }

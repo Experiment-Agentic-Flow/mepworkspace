@@ -112,12 +112,12 @@ export class SearchComponent implements OnInit, OnDestroy {
       Size: item.size,
       CrossReferences: [
         {
-          Source: 'CatalogNumber',
-          Identifier: item.catalogNumber,
+          source: 'CatalogNumber',
+          identifier: item.catalogNumber,
         },
         {
-          Source: 'Topaz',
-          Identifier: item.id,
+          source: 'Topaz',
+          identifier: item.id,
         },
       ],
     };

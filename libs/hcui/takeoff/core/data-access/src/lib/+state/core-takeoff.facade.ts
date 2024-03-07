@@ -26,6 +26,7 @@ export class CoreTakeoffFacade {
   takeoffFinished$: Observable<void>;
   takeoffSuccess$: Observable<void>;
   takeoffError$: Observable<void>;
+  isInLinkingMode$: Observable<boolean>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
@@ -51,6 +52,8 @@ export class CoreTakeoffFacade {
     this.measureReadOnly$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureReadOnly);
 
     this.isInEditMode$ = this.store.select(TakeoffMeasureQuery.getIsInEditMode);
+
+    this.isInLinkingMode$ = this.store.select(TakeoffMeasureQuery.getIsInLinkingMode);
 
     this.takeoffError$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
   }
