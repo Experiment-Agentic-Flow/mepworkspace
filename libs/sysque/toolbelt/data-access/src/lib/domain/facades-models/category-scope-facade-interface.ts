@@ -9,7 +9,7 @@ import { TooltipItem } from "../tooltip-item";
 import { MenuItemsFittingsConfig } from "../../../../../feature/src/lib/models/menu-items-fittings-config";
 import { FittingDefaultReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-default-return-codes";
 import { FittingEnableDisableReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes";
-import { DeleteFittingReturnCode } from "libs/sysque/toolbelt/feature/src/lib/models/delete-fitting-return-code";
+import { DeleteItemReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/delete-item-return-codes";
 
 export interface ICategoryScopeFacade {
     getLocalStorageUpdate(): BehaviorSubject<string>;
@@ -22,7 +22,7 @@ export interface ICategoryScopeFacade {
     enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig): FittingEnableDisableReturnCodes;
     updateLocalStorage(key:string,value:any): void;
     getLocalStorageUpdateForCopiedItems(): string[];
-    deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteFittingReturnCode;
+    deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteItemReturnCodes;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

@@ -14,7 +14,7 @@ import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-c
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
-import { DeleteFittingReturnCode } from '../../models/delete-fitting-return-code';
+import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -32,7 +32,7 @@ describe('CategoryScopeComponent', () => {
     enableDisableFitting: jest.fn().mockReturnValue(FittingEnableDisableReturnCodes.Enable),
     getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     updateLocalStorage: jest.fn().mockReturnValue([]),
-    deleteFitting: jest.fn().mockRejectedValue(DeleteFittingReturnCode.Success),
+    deleteFitting: jest.fn().mockRejectedValue(DeleteItemReturnCodes.Success),
   };
 
   const fittingItem1: Item = {    description: 'Test Description',    angle: '45',    connectors: '2',    displayPosition: 'Test Position',    manufacturer: 'Test Manufacturer',
@@ -525,7 +525,7 @@ describe('CategoryScopeComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should handle DeleteFittingReturnCode.Success', () => {
+  it('should handle DeleteItemReturnCodes.Success', () => {
     component.isError = true;
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
@@ -534,13 +534,13 @@ describe('CategoryScopeComponent', () => {
     component.defaultCategory = "Test Category";
     const spy = jest.spyOn(component, 'updateFittingsList');
 
-    component.responsesOfDelete(DeleteFittingReturnCode.Success);
+    component.responsesOfDelete(DeleteItemReturnCodes.Success);
 
     expect(spy).toHaveBeenCalled();
     expect(component.isError).toBeFalsy();
   });
 
-  it('should handle DeleteFittingReturnCode.NotAvailable', () => {
+  it('should handle DeleteItemReturnCodes.NotAvailable', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = "Test Name";
@@ -548,12 +548,12 @@ describe('CategoryScopeComponent', () => {
     component.defaultCategory = "Test Category";
     const spy = jest.spyOn(component, 'caseNotAvailableDelete');
 
-    component.responsesOfDelete(DeleteFittingReturnCode.NotAvailable);
+    component.responsesOfDelete(DeleteItemReturnCodes.NotAvailable);
 
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should handle DeleteFittingReturnCode.NoSystemDef', () => {
+  it('should handle DeleteItemReturnCodes.NoSystemDef', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = "Test Name";
@@ -561,12 +561,12 @@ describe('CategoryScopeComponent', () => {
     component.defaultCategory = "Test Category";
     const spy = jest.spyOn(component, 'caseNoSystemDefDelete');
 
-    component.responsesOfDelete(DeleteFittingReturnCode.NoSystemDef);
+    component.responsesOfDelete(DeleteItemReturnCodes.NoSystemDef);
 
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should handle DeleteFittingReturnCode.Error', () => {
+  it('should handle DeleteItemReturnCodes.Error', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = "Test Name";
@@ -574,7 +574,7 @@ describe('CategoryScopeComponent', () => {
     component.defaultCategory = "Test Category";
     const spy = jest.spyOn(component, 'caseErrorDelete');
 
-    component.responsesOfDelete(DeleteFittingReturnCode.Error);
+    component.responsesOfDelete(DeleteItemReturnCodes.Error);
 
     expect(spy).toHaveBeenCalled();
   });

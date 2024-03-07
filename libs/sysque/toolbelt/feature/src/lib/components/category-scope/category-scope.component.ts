@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {  Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
+import { Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -14,7 +14,7 @@ import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/feature/src/lib/mo
 import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
-import { DeleteFittingReturnCode } from '../../models/delete-fitting-return-code';
+import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -397,22 +397,22 @@ export class CategoryScopeComponent {
     this.itemName = itemName;
   }
 
-  responsesOfDelete(response: DeleteFittingReturnCode){
+  responsesOfDelete(response: DeleteItemReturnCodes){
     switch (response) {
-      case DeleteFittingReturnCode.Success: {
+      case DeleteItemReturnCodes.Success: {
         this.updateFittingsList();
         this.isError = false;
         break;
       }
-      case DeleteFittingReturnCode.NotAvailable: {
+      case DeleteItemReturnCodes.NotAvailable: {
         this.caseNotAvailableDelete();
         break;
       }
-      case DeleteFittingReturnCode.NoSystemDef: {
+      case DeleteItemReturnCodes.NoSystemDef: {
         this.caseNoSystemDefDelete();
         break;
       }
-      case DeleteFittingReturnCode.Error: {
+      case DeleteItemReturnCodes.Error: {
         this.caseErrorDelete();
         break;
       }
@@ -421,8 +421,8 @@ export class CategoryScopeComponent {
 
   caseNotAvailableDelete() {
     this.isError = true;
-    this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
-    this.dialogBody = GlobalConstants.BodyForUnableDelete + this.defaultCategory + ' is required.';
+    this.dialogTitle = GlobalConstants.TitleForUnableDelete + this.defaultCategory + ' is required.';
+    this.dialogBody = GlobalConstants.BodyForUnableDelete + this.defaultCategory;
     this.buttonOkOrYes = 'OK';
     this.isButtonNoDisabled = true;
   }

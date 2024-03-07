@@ -21,7 +21,7 @@ import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/mod
 import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
 import { of } from 'rxjs';
 import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
-import { DeleteFittingReturnCode } from '../../../../feature/src/lib/models/delete-fitting-return-code';
+import { DeleteItemReturnCodes } from '../../../../feature/src/lib/models/delete-item-return-codes';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -460,12 +460,12 @@ describe('BackendService', () => {
       selectedCategory: 'category',
       selectedItem: 'item'
     };
-    const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(DeleteFittingReturnCode.Success);
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(DeleteItemReturnCodes.Success);
 
     const result = service.deleteFitting(menuItemFitting,);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DeleteFitting, [menuItemFitting]);
-    expect(result).toBe(DeleteFittingReturnCode.Success);
+    expect(result).toBe(DeleteItemReturnCodes.Success);
   });
 
   it('should send request for onAddProjectClick', () => {

@@ -1,4 +1,4 @@
-export enum DeleteFittingReturnCode {
+export enum DeleteItemReturnCodes {
     Success = 0,
     NotAvailable = 1,
     NoSystemDef = 2,
