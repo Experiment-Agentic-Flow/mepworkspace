@@ -305,7 +305,7 @@ const assembliesReducer = createReducer(
       }
       deletedLists = toBeDeleted;
     }
-    
+
     // If the parent of the deleted list doesn't have other children, set hasChildren to false
     const deletedList = state.lists.find((list) => list.id === action.listId);
     if (deletedList) {
@@ -408,13 +408,16 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure, (state, action) => {
+
     let currentAssemblyItems = [...state.assemblyItems];
-    action.itemsResponse.createdItems.forEach((responseItem) => {
-      currentAssemblyItems[responseItem.index] = {
-        ...currentAssemblyItems[responseItem.index],
-        id: responseItem.itemId,
-      };
-    });
+    if (action.itemsResponse.createdItems) {
+      action.itemsResponse.createdItems.forEach((responseItem) => {
+        currentAssemblyItems[responseItem.index] = {
+          ...currentAssemblyItems[responseItem.index],
+          id: responseItem.itemId,
+        };
+      });
+    }
     return {
       ...state,
       assemblyItems: currentAssemblyItems,
@@ -431,26 +434,29 @@ const assembliesReducer = createReducer(
     isSpinnerVisible: false,
   })),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => {
-  //Save both assembly and assembly items
-  let currentAssemblies = [...state.assemblies];
-  currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
-  currentAssemblies = [action.assembly, ...currentAssemblies];
+    //Save both assembly and assembly items
+    let currentAssemblies = [...state.assemblies];
+    currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
+    currentAssemblies = [action.assembly, ...currentAssemblies];
 
-  let currentAssemblyItems = [...state.assemblyItems];
-  action.itemsResponse.createdItems.forEach((responseItem) => {
-    currentAssemblyItems[responseItem.index] = {
-      ...currentAssemblyItems[responseItem.index],
-      id: responseItem.itemId,
-    };
-  });
-  return {
-    ...state,
-    selectedAssembly: action.assembly,
-    assemblies: currentAssemblies,
-    assemblyItems: currentAssemblyItems,
-    isSpinnerVisible: false,
-    isSavingAssembly: false,
-  }}),
+    let currentAssemblyItems = [...state.assemblyItems];
+    if (action.itemsResponse.createdItems) {
+      action.itemsResponse.createdItems.forEach((responseItem) => {
+        currentAssemblyItems[responseItem.index] = {
+          ...currentAssemblyItems[responseItem.index],
+          id: responseItem.itemId,
+        };
+      });
+    }
+    return {
+      ...state,
+      selectedAssembly: action.assembly,
+      assemblies: currentAssemblies,
+      assemblyItems: currentAssemblyItems,
+      isSpinnerVisible: false,
+      isSavingAssembly: false,
+    }
+  }),
   on(AssembliesActions.moveAssembly, (state) => ({
     ...state,
     isSpinnerVisible: true,

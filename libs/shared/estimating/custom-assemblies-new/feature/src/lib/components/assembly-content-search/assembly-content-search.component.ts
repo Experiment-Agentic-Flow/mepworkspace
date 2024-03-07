@@ -73,7 +73,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       }
 
       const assemblyItem : AssemblyItemUi = {
-        id: Guid.create().toString(),
+        id: null,
         sourceId: itemData0.id,
         source: 'topaz',
         calculationBase: item.calculationBase === 'Count' ? CalculationBaseType.Count : CalculationBaseType.Length,
