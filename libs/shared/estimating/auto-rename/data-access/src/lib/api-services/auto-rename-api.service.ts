@@ -4,16 +4,18 @@ import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
-import * as AutoRenameActions from './auto-rename.actions';
+import * as AutoRenameActions from '../+state/auto-rename.actions';
 import { Actions, ofType } from '@ngrx/effects';
-import * as AutoRenameSelectors from './auto-rename.selectors';
+import * as AutoRenameSelectors from '../+state/auto-rename.selectors';
 
 /**
- * `AutoRenameApiService` exposes feature state as defined within the interface
+ * `AutoRenameApiService`
+ * Implements the AutoRenameApi interface that provides access to estimates related state and operations
  *
- * Note: This class is responsible for satisfying the AutoRenameApi. It is not intended to be used directly.
+ * IMPORTANT: This class is responsible for satisfying the AutoRenameApi. It is not intended to be used directly.
+ * Consumers should instead inject the AutoRenameApi abstract type
  */
-@Injectable({ providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class AutoRenameApiService extends AutoRenameApi {
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   autoRenameCancelled$: Observable<void>;
@@ -40,9 +42,9 @@ export class AutoRenameApiService extends AutoRenameApi {
 
     // The event streams below are being used as a mechanism to propagate feature events without having to
     // go through the component heirachy. For example when the "cancel" button is clicked in the panel we
-    // would need to propagate that event up to the container expose via an output. 
-    // 
-    // We could however declare state to represent these. 
+    // would need to propagate that event up to the container expose via an output.
+    //
+    // We could however declare state to represent these.
     // For example a "autoRenameStatus" that would have values such as: "started", "awaitingSnapshot", "completed" etc.
     // The consumer would subscribe to this rename status and react accordngly and avoid the need to use the action stream.
     this.autoRenameCancelled$ = this.actions$.pipe(
