@@ -14,7 +14,7 @@ import { ElectricalSettingsInformation } from 'libs/sysque/toolbelt/feature/src/
 import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
-import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
+import { MenuItemProperties } from '../../../../feature/src/lib/models/menu-item-properties';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
 import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes';
@@ -204,17 +204,17 @@ export class BackendService {
     return result as boolean;
   }
 
-  setRemoveDefaultFitting(menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes {
+  setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes {
     const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [menuItemFitting, isDefault]);
     return result as FittingDefaultReturnCodes;
   }
 
-  enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig): FittingEnableDisableReturnCodes {
+  enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes {
     const result = this.messageHandler.sendRequest(GlobalConstants.EnableDisableFitting, [menuItemFitting]);
     return result as FittingEnableDisableReturnCodes;
   }
 
-  deleteFitting(menuItemFitting: MenuItemsFittingsConfig): DeleteItemReturnCodes{
+  deleteFitting(menuItemFitting: MenuItemProperties): DeleteItemReturnCodes{
     const result = this.messageHandler.sendRequest(GlobalConstants.DeleteFitting, [menuItemFitting]);
     return result as DeleteItemReturnCodes;
   }
