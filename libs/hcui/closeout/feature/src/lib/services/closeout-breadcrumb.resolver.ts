@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@angular/core";
 import { ActivatedRouteSnapshot } from "@angular/router";
 import { BreadcrumbData } from "@hcworkspace/hcui/shared/ui";
-import { EstimateNameBreadcrumbResolver, ProjectNameBreadcrumbResolver } from "@hcworkspace/hcui/shared/util/breadcrumbs";
+import { EstimateNameBreadcrumbResolver, MainPageBreadcrumbResolver } from "@hcworkspace/hcui/shared/util/breadcrumbs";
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from "@ngneat/transloco";
 import { combineLatest, zip } from "rxjs";
 import { map, switchMap, take } from "rxjs/operators";
@@ -16,7 +16,7 @@ export class CloseoutBreadcrumbResolver
     private scopes: ProviderScope[];
 
     constructor(
-        private projectResolver: ProjectNameBreadcrumbResolver,
+        private projectResolver: MainPageBreadcrumbResolver,
         private estimateNameBreadCrumb: EstimateNameBreadcrumbResolver,
         private translocoService: TranslocoService,
         @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
