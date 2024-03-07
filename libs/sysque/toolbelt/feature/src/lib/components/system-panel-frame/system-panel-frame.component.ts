@@ -392,13 +392,11 @@ export class SystemPanelFrameComponent implements OnInit {
       if (this.checkedCircuit.length == 0) {
         this.disableApplyBtn = true;
       }
-    }
-    else {
+    } else {
       this.checkedCircuit.push(event);
-       if (selectionExist=="true") {
-       this.disableApplyBtn = false;
-      }
-      else {
+      if (selectionExist == 'true') {
+        this.disableApplyBtn = false;
+      } else {
         this.disableApplyBtn = true;
       }
     }
@@ -517,16 +515,15 @@ export class SystemPanelFrameComponent implements OnInit {
       this.fittingsList = [];
     }
 
-    if(event && event.key === GlobalConstants.ELEMENT_SELECTION_STATUS){
+    if (event && event.key === GlobalConstants.ELEMENT_SELECTION_STATUS) {
       this.enableApplyBtn(JSON.parse(event.newValue));
     }
 
     if (event && event.key === GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE) {
-      
       this.showAlertWindow(event);
+    }
   }
-}
-  showAlertWindow(event: StorageEvent) {  
+  showAlertWindow(event: StorageEvent) {
     const response = JSON.parse(event.newValue);
     switch (response) {
       case PanelCircuitDataReturnCodes.InValidSelection:
@@ -542,10 +539,10 @@ export class SystemPanelFrameComponent implements OnInit {
         this.msgContent = GlobalConstants.SelectDockableApplyPanelSelectConduitBody;
         break;
       case PanelCircuitDataReturnCodes.ConduitMismatch:
-        this.componentAlertTitle =  GlobalConstants.SelectDockableApplyPanelMismatch;
+        this.componentAlertTitle = GlobalConstants.SelectDockableApplyPanelMismatch;
         this.msgContent = GlobalConstants.SelectDockableApplyPanelSelectCableBody;
         break;
-        default:
+      default:
         break;
     }
     this.facade.updateLocalStorage(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
@@ -553,34 +550,29 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   applyPanelData() {
-   
     this.populateSelectedCircuits();
     this.selectedItem = {
-    selectedProjectName: this.dockedState.projectAndPanelName[0],
-    selectedPanelName: this.dockedState.projectAndPanelName[1],
-    selectedCircuitLists: this.selectedCircuits,
-    selectedSystemName: this.dockedState.selectedSystem,
-    
-    
-  };
+      selectedProjectName: this.dockedState.projectAndPanelName[0],
+      selectedPanelName: this.dockedState.projectAndPanelName[1],
+      selectedCircuitLists: this.selectedCircuits,
+      selectedSystemName: this.dockedState.selectedSystem,
+    };
     this.facade.applyPanelData(this.selectedItem);
   }
-  
-   populateSelectedCircuits() {
-    this.selectedCircuits=[];
+
+  populateSelectedCircuits() {
+    this.selectedCircuits = [];
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
-   this.dockedState.checkBoxConfigs.forEach((element) => {
-    this.selectedCircuits.push({circuitName:element.label,isSelected:element.checked});
-   });
+    this.dockedState.checkBoxConfigs.forEach((element) => {
+      this.selectedCircuits.push({ circuitName: element.label, isSelected: element.checked });
+    });
   }
 
   enableApplyBtn(newValue: string) {
-    if(newValue=="true" &&  this.checkedCircuit.length > 0){
-     this.disableApplyBtn = false;
-  }
-  else{
-    this.disableApplyBtn = true;
+    if (newValue == 'true' && this.checkedCircuit.length > 0) {
+      this.disableApplyBtn = false;
+    } else {
+      this.disableApplyBtn = true;
+    }
   }
 }
-}
-

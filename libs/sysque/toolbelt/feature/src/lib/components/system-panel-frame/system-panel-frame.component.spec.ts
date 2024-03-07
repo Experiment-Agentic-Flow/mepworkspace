@@ -770,9 +770,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, expectedContent);
   });
 
-
-
-
   it('should populate selectedCircuits based on dockedState checkBoxConfigs', () => {
     // Arrange
     const checkBoxConfigs = [
@@ -801,9 +798,7 @@ describe('SystemPanelFrameComponent', () => {
     const selectedPanelName = 'test panel';
     const selectedCircuitLists: CircuitList[] = [{ circuitName: 'Circuit 11', isSelected: true }];
     const selectedSystemName = 'test system';
-    const checkBoxConfigs = [
-      { label: 'Circuit 11', checked: true }
-    ];
+    const checkBoxConfigs = [{ label: 'Circuit 11', checked: true }];
     component.dockedState.projectAndPanelName = [selectedProjectName, selectedPanelName];
     component.dockedState.checkBoxConfigs = checkBoxConfigs;
     component.selectedCircuits = selectedCircuitLists;
@@ -824,7 +819,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should enable apply button when newValue is "true" and checkedCircuit length is greater than 0', () => {
     // Arrange
-    const newValue = "true";
+    const newValue = 'true';
     component.checkedCircuit = [{ label: 'test', checked: true }];
 
     // Act
@@ -836,7 +831,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should disable apply button when newValue is not "true" or checkedCircuit length is 0', () => {
     // Arrange
-    const newValue = "false";
+    const newValue = 'false';
     component.checkedCircuit = [];
 
     // Act
@@ -849,7 +844,7 @@ describe('SystemPanelFrameComponent', () => {
   it('should remove unchecked item from checkedCircuit and disable Apply button if no items left', () => {
     component.checkedCircuit = [
       { label: 'test1', checked: true },
-      { label: 'test12', checked: true }
+      { label: 'test12', checked: true },
     ];
     //component.checkedCircuit = checkBoxConfigs;
     const event = { checked: false, label: 'test1' };
@@ -863,14 +858,12 @@ describe('SystemPanelFrameComponent', () => {
   it('should add checked item to checkedCircuit and enable Apply button if selection exists', () => {
     const checkBoxConfigs = [
       { label: 'test1', checked: true },
-      { label: 'test12', checked: true }
+      { label: 'test12', checked: true },
     ];
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue({ checkBoxConfigs });
     component.dockedState.checkBoxConfigs = [];
     component.checkedCircuit = [];
     const event = { checked: true, label: 'test1' };
-
-
 
     component.getUpdatedCircuit(event);
 
@@ -881,19 +874,16 @@ describe('SystemPanelFrameComponent', () => {
   it('should add checked item to checkedCircuit and disable Apply button if selection does not exist', () => {
     const checkBoxConfigs = [
       { label: 'test1', checked: true },
-      { label: 'test12', checked: true }
+      { label: 'test12', checked: true },
     ];
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue({ checkBoxConfigs });
 
     component.checkedCircuit = [];
     const event = { checked: true, label: 'test1' };
 
-
     component.getUpdatedCircuit(event);
 
     expect(component.checkedCircuit).toEqual([{ label: 'test1', checked: true }]);
     expect(component.disableApplyBtn).toBe(true);
   });
-
 });
-
