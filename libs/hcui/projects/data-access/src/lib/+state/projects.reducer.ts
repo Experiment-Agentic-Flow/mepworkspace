@@ -1,5 +1,6 @@
 import {
   initialState,
+  ProjectsActions,
   ProjectsState,
   reducer as sharedProjectsReducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
@@ -9,7 +10,9 @@ import * as HcuiProjectsActions from './projects.actions';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
-export interface HcuiProjectsState extends ProjectsState {}
+export interface HcuiProjectsState extends ProjectsState {
+  hasDeletedProjectError?: boolean;
+}
 
 export interface ProjectsPartialState {
   readonly [PROJECTS_FEATURE_KEY]: HcuiProjectsState;
@@ -17,6 +20,7 @@ export interface ProjectsPartialState {
 
 export const HcuiInitialState: HcuiProjectsState = {
   ...initialState,
+  hasDeletedProjectError: false,
 };
 
 const projectsReducer = createReducer(
@@ -25,7 +29,19 @@ const projectsReducer = createReducer(
     ...state,
     projects: [...(state.projects ?? []), action.payload],
     projectStatus: ProjectStatus.CreateProjectSuccess,
-  }))
+  })),
+  on(ProjectsActions.getProject, (state) => ({
+    ...state,
+    hasDeletedProjectError: false,
+  })),
+  on(HcuiProjectsActions.setDeletedProjectError, (state) => ({
+    ...state,
+    hasDeletedProjectError: true,
+  })),
+  on(ProjectsActions.resetSelectedProject, (state) => ({
+    ...state,
+    hasDeletedProjectError: false,
+  })),
 );
 
 export function reducer(state: HcuiProjectsState | undefined, action: Action) {

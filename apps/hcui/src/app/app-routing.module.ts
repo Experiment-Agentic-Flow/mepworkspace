@@ -11,6 +11,7 @@ import {
   UserResolverService,
   AllEstimatesComponent,
   AllEstimatesResolverService,
+  DeletedProjectResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
@@ -283,7 +284,9 @@ const appRoutes: Routes = [
   {
     path: 'mycontent/item-library-new',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/item-library/feature').then((m) => m.SharedEstimatingItemLibraryFeatureModule),
+      import('@hcworkspace/shared/estimating/item-library/feature').then(
+        (m) => m.SharedEstimatingItemLibraryFeatureModule
+      ),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
@@ -361,7 +364,12 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver, AssembliesTakeoffResolver },
+    resolve: {
+      WbsNodesResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesTakeoffResolver,
+      DeletedProjectResolverService,
+    },
   },
   {
     path: 'graphical-takeoff',
@@ -388,6 +396,7 @@ const appRoutes: Routes = [
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
       AssembliesTakeoffResolver,
+      DeletedProjectResolverService,
     },
   },
   {
@@ -445,7 +454,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'summary',
-    loadChildren: () => import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
+    loadChildren: () =>
+      import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       //the breadcrumbs are added on the child routes
@@ -562,7 +572,7 @@ const appRoutes: Routes = [
     path: 'all-estimates',
     component: AllEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    resolve: {ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
+    resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: 'projects', useDefaultRedirect: false },
