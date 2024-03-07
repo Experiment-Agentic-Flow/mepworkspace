@@ -10,7 +10,7 @@ import { BreadcrumbsStateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectNameBreadcrumbResolver  {
+export class MainPageBreadcrumbResolver {
   private projectsTranslated$: Observable<string[]>;
 
   constructor(
@@ -19,7 +19,7 @@ export class ProjectNameBreadcrumbResolver  {
     private translocoService: TranslocoService
   ) {
     this.projectsTranslated$ = this.translocoService.selectTranslate(
-      ['projectsText', 'noProjectText'],
+      ['projectsText', 'noProjectText', 'allEstimatesText'],
       {},
       scopes.find((x) => x.scope === featureScopeName)
     );
@@ -30,10 +30,13 @@ export class ProjectNameBreadcrumbResolver  {
       this.projectsTranslated$,
       this.stateService.selectedProject$,
       this.stateService.allUserProjects$,
+      this.stateService.isEstimatesLandingPageEnabled$
     ]).pipe(
-      map(([projectTranslated, selectedProject, allUserProjects]) => {
+      map(([projectTranslated, selectedProject, allUserProjects, isEstimatesLandingPageEnabled]) => {
         const projectsText = projectTranslated[0];
         const noProjectText = projectTranslated[1];
+        const allEstimatesText = projectTranslated[2];
+
         let projectBreadCrumb: BreadcrumbData = {
           path: '/projects',
           name: projectsText,
@@ -44,12 +47,32 @@ export class ProjectNameBreadcrumbResolver  {
           selectedProject = allUserProjects.find((pr) => pr.id === id);
         }
 
-        let projectNameBreadCrumb: BreadcrumbData = {
-          name: selectedProject && selectedProject.id ? selectedProject.name : noProjectText,
-          path: selectedProject && selectedProject.id ? `${selectedProject.id}/estimates` : 'noproject/estimates',
-        };
+        const isProjectSelected = selectedProject && selectedProject.id;
+        if (isProjectSelected) {
+          let projectNameBreadCrumb: BreadcrumbData = {
+            name: selectedProject.name,
+            path: `${selectedProject.id}/estimates`,
+          };
 
-        return [projectBreadCrumb, projectNameBreadCrumb];
+          return [projectBreadCrumb, projectNameBreadCrumb];
+        } else {
+          //TODO: Remove with the 'TruEst_DEV_EstimatesLandingPage' FF
+          if (!isEstimatesLandingPageEnabled) {
+            let projectNameBreadCrumb: BreadcrumbData = {
+              name: noProjectText,
+              path: 'noproject/estimates',
+            };
+
+            return [projectBreadCrumb, projectNameBreadCrumb];
+          }
+
+          let allEstimatesBreadCrumb: BreadcrumbData = {
+            path: '/all-estimates',
+            name: allEstimatesText,
+          };
+
+          return [allEstimatesBreadCrumb];
+        }
       }),
       take(1)
     );

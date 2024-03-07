@@ -6,4 +6,5 @@ export abstract class BreadcrumbsStateService {
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract allUserProjects$: Observable<any>;
+  abstract isEstimatesLandingPageEnabled$: Observable<boolean>;
 }

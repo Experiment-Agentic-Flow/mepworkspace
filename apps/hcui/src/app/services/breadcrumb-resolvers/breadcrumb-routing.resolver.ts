@@ -5,17 +5,17 @@ import { EstimateNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/br
 import { combineLatest } from 'rxjs';
 import { map, switchMapTo, take } from 'rxjs/operators';
 import { TRANSLOCO_SCOPE, ProviderScope, TranslocoService } from '@ngneat/transloco';
-import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 @Injectable({
   providedIn: 'root',
 })
-export class BreadcrumbRoutingResolver  {
+export class BreadcrumbRoutingResolver {
   breadcrumbsData: BreadcrumbData[] = [];
   private scopes: ProviderScope[];
 
   constructor(
-    private projectResolver: ProjectNameBreadcrumbResolver,
+    private projectResolver: MainPageBreadcrumbResolver,
     private estimateNameBreadCrumb: EstimateNameBreadcrumbResolver,
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
