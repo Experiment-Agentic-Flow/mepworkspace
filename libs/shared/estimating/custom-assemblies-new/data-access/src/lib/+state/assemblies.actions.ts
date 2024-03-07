@@ -89,11 +89,11 @@ export const createAssemblySuccess = createAction('[Assemblies_new] Create Assem
 export const createAssemblyFailure = createAction('[Assemblies_new] Create Assembly Failure', props<{ error: any }>());
 
 export const saveAssembly = createAction('[Assemblies_new] Save Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
-export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success');
-export const editAssemblySuccess = createAction('[Assemblies_new] Edit Assembly Success', props<{ assembly: Assembly }>());
-export const saveAssemblyItemsSuccess = createAction('[Assemblies_new] Save Assembly Items Success', props<{ itemsResponse: ItemsResponse }>());
 
+export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success', props<{ assembly: Assembly, itemsResponse: ItemsResponse }>());
 export const saveAssemblyFailure = createAction('[Assemblies_new] Save Assembly Failure', props<{ error: any }>());
+export const saveAssemblyItemsSuccessEditAssemblyFailure = createAction('[Assemblies_new] Save Assembly Items Success Edit Assembly Failure', props<{ itemsResponse: ItemsResponse }>());
+export const saveAssemblyEditAssemblySuccessItemsFailure = createAction('[Assemblies_new] Save Assembly Edit Assembly Success Items Failure', props<{ assembly: Assembly }>());
 
 export const addAssemblyItem = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItem: AssemblyItemUi }>());
 
