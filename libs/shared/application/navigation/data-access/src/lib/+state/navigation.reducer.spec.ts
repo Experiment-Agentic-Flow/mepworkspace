@@ -1,6 +1,6 @@
 import { TopBarElements, UserSetting } from '@hcworkspace/shared/application/navigation/model';
 import * as NavigationActions from './navigation.actions';
-import { initialState, NavigationState, reducer } from './navigation.reducer';
+import { NavigationState, initialState, reducer } from './navigation.reducer';
 
 describe('Navigation Reducer', () => {
   describe('valid Navigation actions', () => {
@@ -39,6 +39,7 @@ describe('Navigation Reducer', () => {
       const result: NavigationState = reducer(initialState, action);
 
       expect(result.isSidebarExpanded).toBe(false);
+      expect(result.isSidebarExpandedOverride).toBe(false);
     });
 
     it('setIsSidebarShown should set isSidebarShown and isSidebarShownLoaded', () => {

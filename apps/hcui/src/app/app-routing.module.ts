@@ -15,7 +15,7 @@ import {
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -215,7 +215,7 @@ const appRoutes: Routes = [
     resolve: {
       ProjectEstimatesResolverService,
       user: UserResolverService,
-      breadcrumbData: ProjectNameBreadcrumbResolver,
+      breadcrumbData: MainPageBreadcrumbResolver,
     },
   },
   {
@@ -235,7 +235,7 @@ const appRoutes: Routes = [
     resolve: {
       ProjectEstimatesResolverService,
       user: UserResolverService,
-      breadcrumbData: ProjectNameBreadcrumbResolver,
+      breadcrumbData: MainPageBreadcrumbResolver,
     },
   },
   {

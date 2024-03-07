@@ -408,7 +408,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('loadCustomerEstimates$', () => {
-    it('should call loadCustomerEstimatesSuccess and set projectName from userProjects list if projectId exist here', () => {
+    it('should call loadCustomerEstimatesSuccess and set projectName from userProjects list and hasAccessToProject on true if projectId exist here', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimates = [
@@ -443,6 +443,7 @@ describe('HcuiEstimatesEffects', () => {
           dueDate: new Date(),
           createdDate: new Date(),
           status: 'Draft',
+          hasAccessToProject: true
         },
       ] as EstimateInfo[];
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(of(estimates));
@@ -456,11 +457,11 @@ describe('HcuiEstimatesEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should call loadCustomerEstimatesSuccess and set projectName to Project without access when projectId is not in userProjects list ', () => {
+    it('should call loadCustomerEstimatesSuccess and set projectName to Not Invited to Project when projectId is not in userProjects list ', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const spyTransloco = spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.projectWithoutAccess')
-        .and.returnValue('Project without access');
+        .withArgs('mepEstimates.notInvitedToProject')
+        .and.returnValue('Not Invited to Project');
 
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
@@ -490,12 +491,13 @@ describe('HcuiEstimatesEffects', () => {
         {
           id: 'a',
           name: 'estimate 1',
-          projectName: 'Project without access',
+          projectName: 'Not Invited to Project',
           projectId: 'test1',
           estimatorName: 'test 1',
           dueDate: new Date(),
           createdDate: new Date(),
           status: 'Draft',
+          hasAccessToProject: false
         },
       ] as EstimateInfo[];
       const serviceSpy = spyOn(serviceStub, 'loadCustomerEstimates').and.returnValue(of(estimates));
@@ -564,7 +566,8 @@ describe('HcuiEstimatesEffects', () => {
           region: null,
           industry: null,
           contentLanguage: null,
-          isModelBased: false
+          isModelBased: false,
+          availableLaborUnits: null
         } as Estimate;
 
       const serviceSpy = spyOn(serviceStub, 'getEstimate').and.returnValue(of(expectedEstimate));
@@ -635,7 +638,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('editEstimateFromAllEstimatesPage$', () => {
-    it('should add projectName to the updated estimate and emit editEstimateFromAllEstimatesPageSuccess if project is found in allUserProjects', () => {
+    it('should add projectName to the updated estimate, hasAccessToProject has changed and emit editEstimateFromAllEstimatesPageSuccess if project is found in allUserProjects', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
       const editedEstimate = { id: 'estimate-id-1', name: 'name', projectId: 'project-id-1' } as Estimate;
       projectsFacade.allUserProjects$ = of([
@@ -668,6 +671,7 @@ describe('HcuiEstimatesEffects', () => {
           name: 'name',
           projectId: 'project-id-1',
           projectName: 'project-name-1',
+          hasAccessToProject: true
         } as HcuiEstimate,
       });
 
@@ -679,7 +683,7 @@ describe('HcuiEstimatesEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should add projectWithoutAccess identifier to the updated estimate and emit editEstimateFromAllEstimatesPageSuccess if project not found in allUserProjects', () => {
+    it('should add notInvitedToProject identifier to the updated estimate, hasAccessToProject has changed and emit editEstimateFromAllEstimatesPageSuccess if project not found in allUserProjects', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
       const editedEstimate = { id: 'estimate-id-1', name: 'name', projectId: 'project-id-1' } as Estimate;
       projectsFacade.allUserProjects$ = of([
@@ -690,8 +694,8 @@ describe('HcuiEstimatesEffects', () => {
       ] as ProjectResponse[]);
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.projectWithoutAccess')
-        .and.returnValue('Project without access');
+        .withArgs('mepEstimates.notInvitedToProject')
+        .and.returnValue('Not Invited to Project');
       estimatesFacade.managedEstimate$ = of(editedEstimate);
       const serviceSpy = spyOn(serviceStub, 'updateEstimate').and.returnValue(of(editedEstimate));
 
@@ -711,7 +715,8 @@ describe('HcuiEstimatesEffects', () => {
           id: 'estimate-id-1',
           name: 'name',
           projectId: 'project-id-1',
-          projectName: 'Project without access',
+          projectName: 'Not Invited to Project',
+          hasAccessToProject: false
         } as HcuiEstimate,
       });
 
@@ -723,7 +728,7 @@ describe('HcuiEstimatesEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should have undefined project name for the updated estimate and emit editEstimateFromAllEstimatesPageSuccess if the estimate has no project', () => {
+    it('should have undefined project name for the updated estimate, hasAccessToProject has changed and emit editEstimateFromAllEstimatesPageSuccess if the estimate has no project', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
       const editedEstimate = { id: 'estimate-id-1', name: 'name', projectId: null } as Estimate;
       projectsFacade.allUserProjects$ = of([
@@ -751,6 +756,7 @@ describe('HcuiEstimatesEffects', () => {
           name: 'name',
           projectId: null,
           projectName: undefined,
+          hasAccessToProject: true
         } as HcuiEstimate,
       });
 
@@ -762,7 +768,7 @@ describe('HcuiEstimatesEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit the action EstimateActions.changeLaborUnits when edit na mechanical v2 estimate success and labor units is changed', () => {
+    it('should emit the action EstimateActions.changeLaborUnits when edit na mechanical v2 estimate success and labor units is changed and hasAccessToProject has changed', () => {
       const store = TestBed.inject(Store) as MockStore;
       store.setState({
         managedEstimate: {
@@ -803,6 +809,7 @@ describe('HcuiEstimatesEffects', () => {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
               projectName: undefined,
+              hasAccessToProject: true
             } as HcuiEstimate,
           }),
           b: EstimateActions.changeLaborUnits({
@@ -848,7 +855,7 @@ describe('HcuiEstimatesEffects', () => {
         managedEstimateLaborUnits: LaborUnits.MCAALabor,
       },
     ].forEach((testCase) => {
-      it(`should emit EstimateActions.changeLaborSavingStatus when edit ${testCase.region}, ${testCase.industry}, ${testCase.version} estimate and labor units ${testCase.laborUnits} compared with ${testCase.managedEstimateLaborUnits}`, () => {
+      it(`should emit EstimateActions.changeLaborSavingStatus when edit ${testCase.region}, ${testCase.industry}, ${testCase.version} estimate and labor units ${testCase.laborUnits} compared with ${testCase.managedEstimateLaborUnits} and hasAccessToProject has changed`, () => {
         const store = TestBed.inject(Store) as MockStore;
         store.setState({
           managedEstimate: {
@@ -889,6 +896,7 @@ describe('HcuiEstimatesEffects', () => {
                 id: 'estimate-id-1',
                 laborUnits: LaborUnits.TrimbleLabor,
                 projectName: undefined,
+                hasAccessToProject: true
               } as HcuiEstimate,
             }),
             b: EstimateActions.changeLaborSavingStatus({ change: false }),
