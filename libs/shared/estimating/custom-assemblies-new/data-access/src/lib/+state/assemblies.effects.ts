@@ -382,8 +382,15 @@ export class AssembliesEffects {
                 this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
               );
 
+              const assembly: Assembly = {
+                id: editAssemblyResponse.assemblyId,
+                description: editAssemblyResponse.description,
+                created: new Date(editAssemblyResponse.created), //TODO handle parsing with correct format
+                modified: new Date(editAssemblyResponse.modified)
+              };
+
               return of(AssembliesActions.saveAssemblySuccess(
-                { assembly: selectedAssembly, itemsResponse: saveItemsResponse as ItemsResponse }));
+                { assembly: assembly, itemsResponse: saveItemsResponse as ItemsResponse }));
             })            
           );
         } else {
