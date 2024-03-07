@@ -15,8 +15,8 @@ export class SpecificationSettingsDialog implements PopupDialog {
             sysquePopupConfig.data = new SpecificationSettingsInfo();
             sysquePopupConfig.dragEnabled = true;
             sysquePopupConfig.visible = true;
-            sysquePopupConfig.width = 1500;
-            sysquePopupConfig.height = 970;
+            sysquePopupConfig.width = 1530;
+            sysquePopupConfig.height = 980;
             sysquePopupConfig.componentTitle = "Specification Settings";
             sysquePopupConfig.hideOnOutsideClick = false;
             sysquePopupConfig.showCloseButton = true;
