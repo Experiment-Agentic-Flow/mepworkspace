@@ -3,20 +3,12 @@
  */
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
-import {
-  IPanelDataFacade,
-  PANEL_DATA_FACADE_TOKEN,
-} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
-import {
-  IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN,
-} from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
+import { IPanelDataFacade, PANEL_DATA_FACADE_TOKEN,} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import {IToolbeltFacade, TOOLBELT_FACADE_TOKEN,} from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panelcircuitdata-return-codes';
 import { CircuitList, PanelList, ProjectList } from '../../../models/paneldata-info';
-import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
-import { SelectedPanelDataItems } from '../../../models/selected-panelData-items';
-import { select } from '@ngrx/store';
+import { SelectedPanelDataItem } from '../../../models/selected-panelData-items';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
@@ -53,14 +45,14 @@ export class ApplyPanelDataComponent implements OnInit {
   circuitSubscription: Subscription;
   isValid: boolean = false;
   isApplyButtonDisabled: boolean = true;
-  circuitCheck: string[] = [];
+  checkCircuits: string[] = [];
   projectIndex: number = 0;
   panelIndex: number = 0;
   componentAlertTitle: string = '';
-  msgcontent: string = '';
-  isShoiwWindow: boolean = false;
-  selectedItem: SelectedPanelDataItems;
-  selectedCircuit: CircuitList[] = [];
+  msgContent: string = '';
+  isShowWindow: boolean = false;
+  selectedItem: SelectedPanelDataItem;
+  selectedCircuits: CircuitList[] = [];
   warningMessage: string;
   alertType: string;
   showDismissBtn: boolean = true;
@@ -117,8 +109,8 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private handleShowWindow(): void {
-    if (!this.isShoiwWindow) {
-      this.isShoiwWindow = this.toolbeltFacade.showWindow();
+    if (!this.isShowWindow) {
+      this.isShowWindow = this.toolbeltFacade.showWindow();
     }
   }
 
@@ -128,13 +120,8 @@ export class ApplyPanelDataComponent implements OnInit {
         return;
       }
       const response = JSON.parse(event.newValue);
-      if (response == PanelCircuitDataReturnCodes.Error) {
-        this.showSysqueAlert(
-          'Connection to the internet is not detected and is required.Please Connect to the internet and Try Again.',
-          AlertType.Error
-        );
-      } else if (response == PanelCircuitDataReturnCodes.NoSelection) {
-        this.showSysqueAlert('Please Select Fittings to Apply Panel/Circuit Data.', AlertType.Warning);
+      if (response == PanelCircuitDataReturnCodes.NoSelection) {
+        this.showSysqueAlert(GlobalConstants.SelectApplyPanelFittings, AlertType.Warning);
       }
       else if (response == PanelCircuitDataReturnCodes.Success) {
         this.showSuccessAlert();
@@ -143,7 +130,7 @@ export class ApplyPanelDataComponent implements OnInit {
   }
    showSuccessAlert() {
     this.showDismissBtn = false;
-    this.showSysqueAlert('Panel/Circuit Data successfully applied.', AlertType.Success);
+    this.showSysqueAlert(GlobalConstants.SelectApplyPanelSuccessfully, AlertType.Success);
     setTimeout(() => {
       this.closeWindow();
     }, 4000);
@@ -185,16 +172,16 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   addCircuitIfNotPresent(circuitName: string) {
-    if (!this.circuitCheck.includes(circuitName)) {
-      this.circuitCheck.push(circuitName);
+    if (!this.checkCircuits.includes(circuitName)) {
+      this.checkCircuits.push(circuitName);
       this.isApplyButtonDisabled = false;
     }
   }
 
   removeCircuit(circuitName: string) {
-    const circuitIndex = this.circuitCheck.indexOf(circuitName);
+    const circuitIndex = this.checkCircuits.indexOf(circuitName);
     if (circuitIndex !== -1) {
-      this.circuitCheck.splice(circuitIndex, 1);
+      this.checkCircuits.splice(circuitIndex, 1);
     }
   }
 
@@ -213,14 +200,14 @@ export class ApplyPanelDataComponent implements OnInit {
     this.project = event.value.projectName;
     this.panel = '';
     this.panelIndex = 0;
-    this.circuitCheck = [];
+    this.checkCircuits = [];
     this.isWarning = false;
     this.getPanelData(false);
   }
 
   onPanelValueChanged(event: any) {
     this.panel = event.value.panelName;
-    this.circuitCheck = [];
+    this.checkCircuits = [];
     this.isWarning = false;
     if (this.panel != '--Select--' || this.panel == undefined || this.panel == null) {
       this.getCircuitData();
@@ -285,7 +272,7 @@ export class ApplyPanelDataComponent implements OnInit {
   updateCircuitCheckAndButtonStatus() {
     const selectedCircuits = this.circuitList.filter((x) => x.isSelected);
     if (selectedCircuits.length > 0) {
-      this.circuitCheck.push(...selectedCircuits.map((y) => y.circuitName.toString()));
+      this.checkCircuits.push(...selectedCircuits.map((y) => y.circuitName.toString()));
       this.isApplyButtonDisabled = false;
     }
   }
@@ -298,9 +285,9 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private handleWarning() {
-    if (this.circuitCheck.length === 0) {
+    if (this.checkCircuits.length === 0) {
       this.isWarning = true;
-      this.showSysqueAlert('Please Select Fittings to Apply Panel/Circuit Data.', AlertType.Warning);
+      this.showSysqueAlert(GlobalConstants.SelectApplyPanelFittings, AlertType.Warning);
     } else {
       this.isWarning = false;
       this.windowResize(450);
@@ -308,9 +295,9 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   private populateSelectedCircuits() {
-    this.circuitCheck.forEach((circuit) => {
+    this.checkCircuits.forEach((circuit) => {
       circuit = circuit.trim();
-      this.selectedCircuit.push({ circuitName: circuit, isSelected: true });
+      this.selectedCircuits.push({ circuitName: circuit, isSelected: true });
     });
   }
 
@@ -318,12 +305,13 @@ export class ApplyPanelDataComponent implements OnInit {
     this.selectedItem = {
       selectedProjectName: this.project,
       selectedPanelName: this.panel,
-      selectedCircuitLists: this.selectedCircuit,
+      selectedCircuitLists: this.selectedCircuits,
+      selectedSystemName: '',
     };
   }
 
   private applyPanelData() {
-    if(this.selectedCircuit.length > 0)
+    if(this.selectedCircuits.length > 0)
     {
     this.panelDataFacade.applyPanelData(this.selectedItem);
     }
@@ -350,17 +338,17 @@ export class ApplyPanelDataComponent implements OnInit {
   showAlert(response: string) {
     switch (JSON.parse(response)) {
       case PanelCircuitDataReturnCodes.NoSelection:
-        this.componentAlertTitle = 'Structure Selection Required...';
-        this.msgcontent = 'Please Select Some Structure.';
+        this.componentAlertTitle =GlobalConstants.SelectApplyPanelSelectionRequired;
+        this.msgContent = GlobalConstants.SelectApplyPanelSelectionStructure;
         break;
       case PanelCircuitDataReturnCodes.SelectionMismatch:
-        this.componentAlertTitle = 'Selection Mismatch...';
-        this.msgcontent = 'Please Select Conduits..and Try Again.';
+        this.componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+        this.msgContent = GlobalConstants.SelectApplyPanelSelectConduit;
         break;
       default:
         break;
     }
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, this.componentAlertTitle);
-    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, this.msgcontent);
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, this.msgContent);
   }
 }

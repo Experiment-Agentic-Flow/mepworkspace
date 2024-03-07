@@ -14,6 +14,8 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 
 import { PanelDetails } from '../../models/panel-detail';
 import { GlobalConstants } from '../../constants/global-constants';
+import { SelectedPanelDataItem } from '../../models/selected-panelData-items';
+import { CircuitList } from '../../models/paneldata-info';
 
 describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
@@ -33,7 +35,7 @@ describe('SystemPanelFrameFacade', () => {
       providers: [
         SystemPanelFrameFacade,
         provideMockStore(),
-        { provide: LocalStorageService, useValue: { updateStorage: jest.fn() } },
+        { provide: LocalStorageService, useValue: { updateDispatchLocalStorage: jest.fn() } },
         { provide: SystemStateManager, useValue: { updateState: jest.fn() } },
         { provide: BackendService, useValue: backendServiceMock }
       ],
@@ -44,6 +46,7 @@ describe('SystemPanelFrameFacade', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     stateManager = TestBed.inject(SystemStateManager);
     jest.spyOn(facade, 'getTooltipItemInfo');
+    jest.spyOn(facade, 'applyPanelData');
   });
 
   it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
@@ -96,7 +99,7 @@ describe('SystemPanelFrameFacade', () => {
 
     facade.updateLocalStorage(key, value);
 
-    expect(localStorageService.updateStorage).toHaveBeenCalledWith(key, value);
+    expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(key, value);
   });
 
   it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
@@ -431,5 +434,20 @@ describe('SystemPanelFrameFacade', () => {
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     expect(expectedResult).toEqual(mockResult);
+  });
+
+  it('should send request to apply panel data', () => {
+  
+    const panelData: SelectedPanelDataItem = {
+      selectedProjectName: 'project',
+      selectedPanelName: 'panel',
+      selectedCircuitLists: [new CircuitList()],
+      selectedSystemName: 'system'
+    };
+    const sendRequestSpy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
+  
+    facade.applyPanelData(panelData);
+  
+    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ApplyPanelData, [panelData]);
   });
 });
