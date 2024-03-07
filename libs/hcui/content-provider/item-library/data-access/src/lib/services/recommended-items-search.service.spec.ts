@@ -102,6 +102,10 @@ describe('RecommendedItemsSearchService', () => {
           sizeString: "3x4x5",
           estimateId: "123",
           measureType: "count",
+          unitPrice: 12,
+          priceQuantity: 50,
+          labor: 4,
+          laborQuantity: 10,
         },
       ]);
       expect(emittedResult).toEqual(
@@ -119,6 +123,10 @@ describe('RecommendedItemsSearchService', () => {
             annotationGroupId: "ag123456",
             estimateId: "123",
             measureType: ItemMeasureType.Count,
+            unitPrice: 12,
+            priceQuantity: 50,
+            labor: 4,
+            laborQuantity: 10,
           }
         ]
       )
