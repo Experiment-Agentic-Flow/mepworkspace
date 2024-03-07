@@ -397,6 +397,7 @@ describe('Annotations Reducer', () => {
 
   describe('saveNonTakeoffAnnotationsSuccess and saveAnnotationGroupBySagaSuccess', () => {
     [
+      annotationsActions.commitPendingAnnotationGroupSuccess,
       annotationsActions.saveNonTakeoffAnnotationsSuccess,
       annotationsActions.saveAnnotationGroupBySagaSuccess,
     ].forEach((annotationAction) => {
@@ -404,13 +405,13 @@ describe('Annotations Reducer', () => {
         const mockNewAnnotationGroup: AnnotationGroup = {
           id: '111',
           annotations: [],
-          drawingId: '222',
+          drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
         };
 
         const action = annotationAction(mockNewAnnotationGroup);
-        const state = Object.freeze({ ...initialState });
+        const state = Object.freeze({ ...initialState, drawingId: 'test-drawingId' });
         const result: AnnotationsState = annotationsReducer(state, action);
 
         expect(result).toBeDefined();
@@ -426,13 +427,14 @@ describe('Annotations Reducer', () => {
             { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1', height: 4242 },
             { id: 'a3', type: 'circle', groupType: 'arrow', groupId: 'g1' },
           ],
-          drawingId: '222',
+          drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
         };
 
         const state = <any>{
           ...initialState,
+          drawingId: 'test-drawingId',
           annotationGroups: [
             {
               ...mockNewAnnotationGroup,
@@ -457,6 +459,7 @@ describe('Annotations Reducer', () => {
       it('should update annotationsSaved with replaced group', () => {
         const state = {
           ...initialState,
+          drawingId: 'test-drawingId',
           annotationGroups: [
             {
               id: 'test-groupId',
@@ -493,7 +496,10 @@ describe('Annotations Reducer', () => {
         } as AnnotationGroup;
 
         const action = annotationAction(mockNewAnnotationGroup);
-        const state = Object.freeze({ ...initialState });
+        const state = Object.freeze({
+          ...initialState,
+          drawingId: 'test-drawingId',
+        });
         const result: AnnotationsState = annotationsReducer(state, action);
 
         expect(result.annotationsSaved).toEqual({
@@ -524,7 +530,7 @@ describe('Annotations Reducer', () => {
               multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
             },
           ],
-          drawingId: '222',
+          drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
         };
@@ -553,13 +559,14 @@ describe('Annotations Reducer', () => {
               groupId: 'g2',
             },
           ],
-          drawingId: '222',
+          drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
         };
 
         const state = {
           ...initialState,
+          drawingId: 'test-drawingId',
           annotationGroups: [
             {
               ...mockNewAnnotationGroup1,
@@ -601,7 +608,7 @@ describe('Annotations Reducer', () => {
               multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
             },
           ],
-          drawingId: '222',
+          drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: 'estimateLineId',
         };
@@ -624,13 +631,14 @@ describe('Annotations Reducer', () => {
               groupId: 'g2',
             },
           ],
-          drawingId: '222',
+          drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: 'estimateLineId',
         };
 
         const state = <any>{
           ...initialState,
+          drawingId: 'test-drawingId',
           annotationGroups: [
             {
               ...mockNewAnnotationGroup1,
@@ -672,7 +680,7 @@ describe('Annotations Reducer', () => {
               multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
             },
           ],
-          drawingId: '222',
+          drawingId: 'test-drawingId',
           estimateId: '333',
         };
 
@@ -700,13 +708,14 @@ describe('Annotations Reducer', () => {
               groupId: 'g2',
             },
           ],
-          drawingId: '222',
+          drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
         };
 
         const state = <any>{
           ...initialState,
+          drawingId: 'test-drawingId',
           annotationGroups: [mockNewAnnotationGroup1, mockNewAnnotationGroup2],
         };
         deepFreeze(state);
@@ -727,6 +736,7 @@ describe('Annotations Reducer', () => {
 
         const state = {
           ...initialState,
+          drawingId: 'test-drawingId',
           annotationGroups: [
             {
               id: 'test-groupId',
@@ -744,6 +754,28 @@ describe('Annotations Reducer', () => {
         const result: AnnotationsState = annotationsReducer(state, action);
 
         expect(result.activeCommand).toBe(previousActiveCommand);
+      });
+
+      it('should not add saved annotation group to list if it is from a different drawing', () => {
+        const state = Object.freeze({
+          ...initialState,
+          drawingId: 'not-test-drawingId',
+          annotationGroups: [],
+        });
+
+        const result: AnnotationsState = annotationsReducer(
+          state,
+          annotationAction({
+            id: 'test-groupId',
+            annotations: [],
+            drawingId: 'test-drawingId',
+            estimateId: 'test-estimateId',
+            estimateLineItemId: null,
+          })
+        );
+
+        expect(result).toBeDefined();
+        expect(result.annotationGroups).toEqual([]);
       });
     });
   });

@@ -26,6 +26,8 @@ import {
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsError,
   cloneAndUnlinkAnnotationsSuccess,
+  commitPendingAnnotationGroup,
+  commitPendingAnnotationGroupSuccess,
   deleteAnnotationGroupByEstimateLineItemId,
   deleteAnnotationGroupByEstimateLineItemIdError,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
@@ -40,7 +42,9 @@ import {
   getMeasurementReportData,
   getMeasurementReportDataError,
   getMeasurementReportDataSuccess,
+  setPendingAnnotationGroup,
   linkAnnotationSuccess,
+  loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
   manuallyAlignDrawingsError,
   manuallyAlignDrawingsSuccess,
@@ -74,7 +78,15 @@ import {
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
+  /**
+   * The current drawing id for which annotations are loaded (as requested by `loadDrawingAnnotations`).
+   */
+  drawingId: string | undefined;
+  /**
+   * Annotation groups for the current drawing id (on the active drawing, as requested by `loadDrawingAnnotations`).
+   */
   annotationGroups: AnnotationGroup[];
+  pendingAnnotationGroupsById: { [groupId: string]: AnnotationGroup };
   currentAnnotation: AnnotationGroup;
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
@@ -113,7 +125,9 @@ export interface AnnotationsState {
 }
 
 export const initialState: AnnotationsState = {
+  drawingId: undefined,
   annotationGroups: [],
+  pendingAnnotationGroupsById: {},
   currentAnnotation: null,
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
@@ -157,6 +171,17 @@ export function annotationsReducer(
       break;
     }
 
+    case loadDrawingAnnotations.type: {
+      if (action.payload !== state.drawingId) {
+        state = {
+          ...state,
+          drawingId: action.payload,
+          annotationGroups: [],
+        };
+      }
+      break;
+    }
+
     case loadDrawingAnnotationsSuccess.type: {
       state = {
         ...state,
@@ -170,25 +195,60 @@ export function annotationsReducer(
       break;
     }
 
+    case commitPendingAnnotationGroupSuccess.type:
     case saveAnnotationGroupBySagaSuccess.type:
     case saveNonTakeoffAnnotationsSuccess.type: {
+      const savedGroup = 'payload' in action ? action.payload : action.group;
+
       const annotationGroups = [...state.annotationGroups];
-      const oldIndex = annotationGroups.findIndex((a) => a.id === action.payload.id);
+      const oldIndex = annotationGroups.findIndex((a) => a.id === savedGroup.id);
       const replacedAnnotationGroups: AnnotationGroup[] = [];
       if (oldIndex > -1) {
-        const replaced = annotationGroups.splice(oldIndex, 1);
-        replacedAnnotationGroups.push(replaced[0]);
+        const replaced = annotationGroups[oldIndex];
+        replacedAnnotationGroups.push(replaced);
+
+        annotationGroups[oldIndex] = savedGroup;
+      } else if (savedGroup.drawingId === state.drawingId) {
+        annotationGroups.push(savedGroup);
       }
-      updateMultiPageGroups(annotationGroups, action.payload);
+      updateMultiPageGroups(annotationGroups, savedGroup);
       state = {
         ...state,
-        annotationGroups: [...annotationGroups, action.payload],
-        annotationsSaved: buildAnnotationsSaved(
-          [action.payload.id],
-          action.payload.drawingId,
-          replacedAnnotationGroups
-        ),
+        annotationGroups,
+        annotationsSaved: buildAnnotationsSaved([savedGroup.id], savedGroup.drawingId, replacedAnnotationGroups),
         currentAnnotation: null,
+      };
+      break;
+    }
+
+    case setPendingAnnotationGroup.type: {
+      const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
+      pendingAnnotationGroups[action.group.id] = action.group;
+      state = {
+        ...state,
+        pendingAnnotationGroupsById: pendingAnnotationGroups,
+      };
+      break;
+    }
+    case commitPendingAnnotationGroup.type: {
+      // Moving the pending annotation group to be committed to the persistent `annotationGroups`. If the group was
+      // still pending and another save request came in, the newest changes would not be saved to the server (see
+      // effects where saves for pending annotations are only applied locally until it's committed).
+
+      const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
+      delete pendingAnnotationGroups[action.group.id];
+
+      let annotationGroups: AnnotationGroup[];
+      if (state.drawingId === action.group.drawingId) {
+        annotationGroups = [...state.annotationGroups, action.group];
+      } else {
+        annotationGroups = state.annotationGroups;
+      }
+
+      state = {
+        ...state,
+        annotationGroups,
+        pendingAnnotationGroupsById: pendingAnnotationGroups,
       };
       break;
     }
