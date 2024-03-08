@@ -71,6 +71,10 @@ export class ToolsService implements OnDestroy {
 
     !detached && tools.push(this.toolsProvider.linkedViewAnnotation);
 
+    if (this.enableAddImageTool) {
+      tools.push(this.toolsProvider.addImage);
+    }
+
     return tools;
   }
 
@@ -188,9 +192,6 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.renameCurrentDrawing);
     tools.push(this.toolsProvider.manualRenameCurrentDrawing);
     tools.push(this.toolsProvider.measurementSummary);
-    if (this.enableAddImageTool) {
-      tools.push(this.toolsProvider.addImage);
-    }
     tools.push(this.toolsProvider.downloadActiveDrawing);
 
     return tools;

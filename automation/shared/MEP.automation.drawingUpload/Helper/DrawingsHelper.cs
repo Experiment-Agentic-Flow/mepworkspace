@@ -28,13 +28,13 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void ClickScaleDropdownSelectScale(int index, string drawingScale)
     {
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("large");
       _drawingsPage.ClickNonActivatedScalesComboBox();
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("large");
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("large");
       _drawingsPage.MoveToScaleDropdown();
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("large");
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 

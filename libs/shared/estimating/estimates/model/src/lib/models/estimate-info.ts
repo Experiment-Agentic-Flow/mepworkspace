@@ -9,4 +9,5 @@ export interface EstimateInfo {
   status?: EstimateStatus;
   projectId?: string;
   projectName?: string;
+  hasAccessToProject?: boolean;
 }

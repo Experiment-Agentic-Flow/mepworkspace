@@ -46,7 +46,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(contentListSelectors.ContentListQuery.getContentListTreeStatesByCategory, {});
       const listsResponse = [
         {
           id: '1234',
@@ -81,7 +81,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {
+      store.overrideSelector(contentListSelectors.ContentListQuery.getContentListTreeStatesByCategory, {
         'Favorites,Electrical': { selectedListId: '1234', expandedListIds: ['2345'] },
       } as any);
       const listsResponse = [
@@ -131,7 +131,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(contentListSelectors.ContentListQuery.getContentListTreeStatesByCategory, {});
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -157,7 +157,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -194,7 +194,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -219,7 +219,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -292,7 +292,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -527,7 +527,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -562,7 +562,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -597,7 +597,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -709,7 +709,7 @@ describe('ContentListManagementEffects', () => {
       };
 
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getSelectedList, { id: 'list-id' } as any);
+      store.overrideSelector(contentListSelectors.ContentListQuery.getSelectedList, { id: 'list-id' } as any);
 
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'addItemToList').mockReturnValue(of(addedItem));
@@ -734,7 +734,7 @@ describe('ContentListManagementEffects', () => {
         .mockImplementation(() => throwError(() => new Error('error adding')));
 
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getSelectedList, { id: 'list-id' } as any);
+      store.overrideSelector(contentListSelectors.ContentListQuery.getSelectedList, { id: 'list-id' } as any);
 
       const subject = TestBed.inject(ContentListManagementEffects);
 
