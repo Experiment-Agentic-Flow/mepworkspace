@@ -52,7 +52,13 @@ export class ImageAnnotationProcessor {
 
     await this.setPendingAnnotationGroup(groupId, cachedImg);
 
-    const connectFileId = await this.projectFilesFacade.uploadFileToFolderByName(file, this.IMAGES_FOLDER_NAME);
+    const imageFileName =
+      file.name.substring(0, file.name.lastIndexOf('.')) +
+      ' ' +
+      new Date().getTime() +
+      file.name.substring(file.name.lastIndexOf('.'));
+    const imageFile: File = new File([file], imageFileName);
+    const connectFileId = await this.projectFilesFacade.uploadFileToFolderByName(imageFile, this.IMAGES_FOLDER_NAME);
     if (!connectFileId) {
       this.annotationsFacade.discardPendingAnnotationGroup(groupId);
       return;
