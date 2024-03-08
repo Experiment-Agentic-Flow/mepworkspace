@@ -54,8 +54,8 @@ export class ImageService {
   private createCropHtmlCanvasElementFromImage(
     img: HTMLImageElement,
     area: { width: number; height: number; x: number; y: number },
-    padding: number = 0,
-    rotation: number = 0
+    padding: number,
+    rotation: number 
   ): HTMLCanvasElement {
     const cropCanvas = document.createElement('canvas');
     const centerX = area.x;

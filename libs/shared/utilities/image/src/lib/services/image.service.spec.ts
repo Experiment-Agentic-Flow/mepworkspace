@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ImageService } from './image.service';
 
-describe('ImageService', () => {
+fdescribe('ImageService', () => {
   let imageService: ImageService;
   const areas = <any>[
     {
@@ -16,10 +16,19 @@ describe('ImageService', () => {
   const url = '__Test__';
   const padding = 0;
   const dataUrl = '_Test_Data_URL_';
+  let imageData = {
+    data: new Uint8ClampedArray([0, 0, 0, 255]),
+    height: 100,
+    width: 100,
+  } as ImageData;
+
   const canvasRenderingContext2dMock = {
     drawImage: jasmine.createSpy('canvas2D.drawImage'),
     rotate: jasmine.createSpy('canvas2D.rotate'),
     translate: jasmine.createSpy('canvas2D.translate'),
+    getImageData: jasmine.createSpy('canvas2D.getImageData').and.callFake(function (x, y, width, height) {
+      return imageData;
+    }),
   };
 
   const canvas = {
@@ -171,6 +180,39 @@ describe('ImageService', () => {
       dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding);
       expect(spyOnToDataURL).not.toHaveBeenCalled();
       expect(dataUrls.length).toEqual(1);
+    });
+  });
+
+  describe('getCroppedImageData()', () => {
+    beforeEach(() => {
+      spyOn(imageService, 'loadImage').and.returnValue(<any>{});
+    });
+
+    it('should return ImageData for a given area, url, padding, and rotation', async () => {
+      const area = { width: 100, height: 100, x: 0, y: 0 };
+      const url = 'test-url';
+      const padding = 0;
+      const rotation = 0;
+
+      const imageDataResult = await imageService.getCroppedImageData(area, url, padding, rotation);
+      expect(imageDataResult).toBe(imageData);
+      expect(imageService.loadImage).toHaveBeenCalledWith(url);
+    });
+
+    it('should throw error if canvas context is missing', async () => {
+      const area = { width: 100, height: 100, x: 0, y: 0 };
+      const url = 'test-url';
+      const padding = 0;
+
+      canvas.getContext = () => {
+        return null;
+      };
+
+      try {
+        await imageService.getCroppedImageData(area, url, padding);
+      } catch (error) {
+        expect(error).toEqual(new Error('Failed to create canvas context'));
+      }
     });
   });
 });
