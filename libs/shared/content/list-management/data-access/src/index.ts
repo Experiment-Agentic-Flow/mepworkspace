@@ -1,4 +1,5 @@
 export * from './lib/shared-content-list-management-data-access.module';
+export * from './lib/+state/list-item/content-list-item.facade';
 export * from './lib/+state/add-list-item.facade';
 export * from './lib/+state/content-list-tree.facade';
 export * from './lib/+state/content-list-grid.facade';

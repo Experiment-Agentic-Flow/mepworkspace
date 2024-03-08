@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { firstValueFrom, take } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { ProjectFilesService } from '../services/project-files.service';
 
 @Injectable({
@@ -16,7 +16,7 @@ export class ProjectFilesFacade {
     private translocoService: TranslocoService
   ) {}
 
-  async uploadFileToFolderByName(file: File, folderName: string) {
+  async uploadFileToFolderByName(file: File, folderName: string): Promise<string> {
     const folderId = await this.getOrCreateFolder(folderName);
     if (!folderId) {
       return;
@@ -47,7 +47,7 @@ export class ProjectFilesFacade {
     return folder?.id;
   }
 
-  async uploadFileToConnect(file: File, rootId: string) {
+  async uploadFileToConnect(file: File, rootId: string): Promise<{ connectFileIdPromise: Promise<string> }> {
     const uploadId = await this.projectFilesService.uploadFileToConnect(file, rootId);
     const result = {
       connectFileIdPromise: this.projectFilesService.getConnectFileId(uploadId).then((x) => x.fileId),
@@ -59,7 +59,7 @@ export class ProjectFilesFacade {
     return this.projectFilesService.downloadConnectFile(fileId);
   }
 
-  getConnectFileDownloadUrl(fileId: string) {
+  getConnectFileDownloadUrl(fileId: string): Promise<{ id: string; versionId: string; url: string }> {
     return this.projectFilesService.getConnectFileDownloadUrl(fileId);
   }
 }

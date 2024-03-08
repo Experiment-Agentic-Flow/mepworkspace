@@ -1,10 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ContentListManagementService } from './services/content-list-management.service';
 import * as fromContentListManagement from './+state/content-list-management.reducer';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { ContentListManagementEffects } from './+state/content-list-management.effects';
+import { ContentListItemEffects } from './+state/list-item/content-list-item.effects';
 
 @NgModule({
   imports: [
@@ -17,7 +17,7 @@ import { ContentListManagementEffects } from './+state/content-list-management.e
         metaReducers: [fromContentListManagement.clearFeatureState],
       }
     ),
-    EffectsModule.forFeature([ContentListManagementEffects]),
+    EffectsModule.forFeature([ContentListManagementEffects, ContentListItemEffects]),
   ],
 })
 export class SharedContentListManagementDataAccessModule {}

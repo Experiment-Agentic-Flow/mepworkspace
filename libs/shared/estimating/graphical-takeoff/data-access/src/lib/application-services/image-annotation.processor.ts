@@ -48,8 +48,14 @@ export class ImageAnnotationProcessor {
     const estimateId = await firstValueFrom(this.estimatesFacade.selectedEstimateId$);
     const styleId = await firstValueFrom(this.stylesFacade.activeStyleId$);
     const layerId = await firstValueFrom(this.layersFacade.activeLayerId$);
+    const imageFileName =
+      file.name.substring(0, file.name.lastIndexOf('.')) +
+      ' ' +
+      new Date().getTime() +
+      file.name.substring(file.name.lastIndexOf('.'));
+    const imageFile: File = new File([file], imageFileName);
 
-    const connectFileId = await this.projectFilesFacade.uploadFileToFolderByName(file, this.IMAGES_FOLDER_NAME);
+    const connectFileId = await this.projectFilesFacade.uploadFileToFolderByName(imageFile, this.IMAGES_FOLDER_NAME);
     if (!connectFileId) {
       return;
     }
