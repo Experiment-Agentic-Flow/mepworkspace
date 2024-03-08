@@ -34,6 +34,10 @@ export class SingleLineDiagramComponent  implements OnInit {
     });
   }
 
+  refresh(): void{
+    this.store.dispatch(initializeProject({projectId: this.projectId}));
+  }
+
   initializeProject(prjId: string): void {
     this.store.dispatch(initializeProject({projectId: prjId}));
 
@@ -76,14 +80,14 @@ export class SingleLineDiagramComponent  implements OnInit {
   draw(comps: IComponentView[]) {
     var canvas = <HTMLCanvasElement>document.getElementById('ourCanvas');
     
-    if (canvas.getContext) {
+    if (canvas !== null && canvas.getContext) {
       var ctx = canvas.getContext('2d');
 
       comps.forEach(component => {
         if (ctx != undefined) {
           component.draw(ctx);
         }
-      });     
+      });
     }
   }
 
@@ -93,6 +97,12 @@ export class SingleLineDiagramComponent  implements OnInit {
     }
     else if (component.Discriminator === "Cable"){
       this.router.navigate(['/cable/' + this.projectId + '/' + component.Id]);
+    }
+    else if (component.Discriminator === "Load"){
+      this.router.navigate(['/load/' + this.projectId + '/' + component.Id]);
+    }
+    else if (component.Discriminator === "DistributionBoard"){
+      this.router.navigate(['/db/' + this.projectId + '/' + component.Id]);
     }
     else{
       alert("We told you it was NEARLY done!");
