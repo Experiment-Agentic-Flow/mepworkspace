@@ -1,5 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.Circle;
+using liveCount_e2e.TestData.CircleData;
 using liveCount_e2e.TestData.DefaultDrawingScales;
 using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
@@ -27,10 +27,10 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
 
     #region Global / Private Variables
 
-    public CircleAreaPerimeter global;
-    private static List<CircleAreaPerimeter> _circleScaleChangeDataAll;
-    private static CircleAreaPerimeter _imperialScaleChange;
-    private static CircleAreaPerimeter _metricScaleChange;
+    public CircleData global;
+    private static List<CircleData> _circleScaleChangeDataAll;
+    private static CircleData _imperialScaleChange;
+    private static CircleData _metricScaleChange;
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
@@ -59,8 +59,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
-      //_circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleAreaPerimeter>>(File.ReadAllText(@"TestData/Circle/ScaleChangeCircleData.json"));
-      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleAreaPerimeter>>(File.ReadAllText(@"TestData/Circle/CircleAreaPerimeter.json"));
+      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleData>>(File.ReadAllText(@"TestData/CircleData/CircleData.json"));
       _imperialScaleChange = _circleScaleChangeDataAll[0];
       _metricScaleChange = _circleScaleChangeDataAll[2];
     }
