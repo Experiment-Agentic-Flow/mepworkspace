@@ -1,3 +1,5 @@
+//THIS IS NOT USED ANYMORE, WILL BE DELETED UNTIL RELEASE
+
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { SpecificationSettingsInfo } from '../../models/specification-settings';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';

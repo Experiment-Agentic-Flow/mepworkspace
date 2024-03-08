@@ -1,3 +1,5 @@
+//THIS IS NOT USED ANYMORE, WILL BE DELETED UNTIL RELEASE
+
 import { Component } from '@angular/core';
 import { Customer } from '../circuit-parameter-container.component';
 

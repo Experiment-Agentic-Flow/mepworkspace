@@ -1,3 +1,5 @@
+//THIS IS NOT USED ANYMORE, WILL BE DELETED UNTIL RELEASE
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CircuitParameterContainerComponent } from './circuit-parameter-container.component';
 import { ISpecificationSettingsFacade, SPECIFICATION_SETTINGS_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/specification-settings-facade-interface';

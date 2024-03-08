@@ -1,3 +1,5 @@
+//THIS IS NOT USED ANYMORE, WILL BE DELETED UNTIL RELEASE
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CircuitFilterComponent } from './circuit-filter.component';
