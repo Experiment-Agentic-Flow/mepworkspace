@@ -1,3 +1,5 @@
+//THIS IS NOT USED ANYMORE, WILL BE DELETED UNTIL RELEASE
+
 import { Component } from '@angular/core';
 
 @Component({
