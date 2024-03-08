@@ -12,7 +12,7 @@
           config.beginYourSearchTextMessage ||
           ('contentSearch.defaultComponents.searchResults.beginYourSearch.message' | transloco)
         "
-        [imagePath]="config.beginYourSearchImagePath"
+        [imagePath]="config.beginYourSearchImagePath || 'assets/images/beginYourSearch.svg'"
       ></mep-search-infographic>
     </div>
   </div>
