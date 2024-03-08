@@ -1386,7 +1386,8 @@ describe('ManageEstimateComponent', () => {
 
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
-          PendingEstimateMode.Create
+          PendingEstimateMode.Create,
+          null
         );
       });
 
@@ -1407,7 +1408,8 @@ describe('ManageEstimateComponent', () => {
 
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
-          PendingEstimateMode.Edit
+          PendingEstimateMode.Edit,
+          null
         );
       });
 
