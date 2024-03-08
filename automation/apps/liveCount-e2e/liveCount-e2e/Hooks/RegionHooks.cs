@@ -10,7 +10,6 @@ using MEP.automation.project.Helper;
 using OpenQA.Selenium;
 using System;
 using System.Collections;
-using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
@@ -21,10 +20,10 @@ namespace liveCount_e2e.Hooks
   [Binding]
   public class RegionHooks
   {
-    private static WebDriverManager _webDriverManager;
-    private ProjectHelper _projectHelper;
-    private ScenarioContext _scenarioContext;
-    private ISpecFlowOutputHelper _specFlowOutputHelper;
+    private readonly ScenarioContext _scenarioContext;
+    private readonly ISpecFlowOutputHelper _specFlowOutputHelper;
+    private readonly WebDriverManager _webDriverManager;
+    private readonly ProjectHelper _projectHelper;
 
     public RegionHooks
       (
@@ -35,6 +34,7 @@ namespace liveCount_e2e.Hooks
       )
     {
       _scenarioContext = scenarioContext;
+      _specFlowOutputHelper = specFlowOutputHelper;
       _webDriverManager = webDriverManager;
       _projectHelper = projectHelper;
     }
@@ -145,33 +145,49 @@ namespace liveCount_e2e.Hooks
     [AfterScenario]
     public void AfterScenarioActions()
     {
-      if (_scenarioContext.ScenarioInfo.Tags.Contains("secondaryDrawingWindow"))
+      try
       {
-        var _secondaryDrawingWindowHelper = new SecondaryDrawingWindowHelper(_webDriverManager);
-        _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
+        if (_scenarioContext.ScenarioInfo.Tags.Contains("secondaryDrawingWindow"))
+        {
+          var _secondaryDrawingWindowHelper = new SecondaryDrawingWindowHelper(_webDriverManager);
+          _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
+        }
+      }
+      catch (Exception e)
+      {
+        _specFlowOutputHelper.WriteLine("Failed to close secondary drawing tabs after scenario run: " + e.Message);
       }
 
-      _projectHelper.DeleteAllProjects();
+      if (_scenarioContext.TestError is Exception error)
+      {
+        CreateScreenshot();
+        _specFlowOutputHelper.WriteLine("An error was encountered: " + error.Message);
+        _specFlowOutputHelper.WriteLine("Error was of type: " + error.GetType().Name);
+      }
 
-      OnError();
+      try
+      {
+        _projectHelper.DeleteAllProjects();
+      }
+      catch (Exception e)
+      {
+        _specFlowOutputHelper.WriteLine("Failed to delete all projects after scenario run: " + e.Message);
+      }
     }
 
-    private void OnError()
+    private void CreateScreenshot()
     {
-      if (_scenarioContext.TestError != null)
-      {
-        string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
-        string imperialOrMetricValue = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().LastOrDefault().Value.ToString();
-        scenarioTitle = scenarioTitle + imperialOrMetricValue;
-        scenarioTitle = scenarioTitle.Replace(" ", string.Empty);
-        scenarioTitle = scenarioTitle.Replace("/", string.Empty);
-        var fileName = Path.ChangeExtension(scenarioTitle, "png");
-        Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
-        ss.SaveAsFile(fileName);
-        _specFlowOutputHelper.AddAttachment(fileName);
-        _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
-        _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
-      }
+      string scenarioTitle = _scenarioContext.ScenarioInfo.Title
+        .Replace(' ', '_')
+        .Replace("/", string.Empty);
+      string imperialOrMetricValue = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().LastOrDefault().Value.ToString()
+        .Replace(" ", string.Empty)
+        .Replace("/", string.Empty);
+      string fileName = $"{scenarioTitle}_{imperialOrMetricValue}.png";
+
+      Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+      ss.SaveAsFile(fileName);
+      _specFlowOutputHelper.AddAttachment(fileName);
     }
   }
 }
