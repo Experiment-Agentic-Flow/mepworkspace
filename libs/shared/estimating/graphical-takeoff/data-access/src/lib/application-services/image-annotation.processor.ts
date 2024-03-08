@@ -52,13 +52,7 @@ export class ImageAnnotationProcessor {
 
     await this.setPendingAnnotationGroup(groupId, cachedImg);
 
-    const imageFileName =
-      file.name.substring(0, file.name.lastIndexOf('.')) +
-      ' ' +
-      new Date().getTime() +
-      file.name.substring(file.name.lastIndexOf('.'));
-    const imageFile: File = new File([file], imageFileName);
-    const connectFileId = await this.projectFilesFacade.uploadFileToFolderByName(imageFile, this.IMAGES_FOLDER_NAME);
+    const connectFileId = await this.uploadFileToConnect(file);
     if (!connectFileId) {
       this.annotationsFacade.discardPendingAnnotationGroup(groupId);
       return;
@@ -109,6 +103,19 @@ export class ImageAnnotationProcessor {
     };
     this.annotationsFacade.setPendingAnnotationGroup(annotationGroup);
     return cachedImg;
+  }
+
+  private async uploadFileToConnect(file: File) {
+    const imageFileName =
+      file.name.substring(0, file.name.lastIndexOf('.')) +
+      ' ' +
+      new Date().getTime() +
+      file.name.substring(file.name.lastIndexOf('.'));
+    const imageFile: File = new File([file], imageFileName);
+
+    const connectFileId = await this.projectFilesFacade.uploadFileToFolderByName(imageFile, this.IMAGES_FOLDER_NAME);
+
+    return connectFileId;
   }
 
   private commitPendingAnnotationGroup(groupId: string, connectFileId: string, cachedImg: HTMLImageElement) {
