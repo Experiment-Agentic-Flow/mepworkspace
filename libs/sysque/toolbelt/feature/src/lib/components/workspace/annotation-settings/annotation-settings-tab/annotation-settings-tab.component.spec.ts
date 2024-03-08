@@ -88,7 +88,7 @@ describe('AnnotationSettingsTabComponent', () => {
     getActivePropertyByTagName: jest.fn(),
     updateStorage: jest.fn(),
     getCableTrayDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
-    getConduitDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
+    getConduitSettingsDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getTagDataFromXmlByTabNameAndAnnotationName: jest.fn().mockReturnValue(of(itemsFromXml)),
     getOccurrencePropertyByName: jest.fn(),
     getPropertiesPropertyByName: jest.fn(),
