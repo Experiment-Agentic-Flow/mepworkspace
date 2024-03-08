@@ -79,67 +79,60 @@ namespace liveCount_e2e.Hooks
       outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
       webDriverManager.StartWebDriver(scenarioRegionIndustry);
 
-      var _jobsPage = new JobsPage(webDriverManager);
       var _projectsPage = new ProjectsPage(webDriverManager);
       var _waitHelper = new WaitHelper(webDriverManager);
 
       // IF you are not logged in, then login
       if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
       {
-        outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
-
-        var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-
-        new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
-
-        // If test is tagged for projects, wait for projects to be visible
-        if (scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
-        {
-          _projectsPage.WaitUntilCreateButtonVisible();
-        }
-        // If test is NOT tagged for projects, navigate to jobs page
-        else
-        {
-          _projectsPage.IsClickJobsWithoutProjectsVisible();
-          _projectsPage.ClickJobsWithoutProjectsLink();
-          _waitHelper.WaitUntilUrlContains("jobs");
-        }
-
-        webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
+        Login(featureContext, scenarioContext, webDriverManager, outputHelper, scenarioRegionIndustry, _projectsPage, _waitHelper);
       }
       // You are already logged and next test is using same instance of Chrome > Sets up next test to be on proper landing page
       else
       {
-        // landing page for next text execution set to Projects page
-        if (scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
-        {
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-          _projectsPage.WaitUntilCreateButtonVisible();
-        }
-        // landing page for next text execution set to Projects page then Jobs page
-        else
-        {
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-          _projectsPage.IsClickJobsWithoutProjectsVisible();
-          _projectsPage.ClickJobsWithoutProjectsLink();
-          _waitHelper.WaitUntilUrlContains("jobs");
-        }
+        GoToLandingPage(webDriverManager);
+        WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper);
       }
 
       // Safety Net : in case something goes wrong, you will be set to the proper landing page
+      GoToLandingPage(webDriverManager);
+      WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper);
+
+      Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
+    }
+
+    private static void Login(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper, string scenarioRegionIndustry, ProjectsPage _projectsPage, WaitHelper _waitHelper)
+    {
+      outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
+
+      var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
+
+      new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
+
+      WaitForLandingPage(scenarioContext, _projectsPage, _waitHelper);
+
+      webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
+    }
+
+    private static void GoToLandingPage(WebDriverManager webDriverManager)
+    {
+      webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+    }
+
+    private static void WaitForLandingPage(ScenarioContext scenarioContext, ProjectsPage _projectsPage, WaitHelper _waitHelper)
+    {
+      // landing page for next text execution set to Projects page 
       if (scenarioContext.ScenarioInfo.Tags.Contains("LcProjects"))
       {
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
         _projectsPage.WaitUntilCreateButtonVisible();
       }
+      // landing page for next text execution set to Projects page then Jobs page 
       else
       {
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
         _projectsPage.IsClickJobsWithoutProjectsVisible();
         _projectsPage.ClickJobsWithoutProjectsLink();
         _waitHelper.WaitUntilUrlContains("jobs");
       }
-      Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
     [AfterScenario]
