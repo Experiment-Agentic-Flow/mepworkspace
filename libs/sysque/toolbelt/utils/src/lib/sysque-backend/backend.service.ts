@@ -16,7 +16,10 @@ import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/li
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
+import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes';
+import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
+import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
 
 @Injectable({
   providedIn: 'root',
@@ -35,6 +38,10 @@ export class BackendService {
       this.messageHandler.sendRequest(GlobalConstants.OnToolBeltItemClick, [this.popupRoutingValue, width, height]);
     }
     return of('OK');
+  }
+
+  onAddProjectClick(width: number, height: number): void {
+    this.messageHandler.sendRequest(GlobalConstants.OnAddProjectClick, [width, height]);
   }
 
   onShowWindow() {
@@ -177,6 +184,16 @@ export class BackendService {
   checkInvalidShortcutsOnOpening(): Observable<ElectricalSettingsReturnCodes>{
     const result = this.messageHandler.sendRequest(GlobalConstants.CheckInvalidShortcuts);
     return of(result as ElectricalSettingsReturnCodes);
+  }
+
+  getProjectsList(): Observable<ProjectRecords[]>{
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectsList);
+    return of(result as ProjectRecords[]);
+  }
+
+  addProject(addProjectInfo: AddProjectInfo): AddProjectReturnCodes{
+    const result = this.messageHandler.sendRequest(GlobalConstants.AddProject, [addProjectInfo]);
+    return result as AddProjectReturnCodes;
   }
 
   //Right click menu logic

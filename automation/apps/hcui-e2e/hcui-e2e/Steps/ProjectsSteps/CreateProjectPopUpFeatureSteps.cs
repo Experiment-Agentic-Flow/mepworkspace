@@ -1,5 +1,6 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -12,18 +13,21 @@ namespace hcui_e2e.Steps.ProjectsSteps
     private ProjectsPage _projectsPage;
     private WaitHelper _waitHelper;
     private Spinners _spinner;
+    private ProjectHelper _projectHelper;
 
-    public CreateProjectPopUpFeatureSteps(ProjectsPage projectsPage, WaitHelper waitHelper, Spinners spinner)
+    public CreateProjectPopUpFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, WaitHelper waitHelper, Spinners spinner)
     {
       _projectsPage = projectsPage;
       _waitHelper = waitHelper;
       _spinner = spinner;
+      _projectHelper = projectHelper;
     }
 
     [When(@"the estimator clicks on Create Project button")]
     public void WhenTheEstimatorClicksOnCreateProjectButton()
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _projectHelper.NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.WaitUntilCancelButtonIsVisible();

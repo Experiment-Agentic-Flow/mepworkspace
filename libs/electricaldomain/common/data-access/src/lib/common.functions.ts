@@ -27,6 +27,10 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  * @returns true if the value of type number is valid based on the numberOptions.
  */
 export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
+  if (isNaN(value)) {
+    return false;
+  }
+
   if (numberOptions.minValueInclusive && value < numberOptions.minValue) {
     return false;
   }
