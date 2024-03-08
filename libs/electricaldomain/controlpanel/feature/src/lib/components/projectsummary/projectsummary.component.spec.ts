@@ -11,12 +11,12 @@ describe('ProjectSummaryComponent', () => {
       declarations: [ProjectSummaryComponent],
     }).compileComponents();
 
-    // fixture = TestBed.createComponent(ProjectSummaryComponent);
-    // component = fixture.componentInstance;
-    // fixture.detectChanges();
+    fixture = TestBed.createComponent(ProjectSummaryComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(true).toBeTruthy();
+    expect(component).toBeTruthy();
   });
 });
