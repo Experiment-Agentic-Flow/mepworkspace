@@ -1,4 +1,4 @@
-using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.LengthData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -21,16 +21,22 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.InsertPoint
 
     #endregion Private Variables
 
-    #region Data
+    #region Coordinates Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private AnnotationProperties annotationPropertiesImperialInsertedPoint = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/InsertPoint/Imperial.json"))[0];
-    private AnnotationProperties annotationPropertiesMetricInsertedPoint = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/InsertPoint/Metric.json"))[0];
     private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
     private CanvasCoordinates xy500CanvasCoordinates = coordinates[14];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
-    #endregion Data
+    #endregion Coordinates Data
+
+    #region Length Data
+
+    private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
+    private LengthData annotationPropertiesImperialInsertedPoint = data[8];
+    private LengthData annotationPropertiesMetricInsertedPoint = data[9];
+
+    #endregion Length Data
 
     #region Constructor
 
