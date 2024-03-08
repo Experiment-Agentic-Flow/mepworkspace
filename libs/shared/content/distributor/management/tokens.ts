@@ -49,7 +49,7 @@ export const RELATIONSHIP_MANAGER_BASE_URI = new InjectionToken<string>('RELATIO
   factory: () => {
     const serviceHostOverrideURI = inject(RELATIONSHIP_MANAGER_HOST_OVERRIDE_URI);
     const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
-    let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/supplier-xchange`;
+    let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE))}/supplier-xchange`;
 
     return `${serviceHostOverrideURI || cloudApiURI}/relationship-manager`;
   },

@@ -1,17 +1,17 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, DetachedMessage } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { COMMAND, CanvasCallback, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -51,6 +51,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   displayCanvasToolbar = false;
   readonly unsubscribe = new Subject<void>();
   isScaleNotSetOrIso = true;
+  isOpenAddImage = false;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -149,6 +150,11 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   processCommand(command: CanvasCommand) {
     if (!command) {
+      return;
+    }
+
+    if (command.command === COMMAND.addImage) {
+      this.isOpenAddImage = true;
       return;
     }
 

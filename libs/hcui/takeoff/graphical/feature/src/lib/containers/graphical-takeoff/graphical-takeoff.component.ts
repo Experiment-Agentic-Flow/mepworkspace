@@ -27,7 +27,8 @@ import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { TakeoffAutomaticFittingService, TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
@@ -143,6 +144,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.resetOnTakeoffFinished();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
+    this.onTakeOffToolbarAuditTrail();
 
     this.stateService.userId$
       .pipe(
@@ -347,7 +349,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.closeAndDisableBottomPanel();
 
-      if (!(<any>takeoff).isInEditMode) {
+      if (!(<any>takeoff).isInEditMode && !(<any>takeoff).isInLinkingMode) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
       }
       this.takeoffAutomaticFittingService.initFittingsGeneration(takeoff.measureType, takeoff.isAssembly === true);
@@ -394,9 +396,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffLengthOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$.pipe(takeUntil(this.unsubscribe$)).subscribe((qty) => {
-      this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
-    });
+    combineLatest([this.stateService.currentAnnotationLinkedQty$, this.coreTakeoffFacade.isInLinkingMode$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([qty, inLinkingMode]) => {
+        if (!inLinkingMode) {
+          this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
+        }
+      });
   }
 
   private handleDrawingChanged() {
@@ -407,16 +413,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$)
       )
       .subscribe(([selectedDrawing, isTakeoffPanelOpen]) => {
-        if (isTakeoffPanelOpen) {
-          this.takeoffPanelFacade.takeoffPanelCancelled();
-        }
-
         this.activeDrawing = selectedDrawing;
+
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
 
-        if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
-          this.onTakeOffToolbarAuditTrail();
-          this.activeToolbarItem = ToolbarOptions.AuditTrail;
+        if (isTakeoffPanelOpen) {
+          this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
         if (this.isScaleSet || !selectedDrawing.isDigitalDrawing) {
@@ -623,7 +625,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   openAndEnableBottomPanel() {
-    if (!this.isScaleSet && this.activeDrawing.isDigitalDrawing) {        
+    if (!this.isScaleSet && this.activeDrawing.isDigitalDrawing) {
       return;
     }
 

@@ -89,6 +89,7 @@ public class QuoteSteps
   {
     _setUpTearDownHelper.SetupProjectAndBOM(_bOMFieldsAccubidClassic, _projectFields);
     _quoteHelper.CreateQuote(_scenarioContext.ScenarioInfo.Title);
+    _quoteHelper.SubmitQuote();
     _projectHelper.NavigateToProjects();
     _projectsPage.DoubleClickOnProjectName(_scenarioContext.ScenarioInfo.Title);
   }

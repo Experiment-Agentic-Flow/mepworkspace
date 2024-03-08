@@ -8,6 +8,10 @@ export class ToolbeltActionsNames {
 
   static InitializeSystemInfoSuccess = (): string => '[Toolbelt] InitializeSystemInfo Success';
 
+  static GetProjectsList = (): string => '[Toolbelt] GetProjectsList';
+
+  static GetProjectsListSuccess = (): string => '[Toolbelt] GetProjectsList Success';
+
   static UpdateSystemInfo = (): string => '[Toolbelt] UpdateSystemInfo';
 
   static UpdateSystemInfoSuccess = (): string => '[Toolbelt] UpdateSystemInfo Success';
@@ -27,6 +31,10 @@ export class ToolbeltActionsNames {
   static sendPopupRoutingAction = (): string => '[Toolbelt] Send popup routing action';
 
   static sendPopupRoutingActionSuccess = (): string => '[Toolbelt] Send popup routing action success';
+
+  static onAddProjectClickAction = (): string => '[Toolbelt] on add project click action';
+
+  static onAddProjectClickActionSuccess = (): string => '[Toolbelt] on add project click action success';
 
   static getCategoryListAction = (): string => '[Toolbelt] Get category list action';
 
