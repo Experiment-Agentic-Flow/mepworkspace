@@ -8,7 +8,7 @@ import {
   OnInit,
   Output,
   SimpleChanges,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
@@ -21,7 +21,7 @@ import {
   ProjectUserRole,
   ProjectUserStatus,
   SaveProjectConfig,
-  UserDetailsResponse
+  UserDetailsResponse,
 } from '@hcworkspace/shared/platform/projects/model';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -35,7 +35,7 @@ import { ManageProjectService } from '../../services/manage-project.service';
 @Component({
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
-  styleUrls: ['./manage-project.component.scss']
+  styleUrls: ['./manage-project.component.scss'],
 })
 export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(EmailInputComponent) emailInput: EmailInputComponent;
@@ -328,13 +328,13 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       {
         active: true,
         id: 'projectDetailsTab',
-        label: this.translocoService.translate('projects.tab.projectDetails')
+        label: this.translocoService.translate('projects.tab.projectDetails'),
       },
       {
         active: false,
         id: 'projectAddressTab',
-        label: this.translocoService.translate('projects.tab.projectAddress')
-      }
+        label: this.translocoService.translate('projects.tab.projectAddress'),
+      },
     ];
   }
 
@@ -342,7 +342,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.projectsFacade.connectLicenseId$.pipe(takeUntil(this.unsubscribe)).subscribe((licenseId) => {
       const config: SaveProjectConfig = {
         project: this.manageProjectService.getProjectFromForm(licenseId, this.projectForm, addressUuid),
-        usersToAdd: this.getUsersToAdd(true)
+        usersToAdd: this.getUsersToAdd(true),
       };
       this.projectsFacade.createProject(config);
     });
@@ -352,10 +352,14 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private updateProject(addressUuid: string = null) {
     const config: SaveProjectConfig = {
-      project: this.manageProjectService.getProjectFromForm(this.selectedProject.license?.id || null, this.projectForm, addressUuid),
+      project: this.manageProjectService.getProjectFromForm(
+        this.selectedProject.license?.id || null,
+        this.projectForm,
+        addressUuid
+      ),
       usersToAdd: this.getUsersToAdd(false),
       usersToRemove: this.getUsersToRemove(),
-      currentUserRole: this.selectedProject.currentUserRole
+      currentUserRole: this.selectedProject.currentUserRole,
     };
     this.projectsFacade.editProject(config);
 
@@ -388,7 +392,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       city: civicAddressForm.value.city,
       state: civicAddressForm.value.stateProvince,
       country: civicAddressForm.value.country,
-      postalCode: civicAddressForm.value.postalCode
+      postalCode: civicAddressForm.value.postalCode,
     } as AddressRequest;
   }
 
@@ -400,7 +404,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
         city: response?.city,
         country: response?.country,
         stateProvince: response?.state,
-        postalCode: response?.postalCode
+        postalCode: response?.postalCode,
       } as CivicAddress;
 
       this.loadedAddress = civicAddress;

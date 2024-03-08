@@ -13,16 +13,13 @@ describe('ProcurementProjectsService', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        MockModule(
-          SxuiProcurementProjectsDataAccessModule.forRoot(
-            { jobContentURI: '', modelItemURI: '' }
-          )
-        )
+        MockModule(SxuiProcurementProjectsDataAccessModule.forRoot({ jobContentURI: '', modelItemURI: '' })),
       ],
-      providers: [ProcurementProjectsService,
+      providers: [
+        ProcurementProjectsService,
         { provide: ProjectsConfig, useFactory: () => config },
-        { provide: PROCUREMENT_MANAGER_BASE_URI, useValue: '' }
-      ]
+        { provide: PROCUREMENT_MANAGER_BASE_URI, useValue: '' },
+      ],
     });
   });
 
@@ -48,7 +45,7 @@ describe('ProcurementProjectsService', () => {
     it('should return the created project', () => {
       const createdProject = <any>{
         name: 'new project',
-        id: '123456'
+        id: '123456',
       };
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
@@ -75,7 +72,7 @@ describe('ProcurementProjectsService', () => {
   it('should get the specified project', () => {
     const project = <any>{
       name: 'project',
-      id: '123456'
+      id: '123456',
     };
 
     const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
@@ -100,7 +97,7 @@ describe('ProcurementProjectsService', () => {
   it('should assign the specified project', () => {
     const editedBom = <any>{
       bomId: 'bomId',
-      projectId: 'projectId'
+      projectId: 'projectId',
     };
 
     TestBed.overrideProvider(PROCUREMENT_MANAGER_BASE_URI, { useValue: 'http://contentprocurementmanager' });
@@ -125,7 +122,7 @@ describe('ProcurementProjectsService', () => {
     it('should invite the user to the specified project', () => {
       const invitedUser = <any>{
         user: 'test@com',
-        id: '123456'
+        id: '123456',
       };
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
@@ -155,7 +152,7 @@ describe('ProcurementProjectsService', () => {
     it('should return the edited project', () => {
       const editedProject = <any>{
         name: 'edited project',
-        id: '123456'
+        id: '123456',
       };
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
@@ -232,7 +229,7 @@ describe('ProcurementProjectsService', () => {
       const roles = <any>[
         { id: 'abc1', role: 'ADMIN' },
         { id: 'def2', role: 'ADMIN' },
-        { id: 'ghi3', role: 'USER' }
+        { id: 'ghi3', role: 'USER' },
       ];
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
@@ -287,7 +284,7 @@ describe('ProcurementProjectsService', () => {
       const licenses = [
         { id: '564798', accounts: [{ accountId: 'ACC_248' }] },
         { id: '123456', accounts: [{ accountId: 'ACC_WRONG' }] },
-        { id: '65121', accounts: [{ accountId: 'ACC_789' }] }
+        { id: '65121', accounts: [{ accountId: 'ACC_789' }] },
       ];
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
