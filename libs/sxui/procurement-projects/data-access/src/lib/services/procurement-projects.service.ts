@@ -5,14 +5,14 @@ import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-acces
 import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ProcurementProjectsService {
-  constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
-              @Inject(PROCUREMENT_MANAGER_BASE_URI) private procurementManagerBaseURI: string,
-              private httpClient: HttpClient
-  ) {
-  }
+  constructor(
+    @Inject(ProjectsConfig) private projectConfig: ProjectsConfig,
+    @Inject(PROCUREMENT_MANAGER_BASE_URI) private procurementManagerBaseURI: string,
+    private httpClient: HttpClient
+  ) {}
 
   getAllProjects() {
     return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`);
@@ -61,10 +61,9 @@ export class ProcurementProjectsService {
   }
 
   assignProject(bomId: string, projectId: string) {
-    return this.httpClient.patch<any>(
-      `${this.procurementManagerBaseURI}/v2/boms/${bomId}`,
-      [{ op: 'add', path: '/ProjectId', value: projectId }]
-    );
+    return this.httpClient.patch<any>(`${this.procurementManagerBaseURI}/v2/boms/${bomId}`, [
+      { op: 'add', path: '/ProjectId', value: projectId },
+    ]);
   }
 
   getConnectLicenses() {

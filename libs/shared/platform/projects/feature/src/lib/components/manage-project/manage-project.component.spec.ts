@@ -10,7 +10,7 @@ import {
   AddressResponse,
   ProjectModel,
   ProjectStatus,
-  SaveProjectConfig
+  SaveProjectConfig,
 } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
@@ -42,7 +42,7 @@ describe('ManageProjectComponent', () => {
       selectedProject$: of(<any>{ id: 'test' }),
       isCreatedAddressSuccess$: EMPTY,
       isCreatedAddressFailure$: EMPTY,
-      selectedProjectId$: EMPTY
+      selectedProjectId$: EMPTY,
     });
     spyOnAllFunctions(projectsFacade);
 
@@ -55,7 +55,7 @@ describe('ManageProjectComponent', () => {
       projectDescription: [],
       startDate: [],
       endDate: [],
-      projectUsers: []
+      projectUsers: [],
     });
     spyOn(projectForm, 'reset');
     spyOn(manageProjectService, 'createProjectForm').and.callFake(() => projectForm);
@@ -64,7 +64,7 @@ describe('ManageProjectComponent', () => {
 
     stateService = MockService(StateService, {
       userId$: of('userId'),
-      isProjectAddressVisible$: EMPTY
+      isProjectAddressVisible$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -76,10 +76,10 @@ describe('ManageProjectComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-            defaultLang: 'en'
-          }
+            defaultLang: 'en',
+          },
         }),
-        MockModule(MatTabsModule)
+        MockModule(MatTabsModule),
       ],
       declarations: [
         ManageProjectComponent,
@@ -87,14 +87,14 @@ describe('ManageProjectComponent', () => {
         MockComponent(EmailInputComponent),
         MockComponent(CivicAddressComponent),
         MockComponent(DxiToolbarItemComponent),
-        MockComponent(DxDateBoxComponent)
+        MockComponent(DxDateBoxComponent),
       ],
       providers: [
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: FormBuilder, useValue: formBuilder },
         { provide: ManageProjectService, useValue: manageProjectService },
-        { provide: StateService, useValue: stateService }
-      ]
+        { provide: StateService, useValue: stateService },
+      ],
     }).compileComponents();
   });
 
@@ -123,7 +123,7 @@ describe('ManageProjectComponent', () => {
         description: 'testDescription',
         startDate: 'testStartDate',
         endDate: 'testEndDate',
-        currentUserRole: 'TEST_ADMIN'
+        currentUserRole: 'TEST_ADMIN',
       };
       projectsFacade.selectedProject$ = of(project);
 
@@ -151,7 +151,7 @@ describe('ManageProjectComponent', () => {
         description: 'testDescription',
         startDate: 'testStartDate',
         endDate: 'testEndDate',
-        currentUserRole: 'TEST_ADMIN'
+        currentUserRole: 'TEST_ADMIN',
       };
       projectsFacade.selectedProject$ = of(project);
 
@@ -220,9 +220,8 @@ describe('ManageProjectComponent', () => {
       createComponent();
       component.projectNameInput = {
         nativeElement: {
-          focus() {
-          }
-        }
+          focus() {},
+        },
       };
       component.isFormSubmitted = true;
 
@@ -266,7 +265,7 @@ describe('ManageProjectComponent', () => {
             address: 'address',
             addressLine2: 'address2',
             city: 'city',
-            country: 'country'
+            country: 'country',
           } as AddressResponse;
           projectsFacade.address$ = of(address);
 
@@ -285,8 +284,7 @@ describe('ManageProjectComponent', () => {
           createComponent(() => {
             component.isNewProject = true;
             component.emailInput = <any>{
-              reset() {
-              }
+              reset() {},
             };
             spyOn(component, 'setEditValues');
           });
@@ -301,8 +299,7 @@ describe('ManageProjectComponent', () => {
           createComponent(() => {
             component.isNewProject = true;
             component.emailInput = <any>{
-              reset() {
-              }
+              reset() {},
             };
             spyOn(component, 'clearForm');
           });
@@ -318,8 +315,7 @@ describe('ManageProjectComponent', () => {
             component.isNewProject = true;
             component.newProjectName = 'My New Project';
             component.emailInput = <any>{
-              reset() {
-              }
+              reset() {},
             };
             spyOn(component, 'clearForm');
           });
@@ -350,8 +346,7 @@ describe('ManageProjectComponent', () => {
     it('should reset projectForm', () => {
       createComponent();
       component.emailInput = <any>{
-        reset() {
-        }
+        reset() {},
       };
 
       component.clearForm();
@@ -365,13 +360,11 @@ describe('ManageProjectComponent', () => {
       component.isProjectAddressVisible = true;
       component.civicAddressComponent = {
         civicAddressForm: <any>{
-          reset() {
-          }
-        }
+          reset() {},
+        },
       } as any;
       component.emailInput = <any>{
-        reset() {
-        }
+        reset() {},
       };
 
       component.clearForm();
@@ -394,8 +387,7 @@ describe('ManageProjectComponent', () => {
     it('should clear selectedProjectUsers', () => {
       createComponent();
       component.emailInput = <any>{
-        reset() {
-        }
+        reset() {},
       };
       component.selectedProjectUsers = ['a', 'b'] as any;
 
@@ -445,7 +437,7 @@ describe('ManageProjectComponent', () => {
       { invalid: true, formSubmitted: true, expected: true },
       { invalid: true, formSubmitted: false, expected: false },
       { invalid: false, formSubmitted: true, expected: false },
-      { invalid: false, formSubmitted: false, expected: false }
+      { invalid: false, formSubmitted: false, expected: false },
     ].forEach(({ invalid, formSubmitted, expected }) => {
       it(`should return ${expected} when 'invalid' is ${invalid} and 'isFormSubmitted' is ${formSubmitted}`, () => {
         createComponent();
@@ -475,9 +467,9 @@ describe('ManageProjectComponent', () => {
             city: 'city',
             country: 'country',
             stateProvince: 'state',
-            postalCode: 'postalCode'
-          }
-        }
+            postalCode: 'postalCode',
+          },
+        },
       } as any;
 
       component.onUpdateEvent();
@@ -488,7 +480,7 @@ describe('ManageProjectComponent', () => {
         city: 'city',
         country: 'country',
         state: 'state',
-        postalCode: 'postalCode'
+        postalCode: 'postalCode',
       } as AddressRequest;
       expect(projectsFacade.updateAddress).toHaveBeenCalledWith('address-id', expected);
     });
@@ -534,21 +526,19 @@ describe('ManageProjectComponent', () => {
         endDate: '12/02/2021',
         startDate: '1/02/2021',
         licenseId: 'LIC_123456',
-        currentUserRole: ''
+        currentUserRole: '',
       };
       const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
 
       projectForm = <any>{
         invalid: false,
-        reset() {
-        }
+        reset() {},
       };
 
       createComponent();
       component.isNewProject = true;
       component.emailInput = <any>{
-        reset() {
-        }
+        reset() {},
       };
 
       const getProjectSpy = spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
@@ -563,7 +553,7 @@ describe('ManageProjectComponent', () => {
       expect(addUserSpy).toHaveBeenCalledWith(true);
       expect(projectsFacade.createProject).toHaveBeenCalledWith({
         project: mockProject,
-        usersToAdd: mockUsersToAdd
+        usersToAdd: mockUsersToAdd,
       });
     });
 
@@ -574,14 +564,13 @@ describe('ManageProjectComponent', () => {
         description: 'testDescription',
         startDate: 'testStartDate',
         endDate: 'testEndDate',
-        licenseId: null
+        licenseId: null,
       };
       const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
       const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'USER' }];
       projectForm = <any>{
         invalid: false,
-        reset() {
-        }
+        reset() {},
       };
       createComponent();
       component.isNewProject = false;
@@ -591,7 +580,7 @@ describe('ManageProjectComponent', () => {
         description: 'testDescription',
         startDate: 'testStartDate',
         endDate: 'testEndDate',
-        currentUserRole: 'TEST_ADMIN'
+        currentUserRole: 'TEST_ADMIN',
       } as ProjectModel;
 
       const manageProjectService = TestBed.inject(ManageProjectService);
@@ -604,7 +593,7 @@ describe('ManageProjectComponent', () => {
         project: mockProject,
         usersToAdd: mockUsersToAdd,
         usersToRemove: mockUsersToRemove,
-        currentUserRole: 'TEST_ADMIN'
+        currentUserRole: 'TEST_ADMIN',
       };
 
       component.onUpdateEvent();
@@ -622,14 +611,13 @@ describe('ManageProjectComponent', () => {
         description: 'testDescription',
         startDate: 'testStartDate',
         endDate: 'testEndDate',
-        licenseId: 'mockId'
+        licenseId: 'mockId',
       };
       const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
       const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'USER' }];
       projectForm = <any>{
         invalid: false,
-        reset() {
-        }
+        reset() {},
       };
       createComponent();
       component.isNewProject = false;
@@ -639,7 +627,7 @@ describe('ManageProjectComponent', () => {
         description: 'testDescription',
         startDate: 'testStartDate',
         endDate: 'testEndDate',
-        currentUserRole: 'TEST_ADMIN'
+        currentUserRole: 'TEST_ADMIN',
       } as ProjectModel;
 
       const manageProjectService = TestBed.inject(ManageProjectService);
@@ -652,7 +640,7 @@ describe('ManageProjectComponent', () => {
         project: mockProject,
         usersToAdd: mockUsersToAdd,
         usersToRemove: mockUsersToRemove,
-        currentUserRole: 'TEST_ADMIN'
+        currentUserRole: 'TEST_ADMIN',
       };
 
       component.onUpdateEvent();
@@ -667,8 +655,8 @@ describe('ManageProjectComponent', () => {
       it('should hide spinner, close popup and set form submitted to true if project status is edit project success', () => {
         spyOn(manageProjectService, 'getProjectFromForm');
         projectForm = <any>{
-          invalid: false, reset() {
-          }
+          invalid: false,
+          reset() {},
         };
         createComponent();
         spyOn(component, 'getUsersToAdd');
@@ -693,8 +681,8 @@ describe('ManageProjectComponent', () => {
       it('should hide spinner, close popup and emit the created project id and set form submitted to true if project status is create project success', () => {
         spyOn(manageProjectService, 'getProjectFromForm');
         projectForm = <any>{
-          invalid: false, reset() {
-          }
+          invalid: false,
+          reset() {},
         };
         projectsFacade.selectedProjectId$ = of('selected-project-id');
         createComponent();
@@ -721,8 +709,8 @@ describe('ManageProjectComponent', () => {
         it(`should hide spinner but leave popup open and form status unsubmitted if project status is ${ProjectStatus[projStatus]}`, () => {
           spyOn(manageProjectService, 'getProjectFromForm');
           projectForm = <any>{
-            invalid: false, reset() {
-            }
+            invalid: false,
+            reset() {},
           };
           createComponent();
           spyOn(component, 'getUsersToAdd');
@@ -748,8 +736,8 @@ describe('ManageProjectComponent', () => {
       it(`should NOT hide spinner or close popup or set form submitted value if project status is not a sucess or failed status`, () => {
         spyOn(manageProjectService, 'getProjectFromForm');
         projectForm = <any>{
-          invalid: false, reset() {
-          }
+          invalid: false,
+          reset() {},
         };
         createComponent();
         spyOn(component, 'getUsersToAdd');
@@ -859,7 +847,7 @@ describe('ManageProjectComponent', () => {
       it('should create project and address when isProjectAddressVisible is true and forms are valid', () => {
         projectForm = <any>{
           valid: true,
-          value: { projectUsers: ['test@email.com'] }
+          value: { projectUsers: ['test@email.com'] },
         };
         createComponent();
         component.addressUuid = 'address-id';
@@ -873,9 +861,9 @@ describe('ManageProjectComponent', () => {
               city: 'city',
               country: 'country',
               stateProvince: 'state',
-              postalCode: 'postalCode'
-            }
-          }
+              postalCode: 'postalCode',
+            },
+          },
         } as any;
         projectsFacade.isCreatedAddressSuccess$ = of({ uuid: 'address-uuid' } as any);
         fixture.detectChanges();
@@ -889,7 +877,7 @@ describe('ManageProjectComponent', () => {
           city: 'city',
           country: 'country',
           state: 'state',
-          postalCode: 'postalCode'
+          postalCode: 'postalCode',
         } as AddressRequest);
       });
 
@@ -907,9 +895,9 @@ describe('ManageProjectComponent', () => {
               city: 'city',
               country: 'country',
               stateProvince: 'state',
-              postalCode: 'postalCode'
-            }
-          }
+              postalCode: 'postalCode',
+            },
+          },
         } as any;
 
         const expected = {
@@ -918,7 +906,7 @@ describe('ManageProjectComponent', () => {
           city: 'city',
           country: 'country',
           state: 'state',
-          postalCode: 'postalCode'
+          postalCode: 'postalCode',
         } as AddressRequest;
 
         const isCreatedAddressFailure = new Subject<any>();
@@ -952,9 +940,9 @@ describe('ManageProjectComponent', () => {
               city: 'city',
               country: 'country',
               stateProvince: 'state',
-              postalCode: 'postalCode'
-            }
-          }
+              postalCode: 'postalCode',
+            },
+          },
         } as any;
 
         const expected = {
@@ -963,7 +951,7 @@ describe('ManageProjectComponent', () => {
           city: 'city',
           country: 'country',
           state: 'state',
-          postalCode: 'postalCode'
+          postalCode: 'postalCode',
         } as AddressRequest;
 
         isCreatedAddressSuccess = new Subject();
@@ -996,9 +984,9 @@ describe('ManageProjectComponent', () => {
               city: 'city',
               country: 'country',
               stateProvince: 'state',
-              postalCode: 'postalCode'
-            }
-          }
+              postalCode: 'postalCode',
+            },
+          },
         } as any;
 
         const expected = {
@@ -1007,7 +995,7 @@ describe('ManageProjectComponent', () => {
           city: 'city',
           country: 'country',
           state: 'state',
-          postalCode: 'postalCode'
+          postalCode: 'postalCode',
         } as AddressRequest;
 
         isCreatedAddressFailure = new Subject();
@@ -1044,8 +1032,7 @@ describe('ManageProjectComponent', () => {
     it('closePopup should emit and reset form', () => {
       createComponent();
       component.emailInput = <any>{
-        reset() {
-        }
+        reset() {},
       };
       component.selectedProjectUsers = <any>['blah@aol.com'];
 
@@ -1063,8 +1050,7 @@ describe('ManageProjectComponent', () => {
     it('should emit with the arguments when arguments are passed', () => {
       createComponent();
       component.emailInput = <any>{
-        reset() {
-        }
+        reset() {},
       };
       component.selectedProjectUsers = <any>['blah@aol.com'];
       const args = { createdProjectId: 'created-project-id' };
@@ -1093,8 +1079,7 @@ describe('ManageProjectComponent', () => {
     it('should be called when the popup is hidden', () => {
       createComponent();
       component.emailInput = <any>{
-        reset() {
-        }
+        reset() {},
       };
       component.selectedProjectUsers = <any>['blah@aol.com'];
 
@@ -1106,7 +1091,7 @@ describe('ManageProjectComponent', () => {
       fixture.detectChanges();
 
       // Act
-      const manageProjectsPopup = fixture.debugElement.nativeElement.querySelector('[id=\'projectPopup\']');
+      const manageProjectsPopup = fixture.debugElement.nativeElement.querySelector("[id='projectPopup']");
       manageProjectsPopup.dispatchEvent(new Event('onShown'));
       manageProjectsPopup.dispatchEvent(new Event('onHidden'));
       fixture.detectChanges();
@@ -1132,7 +1117,7 @@ describe('ManageProjectComponent', () => {
         { email: 'wallE@aol.com', tiduuid: 'abc42', status: 'ACTIVE' },
         { email: 'hal9000@aol.com', tiduuid: 'asdf1', status: 'REMOVED' },
         { email: 'bender@aol.com', tiduuid: 'asdf2', status: 'ACTIVE' },
-        { email: 'r2d2@aol.com', tiduuid: 'asdf3', status: 'ACTIVE' }
+        { email: 'r2d2@aol.com', tiduuid: 'asdf3', status: 'ACTIVE' },
       ];
       const users = component.getUsersForView(mockUsers);
 
@@ -1162,13 +1147,13 @@ describe('ManageProjectComponent', () => {
         projectDescription: [],
         startDate: [],
         endDate: [],
-        projectUsers: { emails: ['number5@aol.com', 'sonny@aol.com'] }
+        projectUsers: { emails: ['number5@aol.com', 'sonny@aol.com'] },
       };
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
         { email: 'number5@aol.com', role: 'USER' },
-        { email: 'sonny@aol.com', role: 'USER' }
+        { email: 'sonny@aol.com', role: 'USER' },
       ];
 
       const result = component.getUsersToAdd(true);
@@ -1184,7 +1169,7 @@ describe('ManageProjectComponent', () => {
         { email: 'bender@aol.com', tiduuid: 'asdf2', status: 'PENDING' },
         { email: 'r2d2@aol.com', tiduuid: 'asdf3', status: 'ACTIVE' },
         { email: 'number5@aol.com', tiduuid: 'asdf4', status: 'ACTIVE' },
-        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', status: 'REMOVED' }
+        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', status: 'REMOVED' },
       ];
       component.selectedProjectUsers = mockSelectedProjectUsers;
 
@@ -1194,13 +1179,13 @@ describe('ManageProjectComponent', () => {
         projectDescription: [],
         startDate: [],
         endDate: [],
-        projectUsers: { emails: ['sonny@aol.com', 'gurenlagann@aol.com'] }
+        projectUsers: { emails: ['sonny@aol.com', 'gurenlagann@aol.com'] },
       };
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
         { email: 'sonny@aol.com', role: 'USER' }, // new
-        { email: 'gurenlagann@aol.com', role: 'USER' } // re-added
+        { email: 'gurenlagann@aol.com', role: 'USER' }, // re-added
       ];
 
       const result = component.getUsersToAdd(false);
@@ -1229,7 +1214,7 @@ describe('ManageProjectComponent', () => {
         { email: 'bender@aol.com', tiduuid: 'asdf2', id: 'asdf20', status: 'PENDING' }, // should remain
         { email: 'r2d2@aol.com', tiduuid: 'asdf3', id: 'asdf30', status: 'ACTIVE' }, // should be removed
         { email: 'number5@aol.com', tiduuid: 'asdf4', id: 'asdf40', status: 'REMOVED' }, // already removed, should not attempt removal
-        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', id: 'asdf50', status: 'ACTIVE' } // should be removed
+        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', id: 'asdf50', status: 'ACTIVE' }, // should be removed
       ];
       component.selectedProjectUsers = mockSelectedProjectUsers;
 
@@ -1239,14 +1224,14 @@ describe('ManageProjectComponent', () => {
         projectDescription: [],
         startDate: [],
         endDate: [],
-        projectUsers: { emails: ['hal9000@aol.com', 'bender@aol.com'] }
+        projectUsers: { emails: ['hal9000@aol.com', 'bender@aol.com'] },
       };
       component.projectForm.setValue(mockFormData);
       component.currentUserId = 'abc42';
 
       const expected = <any>[
         { id: 'asdf30', email: 'r2d2@aol.com' },
-        { id: 'asdf50', email: 'GurenLagann@aol.com' }
+        { id: 'asdf50', email: 'GurenLagann@aol.com' },
       ];
 
       const result = component.getUsersToRemove();
@@ -1263,12 +1248,12 @@ describe('ManageProjectComponent', () => {
         component.tabs = [
           {
             id: 'projectTab',
-            active: !value
+            active: !value,
           },
           {
             id: 'projectAddressTab',
-            active: value
-          }
+            active: value,
+          },
         ];
 
         let result = component.isAddressTabActive();
