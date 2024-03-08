@@ -6,6 +6,7 @@ using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Pages;
+using MEP.automation.project.Helper;
 using OpenQA.Selenium;
 using System;
 using System.Collections;
@@ -21,6 +22,7 @@ namespace liveCount_e2e.Hooks
   public class RegionHooks
   {
     private static WebDriverManager _webDriverManager;
+    private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private ISpecFlowOutputHelper _specFlowOutputHelper;
 
@@ -28,10 +30,13 @@ namespace liveCount_e2e.Hooks
       (
       ScenarioContext scenarioContext,
       ISpecFlowOutputHelper specFlowOutputHelper,
-      WebDriverManager webDriverManager)
+      WebDriverManager webDriverManager,
+      ProjectHelper projectHelper
+      )
     {
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
+      _projectHelper = projectHelper;
     }
 
     public enum RegionIndustry
@@ -118,7 +123,6 @@ namespace liveCount_e2e.Hooks
           _projectsPage.IsClickJobsWithoutProjectsVisible();
           _projectsPage.ClickJobsWithoutProjectsLink();
           _waitHelper.WaitUntilUrlContains("jobs");
-
         }
       }
 
@@ -146,6 +150,8 @@ namespace liveCount_e2e.Hooks
         var _secondaryDrawingWindowHelper = new SecondaryDrawingWindowHelper(_webDriverManager);
         _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
       }
+
+      _projectHelper.DeleteAllProjects();
 
       OnError();
     }
