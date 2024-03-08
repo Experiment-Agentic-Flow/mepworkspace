@@ -1457,7 +1457,13 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const duplicateAssemblyAction = AssembliesActions.duplicateAssembly({ assemblyId: '123' });
+      const createAssemblyRequest = {
+        description: 'description',
+        listId: 'listId',
+        assemblyId: 'assemblyId',
+      };
+
+      const duplicateAssemblyAction = AssembliesActions.duplicateAssembly({ createAssemblyRequest });
 
       const newState = reducer(state, duplicateAssemblyAction);
       expect(newState).toEqual({
