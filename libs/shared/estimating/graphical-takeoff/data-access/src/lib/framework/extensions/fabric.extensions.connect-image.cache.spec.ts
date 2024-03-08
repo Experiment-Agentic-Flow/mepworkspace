@@ -78,7 +78,7 @@ describe('FabricExtensionsConnectImageCache', () => {
       const result = await cache.cacheImage(fileId1);
 
       expect(requestUtils.honorInProgress).toHaveBeenCalledWith(
-        'ProjectFilesCache._cacheImageUrl.connect-file-id-1',
+        'FabricExtensionsConnectImageCache._cacheImageUrl.connect-file-id-1',
         jasmine.any(Function)
       );
       (requestUtils.honorInProgress as jasmine.Spy).calls.reset();
@@ -125,7 +125,7 @@ describe('FabricExtensionsConnectImageCache', () => {
       const result = await cache.cacheImage(fileId2);
 
       expect(requestUtils.honorInProgress).toHaveBeenCalledWith(
-        'ProjectFilesCache._cacheImageUrl.connect-file-id-2',
+        'FabricExtensionsConnectImageCache._cacheImageUrl.connect-file-id-2',
         jasmine.any(Function)
       );
       (requestUtils.honorInProgress as jasmine.Spy).calls.reset();
@@ -176,5 +176,158 @@ describe('FabricExtensionsConnectImageCache', () => {
     }
 
     tick(cache.CACHE_REMOVAL_TIMEOUT_MS); // clear timers queue
+  }));
+
+  it('should cache null if failed to get download url', fakeAsync(async () => {
+    const fileId1 = 'connect-file-id-1';
+    const downloadUrl1 = 'connect-file-id-1';
+    const image1 = document.createElement('img');
+
+    const fileId2 = 'connect-file-id-2';
+    const downloadUrl2 = 'connect-file-id-2';
+    const image2 = document.createElement('img');
+
+    (projectFilesFacade.getConnectFileDownloadUrl as jasmine.Spy).and.callFake(async (connectFileId: string) => {
+      switch (connectFileId) {
+        case fileId1: {
+          throw new Error('Failed to get file download url 1');
+        }
+        case fileId2: {
+          return { url: downloadUrl2 };
+        }
+      }
+    });
+
+    (imageService.loadImage as jasmine.Spy).and.callFake(async (url: string) => {
+      switch (url) {
+        case downloadUrl1: {
+          return image1;
+        }
+        case downloadUrl2: {
+          return image2;
+        }
+      }
+    });
+
+    // not in cache to start with
+    {
+      const result1 = cache.getImageFromCache(fileId1);
+      expect(result1).toBeUndefined();
+      const result2 = cache.getImageFromCache(fileId2);
+      expect(result2).toBeUndefined();
+    }
+
+    // should cache after requested (1 will fail, should result in null)
+    {
+      const asyncResult1 = await cache.cacheImage(fileId1);
+      expect(asyncResult1).toBe(null);
+      const asyncResult2 = await cache.cacheImage(fileId2);
+      expect(asyncResult2).toBe(image2);
+
+      const result1 = cache.getImageFromCache(fileId1);
+      expect(result1).toBe(null);
+      const result2 = cache.getImageFromCache(fileId2);
+      expect(result2).toBe(image2);
+    }
+
+    // should not request again even if failed to get download url
+    {
+      (projectFilesFacade.getConnectFileDownloadUrl as jasmine.Spy).calls.reset();
+      (imageService.loadImage as jasmine.Spy).calls.reset();
+
+      const asyncResult1 = await cache.cacheImage(fileId1);
+      expect(asyncResult1).toBe(null);
+      const asyncResult2 = await cache.cacheImage(fileId2);
+      expect(asyncResult2).toBe(image2);
+
+      expect(projectFilesFacade.getConnectFileDownloadUrl).not.toHaveBeenCalled();
+      expect(imageService.loadImage).not.toHaveBeenCalled();
+    }
+
+    // should be reset after removal timeout
+    {
+      tick(cache.CACHE_REMOVAL_TIMEOUT_MS);
+
+      const result1 = cache.getImageFromCache(fileId1);
+      expect(result1).toBeUndefined();
+      const result2 = cache.getImageFromCache(fileId2);
+      expect(result2).toBeUndefined();
+    }
+  }));
+
+  it('should cache null if failed to load image', fakeAsync(async () => {
+    const fileId1 = 'connect-file-id-1';
+    const downloadUrl1 = 'connect-file-id-1';
+
+    const fileId2 = 'connect-file-id-2';
+    const downloadUrl2 = 'connect-file-id-2';
+    const image2 = document.createElement('img');
+
+    (projectFilesFacade.getConnectFileDownloadUrl as jasmine.Spy).and.callFake(async (connectFileId: string) => {
+      switch (connectFileId) {
+        case fileId1: {
+          return { url: downloadUrl1 };
+        }
+        case fileId2: {
+          return { url: downloadUrl2 };
+        }
+      }
+    });
+
+    (imageService.loadImage as jasmine.Spy).and.callFake(async (url: string) => {
+      switch (url) {
+        case downloadUrl1: {
+          throw new Error('Failed to get file load image 1');
+        }
+        case downloadUrl2: {
+          return image2;
+        }
+      }
+    });
+
+    // not in cache to start with
+    {
+      const result1 = cache.getImageFromCache(fileId1);
+      expect(result1).toBeUndefined();
+      const result2 = cache.getImageFromCache(fileId2);
+      expect(result2).toBeUndefined();
+    }
+
+    // should cache after requested (1 will fail, should result in null)
+    {
+      const asyncResult1 = await cache.cacheImage(fileId1);
+      expect(asyncResult1).toBe(null);
+      const asyncResult2 = await cache.cacheImage(fileId2);
+      expect(asyncResult2).toBe(image2);
+
+      const result1 = cache.getImageFromCache(fileId1);
+      expect(result1).toBe(null);
+      const result2 = cache.getImageFromCache(fileId2);
+      expect(result2).toBe(image2);
+    }
+
+    // should not request again even if failed to get download url
+    {
+      (projectFilesFacade.getConnectFileDownloadUrl as jasmine.Spy).calls.reset();
+      (imageService.loadImage as jasmine.Spy).calls.reset();
+
+      const asyncResult1 = await cache.cacheImage(fileId1);
+      expect(asyncResult1).toBe(null);
+      const asyncResult2 = await cache.cacheImage(fileId2);
+      expect(asyncResult2).toBe(image2);
+
+      expect(projectFilesFacade.getConnectFileDownloadUrl).not.toHaveBeenCalled();
+      expect(imageService.loadImage).not.toHaveBeenCalled();
+    }
+
+    // should be reset after removal timeout
+    {
+      tick(cache.CACHE_REMOVAL_TIMEOUT_MS);
+
+      const result1 = cache.getImageFromCache(fileId1);
+      expect(result1).toBeUndefined();
+      const result2 = cache.getImageFromCache(fileId2);
+      expect(result2).toBeUndefined();
+    }
   }));
 });
