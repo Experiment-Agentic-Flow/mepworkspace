@@ -2,15 +2,26 @@ import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { FabricExtensionsConnectImageCache } from './fabric.extensions.connect-image.cache';
+import { SvgRenderer } from '../renderers/svg-renderer';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FabricExtensionsConnectImage {
-  constructor(private cache: FabricExtensionsConnectImageCache) {}
+  constructor(
+    private cache: FabricExtensionsConnectImageCache,
+    private svgRenderer: SvgRenderer,
+    private translocoService: TranslocoService
+  ) {}
 
   initialize() {
     const cache = this.cache;
+    const svgRenderer = this.svgRenderer;
+    const translocoService = this.translocoService;
+    
+    const noImageAvailableUrl = '/assets/estimation/images/no-image-available.svg';
+    svgRenderer.cacheByUrl(noImageAvailableUrl);
 
     const extension: Partial<fabric.ConnectImage> = {
       type: AnnotationType.connectImage,
@@ -21,6 +32,26 @@ export class FabricExtensionsConnectImage {
         this.callSuper('initialize', undefined, options);
 
         _setImageFromConnectFileId(this);
+
+        return this;
+      },
+
+      _render(this: fabric.ConnectImage, ctx: CanvasRenderingContext2D) {
+        this.callSuper('_render', ctx);
+
+        if (this._hasNoImage) {
+          svgRenderer.setCanvasContext(ctx);
+          try {
+            const size = Math.min(this.width, this.height);
+
+            const positionY = size * -0.05; // 5% above the center
+            svgRenderer.renderFromCacheByUrl(noImageAvailableUrl, size * 0.2, null, null, null, 0, positionY);
+          } catch (e) {
+            console.warn('connect image _render error', e);
+          }
+
+          drawNoImageAvailableText(this, ctx);
+        }
 
         return this;
       },
@@ -39,7 +70,15 @@ export class FabricExtensionsConnectImage {
       const connectImage = cache.getImageFromCache(obj.connectFileId);
       if (!connectImage) {
         cache.cacheImage(obj.connectFileId).then((img) => {
+          if (!img) {
+            obj._hasNoImage = true;
+            obj._requestRerender();
+
+            return;
+          }
+
           _setImageElement(obj, img);
+          obj._hasNoImage = false;
         });
         return;
       }
@@ -55,6 +94,23 @@ export class FabricExtensionsConnectImage {
 
       obj.setElement(img);
       obj._requestRerender();
+    }
+
+    function drawNoImageAvailableText(obj: fabric.ConnectImage, ctx: CanvasRenderingContext2D) {
+      const size = Math.min(obj.width, obj.height);
+
+      const fontSize = size * 0.07; // 7% of an image with size 282 is approximately 18px
+      ctx.font = `bold ${fontSize}px open sans`;
+
+      ctx.fillStyle = '#464B52';
+      ctx.textAlign = 'center';
+
+      const positionY = size * 0.14; // 14% below the center
+      ctx.fillText(
+        `${translocoService.translate('graphicalTakeoffDataAccess.imageDeletedFromConnect.noImageAvailable')}`,
+        0,
+        positionY
+      );
     }
 
     fabric.ConnectImage = fabric.util.createClass(fabric.Image, extension);
