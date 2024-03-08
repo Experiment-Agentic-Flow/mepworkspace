@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ImageAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -12,7 +12,6 @@ describe('FabricExtensionsConnectImage', () => {
 
   beforeEach(() => {
     connectImageCacheExtension = MockService(FabricExtensionsConnectImageCache);
-    //spyOnAllFunctions(fabricExtensionConnectImageCache);
 
     FabricExtensionsObject.initialize();
 
