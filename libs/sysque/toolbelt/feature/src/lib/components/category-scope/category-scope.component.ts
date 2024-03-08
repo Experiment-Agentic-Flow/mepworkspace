@@ -408,10 +408,6 @@ export class CategoryScopeComponent {
         this.caseNotAvailableDelete();
         break;
       }
-      case DeleteItemReturnCodes.NoSystemDef: {
-        this.caseNoSystemDefDelete();
-        break;
-      }
       case DeleteItemReturnCodes.Error: {
         this.caseErrorDelete();
         break;
@@ -423,14 +419,6 @@ export class CategoryScopeComponent {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForUnableDelete + this.defaultCategory + ' is required.';
     this.dialogBody = GlobalConstants.BodyForUnableDelete + this.defaultCategory;
-    this.buttonOkOrYes = 'OK';
-    this.isButtonNoDisabled = true;
-  }
-
-  caseNoSystemDefDelete() {
-    this.isError = true;
-    this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
-    this.dialogBody = GlobalConstants.BodyForNoSystemDef;
     this.buttonOkOrYes = 'OK';
     this.isButtonNoDisabled = true;
   }

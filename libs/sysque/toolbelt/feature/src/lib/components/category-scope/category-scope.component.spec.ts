@@ -553,19 +553,6 @@ describe('CategoryScopeComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should handle DeleteItemReturnCodes.NoSystemDef', () => {
-    component.buttonOkOrYes = 'YES';
-    component.rightClickOption = GlobalConstants.Delete;
-    component.itemName = "Test Name";
-    component.defaultCategory = "Test Category";
-    component.defaultCategory = "Test Category";
-    const spy = jest.spyOn(component, 'caseNoSystemDefDelete');
-
-    component.responsesOfDelete(DeleteItemReturnCodes.NoSystemDef);
-
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should handle DeleteItemReturnCodes.Error', () => {
     component.buttonOkOrYes = 'YES';
     component.rightClickOption = GlobalConstants.Delete;
