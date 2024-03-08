@@ -137,16 +137,4 @@ export class AssembliesService {
   deleteAssembly(assemblyId: string) {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assemblyURI}/assemblies/${assemblyId}`);
   }
-
-  duplicateAssembly(fileId: string) {
-    return this.httpClient
-      .post<Assembly>(`${this.assembliesConfig.assemblyURI}/files/duplicate`, {
-        fileId: fileId,
-      })
-      .pipe(
-        map((item) => {
-          return item;
-        })
-      );
-  }
 }
