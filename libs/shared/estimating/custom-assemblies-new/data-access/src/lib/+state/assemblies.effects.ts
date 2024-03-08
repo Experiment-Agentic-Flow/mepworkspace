@@ -263,6 +263,9 @@ export class AssembliesEffects {
       switchMap((action) => {
         //TODO - Add support for non-topaz, create a fork join to get all the items
         const topazItemIds = action.assemblyItems.map((item) => item.sourceId);
+        if(topazItemIds.length === 0) {
+          return of(AssembliesActions.searchForItemsSuccess());
+        }
         return this.stateService.getItemsDetails(topazItemIds).pipe(
           map((items) => {
             const topazResponses = items.map((item) => getTopazData(item));
@@ -342,6 +345,8 @@ export class AssembliesEffects {
             description: action.name,
             listId: selectedList.id
           };
+
+          //TODO - Don't use POST bulk if there are no changes
           
           return forkJoin([
             // Add error handling in order to prevent unsubscribing from the forkJoin
@@ -353,7 +358,7 @@ export class AssembliesEffects {
             })),
           ]).pipe(
             switchMap(([saveItemsResponse, editAssemblyResponse]) => {
-              // Dodgy af error handling - TODO - Improve
+              // Dodgy af error handling - TODO - Improve maybe
               let errorMessage: string;
               if (saveItemsResponse instanceof Error && editAssemblyResponse instanceof Error) {
                 errorMessage = 'Error saving assembly and assembly items';
