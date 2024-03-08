@@ -1,6 +1,6 @@
-namespace liveCount_e2e.TestData.Circle
+namespace liveCount_e2e.TestData.CircleData
 {
-  public class CircleAreaPerimeter
+  public class CircleData
   {
     public string area { get; set; }
     public string perimeter { get; set; }

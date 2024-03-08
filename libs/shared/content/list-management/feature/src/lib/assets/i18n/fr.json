@@ -39,6 +39,8 @@
     "deleteItemDialogTitle": "Retirer l'objet?",
     "deleteItemDialogDescription": "Cela supprimera définitivement cet élément de la liste",
     "deleteItemDialogConfirmButton": "Oui, supprimer",
+    "itemCreatedSuccess": "L'article a été ajouté avec succès",
+    "itemCreatedFailure": "L'élément n'a pas été sauvegardé avec succès",
     "itemDeletedSuccess": "L'élément a été supprimé avec succès de la liste",
     "itemDeletedFailure": "Échec de la suppression de l'élément de la liste"
   },
