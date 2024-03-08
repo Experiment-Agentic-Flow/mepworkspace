@@ -32,10 +32,6 @@ Defines the list of context menu commands. These will be displayed when you righ
 Emits when the scale of the drawing is changed. It allows you to determine if you need to perform additional action(s)
 such as **_updating quantities_**. Returns **{ previousScale: Scale, newScale: Scale }**
 
-###canvasDrawingChanged
-
-Emits when a drawing is changed by clicking on the drawing tabs and selecting a different drawing from the list.
-Returns **{ drawingId: string, isScaleSet: boolean, isDigitalDrawing : boolean}**
 
 ###runEnded
 

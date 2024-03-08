@@ -28,9 +28,10 @@ export class LoadFacade {
   cableSizingOptions$ = this.store.pipe(select(LoadSelectors.cableSizingOptions));
   voltageDropOptions$ = this.store.pipe(select(LoadSelectors.voltageDropOptions));
   truePowerOptions$ = this.store.pipe(select(LoadSelectors.truePowerOptions));
-
   phase$ = this.store.pipe(select(LoadSelectors.phase));
   voltageDrop$ = this.store.pipe(select(LoadSelectors.voltageDrop));
+  supplySecondaryV1Actual$ = this.store.pipe(select(LoadSelectors.supplySecondaryV1Actual));
+  voltageDropLimitPercentage$ = this.store.pipe(select(LoadSelectors.voltageDropLimitPercentage));
 
   updatePhase(phase: Phase) : void {
     console.log("Dispatching action setLoadPhase with phase:", phase);

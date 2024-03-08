@@ -9,7 +9,7 @@ import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import {
   EstimateNameBreadcrumbResolver,
-  ProjectNameBreadcrumbResolver,
+  MainPageBreadcrumbResolver,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 describe('SummaryBreadcrumbResolver', () => {
@@ -34,9 +34,9 @@ describe('SummaryBreadcrumbResolver', () => {
         SummaryBreadcrumbResolver,
         provideMockStore({}),
         {
-          provide: ProjectNameBreadcrumbResolver,
+          provide: MainPageBreadcrumbResolver,
           useFactory: () =>
-            MockService(ProjectNameBreadcrumbResolver, <any>{
+            MockService(MainPageBreadcrumbResolver, <any>{
               resolve() {
                 return EMPTY;
               },
@@ -86,7 +86,7 @@ describe('SummaryBreadcrumbResolver', () => {
       path: 'summary',
     };
 
-    const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
+    const projectBreadcrumbResolver: MainPageBreadcrumbResolver = TestBed.inject(MainPageBreadcrumbResolver);
     spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
     const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =

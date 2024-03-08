@@ -30,32 +30,30 @@
   </div>
 
   <ng-container style="height: 350px">
-    <sysque-select-category
-      (valueChanged)="onCategoryChanged($event)"
-      [categories$]="categoryList$"
-      [selectedCategory]="defaultCategory"
-    ></sysque-select-category>
+    <sysque-select-category (valueChanged)="onCategoryChanged($event)" [categories$]="categoryList$" [selectedCategory]="defaultCategory"></sysque-select-category>
+   
+      <sysque-category-scope
+        [key]="key"
+        [addFittingMode]="true"
+        [manageMode]="true"
+        [categoryList$]="categoryList$"
+        [fittingsList]="fittingsList$ | async"
+        [defaultCategory]="defaultCategory"
+        [selectedSystem]="system"
+        (categoryChanged)="onCategoryChanged($event)"
+        (copiedItemListChanged) ="updateCopiedItemList($event)"
+      >
+      </sysque-category-scope>
 
-    <sysque-category-scope
-      [key]="key"
-      [addFittingMode]="true"
-      [manageMode]="true"
-      [categoryList$]="categoryList$"
-      [fittingsList]="fittingsList$ | async"
-      [defaultCategory]="defaultCategory"
-      [selectedSystem]="system"
-      (categoryChanged)="onCategoryChanged($event)"
-    >
-    </sysque-category-scope>
-
-    <dx-context-menu
-      class="context-menu"
-      *ngIf="this.key === 'dest'"
-      [dataSource]="destinationMenuItems"
-      target="#right-click-target-id-{{ key }}"
-      (onShowing)="onContextMenuShowing($event)"
-    >
-    </dx-context-menu>
+      <dx-context-menu 
+        class="context-menu"
+        *ngIf="this.key === 'dest'"
+        [dataSource]="destinationMenuItems" 
+        target="#right-click-target-id-{{key}}" 
+        (onShowing)="onContextMenuShowing($event)"    
+        >
+      </dx-context-menu>
+ 
   </ng-container>
 
   <div

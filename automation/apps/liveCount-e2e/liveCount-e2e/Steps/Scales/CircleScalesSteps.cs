@@ -1,6 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.Circle;
+using liveCount_e2e.TestData.CircleData;
 using liveCount_e2e.TestData.DefaultDrawingScales;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
@@ -18,30 +18,35 @@ namespace liveCount_e2e.Steps.Scales
   [Binding]
   public class CircleScalesSteps
   {
-    #region Data
+    #region Canvas Coordinates Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
     private static CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-    private DefaultDrawingScales _imperialScales = scales[2];
-    private DefaultDrawingScales _metricScales = scales[3];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy450CanvasCoordinates = coordinates[15];
     private CanvasCoordinates xy700CanvasCoordinates = coordinates[16];
     private CanvasCoordinates xy900CanvasCoordinates = coordinates[17];
     private int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
-    #endregion Data
+    #endregion Canvas Coordinates Data
+
+    #region Scale Data
+
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
+    private DefaultDrawingScales _imperialScales = scales[2];
+    private DefaultDrawingScales _metricScales = scales[3];
+
+    #endregion Scale Data
 
     #region Private Variables
 
-    private static List<CircleAreaPerimeter> _circleScaleChangeDataAll;
-    private static CircleAreaPerimeter _globalCalibratedExpectedAreaPerimeter;
-    private static CircleAreaPerimeter _globalExpectedAreaPerimeter;
-    private static CircleAreaPerimeter _imperialAreaPerimeter;
-    private static CircleAreaPerimeter _imperialCalibratedAreaPerimeter;
-    private static CircleAreaPerimeter _metricAreaPerimeter;
-    private static CircleAreaPerimeter _metricCalibratedAreaPerimeter;
+    private static List<CircleData> _circleScaleChangeDataAll;
+    private static CircleData _globalCalibratedExpectedAreaPerimeter;
+    private static CircleData _globalExpectedAreaPerimeter;
+    private static CircleData _imperialAreaPerimeter;
+    private static CircleData _imperialCalibratedAreaPerimeter;
+    private static CircleData _metricAreaPerimeter;
+    private static CircleData _metricCalibratedAreaPerimeter;
     private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasScaleHelper _canvasScaleHelper;
@@ -75,14 +80,14 @@ namespace liveCount_e2e.Steps.Scales
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasScaleHelper = canvasScaleHelper;
-      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleAreaPerimeter>>(File.ReadAllText(@"TestData/Circle/CircleAreaPerimeter.json"));
+      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleData>>(File.ReadAllText(@"TestData/CircleData/CircleData.json"));
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _imperialAreaPerimeter = _circleScaleChangeDataAll[0];
-      _imperialCalibratedAreaPerimeter = _circleScaleChangeDataAll[1];
+      _imperialAreaPerimeter = _circleScaleChangeDataAll[2];
+      _imperialCalibratedAreaPerimeter = _circleScaleChangeDataAll[3];
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _metricAreaPerimeter = _circleScaleChangeDataAll[2];
-      _metricCalibratedAreaPerimeter = _circleScaleChangeDataAll[3];
+      _metricAreaPerimeter = _circleScaleChangeDataAll[4];
+      _metricCalibratedAreaPerimeter = _circleScaleChangeDataAll[5];
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _waitHelper = waitHelper;
