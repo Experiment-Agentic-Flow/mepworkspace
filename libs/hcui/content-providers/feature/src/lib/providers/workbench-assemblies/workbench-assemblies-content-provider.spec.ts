@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
 import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
@@ -19,6 +19,7 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 
 describe('WorkbenchAssembliesContentProvider', () => {
+  let laborUnits$: BehaviorSubject<LaborUnits>;
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
@@ -38,10 +39,10 @@ describe('WorkbenchAssembliesContentProvider', () => {
       },
     });
 
+    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
-      selectedEstimate$: of({ laborUnits: LaborUnits.TrimbleLabor }),
-      featureNECALabor$: of(false)
-    });    
+      laborUnits$: laborUnits$.asObservable(),
+    }); 
 
     TestBed.configureTestingModule({
       imports: [
@@ -524,48 +525,50 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
   
   
-    describe('Assembly components NECA mapping', () => {
+    describe('Labor Hours', () => {
+      let subject: WorkbenchAssembliesContentProvider;
+      beforeEach(() => {
+        subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+        const assemblyDetails = <any>{
+          components: [
+            {
+              labor: {
+                laborValues: {
+                  [LaborUnits.TrimbleLabor]: 1,
+                  [LaborUnits.MCAALabor]: 2,
+                  [LaborUnits.NECANormal]: 3,
+                  [LaborUnits.NECADifficult]: 4,
+                  [LaborUnits.NECAVeryDifficult]: 5,
+                } as LaborValues,
+              },
+              laborHours: 0,
+            },
+          ],
+        };
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+      });
+  
       [
-        {
-          component: { labor: { value: 3.2, uom: 'E', laborValues: { [LaborUnits.TrimbleLabor]: 3.2, [LaborUnits.NECANormal]: 1, [LaborUnits.NECADifficult]: 2, [LaborUnits.NECAVeryDifficult]: 3} } },
-          expected: { laborHours: 3.2 },
-          assemblyType: AssemblyType.Count,          
-          isNECAFlagEnabled: false,
-          laborUnits: LaborUnits.TrimbleLabor
-        },
-        {
-          component: { labor: { value: 3.2, uom: 'E', laborValues: { [LaborUnits.TrimbleLabor]: 3.2, [LaborUnits.NECANormal]: 1, [LaborUnits.NECADifficult]: 2, [LaborUnits.NECAVeryDifficult]: 3} } },
-          expected: { laborHours: 3.2 },
-          assemblyType: AssemblyType.Count,          
-          isNECAFlagEnabled: true,
-          laborUnits: LaborUnits.TrimbleLabor
-        },
-        {
-          component: { labor: { value: 3.2, uom: 'E',  laborValues: { [LaborUnits.TrimbleLabor]: 3.2, [LaborUnits.NECANormal]: 1, [LaborUnits.NECADifficult]: 2, [LaborUnits.NECAVeryDifficult]: 3} } },
-          expected: { laborHours: 1 },
-          assemblyType: AssemblyType.Count,          
-          isNECAFlagEnabled: true,
-          laborUnits: LaborUnits.NECANormal
-        },
-      ].forEach((testCase: any) => {
-        it(`should maintain a single value of the selected assembly child component when the price & labor uom values differ`, () => {
-          const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-          const assemblyDetail: LengthCountAssemblyDetail = {
-            assemblyId: '42336',
-            name: '100A 480V SERVICE',
-            components: [testCase.component],
-            assemblyType: testCase.assemblyType,
-          };
-          spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').and.returnValue(of(assemblyDetail));
-
-          const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        { laborUnits: LaborUnits.TrimbleLabor, expectedLaborHours: 1 },
+        { laborUnits: LaborUnits.MCAALabor, expectedLaborHours: 2 },
+        { laborUnits: LaborUnits.NECANormal, expectedLaborHours: 3 },
+        { laborUnits: LaborUnits.NECADifficult, expectedLaborHours: 4 },
+        { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 },
+      ].forEach((testCase) => {
+        it('should assign right labor hours for selected labor units', () => {
+          laborUnits$.next(testCase.laborUnits);
+  
           const emits: ContentItem[] = [];
-          subject.isNECAFeatureFlag = testCase.isNECAFlagEnabled;
-          subject.laborUnits = testCase.laborUnits;
-
           subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-          expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
+  
+          expect(emits[0].children).toEqual(
+            jasmine.arrayContaining([
+              jasmine.objectContaining({
+                laborHours: testCase.expectedLaborHours,
+              }),
+            ])
+          );
         });
       });
     });

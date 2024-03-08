@@ -10,11 +10,12 @@ import {
   AssemblySearchAdapterFactory,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('AssembliesNAContentProvider', () => {
+  let laborUnits$: BehaviorSubject<LaborUnits>;
   beforeEach(() => {
     const assemblySearchServiceStub = MockService(AssemblySearchService);    
     const translocoServiceStub: TranslocoService = <any>{
@@ -28,10 +29,10 @@ describe('AssembliesNAContentProvider', () => {
       createAdapter: () => MockService(AssemblySearchAdapter),
     });
 
+    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
-      selectedEstimate$: of({ laborUnits: LaborUnits.TrimbleLabor }),
-      featureNECALabor$: of(false)
-    });    
+      laborUnits$: laborUnits$.asObservable(),
+    }); 
 
     TestBed.configureTestingModule({
       imports: [
@@ -605,6 +606,56 @@ describe('AssembliesNAContentProvider', () => {
             assemblyType: testCase.expectedAssemblyType,
             measureType: testCase.expectedMeasureType,
           })
+        );
+      });
+    });
+  });
+
+  describe('Labor Hours', () => {
+    let subject: AssembliesNAContentProvider;
+    beforeEach(() => {
+      subject = TestBed.inject(AssembliesNAContentProvider);
+      subject.assemblySearchAdapter.cachedLengthCountSearchResults = [];
+      subject.assemblySearchAdapter.cachedSearchResults = [];
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      const assemblyDetails = <any>{
+        components: [
+          {
+            labor: {
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 1,
+                [LaborUnits.MCAALabor]: 2,
+                [LaborUnits.NECANormal]: 3,
+                [LaborUnits.NECADifficult]: 4,
+                [LaborUnits.NECAVeryDifficult]: 5,
+              } as LaborValues,
+            },
+            laborHours: 0,
+          },
+        ],
+      };
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+    });
+
+    [
+      { laborUnits: LaborUnits.TrimbleLabor, expectedLaborHours: 1 },
+      { laborUnits: LaborUnits.MCAALabor, expectedLaborHours: 2 },
+      { laborUnits: LaborUnits.NECANormal, expectedLaborHours: 3 },
+      { laborUnits: LaborUnits.NECADifficult, expectedLaborHours: 4 },
+      { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 },
+    ].forEach((testCase) => {
+      it('should assign right labor hours for selected labor units', () => {
+        laborUnits$.next(testCase.laborUnits);
+
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].children).toEqual(
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              laborHours: testCase.expectedLaborHours,
+            }),
+          ])
         );
       });
     });
