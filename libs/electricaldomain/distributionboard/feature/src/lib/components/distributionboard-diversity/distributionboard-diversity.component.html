@@ -1,0 +1,19 @@
+<div *ngIf="{setting: diversity$ | async, opts: diversityOptions$ | async} as dbdiversity">
+        <div class="diversitymode-section"
+            *ngIf="dbdiversity.opts !== undefined && dbdiversity.setting !== undefined">
+                <label class="common-content-area-section-header-text" style="line-height: 32px;">Load Diversity Method</label>
+                <mat-chip-list class="common-chips-section"
+                    *ngIf="dbdiversity.opts.diversityMode !== null && dbdiversity.opts.diversityMode.available === true">
+                    <mat-chip ngDefaultControl id="allowance_{{opt.value!}}" class="common-chip"
+                            *ngFor="let opt of dbdiversity.opts!.diversityMode.availableOptions"
+                            [editable]="false"
+                            [disabled]="false"
+                            disableRipple="true"
+                            [highlighted]="opt.value === dbdiversity.setting!.diversityMode"
+                            [(ngModel)]="dbdiversity.setting!.diversityMode"
+                            (click)="updateDiversityMode(opt.value!, dbdiversity.setting!)">
+                            {{opt.displayValue}}
+                    </mat-chip>
+                </mat-chip-list>
+        </div>
+</div>
