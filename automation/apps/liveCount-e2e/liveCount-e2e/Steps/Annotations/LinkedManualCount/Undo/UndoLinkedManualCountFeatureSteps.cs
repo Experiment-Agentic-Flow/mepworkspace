@@ -1,7 +1,6 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.LinkedLength.BasicDraw;
-using MEP.automation.core.Helpers;
+using liveCount_e2e.TestData.CommonAnnotationData;
+using liveCount_e2e.TestData.ManualCountData;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
@@ -15,66 +14,62 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Undo
   [Binding]
   internal class UndoLinkedManualCountFeatureSteps
   {
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    #region Canvas Coordinates
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates
+
+    #region Common Annotation Data
+
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+    private CommonAnnotationData defaultStyleLayer = common[15];
+    private CommonAnnotationData linked = common[13];
+    private CommonAnnotationData type = common[4];
+    private CommonAnnotationData user = common[0];
+
+    #endregion Common Annotation Data
+
+    #region Manual Count Data
+
+    private static List<ManualCountData> data = JsonConvert.DeserializeObject<List<ManualCountData>>(File.ReadAllText(@"TestData/ManualCountData/ManualCountData.json"));
+    private ManualCountData manualCountUndoPointGroup = data[5];
+
+    #endregion Manual Count Data
+
+    #region Private Variables
 
     private CanvasSetupHelper _canvasSetupHelper;
-
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
-    private WaitHelper _waitHelper;
-
-    //Annotation Properties Data - Imperial / Metric
-    private Imperial commonLinkedManualCount = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedManualCount/Common/Common.json"))[0];
-
-    private Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
-
-    private Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
-
-    private Imperial manualCountCommonData = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Common/Common.json"))[0];
-
-    private Imperial manualCountUndoPointGroup = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/Undo/ImperialMetric.json"))[0];
-
-    private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-
-    private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-
-    //Coordinate Data
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    #endregion Private Variables
 
     public UndoLinkedManualCountFeatureSteps
     (
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      WaitHelper waitHelper
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
     )
     {
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _waitHelper = waitHelper;
     }
 
     [Then(@"the estimator validates the linked manual count with undo performed via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheLinkedManualCountWithUndoPerformedViaTheAnnotationPropertiesSidePanel()
     {
-      Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(commonLinkedManualCount.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(commonLinkedManualCount.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(linked.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(manualCountUndoPointGroup.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }

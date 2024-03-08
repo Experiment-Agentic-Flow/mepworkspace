@@ -41,9 +41,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
   },
-  get profilesURI() {
-    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles';
-  },
   notificationsSettings: {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
     notificationsHubName: 'NotificationHub',

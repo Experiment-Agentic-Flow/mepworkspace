@@ -1,16 +1,16 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { locale } from 'devextreme/localization';
-import { combineLatest, Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
@@ -35,7 +35,15 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService
-  ) {}
+  ) {
+    let isSidebarExpanded = false;
+
+    this.navigationFacade.isSidebarExpandedOverride$.pipe(take(1)).subscribe((expanded) => {
+      isSidebarExpanded = expanded;
+    });
+
+    this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
+  }
 
   ngOnInit(): void {
     combineLatest([

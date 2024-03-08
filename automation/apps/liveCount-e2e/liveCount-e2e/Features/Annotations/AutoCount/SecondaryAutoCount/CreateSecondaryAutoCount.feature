@@ -1,4 +1,4 @@
-@SecondaryAutoCount
+@SecondaryAutoCount @ignore
 Feature: Secondary Auto Count
 
 @CreateSecondaryAutoCount

@@ -371,7 +371,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (isProjectWithoutAccess) {
         const projectWithoutAccess: Partial<ProjectResponse> = {
           id: this.selectedProjectId,
-          name: this.translocoService.translate('mepEstimates.projectWithoutAccess'),
+          name: this.translocoService.translate('mepEstimates.notInvitedToProject'),
         };
         this.selectedProject = projectWithoutAccess;
       } else {

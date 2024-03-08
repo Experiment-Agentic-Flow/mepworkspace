@@ -52,6 +52,7 @@ describe('PrimaryDrawingFacade', () => {
       estimateLineItemId: '1',
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
+      takeoffIdValue: '2',
     };
 
     spyOn(store, 'select').and.callFake((selector) => {
