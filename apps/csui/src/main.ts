@@ -53,7 +53,6 @@ import {
   StateService as SharedHvacStandardsFeatureStateServiceInterface,
   AdditionalProjectFieldsService,
 } from '@hcworkspace/shared/hvac/standards/feature';
-import { profilesConfig } from './app/module-configs/profiles.config';
 import { mepEmailConfig } from './app/module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
@@ -64,7 +63,6 @@ import {
 import { projectsConfig } from './app/module-configs/projects.config';
 import {
   ProjectsConfig,
-  ProfilesConfig,
   ProjectsService,
   ProjectsEffects,
 } from '@hcworkspace/shared/platform/projects/data-access';
@@ -202,10 +200,6 @@ bootstrapApplication(AppComponent, {
     {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
-    },
-    {
-      provide: ProfilesConfig,
-      useValue: profilesConfig,
     },
     { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },

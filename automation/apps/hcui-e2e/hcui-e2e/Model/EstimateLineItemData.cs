@@ -43,7 +43,6 @@ namespace hcui_e2e.TestData
     public string UpdatedLaborHrs { get; set; }
     public string TotalPriceInFooter { get; set; }
     public string TotalLaborInFooter { get; set; }
-    public string ItemSource { get; set; }
     public string DrawingName { get; set; }
   }
 }
