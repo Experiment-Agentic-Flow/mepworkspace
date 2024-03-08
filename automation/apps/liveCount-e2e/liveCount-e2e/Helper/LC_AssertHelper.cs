@@ -1,5 +1,5 @@
 using liveCount_e2e.TestData.AreaAnnotationData;
-using liveCount_e2e.TestData.Circle;
+using liveCount_e2e.TestData.CircleData;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.Dimension;
 using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
@@ -96,7 +96,7 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
-    public void CircleAssertHelper(CircleAreaPerimeter scaleChangeData)
+    public void CircleAssertHelper(CircleData scaleChangeData)
     {
       _waitHelper.PowerNap("large");
       Assert.Equal(scaleChangeData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());

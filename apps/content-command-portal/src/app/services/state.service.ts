@@ -29,8 +29,16 @@ export class StateService {
     this.accessTokenBehaviorSubject.next(accessToken);
   }
 
+  public getAccessToken(): string {
+    return this.accessTokenBehaviorSubject.getValue();
+  }
+
   // emits a new value to the idTokenBehaviorSubject!
   public setIdToken(idToken: string) {
     this.idTokenBehaviorSubject.next(idToken);
+  }
+
+  public getIdToken(): string {
+    return this.idTokenBehaviorSubject.getValue();
   }
 }
