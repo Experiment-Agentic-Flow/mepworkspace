@@ -12,16 +12,13 @@ import { map, takeWhile } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
-  providerName = "Trade Service"
+  providerName = 'Trade Service';
   contentSearchConfig: ContentSearchProviderConfig;
-  isAlive: boolean;
-  isNECAFeatureFlag = false;
-  laborUnits: LaborUnits;
+  private laborUnits: LaborUnits;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
@@ -29,30 +26,25 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     private componentPropertyMapper: ComponentPropertyMapper,
     private stateService: StateService
   ) {
-    this.isAlive = true;
-    this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((config) => {
-      this.contentSearchConfig = config;
-    });
+    this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
 
-    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.isNECAFeatureFlag = result;
-    });
-
-    this.stateService.selectedEstimate$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.laborUnits = result?.laborUnits;
-    });    
+    this.topazComponentSearchConfigFactory
+      .getSearchConfig(TopazComponentProvider.ElectricalNA, this.laborUnits)
+      .subscribe((config) => {
+        this.contentSearchConfig = config;
+      });
   }
 
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
       map((response) => {
-        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
-        
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, this.laborUnits);
+
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
           measureType: discoveryItem.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
-          laborHours: this.getLaborHours(discoveryItem),
+          laborHours: discoveryItem.laborHours,
           unitPrice: discoveryItem.unitPrice,
           itemId: itemId,
           manufacturerName: discoveryItem.manufacturerName,
@@ -62,21 +54,12 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          laborValues: this.isNECAFeatureFlag ? discoveryItem.laborValues : {},
+          laborValues: discoveryItem.laborValues,
           itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
         };
 
         return item;
       })
     );
-  }
-
-  private getLaborHours(discoveryItem: DiscoveryItem) {
-    let laborHours = discoveryItem.laborHours;
-
-    if ( ! this.isNECAFeatureFlag)
-      return laborHours;
-
-    return discoveryItemMapper.laborHoursFromLaborValue(laborHours, discoveryItem.laborValues, this.laborUnits);
   }
 }

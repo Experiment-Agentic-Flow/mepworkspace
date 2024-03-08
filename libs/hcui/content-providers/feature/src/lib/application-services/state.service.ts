@@ -1,3 +1,4 @@
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 
@@ -7,6 +8,6 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<any>;
   abstract isLicenseLoaded$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
-  abstract featureNECALabor$: Observable<boolean>;
   abstract isFlagsLoaded$: Observable<boolean>;
+  abstract laborUnits$: Observable<LaborUnits>;
 }

@@ -22,9 +22,9 @@ describe('HcuiEstimatesReducer', () => {
     const state = {
       loadedEstimates: [
         { id: 'id1', name: 'estimate1', projectId: 'proj_1', laborUnits: LaborUnits.UKLabour },
-        { id: 'id2', name: 'estimate2', projectId: 'proj_1', laborUnits: LaborUnits.CHLabour },
+        { id: 'id2', name: 'estimate2', projectId: 'proj_1', laborUnits: LaborUnits.UKLabour },
         { id: 'id1', name: 'estimate1', projectId: 'proj_1', laborUnits: LaborUnits.UKLabour },
-        { id: 'id2', name: 'estimate2', projectId: 'proj_1', laborUnits: LaborUnits.CHLabour },
+        { id: 'id2', name: 'estimate2', projectId: 'proj_1', laborUnits: LaborUnits.UKLabour },
       ],
       allEstimatesInfo: [
         { id: 'id1', name: 'estimate1', projectId: 'proj_1' },
