@@ -2,6 +2,7 @@
 <p>Name : {{projectName}}</p>
 <p>Id : {{projectId}}</p>
 <button (click)="refresh()">Refresh</button>
+<a [routerLink]="['/singlelinediagram',projectId]">Single Line Diagram</a>
 
 <h4>Components</h4>
 <table>
