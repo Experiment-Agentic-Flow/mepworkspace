@@ -13,6 +13,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { firstValueFrom } from 'rxjs';
@@ -30,6 +31,7 @@ export class ImageAnnotationProcessor {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private fabricExtensionsConnectImageCache: FabricExtensionsConnectImageCache,
+    private imageService: ImageService,
     private layersFacade: LayersFacade,
     private mepToastService: MepToastService,
     private projectFilesFacade: ProjectFilesFacade,
@@ -46,8 +48,9 @@ export class ImageAnnotationProcessor {
     }
 
     const groupId = Guid.create().toString();
+    const cachedImg = await this.imageService.loadImageFromFile(file);
 
-    const cachedImg = await this.setPendingAnnotationGroup(groupId, file);
+    await this.setPendingAnnotationGroup(groupId, cachedImg);
 
     const connectFileId = await this.projectFilesFacade.uploadFileToFolderByName(file, this.IMAGES_FOLDER_NAME);
     if (!connectFileId) {
@@ -58,7 +61,7 @@ export class ImageAnnotationProcessor {
     this.commitPendingAnnotationGroup(groupId, connectFileId, cachedImg);
   }
 
-  private async setPendingAnnotationGroup(groupId: string, file: File) {
+  private async setPendingAnnotationGroup(groupId: string, cachedImg: HTMLImageElement) {
     const drawing = await firstValueFrom(this.drawingsFacade.selectedDrawing$);
     const drawingId = drawing?.id;
     const estimateId = await firstValueFrom(this.estimatesFacade.selectedEstimateId$);
@@ -66,8 +69,7 @@ export class ImageAnnotationProcessor {
     const layerId = await firstValueFrom(this.layersFacade.activeLayerId$);
 
     const pendingConnectFileId = `pending_${groupId}`;
-    await this.fabricExtensionsConnectImageCache.storeFileInCache(pendingConnectFileId, file);
-    const cachedImg = this.fabricExtensionsConnectImageCache.getImageFromCache(pendingConnectFileId);
+    this.fabricExtensionsConnectImageCache.storeImageInCache(pendingConnectFileId, cachedImg);
 
     const annotationGroup: AnnotationGroup<ImageAnnotation> = {
       drawingId,

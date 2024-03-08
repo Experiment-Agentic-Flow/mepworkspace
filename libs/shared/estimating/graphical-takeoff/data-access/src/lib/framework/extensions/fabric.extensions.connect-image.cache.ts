@@ -39,11 +39,6 @@ export class FabricExtensionsConnectImageCache {
     return this.cachedImagesByConnectFileId.get(connectFileId);
   }
 
-  async storeFileInCache(connectFileId: string, file: File) {
-    const img = await this.imageService.loadImageFromFile(file);
-    this.storeImageInCache(connectFileId, img);
-  }
-
   storeImageInCache(connectFileId: string, img: HTMLImageElement) {
     this.cachedImagesByConnectFileId.set(connectFileId, img);
     this.removeFromCacheLater(connectFileId);
