@@ -103,7 +103,8 @@ describe('AnnotationSettingsTabComponent', () => {
     setPropertiesValueToStorage: jest.fn(),
     setIgnoreStraightsValueToStorage: jest.fn(),
     setTagPathValueToStorage: jest.fn(),
-    setFittingTagPathValueToStorage: jest.fn()
+    setFittingTagPathValueToStorage: jest.fn(),
+    loadImageByTabAndState: jest.fn()
   };
 
   beforeEach(async () => {
