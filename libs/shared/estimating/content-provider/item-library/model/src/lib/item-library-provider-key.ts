@@ -1,1 +1,1 @@
-export const ITEM_LIBRARY_PROVIDER_KEY = 'itemLibrary';
+export const ITEM_LIBRARY_PROVIDER_KEY = 'ItemLibrary';

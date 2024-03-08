@@ -85,4 +85,8 @@ export class ContentListManagementService {
   deleteItem(listId: string, itemId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);
   }
+
+  getItem(itemId: string): Observable<ContentListItem> {
+    return this.httpClient.get<ContentListItem>(`${this.listManagementBaseURI}/contentlist/items/${itemId}`);
+  }
 }
