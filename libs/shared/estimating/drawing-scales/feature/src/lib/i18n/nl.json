@@ -1,38 +1,38 @@
 {
     "scalesList": {
-      "scales": "Scales",
-      "name": "Name",
-      "screenLength": "Screen Length",
-      "drawingLength": "Drawing Length",
-      "search": "Search"
+      "scales": "Schalen",
+      "name": "Naam",
+      "screenLength": "Lengte op scherm",
+      "drawingLength": "Lengte op tekening",
+      "search": "Zoeken"
     },
     "newScales": {
-      "createScale": "Create Scale",
-      "name": "Name",
-      "screenLength": "Screen Length",
-      "drawingLength": "Drawing Length",
-      "enterName": "Enter Name",
-      "enterScreenlength": "Enter Screen Length",
-      "enterDrawinglength": "Enter Drawing Length",
-      "selectUnits": "Select Units",
+      "createScale": "Schaal aanmaken",
+      "name": "Naam",
+      "screenLength": "Lengte op scherm",
+      "drawingLength": "Lengte op tekening",
+      "enterName": "Voer naam in",
+      "enterScreenlength": "Lengte op scherm invoeren",
+      "enterDrawinglength": "Lengte op tekening invoeren",
+      "selectUnits": "Eenheden selecteren",
       "inches": "Inches",
-      "feet": "Feet",
+      "feet": "Voet",
       "centimeters": "Centimeters",
       "meters": "Meters",
-      "create": "Create",
-      "cancel": "Cancel",
-      "nameRequired": "Name is required",
-      "screenLengthRequired": "Screen Length is required",
-      "screenLengthMinMessage": "Screen Length must be a number greater than 0",
-      "drawingLengthRequired": "Drawing Length is required",
-      "drawingLengthMinMessage": "Drawing Length must be a number greater than 0",
-      "unitsRequired": "Units is required",
-      "duplicateName": "Please enter a unique scale name"
+      "create": "Aanmaken",
+      "cancel": "Annuleren",
+      "nameRequired": "Naam is vereist",
+      "screenLengthRequired": "Lengte op scherm is vereist",
+      "screenLengthMinMessage": "Lengte op scherm moet een getal groter zijn dan 0",
+      "drawingLengthRequired": "Lengte op tekening is vereist",
+      "drawingLengthMinMessage": "Lengte op tekening moet een getal groter zijn dan 0",
+      "unitsRequired": "Eenheden zijn vereist",
+      "duplicateName": "Voer een unieke schaalnaam in"
     },
     "scaleUnitTypes": {
       "Metric_Centimeters": "Centimeters",
       "Metric_Meter": "Meters",
-      "Imperial_Feet": "Feet",
+      "Imperial_Feet": "Voet",
       "Imperial_Inches": "Inches"
     }
 }

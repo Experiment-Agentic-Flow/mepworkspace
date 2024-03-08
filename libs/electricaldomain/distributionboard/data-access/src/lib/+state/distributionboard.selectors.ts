@@ -10,6 +10,8 @@ export const distributionBoard = createSelector(getDbState, (state: Distribution
 export const isLoaded = createSelector(getDbState, (state: DistributionBoardState) => state.loaded);
 export const phase = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.phase);
 export const phaseOptions = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.phase);
+export const noOfWays = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.noOfWays);
+export const noOfWaysOptions = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.noOfWays);
 
 export const isApplyEnabled = createSelector(getDbState, (state: DistributionBoardState) => state.isApplyEnabled);
 export const isApplying = createSelector(getDbState, (state: DistributionBoardState) => state.isApplying);

@@ -111,5 +111,5 @@
   "requiredProject": "Project is required",
   "createNewProject": "Create New Project",
   "allEstimates": "All Estimates",
-  "projectWithoutAccess":"Project without access"
+  "notInvitedToProject":"Not Invited to Project"
 }
