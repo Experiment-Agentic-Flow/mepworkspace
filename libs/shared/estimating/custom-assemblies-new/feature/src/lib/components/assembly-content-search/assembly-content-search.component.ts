@@ -72,8 +72,8 @@ export class AssemblyContentSearchComponent implements OnInit {
           laborUnit = itemData0.priceQuantity;
       }
 
-      const assemblyItem : AssemblyItemUi = {
-        id: null,
+      const assemblyItem: AssemblyItemUi = {
+        id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
         sourceId: itemData0.id,
         source: 'topaz',
         calculationBase: item.calculationBase === 'Count' ? CalculationBaseType.Count : CalculationBaseType.Length,
