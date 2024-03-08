@@ -13,6 +13,7 @@
     "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
     "successDelete": "L'assemblage a été supprimé",
     "failureDelete": "L'assemblage n'a pas été supprimé",
+    "failureDuplicate": "Assembly was not duplicated",
     "successSaveAssembly": "L'assemblage a été enregistré",
     "failureSaveAssembly": "L'assemblage n'a pas été enregistré",
     "createAssemblyButton": "Créer un assemblage",
