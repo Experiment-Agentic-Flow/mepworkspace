@@ -7,7 +7,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { ContentListItemFacade } from '../+state/list-item/content-list-item.facade';
 import { CustomStoreProviderService } from './custom-store-provider.service';
 
-describe.only('CustomStoreProviderService', () => {
+describe('CustomStoreProviderService', () => {
   beforeEach(() => {
     const listItemFacade = MockService(ContentListItemFacade, {
       itemCreatedSuccess$: new Subject<any>(),

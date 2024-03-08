@@ -9,10 +9,10 @@ export interface ContentListItem {
   description: string;
 
   /** Value to indicate where the item originated. An item can be relocated with a combination of this and the source identifier property */
-  source: string;
+  source?: string;
 
   /** Identifier of the item in relation to the source */
-  sourceIdentifier: string;
+  sourceIdentifier?: string;
 
   /** Set of additional properties relating to the item */
   itemProps: any;

@@ -326,6 +326,7 @@ describe('OrderDetailsComponent', () => {
     component.tabs = getTabValues();
     fixture.detectChanges();
     isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
+    component.setupTabs();
 
     expect(component.tabs[0].label).toEqual(isQuote ? 'QUOTE DETAILS' : 'ORDER DETAILS');
   }));
