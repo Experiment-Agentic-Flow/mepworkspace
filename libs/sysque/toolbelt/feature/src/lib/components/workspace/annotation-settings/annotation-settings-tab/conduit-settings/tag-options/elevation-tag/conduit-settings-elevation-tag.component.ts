@@ -94,7 +94,7 @@ export class ConduitSettingsElevationTagComponent implements OnInit, OnDestroy {
 
     //Offset items initialization from xml file
     let unit = DisplayUnit.Metric;
-    this. getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
+    this.getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
       unit = data;
     });
 
@@ -127,19 +127,34 @@ export class ConduitSettingsElevationTagComponent implements OnInit, OnDestroy {
     //Fitting Location initialization from xml file
     this.fittingLocationPath = data.fittingTagPath;
 
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [data]);
   }
 
   onPlacementValueChanged(item: string) {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME, item);
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [selectionData]);
   }
 
   onOffsetValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME, item.label, item.value);
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [selectionData]);
   }
 
   onOccurrenceValueChanged(label: string) {
     this.propertiesSelectedValue = label;
     this.annotationSettingsFacade.setOccurrenceValueToStorage(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME, label);
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [selectionData]);
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {

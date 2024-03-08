@@ -12,6 +12,7 @@ import { AnnotationSettingsState } from "./annotation-settings-reducer";
 import { AnnotationSettingsFacade } from "./annotation-settings-facade";
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
+import { AnnotationSettingsLabelsManager } from "../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager";
 describe('AnnotationSettingsEffects', () => {
     let actions$: Observable<any>;
     let store: MockStore<AnnotationSettingsState>;
@@ -19,6 +20,7 @@ describe('AnnotationSettingsEffects', () => {
     let annotationSettingsService: AnnotationSettingsService;
     let facade: AnnotationSettingsFacade;
     let messageService: ReceiveMessageHandler;
+    let annotationsSettingsLabelsManager: AnnotationSettingsLabelsManager;
     let initialState = {
         annotationSettings: new AnnotationSettings()
     };
@@ -65,7 +67,8 @@ describe('AnnotationSettingsEffects', () => {
         localStorageService = TestBed.inject(LocalStorageService);
         annotationSettingsService = TestBed.inject(AnnotationSettingsService);
         messageService = TestBed.inject(ReceiveMessageHandler);
-        facade = new AnnotationSettingsFacade(store, localStorageService, annotationSettingsService, messageService);
+        annotationsSettingsLabelsManager = TestBed.inject(AnnotationSettingsLabelsManager);
+        facade = new AnnotationSettingsFacade(store, localStorageService, annotationSettingsService, messageService, annotationsSettingsLabelsManager);
     });
 
     it('should dispatch GetAnnotationSettingsFromXMLFile action on getAnnotationSettings', () => {

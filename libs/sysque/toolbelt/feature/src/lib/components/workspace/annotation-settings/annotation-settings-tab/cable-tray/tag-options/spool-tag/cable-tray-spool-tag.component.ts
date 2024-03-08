@@ -88,7 +88,7 @@ export class CableTraySpoolTagComponent implements OnInit, OnDestroy {
 
     //Offset items initialization from xml file
     let unit = DisplayUnit.Metric;
-    this. getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
+    this.getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
       unit = data;
     });
 
@@ -117,19 +117,37 @@ export class CableTraySpoolTagComponent implements OnInit, OnDestroy {
     //Location initialization from xml file
     this.locationPath = data.tagPath;
 
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [data]);
+
   }
 
   onPlacementValueChanged(item: string) {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item);
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
   }
 
   onOffsetValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item.label, item.value);
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
+
   }
 
   onOccurrenceValueChanged(item: SysqueCheckBoxVM) {
     this.propertiesSelectedValue = item.label;
     this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item.label, item.isChecked);
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
+
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {
