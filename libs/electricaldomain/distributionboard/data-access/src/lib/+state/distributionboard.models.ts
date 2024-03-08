@@ -30,15 +30,15 @@ export interface DistributionBoardOptions {
   diversity?: DiversityOptions;
 }
 
-export interface Diversity{
+export interface Diversity {
   diversityMode?: DiversityMode;
- }
+}
 
- export interface DiversityOptions{
+export interface DiversityOptions {
   diversityMode?: SelectionOptions<DiversityMode>;
- }
- 
- export enum DiversityMode{
-   Manual,
-   DefineLoad
- }
+}
+
+export enum DiversityMode {
+  Manual,
+  DefineLoad
+}

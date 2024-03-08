@@ -18,13 +18,13 @@ export class DistributionboardDiversityComponent {
   diversity$: Observable<Diversity | undefined>;
   diversityOptions$: Observable<DiversityOptions | undefined>;
 
-constructor(private distributionBoardFacade: DistributionBoardFacade){
-this.diversity$ = distributionBoardFacade.diversity$;
-this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
-}
+  constructor(private distributionBoardFacade: DistributionBoardFacade) {
+    this.diversity$ = distributionBoardFacade.diversity$;
+    this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
+  }
 
-updateDiversityMode(diversityMode: DiversityMode, diversity: Diversity): void {
-  diversity.diversityMode = diversityMode;
-  this.distributionBoardFacade.updateDiversity(diversity);
-}
+  updateDiversityMode(diversityMode: DiversityMode, diversity: Diversity): void {
+    diversity.diversityMode = diversityMode;
+    this.distributionBoardFacade.updateDiversityMode(diversityMode);
+  }
 }
