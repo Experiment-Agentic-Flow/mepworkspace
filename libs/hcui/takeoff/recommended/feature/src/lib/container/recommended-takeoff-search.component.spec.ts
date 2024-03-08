@@ -96,7 +96,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
       component.showAssemblyTakeoffPanel = true;
       
       component.onTakeoffClicked({
-        item: { sourceId: '1', source: Catalog.TopazComponent, annotationGroupId: 'AN_123' }
+        item: { itemId: '1', catalog: Catalog.TopazComponent, annotationGroupId: 'AN_123' }
       });
 
       expect(component.showAssemblyTakeoffPanel).toEqual(false);
@@ -119,7 +119,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
       component.showAssemblyTakeoffPanel = false;
       
       component.onTakeoffClicked({
-        item: { sourceId: '1', source: Catalog.EstimateAssembly, annotationGroupId: 'AN_123' }
+        item: { itemId: '1', catalog: Catalog.EstimateAssembly, annotationGroupId: 'AN_123' }
       });
 
       expect(component.showLibraryTakeoffPanel).toEqual(false);
@@ -145,13 +145,37 @@ describe('RecommendedTakeoffSearchComponent', () => {
         component.showAssemblyTakeoffPanel = false;
         
         component.onTakeoffClicked({
-          item: { sourceId: '1', source: catalog, annotationGroupId: 'AN_123' }
+          item: { itemId: '1', catalog: catalog, annotationGroupId: 'AN_123' }
         });
 
         expect(component.showLibraryTakeoffPanel).toEqual(false);
         expect(component.showAssemblyTakeoffPanel).toEqual(true);
         expect(assemblyTakeoffFacade.takeoffRecommendedAssembly).toHaveBeenCalledWith(catalog, '1', { id: 'AN_123' });
         expect(mockStateService.setCurrentAnnotationGroup).toHaveBeenCalledWith({ id: 'AN_123' });
+      });
+    });
+
+    [
+      Catalog.BuildingData,
+      Catalog.Luckins,
+    ].forEach((catalog) => {
+      it(`should default without calling if not a known catalog`, () => {
+        const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
+        const estimateAssembliesTakeoffFacade = TestBed.inject(EstimateAssembliesTakeoffFacade);
+        jest.spyOn(estimateAssembliesTakeoffFacade, 'takeoffRecommendedEstimateAssembly');
+        const mockAnnotationGroups = [{ id: 'AN_123' }];
+      
+        mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
+        jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
+        component.showLibraryTakeoffPanel = true;
+        component.showAssemblyTakeoffPanel = true;
+        
+        component.onTakeoffClicked({
+          item: { itemId: '1', catalog: catalog, annotationGroupId: 'AN_123' }
+        });
+
+        expect(component.showLibraryTakeoffPanel).toEqual(true);
+        expect(component.showAssemblyTakeoffPanel).toEqual(true);
       });
     });
   });

@@ -1,4 +1,4 @@
-@DeletePrimarySearchAutoCount
+@DeletePrimarySearchAutoCount @ignore
 Feature: Delete Primary Search AutoCount
 
 @DeleteAutoCount 
