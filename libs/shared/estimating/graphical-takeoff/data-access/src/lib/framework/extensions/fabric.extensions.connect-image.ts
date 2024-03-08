@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { fabric } from 'fabric';
-import { FabricExtensionsConnectImageCache } from './fabric.extensions.connect-image.cache';
-import { SvgRenderer } from '../renderers/svg-renderer';
 import { TranslocoService } from '@ngneat/transloco';
+import { fabric } from 'fabric';
+import { SvgRenderer } from '../renderers/svg-renderer';
+import { FabricExtensionsConnectImageCache } from './fabric.extensions.connect-image.cache';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +19,7 @@ export class FabricExtensionsConnectImage {
     const cache = this.cache;
     const svgRenderer = this.svgRenderer;
     const translocoService = this.translocoService;
-    
+
     const noImageAvailableUrl = '/assets/estimation/images/no-image-available.svg';
     svgRenderer.cacheByUrl(noImageAvailableUrl);
 
