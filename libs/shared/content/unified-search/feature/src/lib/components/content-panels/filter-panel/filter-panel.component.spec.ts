@@ -20,6 +20,9 @@ describe('FilterPanelComponent', () => {
       itemExpanded: new EventEmitter<string>(),
       itemCollapsed: new EventEmitter<string>(),
       selectionChanged: new EventEmitter<string[]>(),
+      config: {
+        heading: 'Filter Title',
+      }
     };
 
     const componentCreatorServiceStub = MockService(ComponentCreatorService, {
@@ -73,6 +76,32 @@ describe('FilterPanelComponent', () => {
     );
   });
 
+  it('should show a title on the filter panel if one has been specified', () => {
+    const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+    searchFilterFacade.isLoadingfilters$ = of(true);
+
+    const fixture = TestBed.createComponent(FilterPanelComponent);
+    fixture.componentInstance.config = { heading: 'Filter Title' };
+    fixture.detectChanges();
+
+    const header = fixture.debugElement.query(By.css('.panel-header-title')).nativeElement;
+
+    expect(header).toBeTruthy();
+  });
+
+  it('should not show a title on the filter panel if one has not been specified', () => {
+    const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+    searchFilterFacade.isLoadingfilters$ = of(true);
+
+    const fixture = TestBed.createComponent(FilterPanelComponent);
+    fixture.componentInstance.config = null;
+    fixture.detectChanges();
+
+    const header = fixture.debugElement.query(By.css('.panel-header-title'));
+
+    expect(header).toBeNull();
+  });
+
   it('should display a busy spinner whilst loading filters', () => {
     const searchFilterFacade = TestBed.inject(SearchFilterFacade);
     searchFilterFacade.isLoadingfilters$ = of(true);
@@ -98,7 +127,7 @@ describe('FilterPanelComponent', () => {
   });
 
   describe('Filter Panel Component Inputs', () => {
-    it('should set the filters datasource', () => {
+    it('should set the filters datasource and the config', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
@@ -118,6 +147,7 @@ describe('FilterPanelComponent', () => {
 
       // Assert
       expect(filterComponentMock.filters).toEqual(<any>[{ id: '1' }]);
+      expect(filterComponentMock.config).toEqual({heading: 'Filter Title'})
     });
 
     it('should set the currently selected filter ids', () => {
