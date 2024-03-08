@@ -1,5 +1,6 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.CommonAnnotationData;
+using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -15,8 +16,39 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
   [Binding]
   internal class UndoUnlinkedLengthAnnotationFeatureSteps
   {
+    #region Canvas Coordinates Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates Data
+
+    #region Common Annotation Data
+
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+    private CommonAnnotationData customStyleLayer = common[16];
+    private CommonAnnotationData defaultStyleLayer = common[15];
+    private CommonAnnotationData type = common[17];
+    private CommonAnnotationData unLinked = common[14];
+    private CommonAnnotationData user = common[0]; //6
+
+    #endregion Common Annotation Data
+
+    #region Length Data
+
+    private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
+    private LengthData annotationPropertiesImperial1Undo = data[6];
+    private LengthData annotationPropertiesMetric1Undo = data[7];
+
+    #endregion Length Data
+
     #region Private Variables
 
+    private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
@@ -24,22 +56,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
-    private LC_AssertHelper _assertHelper;
 
     #endregion Private Variables
 
-    #region Data
-
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private AnnotationProperties annotationPropertiesImperial1Undo = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/Undo/Imperial.json"))[0];
-    private AnnotationProperties annotationPropertiesMetric1Undo = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/Undo/Metric.json"))[0];
-    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
-    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Data
+    #region Constructor
 
     public UndoUnlinkedLengthAnnotationFeatureSteps
       (
@@ -63,28 +83,27 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
       _assertHelper = assertHelper;
     }
 
+    #endregion Constructor
+
     [Then(@"the estimator validates the unlinked length with undo performed by undo via Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheUnlinkedLengthWithUndoPerformedByUndoViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
+      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(unLinked.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(annotationPropertiesImperial1Undo.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(annotationPropertiesImperial1Undo.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-          Assert.Equal(annotationPropertiesImperial1Undo.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(annotationPropertiesImperial1Undo.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-          Assert.Equal(annotationPropertiesImperial1Undo.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+
           Assert.Equal(annotationPropertiesImperial1Undo.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesImperial1Undo.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesImperial1Undo.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(annotationPropertiesMetric1Undo.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(annotationPropertiesMetric1Undo.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-          Assert.Equal(annotationPropertiesMetric1Undo.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(annotationPropertiesMetric1Undo.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-          Assert.Equal(annotationPropertiesMetric1Undo.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
           Assert.Equal(annotationPropertiesMetric1Undo.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesMetric1Undo.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesImperial1Undo.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
