@@ -249,7 +249,7 @@ describe('ContentListManagement Reducer', () => {
   });
 
   describe('listDeletedSuccess', () => {
-    it('should set selectedList to undefined if selectedList is deleted', () => {
+    it('should clear the selectedList when the selectedList is deleted', () => {
       const lists = [
         {
           id: '1',

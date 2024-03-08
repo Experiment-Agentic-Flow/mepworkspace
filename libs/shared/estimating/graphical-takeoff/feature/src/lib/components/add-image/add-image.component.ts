@@ -1,5 +1,10 @@
 import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { ImageAnnotationProcessor } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import {
+  ImageAnnotationProcessor,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Component({
   selector: 'mep-add-image',
@@ -11,13 +16,26 @@ export class AddImageComponent implements OnChanges {
   @Input({ required: true }) isOpen = false;
   @Output() onClose = new EventEmitter();
 
-  readonly acceptedFilesExtensionsString = this.imageAnnotationProcessor.acceptedFilesExtensions.join(',');
+  isEstimateLinkedToProject: boolean;
 
-  constructor(private imageAnnotationProcessor: ImageAnnotationProcessor) {}
+  readonly acceptedFilesExtensionsString = this.imageAnnotationProcessor.acceptedFilesExtensions.join(',');
+  readonly isAddImageNoProjectPopupVisible$ = this.sharedGraphicalTakeoffFacade.showAddImageNoProjectPopup$;
+
+  constructor(
+    private estimateFacade: EstimatesFacade,
+    private imageAnnotationProcessor: ImageAnnotationProcessor,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+  ) {
+    this.estimateFacade.isEstimateLinkedToProject$.pipe(takeUntilDestroyed()).subscribe((isEstimateLinkedToProject) => {
+      this.isEstimateLinkedToProject = isEstimateLinkedToProject;
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.isOpen?.currentValue) {
-      this.fileInput?.nativeElement?.click();
+      this.isEstimateLinkedToProject
+        ? this.fileInput?.nativeElement?.click()
+        : this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
     }
   }
 
@@ -36,6 +54,11 @@ export class AddImageComponent implements OnChanges {
   }
 
   onCancel() {
+    this.onClose.emit();
+  }
+
+  onCloseAddImageNoProjectPopup() {
+    this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(false);
     this.onClose.emit();
   }
 }

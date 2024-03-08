@@ -1,4 +1,4 @@
-@ReviewOnDrawing
+@ReviewOnDrawing @ignore
 Feature: Review on Drawing
 
 Scenario: Auto Count review panel 

@@ -65,7 +65,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickColorPicker(int index) => ActionsHelper.Click(_byColorPicker, index: index);
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(_byIncludeInCheckBox);
 
-    public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, 1);
+    public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, 0);
     public void ClickSaveAsNewStyleButton() => ActionsHelper.Click(_bySaveAsNewStyleButton);
     public void ClickSaveStyleChangesButton() => ActionsHelper.Click(_bySaveStyleChangesButton);
     public void ClickSpecificLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
