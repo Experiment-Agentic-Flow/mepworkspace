@@ -1336,6 +1336,7 @@
     "logOut": "Log out"
   },
   "wbs": {
+    "companyCategoryBreadcrumb": "Company Breakdowns",
     "grid": {
       "name": "Name",
       "industry": "Industry"
