@@ -1,7 +1,6 @@
 import { Component, Input, EventEmitter, Output } from '@angular/core';
 import { ISearchFilterPanelComponent } from '../../models/filter-panel-component';
 import { FilterCategory } from '../../models/filter-category';
-import { FilterComponentConfig } from '../../models/filter-component-config';
 
 @Component({
   selector: 'mep-content-search-filter',
@@ -11,7 +10,6 @@ import { FilterComponentConfig } from '../../models/filter-component-config';
 export class SearchFilterComponent implements ISearchFilterPanelComponent {
   private filterCategories: FilterCategory[] = [];
 
-  @Input() config: FilterComponentConfig;
   @Input() set filters(value: FilterCategory[]) {
     this.filterCategories = value;
   }

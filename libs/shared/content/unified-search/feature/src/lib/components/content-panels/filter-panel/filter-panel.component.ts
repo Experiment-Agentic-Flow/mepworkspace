@@ -1,10 +1,10 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { debounceTime, takeUntil } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { SearchProviderFacade, SearchFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
-import { FilterComponentConfig, ISearchFilterPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
+import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { Observable, combineLatest, Subject } from 'rxjs';
 
 @Component({
@@ -14,9 +14,6 @@ import { Observable, combineLatest, Subject } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelComponent> implements OnInit, OnDestroy {
-
-  @Input() config: FilterComponentConfig;
-
   isLoadingFilters$: Observable<boolean>;
   private readonly unsubscribe = new Subject<void>();
   private categorySearchLevel: 'all' | 'leaf' = 'leaf';
@@ -52,7 +49,6 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
       .subscribe(([filterCategories, selectedFilterCategories]) => {
         component.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
         component.filters = filterCategories;
-        this.config = component.config;
       });
 
     component.categorySearchLevel = this.categorySearchLevel;
