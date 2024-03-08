@@ -14,12 +14,11 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
-  isAlive: boolean;
-  isNECAFeatureFlag = false;
   laborUnits: LaborUnits;
 
   constructor(
@@ -28,14 +27,8 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     private stateService: StateService,
     private toastService: MepToastService
   ) {
-    this.isAlive = true;
-
-    this.stateService.featureNECALabor$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.isNECAFeatureFlag = result;
-    });
-
-    this.stateService.selectedEstimate$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.laborUnits = result?.laborUnits;
+    this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
+      this.laborUnits = laborUnits;
     });
   }
 
@@ -118,7 +111,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
-          laborValues: this.isNECAFeatureFlag ? component.labor?.laborValues : {},
+          laborValues: component.labor?.laborValues,
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
         }
@@ -151,8 +144,6 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     if (component.labor?.value) {
       laborHours = component.labor.value;
     }
-
-    if (!this.isNECAFeatureFlag) return laborHours;
 
     return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
