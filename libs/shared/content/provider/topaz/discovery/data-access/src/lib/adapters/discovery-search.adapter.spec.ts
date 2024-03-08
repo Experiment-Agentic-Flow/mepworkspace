@@ -21,6 +21,7 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DiscoverySearchService } from '../services/discovery-search.service';
 import { DiscoverySearchAdapter } from './discovery-search.adapter';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('DiscoverySearchAdapter', () => {
   let searchOptions: DiscoverySearchFilter;
@@ -53,7 +54,7 @@ describe('DiscoverySearchAdapter', () => {
         {
           provide: DiscoverySearchAdapter,
           useFactory: () =>
-            new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, contentFilters, []),
+            new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, contentFilters, [], LaborUnits.TrimbleLabor),
         },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
@@ -123,7 +124,7 @@ describe('DiscoverySearchAdapter', () => {
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
         searchOptions.search.text = 'steel';
         spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchResponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchResponse.items[0]).and.returnValue({
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchResponse.items[0], LaborUnits.TrimbleLabor).and.returnValue({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
           itemDescription: 'description-1',
@@ -255,7 +256,7 @@ describe('DiscoverySearchAdapter', () => {
         searchOptions.search.text = 'steel';
         spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchReponse));
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(searchReponse.items[0])
+          .withArgs(searchReponse.items[0], LaborUnits.TrimbleLabor)
           .and.returnValue({
             catalogNumber: 'catalog-number-1',
             id: 'component-id-1',
@@ -272,7 +273,7 @@ describe('DiscoverySearchAdapter', () => {
             modelSources: [],
             laborValues: {}
           })
-          .withArgs(searchReponse.items[1])
+          .withArgs(searchReponse.items[1], LaborUnits.TrimbleLabor)
           .and.returnValue({
             catalogNumber: 'catalog-number-2',
             id: 'component-id-2',
