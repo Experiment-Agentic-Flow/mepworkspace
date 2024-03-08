@@ -1,16 +1,16 @@
 [
   // Custom length and count assembly after Graphical takeoff
   {
-    "ItemDescription": "2 x 3\" EB Duct Bank",
+    "ItemDescription": "2 x 3\" EB Duct Bank Custom",
     "CatalogNumber": "",
     "Manufacturer": "",
     "DiscountMultiplier": "1.000",
     "Drawing": "SinglePage",
-    "Labor": "0.184",
+    "Labor": "0.144",
     "MeasureType": "",
-    "NetPrice": "320.22",
+    "NetPrice": "128.52",
     "Origin": "Manual",
-    "Price": "320.22",
+    "Price": "128.52",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -19,31 +19,31 @@
     "SearchString": "2 x 3\" EB Duct Bank",
     "Size": "",
     "Source": "Estimate Assemblies",
-    "TotalLabor": "1.466",
-    "TotalPrice": "2,339.88",
+    "TotalLabor": "1.386",
+    "TotalPrice": "1,936.80",
     "WorkBreakdown": ""
   },
-  // Custom length only assembly after Graphical takeoff
+  // Custom length and count assembly after Graphical takeoff
   {
-    "ItemDescription": "2 x 3\" EB Duct Bank",
+    "ItemDescription": "2 x 3\" EB Duct Bank Custom",
     "CatalogNumber": "",
     "Manufacturer": "",
     "DiscountMultiplier": "1.000",
     "Drawing": "SinglePage",
     "Labor": "0.584",
-    "MeasureType": "Length Based",
-    "NetPrice": "157.98",
+    "MeasureType": "",
+    "NetPrice": "156.47",
     "Origin": "Manual",
-    "Price": "157.98",
+    "Price": "156.47",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "Quantity": "10.00",
+    "Count": "2.00",
     "Length": "15.08",
     "SearchString": "2 x 3\" EB Duct Bank",
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "2.266",
-    "TotalPrice": "2,015.40",
+    "TotalPrice": "1,992.70",
     "WorkBreakdown": ""
   }
 ]

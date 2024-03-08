@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import * as AutomaticFittingsBroadcastAction from './automatic-fittings-broadcast.actions';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import { AutomaticFittingsFacade } from './automatic-fittings.facade';
 
@@ -9,7 +10,7 @@ import { AutomaticFittingsFacade } from './automatic-fittings.facade';
 export class AutomaticFittingsEffects {
   setConnector$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AutomaticFittingsActions.addConnector),
+      ofType(AutomaticFittingsActions.addConnector, AutomaticFittingsBroadcastAction.broadcastAddConnector),
       withLatestFrom(this.automaticFittingsFacade.connectorToSolve$),
       mergeMap(([action, connectorToSolve]) => {
         if (!connectorToSolve) {
@@ -40,10 +41,10 @@ export class AutomaticFittingsEffects {
         }
 
         return AutomaticFittingsActions.generateCustomSolution({
-           lineSegments: { firstLine: firstLineConnection, secondLine: secondLineConnection },
-           groupInformation: action.groupInformation,
-           connectorId: action.connector.id,
-         });
+          lineSegments: { firstLine: firstLineConnection, secondLine: secondLineConnection },
+          groupInformation: action.groupInformation,
+          connectorId: action.connector.id,
+        });
       })
     )
   );
@@ -62,10 +63,10 @@ export class AutomaticFittingsEffects {
         }
 
         const partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(
-            bendAngle,
-            action.groupInformation.id,
-            action.connectorId
-          );
+          bendAngle,
+          action.groupInformation.id,
+          action.connectorId
+        );
 
         return AutomaticFittingsActions.generateCustomSolutionSuccess({
           partialLineItemFittingSolution: partialLineItemFittingSolution,

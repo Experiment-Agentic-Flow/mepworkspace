@@ -215,6 +215,7 @@ export class AssemblyTakeoffEffects {
       ofType(
         AssemblyAction.assemblyCountChanged,
         AssemblyAction.assemblyLengthChanged,
+        AssemblyAction.assemblyLoaded,
         AssemblyItemAction.assemblyItemHowManyChanged,
         AssemblyItemAction.assemblyItemHowOftenChanged,
         AssemblyItemAction.assemblyItemMeasureTypeChanged,
