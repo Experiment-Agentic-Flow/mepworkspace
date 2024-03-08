@@ -39,6 +39,8 @@
     "deleteItemDialogTitle": "Remove Item?",
     "deleteItemDialogDescription": "This will permanently remove this item from the list",
     "deleteItemDialogConfirmButton": "Yes, Remove",
+    "itemCreatedSuccess": "Item successfully added",
+    "itemCreatedFailure": "Item was not successfully saved",
     "itemDeletedSuccess": "The item was successfully removed from the list",
     "itemDeletedFailure": "Failed to remove the item from the list"
   },
