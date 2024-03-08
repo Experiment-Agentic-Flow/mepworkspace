@@ -9,7 +9,7 @@ import { DrawingsService } from '../services/drawings.service';
 
 /**
  * `DrawingsApiService`
- * Implements the DrawingsApi interface that provides access to estimates related state and operations
+ * Implements the DrawingsApi interface that provides access to drawings related state and operations
  *
  * IMPORTANT: This class is responsible for satisfying the DrawingsApi. It is not intended to be used directly.
  * Consumers should instead inject the DrawingsApi abstract type
@@ -24,8 +24,6 @@ export class DrawingsApiService implements DrawingsApi {
     this.allDrawings$ = this.store.select(drawingsQuery.getAllDrawings).pipe(
       withLatestFrom(this.estimatesApi.selectedEstimateId$),
       map(([drawings, selectedEstimateId]) => {
-        console.log("selectedEstmateId", selectedEstimateId);
-        console.log("drawings", drawings);
         return drawings.filter((drawing) => drawing.estimateId === selectedEstimateId);
       })
     );

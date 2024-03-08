@@ -10,13 +10,13 @@ import * as AutoRenameSelectors from '../+state/auto-rename.selectors';
 
 /**
  * `AutoRenameApiService`
- * Implements the AutoRenameApi interface that provides access to estimates related state and operations
+ * Implements the AutoRenameApi interface that provides access to AutoRename related state and operations
  *
  * IMPORTANT: This class is responsible for satisfying the AutoRenameApi. It is not intended to be used directly.
  * Consumers should instead inject the AutoRenameApi abstract type
  */
 @Injectable({ providedIn: 'root' })
-export class AutoRenameApiService extends AutoRenameApi {
+export class AutoRenameApiService implements AutoRenameApi {
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   autoRenameCancelled$: Observable<void>;
   autoRenameCompleted$: Observable<void>;
@@ -36,7 +36,6 @@ export class AutoRenameApiService extends AutoRenameApi {
   }
 
   constructor(private store: Store, private actions$: Actions) {
-    super();
     // This could be replaced with a status e.g. awaitingSnapshot
     this.isAutoRenameSnapshotPanelOpen$ = this.store.select(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen);
 
