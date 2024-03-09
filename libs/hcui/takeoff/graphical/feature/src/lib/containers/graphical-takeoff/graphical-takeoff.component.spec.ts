@@ -131,6 +131,7 @@ describe('GraphicalTakeoffComponent', () => {
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
       isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       featureSaveEditedAssembly$: of(false),
+      featureRecommendedTakeoff$: of(false),
       isLineItemReplaced$: of(false),
       updateDescriptionsByTakeoffIds: () => {},
       updateScale: () => {},
@@ -320,6 +321,25 @@ describe('GraphicalTakeoffComponent', () => {
 
       const results = [];
       component.showHvacTakeoff$.subscribe((result) => {
+        results.push(result);
+      });
+
+      fixture.componentInstance.ngOnInit();
+      expect(results[0]).toBe(true);
+    });
+  });
+
+  describe('showRecommendedTakeoff$', () => {
+    it('should return true if the recommmendedTakeoff enabled flag is set true and the selected estimate is of type Electical ', () => {
+      stateService.featureRecommendedTakeoff$ = of(true);
+      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const results = [];
+      component.showRecommendedTakeoff$.subscribe((result) => {
         results.push(result);
       });
 
