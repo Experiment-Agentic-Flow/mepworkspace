@@ -22,9 +22,9 @@ import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/featu
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
 
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { SingleLineDiagramComponent } from 'libs/electricaldomain/singlelinediagram/feature/src/lib/components/singlelinediagram/singlelinediagram.component';
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
-
 export const appRoutes: Route[] = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   {
@@ -111,5 +111,19 @@ export const appRoutes: Route[] = [
       { path: "protection", component: DistributionBoardProtectionComponent },
     ],
     canActivate : [DesktopAccessTokenGuard]
-  }
+  },
+  {
+    path: 'singlelinediagram/:projectId',
+    loadChildren: () => import('@hcworkspace/electricaldomain/singlelinediagram/feature').then((m) => m.ElectricaldomainSinglelinediagramFeatureModule),
+    //canActivate: [MepAuthenticateGuard, AccessGuard],
+    //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
+    data: {
+      routeTranslationKey: 'singlelinediagram',
+      component: SingleLineDiagramComponent
+      //     breadcrumb: { skip: true },
+      //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
+      //     menuType: menuType.home,
+      //     menuItemIds: ['menuProjects'],
+    },
+  },
 ];
