@@ -16,10 +16,9 @@ export class ContentListManagementEffects {
     private readonly actions$: Actions,
     private store: Store,
     private contentListManagementService: ContentListManagementService,
-    private itemResolverProvider: ListItemResolverProvider,
+    private itemResolverProvider: ListItemResolverProvider
   ) {}
 
-  
   addItemToList$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.itemResolveSuccess),
@@ -73,9 +72,7 @@ export class ContentListManagementEffects {
   loadLists$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListManagementActions.loadLists),
-      withLatestFrom(
-        this.store.select(ContentListSelectors.ContentListQuery.getContentListTreeStatesByCategory)
-      ),
+      withLatestFrom(this.store.select(ContentListSelectors.ContentListQuery.getContentListTreeStatesByCategory)),
       switchMap(([action, contentListTreeStatesByCategory]) => {
         const loadListsCalls: Observable<any>[] = [];
         loadListsCalls.push(this.contentListManagementService.loadLists(action.categories));
@@ -139,7 +136,10 @@ export class ContentListManagementEffects {
                 list: list,
               });
             }),
-            catchError(() => {
+            catchError((error) => {
+              if (error.status === 409) {
+                return of(ContentListManagementActions.listAddedDuplicateNameFailure());
+              }
               return of(ContentListManagementActions.listAddedFailure());
             })
           )
@@ -203,7 +203,11 @@ export class ContentListManagementEffects {
                 newDescription: action.newDescription,
               });
             }),
-            catchError(() => {
+            catchError((serviceError) => {
+              const errorResponse = serviceError.error as UpdateListResponse;
+              if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
+                return of(ContentListManagementActions.listRenamedDuplicateNameFailure());
+              }
               return of(ContentListManagementActions.listRenamedFailure());
             })
           )

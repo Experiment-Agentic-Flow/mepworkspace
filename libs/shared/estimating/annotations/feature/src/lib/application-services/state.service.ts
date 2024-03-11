@@ -40,7 +40,6 @@ export abstract class StateService {
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract canDeleteLinkedAnnotations();
-  abstract createLinkedView(openingLink: View, closingLink: View);
   abstract loadViewsForEstimate(estimateId);
   abstract getDrawingsForEstimate(estimateId: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
