@@ -95,7 +95,8 @@
             <p class="dialog-body">{{ dialogBody }}</p>
           </div>
           <div class="button-grid">
-            <button class="button-ok" (click)="onOkClick()">OK</button>
+            <button class="button-yes-no" (click)="onOkClick()">{{buttonOkOrYes}}</button>
+            <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">NO</button>
           </div>
         </dx-dialog>
       </div>

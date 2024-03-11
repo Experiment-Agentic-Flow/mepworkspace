@@ -10,6 +10,7 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
+  COMMAND,
   CanvasCallback,
   CanvasCommand,
   TOOL_CATEGORY,
@@ -28,6 +29,7 @@ import { FiltersAndViewsPanelComponent } from '../../components/filters-and-view
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
+import { AddImageComponent } from '../../components/add-image/add-image.component';
 
 describe('DetachedGraphicalTakeoffComponent', () => {
   let component: DetachedGraphicalTakeoffComponent;
@@ -107,6 +109,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         MockComponent(DetachedGraphicalTakeoffToolbarComponent),
         MockComponent(FiltersAndViewsPanelComponent),
         MockComponent(DrawingTabComponent),
+        MockComponent(AddImageComponent)
       ],
       providers: [
         { provide: StateService, useValue: stateService },
@@ -287,6 +290,19 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
     it('should do nothing if command is null', () => {
       component.processCommand(null);
+      expect(canvasComponent.processCommand).not.toHaveBeenCalled();
+    });
+
+    it('should set isOpenAddImage = true when the command is addImage', () => {;
+      const command = <CanvasCommand>{
+        id: 'command-id',
+        command: COMMAND.addImage,
+      };
+  
+      createComponent();
+      component.processCommand(command);
+  
+      expect(component.isOpenAddImage).toBe(true);
       expect(canvasComponent.processCommand).not.toHaveBeenCalled();
     });
   });

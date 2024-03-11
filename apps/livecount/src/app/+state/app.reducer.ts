@@ -1,3 +1,4 @@
+import { MODELS_FEATURE_KEY } from '@hcworkspace/livecount/models/data-access';
 import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
@@ -18,7 +19,6 @@ import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
-import { MODELS_FEATURE_KEY } from '@hcworkspace/livecount/models/data-access';
 
 export interface AppState {}
 

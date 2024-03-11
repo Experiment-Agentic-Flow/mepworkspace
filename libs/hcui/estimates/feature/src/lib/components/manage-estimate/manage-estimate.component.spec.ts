@@ -1128,7 +1128,7 @@ describe('ManageEstimateComponent', () => {
           .and.returnValue('')
           .withArgs('mepEstimates.estimates.save', undefined, 'en')
           .and.returnValue('')
-          .withArgs('mepEstimates.projectWithoutAccess')
+          .withArgs('mepEstimates.notInvitedToProject')
           .and.returnValue('Project without access');
 
         initComponent();
@@ -1163,7 +1163,7 @@ describe('ManageEstimateComponent', () => {
 
         expect(component.selectedProject.id).toEqual(projectWithoutAccessOption.id);
         expect(component.selectedProject.name).toEqual(projectWithoutAccessOption.name);
-        expect(translateSpy).toHaveBeenCalledWith('mepEstimates.projectWithoutAccess');
+        expect(translateSpy).toHaveBeenCalledWith('mepEstimates.notInvitedToProject');
       });
     });
 
@@ -1386,7 +1386,8 @@ describe('ManageEstimateComponent', () => {
 
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
-          PendingEstimateMode.Create
+          PendingEstimateMode.Create,
+          null
         );
       });
 
@@ -1407,7 +1408,8 @@ describe('ManageEstimateComponent', () => {
 
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
-          PendingEstimateMode.Edit
+          PendingEstimateMode.Edit,
+          null
         );
       });
 

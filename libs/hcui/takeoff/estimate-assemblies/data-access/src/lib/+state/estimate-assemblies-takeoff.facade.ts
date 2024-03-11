@@ -6,6 +6,8 @@ import * as estimateAssembliesTakeoffAction from './estimate-assemblies-takeoff.
 import { EstimateAssembliesTakeoffPartialState } from './estimate-assemblies-takeoff.reducer';
 import * as estimateAssembliesTakeoffSelectors from './estimate-assemblies-takeoff.selectors';
 import { Actions, ofType } from '@ngrx/effects';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { RecommendedItemViewModel } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateAssembliesTakeoffFacade {
@@ -19,5 +21,9 @@ export class EstimateAssembliesTakeoffFacade {
 
   loadEstimateAssemblies() {
     this.store.dispatch(estimateAssembliesTakeoffAction.refreshEstimateAssemblies());
+  }
+
+  takeoffRecommendedEstimateAssembly(content: RecommendedItemViewModel, annotationGroup: AnnotationGroup) {
+    this.store.dispatch(estimateAssembliesTakeoffAction.recommendedContentSelected({content , annotationGroup }));
   }
 }
