@@ -10,36 +10,10 @@ import { appRoutes } from './app.routes';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import {
-  ToolbeltEffects,
-  toolBeltFeatureKey,
-  toolbeltReducer,
-  ApplyPanelDataReducer,
-  ApplyPanelDataEffects,
-  ApplyPanelDataKey,
-  ApplyIdKey,
-  ApplyIdReducer,
-  ApplyIdEffects,
-  AnnotationSettingsEffects,
-  AnnotationSettingsKey,
-  ImportScheduleKey,
-  ImportScheduleReducer,
-  ImportScheduleEffects,
-  CurateSearchReducer,
-  CurateSearchEffects,
-  FittingTreeViewEffects,
-  FittingTreeViewFacade,
-  SystemPanelFrameFacade,
-  AppShellFacade,
-  AddFittingPopupFacade,
-  AddFittingPanelFrameFacade,
-  ManageModePanelFrameFacade,
-  AnnotationSettingsReducer,
-  AnnotationSettingsFacade,
-  AddFamilyInformationFacade,
-  AddFamilyInformationWithDiagramFacade,
-  SystemManagerFacade
-
+import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer, ApplyPanelDataReducer, ApplyPanelDataEffects, ApplyPanelDataKey, ApplyIdKey, ApplyIdReducer,
+  ApplyIdEffects, AnnotationSettingsEffects, AnnotationSettingsKey, ImportScheduleKey, ImportScheduleReducer, ImportScheduleEffects, CurateSearchReducer,
+  CurateSearchEffects, FittingTreeViewEffects, FittingTreeViewFacade, SystemPanelFrameFacade, AppShellFacade, AddFittingPopupFacade, AddFittingPanelFrameFacade,
+  ManageModePanelFrameFacade, AnnotationSettingsReducer, AnnotationSettingsFacade, AddFamilyInformationFacade, AddFamilyInformationWithDiagramFacade, SystemManagerFacade
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
@@ -74,6 +48,7 @@ import { CategoryScopeFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state
 import { SysqueTooltipFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-tooltip/sysque-tooltip-facade';
 import { SpecificationSettingsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/specification-settings/specification-settings-facade';
 import { ElectricalSettingsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/electrical-settings/electrical-settings-facade';
+import { AddNewSpecificationFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-new-specification/add-new-specification-facade';
 
 import { ROOT_PATH_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
 import { SELECT_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-category-facade-interface';
@@ -89,6 +64,7 @@ import { ElectricalSettingsKey, ElectricalSettingsReducer } from 'libs/sysque/to
 import { ElectricalSettingsEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/electrical-settings/electrical-settings-effects';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { SYSTEM_MANAGER_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/system-manager-facade-interface';
+import { ADD_NEW_SPECIFICATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-new-specification-facade-interface';
 
 @NgModule({
   declarations: [AppComponent],
@@ -171,6 +147,7 @@ import { SYSTEM_MANAGER_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/sr
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useClass: AddFamilyInformationFacade},
         { provide: ADD_FAMILY_INFORMATION_WITH_DIAGRAM_FACADE_TOKEN, useClass: AddFamilyInformationWithDiagramFacade},
         { provide: SYSTEM_MANAGER_FACADE_TOKEN, useClass: SystemManagerFacade},
+        { provide: ADD_NEW_SPECIFICATION_FACADE_TOKEN, useClass: AddNewSpecificationFacade }
    
       ],
     bootstrap: [AppComponent],    

@@ -1,5 +1,5 @@
 import { TopBarElements, UserSetting } from '@hcworkspace/shared/application/navigation/model';
-import { createReducer, on, Action } from '@ngrx/store';
+import { Action, createReducer, on } from '@ngrx/store';
 import * as NavigationActions from './navigation.actions';
 
 export const NAVIGATION_FEATURE_KEY = 'navigation';
@@ -9,6 +9,7 @@ export interface NavigationState {
   topbarElements: TopBarElements;
   activeMenu: string[];
   isSidebarExpanded: boolean;
+  isSidebarExpandedOverride: boolean;
   isSidebarShown: boolean;
   title: string;
   homeRoute: string;
@@ -30,6 +31,7 @@ export const initialState: NavigationState = {
   topbarElements: undefined,
   activeMenu: [],
   isSidebarExpanded: true,
+  isSidebarExpandedOverride: false,
   isSidebarShown: false,
   title: undefined,
   homeRoute: '',
@@ -68,6 +70,7 @@ const navigationReducer = createReducer(
     return {
       ...state,
       isSidebarExpanded: action.isSidebarExpanded,
+      isSidebarExpandedOverride: action.isSidebarExpanded,
     };
   }),
   on(NavigationActions.setIsSidebarShown, (state, action) => {

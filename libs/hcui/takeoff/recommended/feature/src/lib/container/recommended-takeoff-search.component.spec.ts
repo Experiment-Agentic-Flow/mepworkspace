@@ -7,7 +7,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-
+import { EstimateAssembliesTakeoffFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 
 describe('RecommendedTakeoffSearchComponent', () => {
   let component: RecommendedTakeoffSearchComponent;
@@ -22,6 +22,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
   const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffFinished$: EMPTY });
   const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
   const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
+  const estimateAssembliesTakeoffFacade = MockService(EstimateAssembliesTakeoffFacade);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -32,7 +33,10 @@ describe('RecommendedTakeoffSearchComponent', () => {
         { provide: TakeoffRecommendedFeatureStateServiceInterface, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
-        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },      ],
+        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
+        { provide: EstimateAssembliesTakeoffFacade, useFactory: () => estimateAssembliesTakeoffFacade },  
+      
+      ],
     }).compileComponents();
   });
 
@@ -92,10 +96,34 @@ describe('RecommendedTakeoffSearchComponent', () => {
       component.showAssemblyTakeoffPanel = true;
       
       component.onTakeoffClicked({
-        item: { sourceId: '1', source: Catalog.TopazComponent, annotationGroupId: 'AN_123' }
+        item: { itemId: '1', catalog: Catalog.TopazComponent, annotationGroupId: 'AN_123' }
       });
 
+      expect(component.showAssemblyTakeoffPanel).toEqual(false);
       expect(component.showLibraryTakeoffPanel).toEqual(true);
+      expect(component.showAssemblyTakeoffPanel).toEqual(false);
+      expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.TopazComponent, '1', { id: 'AN_123' });
+      expect(mockStateService.setCurrentAnnotationGroup).toHaveBeenCalledWith({ id: 'AN_123' });
+    });
+
+    it(`should show the assembly takeoff panel, close any other open panels, set the current annotation group 
+      and emit the takeoffRecommendedEstimateAssembly action when the item selected is an estimate assembly item`, () => {
+      const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
+      const estimateAssembliesTakeoffFacade = TestBed.inject(EstimateAssembliesTakeoffFacade);
+      jest.spyOn(estimateAssembliesTakeoffFacade, 'takeoffRecommendedEstimateAssembly');
+      const mockAnnotationGroups = [{ id: 'AN_123' }];
+    
+      mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
+      jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
+      component.showLibraryTakeoffPanel = true;
+      component.showAssemblyTakeoffPanel = false;
+      
+      component.onTakeoffClicked({
+        item: { itemId: '1', catalog: Catalog.EstimateAssembly, annotationGroupId: 'AN_123' }
+      });
+
+      expect(component.showLibraryTakeoffPanel).toEqual(false);
+      expect(component.showAssemblyTakeoffPanel).toEqual(true);
       expect(libraryTakeoffFacade.takeoffRecommendedLibraryContent).toHaveBeenCalledWith(Catalog.TopazComponent, '1', { id: 'AN_123' });
       expect(mockStateService.setCurrentAnnotationGroup).toHaveBeenCalledWith({ id: 'AN_123' });
     });
@@ -117,13 +145,37 @@ describe('RecommendedTakeoffSearchComponent', () => {
         component.showAssemblyTakeoffPanel = false;
         
         component.onTakeoffClicked({
-          item: { sourceId: '1', source: catalog, annotationGroupId: 'AN_123' }
+          item: { itemId: '1', catalog: catalog, annotationGroupId: 'AN_123' }
         });
 
         expect(component.showLibraryTakeoffPanel).toEqual(false);
         expect(component.showAssemblyTakeoffPanel).toEqual(true);
         expect(assemblyTakeoffFacade.takeoffRecommendedAssembly).toHaveBeenCalledWith(catalog, '1', { id: 'AN_123' });
         expect(mockStateService.setCurrentAnnotationGroup).toHaveBeenCalledWith({ id: 'AN_123' });
+      });
+    });
+
+    [
+      Catalog.BuildingData,
+      Catalog.Luckins,
+    ].forEach((catalog) => {
+      it(`should default without calling if not a known catalog`, () => {
+        const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
+        const estimateAssembliesTakeoffFacade = TestBed.inject(EstimateAssembliesTakeoffFacade);
+        jest.spyOn(estimateAssembliesTakeoffFacade, 'takeoffRecommendedEstimateAssembly');
+        const mockAnnotationGroups = [{ id: 'AN_123' }];
+      
+        mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
+        jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');
+        component.showLibraryTakeoffPanel = true;
+        component.showAssemblyTakeoffPanel = true;
+        
+        component.onTakeoffClicked({
+          item: { itemId: '1', catalog: catalog, annotationGroupId: 'AN_123' }
+        });
+
+        expect(component.showLibraryTakeoffPanel).toEqual(true);
+        expect(component.showAssemblyTakeoffPanel).toEqual(true);
       });
     });
   });

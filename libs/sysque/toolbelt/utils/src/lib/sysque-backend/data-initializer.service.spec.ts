@@ -6,7 +6,6 @@ import { systemSpecification } from '../../../../data-access/src/lib/domain/data
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { of } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 
 describe('DataInitializerService', () => {

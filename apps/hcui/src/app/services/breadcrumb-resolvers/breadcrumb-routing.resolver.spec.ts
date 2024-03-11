@@ -9,7 +9,7 @@ import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EstimateNameBreadcrumbResolver, ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { EstimateNameBreadcrumbResolver, MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 describe('BreadcrumbRoutingResolver', () => {
   let subject: BreadcrumbRoutingResolver;
@@ -33,9 +33,9 @@ describe('BreadcrumbRoutingResolver', () => {
         BreadcrumbRoutingResolver,
         provideMockStore({}),
         {
-          provide: ProjectNameBreadcrumbResolver,
+          provide: MainPageBreadcrumbResolver,
           useFactory: () =>
-            MockService(ProjectNameBreadcrumbResolver, <any>{
+            MockService(MainPageBreadcrumbResolver, <any>{
               resolve() {
                 return EMPTY;
               },
@@ -94,7 +94,7 @@ describe('BreadcrumbRoutingResolver', () => {
 
     const expectedBreadcrumb = [projectBreadCrumb, projectNameBreadCrumb, estimateBreadcrumb, takeoffBreadcrumb]
 
-    const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
+    const projectBreadcrumbResolver: MainPageBreadcrumbResolver = TestBed.inject(MainPageBreadcrumbResolver);
     spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
     const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =

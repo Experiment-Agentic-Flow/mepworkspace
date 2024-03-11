@@ -3,7 +3,6 @@ using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Helper;
 using MEP.automation.settings.Pages;
 using MEP.automation.settings.TestData;
 using Newtonsoft.Json;
@@ -19,7 +18,6 @@ namespace liveCount_e2e.Steps.Annotations.UpdateStyle
   {
     #region Private Variables
 
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -32,6 +30,7 @@ namespace liveCount_e2e.Steps.Annotations.UpdateStyle
 
     #region Data
 
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private CustomStyleProperties customStyleProperties = JsonConvert.DeserializeObject<List<CustomStyleProperties>>(File.ReadAllText(@"TestData/CustomStyleProperties.json"))[0];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];

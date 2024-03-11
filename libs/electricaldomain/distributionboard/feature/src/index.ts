@@ -4,3 +4,4 @@ export * from './lib/components/distributionboard-loadingmethod/distributionboar
 export * from './lib/components/distributionboard-earthing/distributionboard-earthing.component';
 export * from './lib/components/distributionboard-protection/distributionboard-protection.component';
 export * from './lib/components/distributionboard-phase/distributionboard-phase.component';
+export * from './lib/components/distributionboard-noofways/distributionboard-noofways.component';

@@ -1,4 +1,4 @@
-import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -25,7 +25,7 @@ export const loadEstimatesByProjectId = createAction('[Estimates] Load Estimates
 
 export const manageEstimateWithNewProject = createAction(
   '[Estimates] Manage Estimate With New Project',
-  props<{ pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode }>()
+  props<{ pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode, managedEstimatePageFrom: ManageEstimatePageFrom }>()
 );
 
 export const setHasEstimatesWithoutProject = createAction('[Estimates] Set Has Estimates Without Project Id', props<{ hasEstimatesWithoutProject: boolean }>());
@@ -70,18 +70,19 @@ export const loadCustomerEstimatesFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
 export const manageEstimate = createAction('[Estimates] Manage Estimate', props<{ id: string }>());
-
+//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
 export const manageEstimateSuccess = createAction('[Estimates] Manage Estimate Success', props<{ managedEstimate: Estimate }>());
-
+//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
 export const manageEstimateFailure = createAction('[Estimates] Manage Estimate Failure', props<{ error: any }>());
-
+//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
 export const clearManagedEstimate = createAction('[Estimates] Clear Managed Estimate');
-
+//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the  Estimate model. this action should be removed in this refactor HON-25732.
 export const editEstimateFromAllEstimatesPage = createAction('[Estimates] Edit Estimate From All Estimates Page', props<{ estimate: Estimate }>());
-
+//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
 export const editEstimateFromAllEstimatesPageSuccess = createAction('[Estimates] Edit Estimate From All Estimates Page Success', props<{ estimate: HcuiEstimate }>());
-
+//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
 export const editEstimateFromAllEstimatesPageFailure = createAction('[Estimates] Edit Estimate From All Estimates Page Failure', props<{ error: any }>());
 
 export const getEstimateData = createAction('[Estimates] Get Estimate Data', props<{ id: string }>());
