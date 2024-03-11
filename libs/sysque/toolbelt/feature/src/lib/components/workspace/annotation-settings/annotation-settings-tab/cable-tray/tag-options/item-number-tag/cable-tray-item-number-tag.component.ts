@@ -45,28 +45,28 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
   fittingLocationLabel: string = GlobalConstants.ITEM_NUMBER_FITTINGS_LOCATION_LABEL;
   fittingLocationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
   fittingLocationPath: string = '';
-  
+
   ngOnInit(): void {
     //retrieve data from xml file
     this.itemNumberDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME);
     console.log('Item Number Tag Data', this.itemNumberDataFromXml);
 
-   //retrieve selection data from local storage
-   this.cableTrayItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
+    //retrieve selection data from local storage
+    this.cableTrayItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
 
-   //if there is a selection data from local storage this means that it wasn't the first load for the annotation settings dialog 
-   //and the user can have a previous selection and we don't want to lose this selection
-   //and load it
-   if (this.cableTrayItemNumberDataSelection !== null) {
-     this.loadData(this.cableTrayItemNumberDataSelection);
-   } else {
-     //else load data from xml file
-     this.loadData(this.itemNumberDataFromXml);
+    //if there is a selection data from local storage this means that it wasn't the first load for the annotation settings dialog 
+    //and the user can have a previous selection and we don't want to lose this selection
+    //and load it
+    if (this.cableTrayItemNumberDataSelection !== null) {
+      this.loadData(this.cableTrayItemNumberDataSelection);
+    } else {
+      //else load data from xml file
+      this.loadData(this.itemNumberDataFromXml);
 
-     //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
-     this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.itemNumberDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
+      //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
+      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.itemNumberDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
         GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
-   }
+    }
   }
 
   loadData(data: Annotation) {
@@ -87,10 +87,16 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
     //Fitting Location initialization from xml file
     this.fittingLocationPath = data.fittingTagPath;
 
+     //load image and labels
+     const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+     this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [data]);
+
   }
 
   onPlacementValueChanged(item: string) {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
+    //load image and labels
+    this.loadImage();
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {
@@ -124,6 +130,12 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
     if (this.selectedFittingsPathSubscription) {
       this.selectedFittingsPathSubscription.unsubscribe();
     }
+  }
+
+  loadImage(){
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
   }
 
 }
