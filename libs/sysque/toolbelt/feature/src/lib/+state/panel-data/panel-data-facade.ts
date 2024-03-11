@@ -5,23 +5,12 @@
 import { Injectable } from '@angular/core';
 import { IPanelDataFacade } from '../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Store } from '@ngrx/store';
-import {
-  ApplyPanelDataState,
-  ChangeApplyPanelDialogSize,
-  InitializeCircuitData,
-  InitializePanelData,
-  InitializeProjectData,
-  ValidatePanelCircuitData,
-  selectCircuitList,
-  selectPanelList,
-  selectProjectList,
-  selectValidElementSelection,
-} from '../../..';
+import { ApplyPanelDataState,ChangeApplyPanelDialogSize,InitializeCircuitData,InitializePanelData, InitializeProjectData,
+  ValidatePanelCircuitData,selectCircuitList,selectPanelList, selectProjectList, selectValidElementSelection,} from '../../..';
 import { Observable } from 'rxjs';
-import { SelectedPanelDataItems } from '../../models/selected-panelData-items';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-items';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
-
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
@@ -31,27 +20,31 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 export class PanelDataFacade implements IPanelDataFacade {
   constructor(
     private panelStore: Store<ApplyPanelDataState>,
-    private paneldataservice: PanelDataService,
+    private panelDataService: PanelDataService,
     private localStorageService: LocalStorageService,
     private readonly receiveMessageHandler: ReceiveMessageHandler
   ) {
     this.receiveMessageHandler.registerController(new ApplyPanelDataReceiveController());
   }
-  applyPanelData(item: SelectedPanelDataItems): Observable<any> {
-    return this.paneldataservice.ApplyPanelData(item);
+
+  applyPanelData(item: SelectedPanelDataItem): Observable<any> {
+    return this.panelDataService.ApplyPanelData(item);
   }
 
   localStorageUpdate(key: string, value: string): void {
     this.localStorageService.updateStorage(key, value);
   }
+  
   localStorageGetItem(key: string): string {
     return this.localStorageService.getStorage(key);
   }
+
   windowResize(height: number): void {
     this.panelStore.dispatch(ChangeApplyPanelDialogSize({ height: height }));
   }
+
   closeWindow(): Observable<boolean> {
-    return this.paneldataservice.OnCloseWindow();
+    return this.panelDataService.OnCloseWindow();
   }
 
   validateSelection() {
