@@ -10,7 +10,8 @@ export interface ProjectState{
   loaded: boolean; // has the Supply list been loaded
   refreshed: boolean; // has the Supply list been refreshed
   error?: string | null; // last known error (if any)
-  project?: Project
+  project?: Project;
+  createdProjectId?: string | undefined;
 }
 
 export interface ProjectPartialState {
@@ -49,6 +50,10 @@ const reducer = createReducer(
           }
         });
   }),
+  on(ProjectActions.createProjectSuccess, (state, { projectId }) => ({
+    ...state,
+    createdProjectId: projectId
+  }))
 );
 
 export function projectReducer(state: ProjectState | undefined, action: Action) {

@@ -16,6 +16,7 @@ export class ProjectFacade {
   fetchedProject$ = this.store.pipe(select(ProjectSelectors.fetchedProject));
   isLoaded$ = this.store.pipe(select(ProjectSelectors.isLoaded));
   isRefreshed$ = this.store.pipe(select(ProjectSelectors.isRefreshed));
+  createdProject$ = this.store.pipe(select(ProjectSelectors.createdProject));
 
   constructor(private readonly store: Store) {
     this.init();

@@ -3,6 +3,7 @@ import { ProjectFacade, Project, initializeProject, deleteComponent, ViewCompone
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 @Component({
   selector: 'mep-projectsummary',
   templateUrl: './projectsummary.component.html',
@@ -12,7 +13,8 @@ export class ProjectSummaryComponent implements OnInit {
   constructor(private projectFacade: ProjectFacade,private readonly store: Store<Project>,
     private route: ActivatedRoute, private readonly router: Router) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
-    this.projectName = '';
+    this.projectName$ = of('');
+    this.projectRegulation$ = of('');
     this.isLoaded$ = of(false);
     this.isRefreshed$ = of(false);
     this.components$ = of([]);
@@ -22,7 +24,8 @@ export class ProjectSummaryComponent implements OnInit {
   isLoaded$: Observable<boolean>;
   isRefreshed$: Observable<boolean>;
   components$: Observable<ViewComponent[]>;
-  projectName: string;
+  projectName$: Observable<string>;
+  projectRegulation$: Observable<string>;
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -42,7 +45,8 @@ export class ProjectSummaryComponent implements OnInit {
     }));
     this.projectFacade.fetchedProject$.pipe().subscribe((project => {
       if(project !== null && project !== undefined){
-        this.projectName = project.name ?? '';
+        this.projectName$ = of(project.Name ?? '');
+        this.projectRegulation$ = of(Regulation[project.Regulation!]);
       }
     }));
   }

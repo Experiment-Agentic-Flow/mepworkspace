@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as ProjectActions from './project.actions';
-import { Project } from '../models/project.models';
+import { CreateProjectResponse, Project } from '../models/project.models';
 import { ViewProjectService } from '../services/viewproject.services';
 import { CreateEventService } from '../services/createevents.services';
 
@@ -52,6 +52,22 @@ export class ProjectEffects {
             })
           ),
           catchError((error) => of(ProjectActions.deleteComponentFailure({ error })))
+        );
+      })
+    )
+  );
+
+  createProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.createProject),
+      switchMap((action) => {
+        return this.createEventService.createProject(action.name, action.regulation).pipe(
+          map((response: CreateProjectResponse) =>
+            ProjectActions.createProjectSuccess({
+              projectId: response.projectId
+            })
+          ),
+          catchError((error) => of(ProjectActions.createProjectFailure({ error })))
         );
       })
     )

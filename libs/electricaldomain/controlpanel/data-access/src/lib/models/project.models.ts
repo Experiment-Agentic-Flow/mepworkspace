@@ -2,9 +2,12 @@
  * Interface for the 'Project' data
  */
 
+import { Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+
 export interface Project {
   id?: string;
-  name?: string;
+  Name?: string;
+  Regulation?: Regulation;
   Components: IViewComponentDictionary;
   Connections?: Connection[];
 }
@@ -24,4 +27,8 @@ export interface Connection {
   Component1ConnectorId: string;
   Component2Id: string;
   Component2ConnectorId: string;
+}
+
+export interface CreateProjectResponse {
+  projectId: string
 }
