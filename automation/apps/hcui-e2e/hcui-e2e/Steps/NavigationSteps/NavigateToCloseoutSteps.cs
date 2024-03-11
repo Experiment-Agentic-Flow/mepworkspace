@@ -1,5 +1,3 @@
-using hcui_e2e.Helpers.Common;
-using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Helpers;
 using TechTalk.SpecFlow;
