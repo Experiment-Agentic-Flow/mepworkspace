@@ -9,7 +9,8 @@ import { Actions, ofType } from '@ngrx/effects';
 @Injectable()
 export class ContentListTreeFacade {
   constructor(private actions$: Actions, private store: Store<ContentListManagementPartialState>) {}
-  listAddedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedSuccess));
+  listAddedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedSuccess)); 
+  listAddedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedFailure));
   listDeletedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listDeletedSuccess));
   listDeletedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listDeletedFailure));
   listMovedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listMovedSuccess));
