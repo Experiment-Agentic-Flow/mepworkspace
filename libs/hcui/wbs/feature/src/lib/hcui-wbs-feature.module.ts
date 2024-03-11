@@ -20,6 +20,55 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { ReactiveFormsModule } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { Route } from '@angular/router';
+import { CompanyWbsComponent } from './containers/company-wbs/company-wbs.component';
+import { CompanyTagsComponent } from './containers/company-tags/company-tags.component';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.resolver';
+import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
+
+export const wbsFeatureRoutes: Route[] = [
+  {
+    path: '',
+    component: CompanyWbsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: {
+        name: 'TruEst_DEV_NewCompanyWBSPage',
+        redirectTo: 'mycontent',
+        useDefaultRedirect: false,
+      },
+      menuType: 'Home',
+      menuItemIds: ['menuCompanyWBS'],
+    },
+  },
+  {
+    path: ':wbsCategory',
+    component: CompanyTagsComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      featureFlagGuard: {
+        name: 'TruEst_DEV_NewCompanyWBSPage',
+        redirectTo: 'mycontent',
+        useDefaultRedirect: false,
+      },
+      menuType: 'Home',
+      menuItemIds: ['menuCompanyWBS'],
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+    },
+    resolve: {
+      breadcrumbData: CompanyWbsBreadcrumbResolver,
+    },
+  },
+];
 
 @NgModule({
   imports: [

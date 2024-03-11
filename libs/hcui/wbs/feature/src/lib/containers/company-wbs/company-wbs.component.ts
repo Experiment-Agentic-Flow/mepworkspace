@@ -13,6 +13,7 @@ import { switchMap, combineLatest } from 'rxjs';
 import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-company-wbs',
@@ -24,13 +25,14 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 })
 export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
-  wbsList: { id: string; name: string; industry: DiscriminatorIndustry }[];
+  wbsList: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[];
 
   constructor(
     private wbsCategoryGridConfig: WbsCategoryGridConfig,
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
-    private translocoService: TranslocoService,) {
+    private translocoService: TranslocoService,
+    private router: Router) {
     this.gridOptions = this.wbsCategoryGridConfig.getGridOptions();
 
     combineLatest([this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$]).pipe(
@@ -49,6 +51,7 @@ export class CompanyWbsComponent {
       this.wbsList = cloneDeep(wbsReferanceData.map((wbs) => ({
         id: wbs.id,
         name: this.translocoService.translate('workBreakdownStructure.treeNames.' + wbs.treeName),
+        treeName: wbs.treeName,
         industry: wbs.industry
       })));
 
@@ -63,12 +66,17 @@ export class CompanyWbsComponent {
     });
   }
 
-  sortWbsByNameAndIndustry(list: { id: string; name: string; industry: DiscriminatorIndustry }[]) {
+  sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[]) {
     list.sort((a, b) => {
       if (a.name === b.name) {
         return a.industry.localeCompare(b.industry);
       }
       return a.name.localeCompare(b.name);
     });
+  }
+
+  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; }) {
+    this.wbsFacade.setSelectedCategory(wbsCategory);
+    this.router.navigate(['/mycontent/companywbs/', wbsCategory.name]);
   }
 }

@@ -17,25 +17,16 @@ export class StorageService {
   }
 
   public clear(key: string, type: StorageType): void {
-    if (!this.isClientStorageSupported) {
-      return;
-    }
     const storage = this.getStorageFromType(type);
     return storage.removeItem(key);
   }
 
   public read(key: string, type: StorageType): string {
-    if (!this.isClientStorageSupported) {
-      return '';
-    }
     const storage = this.getStorageFromType(type);
     return storage.getItem(key) as string;
   }
 
   public write(key: string, value: string, type: StorageType): void {
-    if (!this.isClientStorageSupported) {
-      return;
-    }
     const storage = this.getStorageFromType(type);
     storage.setItem(key, value);
   }
@@ -72,5 +63,10 @@ export class StorageService {
     // function to set the customer's name
     public setCustomerName(name: string): void {
       this.customerNameBehaviorSubject.next(name);
+    }
+
+    // function to get the customer's name
+    public getCustomerName(): string {
+      return this.customerNameBehaviorSubject.getValue();
     }
 }
