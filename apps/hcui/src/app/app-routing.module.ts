@@ -61,7 +61,6 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
-import { CompanyWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -571,17 +570,9 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'companywbs',
-    component: CompanyWbsComponent,
-    pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
-    data: {
-      breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_DEV_NewCompanyWBSPage', redirectTo: 'mycontent', useDefaultRedirect: false },
-      menuType: menuType.home,
-      menuItemIds: ['menuCompanyWBS'],
-    },
-  },
+    path: 'mycontent/companywbs',
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.wbsFeatureRoutes),
+  }
 ];
 
 @NgModule({
