@@ -81,6 +81,35 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('loadDrawingAnnotations', () => {
+    it('should set drawingId if it is not already set', () => {
+      const payload = 'test-drawingId';
+
+      const action = annotationsActions.loadDrawingAnnotations(payload);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.drawingId).toEqual('test-drawingId');
+    });
+
+    it('should change drawingId if it is not equal to the payload', () => {
+      const state = <any>{
+        ...initialState,
+        drawingId: 'different-drawingId',
+      };
+
+      const payload = 'test-drawingId';
+
+      const action = annotationsActions.loadDrawingAnnotations(payload);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.drawingId).toEqual('test-drawingId');
+    });
+
+    //todo 2 more cases for reset on drawingID chahange and non change
+  });
+
   describe('loadDrawingAnnotationsSuccess', () => {
     it('should set annotationGroups in state if loadDrawingAnnotationsSuccess action is executed', () => {
       const mockNewAnnotationGroup: AnnotationGroup[] = [
@@ -395,7 +424,7 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('saveNonTakeoffAnnotationsSuccess and saveAnnotationGroupBySagaSuccess', () => {
+  describe('saveNonTakeoffAnnotationsSuccess, saveAnnotationGroupBySagaSuccess and commitPendingAnnotationGroupSuccess', () => {
     [
       annotationsActions.commitPendingAnnotationGroupSuccess,
       annotationsActions.saveNonTakeoffAnnotationsSuccess,
@@ -778,6 +807,61 @@ describe('Annotations Reducer', () => {
         expect(result.annotationGroups).toEqual([]);
       });
     });
+  });
+
+  describe('setPendingAnnotationGroup', () => {
+    it('should set the pending annotation group', () => {
+      const group1 = { id: 'test-groupId1', drawingId: 'test-drawingId1' } as AnnotationGroup;
+      const group2 = { id: 'test-groupId2', drawingId: 'test-drawingId2' } as AnnotationGroup;
+
+      const action1 = annotationsActions.setPendingAnnotationGroup(group1);
+      const result1: AnnotationsState = annotationsReducer(initialState, action1);
+
+      expect(result1).toBeDefined();
+      expect(result1.pendingAnnotationGroupsById).toEqual({
+        'test-groupId1': { id: 'test-groupId1', drawingId: 'test-drawingId1' } as AnnotationGroup,
+      });
+
+      const action2 = annotationsActions.setPendingAnnotationGroup(group2);
+      const result2: AnnotationsState = annotationsReducer(result1, action2);
+
+      expect(result2).toBeDefined();
+      expect(result2.pendingAnnotationGroupsById).toEqual({
+        'test-groupId1': { id: 'test-groupId1', drawingId: 'test-drawingId1' } as AnnotationGroup,
+        'test-groupId2': { id: 'test-groupId2', drawingId: 'test-drawingId2' } as AnnotationGroup,
+      });
+
+      const group3 = { id: 'test-groupId2', drawingId: 'test-drawingId3' } as AnnotationGroup;
+
+      const action3 = annotationsActions.setPendingAnnotationGroup(group3);
+      const result3: AnnotationsState = annotationsReducer(result2, action3);
+
+      expect(result3).toBeDefined();
+      expect(result3.pendingAnnotationGroupsById).toEqual({
+        'test-groupId1': { id: 'test-groupId1', drawingId: 'test-drawingId1' } as AnnotationGroup,
+        'test-groupId2': { id: 'test-groupId2', drawingId: 'test-drawingId3' } as AnnotationGroup,
+      });
+    });
+  });
+
+  describe('commitPendingAnnotationGroup', () => {
+    // it('should remove the pending annotation group and add it to persistent if the drawing matches', () => {
+    //   const state = <any>{
+    //     ...initialState,
+    //     pendingAnnotationGroupsById: { 'test-groupId': { id: 'test-groupId' } },
+    //   };
+
+    //   const group = { id: 'test-groupId', drawingId: 'test-drawingId' } as AnnotationGroup;
+
+    //   const action = annotationsActions.commitPendingAnnotationGroup('test-groupId');
+    //   const result: AnnotationsState = annotationsReducer(state, action);
+
+    //   expect(result).toBeDefined();
+    //   //expect(result).toEqual({});
+    // });
+    // it('should remove the pending annotation group and not add it to persistent if the drawing does not match', () => {
+
+    // });
   });
 
   describe('saveAnnotationGroupsSuccess', () => {

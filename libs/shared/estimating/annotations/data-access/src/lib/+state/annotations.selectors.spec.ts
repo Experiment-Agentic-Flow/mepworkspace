@@ -133,7 +133,7 @@ describe('Annotations Selectors', () => {
   });
 
   describe('getAnnotationGroups', () => {
-    it('should return all annotationGroups', () => {
+    it('should only return persistent annotations if there are no pending annotations', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
@@ -142,6 +142,7 @@ describe('Annotations Selectors', () => {
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
             },
           ],
+          pendingAnnotationGroupsById: {},
         },
       };
 
@@ -149,6 +150,85 @@ describe('Annotations Selectors', () => {
 
       expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
       expect(result.length).toEqual(1);
+    });
+
+    it('should only return persistent annotations if there are pending annotations on another drawing', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+            },
+          ],
+          pendingAnnotationGroupsById: {
+            groupId: {
+              id: 'groupId',
+              drawingId: 'drawingId',
+              estimateId: 'estimateId',
+              estimateLineItemId: 'estimateLineItemId',
+              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+            },
+          },
+          drawingId: 'anotherDrawingId',
+        },
+      };
+
+      const result = annotationsQuery.getAnnotationGroups(state);
+      expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
+    });
+
+    it('should return persistent and pending annotations if there are pending annotations on the same drawing', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+            },
+          ],
+          pendingAnnotationGroupsById: {
+            groupId: {
+              id: 'groupId',
+              drawingId: 'drawingId',
+              estimateId: 'estimateId',
+              estimateLineItemId: 'estimateLineItemId',
+              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+            },
+          },
+          drawingId: 'drawingId',
+        },
+      };
+
+      const result = annotationsQuery.getAnnotationGroups(state);
+
+      expect(result).toEqual([
+        state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0],
+        state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById.groupId,
+      ]);
+    });
+  });
+
+  describe('getPendingAnnotationGroupsById ', () => {
+    it('should return pendingAnnotationGroupsById', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          pendingAnnotationGroupsById: {
+            groupId: {
+              id: 'groupId',
+              drawingId: 'drawingId',
+              estimateId: 'estimateId',
+              estimateLineItemId: 'estimateLineItemId',
+              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+            },
+          },
+        },
+      };
+
+      const result = annotationsQuery.getPendingAnnotationGroupsById(state);
+
+      expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById);
     });
   });
 

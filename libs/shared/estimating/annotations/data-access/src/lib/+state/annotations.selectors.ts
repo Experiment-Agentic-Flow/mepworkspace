@@ -357,6 +357,7 @@ export const annotationsQuery = {
   getPendingAnnotationGroupsById,
   getSelectedAnnotation,
   getSelectedAnnotationGroup,
+  getPersistentAnnotationGroups,
   getSelectedAnnotationGroups,
   getSelectedAnnotationHasAdderOrElevation,
   getSelectedAnnotationId,

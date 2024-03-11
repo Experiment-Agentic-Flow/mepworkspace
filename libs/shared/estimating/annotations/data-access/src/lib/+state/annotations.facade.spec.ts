@@ -28,6 +28,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
 describe('AnnotationsFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let patch: (group: AnnotationGroup) => void;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -179,6 +180,46 @@ describe('AnnotationsFacade', () => {
       subject.saveAnnotationGroups(expected);
 
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroups(expected));
+    });
+  });
+
+  describe('setPendingAnnotationGroup', () => {
+    it('should dispatch an action to set a pending annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <AnnotationGroup>{ id: 'test' };
+
+      subject.setPendingAnnotationGroup(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.setPendingAnnotationGroup(expected));
+    });
+  });
+
+  // describe('commitPendingAnnotationGroup', () => {
+  //   it('should dispatch an action to commit a pending annotation group', () => {
+  //     const storeStub = TestBed.inject(Store);
+  //     const dispatchSpy = spyOn(storeStub, 'dispatch');
+  //     const subject = TestBed.inject(AnnotationsFacade);
+  //     const expected = <AnnotationGroup>{ id: 'test' };
+  //     subject.pendingAnnotationGroupsById$ = of({ 'test': expected });
+
+  //     subject.commitPendingAnnotationGroup('test-string', patch);
+
+  //     expect(dispatchSpy).toHaveBeenCalledWith('test-string', patch);
+  //   });
+  // });
+
+  describe('discardPendingAnnotationGroup', () => {
+    it('should dispatch an action to discard a pending annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = 'test-string';
+
+      subject.discardPendingAnnotationGroup(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.discardPendingAnnotationGroup(expected));
     });
   });
 
