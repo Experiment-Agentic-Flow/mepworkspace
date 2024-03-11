@@ -13,6 +13,7 @@ import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
 import * as createCustomItemPanelActions from './create-custom-item-panel/create-custom-item-panel.actions';
 import * as customItemTakeoffPanelActions from './custom-items-takeoff-panel/custom-items-takeoff-panel.actions';
 import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CustomItemsTakeoffEffects', () => {
@@ -127,9 +128,17 @@ describe('CustomItemsTakeoffEffects', () => {
         itemId: 'itemId',
       } as EstimateLineItem;
 
-      const annotationGroup = { id: 'id' } as AnnotationGroup;
+      const annotationGroup = {
+        id: 'id',
+        annotations: [<Annotation>{ id: '111', type: 'circle' }],
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
 
-      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+      const annotationCount = annotationGroup?.annotations.length;
+
+      actions$.next(CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
       const emits = [];
       effect.loadingRecommendedCustomItem$.subscribe((action) => emits.push(action));
@@ -159,7 +168,9 @@ describe('CustomItemsTakeoffEffects', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
 
-      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+      const annotationCount = annotationGroup?.annotations.length;
+
+      actions$.next(CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
@@ -193,8 +204,9 @@ describe('CustomItemsTakeoffEffects', () => {
       } as EstimateLineItem;
 
       const annotationGroup = undefined;
+      const annotationCount = annotationGroup?.annotations.length;
 
-      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+      actions$.next(CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
@@ -252,7 +264,9 @@ describe('CustomItemsTakeoffEffects', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
 
-      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+      const annotationCount = annotationGroup?.annotations.length;
+
+      actions$.next(CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
@@ -301,7 +315,9 @@ describe('CustomItemsTakeoffEffects', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
 
-      actions$.next(CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+      const annotationCount = annotationGroup?.annotations.length;
+
+      actions$.next(CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];

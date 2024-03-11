@@ -7,14 +7,13 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { EstimateAssembliesTakeoffFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
-import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 
 @Component({
   selector: 'mep-recommended-takeoff',
   templateUrl: './recommended-takeoff-search.component.html',
   styleUrls: ['./recommended-takeoff-search.component.scss'],
-  providers: [CustomItemsTakeoffSearchFacade],
 })
 export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
@@ -29,7 +28,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private estimateAssemblyTakeoffFacade: EstimateAssembliesTakeoffFacade,
-    private customItemsTakeoffSearchFacade: CustomItemsTakeoffSearchFacade,
+    private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
   ) {}
 
   ngOnInit() {
@@ -67,7 +66,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
         case Catalog.Custom:
           this.showCustomTakeoffPanel = true;
           this.stateService.setCurrentAnnotationGroup(annotationGroup);
-          this.customItemsTakeoffSearchFacade.takeoffRecommendedCustomItem(selectedItem, annotationGroup);
+          this.customItemsTakeoffFacade.takeoffRecommendedCustomItem(selectedItem, annotationGroup?.annotations.length);
           break;
         case Catalog.TopazComponent:
           this.showLibraryTakeoffPanel = true;

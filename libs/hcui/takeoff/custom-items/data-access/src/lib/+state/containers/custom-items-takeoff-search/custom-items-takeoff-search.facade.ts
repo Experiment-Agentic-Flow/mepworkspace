@@ -1,4 +1,3 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Injectable } from '@angular/core';
 import * as customItemsTakeoffSelectors from '../../custom-items-takeoff.selectors';
 import * as customItemsTakeoffSearchActions from './custom-items-takeoff-search.actions';
@@ -36,9 +35,5 @@ export class CustomItemsTakeoffSearchFacade {
 
   initiateReplaceItem(item: EstimateLineItem) {
     this.store.dispatch(customItemsTakeoffSearchActions.initiateReplaceItem(item));
-  }
-
-  takeoffRecommendedCustomItem(content: EstimateLineItem, annotationGroup: AnnotationGroup) {
-    this.store.dispatch(customItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
   }
 }
