@@ -101,10 +101,12 @@ describe('SymbolPointCreateComponent', () => {
       createComponent();
 
       jest.spyOn(symbolPointsFacade.activeContext, 'set');
+      jest.spyOn(component.symbolPointCreateForm, 'reset');
 
       component.cancel();
 
       expect(symbolPointsFacade.activeContext.set).toHaveBeenCalledWith({ type: SymbolPointContextType.none });
+      jest.spyOn(component.symbolPointCreateForm, 'reset');
     });
   });
 
@@ -113,6 +115,7 @@ describe('SymbolPointCreateComponent', () => {
       createComponent();
 
       jest.spyOn(symbolPointsFacade, 'createCompanySymbolPoint');
+      jest.spyOn(component.symbolPointCreateForm, 'reset');
 
       component.symbolPointCreateForm.setValue({ symbolName: 'test-symbol' });
       component.svgSymbolContent = 'test-svg';
@@ -120,6 +123,7 @@ describe('SymbolPointCreateComponent', () => {
       component.onCreateSymbolPoint();
 
       expect(symbolPointsFacade.createCompanySymbolPoint).toHaveBeenCalledWith('test-symbol', 'test-svg');
+      expect(component.symbolPointCreateForm.reset).toHaveBeenCalled();
     });
 
     it('should not call createCompanySymbolPoint on symbolPointsFacade when the form is invalid', () => {

@@ -38,6 +38,10 @@ export class SymbolPointCreateComponent {
           this.imageToSvgConverter.imageDataToSvg(imageData).then((svgImage) => {
             this.svgSymbolContent = svgImage;
             this.createSymbolGraphicalElement.nativeElement.innerHTML = svgImage;
+
+            // var mySVG64 = window.btoa(svgImage);
+            // this.createSymbolGraphicalElement.nativeElement.style.backgroundImage =
+            //   "url('data:image/svg+xml;base64," + mySVG64 + "')";
           });
         });
       }
@@ -64,11 +68,13 @@ export class SymbolPointCreateComponent {
       this.svgSymbolContent
     );
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+    this.symbolPointCreateForm.reset();
   }
 
   cancel() {
     this.submitted = false;
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+    this.symbolPointCreateForm.reset();
   }
 
   get formControls(): { [key: string]: AbstractControl } {
