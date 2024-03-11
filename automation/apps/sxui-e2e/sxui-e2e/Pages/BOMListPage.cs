@@ -22,6 +22,7 @@ namespace sxui_e2e.Pages
     private By _bOMName = By.Id("bomName");
     private By _breadcrumbBOM = By.Id("bom");
     private By _breadcrumbBOMList = By.Id("bomList");
+    private By _breadcrumbProjectName = By.Id("projectName");
     private By _costCodeDropDownIcon = By.Id("dropDownCostCode");
     private By _costCodeDropDownItem = By.CssSelector(".cost-code-item");
     private By _createBOMButton = By.Id("createButton");
@@ -39,7 +40,7 @@ namespace sxui_e2e.Pages
     public void ClickBOMFirstRow() => ActionsHelper.Click(_bOMFirstRow);
 
     public void ClickBreadcrumbBOMElement() => ActionsHelper.Click(_breadcrumbBOM);
-
+    public void ClickBreadcrumbProjectname() => ActionsHelper.Click(_breadcrumbProjectName);
     public void ClickConfirmBomDeleteButton() => ActionsHelper.Click(_modalDelete);
 
     public void ClickCreateBOMButton() => ActionsHelper.Click(_createBOMButton);

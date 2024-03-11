@@ -222,5 +222,14 @@ namespace sxui_e2e.Helper
       _orderDetailPage.WaitUntilSendOrderToastSuccessVisible();
       _orderDetailPage.WaitUntilSendOrderToastSuccessInVisible();
     }
+
+    public void DeleteOrder()
+    {
+      _orderDetailPage.ClickDeleteOrderButton();
+      DeleteConfirmation();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
   }
 }
