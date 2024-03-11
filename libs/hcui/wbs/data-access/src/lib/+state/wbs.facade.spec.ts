@@ -22,6 +22,7 @@ describe('WbsFacade', () => {
     additionalTreesToCreate: [],
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
+    selectedCategory: undefined
   };
 
   let store: MockStore<WbsPartialState>;
@@ -346,5 +347,17 @@ describe('WbsFacade', () => {
     const emits = [];
     subject.getTreeIdColors(treeIds).subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(treeIdColorPairList);
+  });
+
+  it('setSelectedCategory() should dispatch the categorySelected() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3'};
+
+    subject.setSelectedCategory(expectedSelectedCategory);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.categorySelected( { category: expectedSelectedCategory } ));
   });
 });

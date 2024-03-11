@@ -8,12 +8,14 @@ public class SearchHelper
   private BOMDetailPage _bomDetailPage;
   private SearchPage _searchPage;
   private Spinners _spinner;
+  private Toast _toast;
 
-  public SearchHelper(SearchPage searchPage, Spinners spinner, BOMDetailPage bomDetailPage)
+  public SearchHelper(SearchPage searchPage, Spinners spinner, BOMDetailPage bomDetailPage, Toast toast)
   {
     _searchPage = searchPage;
     _spinner = spinner;
     _bomDetailPage = bomDetailPage;
+    _toast = toast;
   }
 
   public void EnterSearch(string data)
@@ -29,8 +31,8 @@ public class SearchHelper
   public void WaitForBOMDetailPageToLoad()
   {
     _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    _searchPage.WaitUntilToastSuccessAddItemIsVisible();
-    _searchPage.WaitUntilToastSuccessAddItemIsInvisible();
+    _toast.WaitForToastSuccessToBeVisible();
+    _toast.WaitForToastSuccessToBeInvisible();
     _bomDetailPage.WaitUntilManufacturerVisible();
     _bomDetailPage.WaitUntilCheckBoxClickable();
     _bomDetailPage.ClickCheckbox(0);

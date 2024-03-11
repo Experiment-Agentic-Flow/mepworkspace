@@ -63,7 +63,9 @@ describe('ConduitSettingsSpoolTagComponent', () => {
     setIgnoreStraightsValueToStorage: jest.fn(),
     setTagPathValueToStorage: jest.fn(),
     setFittingTagPathValueToStorage: jest.fn(),
-    getTagLocationPath: jest.fn().mockReturnValue(of('test'))
+    getTagLocationPath: jest.fn().mockReturnValue(of('test')),
+    getTagsStateFromStorageByTabName: jest.fn(),
+    loadImageByTabAndState: jest.fn()
   };
 
   beforeEach(async () => {

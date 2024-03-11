@@ -13,8 +13,8 @@ namespace hcui_e2e.Features.Estimate
       _estimateHelper = estimateHelper;
     }
 
-    [When(@"the estimator creates an estimate by selecting a new project")]
-    public void WhenEstimatorClickCreateEstimateEnterValidDataSelectProjectAsCreateNewProjectAndClickOnCreateButton()
+    [When(@"the estimator creates an estimate by selecting Create New Project")]
+    public void WhenTheEstimatorCreatesAnEstimateBySelectingCreateNewProject()
     {
       _estimateHelper.CreateEstimateFromProjectPageNewProject();
     }

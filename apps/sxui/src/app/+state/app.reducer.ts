@@ -3,14 +3,15 @@ import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ng
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
 import {
-    MepAuthenticateActionTypes,
-    MEP_AUTHENTICATE_FEATURE_KEY
+  MEP_AUTHENTICATE_FEATURE_KEY,
+  MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { ORDERS_FEATURE_KEY } from '@hcworkspace/sxui/orders/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { NAVIGATION_FEATURE_KEY } from '@hcworkspace/shared/application/navigation/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -43,7 +44,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       PROJECTS_FEATURE_KEY,
-      ORDERS_FEATURE_KEY
+      ORDERS_FEATURE_KEY,
+      NAVIGATION_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

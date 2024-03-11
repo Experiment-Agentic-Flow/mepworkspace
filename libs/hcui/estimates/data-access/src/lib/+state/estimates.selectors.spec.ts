@@ -1,6 +1,6 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { DRAFT, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -186,6 +186,13 @@ describe('Hcui Estimates Selectors', () => {
       const result = hcuiEstimatesQuery.getManagedEstimate(storeState);
 
       expect(result).toEqual(estimate);
+    });
+
+    it('should return the managedEstimatePageFrom from state', () => {
+      storeState.estimates.managedEstimatePageFrom = ManageEstimatePageFrom.AllEstimates;
+      const result = hcuiEstimatesQuery.getManagedEstimatePageFrom(storeState);
+
+      expect(result).toEqual(ManageEstimatePageFrom.AllEstimates);
     });
   });
 });

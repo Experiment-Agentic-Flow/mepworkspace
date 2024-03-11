@@ -335,7 +335,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     estimatesFacade = MockService(EstimatesFacade, {
       selectedSubJob$: EMPTY,
-      isEstimateLinkedToProject$: EMPTY,
     });
 
     toastService = MockService(MepToastService);
@@ -416,7 +415,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(RenameDrawingComponent),
         MockComponent(SymbolPointCreateComponent),
         MockComponent(AddImageComponent),
-        MockComponent(AddImageWithoutConnectComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -894,7 +892,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = annotationGroups$;
 
       const featureSnackbarConfig: FeatureSnackbarConfig = {
-        id: 'featureSnackbar',
+        id: 'automateTakeoff',
         type: 'snack-feature',
         okBtnText: 'automateTakeoff.toast.reviewBtn',
         icon: 'stars',
@@ -2147,8 +2145,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
 
-      it('should set isOpenFilesBrowser = true when the command is addImage and the estimate is linked to a project', () => {
-        estimatesFacade.isEstimateLinkedToProject$ = of(true);
+      it('should set isOpenAddImage = true when the command is addImage', () => {
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.addImage,
@@ -2157,21 +2154,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         createComponent();
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(component.isOpenFilesBrowser).toBe(true);
-        expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).not.toHaveBeenCalled();
-      });
-
-      it('should call toggleAddImageWithoutConnectPop with true when the command is addImage and the estimate is not linked to a project', () => {
-        estimatesFacade.isEstimateLinkedToProject$ = of(false);
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.addImage,
-        };
-
-        createComponent();
-        component.onToolSelected(dummyCanvasCommand);
-
-        expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(true);
+        expect(component.isOpenAddImage).toBe(true);
       });
     });
 
@@ -3911,16 +3894,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onCloseAddImageNoProjectPopup', () => {
-    it('should toggleAddImageNoProjectPopup with false', () => {
-      createComponent();
-
-      component.onCloseAddImageNoProjectPopup();
-
-      expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('closeFilterAndViewsPanel', () => {
     it(`should set isFilterAndViewsPanelOpen to false and
     deselect both the view and filters icon on the drawing toolbar`, () => {
@@ -4044,43 +4017,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
 
       expect(component.isMultiPageRunDrawingChanged).toBeFalsy();
-    });
-
-    // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
-    // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
-    // and fire the canvas drawing changed event.
-    describe('canvasDrawingChanged', () => {
-      it('should emit details of the drawing when the canvas drawing has been changed', () => {
-        const activeDrawingState = new ReplaySubject<Drawing>(1);
-        stateService.selectedDrawing$ = activeDrawingState.asObservable();
-        const emits = [];
-        createComponent();
-        component.canvasDrawingChanged.subscribe((d) => emits.push(d));
-
-        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
-
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toEqual(
-          jasmine.objectContaining({ drawingId: 'drawing-id', isDigitalDrawing: true, drawingName: 'drawing-name' })
-        );
-      });
-
-      // This test is to ignore activeDrawing firing null. This cannot happen internally but due to the event being tied to external state
-      // change we are getting temporarily receiving null values. That underlying issue needs to be addressed but will require re-thinking of how we load drawings.
-      it('should not emit the canvas drawing has changed when the selected drawing is not defined', () => {
-        const activeDrawingState = new ReplaySubject<Drawing>(1);
-        stateService.selectedDrawing$ = activeDrawingState.asObservable();
-
-        createComponent();
-
-        const emits = [];
-        component.canvasDrawingChanged.subscribe((d) => emits.push(d));
-        fixture.detectChanges();
-
-        activeDrawingState.next(null);
-
-        expect(emits.length).toEqual(0);
-      });
     });
 
     describe('drawing changed', () => {
