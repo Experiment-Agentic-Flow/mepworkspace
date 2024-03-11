@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DISTRIBUTIONBOARD_FEATURE_KEY,  DistributionBoardState } from './distributionboard.reducer';
+import { Diversity } from './distributionboard.models';
 
 // Lookup the 'Distributionboard' feature state managed by NgRx
 export const getDbState = createFeatureSelector<DistributionBoardState>(DISTRIBUTIONBOARD_FEATURE_KEY);
@@ -12,6 +13,8 @@ export const phase = createSelector(getDbState, (state: DistributionBoardState) 
 export const phaseOptions = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.phase);
 export const noOfWays = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.noOfWays);
 export const noOfWaysOptions = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.noOfWays);
+export const diversity = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.diversity);
+export const diversityOptions = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.diversity);
 
 export const isApplyEnabled = createSelector(getDbState, (state: DistributionBoardState) => state.isApplyEnabled);
 export const isApplying = createSelector(getDbState, (state: DistributionBoardState) => state.isApplying);
