@@ -17,10 +17,12 @@ import DataSource from 'devextreme/data/data_source';
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
 
-  constructor(private wbsTagsGridConfig: WbsTagsGridConfig) {}
+  constructor(private wbsTagsGridConfig: WbsTagsGridConfig) { }
 
   ngOnInit() {
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [];
 
     this.gridOptions.dataSource = new DataSource({
       store: new ArrayStore({
