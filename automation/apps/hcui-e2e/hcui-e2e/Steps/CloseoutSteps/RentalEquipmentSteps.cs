@@ -1,7 +1,8 @@
 using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
-using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -15,17 +16,18 @@ namespace hcui_e2e.Steps.CloseoutSteps
   [Binding]
   public class RentalEquipmentSteps
   {
+    private CommonHelper _commonHelper;
+    private NavigationHelper _navigationHelper;
+    private NavigationMenuPage _navigationMenuPage;
+    private ProjectHelper _projectHelper;
     private RentalEquipmentHelper _rentalEquipmentHelper;
     private RentalEquipmentPage _rentalEquipmentPage;
-    private NavigationHelper _navigationHelper;
-    private ProjectHelper _projectHelper;
     private WaitHelper _waitHelper;
-    private NavigationMenuPage _navigationMenuPage;
-    private List<EstimateLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CloseoutData.json"));
+    private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData\Closeout\RentalEquipment.json"));
     private int index = 1;
-    private int deleteIndex = 2;
+    private int selectRowIndex = 2;
 
-    public RentalEquipmentSteps(ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage)
+    public RentalEquipmentSteps(ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage, CommonHelper commonHelper)
     {
       _projectHelper = projectHelper;
       _rentalEquipmentHelper = rentalEquipmentHelper;
@@ -33,11 +35,21 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _waitHelper = waitHelper;
       _navigationHelper = navigationHelper;
       _navigationMenuPage = navigationMenuPage;
+      _commonHelper = commonHelper;
+    }
+
+    [Given(@"the estimator navigates to Final Pricing page")]
+    public void GivenTheEstimatorNavigatesToFinalPricingPage()
+    {
+      _commonHelper.CommonStepsToNavigateToCloseout();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
 
     [Then(@"deleted item price should not be shown in the Final Pricing page")]
     public void ThenDeletedItemPriceShouldNotBeShownInTheFinalPricingPage()
     {
+      _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
       Assert.Equal(closeoutDataList[4].ProjectTotal, _rentalEquipmentPage.ReturnProjectTotal(index));
@@ -47,6 +59,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Then(@"Final Pricing page shows the edited Rental Equipment price")]
     public void ThenFinalPricingPageShowsTheEditedRentalEquipmentPrice()
     {
+      _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
       Assert.Equal(closeoutDataList[3].ProjectTotal, _rentalEquipmentPage.ReturnProjectTotal(index));
@@ -56,6 +69,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Then(@"Final Pricing page shows the Rental Equipment details")]
     public void ThenFinalPricingPageShowsTheRentalEquipmentDetails()
     {
+      _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
       Assert.Equal(closeoutDataList[1].ProjectTotal, _rentalEquipmentPage.ReturnProjectTotal(index));
@@ -97,16 +111,19 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [When(@"the estimator adds a new Rental Equipment")]
     public void WhenTheEstimatorAddsANewRentalEquipment()
     {
+      _commonHelper.CommonStepsToNavigateToCloseout();
+      _navigationMenuPage.ClickRentalEquipmentLink();
+      _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
       _rentalEquipmentPage.ClickAddRentalEquipmentButton();
       _rentalEquipmentHelper.AddANewRentalEquipment(closeoutDataList[0]);
       _waitHelper.PowerNap("large");
     }
 
-    [When(@"the estimator clicks the delete icon for an item")]
-    public void WhenTheEstimatorClicksTheDeleteIconForAnItem()
+    [When(@"the estimator clicks the delete icon for a Rental Equipment item")]
+    public void WhenTheEstimatorClicksTheDeleteIconForARentalEquipmentItem()
     {
       WhenTheEstimatorAddsANewRentalEquipment();
-      _rentalEquipmentPage.DeleteEquipmentRow(deleteIndex);
+      _rentalEquipmentPage.DeleteEquipmentRow(selectRowIndex);
       _waitHelper.PowerNap("large");
     }
 
@@ -116,9 +133,10 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _rentalEquipmentPage.ClickViewlinkinRentalEquipment();
     }
 
-    [When(@"the estimator edits an item within the grid")]
-    public void WhenTheEstimatorEditsAnItemWithinTheGrid()
+    [When(@"the estimator edits an item within the Rental Equipment page")]
+    public void WhenTheEstimatorEditsAnItemWithintheRentalEquipmentPage()
     {
+      WhenTheEstimatorAddsANewRentalEquipment();
       _rentalEquipmentHelper.EditARentalEquipment(closeoutDataList[2]);
       _waitHelper.PowerNap("large");
     }

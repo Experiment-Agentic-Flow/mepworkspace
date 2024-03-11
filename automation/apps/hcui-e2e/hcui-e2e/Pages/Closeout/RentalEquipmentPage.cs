@@ -8,85 +8,81 @@ namespace hcui_e2e.Pages.Closeout
   {
     private By _byAddRentalEquipmentButton = By.Id("btnAddEquipment");
     private By _byDeleteEquipmentButton = By.Id("deleteEquipmentImage");
-    private By _byDownloadEstimateButton = By.Id("exportButton");
     private By _byDescription = By.CssSelector("[data-test-field='equipment']");
+    private By _byDescriptionTxtbox = By.CssSelector("[aria-colindex = '1'] [class='dx-texteditor-input']");
+    private By _byDownloadEstimateButton = By.Id("exportButton");
+    private By _byDurationTxtbox = By.CssSelector("[aria-colindex = '3'] [class='dx-texteditor-input']");
     private By _byInitialEquipmentCost = By.CssSelector("div[class='closeout-footer-equipcost'] div[class='closeout-footer-value']");
-    private By _byInputTextBox = By.CssSelector("[class='dx-texteditor-input']");
-    private By _byMarkup = By.CssSelector("[data-test-field='markup']");
-    private By _byOverhead = By.CssSelector("[data-test-field='overhead']");
+    private By _byMarkupTxtbox = By.CssSelector("[aria-colindex = '9'] [class='dx-texteditor-input']");
+    private By _byOverheadTxtbox = By.CssSelector("[aria-colindex = '8'] [class='dx-texteditor-input']");
     private By _byProjectTotal = By.CssSelector("[class ='total-value']");
-    private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
-    private By _byRateType = By.CssSelector("[data-test-field='rateType']");
+    private By _byQuantityTxtbox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
+    private By _byRateTxtbox = By.CssSelector("[aria-colindex = '5'] [class='dx-texteditor-input']");
     private By _byRateTypeCombox = By.CssSelector(".dx-dropdowneditor-icon");
+    private By _byRateTypeTxtbox = By.CssSelector("[aria-colindex = '4'] [class='dx-texteditor-input']");
     private By _byRentalEquipmentviewLink = By.CssSelector(".final-pricing-title .clickable-text.view-button");
-    private By _byDuration = By.CssSelector("[data-test-field='rentalLength']");
-    private By _byRate = By.CssSelector("[data-test-field='rentalRate']");
     private By _bySelctRateFromList = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
-    private By _byTax = By.CssSelector("[data-test-field='tax']");
+    private By _bySelectRowIndex = By.CssSelector("[aria-rowindex = '3'] [aria-colindex = '1']");
+    private By _byTaxTxtbox = By.CssSelector("[aria-colindex = '7'] [class='dx-texteditor-input']");
     private By _byTotalCost = By.CssSelector("div[class='closeout-footer-totalcost'] div[class='closeout-footer-value']");
-
     public RentalEquipmentPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
 
     public void ClickAddRentalEquipmentButton() => ActionsHelper.Click(_byAddRentalEquipmentButton);
 
-    public void ClickRateDropdownByIndex() => ActionsHelper.Click(_byRateTypeCombox);
-
-    public void ClickRateType() => ActionsHelper.Click(_byRateType);
+    public void ClickRateDropdownByIndex(int index)
+    {
+      ActionsHelper.IsElementVisible(_byRateTypeTxtbox, index);
+      ActionsHelper.Click(_byRateTypeCombox);
+    }
 
     public void ClickViewlinkinRentalEquipment() => ActionsHelper.Click(_byRentalEquipmentviewLink);
 
-    public void DeleteEquipmentRow(int index) => ActionsHelper.Click(_byDeleteEquipmentButton,index);
+    public void DeleteEquipmentRow(int index) => ActionsHelper.Click(_byDeleteEquipmentButton, index);
 
-    public void EditDescription(string editDescription)
+    public void EditDescription(string editDescription, int index)
     {
-      ActionsHelper.Click(_byDescription);
-      ActionsHelper.SendKeys(_byInputTextBox, editDescription);
+      ActionsHelper.Click(_bySelectRowIndex);
+      ActionsHelper.IsElementVisible(_byDescriptionTxtbox, index);
+      ActionsHelper.SendKeys(_byDescriptionTxtbox, editDescription + Keys.Tab);
     }
 
-    public void EnterDescription(string description) => ActionsHelper.SendKeys(_byInputTextBox, description);
-   
-    public void EnterMarkup(string markup)
+    public void EnterDescription(string description) => ActionsHelper.SendKeys(_byDescriptionTxtbox, description + Keys.Tab);
+
+    public void EnterDuration(string duration, int index)
     {
-      WaitHelper.WaitUntilElementIsVisible(_byMarkup);
-      ActionsHelper.Click(_byMarkup);
-      ActionsHelper.SendKeys(_byInputTextBox, markup + Keys.Enter);
+      ActionsHelper.IsElementVisible(_byDurationTxtbox, index);
+      ActionsHelper.SendKeys(_byDurationTxtbox, duration + Keys.Tab);
     }
 
-    public void EnterOverhead(string overhead)
+    public void EnterMarkup(string markup, int index)
     {
-      WaitHelper.WaitUntilElementIsVisible(_byOverhead);
-      ActionsHelper.Click(_byOverhead);
-      ActionsHelper.SendKeys(_byInputTextBox, overhead);
+      ActionsHelper.IsElementVisible(_byMarkupTxtbox, index);
+      ActionsHelper.SendKeys(_byMarkupTxtbox, markup + Keys.Enter);
     }
 
-    public void EnterQuantity(string quantity)
+    public void EnterOverhead(string overhead, int index)
     {
-      WaitHelper.WaitUntilElementIsVisible(_byQuantity);
-      ActionsHelper.Click(_byQuantity);
-      ActionsHelper.SendKeys(_byInputTextBox, quantity);
+      ActionsHelper.IsElementVisible(_byOverheadTxtbox, index);
+      ActionsHelper.SendKeys(_byOverheadTxtbox, overhead + Keys.Tab);
     }
 
-    public void EnterDuration(string duration)
+    public void EnterQuantity(string quantity, int index)
     {
-      WaitHelper.WaitUntilElementIsVisible(_byDuration);
-      ActionsHelper.Click(_byDuration);
-      ActionsHelper.SendKeys(_byInputTextBox, duration);
+      ActionsHelper.IsElementVisible(_byQuantityTxtbox, index);
+      ActionsHelper.SendKeys(_byQuantityTxtbox, quantity + Keys.Tab);
+    }
+    public void EnterRate(string rate, int index)
+    {
+      ActionsHelper.IsElementVisible(_byRateTxtbox, index);
+      ActionsHelper.SendKeys(_byRateTxtbox, rate + Keys.Tab);
     }
 
-    public void EnterRate(string rate)
+    public void EnterTax(string tax, int index)
     {
-      WaitHelper.WaitUntilElementIsVisible(_byRate);
-      ActionsHelper.Click(_byRate);
-      ActionsHelper.SendKeys(_byInputTextBox, rate);
-    }
-
-    public void EnterTax(string tax)
-    {
-      WaitHelper.WaitUntilElementIsVisible(_byTax);
-      ActionsHelper.Click(_byTax);
-      ActionsHelper.SendKeys(_byInputTextBox, tax);
+      ActionsHelper.IsElementVisible(_byTaxTxtbox, index);
+      ActionsHelper.SendKeys(_byTaxTxtbox, tax + Keys.Tab);
     }
 
     public bool IsAddRentalEquipmentButtonVisible() => ActionsHelper.IsElementVisible(_byAddRentalEquipmentButton);
@@ -104,7 +100,7 @@ namespace hcui_e2e.Pages.Closeout
     public void SelectOptionFromDropdown(string ratetype)
     {
       ActionsHelper.ClickOnEqualText(_bySelctRateFromList, ratetype);
-      ActionsHelper.SendKeys(_byInputTextBox,ratetype + Keys.Enter);
+      ActionsHelper.SendKeys(_byRateTypeTxtbox, ratetype + Keys.Tab);
     }
   }
 }

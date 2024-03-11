@@ -145,7 +145,7 @@
     <None Update="TestData\Contacts.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\CloseoutData.json">
+    <None Update="TestData\Closeout\RentalEquipment.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="DefaultEnv.json">

@@ -4,7 +4,6 @@ Feature: Rental Equipment
 
   Scenario:Add Rental Equipment in Closeout
   Given the estimator for <regionIndustry> has logged in
-  And the estimator navigates to Closeout Rental Equipment 
   When the estimator adds a new Rental Equipment
   Then the footer is updated to show the total price
   And Final Pricing page shows the Rental Equipment details
@@ -15,8 +14,7 @@ Examples:
 
 Scenario: Edit a Rental Equipment item 
   Given the estimator for <regionIndustry> has logged in
-  And the estimator navigates to Closeout Rental Equipment
-  When the estimator edits an item within the grid
+  When the estimator edits an item within the Rental Equipment page 
   Then the footer should show the new edited total price
   And Final Pricing page shows the edited Rental Equipment price
 
@@ -26,8 +24,7 @@ Scenario: Edit a Rental Equipment item
 
 Scenario: Delete an item from Rental Equipment grid
   Given the estimator for <regionIndustry> has logged in
-  And the estimator navigates to Closeout Rental Equipment
-  When the estimator clicks the delete icon for an item 
+  When the estimator clicks the delete icon for a Rental Equipment item 
   Then the item should be deleted from grid with footer price updated
   And deleted item price should not be shown in the Final Pricing page 
 
