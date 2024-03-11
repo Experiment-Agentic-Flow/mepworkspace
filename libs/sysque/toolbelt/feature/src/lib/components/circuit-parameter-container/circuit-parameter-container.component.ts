@@ -1,3 +1,5 @@
+//TODO UI-UX THIS IS NOT USED NOW, WILL BE DELETED UNTIL RELEASE IF NOT USED UNTIL THEN
+
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { SpecificationSettingsInfo } from '../../models/specification-settings';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
