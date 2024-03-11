@@ -3,7 +3,8 @@ import {  InitializeHangerSpecificationsSuccess,  InitializeRootPathSuccess,  In
   ShowSysquePopupAction,  UpdateSystemInfoSuccess,  UpdateRootPathSuccess,  getCategoryListActionSuccess,  getFittingsListActionSuccess,
   setAddFittingModeAction,  setManageModeAction,  initializeProjectListSuccess,  initializeWireFillListSuccess,  getProcessFittingStatusSuccess,
   checkPanelSystemSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  GetHangerAndClearanceValuesSuccess,  updateIsClearanceSuccess,
-  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess, GetConfigurationLocationSuccess,} from './toolbelt.actions';
+  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess, GetConfigurationLocationSuccess, GetProjectsListSuccess,
+} from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { HangerSpecification } from 'libs/sysque/toolbelt/data-access/src';
@@ -15,6 +16,7 @@ import { PanelDetails } from '../models/panel-detail';
 import { BooleanObject } from '../models/boolean-object';
 import { GlobalConstants } from '../constants/global-constants';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { ProjectRecords } from '../models/project-records';
 export const toolBeltFeatureKey = 'ToolBelt';
 
 export interface ToolBeltState {
@@ -47,6 +49,7 @@ export interface ToolBeltState {
   updated: BooleanObject;
   invalidShortcut: ElectricalSettingsReturnCodes;
   configurationLocation: string;
+  projects: ProjectRecords[];
 }
 
 export const initialState: ToolBeltState = {
@@ -77,7 +80,8 @@ export const initialState: ToolBeltState = {
   updatedIsOnlyFitting: { value: false } as BooleanObject,
   updated: { value: false } as BooleanObject,
   invalidShortcut: ElectricalSettingsReturnCodes.Success,
-  configurationLocation: ''
+  configurationLocation: '',
+  projects: [],
 };
 
 export const toolbeltReducer = createReducer(
@@ -209,4 +213,9 @@ export const toolbeltReducer = createReducer(
       updateRootPath: action.configurationLocation,
     };
   }),
+
+  on(GetProjectsListSuccess, (state, action) => ({
+    ...state,
+    projects: action.projectList
+  }))
 );

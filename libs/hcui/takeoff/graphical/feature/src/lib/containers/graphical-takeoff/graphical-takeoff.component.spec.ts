@@ -43,7 +43,7 @@ import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackb
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { TakeoffAutomaticFittingService, TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffBottomPanelComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
@@ -53,6 +53,8 @@ import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -70,6 +72,7 @@ describe('GraphicalTakeoffComponent', () => {
   let router: Router;
   let stateService: StateService;
   let toolsProvider: ToolsProvider;
+  let takeoffPanelFacade: TakeoffPanelFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -101,7 +104,7 @@ describe('GraphicalTakeoffComponent', () => {
       selectedEstimate$: of(<any>{ industry: undefined }),
       currentAnnotation$: of(<any>{ id: '12345' }),
       featureAutomaticFittings$: of(false),
-      selectedDrawing$: of(<any>{}),
+      selectedDrawing$: of({} as Drawing),
       selectedEstimateId$: of('1234'),
       isAssembliesTakeoffEnabled$: of(false),
       currentAnnotationLinkedQty$: of(<any>{}),
@@ -115,10 +118,10 @@ describe('GraphicalTakeoffComponent', () => {
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
       linkErrorInformation$: of(),
-      startDeleteTakeoff: () => { },
-      createTakeoffHubConnection: () => { },
-      disconnectTakeoffHub: () => { },
-      linkLineItemAnnotation() { },
+      startDeleteTakeoff: () => {},
+      createTakeoffHubConnection: () => {},
+      disconnectTakeoffHub: () => {},
+      linkLineItemAnnotation() {},
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
@@ -138,10 +141,12 @@ describe('GraphicalTakeoffComponent', () => {
     graphicalTakeoffFacade.saveAnnotationsSuccess$ = new BehaviorSubject<boolean>(false);
     spyOnAllFunctions(graphicalTakeoffFacade);
 
-    const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
+    takeoffPanelFacade = MockService(TakeoffPanelFacade, {
       isTakeoffPanelOpenForEdit$: of(false),
-      isTakeoffPanelOpenForLinking$: of(false)
+      isTakeoffPanelOpenForLinking$: of(false),
+      isTakeoffPanelOpen$: of(false),
     });
+    spyOnAllFunctions(takeoffPanelFacade);
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -327,10 +332,10 @@ describe('GraphicalTakeoffComponent', () => {
     [
       { isTakeoffPanelOpenForEdit: false, isTakeoffPanelOpenForLinking: false, expected: false },
       { isTakeoffPanelOpenForEdit: true, isTakeoffPanelOpenForLinking: false, expected: true },
-      { isTakeoffPanelOpenForEdit: false, isTakeoffPanelOpenForLinking: true, expected: true},
-      { isTakeoffPanelOpenForEdit: true, isTakeoffPanelOpenForLinking: true, expected: true},
+      { isTakeoffPanelOpenForEdit: false, isTakeoffPanelOpenForLinking: true, expected: true },
+      { isTakeoffPanelOpenForEdit: true, isTakeoffPanelOpenForLinking: true, expected: true },
     ].forEach((testCase) => {
-      it(`should set to ${testCase.expected} if isTakeoffPanelOpenForEdit is ${testCase.isTakeoffPanelOpenForEdit} 
+      it(`should set to ${testCase.expected} if isTakeoffPanelOpenForEdit is ${testCase.isTakeoffPanelOpenForEdit}
       and isTakeoffPanelOpenForLinking is ${testCase.isTakeoffPanelOpenForLinking} `, () => {
         const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
         takeoffPanelFacade.isTakeoffPanelOpenForEdit$ = of(testCase.isTakeoffPanelOpenForEdit);
@@ -503,6 +508,36 @@ describe('GraphicalTakeoffComponent', () => {
         };
         expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
+
+      it(`should not call settakeofftool when in linking mode`, () => {
+        stateService.userId$ = of('user123');
+        stateService.userName$ = of('Test user');
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        stateService.selectedEstimateId$ = of('EST_123');
+        spyOn(component, 'closeAndDisableBottomPanel');
+        component.activeDrawing = {
+          id: 'Draw1',
+          isDigitalDrawing: true,
+        };
+
+        fixture.detectChanges();
+
+        takeoffSubject.next({
+          id: 'test-takeoff-id',
+          measureType: ItemMeasureType.Count,
+          description: 'test description',
+          isInLinkingMode: true,
+        } as any);
+
+        expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        const expectedTakeoffTool = {
+          ...toolsProvider.manualCountTakeoffAnnotation,
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'test description' },
+        };
+        expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
+      });
     });
 
     describe('takeoffFinished$', () => {
@@ -606,6 +641,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
+        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -618,6 +654,23 @@ describe('GraphicalTakeoffComponent', () => {
         expect(updateLengthSpy).toHaveBeenCalledWith(null);
       });
 
+      it('should not set annotation quantities if in linking mode', () => {
+        const quantitySubject = new BehaviorSubject<any>(undefined);
+        stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
+        stateService.currentAnnotationLinkedQty$ = quantitySubject.asObservable();
+
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
+        coreTakeoffFacade.isInLinkingMode$ = of(true);
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        fixture.detectChanges();
+
+        quantitySubject.next({ countedLength: 1 });
+        quantitySubject.next({});
+        expect(updateLengthSpy).not.toHaveBeenCalled();
+      });
+
       it('should update the takeoff length when a length annotation is drawn', () => {
         const quantitySubject = new BehaviorSubject<any>({ countedLength: 0 });
 
@@ -626,6 +679,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
+        coreTakeoffFacade.isInLinkingMode$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -729,19 +783,107 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should set activeDrawing', () => {
-    const drawing: Drawing = <any>{
-      id: 'id',
-      isDigitalDrawing: false,
-      name: 'name',
-    };
-    stateService.selectedDrawing$ = of(drawing);
+  describe('handleDrawingChanged', () => {
+    it('should set activeDrawing', () => {
+      const drawing = {
+        id: 'id',
+        isDigitalDrawing: false,
+        name: 'name',
+      } as Drawing;
+      stateService.selectedDrawing$ = of(drawing);
 
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      createComponent();
 
-    expect(component.activeDrawing).toEqual(drawing);
+      expect(component.activeDrawing).toEqual(drawing);
+    });
+
+    it('should set isScaleSet on true if the drawing has a scale', () => {
+      const drawing = {
+        id: 'id',
+        isDigitalDrawing: false,
+        name: 'name',
+        scaleId: 'scaleId',
+      } as Drawing;
+      stateService.selectedDrawing$ = of(drawing);
+
+      createComponent();
+
+      expect(component.isScaleSet).toEqual(true);
+    });
+
+    [null, undefined, NOT_SET_SCALE_ID, ''].forEach((testCase) => {
+      it(`should set isScaleSet on false if the drawing doesn't have a scale`, () => {
+        const selectedDrawingSubject = new BehaviorSubject<Drawing>({
+          scaleId: 'scaleId',
+          isDigitalDrawing: true,
+        } as Drawing);
+        stateService.selectedDrawing$ = selectedDrawingSubject;
+
+        createComponent();
+        component.isScaleSet = true;
+        fixture.detectChanges();
+
+        const drawing = {
+          id: 'id',
+          isDigitalDrawing: false,
+          name: 'name',
+          scaleId: testCase,
+        } as Drawing;
+        selectedDrawingSubject.next(drawing);
+
+        expect(component.isScaleSet).toEqual(false);
+      });
+    });
+
+    it('should call cancel takeoff panel if it is opened ', () => {
+      takeoffPanelFacade.isTakeoffPanelOpen$ = of(true);
+      const drawing = {
+        id: 'id',
+        isDigitalDrawing: false,
+        name: 'name',
+        scaleId: 'scaleId',
+      } as Drawing;
+      stateService.selectedDrawing$ = of(drawing);
+
+      createComponent();
+
+      expect(takeoffPanelFacade.takeoffPanelCancelled).toHaveBeenCalled();
+    });
+
+    it('should NOT call cancel takeoff panel is NOT opened ', () => {
+      takeoffPanelFacade.isTakeoffPanelOpen$ = of(false);
+      const drawing = {
+        id: 'id',
+        isDigitalDrawing: false,
+        name: 'name',
+        scaleId: 'scaleId',
+      } as Drawing;
+      stateService.selectedDrawing$ = of(drawing);
+
+      createComponent();
+
+      expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
+    });
+
+    it('should close the bottom panel for drawing without scale', () => {
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
+      stateService.selectedDrawing$ = selectedDrawingSubject;
+
+      createComponent();
+      component.isBottomPanelOpen = true;
+      fixture.detectChanges();
+
+      const drawing = {
+        id: 'id',
+        isDigitalDrawing: true,
+        name: 'name',
+        scaleId: null,
+      } as Drawing;
+
+      selectedDrawingSubject.next(drawing);
+
+      expect(component.isBottomPanelOpen).toEqual(false);
+    });
   });
 
   it('should set selectedLineItem', () => {
@@ -1099,7 +1241,9 @@ describe('GraphicalTakeoffComponent', () => {
       expect(takeoffBottomPanelComponent.isPanelOpen).toBe(true);
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.AuditTrail);
     });
+  });
 
+  describe('openAndEnableBottomPanel', () => {
     [
       { panelType: TakeoffBottomPanelType.AuditTrail, toolbarOption: ToolbarOptions.AuditTrail },
       { panelType: TakeoffBottomPanelType.Library, toolbarOption: ToolbarOptions.Search },
@@ -1108,7 +1252,7 @@ describe('GraphicalTakeoffComponent', () => {
       { panelType: TakeoffBottomPanelType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
     ].forEach(({ panelType, toolbarOption }) => {
       it('should set the activeBottomPanel correctly when calling openAndEnableBottomPanel', () => {
-        component = fixture.componentInstance;
+        createComponent();
         component.activeBottomPanel = panelType;
         fixture.detectChanges();
 
@@ -1117,6 +1261,22 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.isBottomPanelOpen).toBe(true);
         expect(component.activeToolbarItem).toEqual(toolbarOption);
       });
+    });
+
+    it('should not open panel for drawing without scale', () => {
+      createComponent();
+      component.isBottomPanelOpen = false;
+      component.activeDrawing = {
+        id: 'id',
+        isDigitalDrawing: true,
+        name: 'name',
+        scaleId: null,
+      } as Drawing;
+      fixture.detectChanges();
+
+      component.openAndEnableBottomPanel();
+
+      expect(component.isBottomPanelOpen).toBe(false);
     });
   });
 
@@ -1485,6 +1645,14 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnDestroy();
 
       expect(disconnectTakeoffHubSpy).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
+    });
+  });
+
+  describe('onInit', () => {
+    it('should set AuditTrail as active panel', () => {
+      createComponent();
+
+      expect(component.activeBottomPanel).toEqual(TakeoffBottomPanelType.AuditTrail);
     });
   });
 
@@ -1885,8 +2053,8 @@ describe('GraphicalTakeoffComponent', () => {
       router = TestBed.inject(Router);
       spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
 
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
+      createComponent();
+      component.activeToolbarItem = ToolbarOptions.CustomItem;
       fixture.detectChanges();
 
       const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
@@ -1901,12 +2069,13 @@ describe('GraphicalTakeoffComponent', () => {
       router = TestBed.inject(Router);
       spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
 
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
+      createComponent();
       component.activeToolbarItem = ToolbarOptions.AuditTrail;
       fixture.detectChanges();
 
       const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+
+      (onTakeOffToolbarAuditTrailSpy as jasmine.Spy).calls.reset();
       const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
       routerEventsSubject.next(navigationStartEvent);
 

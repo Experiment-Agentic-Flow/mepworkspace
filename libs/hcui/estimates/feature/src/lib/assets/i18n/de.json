@@ -37,10 +37,10 @@
     "laborUnitNames": {
       "mcaaLabor": "MCAA Arbeit",
       "trimbleLabor": "Trimble Arbeit",
-      "necaNormal": "[NECA Normal]",      
+      "necaNormal": "[NECA Normal]",
       "necaDifficult": "[NECA Difficult]",
       "necaVeryDifficult": "[NECA Very Difficult]"
-    },    
+    },
     "nameRequired": "Name ist erforderlich",
     "createEstimateButton": "Offerte erstellen",
     "saveEstimateButton": "Offerte speichern",
@@ -111,5 +111,5 @@
   "requiredProject": "Projekt ist erforderlich",
   "createNewProject": "Erstellen eines neuen Projekts",
   "allEstimates": "[All Estimates]",
-  "projectWithoutAccess":"[Project without access]"
+  "notInvitedToProject":"[Not Invited to Project]"
 }

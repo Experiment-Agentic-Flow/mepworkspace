@@ -5,7 +5,7 @@ import { ContentList, ContentListItem, ResolvedListItem } from '@hcworkspace/sha
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { map } from 'rxjs/operators';
 
-@Injectable()
+@Injectable({ providedIn: 'root'})
 export class ContentListManagementService {
   constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) {}
 

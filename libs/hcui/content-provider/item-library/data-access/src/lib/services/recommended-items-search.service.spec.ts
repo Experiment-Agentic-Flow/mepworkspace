@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 const config: MyContentDataAccessConfig = <any>{};
 
@@ -100,21 +100,25 @@ describe('RecommendedItemsSearchService', () => {
           catalogNumber: "CAT_123",
           itemType: "test type",
           sizeString: "3x4x5",
+          estimateId: "123",
+          measureType: "count",
         },
       ]);
       expect(emittedResult).toEqual(
         [
           {
             id: "123456",
-            sourceId: "654321",
-            source: Catalog.ItemLibrary,
+            itemId: "654321",
+            catalog: Catalog.ItemLibrary,
             sortOrder: 1,
-            description: "Recommended Item description",
+            itemDescription: "Recommended Item description",
             manufacturer: "ELEC Ltd",
             catalogNumber: "CAT_123",
             itemType: "test type",
-            size: "3x4x5",
+            sizeString: "3x4x5",
             annotationGroupId: "ag123456",
+            estimateId: "123",
+            measureType: ItemMeasureType.Count,
           }
         ]
       )
