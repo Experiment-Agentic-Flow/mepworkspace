@@ -149,10 +149,10 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.pager.visible = this.defaultConfiguration;
 
-    const footer = document.getElementById('bomGridFooter');
-    if(!this.defaultConfiguration && this.isBomImportLoading) {
-      footer.style.height = '150px';
-    }
+    // if(!this.defaultConfiguration && this.isBomImportLoading) {
+    //   const footer = document.getElementById('bomGridFooter');
+    //   footer.style.height = '150px';
+    // }
 
     if(this.defaultConfiguration) {
       this.gridOptions.loadPanel = { enabled: false };
