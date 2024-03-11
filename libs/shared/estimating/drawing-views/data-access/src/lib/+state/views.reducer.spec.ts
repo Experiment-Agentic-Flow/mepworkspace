@@ -1,6 +1,5 @@
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Action } from '@ngrx/store';
-import { reduce } from 'rxjs/operators';
 
 import * as ViewsActions from './views.actions';
 import { ViewsState, initialState, reducer } from './views.reducer';
@@ -17,7 +16,6 @@ describe('Views Reducer', () => {
       drawingId: 'drawing-1',
       userId: 'user-id',
       userName: 'user-name',
-      linkedViewId: null,
       annotationGroupId: null,
     },
     {
@@ -30,7 +28,6 @@ describe('Views Reducer', () => {
       drawingId: 'drawing-1',
       userId: 'user-id',
       userName: 'user-name',
-      linkedViewId: null,
       annotationGroupId: null,
     },
   ];
@@ -78,18 +75,6 @@ describe('Views Reducer', () => {
 
       expect(result.views.length).toEqual(1);
       expect(result.views).toEqual([view]);
-    });
-
-    it('createLinkedViewSuccess should return the newly created Linked View', () => {
-      const state = initialState;
-      state.views = <any>[{ id: 'view-1' }];
-      const linkedViews = <any>[{ id: 'view-3' }, { id: 'view-4' }];
-      const action = ViewsActions.createLinkedViewSuccess({ linkedViews });
-
-      const result: ViewsState = reducer(initialState, action);
-
-      expect(result.views.length).toEqual(3);
-      expect(result.views).toEqual(<any>[{ id: 'view-1' }, { id: 'view-3' }, { id: 'view-4' }]);
     });
 
     it('deletePinnedViewSuccess should return the views after deleting the selected view', () => {
