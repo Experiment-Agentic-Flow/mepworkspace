@@ -10,7 +10,7 @@ import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/est
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
@@ -430,6 +430,15 @@ describe('ManageEstimateComponent', () => {
       const content: HTMLElement = popupInstance.instance.content();
       const element = content.querySelector('#laborUnits');
       expect(element).not.toBeNull();
+    });
+
+    it('should isNECALabor', () => {
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      expect(component.isNECALabor(LaborUnits.NECANormal)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.NECADifficult)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.NECAVeryDifficult)).toEqual(true);
+      expect(component.isNECALabor(LaborUnits.TrimbleLabor)).toEqual(false);
     });
   });
 
@@ -1119,7 +1128,7 @@ describe('ManageEstimateComponent', () => {
           .and.returnValue('')
           .withArgs('mepEstimates.estimates.save', undefined, 'en')
           .and.returnValue('')
-          .withArgs('mepEstimates.projectWithoutAccess')
+          .withArgs('mepEstimates.notInvitedToProject')
           .and.returnValue('Project without access');
 
         initComponent();
@@ -1154,7 +1163,7 @@ describe('ManageEstimateComponent', () => {
 
         expect(component.selectedProject.id).toEqual(projectWithoutAccessOption.id);
         expect(component.selectedProject.name).toEqual(projectWithoutAccessOption.name);
-        expect(translateSpy).toHaveBeenCalledWith('mepEstimates.projectWithoutAccess');
+        expect(translateSpy).toHaveBeenCalledWith('mepEstimates.notInvitedToProject');
       });
     });
 
@@ -1377,7 +1386,8 @@ describe('ManageEstimateComponent', () => {
 
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
-          PendingEstimateMode.Create
+          PendingEstimateMode.Create,
+          null
         );
       });
 
@@ -1398,7 +1408,8 @@ describe('ManageEstimateComponent', () => {
 
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
-          PendingEstimateMode.Edit
+          PendingEstimateMode.Edit,
+          null
         );
       });
 
@@ -2487,34 +2498,6 @@ describe('ManageEstimateComponent', () => {
     });
   });
 
-  describe('some utilities', () => {
-    it('should setLaborUnitsReadOnly', () => {
-      initComponent();
-      component.isNECAFeatureFlag = false;
-      component.isNewEstimate = true;
-      component.estimateViewModel = <any>{ laborUnits: LaborUnits.TrimbleLabor };
-      component.setLaborUnitsReadOnly();
-      expect(component.laborUnitsReadOnly).toEqual(false);
-
-      component.isNECAFeatureFlag = true;
-      component.isNewEstimate = false;
-      component.estimateViewModel = {
-        laborUnits: LaborUnits.NECANormal,
-      } as HcuiEstimateViewModel;
-      component.setLaborUnitsReadOnly();
-      expect(component.laborUnitsReadOnly).toEqual(true);
-    });
-
-    it('should isNECALabor', () => {
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      expect(component.isNECALabor(LaborUnits.NECANormal)).toEqual(true);
-      expect(component.isNECALabor(LaborUnits.NECADifficult)).toEqual(true);
-      expect(component.isNECALabor(LaborUnits.NECAVeryDifficult)).toEqual(true);
-      expect(component.isNECALabor(LaborUnits.TrimbleLabor)).toEqual(false);
-    });
-  });
-
   describe('allUserProjects', () => {
     it('should load all projects', () => {
       const expectedProjects: any[] = [
@@ -2851,32 +2834,39 @@ describe('ManageEstimateComponent', () => {
       );
     });
 
-    it('should not duplicate the estimate if selectedEstimateForCopy is undefined ', () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        tenant: '121',
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-      });
-      stateServiceStub.featureFlagData$ = of(<any>{
-        TruEst_DEV_DuplicateEstimate: true,
-      });
+    [
+      { selectedEstimate: undefined },
+      { selectedEstimate: null },
+      { selectedEstimate: <any>{ id: undefined } },
+      { selectedEstimate: <any>{ id: null } },
+    ].forEach((testData) => {
+      it(`should not duplicate the estimate if selectedEstimateForCopy is ${testData.selectedEstimate} `, () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          industry: DiscriminatorIndustry.Electrical,
+          tenant: '121',
+          selectedIndustries: [DiscriminatorIndustry.Electrical],
+        });
+        stateServiceStub.featureFlagData$ = of(<any>{
+          TruEst_DEV_DuplicateEstimate: true,
+        });
 
       initComponent();
-      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
 
-      fixture.detectChanges();
+        fixture.detectChanges();
 
       component.estimateViewModel = {} as HcuiEstimateViewModel;
-      component.selectedEstimateForCopy = undefined;
-      component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.selectedEstimateForCopy = testData.selectedEstimate ;
+        component.currentStatus = { type: 'draft', name: 'Draft' };
 
-      component.onSubmit();
+        component.onSubmit();
 
-      expect(duplicateEstimateSpy).not.toHaveBeenCalled();
+        expect(duplicateEstimateSpy).not.toHaveBeenCalled();
+      });
     });
   });
 });

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { fromEvent, Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { fromEvent, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import { KeyboardEventsProcessor } from './keyboard-events.processor';
 
@@ -27,6 +27,12 @@ export class KeyboardEventsHandler {
 
   bindDocumentEvents() {
     this.unsubscribe = new Subject();
+
+    fromEvent(document, 'paste')
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((e: ClipboardEvent) => {
+        this.processor.uploadFile(e);
+      });
 
     fromEvent(document, 'mousedown')
       .pipe(takeUntil(this.unsubscribe))

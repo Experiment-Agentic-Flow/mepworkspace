@@ -1,6 +1,6 @@
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementPartialState, initialState } from './content-list-management.reducer';
-import { contentListManagementQuery } from './content-list-management.selectors';
+import { ContentListQuery } from './content-list-management.selectors';
 
 describe('ContentListManagement Selectors', () => {
   let storeState: ContentListManagementPartialState;
@@ -15,7 +15,7 @@ describe('ContentListManagement Selectors', () => {
     const expectedItem = ['Electrical'];
     storeState.contentListManagement.categories = expectedItem;
 
-    const result = contentListManagementQuery.getCategories(storeState);
+    const result = ContentListQuery.getCategories(storeState);
 
     expect(result).toEqual(expectedItem);
   });
@@ -33,7 +33,7 @@ describe('ContentListManagement Selectors', () => {
     ] as ContentList[];
     storeState.contentListManagement.lists = expectedItem;
 
-    const result = contentListManagementQuery.getLists(storeState);
+    const result = ContentListQuery.getLists(storeState);
 
     expect(result).toEqual(expectedItem);
   });
@@ -45,7 +45,7 @@ describe('ContentListManagement Selectors', () => {
     } as ContentList;
     storeState.contentListManagement.selectedList = expectedItem;
 
-    const result = contentListManagementQuery.getSelectedList(storeState);
+    const result = ContentListQuery.getSelectedList(storeState);
 
     expect(result).toEqual(expectedItem);
   });
@@ -54,7 +54,7 @@ describe('ContentListManagement Selectors', () => {
     const expandedListIds = ['1234', '1235'];
     storeState.contentListManagement.expandedListIds = expandedListIds;
 
-    const result = contentListManagementQuery.getExpandedListIds(storeState);
+    const result = ContentListQuery.getExpandedListIds(storeState);
 
     expect(result).toEqual(expandedListIds);
   });
@@ -62,7 +62,7 @@ describe('ContentListManagement Selectors', () => {
   it("getListsLoadedStatus should return the 'ListsLoadedStatus", () => {
     storeState.contentListManagement.listsLoaded = true;
 
-    const result = contentListManagementQuery.getListsLoadedStatus(storeState);
+    const result = ContentListQuery.getListsLoadedStatus(storeState);
 
     expect(result).toBeTruthy();
   });
@@ -70,7 +70,7 @@ describe('ContentListManagement Selectors', () => {
   it("getIsSpinnerVisible should return the 'isSpinnerVisible", () => {
     storeState.contentListManagement.isSpinnerVisible = true;
 
-    const result = contentListManagementQuery.getIsSpinnerVisible(storeState);
+    const result = ContentListQuery.getIsSpinnerVisible(storeState);
 
     expect(result).toBeTruthy();
   });
@@ -79,7 +79,7 @@ describe('ContentListManagement Selectors', () => {
     const contentListTreeStatesByCategory = { Electrical: { selectedListId: '1234', expandedListIds: ['4567', '5678'] } };
     storeState.contentListManagement.contentListTreeStatesByCategory = contentListTreeStatesByCategory;
 
-    const result = contentListManagementQuery.getContentListTreeStatesByCategory(storeState);
+    const result = ContentListQuery.getContentListTreeStatesByCategory(storeState);
 
     expect(result).toEqual(contentListTreeStatesByCategory);
   });

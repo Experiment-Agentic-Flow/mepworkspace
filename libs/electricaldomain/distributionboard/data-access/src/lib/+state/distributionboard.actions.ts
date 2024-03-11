@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { DistributionBoardEntity, ViewDistributionBoard } from './distributionboard.models';
+import { DistributionBoardEntity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
 import { ApplyResponse, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const getDbOptions = createAction('[Get Db Options]', props<{projectId: string, dbId: string}>());
@@ -15,3 +15,8 @@ export const applyDbChangesSuccess = createAction('[Apply Db Changes] Success', 
 export const applyDbChangesFailure = createAction('[Apply Db Changes] Failure', props<{error: any}>());
 
 export const setPhase = createAction('[Set Db Phase]', props<{ phase: Phase }>());
+export const setNoOfWays = createAction('[Set Db No Of Ways]', props<{ noOfWays: number}>());
+
+export const setDiversityMode = createAction('[Set Db Diversity Mode]', props<{ diversityMode: DiversityMode }>());
+
+export const setApplyEnabled = createAction('[Enable Db Apply button]', props<{isApplyEnabled: boolean}>());

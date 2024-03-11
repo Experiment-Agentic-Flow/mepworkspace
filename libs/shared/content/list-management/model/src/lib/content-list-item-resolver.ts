@@ -5,8 +5,10 @@ import { InjectionToken } from '@angular/core';
 export const CONTENT_LIST_ITEM_RESOLVER = new InjectionToken<ContentListItemResolver>('CONTENT_LIST_ITEM_RESOLVER');
 
 export interface ContentListItemResolver {
-    /** Scope name identifying the consuming feature. This scope should match that configured as part of the feature options */
+    /** Feature level identifier. This scope value should match that configured as part of the feature options */
     scope: string;
     
-    resolveItem(itemProvider: string, itemId: string): Observable<ResolvedListItem | null>;
+    resolveSearchItem?: (itemProvider: string, itemId: string) => Observable<ResolvedListItem | null>;
+
+    resolveNewItem?: () => Observable<ResolvedListItem | null>;
 }

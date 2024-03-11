@@ -32,7 +32,9 @@
       [ngClass]="{ 'mds-btn-img': true, 'mds-btn-img-manage-mode': manageMode ? true : false }"
       *ngFor="let item of fittingsList; let i = index"
     >
+    
       <modus-button button-style="borderless" id="modus-button-{{ key }}-{{ i }}" [disabled]="item.isDisabled">
+        <div style="background-color: transparent" id="s_{{ item.displayPosition }}-{{ key }}-d">
         <img
           [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
           id="s_{{ item.displayPosition }}-{{ key }}"
@@ -42,7 +44,9 @@
           (mouseenter)="tooltipMouseEnter(i)"
           (mouseleave)="tooltipMouseLeave($event, i)"
         />
+      </div>
       </modus-button>
+    
       <div class="image-label">{{ item.description }}</div>
       <sysque-tooltip
         *ngIf="showTooltip"
@@ -91,7 +95,8 @@
             <p class="dialog-body">{{ dialogBody }}</p>
           </div>
           <div class="button-grid">
-            <button class="button-ok" (click)="onOkClick()">OK</button>
+            <button class="button-yes-no" (click)="onOkClick()">{{buttonOkOrYes}}</button>
+            <button class="button-yes-no" [hidden]="isButtonNoDisabled" (click)="onNoClick()">NO</button>
           </div>
         </dx-dialog>
       </div>

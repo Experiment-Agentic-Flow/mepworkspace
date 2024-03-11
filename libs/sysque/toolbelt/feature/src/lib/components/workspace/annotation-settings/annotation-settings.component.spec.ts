@@ -99,7 +99,6 @@ describe('AnnotationSettingsComponent', () => {
     getActivePropertyByTagName: jest.fn(),
     isCurrentSelectionValid: jest.fn().mockReturnValue(of(true)),
     getCableTrayDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
-    getConduitDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getDuctDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getPipeDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getDisplayUnitsFromStore: jest.fn().mockReturnValue(of('')),
@@ -119,7 +118,8 @@ describe('AnnotationSettingsComponent', () => {
     getCurrentSelectionResult: jest.fn().mockReturnValue(of({})),
     applyData: jest.fn(),
     getConduitSettingsDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
-
+    getTagsStateFromStorageByTabName: jest.fn().mockReturnValue({}),
+    loadImageByTabAndState: jest.fn()
   }
 
   const mockAnnotationSettings = {

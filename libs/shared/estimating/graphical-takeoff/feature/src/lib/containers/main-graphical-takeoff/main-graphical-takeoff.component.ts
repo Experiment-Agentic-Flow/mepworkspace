@@ -122,7 +122,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
-  @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
     countedCount: number;
@@ -311,7 +310,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return undefined;
       }
       return {
-        id: 'featureSnackbar',
+        id: 'automateTakeoff',
         type: 'snack-feature',
         okBtnText: this.translocoService.translate('automateTakeoff.toast.reviewBtn'),
         icon: 'stars',
@@ -332,7 +331,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
-  isOpenFilesBrowser = false;
+  isOpenAddImage = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -362,7 +361,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
-      
+
       // making use of untracked because handler may dispatch ngrx actions, leading to "Writing to signals is not allowed" errors
       untracked(() => {
         this.handleSymbolPointContextChange(context);
@@ -508,13 +507,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (this.isFilterAndViewsPanelOpen && !this.activeDrawing.isDigitalDrawing) {
           this.closeFilterAndViewsPanel();
         }
-
-        this.canvasDrawingChanged.emit({
-          drawingId: this.activeDrawing.id,
-          isScaleSet: this.isScaleSet,
-          isDigitalDrawing: this.activeDrawing.isDigitalDrawing,
-          drawingName: this.activeDrawing.name,
-        });
       });
 
     this.stateService.selectedEstimateId$
@@ -807,8 +799,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case SymbolPointContextType.drawing: {
         this.snackbarService.toggleManageSymbolPoints(true);
         this.processCommand(this.toolsProvider.customSymbolPoint);
+        break;
       }
-      break;
       case SymbolPointContextType.defining:
         break;
       case SymbolPointContextType.none:
@@ -936,7 +928,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.addImage) {
-      this.isOpenFilesBrowser = true;
+      this.isOpenAddImage = true;
       return;
     }
 
@@ -1982,6 +1974,4 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
   }
-
-  onImageUploadedToConnect(connectFileId: string) {}
 }

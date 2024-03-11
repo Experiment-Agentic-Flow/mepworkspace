@@ -88,7 +88,7 @@ export class CableTrayElevationTagComponent implements OnInit, OnDestroy {
 
     //Offset items initialization from xml file
     let unit = DisplayUnit.Metric;
-    this. getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
+    this.getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
       unit = data;
     });
 
@@ -118,19 +118,29 @@ export class CableTrayElevationTagComponent implements OnInit, OnDestroy {
     //Location initialization from xml file
     this.locationPath = data.tagPath;
 
+    //load image and labels
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [data]);
+
   }
 
   onPlacementValueChanged(item: string) {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, item);
+    //load image and labels
+    this.loadImage();
   }
 
   onOffsetValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, item.label, item.value);
+    //load image and labels
+    this.loadImage();
   }
 
   onOccurrenceValueChanged(label: string) {
     this.propertiesSelectedValue = label;
     this.annotationSettingsFacade.setOccurrenceValueToStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, label);
+    //load image and labels
+    this.loadImage();
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {
@@ -158,6 +168,12 @@ export class CableTrayElevationTagComponent implements OnInit, OnDestroy {
     if (this.selectedPathSubscription) {
       this.selectedPathSubscription.unsubscribe();
     }
+  }
+
+  loadImage(){
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
   }
 
 }

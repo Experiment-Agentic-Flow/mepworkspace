@@ -11,9 +11,7 @@
   // Edit an estimate
   {
     "EstimateName": "Estimate Name Edit",
-    "EstimateId": "Estimate ID",
-    "LaborUnits": "Trimble Labor",
-    "MeasurementUnits": "Metric (centimeters, meters)",
+    "EstimateId": "Estimate New ID",
     "Status": "Won",
     "BidDateTime": ""
   },

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { DEFAULT_POINT_TEXT_BACKGROUND, DEFAULT_POINT_TEXT_COLOR, LATEST_ANNOTATION_VERSION } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricLinkedViewAnnotation,
@@ -14,7 +15,6 @@ import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
-import { DEFAULT_POINT_TEXT_BACKGROUND, DEFAULT_POINT_TEXT_COLOR } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Builds objects for rendering on canvas.
@@ -66,7 +66,7 @@ export class ObjectFactory {
       industry: ActiveCanvas.industry,
       layerId: ActiveTool.properties.layerId,
       styleId: ActiveTool.properties.styleId,
-      version: ActiveCanvas.annotationVersion,
+      version: LATEST_ANNOTATION_VERSION,
       supportHover: false,
       circleStyle: ActiveTool.properties.circleStyle,
       symbolPointId: ActiveTool.properties.symbolPointId,

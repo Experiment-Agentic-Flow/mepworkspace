@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { DRAFT, Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
@@ -239,12 +239,13 @@ describe('HcuiEstimatesFacade', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
       const subject = TestBed.inject(HcuiEstimatesFacade);
-      subject.manageEstimateWithNewProject(<any>{ id: 'test' }, PendingEstimateMode.Create);
+      subject.manageEstimateWithNewProject({ id: 'test' } as HcuiEstimateViewModel, PendingEstimateMode.Create, ManageEstimatePageFrom.AllEstimates);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         HcuiEstimateActions.manageEstimateWithNewProject({
-          pendingEstimate: <any>{ id: 'test' },
+          pendingEstimate:{ id: 'test' } as HcuiEstimateViewModel,
           pendingEstimateMode: PendingEstimateMode.Create,
+          managedEstimatePageFrom: ManageEstimatePageFrom.AllEstimates,
         })
       );
     });
@@ -269,6 +270,19 @@ describe('HcuiEstimatesFacade', () => {
       subject.checkEstimatesWithoutProject();
 
       expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.checkEstimatesWithoutProject());
+    });
+
+    it('should dispatch a getEstimateData action when getEstimateData is called', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => { });
+      const expectedEstimateId = '123456';
+
+      const subject = TestBed.inject(HcuiEstimatesFacade);
+      subject.getEstimateData(expectedEstimateId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.getEstimateData({ id: expectedEstimateId })
+      );
     });
   });
 
@@ -436,4 +450,27 @@ describe('HcuiEstimatesFacade', () => {
 
     expect(action).toEqual(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
   });
+
+  it('should provide the managedEstimatePageFrom from state', () => {
+    const managedEstimatePageFrom = ManageEstimatePageFrom.AllEstimates;
+
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === hcuiEstimatesQuery.getManagedEstimatePageFrom) {
+        return of(managedEstimatePageFrom);
+      }
+
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+
+    const emits = [];
+    subject.managedEstimatePageFrom$.subscribe((result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toEqual(managedEstimatePageFrom);
+  });
+
 });

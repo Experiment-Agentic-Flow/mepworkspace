@@ -1,8 +1,8 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimatesFacade, manageEstimate } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -53,7 +53,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isUkLicense: boolean;
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   region: Region;
-  laborUnitsReadOnly = false;
   currentLaborUnit: LaborUnits;
   currentMeasuringUnit: string;
   isMechanicalNA: boolean;
@@ -269,13 +268,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  setLaborUnitsReadOnly() {
-    this.laborUnitsReadOnly = this.isNECAFeatureFlag && !this.isNewEstimate && this.isNECALabor(this.estimateViewModel.laborUnits);
-  }
-
   onShowing() {
-    this.setLaborUnitsReadOnly();
-
     this.selectedProjectId = this.projectId;
     this.isProjectRequired =
       this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId !== NO_PROJECT));
@@ -378,7 +371,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (isProjectWithoutAccess) {
         const projectWithoutAccess: Partial<ProjectResponse> = {
           id: this.selectedProjectId,
-          name: this.translocoService.translate('mepEstimates.projectWithoutAccess'),
+          name: this.translocoService.translate('mepEstimates.notInvitedToProject'),
         };
         this.selectedProject = projectWithoutAccess;
       } else {
@@ -412,7 +405,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return;
     }
     this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected = this.selectedEstimateForCopy !== undefined && this.selectedEstimateForCopy !== this.doNotCopyFromEstimateOption;
+    let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
 
     if (
       this.featureDuplicateEstimate &&
@@ -423,7 +416,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         this.estimateFacade.manageEstimateWithNewProject(
           this.estimateViewModel,
-          this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit
+          this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit,
+          this.isEstimateFromAllEstimatesPage ? ManageEstimatePageFrom.AllEstimates : null,
         );
         return;
       }

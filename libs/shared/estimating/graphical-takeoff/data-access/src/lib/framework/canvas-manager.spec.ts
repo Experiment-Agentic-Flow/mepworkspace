@@ -20,6 +20,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -39,7 +40,6 @@ import {
   FabricLengthTakeoffLineAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricObject,
-  FabricObjectWith,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MiscFabricGroupType,
@@ -75,6 +75,7 @@ import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
+import { LocalizationUtilities } from './core/localization-utilities';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
@@ -110,8 +111,6 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { LocalizationUtilities } from './core/localization-utilities';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -3339,7 +3338,7 @@ describe('CanvasManager', () => {
           symbolPointId: 'id1',
         },
         layerId: 'layerId',
-        sourceName: "recepticle"
+        sourceName: 'recepticle',
       };
     });
 
@@ -3398,7 +3397,7 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
-            sourceName: "recepticle"
+            sourceName: 'recepticle',
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3436,7 +3435,7 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
-            sourceName: "recepticle"
+            sourceName: 'recepticle',
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3479,7 +3478,7 @@ describe('CanvasManager', () => {
             left: coords.x,
             top: coords.y,
             layerId: resultsToDraw.layerId,
-            sourceName: "recepticle"
+            sourceName: 'recepticle',
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);

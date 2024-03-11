@@ -13,9 +13,14 @@ import {
   DiscoveryNAContentProvider,
   DiscoveryUKContentProvider,
   ItemLibraryContentProvider,
+  WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { environment } from '../../environments/environment';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('FavoriteListsFeatureStateService', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
@@ -25,10 +30,12 @@ describe('FavoriteListsFeatureStateService', () => {
     const ukContentProvider = MockService(DiscoveryUKContentProvider);
     const itemLibraryProvider = MockService(ItemLibraryContentProvider);
     const assembliesContentProvider = MockService(AssembliesContentProvider);
+    const workbenchAssembliesContentProvider = MockService(WorkbenchAssembliesContentProvider);
 
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
       featureHvacIndustry$: of(false),
+      license$: of({ features: [] } as TrimbleLicense),
     });
 
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
@@ -38,6 +45,8 @@ describe('FavoriteListsFeatureStateService', () => {
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
 
     const topazAssembliesSearchConfigFactory = MockService(TopazAssembliesSearchConfigFactory);
+
+    const workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory);
 
     const applicationSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
       applicationSettings$: new BehaviorSubject({} as any),
@@ -50,11 +59,13 @@ describe('FavoriteListsFeatureStateService', () => {
         { provide: DiscoveryUKContentProvider, useFactory: () => ukContentProvider },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryProvider },
         { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
+        { provide: WorkbenchAssembliesContentProvider, useFactory: () => workbenchAssembliesContentProvider },
 
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: ItemLibrarySearchConfigFactory, useFactory: () => itemLibrarySearchConfigFactory },
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: TopazAssembliesSearchConfigFactory, useFactory: () => topazAssembliesSearchConfigFactory },
+        { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
@@ -87,6 +98,7 @@ describe('FavoriteListsFeatureStateService', () => {
     it('should provide a list of all the available assembly providers', () => {
       const expectedProviders = [
         TestBed.inject(AssembliesContentProvider),
+        TestBed.inject(WorkbenchAssembliesContentProvider),
       ];
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
@@ -198,6 +210,49 @@ describe('FavoriteListsFeatureStateService', () => {
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
       expect(actualConfigs.length).toEqual(4);
+      expect(actualConfigs).toEqual(expectedConfigs);
+    });
+
+    it('should provide workbench assemblies configuartion when the license features have FEA-MEP-CRAFTTABLE', () => {
+      const componentConfig = { provider: 'TopazComponent' } as any;
+      const assembliesConfig = { provider: 'Assemblies' } as any;
+      const workbenchAssembliesConfig = { provider: 'WorkbenchAssemblies' } as any;
+      const expectedConfigs = [
+        componentConfig,
+        assembliesConfig,
+        workbenchAssembliesConfig,
+        libraryConfig,
+        libraryConfig,
+      ];
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureHvacIndustry$ = new BehaviorSubject(true);
+      licenseFacade.license$ = new BehaviorSubject({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({
+        region: 'US',
+        selectedIndustries: ['Electrical', 'HVAC'],
+      } as ApplicationSettings);
+
+      const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
+      spyOn(componentSearchConfigFactory, 'getSearchConfig')
+        .withArgs(TopazComponentProvider.NA)
+        .and.returnValue(of(componentConfig));
+      const topazAssembliesSearchConfigFactory = TestBed.inject(TopazAssembliesSearchConfigFactory);
+      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs(TopazAssembliesProvider.NA)
+        .and.returnValue(of(assembliesConfig));
+      const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs(['Electrical', 'Mechanical'])
+        .and.returnValue(of(workbenchAssembliesConfig));
+
+      const subject = TestBed.inject(FavoriteListsFeatureStateService);
+      let actualConfigs: ContentSearchProviderConfig[];
+      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
+
+      expect(actualConfigs.length).toEqual(5);
       expect(actualConfigs).toEqual(expectedConfigs);
     });
   });
