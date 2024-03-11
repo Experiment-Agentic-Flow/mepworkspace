@@ -90,7 +90,8 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversityMode: diversityMode
+        ...state.distributionBoardEntity?.currentState, diversity:
+          { ...state.distributionBoardEntity?.currentState?.diversity, diversityMode: diversityMode }
       }
     }
   })),
