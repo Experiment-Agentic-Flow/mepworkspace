@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using sxui_e2e.TestData.ProjectData;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -41,6 +42,7 @@ namespace sxui_e2e.Steps
     {
       _projectHelper = projectHelper;
       _bOMHelper = bOMHelper;
+      _bomdetailPage = bomdetailPage;
       _myQuotesOrdersPage = myQuotesOrdersPage;
       _orderDetailPage = orderDetailPage;
       _orderHelper = orderHelper;
@@ -122,7 +124,11 @@ namespace sxui_e2e.Steps
     [Then(@"the order is deleted")]
     public void ThenTheOrderIsDeleted()
     {
+      var abc = _bOMHelper.ValidateProjectHasNoBom();
       Assert.Equal(_messages.NoDataMessage, _myQuotesOrdersPage.ReturnNoDataMessage());
+      //Assert.Equal(_messages.NoDataMessage, _bOMListPage.ReturnTextBomListNoDataElement());
+      //Assert.Equal(_projectDetailsData.NumberOfBomsAfterDelete, _bOMHelper.ValidateProjectHasNoBom());
+      //Assert.Equal(_messages.NoDataMessage, _projectDetailPage.ReturnTextBomGridContainerNoData());
     }
 
     [Then(@"the order is edited")]
@@ -191,8 +197,10 @@ namespace sxui_e2e.Steps
     public void WhenTheUserDeletesAnOrder()
     {
       CreateOrder(_scenarioContext.ScenarioInfo.Title);
-      _orderHelper.SaveAndGoToOrders();
-      _orderHelper.DeleteAllOrders();
+      var abc = _orderDetailPage.ReturnManualOrderStatus();
+      _orderHelper.DeleteOrder();
+      _bomdetailPage.ClickCheckbox(0);
+      _bOMHelper.DeleteBOMByDeleteAllBOMItems();
     }
 
     [When(@"the user edits an order")]
