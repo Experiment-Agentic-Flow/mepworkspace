@@ -1,5 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Inject, Input, OnInit } from '@angular/core';
-import { ToolGroup } from '../models/tool-item-group';
+import { MenuItem, ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
 import { ShiftAction } from '../models/shift-action';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -33,6 +37,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   processStatus$: Observable<BooleanObject>;
   dockedState = new SysqueElectricalState();
   selectedCategory: string = '';
+  shouldBeDisable: boolean = false;
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {}
 
   ngOnInit(): void {
@@ -64,6 +69,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
     });
   }
+
   emitRotationValue(value: number, direction: RotationDirection): void {
     this.rotationValue = value;
     this.rotationDirection = direction;
@@ -74,6 +80,9 @@ export class ElectricalToolbeltComponent implements OnInit {
   }
 
   showSysquePopup(event: any) {
+    if (this.isItemDisabled(event.itemData)) {
+      return;
+    }
     if (event.itemData.itemName === GlobalConstants.AddDataParameters) {
       const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
       event.itemData.items.forEach((x: { disabled: boolean }) => (x.disabled = !selectionExist));
@@ -84,5 +93,24 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (event.itemData.items == undefined || event.itemData.items.length == 0) {
       this.facade.sendPopupRoutingAction(event.itemData.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
     }
+  }
+
+  isItemDisabled(item: MenuItem) {
+    let selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
+    let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+  
+    if (['Convert System', 'Place Coupling', 'Apply Equipment Details'].includes(item.itemName)) {
+      let shouldBeDisabled = true;
+  
+      if (selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
+        shouldBeDisabled = false;
+      }
+  
+      this.shouldBeDisable = shouldBeDisabled;
+      item.disabled = shouldBeDisabled;
+      return shouldBeDisabled;
+    }
+  
+    return false;
   }
 }
