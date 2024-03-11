@@ -34,7 +34,8 @@ describe('JobsComponent', () => {
       hasProjectsFeatureOnLC$: EMPTY,
       featureFlagData$: EMPTY,
       featureCreateJobs$: EMPTY,
-      loadAllEstimates: () => {},
+      loadAllEstimates: () => { },
+      selectEstimate: () =>{},
     });
     spyOnAllFunctions(stateService);
 
@@ -221,6 +222,18 @@ describe('JobsComponent', () => {
 
       expect(component.isCopyJobPopUpVisible).toBe(false);
       expect(stateService.loadAllEstimates).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowDblClick', () => {
+    it('it should trigger a selectEstimate action', () => {
+      createComponent();
+      const expectedEstimate = {
+        id: '123587'
+      } as Estimate;
+      component.onRowDblClick(expectedEstimate);
+
+      expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
     });
   });
 });

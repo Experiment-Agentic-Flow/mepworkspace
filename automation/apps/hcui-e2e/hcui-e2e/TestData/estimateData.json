@@ -11,9 +11,7 @@
   // Edit an estimate
   {
     "EstimateName": "Estimate Name Edit",
-    "EstimateId": "Estimate ID",
-    "LaborUnits": "Trimble Labor",
-    "MeasurementUnits": "Metric (centimeters, meters)",
+    "EstimateId": "Estimate New ID",
     "Status": "Won",
     "BidDateTime": ""
   },
@@ -36,13 +34,23 @@
     "Industry": "Electrical",
     "BidDateTime": ""
   },
-  //Create Estimate Based On Existing Estimate
+  //Create Estimate Based On Existing Estimate - Sample Data1
   {
-    "EstimateName": "EstimateBasedOnExisting",
-    "EstimateId": "EstimateBasedOnExisting1",
+    "EstimateName": "EstimateBasedOnExisting1",
+    "EstimateId": "EstimateBasedOnExistingId1",
     "LaborUnits": "Trimble Labor",
     "MeasurementUnits": "Imperial (feet, inches)",
     "Status": "Draft",
+    "Industry": "Electrical",
+    "BidDateTime": ""
+  },
+  //Create Estimate Based On Existing Estimate - Sample Data2
+  {
+    "EstimateName": "EstimateBasedOnExisting2",
+    "EstimateId": "EstimateBasedOnExistingId2",
+    "LaborUnits": "Trimble Labor",
+    "MeasurementUnits": "Metric (centimeters, meters)",
+    "Status": "Won",
     "Industry": "Electrical",
     "BidDateTime": ""
   }

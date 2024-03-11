@@ -14,7 +14,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { ListTreeComponent } from './list-tree.component';
 import { FormsModule } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -40,7 +40,6 @@ describe('ListTreeComponent', () => {
   let mepDialogService: MepDialogService;
 
   const mockCategories = {
-    industry: DiscriminatorIndustry.Electrical,
     rootIdentifier: 'rootIdentifier',
     region: 'region',
   };
@@ -53,7 +52,7 @@ describe('ListTreeComponent', () => {
     assembliesFacade.selectedList$ = new Subject<ContentList>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
     assembliesFacade.expandedListsKeys$ = new Subject<string[]>();
-    assembliesFacade.selectedCategories$ = of(mockCategories);
+    assembliesFacade.selectedCategories$ = new Subject<ListCategories>();
 
     const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key: string, params: any, scope: ProviderScope) {
@@ -465,93 +464,89 @@ describe('ListTreeComponent', () => {
   });
 
   describe('onRowExpanding', () => {
-    // it('should trigger loadLists and addExpandedListKey actions if the expanded list is not a root list', () => {
-    //   const lists = [
-    //     { id: '1', description: 'Electrical', parentId: null },
-    //     { id: '2', description: 'Mechanical', parentId: null },
-    //     { id: '567', description: '123', parentId: '1' },
-    //   ] as ContentList[];
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   jest.spyOn(assembliesFacade, 'addExpandedListKey');
+    it('should trigger loadLists and addExpandedListKey actions', () => {
+      const lists = [
+        { id: '1', description: 'List1', parentId: null },
+        { id: '2', description: 'List2', parentId: null },
+        { id: '567', description: '123', parentId: '1' },
+      ] as ContentList[];
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'addExpandedListKey');
 
-    //   initializeComponent();
+      initializeComponent();
 
-    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(lists);
-    //   const testListStructure = { key: '123' };
+      (assembliesFacade.lists$ as Subject<ContentList[]>).next(lists);
+      const testListStructure = { key: '123' };
+      (assembliesFacade.selectedCategories$ as Subject<ListCategories>).next(mockCategories);
 
-    //   component.onRowExpanding(testListStructure);
+      component.onRowExpanding(testListStructure);
 
-    //   expect(assembliesFacade.addExpandedListKey).toHaveBeenCalledWith('123');
-    // });
-
-    // it('should not trigger loadLists and addExpandedListKey actions if the expanded list is a root list', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   jest.spyOn(assembliesFacade, 'loadLists');
-    //   jest.spyOn(assembliesFacade, 'addExpandedListKey');
-
-    //   const rootLists = [
-    //     { id: '1', description: 'Electrical', parentId: null },
-    //     { id: '2', description: 'Mechanical', parentId: null },
-    //   ] as ContentList[];
-    //   initializeComponent();
-
-    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(rootLists);
-    //   const testListStructure = { key: '1' };
-
-    //   component.onRowExpanding(testListStructure);
-
-    //   //assembliesFacade.loadLists is also called in ngOnInit
-    //   expect(assembliesFacade.loadLists).toHaveBeenCalledTimes(1);
-    //   expect(assembliesFacade.addExpandedListKey).not.toHaveBeenCalled();
-    // });
+      expect(assembliesFacade.addExpandedListKey).toHaveBeenCalledWith(mockCategories, '123');
+    });
   });
 
   describe('onListAdded', () => {
-    // it('should call createList with list name and root value when creating list at root level', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   jest.spyOn(assembliesFacade, 'createList');
+    it('should call createList with list name and root value when creating list at root level', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'createList');
 
-    //   initializeComponent();
-    //   const newListDataMock = {
-    //     topLevelList: true,
-    //     description: 'New',
-    //   };
-    //   component.rootValue = '1';
-    //   component.onListAdded(newListDataMock);
+      initializeComponent();
+      const newListDataMock = {
+        topLevelList: true,
+        listName: 'New',
+      };
+      const expectedList = {
+        id: null,
+        description: newListDataMock.listName,
+        hasChildren: false,
+        parentId: null,
+        isSeeded: false,
+      };
+      (assembliesFacade.selectedCategories$ as Subject<ListCategories>).next(mockCategories);
 
-    //   expect(assembliesFacade.createList).toHaveBeenCalledWith('New', '1');
-    // });
+      component.onListAdded(newListDataMock);
 
-    // it('should call createList with list name and selected list id when creating sublist', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   jest.spyOn(assembliesFacade, 'createList');
+      expect(assembliesFacade.createList).toHaveBeenCalledWith(mockCategories, expectedList);
+    });
 
-    //   initializeComponent();
-    //   const newListDataMock = {
-    //     topLevelList: false,
-    //     description: 'New',
-    //   };
-    //   const selectedListDataMock = {
-    //     id: '123',
-    //     isSeeded: false,
-    //     parentId: '789',
-    //     description: 'List',
-    //     hasChildren: true,
-    //   };
-    //   (assembliesFacade.selectedList$ as Subject<ContentList>).next(selectedListDataMock);
+    it('should call createList with list name and selected list id when creating sublist', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'createList');
 
-    //   component.treeList = <any>{
-    //     instance: <any>{
-    //       isRowExpanded() {
-    //         return true;
-    //       },
-    //     },
-    //   };
+      initializeComponent();
+      const newListDataMock = {
+        topLevelList: false,
+        listName: 'New',
+      };
+      const selectedListDataMock = {
+        id: '123',
+        isSeeded: false,
+        parentId: '789',
+        description: 'List',
+        hasChildren: true,
+      };
+      const expectedList = {
+        id: null,
+        description: newListDataMock.listName,
+        hasChildren: false,
+        parentId: selectedListDataMock.id,
+        isSeeded: false,
+      };
+      (assembliesFacade.selectedList$ as Subject<ContentList>).next(selectedListDataMock);
+      (assembliesFacade.selectedCategories$ as Subject<ListCategories>).next(mockCategories);
 
-    //   component.onListAdded(newListDataMock);
+      component.treeList = <any>{
+        instance: <any>{
+          isRowExpanded() {
+            return true;
+          },
+        },
+      };
 
-    //   expect(assembliesFacade.createList).toHaveBeenCalledWith('New', '123');
-    // });
+      component.onListAdded(newListDataMock);
+
+      expect(assembliesFacade.createList).toHaveBeenCalledWith(mockCategories, expectedList);
+    });
   });
 
   describe('setToolbarItems', () => {
@@ -720,92 +715,44 @@ describe('ListTreeComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('assembliesListsTree.noData', expect.anything(), expect.anything());
     });
 
-    // it(`should call loadLists when selectedRootListId$ emits and no lists are loaded`, () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   jest.spyOn(assembliesFacade, 'loadLists');
+    it(`should call loadLists when selectedCategories$ emits`, () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'loadLists');
 
-    //   initializeComponent();
+      initializeComponent();
 
-    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next([]);
+      (assembliesFacade.selectedCategories$ as Subject<ListCategories>).next(mockCategories);
 
-    //   expect(component.rootValue).toEqual('2');
-    //   expect(assembliesFacade.loadLists).toHaveBeenCalledWith('2');
-    // });
+      expect(assembliesFacade.loadLists).toHaveBeenCalledWith(mockCategories, null);
+      expect(component.categories).toEqual(mockCategories);
+    });
 
-    // it(`should call loadLists when selectedRootListId$ emits and the lists for this selected root list have not been previously loaded`, () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   jest.spyOn(assembliesFacade, 'loadLists');
+    it('should set list tree data source', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const mockLists = [
+        { id: '1', description: 'List1', parentId: null },
+        { id: '12', description: 'List2', parentId: '1' },
+        { id: '123', description: 'List3', parentId: '12' },
+      ] as ContentList[];
+      const expectedListTreeSource = [
+        { id: '1', description: 'List1', parentId: null },
+        { id: '12', description: 'List2', parentId: '1' },
+        { id: '123', description: 'List3', parentId: '12' },
+      ] as ContentList[];
 
-    //   initializeComponent();
+      initializeComponent();
+      (assembliesFacade.lists$ as Subject<ContentList[]>).next(mockLists);
 
-    //   const lists = [
-    //     { id: '1', description: 'electrical', industry: 'customer/assemblies' },
-    //     { id: '2', description: 'mechanical', industry: 'customer/assemblies' },
-    //     { id: '3', description: 'hvac', industry: 'customer/assemblies' },
-    //   ] as ContentList[];
-
-    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(lists);
-
-
-    //   expect(component.rootValue).toEqual('2');
-    //   expect(assembliesFacade.loadLists).toHaveBeenCalledWith('2');
-    // });
-
-    // it(`should not call loadLists when selectedRootListId$ emits and the lists for this selected root list have been previously loaded`, () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   initializeComponent();
-    //   const lists = [{ id: '3', description: 'list', parentId: '2' }] as ContentList[];
-
-    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(lists);
-
-    //   jest.spyOn(assembliesFacade, 'loadLists');
-
-    //   expect(component.rootValue).toEqual('2');
-    //   expect(assembliesFacade.loadLists).not.toHaveBeenCalled();
-    // });
-
-    // it(`should NOT call loadLists when rootValue is set`, () => {
-    //   const mockLists = [
-    //     { id: '1', description: 'electrical', industry: 'customer/assemblies' },
-    //     { id: '2', description: 'mechanical', industry: 'customer/assemblies' },
-    //     { id: '3', description: 'hvac', industry: 'customer/assemblies' },
-    //   ] as ContentList[];
-
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   jest.spyOn(assembliesFacade, 'loadLists');
-
-    //   initializeComponent();
-    //   component.rootValue = '1';
-    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(mockLists);
-
-    //   expect(assembliesFacade.loadLists).not.toHaveBeenCalled();
-    // });
-
-    // it('should set list tree data source', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const mockLists = [
-    //     { id: '1', description: 'List1', parentId: null },
-    //     { id: '12', description: 'List2', parentId: '1' },
-    //     { id: '123', description: 'List3', parentId: '12' },
-    //   ] as ContentList[];
-    //   const expectedListTreeSource = [
-    //     { id: '12', description: 'List2', parentId: '1' },
-    //     { id: '123', description: 'List3', parentId: '12' },
-    //   ] as ContentList[];
-
-    //   initializeComponent();
-    //   (assembliesFacade.lists$ as Subject<ContentList[]>).next(mockLists);
-
-    //   expect(component.assembliesListsDataSource).toBeDefined();
-    //   expect(component.assembliesListsDataSource).not.toBeNull();
-    //   expect((component.assembliesListsDataSource as DataSource).store().key()).toEqual('id');
-    //   const items = [];
-    //   (component.assembliesListsDataSource as DataSource)
-    //     .store()
-    //     .load()
-    //     .then((rows) => items.push(...(rows as ContentList[])));
-    //   expect(items).toEqual(expectedListTreeSource);
-    // });
+      expect(component.assembliesListsDataSource).toBeDefined();
+      expect(component.assembliesListsDataSource).not.toBeNull();
+      expect((component.assembliesListsDataSource as DataSource).store().key()).toEqual('id');
+      const items = [];
+      (component.assembliesListsDataSource as DataSource)
+        .store()
+        .load()
+        .then((rows) => items.push(...(rows as ContentList[])));
+      expect(items).toEqual(expectedListTreeSource);
+    });
 
     [{ id: '1', description: 'List1', parentId: 'pId' } as ContentList, null, undefined].forEach((testData) => {
       it('should set selectedList if selectedList$ emits with null value', () => {
@@ -1070,12 +1017,16 @@ describe('ListTreeComponent', () => {
       const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const assemblyItem = { id: '12323' } as Assembly;
       const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 1, toIndex: 0 };
+      const expectedMoveRequest = {
+        description: undefined,
+        listId: 'destinationList'
+      };
 
       jest.spyOn(assembliesFacade, 'moveAssembly');
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenNthCalledWith(1, '12323', 'destinationList');
+      expect(assembliesFacade.moveAssembly).toHaveBeenNthCalledWith(1, '12323', expectedMoveRequest);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1142,7 +1093,7 @@ describe('ListTreeComponent', () => {
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
       const componentStub = {
         getVisibleRows() {
-          return [{ data: { id: 'parentListId' } }];
+          return [{ data: { id: 'parentListId' } }, { data: { id: 'listId', parentId: 'parentListId' } }];
         },
       };
       jest.spyOn(componentStub, 'getVisibleRows');
@@ -1153,6 +1104,7 @@ describe('ListTreeComponent', () => {
           id: 'listId',
           parentId: 'parentListId',
         },
+        toIndex: 1,
         toComponent: componentStub,
       };
 
@@ -1164,7 +1116,6 @@ describe('ListTreeComponent', () => {
     it('should allow to drag a list on top of all lists in the tree, to index 0', () => {
       initializeComponent();
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
-      component.rootValue = 'rootId';
       component.categories = mockCategories;
       component.treeList = {
         instance: {
@@ -1200,7 +1151,6 @@ describe('ListTreeComponent', () => {
     it('should allow to drag a list to the bottom line, move it on root level', () => {
       initializeComponent();
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
-      component.rootValue = 'rootId';
       component.categories = mockCategories;
       component.treeList = {
         instance: {
@@ -1209,7 +1159,7 @@ describe('ListTreeComponent', () => {
       } as any;
       const componentStub = {
         getVisibleRows() {
-          return [{ data: { id: 'parentListId', parentId: 'rootId' } }];
+          return [{ data: { id: 'parentListId', parentId: null } }];
         },
       };
       const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
@@ -1229,7 +1179,7 @@ describe('ListTreeComponent', () => {
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, mockCategories, 'listId', 'rootId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, mockCategories, 'listId', null);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -1237,7 +1187,6 @@ describe('ListTreeComponent', () => {
       initializeComponent();
 
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
-      component.rootValue = 'rootId';
       component.categories = mockCategories;
       component.treeList = {
         instance: {
@@ -1246,7 +1195,7 @@ describe('ListTreeComponent', () => {
       } as any;
       const componentStub = {
         getVisibleRows() {
-          return [{ data: { id: 'id', parentId: 'rootId' } }];
+          return [{ data: { id: 'id', parentId: null } }];
         },
       };
       const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
@@ -1263,17 +1212,17 @@ describe('ListTreeComponent', () => {
       };
 
       jest.spyOn(assembliesFacade, 'moveList');
+      (assembliesFacade.selectedCategories$ as Subject<ListCategories>).next(mockCategories);
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, mockCategories, 'listId', 'rootId');
+      expect(assembliesFacade.moveList).toHaveBeenNthCalledWith(1, mockCategories, 'listId', null);
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should allow to drag a list in between 2 sublists, move it into the parent of the sublists', () => {
       initializeComponent();
       component.onDragEnd({ cancel: false, itemData: { id: 'listId' } as ContentList });
-      component.rootValue = 'rootId';
       component.categories = mockCategories;
       component.treeList = {
         instance: {

@@ -1,33 +1,29 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject, delay, of, throwError } from 'rxjs';
-import { cold, hot } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
-import { ContentListManagementEffects } from './content-list-management.effects';
-import { ContentListManagementService } from '../services/content-list-management.service';
-import * as contentListManagementActions from './content-list-management.actions';
-import * as contentListSelectors from './content-list-management.selectors';
 import {
-  CONTENT_LIST_ITEM_RESOLVER,
   ContentList,
   ContentListItem,
   ResolvedListItem,
-  UpdateListResponse,
+  UpdateListResponse
 } from '@hcworkspace/shared/content/list-management/model';
-import { ScopeService } from '../services/scope.service';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { cold, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { ReplaySubject, Subject, delay, of, throwError } from 'rxjs';
+import { ContentListManagementService } from '../services/content-list-management.service';
+import { ListItemResolverProvider } from '../services/list-item-resolver-provider.service';
+import * as contentListManagementActions from './content-list-management.actions';
+import { ContentListManagementEffects } from './content-list-management.effects';
+import * as contentListSelectors from './content-list-management.selectors';
 
 describe('ContentListManagementEffects', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    const resolverMock = { scope: '', resolveItem: () => of() };
-    const scopeService = MockService(ScopeService, {
-      get scope() {
-        return '';
-      },
+    const resolverProviderMock = MockService(ListItemResolverProvider, {
+      getCurrentResolver: () => ({ scope: '', resolveSearchItem: () => of() })
     });
 
     TestBed.configureTestingModule({
@@ -35,9 +31,8 @@ describe('ContentListManagementEffects', () => {
         ContentListManagementEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: ScopeService, useFactory: () => scopeService },
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
-        { provide: CONTENT_LIST_ITEM_RESOLVER, useFactory: () => [resolverMock] },
+        { provide: ListItemResolverProvider, useFactory: () => resolverProviderMock },
       ],
     });
   });
@@ -51,7 +46,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(contentListSelectors.ContentListQuery.getContentListTreeStatesByCategory, {});
       const listsResponse = [
         {
           id: '1234',
@@ -86,7 +81,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {
+      store.overrideSelector(contentListSelectors.ContentListQuery.getContentListTreeStatesByCategory, {
         'Favorites,Electrical': { selectedListId: '1234', expandedListIds: ['2345'] },
       } as any);
       const listsResponse = [
@@ -136,7 +131,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getContentListTreeStatesByCategory, {});
+      store.overrideSelector(contentListSelectors.ContentListQuery.getContentListTreeStatesByCategory, {});
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -162,7 +157,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -199,7 +194,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -224,7 +219,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -297,7 +292,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -444,7 +439,9 @@ describe('ContentListManagementEffects', () => {
     it('should dispatch an action to cancel the lists loading when the listMoved action is not finished', fakeAsync(() => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
-      jest.spyOn(serviceStub, 'moveList').mockReturnValue(of(true).pipe(delay(100)));
+      const responseSubject = new Subject<void>();
+      jest.spyOn(serviceStub, 'moveList').mockReturnValue(responseSubject.asObservable().pipe(delay(100)));
+      responseSubject.next();
 
       const emits = [];
       subject.listMoved$.subscribe((action) => emits.push(action));
@@ -530,7 +527,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -565,7 +562,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -600,7 +597,7 @@ describe('ContentListManagementEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getCategories, [
+      store.overrideSelector(contentListSelectors.ContentListQuery.getCategories, [
         'Favorites',
         'Electrical',
       ]);
@@ -625,14 +622,10 @@ describe('ContentListManagementEffects', () => {
 
   describe('resolveListItem', () => {
     it('should dispatch a success action with the resolved list item when resolved successfully', () => {
-      const SCOPE_KEY = 'A';
-      const resolver = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
       const resolvedItem = { description: 'description' } as any;
-      jest.spyOn(resolver, 'resolveItem').mockReturnValue(of(resolvedItem));
-      TestBed.overrideProvider(CONTENT_LIST_ITEM_RESOLVER, { useFactory: () => [resolver] });
-
-      const scopeService = TestBed.inject(ScopeService);
-      jest.spyOn(scopeService, 'scope', 'get').mockReturnValue(SCOPE_KEY);
+      const resolverProvider = TestBed.inject(ListItemResolverProvider);
+      const resolverMock = { scope: '', resolveSearchItem: jest.fn(() => of(resolvedItem)) };
+      jest.spyOn(resolverProvider, 'getCurrentResolver').mockReturnValue(resolverMock);
       const subject = TestBed.inject(ContentListManagementEffects);
 
       // Act
@@ -651,17 +644,14 @@ describe('ContentListManagementEffects', () => {
           }),
         })
       );
-      expect(resolver.resolveItem).toHaveBeenCalledWith('provider', 'item-id');
+      expect(resolverMock.resolveSearchItem).toHaveBeenCalledWith('provider', 'item-id');
     });
 
     it('should dispatch a failure action when an error occurred while resolving the item', () => {
-      const SCOPE_KEY = 'A';
-      const resolverA = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
-      jest.spyOn(resolverA, 'resolveItem').mockImplementation(() => throwError(() => new Error('error resolving')));
-      TestBed.overrideProvider(CONTENT_LIST_ITEM_RESOLVER, { useFactory: () => [resolverA] });
+      const resolverProvider = TestBed.inject(ListItemResolverProvider);
+      const resolverMock = { scope: '', resolveSearchItem: jest.fn(() => throwError(() => new Error('error resolving'))) };
+      jest.spyOn(resolverProvider, 'getCurrentResolver').mockReturnValue(resolverMock);
 
-      const scopeService = TestBed.inject(ScopeService);
-      jest.spyOn(scopeService, 'scope', 'get').mockReturnValue(SCOPE_KEY);
       const subject = TestBed.inject(ContentListManagementEffects);
 
       // Act
@@ -681,13 +671,10 @@ describe('ContentListManagementEffects', () => {
     });
 
     it('should dispatch a failure action when no item was resolved', () => {
-      const SCOPE_KEY = 'A';
-      const resolverA = { scope: SCOPE_KEY, resolveItem: (provider, itemId) => of({}) };
-      jest.spyOn(resolverA, 'resolveItem').mockImplementation(() => of(null));
-      TestBed.overrideProvider(CONTENT_LIST_ITEM_RESOLVER, { useFactory: () => [resolverA] });
+      const resolverProvider = TestBed.inject(ListItemResolverProvider);
+      const resolverMock = { scope: '', resolveSearchItem: jest.fn(() => of(null)) };
+      jest.spyOn(resolverProvider, 'getCurrentResolver').mockReturnValue(resolverMock);
 
-      const scopeService = TestBed.inject(ScopeService);
-      jest.spyOn(scopeService, 'scope', 'get').mockReturnValue(SCOPE_KEY);
       const subject = TestBed.inject(ContentListManagementEffects);
 
       // Act
@@ -705,25 +692,6 @@ describe('ContentListManagementEffects', () => {
         })
       );
     });
-
-    it('should dispatch a failure action when no resolver was found', () => {
-      const scopeService = TestBed.inject(ScopeService);
-      jest.spyOn(scopeService, 'scope', 'get').mockReturnValue('-');
-      const subject = TestBed.inject(ContentListManagementEffects);
-
-      // Act
-      actions$ = hot('-a', {
-        a: contentListManagementActions.itemSelectedToAdd({
-          itemProvider: 'provider',
-          itemId: 'item-id',
-        }),
-      }) as any;
-
-      // Assert
-      expect(subject.resolveListItem$).toBeObservable(
-        hot('-(a|)', { a: contentListManagementActions.itemResolveFailure() })
-      );
-    });
   });
 
   describe('addItemToList', () => {
@@ -731,7 +699,6 @@ describe('ContentListManagementEffects', () => {
       const resolvedItem: ResolvedListItem = {
         description: 'description',
         source: 'source',
-        sourceName: 'source-name',
         sourceIdentifier: 'identifier',
         itemProps: { propA: 'prop-a' },
       };
@@ -742,7 +709,7 @@ describe('ContentListManagementEffects', () => {
       };
 
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getSelectedList, { id: 'list-id' } as any);
+      store.overrideSelector(contentListSelectors.ContentListQuery.getSelectedList, { id: 'list-id' } as any);
 
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'addItemToList').mockReturnValue(of(addedItem));
@@ -767,7 +734,7 @@ describe('ContentListManagementEffects', () => {
         .mockImplementation(() => throwError(() => new Error('error adding')));
 
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(contentListSelectors.contentListManagementQuery.getSelectedList, { id: 'list-id' } as any);
+      store.overrideSelector(contentListSelectors.ContentListQuery.getSelectedList, { id: 'list-id' } as any);
 
       const subject = TestBed.inject(ContentListManagementEffects);
 

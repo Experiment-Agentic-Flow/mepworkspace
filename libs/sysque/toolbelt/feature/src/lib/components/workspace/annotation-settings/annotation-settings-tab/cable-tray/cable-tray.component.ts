@@ -27,36 +27,56 @@ export class CableTrayComponent implements OnInit {
   ngOnInit(): void {
     //retrieve data from xml file
     this.cableTrayItemsFromXml = this.annotationSettingsFacade.getCableTrayDataFromXml();
-    console.log('Cable Tray Items', this.cableTrayItemsFromXml);
 
+    const data: Annotation[] = [
+      this.getSizeDataToLoad(),
+      this.getElevationDataToLoad(),
+      this.getItemNumberDataToLoad(),
+      this.getSpoolDataToLoad(),
+    ];
+
+    //load data for each tag
+    this.loadData(data);
+  }
+
+  getSizeDataToLoad(): Annotation {
     //retrieve data selections from local storage
     const cableTraySizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
-    const cableTrayElevationDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME);
-    const cableTrayItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
-    const cableTraySpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
-
     //get data to load for each tag based on the selection
     const sizeDataToLoad = cableTraySizeDataSelection === null ?
       this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME) :
       cableTraySizeDataSelection;
+    return sizeDataToLoad;
+  }
 
+  getElevationDataToLoad(): Annotation {
+    //retrieve data selections from local storage
+    const cableTrayElevationDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME);
+    //get data to load for each tag based on the selection
     const elevationDataToLoad = cableTrayElevationDataSelection === null ?
       this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME) :
       cableTrayElevationDataSelection;
+    return elevationDataToLoad;
+  }
 
+  getItemNumberDataToLoad(): Annotation {
+    //retrieve data selections from local storage
+    const cableTrayItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
+    //get data to load for each tag based on the selection
     const itemNumberDataToLoad = cableTrayItemNumberDataSelection === null ?
       this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) :
       cableTrayItemNumberDataSelection;
+    return itemNumberDataToLoad;
+  }
 
+  getSpoolDataToLoad(): Annotation {
+    //retrieve data selections from local storage
+    const cableTraySpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
+    //get data to load for each tag based on the selection
     const spoolDataToLoad = cableTraySpoolDataSelection === null ?
       this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME) :
       cableTraySpoolDataSelection;
-
-    const data = [sizeDataToLoad, elevationDataToLoad, itemNumberDataToLoad, spoolDataToLoad];
-
-    //load data for each tag
-    this.loadData(data);
-
+    return spoolDataToLoad;
   }
 
   loadData(data: Annotation[]) {
@@ -96,33 +116,45 @@ export class CableTrayComponent implements OnInit {
 
     //save the state of the tags in the local storage
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE, this.tagsState);
+
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, this.tagsState, data);
   }
 
   onSwitchClicked(item: SysqueOptionLineVM) {
+    const data: Annotation[] = [
+      this.getSizeDataToLoad(),
+      this.getElevationDataToLoad(),
+      this.getItemNumberDataToLoad(),
+      this.getSpoolDataToLoad(),
+    ];
     switch (item.title) {
       case GlobalConstants.SIZE_TAG_NAME:
         this.tagsState.sizeTag = !item.enabled;
         //set Active state for the selected tag in the local storage
         this.annotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName(GlobalConstants.CABLE_TRAY_TAB_NAME,
           item.title, this.tagsState.sizeTag ? GlobalConstants.TRUE : GlobalConstants.FALSE);
+        this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, this.tagsState, data);
         break;
       case GlobalConstants.ELEVATION_TAG_NAME:
         this.tagsState.elevationTag = !item.enabled;
         //set Active state for the selected tag in the local storage
         this.annotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName(GlobalConstants.CABLE_TRAY_TAB_NAME,
           item.title, this.tagsState.elevationTag ? GlobalConstants.TRUE : GlobalConstants.FALSE);
+        this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, this.tagsState, data);
         break;
       case GlobalConstants.ITEM_NUMBER_TAG_NAME:
         this.tagsState.itemNumberTag = !item.enabled;
         //set Active state for the selected tag in the local storage
         this.annotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName(GlobalConstants.CABLE_TRAY_TAB_NAME,
           item.title, this.tagsState.itemNumberTag ? GlobalConstants.TRUE : GlobalConstants.FALSE);
+        this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, this.tagsState, data);
         break;
       case GlobalConstants.SPOOL_TAG_NAME:
         this.tagsState.spoolTag = !item.enabled;
         //set Active state for the selected tag in the local storage
         this.annotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName(GlobalConstants.CABLE_TRAY_TAB_NAME,
           item.title, this.tagsState.spoolTag ? GlobalConstants.TRUE : GlobalConstants.FALSE);
+        this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, this.tagsState, data);
         break;
       default:
         break;
@@ -132,5 +164,4 @@ export class CableTrayComponent implements OnInit {
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE, this.tagsState);
   }
 
-  imageUrl = 'assets/img/TwoPointSaddleHandBend.png';
 }

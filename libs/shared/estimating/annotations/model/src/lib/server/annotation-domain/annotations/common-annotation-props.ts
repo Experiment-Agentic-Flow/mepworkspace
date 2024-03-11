@@ -14,6 +14,8 @@ export type CommonAnnotationProps = {
   originY: string;
   width?: number;
   height?: number;
+  scaleX?: number,
+  scaleY?: number,
   angle?: number;
   /** stroke color */
   baseStroke?: string;
@@ -33,7 +35,10 @@ export type CommonAnnotationProps = {
   hidden: boolean;
   /** @remark `undefined` also means it is is not isometric */
   isIsometric?: boolean;
+  version: number;
 };
+
+export const LATEST_ANNOTATION_VERSION = 1;
 
 export type CommonCircleAnnotationProps = CommonAnnotationProps & {
   type: AnnotationType.circle;

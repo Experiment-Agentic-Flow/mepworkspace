@@ -15,6 +15,7 @@
     "systems": "Systems",
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
+    "disabledLaborUnitsTooltip": "Labor Units for an estimate cannot currently be changed",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labor units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labor units due to expired MCAA token. Click",
@@ -36,7 +37,7 @@
     "laborUnitNames": {
       "mcaaLabor": "MCAA Labor",
       "trimbleLabor": "Trimble Labor",
-      "necaNormal": "NECA Normal",      
+      "necaNormal": "NECA Normal",
       "necaDifficult": "NECA Difficult",
       "necaVeryDifficult": "NECA Very Difficult"
     },
@@ -110,5 +111,5 @@
   "requiredProject": "Project is required",
   "createNewProject": "Create New Project",
   "allEstimates": "All Estimates",
-  "projectWithoutAccess":"Project without access"
+  "notInvitedToProject":"Not Invited to Project"
 }

@@ -8,7 +8,7 @@ import { GlobalConstants } from "../constants/global-constants";
 export class AnnotationSettingsInfo {
     textId!: string;
     discardButtonName!: string;
-    applyButtonName!: string;
+    saveButtonName!: string;
     applyToSelectionButtonName!: string;
 }
 
@@ -41,10 +41,12 @@ export class Annotation {
             case GlobalConstants.SIZE_ANNOTATION_NAME:
                 this.annotationName = GlobalConstants.SIZE_ANNOTATION_NAME;
                 this.annotationID = '1';
+                this.option = 'Direction';
                 break;
             case GlobalConstants.ELEVATION_ANNOTATION_NAME:
                 this.annotationName = GlobalConstants.ELEVATION_ANNOTATION_NAME;
                 this.annotationID = '2';
+                this.option = 'Direction';
                 break;
             case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
                 this.annotationName = GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME;
@@ -53,20 +55,20 @@ export class Annotation {
             case GlobalConstants.SPOOL_ANNOTATION_NAME:
                 this.annotationName = GlobalConstants.SPOOL_ANNOTATION_NAME;
                 this.annotationID = '4';
+                this.option = 'One Item';
                 break;
             default:
                 this.annotationName = '';
                 break;
         }
         this.active = '';
-        this.option = '';
-        this.location = '';
-        this.xOffset = '';
-        this.yOffset = '';
+        this.location = 'Above';
+        this.xOffset = '0';
+        this.yOffset = '0';
         this.tagPath = '';
-        this.showLeader = '';
-        this.horizontal = '';
-        this.showBorder = '';
+        this.showLeader = 'False';
+        this.horizontal = 'False';
+        this.showBorder = 'False';
         this.fittingTagPath = '';
         this.ignoreLength = '';
     }
@@ -77,4 +79,34 @@ export class TagsState {
     elevationTag: boolean = false;
     itemNumberTag: boolean = false;
     spoolTag: boolean = false;
+}
+
+export enum DisplayUnit {
+    Metric = 0,
+    Imperial = 1
+}
+
+export class CurrentSelectionResult {
+    validForConduit: boolean = false;
+    validForCableTray: boolean = false;
+}
+
+export enum AnnotationSettingsTabType
+{
+    CableTray = 0,
+    Conduit = 1
+}
+
+export class AnnotationSettingsTagTextLabel{
+    labelName!: string;
+    xLocation : number = 0;
+    yLocation : number = 0;
+    angle : number = 0;
+
+    constructor(labelName: string, xLocation: number, yLocation: number, angle: number){
+        this.labelName = labelName;
+        this.xLocation = xLocation;
+        this.yLocation = yLocation;
+        this.angle = angle;
+    }
 }

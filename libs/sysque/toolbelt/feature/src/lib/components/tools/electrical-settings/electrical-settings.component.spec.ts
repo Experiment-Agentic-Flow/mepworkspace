@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalSettingsComponent } from './electrical-settings.component';
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
@@ -143,20 +147,36 @@ describe('ElectricalSettingsComponent', () => {
     expect(component.isNominalSize).toBe(false);
   });
 
-  it('should set fittingRotation to the value of the event target', () => {
-    const mockEvent = { target: { value: '90' } } as unknown as Event;
+  it('should set fittingRotation with 4 decimals of the event target value', () => {
+    const mockEvent = { target: { value: '9.4432' } } as unknown as Event;
 
     component.onFittingRotationChange(mockEvent);
 
-    expect(component.fittingRotation).toBe('90');
+    expect(component.fittingRotation).toBe('9.4432');
   });
 
-  it('should set connectSize to the value of the event target', () => {
-    const mockEvent = { target: { value: '80' } } as unknown as Event;
+  it('should set fittingRotation null if the event target value has more than 4 decimals', () => {
+    const mockEvent = { target: { value: '9.44324' } } as unknown as Event;
+
+    component.onFittingRotationChange(mockEvent);
+
+    expect(component.fittingRotation).toBeNull();
+  });
+
+  it('should set connectSize with 4 decimals of the event target value', () => {
+    const mockEvent = { target: { value: '8.4432' } } as unknown as Event;
 
     component.onConnectSizeChange(mockEvent);
 
-    expect(component.connectSize).toBe('80');
+    expect(component.connectSize).toBe('8.4432');
+  });
+
+  it('should set connectSize null if the event target value has more than 4 decimals', () => {
+    const mockEvent = { target: { value: '8.44324' } } as unknown as Event;
+
+    component.onConnectSizeChange(mockEvent);
+
+    expect(component.connectSize).toBeNull();
   });
 
   it('should set imageDescriptionChanged to the value of the event', () => {
@@ -342,6 +362,7 @@ describe('ElectricalSettingsComponent', () => {
       expect(item.key1).toBe('');
       expect(item.key2).toBe('');
     });
+    expect(component.isApplyButtonClicked).toBe(false);
     expect(component.isRevertButtonClicked).toBe(true);
   });
 

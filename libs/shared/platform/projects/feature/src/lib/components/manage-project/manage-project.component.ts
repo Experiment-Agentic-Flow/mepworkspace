@@ -352,7 +352,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private updateProject(addressUuid: string = null) {
     const config: SaveProjectConfig = {
-      project: this.manageProjectService.getProjectFromForm(null, this.projectForm, addressUuid),
+      project: this.manageProjectService.getProjectFromForm(
+        this.selectedProject.license?.id || null,
+        this.projectForm,
+        addressUuid
+      ),
       usersToAdd: this.getUsersToAdd(false),
       usersToRemove: this.getUsersToRemove(),
       currentUserRole: this.selectedProject.currentUserRole,

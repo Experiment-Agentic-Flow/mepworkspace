@@ -73,13 +73,6 @@ export const environment: IEnvironment = {
   get authorizationURI() {
     return 'https://dev-services.trimbleplatform.ninja/authorizations';
   },
-  get azureSignalRConnectionInfoURI() {
-    return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
-  },
-  get closeoutURI() {
-    return 'https://dev-services.trimbleplatform.ninja/closeouts';
-    //return "http://localhost:50011/closeouts";
-  },
   get connectEcomURI() {
     return 'https://ecom.stage.connect.trimble.com/v1/';
   },
@@ -93,41 +86,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/consumer';
     //return 'http://localhost:50012/estimates/consumer';
   },
-  get distributorURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor';
-    //return 'https://localhost:10025/distributor';
-  },
-  get relationshipManagerURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager';
-    // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager';
-  },
-  get contractorIntegrationURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
-    // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
-  },
-  get drawingConvertServerlessURI() {
-    return 'https://dev-mepplatform.azure-api.net/conversionserverless';
-  },
-  get trimbleConversionURI() {
-    // return 'http://localhost:47162';
-    return 'https://dev-services.trimbleplatform.ninja/conversion';
-  },
-  get trimbleNotificationsURI() {
-    // return 'http://localhost:57009/signalr';
-    return 'https://dev-services.trimbleplatform.ninja/signalr';
-  },
-  get drawingsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/drawings';
-    //return "http://localhost:29791/drawings";
-  },
-  get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata';
-    //return 'https://localhost:50013/estimatedata';
-  },
-  get estimateDataURIV2() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
-    //return 'https://localhost:50013/estimatedata/v2/estimate';
-  },
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
@@ -139,9 +97,6 @@ export const environment: IEnvironment = {
   get extendedProjectsURI() {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
-  },
-  get profilesURI() {
-    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles';
   },
   get favoriteURI() {
     return 'https://dev-services.trimbleplatform.ninja/inventories/favorite';

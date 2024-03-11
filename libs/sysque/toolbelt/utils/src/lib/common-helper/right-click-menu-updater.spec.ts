@@ -18,7 +18,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -48,7 +48,10 @@ describe('MenuUpdater', () => {
       isEditViewSettings: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -71,7 +74,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -99,7 +102,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -126,7 +132,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       connectors: '',
@@ -152,7 +158,10 @@ describe('MenuUpdater', () => {
       rodDiameter: '',
       noOverride: false,
       isEditViewSettings: false,
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -171,7 +180,7 @@ describe('MenuUpdater', () => {
       itemType: "AddDefaultItem",
       isSysQueConnectOn: false,
       shape: "Conduit",
-      isEnabled: false,
+      isDisabled: false,
       isEditViewSettings: false,
       fittingType: "MultiPort",
       bendType: '',
@@ -205,7 +214,10 @@ describe('MenuUpdater', () => {
       rodDiameter: '',
       noOverride: false,
       isHanger: '',
-      offSetType: ''
+      offSetType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -226,7 +238,7 @@ describe('MenuUpdater', () => {
       isSysQueConnectOn: false,
       shape: "Assemblies",
       isHanger: 'true',
-      isEnabled: false,
+      isDisabled: false,
       isEditViewSettings: false,
       description: '',
       id: '',
@@ -259,7 +271,10 @@ describe('MenuUpdater', () => {
       rodDiameter: '',
       noOverride: false,
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -284,7 +299,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -312,7 +327,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: '',
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable');
 
@@ -337,7 +355,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -365,7 +383,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -389,7 +410,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -417,7 +438,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -443,7 +467,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: 'Conduit',
@@ -471,7 +495,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'offSetType',
-      bendType: 'bendType'
+      bendType: 'bendType',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -499,7 +526,7 @@ describe('MenuUpdater', () => {
       isDefault: true,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: 'Conduit',
@@ -527,7 +554,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'offSetType',
-      bendType: 'bendType'
+      bendType: 'bendType',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -555,7 +585,7 @@ describe('MenuUpdater', () => {
       isDefault: true,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: 'LadderCableTrayTee',
@@ -583,7 +613,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'saddle',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings');
 
@@ -609,7 +642,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: '',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -637,7 +670,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -661,7 +697,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: '',
@@ -689,7 +725,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: '',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -714,7 +753,7 @@ describe('MenuUpdater', () => {
       isDefault: false,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: 'Conduit',
@@ -742,7 +781,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'offSetType',
-      bendType: 'bendType'
+      bendType: 'bendType',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -769,7 +811,7 @@ describe('MenuUpdater', () => {
       isDefault: true,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: 'Conduit',
@@ -797,7 +839,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'offSetType',
-      bendType: 'bendType'
+      bendType: 'bendType',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 
@@ -824,7 +869,7 @@ describe('MenuUpdater', () => {
       isDefault: true,
       displayPosition: '',
       image: 'image',
-      isEnabled: false,
+      isDisabled: false,
       tooltipItems: [],
       name: '',
       fittingType: 'LadderCableTrayTee',
@@ -852,7 +897,10 @@ describe('MenuUpdater', () => {
       noOverride: false,
       isHanger: '',
       offSetType: 'saddle',
-      bendType: ''
+      bendType: '',
+      specId: '',
+      defaultFor: '',
+      position: ''
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode');
 

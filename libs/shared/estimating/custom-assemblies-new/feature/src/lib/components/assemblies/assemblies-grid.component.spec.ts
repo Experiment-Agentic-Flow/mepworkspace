@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { Assembly } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -15,7 +15,7 @@ import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -118,111 +118,88 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    // it('should set hasNoLists on true if there are no lists in the tree', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const lists = [];
-    //   assembliesFacade.lists$ = of(lists);
-    //   initializeComponent();
+    it('should set hasNoLists on true if there are no lists in the tree', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const lists = [];
+      assembliesFacade.lists$ = of(lists);
+      initializeComponent();
 
-    //   expect(component.hasNoLists).toEqual(true);
-    // });
+      expect(component.hasNoLists).toEqual(true);
+    });
 
-    // it('should set hasNoLists on true if there are lists in the tree, but they have a different parentId then the selectedRootListId', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const lists = [
-    //     {
-    //       id: '1',
-    //       industry: 'industry1',
-    //       parentId: 'id1',
-    //       description: 'List1',
-    //       hasChildren: true,
-    //     },
-    //     {
-    //       id: '2',
-    //       industry: 'industry2',
-    //       parentId: 'id2',
-    //       description: 'List2',
-    //       hasChildren: true,
+    it('should set hasNoLists on false if there are lists in the tree', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const lists = [
+        {
+          id: '1',
+          parentId: 'id1',
+          description: 'List1',
+          hasChildren: true,
+          isSeeded: false,
+        },
+        {
+          id: '2',
+          parentId: 'id2',
+          description: 'List2',
+          hasChildren: true,
+          isSeeded: false,
+        },
+      ];
+      assembliesFacade.lists$ = of(lists);
+      initializeComponent();
 
-    //     },
-    //   ];
-    //   assembliesFacade.lists$ = of(lists);
-    //   initializeComponent();
+      expect(component.hasNoLists).toEqual(false);
+    });
 
-    //   expect(component.hasNoLists).toEqual(true);
-    // });
+    it('should select the assembly in the grid corresponding to the selectedAssembly in state', fakeAsync(() => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const assembly: Assembly = {
+        id: '123',
+        created: null,
+        modified: null,
+        description: 'name',
+      };
+      const assemblies = [
+        assembly, 
+        {
+          id: '123',
+          created: new Date('2024-12-12'),
+          modified: new Date('2024-12-12'),
+          description: 'name',
+        },
+        {
+          id: '123',
+          created: new Date('2024-10-12'),
+          modified: new Date('2024-10-12'),
+          description: 'name',
+        }
+      ]
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblies$ = of(assemblies);
+      initializeComponent();
 
-    // it('should set hasNoLists on true if the list has the parentId equal to null', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const lists = [
-    //     {
-    //       id: '1',
-    //       industry: 'industry1',
-    //       parentId: null,
-    //       description: 'List1',
-    //       hasChildren: true,
-    //     },
-    //   ];
-    //   assembliesFacade.lists$ = of(lists);
-    //   initializeComponent();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const selectRowsSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
 
-    //   expect(component.hasNoLists).toEqual(true);
-    // });
-
-    //  it('should set hasNoLists on false if there are lists in the tree with same parentId as selectedRootListId ', () => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const lists = [
-    //     {
-    //       id: '1',
-    //       industry: 'industry1',
-    //       parentId: 'rootId',
-    //       description: 'List1',
-    //       hasChildren: true,
-    //     },
-    //   ];
-    //   assembliesFacade.lists$ = of(lists);
-
-    //   initializeComponent();
-
-    //   expect(component.hasNoLists).toEqual(false);
-    // });
-
-    // it('should select the assembly in the grid corresponding to the selectedAssembly in state', fakeAsync(() => {
-    //   const assembliesFacade = TestBed.inject(AssembliesFacade);
-    //   const assembly: Assembly = {
-    //     id: '123',
-    //     path: '',
-    //     createdDate: null,
-    //     modifiedDate: null,
-    //     assetName: 'name',
-    //   };
-    //   assembliesFacade.selectedAssembly$ = of(assembly);
-    //   assembliesFacade.assemblies$ = of([assembly]);
-    //   initializeComponent();
-
-    //   component.mepGrid = {
-    //     dxGrid: {
-    //       instance: {
-    //         selectRows: () => {},
-    //       },
-    //     },
-    //   } as any;
-    //   const selectRowsSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
-
-    //   component.ngOnInit();
-    //   tick(500);
-    //   expect(component.gridOptions.selectedRowKeys).toEqual([assembly.id]);
-    //   expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
-    // }));
+      component.ngOnInit();
+      tick(500);
+      expect(component.gridOptions.selectedRowKeys).toEqual([assembly.id]);
+      expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
+    }));
 
     it('should set selectedRowKeys empty and selectAssembly to null when data is loaded and selectedAssembly does not exist', () => {
       const assembly = {
         id: '123',
-        path: '',
         assemblyDescription: 'assemblyDescription',
-        createdDate: null,
-        modifiedDate: null,
-        assetName: 'name',
+        created: null,
+        modified: null,
+        description: 'name',
       };
 
       assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
@@ -338,13 +315,12 @@ describe('AssembliesGridComponent', () => {
         const loadedAssemblies = [
           {
             id: '123',
-            path: '',
             assemblyDescription: 'assemblyDescription',
-            createdDate: null,
+            created: null,
             createdBy: 'createdBy',
-            modifiedDate: null,
+            modified: null,
             modifiedBy: 'modifiedBy',
-            assetName: 'name',
+            description: 'name',
           },
         ];
 
@@ -375,13 +351,12 @@ describe('AssembliesGridComponent', () => {
         const loadedAssemblies = [
           {
             id: '123',
-            path: '',
             assemblyDescription: 'assemblyDescription',
-            createdDate: null,
+            created: null,
             createdBy: 'createdBy',
-            modifiedDate: null,
+            modified: null,
             modifiedBy: 'modifiedBy',
-            assetName: 'name',
+            description: 'name',
           },
         ];
         assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>(loadedAssemblies);
@@ -398,11 +373,10 @@ describe('AssembliesGridComponent', () => {
       it('should set selectedRowKeys when data is loaded and selectedAssembly is in the dataSource', () => {
         const assembly = {
           id: '123',
-          path: '',
           assemblyDescription: 'assemblyDescription',
-          createdDate: null,
-          modifiedDate: null,
-          assetName: 'name',
+          created: null,
+          modified: null,
+          description: 'name',
         };
 
         assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
@@ -425,10 +399,9 @@ describe('AssembliesGridComponent', () => {
     it('should set grid configurations', () => {
       const assembly: Assembly = {
         id: '123',
-        path: '',
-        createdDate: null,
-        modifiedDate: null,
-        assetName: 'name',
+        created: null,
+        modified: null,
+        description: 'name',
       };
 
       assembliesFacade.assemblies$ = of([assembly]);
@@ -662,11 +635,10 @@ describe('AssembliesGridComponent', () => {
   it('should remove loading spinner when data is loaded', () => {
     const assembly = {
       id: '123',
-      path: '',
       assemblyDescription: 'assemblyDescription',
-      createdDate: null,
-      modifiedDate: null,
-      assetName: 'name',
+      created: null,
+      modified: null,
+      description: 'name',
     };
 
     const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -904,14 +876,25 @@ describe('AssembliesGridComponent', () => {
     });
 
     it('should call duplicateAssembly from assembliesFacade on the duplicate assembly button click', () => {
-      assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
+      const selectedAssembly = {
+        id: '1',
+        description: 'Dummy Description'
+      } as Assembly;
+
+      assembliesFacade.selectedAssembly$ = of(selectedAssembly as Assembly);
       jest.spyOn(assembliesFacade, 'duplicateAssembly');
 
       initializeComponent();
-      component.gridOptions.dataSource = [{}, {}, { id: '1' }] as any;
+      component.gridOptions.dataSource = [{}, {}, selectedAssembly] as any;
+      component.selectedListId = 'listId';
 
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
-      expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith('1');
+      const expected : CreateAssemblyRequest = {
+        assemblyId: '1',
+        description: 'Dummy Description',
+        listId: 'listId'
+      };
+      expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith(expected);
     });
 
     it('should provide tooltip text of duplicateItem when assembly is selected', () => {

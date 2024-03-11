@@ -6,13 +6,22 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { BackendService } from './backend.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { FileOrFolder } from '@hcworkspace/sysque/toolbelt/feature';
+import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
+import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { convertFileOrFolderItemToTreeView } from '../file-folder.utils';
 import { DownloadFamiliesReturnCodes } from '../../../../feature/src/lib/models/download-families-return-codes';
 import { ElectricalSettingsInformation } from '../../../../feature/src/lib/models/electrical-settings-information';
 import { ElectricalSettingsShortcuts } from '../../../../feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsStatusChanges } from '../../../../feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsReturnCodes } from '../../../../feature/src/lib/models/electrical-settings-return-codes';
+import { MenuItemProperties } from '../../../../feature/src/lib/models/menu-item-properties';
+import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
+import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
+import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
+import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
+import { of } from 'rxjs';
+import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
+import { DeleteItemReturnCodes } from '../../../../feature/src/lib/models/delete-item-return-codes';
 
 describe('BackendService', () => {
   let service: BackendService;
@@ -24,6 +33,7 @@ describe('BackendService', () => {
     });
     service = TestBed.inject(BackendService);
     dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
+    service.getProjectsList = () => of([]);
   });
 
   it('should be created', () => {
@@ -101,6 +111,11 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith('GetProductTypes');
   });
 
+  it('should send getConfigurationLocation notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    service.getConfigurationLocation();
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetConfigurationLocation);
+  });
 
   it('should send GetSubProductTypes notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
@@ -386,5 +401,80 @@ describe('BackendService', () => {
     });
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return an array of ProjectRecords when getProjectsList is called', () => {
+    const projectsMock: ProjectRecords[] = [{ id: '1', project_Name: 'test'}]
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(of(projectsMock));
+
+    service.getProjectsList().subscribe((projects) => {
+      expect(projects).toEqual(projectsMock);
+    });
+  });
+
+  it('should return a return code when addProject is called', () => {
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(AddProjectReturnCodes.Success);
+    const addProjectInfo: AddProjectInfo = {
+      isRename: false,
+      newProjectName: 'newProjectName',
+      oldProjectName: ''
+    };
+
+    const result = service.addProject(addProjectInfo);
+
+    expect(result).toEqual(AddProjectReturnCodes.Success);
+  });
+
+  it('should send setRemoveDefaultFitting notification with the correct parameters', () => {
+    const menuItemProperties: MenuItemProperties = {
+      systemName: 'system',
+      categoryName: 'category',
+      itemName: 'item'
+    };
+    const isDefault: boolean = true;
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(FittingDefaultReturnCodes.SetAsDefault);
+
+    const result = service.setRemoveDefaultFitting(menuItemProperties, isDefault);
+
+    expect(spy).toHaveBeenCalledWith('SetRemoveDefaultFitting', [menuItemProperties, isDefault]);
+    expect(result).toBe(FittingDefaultReturnCodes.SetAsDefault);
+  });
+
+  it('should send enableDisableFitting notification with the correct parameters', () => {
+    const menuItemProperties: MenuItemProperties = {
+      systemName: 'system',
+      categoryName: 'category',
+      itemName: 'item'
+    };
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(FittingEnableDisableReturnCodes.Enable);
+
+    const result = service.enableDisableFitting(menuItemProperties);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemProperties]);
+    expect(result).toBe(FittingEnableDisableReturnCodes.Enable);
+  });
+
+  it('should send deleteFitting notification with the correct parameters', () => {
+    const menuItemProperties: MenuItemProperties = {
+      systemName: 'system',
+      categoryName: 'category',
+      itemName: 'item'
+    };
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(DeleteItemReturnCodes.Success);
+
+    const result = service.deleteItem(menuItemProperties,);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DeleteItem, [menuItemProperties]);
+    expect(result).toBe(DeleteItemReturnCodes.Success);
+  });
+
+  it('should send request for onAddProjectClick', () => {
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest');
+    const width: number = 123;
+    const height: number = 123;
+    
+    service.onAddProjectClick(width, height);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.OnAddProjectClick, [width, height]);
   });
 });

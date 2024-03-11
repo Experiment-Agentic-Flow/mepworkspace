@@ -139,5 +139,17 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemLibraryHelper.TakeoffItem(itemlibraryData[3], quantity);
       _commonHelper.CommonStepsAfterTakeoff();
     }
+
+    [When(@"the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff")]
+    public void WhenTheEstimatorTakeoffACountBasedItemLibraryItemFromFavoritesInFullScreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemFromFavoritesInFullscreen(true);
+    }
+
+    [When(@"the estimator takeoff a Length based Item Library item from Favorites in Full screen Takeoff")]
+    public void WhenTheEstimatorTakeoffALengthBasedItemLibraryItemFromFavoritesInFullScreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemFromFavoritesInFullscreen(true);
+    }
   }
 }

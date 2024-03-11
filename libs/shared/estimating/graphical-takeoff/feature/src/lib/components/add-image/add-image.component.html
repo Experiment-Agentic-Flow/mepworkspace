@@ -1,0 +1,15 @@
+<input
+  #fileInput
+  id="add-image-file-input"
+  type="file"
+  style="display: none"
+  [accept]="acceptedFilesExtensionsString"
+  [multiple]="false"
+  (change)="onOpenFiles($event)"
+  (cancel)="onCancel()"
+/>
+
+<mep-add-image-without-connect
+  [isOpen]="isAddImageNoProjectPopupVisible$ | async"
+  (close)="onCloseAddImageNoProjectPopup()"
+></mep-add-image-without-connect>

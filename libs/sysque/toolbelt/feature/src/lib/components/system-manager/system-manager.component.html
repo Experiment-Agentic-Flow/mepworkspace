@@ -1,0 +1,123 @@
+<div class="info-container">
+  <div class="info-sub-container">
+    <div class="info-sub-container2">
+      <div class="title-container">
+        <div class="title">System Manager</div>
+      </div>
+      <div class="content-container">
+        <div class="left-panel">
+          <div class="left-panel-inner"></div>
+        </div>
+        <div class="right-panel">
+          <div class="panel-l1">
+            <div class="panel-l2"></div>
+            <div class="panel-l3"></div>
+            <div class="panel-l4"></div>
+          </div>
+
+          <div class="right-panel-inner">
+            <div class="system-type-title">{{ title }}</div>
+
+            <table class="table-header">
+              <td class="td-1">Order</td>
+              <td class="td-2">Visible</td>
+              <td class="td-3">Description</td>
+              <td class="td-4"></td>
+            </table>
+
+            <div class="import-btn-container">
+              <div class="import-btn-inner">
+                <div class="import-btn-div">
+                  <button class="import-btn">
+                    <img alt="import system" src="assets/img/import_system_icon.png" />
+                  </button>
+                </div>
+                <div class="import-btn-text-1">
+                  <div class="import-btn-text-2">Import System(s)</div>
+                </div>
+              </div>
+            </div>
+
+            <dx-list
+              [height]="500"
+              [selectionMode]="'single'"
+              pageLoadMode="scrollBottom"
+              [dataSource]="this.listDataSource"
+              [searchEnabled]="true"
+              searchExpr="label"
+              searchMode="contains"
+              [allowReordering]="true"
+              (onItemRendered)="itemRendered($event)"
+            >
+              <dxo-item-dragging group="tasks" [data]="this.listDataSource" [allowReordering]="true">
+              </dxo-item-dragging>
+
+              <div *dxTemplate="let rowVm of 'item'">
+                <div
+                  style="border-radius: 5px"
+                  [ngClass]="rowVm.index % 2 === 0 ? 'white-background' : 'gray-background'"
+                >
+                  <system-manager-row-template [rowVm]="rowVm"></system-manager-row-template>
+                </div>
+              </div>
+            </dx-list>
+
+            <div class="add-sys-container">
+              <div class="add-sys-inner">
+                <div class="add-sys-div">
+                  <div class="add-sys-sc">
+                    <div class="add-sys-sc-1">
+                      <div class="add-sys-sc-2">
+                        <button class="add-sys-btn">
+                          <img alt="add system" src="assets/img/slide_add.png" />
+                        </button>
+                      </div>
+                    </div>
+                    <div class="add-sys-sc-3">
+                      <div class="add-sys-sc-4">Add System</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="export-sys-container">
+              <div class="export-sys-inner">
+                <div class="export-sys-div">
+                  <div class="export-sys-t1">
+                    <div class="export-sys-t2">
+                      <div class="export-sys-t3">
+                        <button class="export-sys-btn">
+                          <img alt="add system" src="assets/img/export_system_icon.png" />
+                        </button>
+                      </div>
+                    </div>
+                    <div class="export-sys-t4">
+                      <div class="export-sys-t5">Export System(s)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sysque-alert">
+    <sysque-alert
+      [showAlertName]="true"
+      [alertType]="alertType"
+      [message]="warningMessage"
+      [isDissmisible]="true"
+      *ngIf="warningMessage"
+    ></sysque-alert>
+  </div>
+  <hr class="line" />
+  <div class="action-container">
+    <dx-button id="discard-button" class="discard" text="Discard"> </dx-button>
+
+    <dx-button id="apply-button" class="apply" text="Apply"> </dx-button>
+  </div>
+</div>

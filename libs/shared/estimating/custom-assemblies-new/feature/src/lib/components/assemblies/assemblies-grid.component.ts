@@ -19,6 +19,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CommonModule } from '@angular/common';
 import { featureScopeName } from '../../transloco.scope';
+import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -45,7 +46,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   isSpinnerVisible = false;
   gridOptions: MEPGridOptions;
   selectedListId: string;
-  private selectedAssemblyId: string;
+  private selectedAssembly: Assembly;
   toolbarItems = [];
   draggedRowIndex = -1;
   private listNameItem: MEPToolbarItem;
@@ -70,9 +71,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.setToolbarItems();
       return of(this.setupGridOptions());
     })).subscribe(() => {
-      combineLatest([this.assembliesFacade.lists$, this.assembliesFacade.selectedCategories$])
+      this.assembliesFacade.lists$
         .pipe(takeUntil(this.unsubscribe$))
-        .subscribe(([lists, categories]) => {
+        .subscribe((lists) => {
           this.hasNoLists = !lists || lists.length === 0;
         });
 
@@ -90,17 +91,22 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       combineLatest([this.assembliesFacade.assemblies$, this.assembliesFacade.selectedAssembly$])
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(([assemblies, selectedAssembly]) => {
-          this.selectedAssemblyId = selectedAssembly?.id;
+          // TODO - why do we reset the grid source when a new assembly is selected?
+
+          // Sort by modified descending
+          let sortedAssemblies = [...assemblies].sort((a, b) => a.modified < b.modified ? 1 : -1);
+
+          this.selectedAssembly = selectedAssembly; // Can be null
           this.hasAssemblies = assemblies.length > 0;
 
-          this.gridOptions.dataSource = assemblies;
+          this.gridOptions.dataSource = sortedAssemblies;
           const hasSelectedKey =
-            this.selectedAssemblyId && assemblies.filter((item) => item.id === this.selectedAssemblyId).length > 0;
+            this.selectedAssembly?.id && sortedAssemblies.filter((item) => item.id === this.selectedAssembly.id).length > 0;
 
           if (hasSelectedKey) {
-            this.gridOptions.selectedRowKeys = [this.selectedAssemblyId];
+            this.gridOptions.selectedRowKeys = [this.selectedAssembly.id];
             setTimeout(() => {
-              this.mepGrid?.dxGrid.instance.selectRows([this.selectedAssemblyId], false);
+              this.mepGrid?.dxGrid.instance.selectRows([this.selectedAssembly.id], false);
             }, 500);
           } else {
             this.gridOptions.selectedRowKeys = [];
@@ -167,7 +173,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           )
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.assembliesFacade.duplicateAssembly(this.selectedAssemblyId);
+          const createAssemblyRequest : CreateAssemblyRequest = {
+            listId: this.selectedListId,
+            assemblyId: this.selectedAssembly.id,
+            description: this.selectedAssembly.description
+          };
+          this.assembliesFacade.duplicateAssembly(createAssemblyRequest);
         },
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
@@ -183,7 +194,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           )
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteSelectedAssembly(this.selectedAssemblyId);
+          this.deleteSelectedAssembly(this.selectedAssembly.id);
         },
       },
       {
@@ -225,7 +236,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onRowDblClick = (e) => {
-    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id);
   };
 
   onSelectionChanged(e) {
@@ -267,6 +278,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   private editAssembly() {
-    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id);
   }
 }

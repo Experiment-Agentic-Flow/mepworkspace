@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
-using liveCount_e2e.Pages.Toasts;
 using MEP.automation.core.Helpers;
 using MEP.automation.core;
 using MEP.automation.drawingUpload.Pages;
@@ -13,6 +12,8 @@ using liveCount_e2e.TestData.Models;
 using System.IO;
 using liveCount_e2e.Pages.Models;
 using MEP.automation.documentManager.Pages;
+using MEP.automation.quantityTakeoff.Pages;
+using liveCount_e2e.Pages.Toasts;
 
 namespace liveCount_e2e.Steps.Models
 {

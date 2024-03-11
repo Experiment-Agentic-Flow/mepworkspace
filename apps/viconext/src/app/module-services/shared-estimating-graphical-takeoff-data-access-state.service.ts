@@ -7,7 +7,7 @@ import {
   defaultData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -16,12 +16,10 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends StateService {
-  canSelectMultipleAnnotationGroups$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MultipleSelectAnnotations)
-  );
   renderSettings$: Observable<CanvasRenderSettings>;
   canvasSettings$: Observable<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;
+  enableTrimbleConnectProjects$ = of(false);
 
   constructor(
     private licenseFacade: LicenseFacade,

@@ -1,6 +1,7 @@
 import {
   Assembly,
   AssemblyItem,
+  ContentList,
   ListCategories,
   ListStatusMode,
   SplitterConfig,
@@ -9,7 +10,6 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies_new'; // TODO replace with assemblies after flag removal
 
@@ -24,8 +24,6 @@ export interface AssembliesState {
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
   isSavingAssembly: boolean;
-  isCreatorInitialized: boolean;
-  isRootListsLoaded: boolean;
   expandedListsKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
@@ -49,8 +47,6 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
   isSavingAssembly: false,
-  isCreatorInitialized: false,
-  isRootListsLoaded: false,
   expandedListsKeys: [],
   assemblies: [],
   assembliesLoaded: false,
@@ -184,9 +180,10 @@ const assembliesReducer = createReducer(
       }
       return list;
     });
+    existingLists.push(action.newList);
     return {
       ...state,
-      lists: [action.newList, ...existingLists],
+      lists: existingLists,
       error: null,
       saveListStatus: ListStatusMode.Done,
       isSpinnerVisible: false,
@@ -230,25 +227,29 @@ const assembliesReducer = createReducer(
     isSpinnerVisible: true,
   })),
   on(AssembliesActions.moveListSuccess, (state, action) => {
-    // TODO - selected lists is not updated
+    let updatedLists = state.lists.map((list) => {
+      if (list.id === action.listId) {
+        return {
+          ...list,
+          parentId: action.newParentId,
+        };
+      }
+      if (list.id === action.newParentId) {
+        return {
+          ...list,
+          hasChildren: true,
+        };
+      }
+      return list;
+    });
+
+    const index = state.lists.findIndex((list) => list.id === action.listId);
+
     return {
       ...state,
-      lists: state.lists.map((list) => {
-        if (list.id === action.listId) {
-          return {
-            ...list,
-            parentId: action.newParentId,
-          };
-        }
-        if (list.id === action.newParentId) {
-          return {
-            ...list,
-            hasChildren: true,
-          };
-        }
-        return list;
-      }),
+      lists: updatedLists,
       isSpinnerVisible: false,
+      selectedList: updatedLists[index],
     };
   }),
   on(AssembliesActions.moveListFailure, (state, action) => ({
@@ -266,9 +267,10 @@ const assembliesReducer = createReducer(
     topazItems: [],
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
     ...state,
-    isCreatorInitialized: true,
+    assemblyItems: action.items,
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.loadAssemblyItemsFailure, (state) => ({
     ...state,
@@ -280,39 +282,57 @@ const assembliesReducer = createReducer(
     topazItems: [],
     selectedAssembly: null,
   })),
-  on(AssembliesActions.createAssemblySuccess, (state) => ({
-    ...state,
-    isCreatorInitialized: true,
-  })),
   on(AssembliesActions.deleteListSuccess, (state, action) => {
     let deletedLists = new Array<string>();
     //stores delete list from UI. in this list will also add all its children(they must be deleted too)
     deletedLists.push(action.listId);
 
-    const stateLists = [...state.lists];
+    let remainingLists = [...state.lists];
 
     while (deletedLists.length > 0) {
       //temp list of list that are children of any list that must be deleted
       const toBeDeleted = new Array<string>();
-      for (let i = 0; i < stateLists.length; i++) {
-        const item = stateLists[i];
+      for (let i = 0; i < remainingLists.length; i++) {
+        const item = remainingLists[i];
 
         if (deletedLists.find((listId) => listId === item.id)) {
-          stateLists.splice(i, 1);
+          remainingLists.splice(i, 1);
           i--;
         } else if (deletedLists.find((listId) => listId === item.parentId)) {
           toBeDeleted.push(item.id);
-          stateLists.splice(i, 1);
+          remainingLists.splice(i, 1);
           i--;
         }
       }
       deletedLists = toBeDeleted;
     }
+    
+    // If the parent of the deleted list doesn't have other children, set hasChildren to false
+    const deletedList = state.lists.find((list) => list.id === action.listId);
+    if (deletedList) {
+      const parentHasOtherChildren = remainingLists.find((list) => list.parentId === deletedList.parentId);
+      if (!parentHasOtherChildren) {
+        const parentIndex = remainingLists.findIndex((list) => list.id === deletedList.parentId);
+
+        if (parentIndex > -1) {
+          remainingLists = remainingLists.map((list) => {
+            if (list.id === deletedList.parentId) {
+              return {
+                ...list,
+                hasChildren: false,
+              };
+            }
+            return list;
+          });
+        }
+      }
+    }
 
     return {
       ...state,
-      lists: [...stateLists],
+      lists: [...remainingLists],
       selectedAssembly: null,
+      selectedList: undefined
     };
   }),
   on(AssembliesActions.selectList, (state, action) => {
@@ -325,7 +345,7 @@ const assembliesReducer = createReducer(
     ...state,
     selectedAssembly: action.assembly,
   })),
-  on(AssembliesActions.deleteAssemblyItemSuccess, (state, action) => {
+  on(AssembliesActions.deleteAssemblyItem, (state, action) => {
     const assemblyItemsWithoutDeleted: AssemblyItem[] = state.assemblyItems.filter((item) => item.id !== action.id);
 
     return {
@@ -413,10 +433,6 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.clearInMemoryDatabase, (state) => ({
-    ...state,
-    isCreatorInitialized: false,
-  })),
 
   on(AssembliesActions.addExpandedListKey, (state, action) => {
     return {
@@ -475,10 +491,6 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.deleteAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.setRootListId, (state, action) => ({
-    ...state,
-    selectedRootListId: action.listId,
   })),
   on(AssembliesActions.duplicateAssemblySuccess, (state, action) => {
     let currentAssemblies = [...state.assemblies];

@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer, initialState as defaultInitialState } from './assemblies.reducer';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -30,8 +30,6 @@ describe('Assemblies Reducer', () => {
       saveListStatus: ListStatusMode.None,
       topazItems: [],
       isSpinnerVisible: false,
-      isCreatorInitialized: false,
-      isRootListsLoaded: false,
       expandedListsKeys: [],
       assemblies: [],
       assembliesLoaded: false,
@@ -39,6 +37,20 @@ describe('Assemblies Reducer', () => {
       isEditingAssemblyItem: false,
       isSavingAssembly: false,
     };
+  });
+
+  describe('setSelectedCategories', () => {
+    it('should set the categories to the selection', () => {
+      const categories : ListCategories = {
+        region: 'DummyRegion',
+        rootIdentifier: 'DummyRootIdentifier'
+      };
+      const setSelectedCategoriesAction = AssembliesActions.setSelectedCategories({categories});
+      initialState.selectedCategories = null;
+
+      const newState = reducer(initialState, setSelectedCategoriesAction);
+      expect(newState).toEqual({ ...initialState, selectedCategories: categories });
+    });
   });
 
   describe('loadListsSuccess', () => {
@@ -112,25 +124,53 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('createListSuccess - should add list', () => {
-    const initialLists = [{ id: '123', description: 'List1' }] as ContentList[];
-    const expectedLists = [
-      { id: '1234', description: 'List2' },
-      { id: '123', description: 'List1' },
-    ] as ContentList[];
-    const createListAction = AssembliesActions.createListSuccess({
-      categories: mockCategories,
-      newList: { id: '1234', description: 'List2' } as ContentList,
-    });
-    initialState.lists = initialLists;
+  describe('createListSuccess', () => {
+    it('should add top level list', () => {
+      const initialLists = [
+        { id: '1', description: 'List1', hasChildren: false }
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '1', description: 'List1', hasChildren: false },
+        { id: '2', description: 'List2', hasChildren: false },
+      ] as ContentList[];
+      const createListAction = AssembliesActions.createListSuccess({
+        categories: mockCategories,
+        newList: { id: '2', description: 'List2', hasChildren: false } as ContentList,
+      });
+      initialState.lists = initialLists;
 
-    const newState = reducer(initialState, createListAction);
-    expect(newState).toEqual({
-      ...initialState,
-      lists: expectedLists,
-      error: null,
-      saveListStatus: ListStatusMode.Done,
-      isSpinnerVisible: false,
+      const newState = reducer(initialState, createListAction);
+      expect(newState).toEqual({
+        ...initialState,
+        lists: expectedLists,
+        error: null,
+        saveListStatus: ListStatusMode.Done,
+        isSpinnerVisible: false,
+      });
+    });
+
+    it('should add child list', () => {
+      const initialLists = [
+        { id: '1', description: 'List1', parentId: null, hasChildren: false }
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '1', description: 'List1', parentId: null, hasChildren: true },
+        { id: '2', description: 'List2', parentId: '1',  hasChildren: false },
+      ] as ContentList[];
+      const createListAction = AssembliesActions.createListSuccess({
+        categories: mockCategories,
+        newList: { id: '2', description: 'List2', parentId: '1', hasChildren: false } as ContentList,
+      });
+      initialState.lists = initialLists;
+
+      const newState = reducer(initialState, createListAction);
+      expect(newState).toEqual({
+        ...initialState,
+        lists: expectedLists,
+        error: null,
+        saveListStatus: ListStatusMode.Done,
+        isSpinnerVisible: false,
+      });
     });
   });
 
@@ -227,35 +267,96 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('deleteListSuccess - should unload deleted list and all its children from state and update selectedLists', () => {
-    const initialLists = [
-      { id: '123', description: 'ParentList1', parentId: '0' },
-      { id: '1234', description: 'ParentList2', parentId: '0' },
-      { id: '12345', description: 'ParentList3', parentId: '0' },
-      { id: '956', description: 'ChildList1', parentId: '123' },
-      { id: '9563', description: 'ChildList6', parentId: '123' },
-      { id: '9875', description: 'ChildList3', parentId: '123' },
-      { id: '456', description: 'ChildList1', parentId: '12345' },
-      { id: '2587', description: 'ChildList2', parentId: '123' },
-      { id: '75321', description: 'ChildList4', parentId: '2587' },
-    ] as ContentList[];
-    const expectedLists = [
-      { id: '1234', description: 'ParentList2', parentId: '0' },
-      { id: '12345', description: 'ParentList3', parentId: '0' },
-      { id: '456', description: 'ChildList1', parentId: '12345' },
-    ] as ContentList[];
-    initialState.lists = initialLists;
-    const state = Object.freeze({ ...initialState });
+  describe('deleteListSuccess', () => {
+    it('should unload deleted list and all its children from state and update selectedLists', () => {
+      const initialLists = [
+        { id: '1', description: 'ParentList1', parentId: '0', hasChildren: true },
+        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+        { id: '3', description: 'ParentList3', parentId: '0', hasChildren: true },
+        { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
+        { id: '1-6', description: 'ChildList1-6', parentId: '1', hasChildren: false },
+        { id: '1-3', description: 'ChildList1-3', parentId: '1', hasChildren: false },
+        { id: '3-1', description: 'ChildList3-1', parentId: '3', hasChildren: false },
+        { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
+        { id: '1-4', description: 'ChildList1-4', parentId: '1', hasChildren: false },
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+        { id: '3', description: 'ParentList3', parentId: '0', hasChildren: true },
+        { id: '3-1', description: 'ChildList3-1', parentId: '3', hasChildren: false },
+      ] as ContentList[];
+      initialState.lists = initialLists;
+      const state = Object.freeze({ ...initialState });
 
-    const deleteListAction = AssembliesActions.deleteListSuccess({
-      listId: '123',
+      const deleteListAction = AssembliesActions.deleteListSuccess({
+        listId: '1',
+      });
+
+      const newState = reducer(state, deleteListAction);
+      expect(newState).toEqual({
+        ...state,
+        lists: expectedLists,
+        selectedAssembly: null,
+        selectedList: undefined,
+      });
     });
 
-    const newState = reducer(state, deleteListAction);
-    expect(newState).toEqual({
-      ...state,
-      lists: expectedLists,
-      selectedAssembly: null,
+    it('deleteListSuccess - should not set hasChildren to false if only one of the child is deleted', () => {
+      const initialLists = [
+        { id: '1', description: 'ParentList1', parentId: null, hasChildren: true },
+        { id: '2', description: 'ParentList2', parentId: null, hasChildren: true },
+        { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
+        { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
+        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '1', description: 'ParentList1', parentId: null, hasChildren: true },
+        { id: '2', description: 'ParentList2', parentId: null, hasChildren: true },
+        { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
+        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+      ]
+      initialState.lists = initialLists;
+      const state = Object.freeze({ ...initialState });
+
+      const deleteListAction = AssembliesActions.deleteListSuccess({
+        listId: '1-1',
+      });
+
+      const newState = reducer(state, deleteListAction);
+      expect(newState).toEqual({
+        ...state,
+        lists: expectedLists,
+        selectedAssembly: null,
+        selectedList: undefined,
+      });
+    });
+
+    it('deleteListSuccess - should set hasChildren to false if the last child is deleted', () => {
+      const initialLists = [
+        { id: '1', description: 'ParentList1', parentId: '0', hasChildren: true },
+        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+        { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
+        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+      ] as ContentList[];
+      const expectedLists = [
+        { id: '1', description: 'ParentList1', parentId: '0', hasChildren: false },
+        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+      ]
+      initialState.lists = initialLists;
+      const state = Object.freeze({ ...initialState });
+
+      const deleteListAction = AssembliesActions.deleteListSuccess({
+        listId: '1-1',
+      });
+
+      const newState = reducer(state, deleteListAction);
+      expect(newState).toEqual({
+        ...state,
+        lists: expectedLists,
+        selectedAssembly: null,
+        selectedList: undefined,
+      });
     });
   });
 
@@ -280,10 +381,17 @@ describe('Assemblies Reducer', () => {
 
   describe('loadAssemblyItemsSuccess', () => {
     it('should set the initialization of creator on true', () => {
-      initialState.isCreatorInitialized = false;
+      initialState.assemblyItems = [];
 
-      const newState = reducer(initialState, AssembliesActions.loadAssemblyItemsSuccess);
-      expect(newState).toEqual({ ...initialState, isCreatorInitialized: true });
+      const assemblyItems = [
+        {
+          'id': '1',
+        }
+      ] as AssemblyItem[];
+      const loadAssemblyItemsSuccessAction = AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: assemblyItems});
+
+      const newState = reducer(initialState, loadAssemblyItemsSuccessAction);
+      expect(newState).toEqual({ ...initialState, assemblyItems: assemblyItems });
     });
   });
 
@@ -354,10 +462,9 @@ describe('Assemblies Reducer', () => {
       const createAssemblyAction = AssembliesActions.createAssembly();
       initialState.selectedAssembly = {
         id: '1',
-        createdDate: new Date(),
-        modifiedDate: new Date(),
-        path: 'path',
-        assetName: 'name',
+        created: new Date(),
+        modified: new Date(),
+        description: 'name',
       };
       initialState.assemblyItems = [
         {
@@ -371,76 +478,6 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(initialState, createAssemblyAction);
       expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [], topazItems: [] });
-    });
-  });
-
-  describe('createAssemblySuccess', () => {
-    it('should put creator initialization on true', () => {
-      initialState.isCreatorInitialized = false;
-
-      const newState = reducer(initialState, AssembliesActions.createAssemblySuccess);
-      expect(newState).toEqual({ ...initialState, isCreatorInitialized: true });
-    });
-  });
-
-  describe('deleteAssemblyItemSuccess', () => {
-    it('should remove deleted assembly from state', () => {
-      const assemblyItems: AssemblyItem[] = [
-        {
-          id: '1',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-          topazId: '1topazId',
-        },
-        {
-          id: '2',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-          topazId: '2topazId',
-        },
-      ];
-
-      initialState.assemblyItems = assemblyItems;
-      const action = AssembliesActions.deleteAssemblyItemSuccess({ id: '2' });
-      const newState = reducer(initialState, action);
-
-      expect(newState).toEqual({
-        ...initialState,
-        assemblyItems: [
-          {
-            id: '1',
-            base: CalculationBaseType.Count,
-            quantity: 4,
-            topazId: '1topazId',
-          },
-        ],
-      });
-    });
-
-    it('should keep the assembly item list if deleted assembly was not found', () => {
-      const assemblyItems: AssemblyItem[] = [
-        {
-          id: '1',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-          topazId: '1topazId',
-        },
-        {
-          id: '2',
-          base: CalculationBaseType.Count,
-          quantity: 4,
-          topazId: '2topazId',
-        },
-      ];
-
-      initialState.assemblyItems = assemblyItems;
-      const action = AssembliesActions.deleteAssemblyItemSuccess({ id: '3' });
-      const newState = reducer(initialState, action);
-
-      expect(newState).toEqual({
-        ...initialState,
-        assemblyItems,
-      });
     });
   });
 
@@ -597,17 +634,17 @@ describe('Assemblies Reducer', () => {
 
   describe('saveAssemblySuccess', () => {
     it('should set selectAssembly and update assemblies list on update action', () => {
-      const expectedItem = { id: '1', path: 'description' } as Assembly;
+      const expectedItem = { id: '1' } as Assembly;
       const assemblies = [
-        { id: '1', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '2', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '1', description: 'Dimmer Assembly' },
+        { id: '2', description: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
       const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [
-        { id: '1', path: 'description' },
-        { id: '2', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '1' },
+        { id: '2', description: 'Pipe Assembly' },
       ] as Assembly[];
 
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
@@ -622,10 +659,10 @@ describe('Assemblies Reducer', () => {
     });
 
     it('should set selectAssembly and add new assembly in assemblies list on create action', () => {
-      const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const expectedItem = { id: '1' } as Assembly;
       const assemblies = [
-        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', description: 'Dimmer Assembly' },
+        { id: '741292', description: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
@@ -633,8 +670,8 @@ describe('Assemblies Reducer', () => {
 
       const expectedAssemblies = [
         expectedItem,
-        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', description: 'Dimmer Assembly' },
+        { id: '741292', description: 'Pipe Assembly' },
       ] as Assembly[];
 
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
@@ -649,10 +686,10 @@ describe('Assemblies Reducer', () => {
     });
 
     it('should set isSavingAssembly on false (saving assembly finalized) ', () => {
-      const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const expectedItem = { id: '1' } as Assembly;
       const assemblies = [
-        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', description: 'Dimmer Assembly' },
+        { id: '741292', description: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
@@ -661,8 +698,8 @@ describe('Assemblies Reducer', () => {
 
       const expectedAssemblies = [
         expectedItem,
-        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', description: 'Dimmer Assembly' },
+        { id: '741292', description: 'Pipe Assembly' },
       ] as Assembly[];
 
       const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
@@ -878,9 +915,14 @@ describe('Assemblies Reducer', () => {
     it('should set isSpinnerVisible to true', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
+      const replaceAssemblyRequest = {
+        description: 'description',
+        listId: 'listId'
+      };
+
       const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
-        destinationListId: '2',
+        moveRequest: replaceAssemblyRequest,
       });
       const newState = reducer(state, action);
 
@@ -913,13 +955,13 @@ describe('Assemblies Reducer', () => {
     it('should update assemblies list', () => {
       initialState.selectedAssembly = { id: '1' } as Assembly;
       const assemblies = [
-        { id: '11', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '2345', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '11', description: 'Dimmer Assembly' },
+        { id: '2345', description: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
       const state = Object.freeze({ ...initialState });
-      const expectedAssemblies = [{ id: '2345', path: 'List2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
+      const expectedAssemblies = [{ id: '2345', description: 'Pipe Assembly' }] as Assembly[];
 
       const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
@@ -1223,15 +1265,6 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('clearInMemoryDatabase', () => {
-    it('should put creator initialization on false', () => {
-      initialState.isCreatorInitialized = true;
-
-      const newState = reducer(initialState, AssembliesActions.clearInMemoryDatabase);
-      expect(newState).toEqual({ ...initialState, isCreatorInitialized: false });
-    });
-  });
-
   describe('loadAssemblies', () => {
     it('should set assembliesLoaded to false', () => {
       initialState.assembliesLoaded = true;
@@ -1247,8 +1280,8 @@ describe('Assemblies Reducer', () => {
     it('should set assemblies received from action', () => {
       const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [
-        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', description: 'Dimmer Assembly' },
+        { id: '741292', description: 'Pipe Assembly' },
       ] as Assembly[];
       const loadAssembliesAction = AssembliesActions.loadAssembliesSuccess({
         assemblies: expectedAssemblies,
@@ -1276,14 +1309,13 @@ describe('Assemblies Reducer', () => {
 
     it('should overwrite assemblies from state with assemblies received from action', () => {
       const expectedAssemblies = [
-        { id: '254815', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '254815', description: 'Dimmer Assembly' },
+        { id: '741292', description: 'Pipe Assembly' },
       ] as Assembly[];
       initialState.assemblies = [
         {
           id: '514723',
-          path: 'List3/Duct',
-          assetName: 'Duct Assembly',
+          description: 'Duct Assembly',
         },
       ] as Assembly[];
       const state = Object.freeze({ ...initialState });
@@ -1319,13 +1351,11 @@ describe('Assemblies Reducer', () => {
       initialState.assemblies = [
         {
           id: '422875',
-          path: 'List',
-          assetName: 'New Assembly',
+          description: 'New Assembly',
         },
         {
           id: '367155',
-          path: 'List/Screw',
-          assetName: 'Screw Assembly',
+          description: 'Screw Assembly',
         },
       ] as Assembly[];
       const state = Object.freeze({ ...initialState });
@@ -1402,12 +1432,12 @@ describe('Assemblies Reducer', () => {
     it('should put isSpinnerVisible on false and remove the assembly ', () => {
       initialState.isSpinnerVisible = true;
       const assemblies = [
-        { id: '123', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
-        { id: '2345', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+        { id: '123', description: 'Dimmer Assembly' },
+        { id: '2345', description: 'Pipe Assembly' },
       ] as Assembly[];
 
       initialState.assemblies = assemblies;
-      const expectedAssemblies = [{ id: '2345', path: 'List2/Pipe', assetName: 'Pipe Assembly' }] as Assembly[];
+      const expectedAssemblies = [{ id: '2345', description: 'Pipe Assembly' }] as Assembly[];
       const state = Object.freeze({ ...initialState });
 
       const deleteAssemblySuccessAction = AssembliesActions.deleteAssemblySuccess({ assemblyId: '123' });
@@ -1427,7 +1457,13 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const duplicateAssemblyAction = AssembliesActions.duplicateAssembly({ assemblyId: '123' });
+      const createAssemblyRequest = {
+        description: 'description',
+        listId: 'listId',
+        assemblyId: 'assemblyId',
+      };
+
+      const duplicateAssemblyAction = AssembliesActions.duplicateAssembly({ createAssemblyRequest });
 
       const newState = reducer(state, duplicateAssemblyAction);
       expect(newState).toEqual({
@@ -1455,13 +1491,13 @@ describe('Assemblies Reducer', () => {
   describe('duplicateAssemblySuccess', () => {
     it('should put isSpinnerVisible on false and duplicate the assembly ', () => {
       initialState.isSpinnerVisible = true;
-      const assemblies = [{ id: '1', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' }] as Assembly[];
+      const assemblies = [{ id: '1', description: 'Dimmer Assembly' }] as Assembly[];
 
       initialState.assemblies = assemblies;
-      const duplicateAssembly = { id: '2', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' } as Assembly;
+      const duplicateAssembly = { id: '2', description: 'Dimmer Assembly' } as Assembly;
       const expectedAssemblies = [
         duplicateAssembly,
-        { id: '1', path: 'List1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '1', description: 'Dimmer Assembly' },
       ] as Assembly[];
 
       const state = Object.freeze({ ...initialState });

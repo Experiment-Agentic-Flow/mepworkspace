@@ -7,7 +7,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Observable, of } from "rxjs";
 import { LocalStorageService } from "../local-storage/local-storage.service";
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
-import { Annotation, AnnotationSettings, TagsState } from '../../../../feature/src/lib/models/annotation-settings';
+import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit, TagsState } from '../../../../feature/src/lib/models/annotation-settings';
 
 
 @Injectable({
@@ -25,6 +25,27 @@ export class AnnotationSettingsService {
 
     saveAnnotationSettings(annotationSettings: AnnotationSettings) {
         this.messageHandler.sendRequest(GlobalConstants.SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME, [annotationSettings]);
+        return of('OK');
+    }
+
+    getDisplayUnits(): Observable<DisplayUnit> {
+        const result = this.messageHandler.sendRequest(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME) as DisplayUnit;
+        return of(result);
+    }
+
+    getTagLocationPath(): Observable<string> {
+        const result = this.messageHandler.sendRequest(GlobalConstants.GET_TAG_LOCATION_PATH_METHOD_NAME) as string;
+        return of(result);
+
+    }
+
+    isCurrentSelectionValid(): Observable<CurrentSelectionResult> {
+        const result = this.messageHandler.sendRequest(GlobalConstants.IS_CURRENT_SELECTION_VALID_METHOD_NAME) as CurrentSelectionResult;
+        return of(result);
+    }
+
+    applyData(selectedTab: AnnotationSettingsTabType): Observable<string> {
+        this.messageHandler.sendRequest(GlobalConstants.APPLY_DATA_METHOD_NAME, [selectedTab]);
         return of('OK');
     }
 
@@ -168,11 +189,11 @@ export class AnnotationSettingsService {
         }
     }
 
-    setDefaultSelectionToStorageByTabNameAndAnnotationName(tabName: string, annotationName: string, selectionName: string): void {
+    setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation: Annotation, tabName: string, annotationName: string, selectionName: string): void {
         if (tabName === '' || annotationName === '') {
             return;
         }
-        const defaultSelection: Annotation = new Annotation(annotationName);
+        const defaultSelection: Annotation = currentXmlAnnotation ?? new Annotation(annotationName);
         //select the active state for the default selection
         defaultSelection.active = this.getTagsStateFromStorageByTabNameAndAnnotationName(tabName, annotationName);
         this.localStorageService.updateStorage(selectionName, defaultSelection);
@@ -203,6 +224,14 @@ export class AnnotationSettingsService {
         }
     }
 
+    getTagsStateFromStorageByTabName(tabName: string): TagsState {
+        if (tabName === '') {
+            return new TagsState();
+        }
+        return tabName === GlobalConstants.CABLE_TRAY_TAB_NAME ? this.localStorageService.getStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE) as TagsState
+            : this.localStorageService.getStorage(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE) as TagsState;
+    
+    }
 
     setActiveInStorageBySelection(selectionName: string, value: string): void {
         // Step 1: Fetch the object from local storage
@@ -286,7 +315,7 @@ export class AnnotationSettingsService {
         } else if (label === GlobalConstants.SHOW_BORDER){
             annotation.showBorder = value ? GlobalConstants.TRUE : GlobalConstants.FALSE;
         }else if (label === GlobalConstants.PER_SPOOL){
-            annotation.option = GlobalConstants.ONE_ITEM;
+            annotation.option = value? GlobalConstants.ONE_ITEM : '';
         }else{
             return;
         }

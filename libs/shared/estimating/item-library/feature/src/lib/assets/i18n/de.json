@@ -6,10 +6,14 @@
     "size": "Abmessung",
     "manufacturer": "Hersteller",
     "price": "Preis",
-    "labor": "Arbeit",
-    "quantityIs": "Menge ist",
+    "laborHours": "Arbeit",
+    "measureType": "Takeoff Base",
+    "measureTypeLookup": {
+      "count": "Count Based",
+      "length": "Length Based"
+    },
     "catalogNumber": "Katalognummer",
     "priceUnit": "Preis Einheit",
-    "laborUnit": "Arbeit Einheit"
+    "laborQuantity": "Arbeit Einheit"
   }
 }

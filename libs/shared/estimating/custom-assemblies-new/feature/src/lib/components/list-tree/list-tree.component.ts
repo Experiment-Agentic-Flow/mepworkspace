@@ -18,10 +18,9 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { ManageListComponent } from '../manage-list/manage-list.component';
-import { ListCategories } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ListCategories, ReplaceAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
-export const ROOT_FOLDER = 'root';
 @Component({
   standalone: true,
   imports: [
@@ -61,11 +60,9 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   listIdsToExpand: string[] = [];
   selectedList: ContentList;
   isEditList = false;
-  rootValue = '';
   categories: ListCategories;
   selectedAssemblyId: string;
   private draggedListId: string;
-  lists: ContentList[];
   translationScope: ProviderScope;
 
   constructor(
@@ -97,11 +94,10 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.assembliesFacade.lists$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((lists) => {
-        this.lists = [...lists]; // TODO is cloneDeep needed?
         this.assembliesListsDataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
-            data: this.lists,
+            data: [...lists],
           }),
         });
       });
@@ -241,9 +237,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowExpanding(treeList) {
-    //if (!this.lists.find((list) => list.id === treeList.key)) { TODO
-      this.assembliesFacade.addExpandedListKey(this.categories, treeList.key);
-    //}
+    this.assembliesFacade.addExpandedListKey(this.categories, treeList.key);
   }
 
   onListAdded(newListData) {
@@ -277,18 +271,21 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         e.cancel = true;
         return;
       }
-      this.assembliesFacade.moveAssembly(e.itemData.id, destinationList.id);
+      const moveRequest : ReplaceAssemblyRequest = {
+        description: e.itemData.description, // TODO verify this prop name
+        listId: destinationList.id,
+      };
+      this.assembliesFacade.moveAssembly(e.itemData.id, moveRequest);
     } else if (e.itemData.id === this.draggedListId) {
       let destinationListId: string;
 
       if (e.dropInsideItem) {
         destinationListId = destinationList?.id;
       } else {
-        destinationListId = e.toIndex >= visibleRows.length ? this.rootValue : destinationList?.parentId;
+        destinationListId = e.toIndex >= visibleRows.length ? null : destinationList?.parentId;
       }
-
+      
       if (
-        !Boolean(destinationListId) ||
         //cancel drop when destination list is itself or its parent
         destinationListId === e.itemData.id ||
         destinationListId === e.itemData.parentId
@@ -297,6 +294,7 @@ export class ListTreeComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
+      // Note we allow a null destinationListId to move a list to the root level
       this.assembliesFacade.moveList(this.categories, e.itemData.id, destinationListId);
     } else {
       console.log('error on drop-onAdd: unknown dragged item type!');

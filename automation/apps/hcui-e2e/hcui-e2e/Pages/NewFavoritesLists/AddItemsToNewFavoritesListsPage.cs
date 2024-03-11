@@ -14,7 +14,7 @@ namespace hcui_e2e.Pages.NewFavoritesLists
     #region By locators
 
     private By _byaddItemButton = By.Id("addContentListItem");
-    private By _byAddSearchItem = By.Id("add-search-item");
+    private By _byAddSearchItem = By.Id("buttonAddItem");
     private By _byAddToListButtonDisabled = By.CssSelector(".theme-button-primary action-item btn-disabled");
     private By _byBeginYourSearchImg = By.Id("beginYourSearchImg");
     private By _byBtnSearch = By.Id("btnSearch");
@@ -40,7 +40,7 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public void ClickAddToListButton() => ActionsHelper.Click(_byAddSearchItem);
 
-    public void clickCloseIcon() => ActionsHelper.Click(_byCloseIcon);
+    public void ClickCloseIcon() => ActionsHelper.Click(_byCloseIcon);
 
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
 
@@ -50,7 +50,7 @@ namespace hcui_e2e.Pages.NewFavoritesLists
 
     public void ClickFirstItemListFolder() => ActionsHelper.Click(_byFirstItemListFolder);
 
-    public void ClickListAt(string catalogNumberText) => ActionsHelper.ClickOnEqualText(_byCatalogueNumber, catalogNumberText);
+    public void ClickGrid(string title) => ActionsHelper.ClickOnEqualText(By.CssSelector($"div[title=\"{title.Replace("\"", "\\\"")}\"]"), title);
 
     public void ClickModalSubmitButton() => ActionsHelper.Click(_byModalSubmit);
 

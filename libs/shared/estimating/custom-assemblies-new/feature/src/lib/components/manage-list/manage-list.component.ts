@@ -14,7 +14,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 @Component({
   selector: 'mep-manage-list',
@@ -77,8 +77,14 @@ export class ManageListComponent implements OnInit, OnDestroy, OnChanges {
 
     this.assembliesFacade.error$.pipe(takeUntil(this.unsubscribe$)).subscribe((serverError) => {
       if (serverError) {
-        const listNameError = serverError.error?.errors?.ListName;
-        this.errorKey = listNameError?.length ? `assemblies.manageList.${listNameError[0]}` : null;
+        // TODO It is not clear when the 'invalidListName' message is shown (if ever), since the new service doesn't have restrictions on the list name
+        if (serverError === 'uniqueListNameRequired') {
+          // Specific behavior in the effects
+          this.errorKey = 'assemblies.manageList.uniqueListNameRequired';
+        } else {
+          // Generic behavior, handled by the catchError workflow
+          this.errorKey = serverError.message ? serverError.message : null;
+        }
       }
     });
 

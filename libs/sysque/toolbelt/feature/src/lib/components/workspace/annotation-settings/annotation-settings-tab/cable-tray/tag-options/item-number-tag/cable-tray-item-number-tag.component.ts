@@ -2,22 +2,25 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { SysqueCheckBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-check-box-vm';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
 import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
+import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'cable-tray-ysque-item-number-tag',
+  selector: 'cable-tray-sysque-item-number-tag',
   templateUrl: './cable-tray-item-number-tag.component.html',
   styleUrls: ['./cable-tray-item-number-tag.component.scss'],
 })
-export class CableTrayItemNumberTagComponent implements OnInit {
+export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
 
   itemNumberDataFromXml: Annotation;
   cableTrayItemNumberDataSelection: Annotation;
+  selectedPathSubscription: Subscription;
+  selectedFittingsPathSubscription: Subscription;
 
   //Placement initialization
   placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
@@ -36,32 +39,34 @@ export class CableTrayItemNumberTagComponent implements OnInit {
   //Location initialization
   locationLabel: string = GlobalConstants.ITEM_NUMBER_LOCATION_LABEL;
   locationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
+  locationPath: string = '';
 
   //Fitting location initialization
   fittingLocationLabel: string = GlobalConstants.ITEM_NUMBER_FITTINGS_LOCATION_LABEL;
   fittingLocationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
+  fittingLocationPath: string = '';
 
   ngOnInit(): void {
     //retrieve data from xml file
     this.itemNumberDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME);
     console.log('Item Number Tag Data', this.itemNumberDataFromXml);
 
-   //retrieve selection data from local storage
-   this.cableTrayItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
+    //retrieve selection data from local storage
+    this.cableTrayItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
 
-   //if there is a selection data from local storage this means that it wasn't the first load for the annotation settings dialog 
-   //and the user can have a previous selection and we don't want to lose this selection
-   //and load it
-   if (this.cableTrayItemNumberDataSelection !== null) {
-     this.loadData(this.cableTrayItemNumberDataSelection);
-   } else {
-     //else load data from xml file
-     this.loadData(this.itemNumberDataFromXml);
+    //if there is a selection data from local storage this means that it wasn't the first load for the annotation settings dialog 
+    //and the user can have a previous selection and we don't want to lose this selection
+    //and load it
+    if (this.cableTrayItemNumberDataSelection !== null) {
+      this.loadData(this.cableTrayItemNumberDataSelection);
+    } else {
+      //else load data from xml file
+      this.loadData(this.itemNumberDataFromXml);
 
-     //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
-     this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
+      //there wasn't a selection yet so we need to save the default selection to the local storage in order to set each property when the user start to make a selection
+      this.annotationSettingsFacade.setDefaultSelectionToStorageByTabNameAndAnnotationName(this.itemNumberDataFromXml, GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
         GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
-   }
+    }
   }
 
   loadData(data: Annotation) {
@@ -77,15 +82,21 @@ export class CableTrayItemNumberTagComponent implements OnInit {
     ];
 
     //Location initialization from xml file
-    this.locationPlaceholder = data.tagPath;
+    this.locationPath = data.tagPath;
 
     //Fitting Location initialization from xml file
-    this.fittingLocationPlaceholder = data.fittingTagPath;
+    this.fittingLocationPath = data.fittingTagPath;
+
+     //load image and labels
+     const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+     this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [data]);
 
   }
 
   onPlacementValueChanged(item: string) {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
+    //load image and labels
+    this.loadImage();
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {
@@ -99,4 +110,32 @@ export class CableTrayItemNumberTagComponent implements OnInit {
   onFittingsLocationValueChanged(item: string) {
     this.annotationSettingsFacade.setFittingTagPathValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
   }
+
+  getTagLocationPath() {
+    this.selectedPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+      this.locationPath = data;
+    });
+  }
+
+  getFittingsTagLocationPath() {
+    this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+      this.fittingLocationPath = data;
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.selectedPathSubscription) {
+      this.selectedPathSubscription.unsubscribe();
+    }
+    if (this.selectedFittingsPathSubscription) {
+      this.selectedFittingsPathSubscription.unsubscribe();
+    }
+  }
+
+  loadImage(){
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
+  }
+
 }

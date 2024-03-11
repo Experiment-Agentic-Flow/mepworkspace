@@ -11,6 +11,7 @@ import { SysQueSharedUiModule } from '../../../../../../../../../../../shared/ui
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
+import { of } from 'rxjs';
 
 describe('CableTrayItemNumberTagComponent', () => {
   let component: CableTrayItemNumberTagComponent;
@@ -59,7 +60,10 @@ describe('CableTrayItemNumberTagComponent', () => {
     setPropertiesValueToStorage: jest.fn(),
     setIgnoreStraightsValueToStorage: jest.fn(),
     setTagPathValueToStorage: jest.fn(),
-    setFittingTagPathValueToStorage: jest.fn()
+    setFittingTagPathValueToStorage: jest.fn(),
+    getTagLocationPath: jest.fn().mockReturnValue(of('test')),
+    getTagsStateFromStorageByTabName: jest.fn(),
+    loadImageByTabAndState: jest.fn()
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -88,7 +92,7 @@ describe('CableTrayItemNumberTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("test");
+    expect(component.locationPlaceholder).toBe("C:\\ProgramData\\Building Data\\Support");
   });
 
   it('should have a value properties label', () => {
@@ -168,6 +172,24 @@ describe('CableTrayItemNumberTagComponent', () => {
     jest.spyOn(mockAnnotationSettingsFacade, 'setFittingTagPathValueToStorage');
     component.onFittingsLocationValueChanged('test');
     expect(mockAnnotationSettingsFacade.setFittingTagPathValueToStorage).toHaveBeenCalled();
+  });
+
+  it('should call getTagLocationPath', () => {
+    jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');
+    component.getTagLocationPath();
+    expect(mockAnnotationSettingsFacade.getTagLocationPath).toHaveBeenCalled();
+  });
+
+  it('should call getFittingsTagLocationPath', () => {
+    jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');
+    component.getFittingsTagLocationPath();
+    expect(mockAnnotationSettingsFacade.getTagLocationPath).toHaveBeenCalled();
+  });
+
+  it('should call ngOnDestroy', () => {
+    jest.spyOn(component, 'ngOnDestroy');
+    component.ngOnDestroy();
+    expect(component.ngOnDestroy).toHaveBeenCalled();
   });
 
 });

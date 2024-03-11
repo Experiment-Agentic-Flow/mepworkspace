@@ -37,6 +37,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
+      this.columnDefinitions.installationType,
       this.columnDefinitions.manufacturer,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
@@ -63,9 +64,9 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       },
       {
         key: Catalog.Custom,
-        translation: !this.isEditAssemblyAfterTOEnabled 
-          ? this.translocoService.translate(`source.${Catalog.Custom}`) 
-          : this.translocoService.translate(`source.EstimateItems`),       
+        translation: !this.isEditAssemblyAfterTOEnabled
+          ? this.translocoService.translate(`source.${Catalog.Custom}`)
+          : this.translocoService.translate(`source.EstimateItems`),
       },
       {
         key: Catalog.ItemLibrary,
@@ -77,9 +78,9 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       },
       {
         key: Catalog.CustomAssembly,
-        translation: !this.isEditAssemblyAfterTOEnabled 
-          ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`) 
-          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),       
+        translation: !this.isEditAssemblyAfterTOEnabled
+          ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`)
+          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
       {
         key: Catalog.AssemblyLibrary,
@@ -92,6 +93,10 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       {
         key: Catalog.EstimateAssembly,
         translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+      },
+      {
+        key: Catalog.TopazComponent,
+        translation: this.translocoService.translate(`source.${Catalog.TopazComponent}`),
       },
     ];
 
