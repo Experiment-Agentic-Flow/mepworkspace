@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { Assembly } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
@@ -876,14 +876,25 @@ describe('AssembliesGridComponent', () => {
     });
 
     it('should call duplicateAssembly from assembliesFacade on the duplicate assembly button click', () => {
-      assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
+      const selectedAssembly = {
+        id: '1',
+        description: 'Dummy Description'
+      } as Assembly;
+
+      assembliesFacade.selectedAssembly$ = of(selectedAssembly as Assembly);
       jest.spyOn(assembliesFacade, 'duplicateAssembly');
 
       initializeComponent();
-      component.gridOptions.dataSource = [{}, {}, { id: '1' }] as any;
+      component.gridOptions.dataSource = [{}, {}, selectedAssembly] as any;
+      component.selectedListId = 'listId';
 
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
-      expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith('1');
+      const expected : CreateAssemblyRequest = {
+        assemblyId: '1',
+        description: 'Dummy Description',
+        listId: 'listId'
+      };
+      expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith(expected);
     });
 
     it('should provide tooltip text of duplicateItem when assembly is selected', () => {

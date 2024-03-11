@@ -1336,6 +1336,7 @@
     "logOut": "Se déconnecter"
   },
   "wbs": {
+    "companyCategoryBreadcrumb": "Subdivisions d'entreprise",
     "grid": {
       "name": "Nom",
       "industry": "Secteur"

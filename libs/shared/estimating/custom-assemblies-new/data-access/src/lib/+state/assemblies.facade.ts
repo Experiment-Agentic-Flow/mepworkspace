@@ -7,7 +7,8 @@ import {
   SplitterConfig,
   TopazItem,
   ContentList,
-  ReplaceAssemblyRequest
+  ReplaceAssemblyRequest,
+  CreateAssemblyRequest
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
@@ -136,8 +137,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.deleteAssembly({ assemblyId }));
   }
 
-  duplicateAssembly(assemblyId: string) {
-    this.store.dispatch(AssembliesActions.duplicateAssembly({ assemblyId }));
+  duplicateAssembly(createAssemblyRequest: CreateAssemblyRequest) {
+    this.store.dispatch(AssembliesActions.duplicateAssembly({ createAssemblyRequest }));
   }
 
   saveSplitterConfiguration(config: SplitterConfig) {
