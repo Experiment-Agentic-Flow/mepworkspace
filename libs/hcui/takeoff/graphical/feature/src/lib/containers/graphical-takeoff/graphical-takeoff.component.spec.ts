@@ -330,21 +330,27 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('showRecommendedTakeoff$', () => {
-    it('should return true if the recommmendedTakeoff enabled flag is set true and the selected estimate is of type Electical ', () => {
-      stateService.featureRecommendedTakeoff$ = of(true);
-      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    [
+      {industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: true, expected: true},
+      {industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: false, expected: false},
+      {industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false},
+    ].forEach((testCase) => {
+      it(`should return ${testCase.expected} if the recommmendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
+        stateService.featureRecommendedTakeoff$ = of(testCase.showRecommendedTakeoff);
+        stateService.selectedEstimate$ = of(<any>{ industry: testCase.industry });
 
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      const results = [];
-      component.showRecommendedTakeoff$.subscribe((result) => {
-        results.push(result);
+        const results = [];
+        component.showRecommendedTakeoff$.subscribe((result) => {
+          results.push(result);
+        });
+
+        fixture.componentInstance.ngOnInit();
+        expect(results[0]).toBe(testCase.expected);
       });
-
-      fixture.componentInstance.ngOnInit();
-      expect(results[0]).toBe(true);
     });
   });
 
