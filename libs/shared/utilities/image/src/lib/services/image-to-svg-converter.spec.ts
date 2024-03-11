@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ImageToSvgConverter } from './image-to-svg-converter';
 import { BinaryImageConverter } from 'vectortracer';
-import { vectortracer } from './image-to-svg-converter';
 
 xdescribe('ImageToSvgConverter', () => {
   let service: ImageToSvgConverter;

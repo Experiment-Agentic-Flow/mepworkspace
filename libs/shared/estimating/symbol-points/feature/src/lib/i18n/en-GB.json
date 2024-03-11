@@ -16,7 +16,7 @@
   "nameLabel": "Name",
   "enterName": "Enter Name",
   "nameRequired": "Name is required",
-  "duplicateName": "Name already exists",
+  "duplicateName": "Please enter a unique name",
   "toast": {
     "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
     "cancelButton": "Cancel"

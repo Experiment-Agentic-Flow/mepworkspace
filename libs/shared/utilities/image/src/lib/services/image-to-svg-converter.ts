@@ -1,15 +1,12 @@
 import { Injectable } from '@angular/core';
-import { BinaryImageConverter, BinaryImageConverterParams, Options } from 'vectortracer';
-
-export const vectortracer = {
-  BinaryImageConverter
-};
+import type { BinaryImageConverterParams, Options } from 'vectortracer';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ImageToSvgConverter {
   async imageDataToSvg(imageData: ImageData) {
+    const { BinaryImageConverter } = await import('vectortracer');
     const params: BinaryImageConverterParams = {
       debug: false,
     };
@@ -20,7 +17,7 @@ export class ImageToSvgConverter {
       pathFill: '',
     };
 
-    const converter = new vectortracer.BinaryImageConverter(imageData, params, options);
+    const converter = new BinaryImageConverter(imageData, params, options);
 
     return new Promise<string>((resolve) => {
       let done = false;
