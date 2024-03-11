@@ -19,7 +19,6 @@ import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
-import { NAVIGATION_FEATURE_KEY } from '@hcworkspace/shared/application/navigation/data-access';
 
 export interface AppState {}
 
@@ -55,7 +54,6 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       MODELS_FEATURE_KEY,
-      NAVIGATION_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

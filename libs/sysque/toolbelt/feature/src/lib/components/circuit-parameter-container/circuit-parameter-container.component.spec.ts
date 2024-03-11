@@ -1,3 +1,5 @@
+//TODO UI-UX THIS IS NOT USED NOW, WILL BE DELETED UNTIL RELEASE IF NOT USED UNTIL THEN
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CircuitParameterContainerComponent } from './circuit-parameter-container.component';
 import { ISpecificationSettingsFacade, SPECIFICATION_SETTINGS_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/specification-settings-facade-interface';
