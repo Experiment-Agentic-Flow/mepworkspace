@@ -17,7 +17,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
   public class FavoritesListsSteps
   {
     private CommonHelper _commonHelper;
-    private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
+    private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private FavoritesListsPage _favoritesListsPage;
     private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string _favoritesListNameEdited = "TestFirstListNameEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -36,17 +36,15 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     }
 
     [Given(@"the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff")]
-    [When(@"the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInGraphicalTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical();
     }
 
     [Given(@"the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff")]
-    [When(@"the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical();
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical();
     }
 
     [Then(@"all the favorites lists are deleted")]
@@ -102,7 +100,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       Assert.Equal(searchItem.Size, _favoritesListsPage.SizeDisplayed(0));
       Assert.Equal(searchItem.ItemType, _favoritesListsPage.ItemTypeDisplayed(0));
       Assert.Equal(searchItem.Manufacturer, _favoritesListsPage.ManufacturerDisplayed(0));
-      Assert.Equal(searchItem.ItemSource, _favoritesListsPage.SourceDisplayed(0));
+      Assert.Equal(searchItem.Source, _favoritesListsPage.SourceDisplayed(0));
     }
 
     [Then(@"the items are deleted from the Favorites List")]
@@ -128,7 +126,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void WhenTheEstimatorAddsItemsToAFavoritesList()
     {
       _takeoffFavoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
-      _takeoffFavoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
+      _takeoffFavoritesListsHelper.AddItemToAFavoritesList(_scenarioRegionIndustry, contentData[5]);
     }
 
     [When(@"the estimator adds the item to the favourites list from an item")]

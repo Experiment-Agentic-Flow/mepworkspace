@@ -19,10 +19,11 @@ export class GlobalConstants {
     public static ADD_FITTING_DIALOG: string = "Add Fittings";
     public static ANNOTATION_SETTINGS_DIALOG: string = "Annotations Settings";
     public static SPECIFICATION_SETTINGS_DIALOG: string = "Specification Settings"
-    public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Setting";
     public static ADD_FAMILY_INFORMATION_DIALOG: string = "Add Family Information";
     public static ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG: string = "Add Family Information With Diagram";
     public static SYSTEM_MANAGER_DIALOG: string = "System Manager";
+    public static ELECTRICAL_SETTINGS_DIALOG: string = "Electrical Settings";
+    public static ADD_NEW_PROJECT_DIALOG: string = "Add New Project";
 
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -40,6 +41,7 @@ export class GlobalConstants {
     public static DOCKABLE_CIRCUIT: string = 'dockableCircuit';
     public static ADD_TO_SYSTEM_ALERT: string = "addToSystemAlert";
     public static CONFIGURATION_LOCATION: string = 'configurationLocation';
+    public static PROJECT_CREATION_SUCCESS: string = "addNewProjectSuccess";
 
     public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = "manageModeSourceSystemState";
     public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = "manageModeDestinationSystemState";
@@ -179,6 +181,11 @@ export class GlobalConstants {
     public static WRONG_TAB: string = "Please add content to the correct tab";
     public static JUNCTION_BOX: string = "Please add only junction boxes to 'Accessories' tab.";
     public static BUILDING_LAYOUT_FAMILY: string = "This is not valid building data family.";
+    public static PROJECT_ADDED_SUCCESSFULLY: string = "Project added successfully";
+    public static PROJECT_ALREADY_EXISTS: string = "Project name already exists";
+    public static NO_INTERNET: string = "No internet connection";
+    public static ERROR_OCCURED: string = "Error occurred";
+    public static SERVICE_UNAVAILABLE: string = "Service is unavailable at this time. Please yry after some time."
     //#endregion
 
     // System State Manager Keys
@@ -224,6 +231,7 @@ export class GlobalConstants {
     public static DownloadFitting: string = 'DownloadFitting'
     public static SetRemoveDefaultFitting: string = 'SetRemoveDefaultFitting'
     public static EnableDisableFitting: string = 'EnableDisableFitting'
+    public static DeleteItem: string = 'DeleteItem'
     public static CheckInvalidShortcuts: string = 'CheckInvalidShortcuts'
     public static GetConfigurationLocation: string = 'GetConfigurationLocationPath'
     public static OnApplyPreferencesClick: string = 'OnApplyPreferencesClick'
@@ -246,6 +254,12 @@ export class GlobalConstants {
     public static GetMaterialTypes: string = 'GetMaterialTypes'
     public static GetTreeViewRootDirectory: string = 'GetTreeViewRootDirectory'
     public static UpdateNodeOnExpansionChanged: string = 'UpdateNodeOnExpansionChanged'
+    public static LogicToExecuteForPasteItems: string = 'LogicToExecuteForPasteItems'
+    public static CheckIfClearanceTypeMatchForBothSystems: string = 'CheckIfClearanceTypeMatchForBothSystems'
+    public static CheckForDuplicateItems: string = 'CheckForDuplicateItems'
+    public static GetProjectsList: string = 'GetProjectsList'
+    public static AddProject: string = 'AddProject'
+    public static OnAddProjectClick: string = 'OnAddProjectClick'
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -261,9 +275,21 @@ export class GlobalConstants {
     public static DownloadLatestFitting: string = 'download latest fitting';
     public static SetAsDefault: string = 'set as default';
     public static RemoveDefault: string = 'remove default';
+    public static Copy : string = 'copy';
     public static Enable: string = 'enable';
     public static Disable: string = 'disable';
+    public static Delete: string = 'delete';
 
+    //keys for copy fittings
+
+    public static CopiedItems : string="copiedItems";
+    public static DuplicateItemsUpdate: string = "duplicateItemsUpdate";
+    public static ReplaceItemsUpdate: string = "replaceItemsUpdate";
+    public static SrcCopiedItems: string ="srcCopiedItems";
+    public static IsCustomContent: string = "isCustomContent";
+    public static CanExecutePasteLogic: string = "canExecutePasteLogic";
+    
+    
     //Keys for messages
     public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
     public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
@@ -273,6 +299,18 @@ export class GlobalConstants {
     public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
     public static TitleForDisableEnablePosition: string = 'Enable/disable position';
     public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
+    public static CustomContentFitting='Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
+    public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
+    public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
+    public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
+    public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
+    public static SuccessfullyApplied: string = 'Panel/Circuit Data successfully applied.';
+    public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
+    public static TitleForDeleteFitting: string = 'Delete Process';
+    public static TitleForUnableDelete: string = "At least one ";
+    public static BodyForDeleteFitting: string = 'Do you want to delete?';
+    public static BodyForUnableDelete: string = "Can't delete ";
+    public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
 }
 
 // map between routing and the dialog name
@@ -298,6 +336,6 @@ export const dialogMap = new Map<string, string>([
     ["electrical-settings-dialog", GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
     ["add-family-information-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_DIALOG],
     ["add-family-information-with-diagram-dialog", GlobalConstants.ADD_FAMILY_INFORMATION_WITH_DIAGRAM_DIALOG],
-    ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG]
-
+    ["system-manager-dialog", GlobalConstants.SYSTEM_MANAGER_DIALOG],
+    ["add-new-project-dialog", GlobalConstants.ADD_NEW_PROJECT_DIALOG]
 ])

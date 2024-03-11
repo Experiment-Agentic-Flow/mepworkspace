@@ -6,7 +6,7 @@ import { MockService } from "ng-mocks";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { BreadcrumbData } from "@hcworkspace/hcui/shared/ui";
 import { ActivatedRouteSnapshot } from "@angular/router";
-import { EstimateNameBreadcrumbResolver, ProjectNameBreadcrumbResolver } from "@hcworkspace/hcui/shared/util/breadcrumbs";
+import { EstimateNameBreadcrumbResolver, MainPageBreadcrumbResolver } from "@hcworkspace/hcui/shared/util/breadcrumbs";
 import { CloseoutBreadcrumbResolver } from "./closeout-breadcrumb.resolver";
 
 describe('CloseoutBreadcrumbResolver', () => {
@@ -31,9 +31,9 @@ describe('CloseoutBreadcrumbResolver', () => {
                 CloseoutBreadcrumbResolver,
                 provideMockStore({}),
                 {
-                    provide: ProjectNameBreadcrumbResolver,
+                    provide: MainPageBreadcrumbResolver,
                     useFactory: () =>
-                        MockService(ProjectNameBreadcrumbResolver, <any>{
+                        MockService(MainPageBreadcrumbResolver, <any>{
                             resolve() {
                                 return EMPTY;
                             },
@@ -118,7 +118,7 @@ describe('CloseoutBreadcrumbResolver', () => {
 
             const closeoutBreadcrumb: BreadcrumbData = testcase.closeoutBreadcrumb;
 
-            const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
+            const projectBreadcrumbResolver: MainPageBreadcrumbResolver = TestBed.inject(MainPageBreadcrumbResolver);
             spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
             const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =
@@ -227,7 +227,7 @@ describe('CloseoutBreadcrumbResolver', () => {
                 parentUrl: undefined
             }
 
-            const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
+            const projectBreadcrumbResolver: MainPageBreadcrumbResolver = TestBed.inject(MainPageBreadcrumbResolver);
             spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
             const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =
@@ -278,7 +278,7 @@ describe('CloseoutBreadcrumbResolver', () => {
             parentUrl: undefined
         };
 
-        const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
+        const projectBreadcrumbResolver: MainPageBreadcrumbResolver = TestBed.inject(MainPageBreadcrumbResolver);
         spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
         const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =

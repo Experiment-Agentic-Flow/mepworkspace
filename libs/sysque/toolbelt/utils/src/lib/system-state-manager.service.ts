@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Inject } from '@angular/core';
 import { GlobalConstants } from '../../../feature/src/lib/constants/global-constants';
 import { BehaviorSubject, Observable, of } from 'rxjs';
@@ -31,12 +35,11 @@ export class SystemStateManager {
       case GlobalConstants.Manage2Fitting:
         this.fromManageModeToAddFittingMode();
         break;
-
-      default:
+        default:
         return;
     }
   }
-
+  
   fromDockedModeToAddFittingMode() {
     const state = localStorage.getItem(GlobalConstants.DOCKED_SYSTEM_STATE)??null;
     this.resetFittingMode();

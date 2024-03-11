@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { NavigationState, NAVIGATION_FEATURE_KEY } from './navigation.reducer';
+import { NAVIGATION_FEATURE_KEY, NavigationState } from './navigation.reducer';
 
 // Lookup the 'Navigation' feature state managed by NgRx
 const getNavigationState = createFeatureSelector<NavigationState>(NAVIGATION_FEATURE_KEY);
@@ -11,6 +11,10 @@ const getTopbarElements = createSelector(getNavigationState, (state: NavigationS
 const getActiveMenu = createSelector(getNavigationState, (state: NavigationState) => state.activeMenu);
 
 const getIsSidebarExpanded = createSelector(getNavigationState, (state: NavigationState) => state.isSidebarExpanded);
+const getIsSidebarExpandedOverride = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.isSidebarExpandedOverride
+);
 
 const getIsSidebarShown = createSelector(getNavigationState, (state: NavigationState) => state.isSidebarShown);
 const getTitle = createSelector(getNavigationState, (state: NavigationState) => state.title);
@@ -46,6 +50,7 @@ export const navigationQuery = {
   getTopbarElements,
   getActiveMenu,
   getIsSidebarExpanded,
+  getIsSidebarExpandedOverride,
   getIsSidebarShown,
   getTitle,
   getHomeRoute,

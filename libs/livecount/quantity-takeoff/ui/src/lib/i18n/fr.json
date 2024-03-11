@@ -1,0 +1,10 @@
+{
+    "columnOptions":{
+      "columnOptions": "Options de colonne",
+      "description": "Faites glisser ou bascule les colonnes pour changer leur visibilité et leur commande. Les modifications ne sont pas apportées tant que vous les appliquez.",
+      "visibleSectionHeader": "Visible",
+      "hiddenSectionHeader": "Caché",
+      "cancel": "Annuler",
+      "applyChanges": "Appliquer les modifications"
+    }
+}

@@ -8,3 +8,8 @@
   (change)="onOpenFiles($event)"
   (cancel)="onCancel()"
 />
+
+<mep-add-image-without-connect
+  [isOpen]="isAddImageNoProjectPopupVisible$ | async"
+  (close)="onCloseAddImageNoProjectPopup()"
+></mep-add-image-without-connect>
