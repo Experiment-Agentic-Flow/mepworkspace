@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PanelSystemComponent } from './panel-system.component';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
@@ -50,5 +54,19 @@ describe('PanelSystemComponent', () => {
 
     // Assert
     expect(emitSpy).toHaveBeenCalledWith(mockEvent);
+  });
+
+  it('should close panel select box when clicked outside', () => {
+    // Arrange
+    const event = new MouseEvent('click');
+    const panelBoxContainer = fixture.nativeElement.querySelector('.panel-box-container');
+    const panelDxSelectBox = fixture.componentInstance.panelDxSelectBox;
+    panelDxSelectBox.opened = true;
+  
+    // Act
+    component.onPanelFrameDocumentClick(event);
+  
+    // Assert
+    expect(panelDxSelectBox.opened).toBeFalsy();
   });
 });
