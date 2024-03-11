@@ -1,4 +1,3 @@
-import { AnnotationGroup } from "@hcworkspace/shared/estimating/annotations/model";
 import { EstimateLineItem } from "@hcworkspace/takeoff/estimate/model";
 import { createAction, props } from "@ngrx/store";
 
@@ -16,9 +15,4 @@ export const createCustomItem = createAction('[Custom Items Takeoff Search] Crea
 export const initiateReplaceItem = createAction(
   '[Custom Items Takeoff Search] Initiate Replace Item',
   props<EstimateLineItem>()
-);
-
-export const recommendedContentSelected = createAction(
-  '[Custom Items Takeoff Search] Recommended Content Selected',
-  props<{ content: EstimateLineItem, annotationGroup: AnnotationGroup }>()
 );

@@ -13,7 +13,8 @@ import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-acc
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { EstimateAssembliesTakeoffFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
-import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 
 describe('RecommendedTakeoffSearchComponent', () => {
@@ -30,7 +31,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
   const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
   const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
   const estimateAssembliesTakeoffFacade = MockService(EstimateAssembliesTakeoffFacade);
-  const customItemsTakeoffSearchFacade = MockService(CustomItemsTakeoffSearchFacade);
+  const customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -48,7 +49,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: EstimateAssembliesTakeoffFacade, useFactory: () => estimateAssembliesTakeoffFacade },
-        { provide: CustomItemsTakeoffSearchFacade, useFactory: () => customItemsTakeoffSearchFacade },
+        { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -148,9 +149,15 @@ describe('RecommendedTakeoffSearchComponent', () => {
     it(`should show the custom takeoff panel, close any other open panels, set the current annotation group
       and emit the takeoffRecommendedCustomItem action when the item selected is an estimate item`, () => {
       const mockStateService = TestBed.inject(TakeoffRecommendedFeatureStateServiceInterface);
-      const customItemsTakeoffSearchFacade = TestBed.inject(CustomItemsTakeoffSearchFacade);
-      jest.spyOn(customItemsTakeoffSearchFacade, 'takeoffRecommendedCustomItem');
-      const mockAnnotationGroups = [{ id: 'AN_123' }];
+      const customItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+      jest.spyOn(customItemsTakeoffFacade, 'takeoffRecommendedCustomItem');
+      const mockAnnotationGroups = [{
+        id: 'id',
+        annotations: [<Annotation>{ id: '111', type: 'circle' }],
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup];
 
       mockStateService.annotationGroups$ = of(<any>mockAnnotationGroups);
       jest.spyOn(mockStateService, 'setCurrentAnnotationGroup');

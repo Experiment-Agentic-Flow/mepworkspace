@@ -10,6 +10,7 @@ import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
 import * as createCustomItemPanelActions from './create-custom-item-panel/create-custom-item-panel.actions';
 import * as customItemTakeoffPanelActions from './custom-items-takeoff-panel/custom-items-takeoff-panel.actions';
 import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 
 @Injectable()
 export class CustomItemsTakeoffEffects {
@@ -70,7 +71,7 @@ export class CustomItemsTakeoffEffects {
 
   loadingRecommendedCustomItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffSearchActions.recommendedContentSelected),
+      ofType(CustomItemsTakeoffAction.recommendedContentSelected),
       map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.content.catalog, itemId: action.content.itemId })
       )
     )
@@ -78,12 +79,12 @@ export class CustomItemsTakeoffEffects {
 
   loadRecommendedCustomItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffSearchActions.recommendedContentSelected),
+      ofType(CustomItemsTakeoffAction.recommendedContentSelected),
       map((action) =>
         CoreTakeoffAction.detailsLoaded({
-          count: !!action.annotationGroup ? action.annotationGroup?.annotations.length : undefined,
+          count: !!action.annotationCount ? action.annotationCount : undefined,
           length: undefined,
-          isLinked: !!action.annotationGroup,
+          isLinked: !!action.annotationCount,
           details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
@@ -99,7 +100,7 @@ export class CustomItemsTakeoffEffects {
 
   pricingDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffSearchActions.recommendedContentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffAction.recommendedContentSelected),
       map((action) =>
         CoreTakeoffAction.pricingLoaded({
           price: action.content.unitPrice,
@@ -111,7 +112,7 @@ export class CustomItemsTakeoffEffects {
 
   laborDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffSearchActions.recommendedContentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected, CustomItemsTakeoffAction.recommendedContentSelected),
       map((action) =>
         CoreTakeoffAction.laborLoaded({
           labor: action.content.labor,

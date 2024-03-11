@@ -6,7 +6,8 @@ import cloneDeep from 'lodash/cloneDeep';
 import * as createCustomItemDetailActions from './create-custom-item-detail/create-custom-item-detail.actions';
 import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
 import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CustomItemsTakeoffReducer', () => {
   let state: CustomItemsTakeoffState;
@@ -60,9 +61,17 @@ describe('CustomItemsTakeoffReducer', () => {
           sizeString: '1x2x3',
         } as EstimateLineItem;
 
-        const annotationGroup = { id: 'id' } as AnnotationGroup;
+        const annotationGroup = {
+          id: 'id',
+          annotations: [<Annotation>{ id: '111', type: 'circle' }],
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup;
+        
+        const annotationCount = annotationGroup?.annotations.length;
 
-        const result = customItemsTakeoffReducer(state, CustomItemsTakeoffSearchActions.recommendedContentSelected({ content, annotationGroup }));
+        const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
 
         expect(result.contentCatalog).toEqual(Catalog.Custom);
         expect(result.contentSize).toEqual('1x2x3');
