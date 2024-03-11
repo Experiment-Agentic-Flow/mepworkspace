@@ -27,7 +27,6 @@ export class ConduitSettingsComponent implements OnInit {
   ngOnInit(): void {
     //retrieve data from xml file
     this.conduitSettingsItems = this.annotationSettingsFacade.getConduitSettingsDataFromXml();
-    console.log('Conduit Settings Items', this.conduitSettingsItems);
 
     const data: Annotation[] = [
       this.getSizeDataToLoad(),

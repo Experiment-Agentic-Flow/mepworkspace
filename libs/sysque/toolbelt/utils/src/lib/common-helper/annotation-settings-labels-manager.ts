@@ -148,7 +148,7 @@ export class AnnotationSettingsLabelsManager {
 
 export function onLoadImage(context: CanvasRenderingContext2D, canvas : HTMLCanvasElement, image: HTMLImageElement, tabName: string, tagState: TagsState, data: Annotation[])
 {
-    if (context === null) {
+    if (!context) {
         return;
     }
     // clear the canvas
@@ -183,7 +183,7 @@ export function addText(context: CanvasRenderingContext2D, tagLabel: AnnotationS
 //#region Cable Tray Labels
 // Load cable tray labels based on tag names
 export function loadCableTrayLabels(context: CanvasRenderingContext2D, tagState: TagsState, data: Annotation[]) {
-    if (context === null || tagState === null) {
+    if (!context || !tagState) {
         return;
     }
     const image = new Image();
@@ -492,7 +492,7 @@ function loadCableTraySpoolLabels(context: CanvasRenderingContext2D, data: Annot
 //#region Conduit Settings Labels
 // Load conduit settings labels based on tag names
 export function loadConduitSettingsLabels(context: CanvasRenderingContext2D, tagState: TagsState, data: Annotation[]) {
-    if (context === null) {
+    if (!context || !tagState) {
         return;
     }
     if (tagState.sizeTag === true) {
