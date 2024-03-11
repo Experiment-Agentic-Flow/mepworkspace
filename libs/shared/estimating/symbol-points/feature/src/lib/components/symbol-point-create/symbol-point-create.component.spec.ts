@@ -106,7 +106,7 @@ describe('SymbolPointCreateComponent', () => {
       component.cancel();
 
       expect(symbolPointsFacade.activeContext.set).toHaveBeenCalledWith({ type: SymbolPointContextType.none });
-      jest.spyOn(component.symbolPointCreateForm, 'reset');
+      expect(component.symbolPointCreateForm.reset).toHaveBeenCalled();
     });
   });
 
