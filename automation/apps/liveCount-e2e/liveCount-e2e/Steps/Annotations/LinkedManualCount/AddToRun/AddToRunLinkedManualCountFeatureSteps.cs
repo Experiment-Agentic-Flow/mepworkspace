@@ -1,4 +1,5 @@
-using liveCount_e2e.TestData.LinkedLength.BasicDraw;
+using liveCount_e2e.TestData.CommonAnnotationData;
+using liveCount_e2e.TestData.ManualCountData;
 using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -11,15 +12,30 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.AddToRun
   [Binding]
   internal class AddToRunLinkedManualCountFeatureSteps
   {
+    #region Common Annotation Data
+
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+    private CommonAnnotationData defaultStyleLayer = common[15];
+    private CommonAnnotationData linked = common[13];
+    private CommonAnnotationData type = common[4];
+    private CommonAnnotationData user = common[0];
+
+    #endregion Common Annotation Data
+
+    #region Manual Count Data
+
+    private static List<ManualCountData> data = JsonConvert.DeserializeObject<List<ManualCountData>>(File.ReadAllText(@"TestData/ManualCountData/ManualCountData.json"));
+    private ManualCountData addToRunCount = data[0];
+
+    #endregion Manual Count Data
+
+    #region Private Variables
+
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
-    private Imperial commonLinkedManualCount = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedManualCount/Common/Common.json"))[0];
+    #endregion Private Variables
 
-    //Annotation Properties Data - Imperial / Metric
-    private Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
-
-    private Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
-    private Imperial manualCount6PointGroup = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/UnlinkedManualCount/AddToRun/ImperialMetric.json"))[0];
+    #region Constructor
 
     public AddToRunLinkedManualCountFeatureSteps
     (
@@ -29,16 +45,18 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.AddToRun
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
+    #endregion Constructor
+
     [Then(@"the estimator validates the Annotation Properties Side Panel for linked manual count increased by add to run")]
     public void ThenTheEstimatorValidatesTheAnnotationPropertiesSidePanelForLinkedManualCountIncreasedByAddToRun()
     {
-      Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(commonLinkedManualCount.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(commonLinkedManualCount.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(linked.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
-      Assert.Equal(manualCount6PointGroup.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+      Assert.Equal(addToRunCount.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
   }
 }

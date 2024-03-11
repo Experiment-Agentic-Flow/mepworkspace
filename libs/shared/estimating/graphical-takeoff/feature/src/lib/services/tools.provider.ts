@@ -640,9 +640,9 @@ export class ToolsProvider {
   get addImage(): CanvasCommand {
     return {
       id: 'canvasAddImage',
-      type: TOOL_TYPE.drawing,
+      type: TOOL_TYPE.annotation,
       command: COMMAND.addImage,
-      category: TOOL_CATEGORY.drawing,
+      category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('canvas.addImage'),
       svgIcon: this.assetPath('add-image.svg'),

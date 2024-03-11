@@ -1,15 +1,14 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ContentListContainerComponent } from './content-list-container.component';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { AngularSplitModule } from 'angular-split';
-import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
-import { ContentListItemsGridComponent } from '../components/content-list-items-grid/content-list-items-grid.component';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AddListItemComponent } from '../components/add-list-item/add-list-item.component';
-import { CONTENT_LIST_ITEM_RESOLVER, ContentListOptions, ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { By } from '@angular/platform-browser';
 import { ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
-import { of } from 'rxjs';
+import { ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { AngularSplitModule } from 'angular-split';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { AddListItemComponent } from '../components/add-list-item/add-list-item.component';
+import { ContentListItemsGridComponent } from '../components/content-list-items-grid/content-list-items-grid.component';
+import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
+import { ContentListContainerComponent } from './content-list-container.component';
 
 describe('ContentListContainerComponent', () => {
   let component: ContentListContainerComponent;
@@ -38,7 +37,6 @@ describe('ContentListContainerComponent', () => {
   }
 
   it('should create', () => {
-    console.log("test");
     setupFixture();
 
     // Act

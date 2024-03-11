@@ -7,6 +7,10 @@
   pointer-events: none;
 }
 
+::ng-deep div.snackbar-container:has(#automateTakeoffSnackbar){
+  top: 160px;
+}
+
 ::ng-deep .graphical-takeoff-dialog {
   & .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-inherit-height {
     box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);

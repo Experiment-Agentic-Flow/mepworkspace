@@ -1,4 +1,5 @@
 using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.LengthData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -13,22 +14,31 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Delete
   [Binding]
   internal class DeleteUnlinkedLengthAnnotationFeatureSteps
   {
+    #region Canvas Coordinates Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates Data
+
+    #region Length Data
+
+    private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
+    private LengthData deletedPointUnlinkedLengthImperial = data[6];
+    private LengthData deletedPointUnlinkedLengthMetric = data[7];
+
+    #endregion Length Data
+
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
-    //Annotation Properties Data - Imperial
-    private AnnotationProperties deletedPointUnlinkedLengthImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/Delete/Imperial.json"))[0];
+    #endregion Private Variables
 
-    //Annotation Properties Data - Metric
-    private AnnotationProperties deletedPointUnlinkedLengthMetric = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/Delete/Metric.json"))[0];
-
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-
-    //Coordinate Data
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    #region Constructor
 
     public DeleteUnlinkedLengthAnnotationFeatureSteps
       (
@@ -41,6 +51,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Delete
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
+
+    #endregion Constructor
 
     [Then(@"the estimator validates the unlinked length with deleted point via Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheUnlinkedLengthWithDeletedPointViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
