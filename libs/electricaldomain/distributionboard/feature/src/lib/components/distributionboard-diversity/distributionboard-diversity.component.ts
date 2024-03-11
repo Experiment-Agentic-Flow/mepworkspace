@@ -23,8 +23,7 @@ export class DistributionboardDiversityComponent {
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
   }
 
-  updateDiversityMode(diversityMode: DiversityMode, diversity: Diversity): void {
-    diversity.diversityMode = diversityMode;
+  updateDiversityMode(diversityMode: DiversityMode): void {   
     this.distributionBoardFacade.updateDiversityMode(diversityMode);
   }
 }
