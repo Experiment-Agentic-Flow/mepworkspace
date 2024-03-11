@@ -13,7 +13,7 @@ import { Region } from '@hcworkspace/data-models/estimate-models';
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
   private translationScope: ProviderScope | undefined;
-  private readonly ITEM_LIBRARY_CATEGORY = 'ItemLibrary';
+  private readonly ITEM_LIBRARY_CATEGORY = 'Estimating:ItemLibrary';
 
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
