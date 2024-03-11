@@ -8,6 +8,7 @@ export interface TakeoffMeasureState extends TakeoffMeasure {
   isTakeoffMeasureReadOnly: boolean;
   isInEditMode: boolean;
   isLinked: boolean;
+  isInLinkingMode: boolean;
 }
 
 export const initialMeasureState: TakeoffMeasureState = {
@@ -16,7 +17,8 @@ export const initialMeasureState: TakeoffMeasureState = {
   measureType: ItemMeasureType.Count,
   isTakeoffMeasureReadOnly: false,
   isInEditMode: false,
-  isLinked: false
+  isLinked: false,
+  isInLinkingMode: false
 };
 
 export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
@@ -37,7 +39,7 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       count: action.count,
     };
 
-    const keepTakeoffMeasureReadOnly = newState.isInEditMode && newState.isLinked;
+    const keepTakeoffMeasureReadOnly = (newState.isInEditMode && newState.isLinked) || newState.isInLinkingMode;
     
     if (!keepTakeoffMeasureReadOnly && !newState.count && !newState.length) {
       newState.isTakeoffMeasureReadOnly = false;
@@ -50,7 +52,7 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       length: action.length,
     };
 
-    const keepTakeoffMeasureReadOnly = newState.isInEditMode && newState.isLinked;
+    const keepTakeoffMeasureReadOnly = (newState.isInEditMode && newState.isLinked) || newState.isInLinkingMode;;
     
     if (!keepTakeoffMeasureReadOnly && !newState.length && !newState.count) {
       newState.isTakeoffMeasureReadOnly = false;
@@ -81,6 +83,10 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   on(CoreTakeoffAction.contentLoadingForEdit, (state) => ({
     ...state,
     isInEditMode: true,
+  })),
+  on(CoreTakeoffAction.contentLoadingForLinking, (state) => ({
+    ...state,
+    isInLinkingMode: true,
   })),
   on(CoreTakeoffAction.detailsLoaded, (state, action) => ({
     ...state,

@@ -2,6 +2,7 @@
 <p>Name : {{projectName}}</p>
 <p>Id : {{projectId}}</p>
 <button (click)="refresh()">Refresh</button>
+<a [routerLink]="['/singlelinediagram',projectId]">Single Line Diagram</a>
 
 <h4>Components</h4>
 <table>
@@ -17,8 +18,9 @@
         <td>
             <select #addComponentType>
                 <option selected value="Supply">Supply</option>
-                <option selected value="Cable">Cable</option>
-                <option selected value="Load">Load</option>
+                <option value="Cable">Cable</option>
+                <option value="DistributionBoard">Distribution Board</option>
+                <option value="Load">Load</option>
             </select>    
         </td>
         <td></td>

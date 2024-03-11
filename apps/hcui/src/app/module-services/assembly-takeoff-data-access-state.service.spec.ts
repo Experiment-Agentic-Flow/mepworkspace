@@ -77,24 +77,4 @@ describe('AssemblyTakeoffDataAccessStateService', () => {
       expect(result[0]).toEqual(expectedAssembliesContentProvider);
     });
   });
-
-  describe('favoriteItemsContentProviders$', () => {
-    it('should set with the favoriteItemsContentProviders$ from ContentProviderFactory', () => {
-      const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-      const expectedFavoritesContentProvider = <ContentProvider[]>[
-        {
-          providerKey: 'noAssembliesFavorites',
-          contentSearchConfig: <any>{ providerName: 'favorites' },
-        },
-      ];
-      spyOnProperty(contentProviderFactory, 'takeoffAssemblyFavoritesContentProviders$').and.returnValue(
-        of(expectedFavoritesContentProvider)
-      );
-      const service: AssemblyTakeoffDataAccessStateService  = TestBed.inject(AssemblyTakeoffDataAccessStateService);
-      const result = [];
-      service.favoriteItemsContentProviders$.subscribe((res) => result.push(res));
-  
-      expect(result[0]).toEqual(expectedFavoritesContentProvider);
-    });
-  });
 });

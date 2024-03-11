@@ -24,7 +24,7 @@ export class RecommendedItemsSearchService implements OnDestroy {
       map((annotationGroups) => {
         const results = [];
         annotationGroups.forEach(annotationGroup => { 
-          if(!!annotationGroup.sourceName) {
+          if(!!annotationGroup.sourceName && !annotationGroup.estimateLineItemId) {
             results.push({
               annotationGroupId: annotationGroup.id,
               sourceName: annotationGroup.sourceName,
@@ -42,23 +42,27 @@ export class RecommendedItemsSearchService implements OnDestroy {
       }));
   }
 
-  getRecommendedTakeoffItems(sourceName: string): Observable<RecommendedItemViewModel[]> {
+  getRecommendedTakeoffItems(sourceName: string, annotationGroupId: string): Observable<RecommendedItemViewModel[]> {
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/items-by-annotationsourcename/${sourceName}`
     ).pipe(map((items) => {
       const mappedItems = items.map(item => {
         return {
           id: item.id,
-          sourceId: item.itemId,
-          source: item.catalog,
+          itemId: item.itemId,
+          catalog: item.catalog,
           sortOrder: 1,
-          description: item.itemDescription,
+          itemDescription: item.itemDescription,
           manufacturer: item.manufacturer,
           catalogNumber: item.catalogNumber,
           itemType: item.itemType,
-          size: item.sizeString,
+          sizeString: item.sizeString,
+          measureType: item.measureType,
+          annotationGroupId: annotationGroupId,
+          estimateId: item.estimateId
         }
       });
+
       return mappedItems;
     }));
   }

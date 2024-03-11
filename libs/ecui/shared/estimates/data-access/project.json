@@ -22,8 +22,7 @@
         "karmaConfig": "libs/ecui/shared/estimates/data-access/karma.conf.js"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-estimates-data-access"]
-    },
-    "allowedCommonJsDependencies": ["lodash", "jquery", "flat", "rxjs/Rx", "bootstrap"]
+    }
   },
   "generators": {
     "@nx/angular:component": {

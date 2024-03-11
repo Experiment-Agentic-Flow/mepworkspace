@@ -33,6 +33,7 @@ describe('Navigation Selectors', () => {
         topbarElements: testTopBarElements,
         activeMenu: ['test'],
         isSidebarExpanded: true,
+        isSidebarExpandedOverride: false,
         isSidebarShown: false,
         title: 'test',
         homeRoute: '/test',
@@ -69,6 +70,12 @@ describe('Navigation Selectors', () => {
     const result = navigationQuery.getIsSidebarExpanded(storeState);
 
     expect(result).toBeTruthy();
+  });
+
+  it('should return the getIsSidebarExpandedOverride state', () => {
+    const result = navigationQuery.getIsSidebarExpandedOverride(storeState);
+
+    expect(result).toBeFalsy();
   });
 
   it('should return the isSidebarShown state', () => {

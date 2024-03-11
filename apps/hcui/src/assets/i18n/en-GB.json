@@ -229,7 +229,8 @@
       "itemsFilteredOn": "Items filtered on",
       "clear": "Clear",
       "supplierPriceTooltip": "Net Price set by Supplier Pricing",
-      "summaryNetPriceTooltip": "Net Price set by user"
+      "summaryNetPriceTooltip": "Net Price set by user",
+      "summaryUserLaborTooltip": "Labor set by user"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -556,7 +557,7 @@
     "customItemText": "Custom Items",
     "estimateItemText": "Estimate Items",
     "ductwork": "Ductwork",
-    "takeoffAssistant": "Takeoff Assistant (Beta)"
+    "recommendedItems": "Recommended Items (Beta)"
   },
   "sharedAnnotationsDataAccess": {
     "split": {
@@ -1335,6 +1336,7 @@
     "logOut": "Log out"
   },
   "wbs": {
+    "companyCategoryBreadcrumb": "Company Breakdowns",
     "grid": {
       "name": "Name",
       "industry": "Industry"

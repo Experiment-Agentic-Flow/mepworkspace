@@ -1,7 +1,9 @@
+//TODO UI-UX THIS IS NOT USED NOW, WILL BE DELETED UNTIL RELEASE IF NOT USED UNTIL THEN
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ConduitFilterComponent } from './conduit-filter.component';
-import { Conduit } from '../circuit-parameter-container.component';
+import { Conduit } from '../../../models/conduit-info';
 
 describe('ConduitFilterComponent', () => {
   let component: ConduitFilterComponent;
@@ -72,9 +74,9 @@ describe('ConduitFilterComponent', () => {
     component.conduitsList = [];
     const conduit: Conduit[] = [
       {
-        ConduitFrom: '1',
-        ConduitTo: '2',
-        CircuitName: 'test circuit',
+        conduitFrom: '1',
+        conduitTo: '2',
+        circuitName: 'test circuit',
       },
     ];
 

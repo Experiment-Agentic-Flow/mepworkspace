@@ -14,16 +14,16 @@ export class AssemblyItemsFacade {
     this.assemblyItems$ = this.store.select(AssemblyTakeoffQuery.getAssemblyItems);
   }
 
-  favoriteItemAdded(itemId: string, catalog: string, inEditMode = false) {
-    this.store.dispatch(AssemblyItemsAction.assemblyFavoriteItemAdded({ itemId: itemId, catalog: catalog, inEditMode: inEditMode }));
+  favoriteItemAdded(itemId: string, catalog: string, inEditOrLinkingMode = false) {
+    this.store.dispatch(AssemblyItemsAction.assemblyFavoriteItemAdded({ itemId: itemId, catalog: catalog, inEditOrLinkingMode: inEditOrLinkingMode }));
   }
 
-  libraryItemAdded(itemId: string, catalog: string, inEditMode = false) {
-    this.store.dispatch(AssemblyItemsAction.assemblyLibraryItemAdded({ itemId: itemId, catalog: catalog, inEditMode: inEditMode }));
+  libraryItemAdded(itemId: string, catalog: string, inEditOrLinkingMode = false) {
+    this.store.dispatch(AssemblyItemsAction.assemblyLibraryItemAdded({ itemId: itemId, catalog: catalog, inEditOrLinkingMode: inEditOrLinkingMode }));
   }
 
-  customItemAdded(item: AssemblyItem, inEditMode = false) {
-    this.store.dispatch(AssemblyItemsAction.assemblyCustomItemAdded({ item: item, inEditMode: inEditMode }));
+  customItemAdded(item: AssemblyItem, inEditOrLinkingMode = false) {
+    this.store.dispatch(AssemblyItemsAction.assemblyCustomItemAdded({ item: item, inEditOrLinkingMode: inEditOrLinkingMode }));
   }
 
   itemFrequencyChanged(assemblyItemId: string, howOften: number) {

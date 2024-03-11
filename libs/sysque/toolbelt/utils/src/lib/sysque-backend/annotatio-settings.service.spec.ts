@@ -6,7 +6,7 @@ import { DotNetRequestMessageService } from "@mep/web-browser-bridge";
 import { AnnotationSettingsService } from "./annotation-settings.service";
 import { TestBed } from "@angular/core/testing";
 import { HttpClientTestingModule } from "@angular/common/http/testing";
-import { AnnotationSettings, TagsState } from '../../../../feature/src/lib/models/annotation-settings';
+import { Annotation, AnnotationSettings, AnnotationSettingsTabType, TagsState } from '../../../../feature/src/lib/models/annotation-settings';
 import { LocalStorageService } from "../local-storage/local-storage.service";
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 
@@ -168,6 +168,30 @@ describe('SysqueBackendAnnotationSettingsService', () => {
         const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
         annotationSettingsService.saveAnnotationSettings(new AnnotationSettings);
         expect(spy).toHaveBeenCalledWith(GlobalConstants.SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME, [new AnnotationSettings]);
+    });
+
+    it('should send request to get display units', () => {
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        annotationSettingsService.getDisplayUnits();
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME);
+    });
+
+    it('should send request to get tag location path', () => {
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        annotationSettingsService.getTagLocationPath();
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.GET_TAG_LOCATION_PATH_METHOD_NAME);
+    });
+
+    it('should send request to check if the current selection is valid', () => {
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        annotationSettingsService.isCurrentSelectionValid();
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.IS_CURRENT_SELECTION_VALID_METHOD_NAME);
+    });
+
+    it('should send request to apply data', () => {
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        annotationSettingsService.applyData(AnnotationSettingsTabType.CableTray);
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.APPLY_DATA_METHOD_NAME, [AnnotationSettingsTabType.CableTray]);
     });
 
     it('should send request to get cable tray data', () => {
@@ -457,58 +481,69 @@ describe('SysqueBackendAnnotationSettingsService', () => {
 
     it('should send request to set Default Selection To Storage By TabName And Annotation Name', () => {
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(new TagsState());
-        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, 
+        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(new Annotation(GlobalConstants.SIZE_ANNOTATION_NAME), GlobalConstants.CABLE_TRAY_TAB_NAME, 
             GlobalConstants.SIZE_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
         expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CABLE_TRAY_TAGS_STATE);
     });
 
     it('should send request to set Default Selection To Storage By TabName And Annotation Name', () => {
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(new TagsState());
-        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME,
+        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(new Annotation(GlobalConstants.ELEVATION_ANNOTATION_NAME), GlobalConstants.CABLE_TRAY_TAB_NAME,
              GlobalConstants.ELEVATION_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME);
         expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CABLE_TRAY_TAGS_STATE);
     });
 
     it('should send request to set Default Selection To Storage By TabName And Annotation Name', () => {
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(new TagsState());
-        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME,
+        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(new Annotation(GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME), GlobalConstants.CABLE_TRAY_TAB_NAME,
              GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
         expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CABLE_TRAY_TAGS_STATE);
     });
 
     it('should send request to set Default Selection To Storage By TabName And Annotation Name', () => {
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(new TagsState());
-        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME,
+        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(new Annotation(GlobalConstants.SPOOL_ANNOTATION_NAME), GlobalConstants.CABLE_TRAY_TAB_NAME,
              GlobalConstants.SPOOL_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
         expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CABLE_TRAY_TAGS_STATE);
     });
 
     it('should send request to set Default Selection To Storage By TabName And Annotation Name', () => {
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(new TagsState());
-        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(new Annotation(GlobalConstants.SIZE_ANNOTATION_NAME), GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
              GlobalConstants.SIZE_ANNOTATION_NAME, GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
         expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE);
     });
 
     it('should send request to set Default Selection To Storage By TabName And Annotation Name', () => {
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(new TagsState());
-        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(new Annotation(GlobalConstants.ELEVATION_ANNOTATION_NAME), GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
              GlobalConstants.ELEVATION_ANNOTATION_NAME, GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
         expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE);
     });
 
     it('should send request to set Default Selection To Storage By TabName And Annotation Name', () => {
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(new TagsState());
-        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(new Annotation(GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME), GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
              GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, GlobalConstants.CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME);
         expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE);
     });
 
     it('should send request to set Default Selection To Storage By TabName And Annotation Name', () => {
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(new TagsState());
-        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
+        annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(new Annotation(GlobalConstants.SPOOL_ANNOTATION_NAME), GlobalConstants.CONDUIT_SETTINGS_TAB_NAME,
              GlobalConstants.SPOOL_ANNOTATION_NAME, GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME);
         expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE);
+    });
+
+    it('should send request to get Tags State From Storage By Tab Name', () => {
+        const result = annotationSettingsService.getTagsStateFromStorageByTabName('');
+        expect(result).toEqual(new TagsState());
+    });
+
+    it('should send request to get Tags State From Storage By Tab Name', () => {
+        jest.spyOn(localStorageService, 'getStorage').mockReturnValue(new TagsState());
+        const result = annotationSettingsService.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+        expect(result).toEqual(new TagsState());
     });
     
     it('should send request to set Placement Value To Storage', () => {

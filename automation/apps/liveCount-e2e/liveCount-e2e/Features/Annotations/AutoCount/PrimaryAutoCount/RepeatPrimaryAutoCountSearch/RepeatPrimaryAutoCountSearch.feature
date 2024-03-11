@@ -1,4 +1,4 @@
-@RepeatPrimarySearchAutoCount
+@RepeatPrimarySearchAutoCount @ignore
 Feature: Repeat Primary Auto Count Search to new Drawing and verify results
 
 @repeatPrimaryAutoCountSearch

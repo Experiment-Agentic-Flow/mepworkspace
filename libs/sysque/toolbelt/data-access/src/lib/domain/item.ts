@@ -4,11 +4,14 @@ export interface Item {
     description: string
     id: string
     isDefault: boolean
+    defaultFor: string
     displayPosition: string
+    position: string
     image: string
-    isEnabled: boolean
+    isDisabled: boolean
     tooltipItems: TooltipItem[]
     tooltipVisible?: boolean
+    specId: string
 
     // On mouse over properties
     name: string

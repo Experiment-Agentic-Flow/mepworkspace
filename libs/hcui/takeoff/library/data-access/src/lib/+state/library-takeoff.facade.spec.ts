@@ -15,6 +15,7 @@ describe('LibraryTakeoffFacade', () => {
   const initialState: LibraryTakeoffState = {
     contentCatalog: undefined,
     itemSize: undefined,
+    installationType: undefined,
     availableSizes: [],
   };
 
@@ -47,6 +48,20 @@ describe('LibraryTakeoffFacade', () => {
     });
   });
 
+  describe('takeoffRecommendedLibraryContent', () => {
+    it('should dispatch the takeoffRecommendedLibraryContent action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(LibraryTakeoffFacade);
+      subject.takeoffRecommendedLibraryContent('catalog', 'item-id', { id: 'id' } as any);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        LibraryTakeoffAction.takeoffRecommendedLibraryContent({ catalog: 'catalog', itemId: 'item-id', annotationGroup: { id: 'id' } as any})
+      );
+    });
+  });
+
   it('selectedSize$ should return itemSize value', () => {
     const state = { itemSize: 'size' };
     const getSelectedSizeSpy = spyOn(store, 'select').and.callFake((selector) => {
@@ -61,5 +76,21 @@ describe('LibraryTakeoffFacade', () => {
 
     expect(emits[0]).toEqual(state.itemSize);
     expect(getSelectedSizeSpy).toHaveBeenCalled();
+  });
+
+  it('installationType$ should return installationType value', () => {
+    const state = { installationType: 'installationType' };
+    const getInstallationTypeSpy = spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === LibraryTakeoffQuery.getLibraryTakeoffState) {
+        return of(state);
+      }
+    });
+    const subject = TestBed.inject(LibraryTakeoffFacade);
+
+    const emits = [];
+    subject.installationType$.subscribe((installationType) => emits.push(installationType));
+
+    expect(emits[0]).toEqual(state.installationType);
+    expect(getInstallationTypeSpy).toHaveBeenCalled();
   });
 });

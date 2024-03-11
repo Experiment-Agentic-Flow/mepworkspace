@@ -46,6 +46,7 @@
 
   .project-details-value {
     line-height: 21px;
+    word-break: break-word;
   }
 
   .label-text-address {
@@ -64,6 +65,7 @@
     line-height: 21px;
     padding-bottom: 10px;
     margin-top: 48px;
+
     .suppliers-text {
       margin-left: 10px;
     }
@@ -106,15 +108,16 @@
 
       .label-pair-value {
         float: right;
+        word-break: break-word;
       }
     }
 
     .fx-flex-46 {
-      @include  fx-flex-width(46%);
+      @include fx-flex-width(46%);
     }
 
-    .fx-flex-54{
-      @include  fx-flex-width(54%);
+    .fx-flex-54 {
+      @include fx-flex-width(54%);
     }
   }
 
@@ -136,20 +139,20 @@
   }
 }
 
-.fx-flex-90{
+.fx-flex-90 {
   @include fx-flex-width(90%);
 }
 
-.fx-flex-46{
-  @include  fx-flex-width(46%);
+.fx-flex-46 {
+  @include fx-flex-width(46%);
 }
 
 .fx-flex-47 {
-  @include  fx-flex-width(47%);
+  @include fx-flex-width(47%);
 }
 
-.fx-flex-54{
-  @include  fx-flex-width(54%);
+.fx-flex-54 {
+  @include fx-flex-width(54%);
 
   label {
     max-width: 100%;

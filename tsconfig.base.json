@@ -101,11 +101,20 @@
       "@hcworkspace/electricaldomain/distributionboard/data-access": [
         "libs/electricaldomain/distributionboard/data-access/src/index.ts"
       ],
+      "@hcworkspace/electricaldomain/singlelinediagram/data-access": [
+        "libs/electricaldomain/singlelinediagram/data-access/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/distributionboard/feature": [
         "libs/electricaldomain/distributionboard/feature/src/index.ts"
       ],
+      "@hcworkspace/electricaldomain/singlelinediagram/feature": [
+        "libs/electricaldomain/singlelinediagram/feature/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/distributionboard/model": [
         "libs/electricaldomain/distributionboard/model/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/singlelinediagram/model": [
+        "libs/electricaldomain/singlelinediagram/model/src/index.ts"
       ],
       "@hcworkspace/electricaldomain/load/data-access": ["libs/electricaldomain/load/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/load/feature": ["libs/electricaldomain/load/feature/src/index.ts"],
@@ -120,6 +129,7 @@
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
+      "@hcworkspace/hcui/closeout/tokens": ["libs/hcui/closeout/tokens.ts"],
       "@hcworkspace/hcui/content-provider/building-data/data-access": [
         "libs/hcui/content-provider/building-data/data-access/src/index.ts"
       ],
@@ -374,15 +384,6 @@
       "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model": [
         "libs/shared/estimating/content-provider/workbench-assemblies/model/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
-        "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies/feature": [
-        "libs/shared/estimating/custom-assemblies/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies/model": [
-        "libs/shared/estimating/custom-assemblies/model/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/custom-assemblies-new/data-access": [
         "libs/shared/estimating/custom-assemblies-new/data-access/src/index.ts"
       ],
@@ -391,6 +392,18 @@
       ],
       "@hcworkspace/shared/estimating/custom-assemblies-new/model": [
         "libs/shared/estimating/custom-assemblies-new/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/tokens": [
+        "libs/shared/estimating/custom-assemblies-new/tokens.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
+        "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/feature": [
+        "libs/shared/estimating/custom-assemblies/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/model": [
+        "libs/shared/estimating/custom-assemblies/model/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
@@ -414,6 +427,7 @@
       "@hcworkspace/shared/estimating/drawings/feature": ["libs/shared/estimating/drawings/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/model": ["libs/shared/estimating/drawings/model/src/index.ts"],
       "@hcworkspace/shared/estimating/drawings/ui": ["libs/shared/estimating/drawings/ui/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawings/tokens": ["libs/shared/estimating/drawings/tokens.ts"],
       "@hcworkspace/shared/estimating/estimates/data-access": [
         "libs/shared/estimating/estimates/data-access/src/index.ts"
       ],
@@ -492,6 +506,7 @@
       "@hcworkspace/shared/platform/projects/data-access": ["libs/shared/platform/projects/data-access/src/index.ts"],
       "@hcworkspace/shared/platform/projects/feature": ["libs/shared/platform/projects/feature/src/index.ts"],
       "@hcworkspace/shared/platform/projects/model": ["libs/shared/platform/projects/model/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/tokens": ["libs/shared/platform/projects/tokens.ts"],
       "@hcworkspace/shared/platform/terms-of-service/data-access": [
         "libs/shared/platform/terms-of-service/data-access/src/index.ts"
       ],
@@ -561,9 +576,11 @@
       "@hcworkspace/sxui/manage-contractors/data-access": ["libs/sxui/manage-contractors/data-access/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/feature": ["libs/sxui/manage-contractors/feature/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/model": ["libs/sxui/manage-contractors/model/src/index.ts"],
+      "@hcworkspace/sxui/manage-contractors/tokens": ["libs/sxui/manage-contractors/tokens.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
+      "@hcworkspace/sxui/orders/tokens": ["libs/sxui/orders/tokens.ts"],
       "@hcworkspace/sxui/price-file-processing/data-access": [
         "libs/sxui/price-file-processing/data-access/src/index.ts"
       ],
@@ -572,6 +589,7 @@
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
+      "@hcworkspace/sxui/procurement-projects/tokens": ["libs/sxui/procurement-projects/tokens.ts"],
       "@hcworkspace/sxui/quotes-and-orders/feature": ["libs/sxui/quotes-and-orders/feature/src/index.ts"],
       "@hcworkspace/sxui/quotes-and-orders/model": ["libs/sxui/quotes-and-orders/model/src/index.ts"],
       "@hcworkspace/sxui/search/feature": ["libs/sxui/search/feature/src/index.ts"],

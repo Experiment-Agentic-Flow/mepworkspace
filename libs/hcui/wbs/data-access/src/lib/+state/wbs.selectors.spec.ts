@@ -52,6 +52,7 @@ describe('Wbs Selectors', () => {
         additionalTreesToCreate: [],
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
+        selectedCategory: <any>{},
       },
     };
   });
@@ -311,5 +312,16 @@ describe('Wbs Selectors', () => {
       treeIds: ['1', '2'],
     });
     expect(result).toEqual([]);
+  });
+
+  it('getSelectedCategory should return the selectedCategory from state', () => {
+    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3' };
+    const storeState = {
+      workBreakdownStructures: { selectedCategory: expectedSelectedCategory },
+    };
+
+    const result = wbsQuery.getSelectedCategory(storeState);
+
+    expect(result).toEqual(expectedSelectedCategory);
   });
 });

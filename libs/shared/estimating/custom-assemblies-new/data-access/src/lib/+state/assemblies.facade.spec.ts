@@ -9,6 +9,7 @@ import {
   SplitterConfig,
   TopazItem,
   ListCategories,
+  ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -17,7 +18,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -30,8 +31,6 @@ describe('AssembliesFacade', () => {
     saveListStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    isCreatorInitialized: false,
-    isRootListsLoaded: false,
     expandedListsKeys: [],
     assemblies: [],
     assembliesLoaded: false,
@@ -140,25 +139,6 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteList({ listId: '123456' }));
   });
 
-  it('addAssemblyItemIn3D should dispatch addAssemblyItemIn3D action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const topazItem: TopazItem = {
-      itemDescription: 'Item description 1',
-      size: '1/2',
-      price: 250,
-      labor: 12,
-      priceUnit: 1,
-      laborUnit: 10,
-      id: '11',
-      measureType: MeasureType.Count,
-      hasMateria3DImage: false,
-    };
-
-    subject.addAssemblyItemIn3D(topazItem);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItemIn3D({ item: topazItem }));
-  });
-
   it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
     const subject = TestBed.inject(AssembliesFacade);
 
@@ -246,11 +226,10 @@ describe('AssembliesFacade', () => {
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
-      assetName: 'name',
-      createdDate: new Date(),
+      description: 'name',
+      created: new Date(),
       id: '1',
-      modifiedDate: new Date(),
-      path: 'path',
+      modified: new Date(),
     };
 
     subject.selectAssembly(selectedAssembly);
@@ -266,17 +245,6 @@ describe('AssembliesFacade', () => {
       subject.deleteAssemblyItem(assemblyId);
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
-    });
-  });
-
-  describe('deleteAssemblyItemSuccess', () => {
-    it('should dispatch an action to delete assembly item success', () => {
-      const subject = TestBed.inject(AssembliesFacade);
-
-      const assemblyId = 'test';
-      subject.deleteAssemblyItemSuccess(assemblyId);
-
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItemSuccess({ id: assemblyId }));
     });
   });
 
@@ -396,30 +364,25 @@ describe('AssembliesFacade', () => {
   describe('moveAssembly', () => {
     it(`should dispatch an action to move Assembly`, () => {
       const subject = TestBed.inject(AssembliesFacade);
-      subject.moveAssembly('assemblyId', 'destinationListId');
+      const moveRequest = {
+        listId: 'newListId',
+      } as ReplaceAssemblyRequest;
+
+      subject.moveAssembly('assemblyId', moveRequest);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
           assemblyId: 'assemblyId',
-          destinationListId: 'destinationListId',
+          moveRequest
         })
       );
     });
   });
-
-  describe('clearInMemoryDatabase', () => {
-    it(`should dispatch an action to clear in memory database`, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      subject.clearInMemoryDatabase();
-
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.clearInMemoryDatabase());
-    });
-  });
-
+  
   it('assemblies$ should return assemblies', () => {
     const expectedAssemblies = [
-      { id: '422875', path: 'List', assetName: 'New Assembly' },
-      { id: '741292', path: 'List2/Pipe', assetName: 'Pipe Assembly' },
+      { id: '422875', path: 'List', description: 'New Assembly' },
+      { id: '741292', path: 'List2/Pipe', description: 'Pipe Assembly' },
     ];
     jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === assembliesQuery.getAllAssemblies) {
@@ -508,11 +471,16 @@ describe('AssembliesFacade', () => {
 
   it('duplicateAssembly should dispatch duplicateAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const expectedId = '123456';
 
-    subject.duplicateAssembly(expectedId);
+    const createAssemblyRequest = {
+      description: 'description',
+      listId: 'listId',
+      assemblyId: 'assemblyId',
+    };
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ assemblyId: '123456' }));
+    subject.duplicateAssembly(createAssemblyRequest);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ createAssemblyRequest }));
   });
 
   describe('saveSplitterConfiguration', () => {

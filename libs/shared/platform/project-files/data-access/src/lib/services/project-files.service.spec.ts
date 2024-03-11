@@ -34,8 +34,8 @@ describe('ProjectFilesService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('downloadTrimbleConnectFile()', () => {
-    it('should download file from Trimble Connect', fakeAsync(() => {
+  describe('downloadConnectFile()', () => {
+    it('should download file from Trimble Connect', fakeAsync(async () => {
       const blob: Blob = {} as Blob;
       const okResponse: Response = { blob() {} } as Response;
       jest.spyOn(okResponse, 'blob').mockReturnValue(Promise.resolve(blob));
@@ -52,7 +52,7 @@ describe('ProjectFilesService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProjectFilesService = TestBed.inject(ProjectFilesService);
 
-      subject.downloadConnectFile(fileId);
+      const pResult = subject.downloadConnectFile(fileId);
 
       const req = httpTestingController.expectOne(`${connectURI}/files/fs/${fileId}/downloadurl`);
 
@@ -61,10 +61,37 @@ describe('ProjectFilesService', () => {
 
       req.flush(mockFile);
 
-      tick();
+      const result = await pResult;
+      expect(result).toBe(blob);
 
       expect(window.fetch).toHaveBeenNthCalledWith(1, 'file-download-url');
       expect(okResponse.blob).toHaveBeenCalled();
+    }));
+  });
+
+  describe('getConnectFileDownloadUrl()', () => {
+    it('should get Trimble Connect file download url', fakeAsync(async () => {
+      const fileId = 'file-Id';
+      const mockFile = {
+        id: fileId,
+        version: '1.0',
+        url: 'file-download-url',
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectFilesService = TestBed.inject(ProjectFilesService);
+
+      const pResult = subject.getConnectFileDownloadUrl(fileId);
+
+      const req = httpTestingController.expectOne(`${connectURI}/files/fs/${fileId}/downloadurl`);
+
+      expect(req.request.method).toBe('GET');
+      expect(req.request.url).toEqual(`${connectURI}/files/fs/${fileId}/downloadurl`);
+
+      req.flush(mockFile);
+
+      const result = await pResult;
+      expect(result).toBe(mockFile);
     }));
   });
 
@@ -127,14 +154,10 @@ describe('ProjectFilesService', () => {
         // Expect the PUT request with the URL from the response and the file to be uploaded
         const putRequest = httpTestingController.expectOne('put-url-example');
         expect(putRequest.request.method).toEqual('PUT');
-        expect(putRequest.request.body).toBeInstanceOf(FormData);
-        expect(putRequest.request.body.has('file')).toBe(true);
-
-        // Get the file from the FormData object in the PUT request
-        const formData = putRequest.request.body as FormData;
-        const uploadedFile = formData.get('file') as File;
 
         //Assert the file details
+        const uploadedFile = putRequest.request.body as File;
+        expect(uploadedFile).toBeInstanceOf(File);
         expect(uploadedFile.name).toEqual(fileName);
         expect(uploadedFile.type).toEqual(fileType);
 

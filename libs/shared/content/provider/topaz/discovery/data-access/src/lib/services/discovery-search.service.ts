@@ -44,7 +44,7 @@ export class DiscoverySearchService {
     return this.httpClient.get<DiscoveryItemResponse>(`${this.config.topazDiscoveryURI}/discovery/v3/Components/${itemId}`);
   }
 
-  getMultipleItemsDetails(itemIds: string[]) {
+  getMultipleItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]> {
     return this.httpClient
       .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/discovery/v3/Components`, { ComponentIds: itemIds })
       .pipe(map((multiItemResponse) => multiItemResponse.items));

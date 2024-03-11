@@ -47,6 +47,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     pageSize: this.defaultPageSize
   };
   relationshipStatus: string;
+  relationshipStatusUpdated: boolean;
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -141,12 +142,20 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     });
 
     this.manageContractorsFacade.isUpdateDistributorContactsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      if (!this.updatedUsersCopy.length && !this.deletedUsers.length || (!this.deletedUsers.length && isEqual(this.updatedUsersCopy, this.newlyAddedUsersCopy))) {
+
+      const noUpdatedOrDeletedUsers = !this.updatedUsersCopy.length && !this.deletedUsers.length;
+      const updatedUsersNotChanged = isEqual(this.updatedUsersCopy, this.newlyAddedUsersCopy);
+
+      if (noUpdatedOrDeletedUsers || (updatedUsersNotChanged && !this.deletedUsers.length)) {
+        if (this.statusChanged && !this.relationshipStatusUpdated) {
+          return;
+        }
         this.showSpinner = false;
-        this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
-          ),
+        this.toastService.success(
+          this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'),
           null,
-          2000);
+          2000
+        );
 
         this.onAssignPopUpClose();
       }
@@ -158,6 +167,10 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
       this.updatedUsersCopy = [];
 
       if (!this.deletedUsers.length && !this.newlyAddedUsersCopy.length) {
+        if (this.statusChanged && !this.relationshipStatusUpdated) {
+          return;
+        }
+
         this.showSpinner = false;
         this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'),
           null,
@@ -171,6 +184,10 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
       this.deletedUsers = [];
 
       if (!this.newlyAddedUsersCopy.length && !this.updatedUsersCopy.length) {
+        if (this.statusChanged && !this.relationshipStatusUpdated) {
+          return;
+        }
+
         this.showSpinner = false;
         this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
           ),
@@ -189,6 +206,8 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     });
 
     this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.relationshipStatusUpdated = true;
+
       if (!this.updatedUsersCopy.length && !this.deletedUsers.length && !this.newlyAddedUsersCopy.length) {
         this.showSpinner = false;
         this.toastService.success(this.translocoService.translate('distributorManagement.updateRelationshipSuccess'), null, 2000);

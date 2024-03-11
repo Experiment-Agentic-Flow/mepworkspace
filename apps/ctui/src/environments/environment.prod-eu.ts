@@ -11,6 +11,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   aptrinsicKey: 'AP-DWFABTWVGCBM-2',
   assetURI: 'https://euservices.trimbleplatform.com/asset',
+  assemblyURI: 'https://euservices.trimbleplatform.com/assemblyservices',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',

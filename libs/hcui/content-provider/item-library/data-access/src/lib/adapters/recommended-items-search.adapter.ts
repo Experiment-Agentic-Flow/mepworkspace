@@ -7,9 +7,9 @@ import {
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Observable, of } from 'rxjs';
 import { map, mergeMap, toArray } from 'rxjs/operators';
-import { Guid } from 'guid-typescript';
 import { RecommendedItemsSearchService } from '../services/recommended-items-search.service';
 import { AnnotationViewModel } from '../models/annotation-view.model';
+import { ActiveCanvas, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
@@ -17,21 +17,32 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = false;
   resultsFilteringSupported = false;
+  categorySearchLevel?: 'leaf' | 'all' = 'all';
+  selectionInProgress = false;
 
-  constructor(private recommendedItemsSearchService: RecommendedItemsSearchService) {}
+  constructor(
+    private recommendedItemsSearchService: RecommendedItemsSearchService,
+    private canvasManager: CanvasManager
+    ) {}
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {   
-    let filterKey = null;
+    let filter;
 
     if (searchParams?.filters?.length > 0) {
-      filterKey = searchParams.filters[searchParams.filters.length - 1].filterKey;
+      filter = searchParams.filters[searchParams.filters.length - 1];
     }
 
-    if (filterKey) {
-      return this.recommendedItemsSearchService.getRecommendedTakeoffItems(filterKey).pipe(
+    if (filter?.filterKey) {
+      if (!this.selectionInProgress){
+        ActiveCanvas.canvas.discardActiveObject();
+        this.canvasManager.selectObjectsByGroupId(filter.id, false);
+        this.selectionInProgress = true;
+      }
+      return this.recommendedItemsSearchService.getRecommendedTakeoffItems(filter.filterKey, filter.id).pipe(
         mergeMap((r) => r),
         toArray(),
         map((results) => {
+          this.selectionInProgress = false;
           return { data: results };
         })
       );
@@ -60,7 +71,7 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
       filterKey: annotation.sourceName,
       filterHeading: `${annotation.sourceName} (${annotation.count})`,
       hasChildren: false,
-      id: Guid.create().toString(),
+      id: annotation.annotationGroupId,
     };
   }
 }

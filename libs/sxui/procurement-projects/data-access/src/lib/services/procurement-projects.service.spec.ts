@@ -2,8 +2,8 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProcurementProjectsService } from '../services/procurement-projects.service';
-import { SxuiProcurementProjectsDataAccessModule } from "@hcworkspace/sxui/procurement-projects/data-access";
-import { MockModule } from "ng-mocks";
+import { SxuiProcurementProjectsDataAccessModule } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { MockModule } from 'ng-mocks';
 import { PROCUREMENT_MANAGER_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('ProcurementProjectsService', () => {
@@ -13,13 +13,10 @@ describe('ProcurementProjectsService', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        MockModule(
-          SxuiProcurementProjectsDataAccessModule.forRoot(
-            { jobContentURI: '', modelItemURI: '' }
-          )
-        )
+        MockModule(SxuiProcurementProjectsDataAccessModule.forRoot({ jobContentURI: '', modelItemURI: '' })),
       ],
-      providers: [ProcurementProjectsService,
+      providers: [
+        ProcurementProjectsService,
         { provide: ProjectsConfig, useFactory: () => config },
         { provide: PROCUREMENT_MANAGER_BASE_URI, useValue: '' },
       ],
@@ -118,7 +115,7 @@ describe('ProcurementProjectsService', () => {
 
     expect(request.request.method).toEqual('PATCH');
     expect(request.request.url).toEqual('http://contentprocurementmanager/v2/boms/bomId');
-    expect(request.request.body).toEqual([{ op:'add', path:'/ProjectId', value: 'projectId' }]);
+    expect(request.request.body).toEqual([{ op: 'add', path: '/ProjectId', value: 'projectId' }]);
   });
 
   describe('addUsersToProject', () => {
@@ -201,35 +198,6 @@ describe('ProcurementProjectsService', () => {
     });
   });
 
-  describe('getUsersConnectLicenses', () => {
-    it('should return the licenses associated with the currrent user', () => {
-      const licenses = [
-        { id: '564798', accounts: [{ accountId: 'ACC_248' }] },
-        { id: '123456', accounts: [{ accountId: 'ACC_WRONG' }] },
-        { id: '65121', accounts: [{ accountId: 'ACC_789' }] },
-      ];
-
-      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-      config.connectURI = 'http://projects.service';
-      config.connectLicensesURI = 'http://licenses.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
-
-      const results = [];
-      subject.getUsersConnectLicenses().subscribe((result) => results.push(result));
-
-      const request = httpTestingController.expectOne('http://licenses.service/users/licenses');
-      request.flush(licenses);
-
-      expect(results.length).toEqual(1);
-      expect(results[0]).toEqual(licenses);
-
-      expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual('http://licenses.service/users/licenses');
-    });
-  });
-
   describe('getUsersForProject', () => {
     it('should return the users for the current project', () => {
       const users = <any>[{ id: 'abc1' }, { id: 'def2' }, { id: 'ghi3' }];
@@ -308,6 +276,35 @@ describe('ProcurementProjectsService', () => {
 
       expect(request.request.method).toEqual('DELETE');
       expect(request.request.url).toEqual(expectedURI);
+    });
+  });
+
+  describe('getConnectLicenses', () => {
+    it('should return the licenses associated with the currrent user', () => {
+      const licenses = [
+        { id: '564798', accounts: [{ accountId: 'ACC_248' }] },
+        { id: '123456', accounts: [{ accountId: 'ACC_WRONG' }] },
+        { id: '65121', accounts: [{ accountId: 'ACC_789' }] },
+      ];
+
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+      config.connectLicensesURI = 'http://licenses.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProcurementProjectsService = TestBed.inject(ProcurementProjectsService);
+
+      const results = [];
+      subject.getConnectLicenses().subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://licenses.service/users/licenses');
+      request.flush(licenses);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(licenses);
+
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual('http://licenses.service/users/licenses');
     });
   });
 });

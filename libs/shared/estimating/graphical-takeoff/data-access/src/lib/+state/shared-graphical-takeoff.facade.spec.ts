@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { initSharedGraphicalTakeoff, toggleRenameCurrentDrawingForm } from './shared-graphical-takeoff.actions';
+import { toggleAddImageNoProjectPopup, toggleRenameCurrentDrawingForm } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 
 describe('SharedGraphicalTakeoffFacade', () => {
@@ -19,18 +19,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     expect(facade).toBeDefined();
   });
 
-  describe('init', () => {
-    it('should dispatch initSharedGraphicalTakeoff', () => {
-      const store = TestBed.inject(Store);
-      spyOn(store, 'dispatch');
-
-      facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      facade.init();
-
-      expect(store.dispatch).toHaveBeenCalledWith(initSharedGraphicalTakeoff());
-    });
-  });
-
   describe('toggleRenameCurrentDrawingForm', () => {
     it('should dispatch action to toggle rename current drawing form', () => {
       const storeStub = TestBed.inject(Store);
@@ -39,6 +27,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.toggleRenameCurrentDrawingForm(true);
       expect(dispatchSpy).toHaveBeenCalledWith(toggleRenameCurrentDrawingForm(true));
+    });
+  });
+
+  describe('toggleAddImageNoProjectPopup', () => {
+    it('should dispatch action to toggle show add image without connect popup', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleAddImageNoProjectPopup(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(toggleAddImageNoProjectPopup(true));
     });
   });
 });

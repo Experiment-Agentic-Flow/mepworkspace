@@ -6,6 +6,7 @@
     [hideCopyEstimateButton]="hideCopyEstimateButton"
     (createEstimateEvent)="onCreateEstimate()"
     (copyEstimateEvent)="onCopyEstimate($event)"
+    (rowDoubleClickEvent)="onRowDblClick($event)"
   >
     <mep-manage-job
       manageEstimateComponent

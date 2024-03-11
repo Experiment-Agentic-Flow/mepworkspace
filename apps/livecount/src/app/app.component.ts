@@ -1,14 +1,18 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AUX_OUTLET_NAME, UserSetting } from '@hcworkspace/shared/application/navigation/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
+import { locale } from 'devextreme/localization';
 import jwt_decode from 'jwt-decode';
 import { ISignalRHub, createSignalRHub } from 'ngrx-signalr';
 import { Observable, Subject, combineLatest } from 'rxjs';
@@ -18,7 +22,6 @@ import { AppState, Storage } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'mep-root',
@@ -42,7 +45,9 @@ export class AppComponent implements OnInit, OnDestroy {
     private projectsFacade: ProjectsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService,
+    private appSettingsFacade: ApplicationSettingsFacade
   ) {
     const hub = {
       hubName: environment.notificationsSettings.notificationsHubName,
@@ -51,6 +56,14 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // this dispatches SIGNALR_HUB_UNSTARTED, which is listened for in notifications.effects
     this.store.dispatch(createSignalRHub(hub));
+
+    let isSidebarExpanded = false;
+
+    this.navigationFacade.isSidebarExpandedOverride$.pipe(take(1)).subscribe((expanded) => {
+      isSidebarExpanded = expanded;
+    });
+
+    this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
   }
 
   ngOnInit() {
@@ -149,6 +162,17 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.logRocketService.initLogRocket();
     this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
+
+    this.appSettingsFacade.applicationSettings$
+      .pipe(
+        filter((companySettings) => companySettings != null && companySettings.region !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((companySettings) => {
+        const language = environment.regionLocales[companySettings.region] || 'en-US';
+        locale(language);
+        this.translocoLocaleService.setLocale(language);
+      });
   }
 
   private navigateAuxRoute(routePath: string) {

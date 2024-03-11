@@ -18,6 +18,7 @@ export interface Estimate {
   firstDrawingRotation?: number;
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
+  availableLaborUnits: LaborUnits[];
   priceUpdateAvailable: Boolean;
   datePriceUpdateAvailable: Date;
   physicalDrawings: PhysicalDrawing[];

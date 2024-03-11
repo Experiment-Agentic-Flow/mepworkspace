@@ -3,14 +3,17 @@
  */
 
 import { Store } from "@ngrx/store";
-import { GetAnnotationSettingsFromXMLFile, SaveAnnotationSettingsToXmlFile } from "./annotation-settings-actions";
-import { selectAnnotationSettings } from "./annotation-settings-selector";
+import { ApplyData, GetAnnotationSettingsFromXMLFile, GetDisplayUnits, GetTagLocationPath, IsCurrentSelectionValid, SaveAnnotationSettingsToXmlFile } from "./annotation-settings-actions";
+import { selectAnnotationSettings, selectDisplayUnits, selectCurrentSelectionResult, selectTagLocationPath } from "./annotation-settings-selector";
 import { Injectable } from "@angular/core";
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service';
 import { Observable } from "rxjs";
-import { Annotation, AnnotationSettings } from "../../models/annotation-settings";
+import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit, TagsState } from "../../models/annotation-settings";
 import { IAnnotationSettingsFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { AnnotationSettingsReceiveController } from "../../receive-controllers/annotation-settings-receive-controller";
+import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
+import { AnnotationSettingsLabelsManager } from "../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager";
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +21,11 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
   constructor(private store: Store,
     private localStorageService: LocalStorageService,
-    private annotationSettingsService: AnnotationSettingsService) { }
+    private annotationSettingsService: AnnotationSettingsService,
+    private readonly receiveMessageService: ReceiveMessageHandler, 
+    private readonly annotationSettingsLabelsManager: AnnotationSettingsLabelsManager) {
+      this.receiveMessageService.registerController(new AnnotationSettingsReceiveController( localStorageService));
+     }
 
   getAnnotationSettings(): Observable<AnnotationSettings> {
     this.store.dispatch(GetAnnotationSettingsFromXMLFile());
@@ -27,6 +34,32 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
 
   saveAnnotationSettings(annotationSettings: AnnotationSettings) {
     this.store.dispatch(SaveAnnotationSettingsToXmlFile({ annotationSettings }));
+  }
+
+  getDisplayUnits(): void {
+    this.store.dispatch(GetDisplayUnits());
+  }
+
+  getDisplayUnitsFromStore(): Observable<DisplayUnit> {
+    return this.store.select(selectDisplayUnits);
+  }
+
+  getTagLocationPath(): Observable<string> {
+    this.store.dispatch(GetTagLocationPath());
+    return this.store.select(selectTagLocationPath)
+  };
+
+  isCurrentSelectionValid(): Observable<CurrentSelectionResult> {
+    this.store.dispatch(IsCurrentSelectionValid())
+    return this.store.select(selectCurrentSelectionResult);
+  }
+
+  getCurrentSelectionResult(): Observable<CurrentSelectionResult> {
+    return this.store.select(selectCurrentSelectionResult);
+  }
+
+  applyData(selectedTab: AnnotationSettingsTabType){
+    this.store.dispatch(ApplyData({ selectedTab }));
   }
 
   updateStorage(key: string, value: any): void {
@@ -45,8 +78,12 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     return this.annotationSettingsService.getActivePropertyByTagName(name, items);
   }
 
-  setDefaultSelectionToStorageByTabNameAndAnnotationName(tabName: string, annotationName: string, selectionName: string): void {
-    this.annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(tabName, annotationName, selectionName);
+  getTagsStateFromStorageByTabName(tabName: string): TagsState {
+    return this.annotationSettingsService.getTagsStateFromStorageByTabName(tabName);
+  }
+
+  setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation: Annotation, tabName: string, annotationName: string, selectionName: string): void {
+    this.annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation, tabName, annotationName, selectionName);
   }
 
   getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation {
@@ -95,6 +132,10 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
 
   setFittingTagPathValueToStorage(dataObjName: string, value: string): void {
     this.annotationSettingsService.setFittingTagPathValueToStorage(dataObjName, value);
+  }
+
+  loadImageByTabAndState(tabName: string, tagState: TagsState, data: Annotation[]): void {
+    this.annotationSettingsLabelsManager.loadImageByTabAndState(tabName, tagState, data);
   }
 
 }

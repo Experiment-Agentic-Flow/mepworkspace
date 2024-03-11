@@ -2,7 +2,6 @@ import {
   Estimate,
   MeasurementSystem,
   DRAFT,
-  EstimateWithCustomerId,
   LaborUnits,
   EstimateInfo,
 } from '@hcworkspace/shared/estimating/estimates/model';
@@ -40,6 +39,7 @@ describe('Estimates Selectors', () => {
       dueDate: dueDate,
       createdDate: null,
       laborUnits: LaborUnits.TrimbleLabor,
+      availableLaborUnits: [],
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: null,
       physicalDrawings: physicalDrawings,
@@ -181,6 +181,36 @@ describe('Estimates Selectors', () => {
         const result = estimatesQuery.getSelectedEstimateProjectId(storeState);
 
         expect(result).toBe(undefined);
+      });
+    });
+
+    describe('isEstimateLinkedToProject', () => {
+      it('should return true if the selected estimate is linked to a project', () => {
+        storeState.estimates.loadedEstimates[1].projectId = 'project-id';
+        const result = estimatesQuery.isEstimateLinkedToProject(storeState);
+
+        expect(result).toBe(true);
+      });
+
+      it('should return false if the selected estimate is not linked to a project', () => {
+        storeState.estimates.loadedEstimates[1].projectId = undefined;
+        const result = estimatesQuery.isEstimateLinkedToProject(storeState);
+
+        expect(result).toBe(false);
+      });
+
+      it('should return false if the selected estimate is NO_PROJECT', () => {
+        storeState.estimates.loadedEstimates[1].projectId = NO_PROJECT;
+        const result = estimatesQuery.isEstimateLinkedToProject(storeState);
+
+        expect(result).toBe(false);
+      });
+
+      it('should return false if no estimate is selected', () => {
+        storeState.estimates.loadedEstimates = [];
+        const result = estimatesQuery.isEstimateLinkedToProject(storeState);
+
+        expect(result).toBe(false);
       });
     });
 

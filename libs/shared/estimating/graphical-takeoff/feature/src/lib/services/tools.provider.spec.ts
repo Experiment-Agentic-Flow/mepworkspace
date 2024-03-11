@@ -49,6 +49,13 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('Custom SymbolPoint', () => {
+    it('should define the pattern search tool source as the id of the tool', () => {
+      const tool = toolsProvider.customSymbolPoint;
+      expect(tool.tool.source).toEqual(tool.id);
+    });
+  });
+
   describe('rectangleWorkspace', () => {
     it('should define a style label', () => {
       const tool = toolsProvider.rectangularWorkspaceAnnotation;
@@ -249,9 +256,9 @@ describe('ToolsProvider', () => {
     it('should define COMMAND.addImage', () => {
       const canvasCommand = toolsProvider.addImage;
       expect(canvasCommand.id).toEqual('canvasAddImage');
-      expect(canvasCommand.type).toEqual(TOOL_TYPE.drawing);
+      expect(canvasCommand.type).toEqual(TOOL_TYPE.annotation);
       expect(canvasCommand.command).toEqual(COMMAND.addImage);
-      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.drawing);
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.annotations);
       expect(canvasCommand.enabled).toEqual(true);
       expect(canvasCommand.active).toEqual(false);
       expect(canvasCommand.state).toEqual(false);

@@ -4,6 +4,7 @@ using MEP.automation.core;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using MEP.automation.navigation.Pages;
+using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
@@ -18,14 +19,17 @@ namespace sxui_e2e.Helper
     private BOMDetailPage _bOMDetailPage;
     private BOMListPage _bOMListPage;
     private NavigationPanelPage _navigationPanelPage;
-    private ProjectDetailPage _projectDetailPage;
+    private ProjectDetailsPage _projectDetailPage;
+    private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
+    private Toast _toast;
     private WebDriverManager _webDriverManager;
 
-    public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, ScenarioContext scenarioContext,
-      Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage, WebDriverManager webDriverManager)
+    public BomHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailsPage projectDetailPage, ScenarioContext scenarioContext,
+            Spinners spinner, ProjectsPage projectsPage, NavigationPanelPage navigationPanelPage,
+            WebDriverManager webDriverManager, ProjectHelper projectHelper, Toast toast)
     {
       _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMData/BOMCreation.json"))[0];
       _bOMDetailPage = bOMDetailPage;
@@ -36,6 +40,8 @@ namespace sxui_e2e.Helper
       _scenarioContext = scenarioContext;
       _spinner = spinner;
       _webDriverManager = webDriverManager;
+      _projectHelper = projectHelper;
+      _toast = toast;
     }
 
     public void ClickMyBOMsLink()
@@ -59,8 +65,8 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickCreateBOMButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _bOMListPage.WaitUntilToastPopupIsVisible();
-      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -69,7 +75,7 @@ namespace sxui_e2e.Helper
       CreateBOM(_bOMCreation);
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.WaitUntilCheckBoxVisible();
-      _bOMDetailPage.ClickCheckbox(0);
+      _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.WaitUntilButtonDisabledInvisible();
       _bOMDetailPage.ClickGetPricesButton();
     }
@@ -78,9 +84,9 @@ namespace sxui_e2e.Helper
     {
       // BOM SelectAll checkbox should be enabled
       _bOMDetailPage.ClickBOMDeleteItemButton();
-      _bOMListPage.ClickConfirmBomDeleteButton();
-      _bOMListPage.WaitUntilToastPopupIsVisible();
-      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _bOMDetailPage.ClickYesDeleteButton();
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -96,8 +102,8 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickBOMFirstRow();
       _bOMListPage.ClickBOMDeleteButton();
       _bOMListPage.ClickConfirmBomDeleteButton();
-      _bOMListPage.WaitUntilToastPopupIsVisible();
-      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
     }
 
     public void DeleteFirstItemFromBOM()
@@ -107,17 +113,24 @@ namespace sxui_e2e.Helper
       _bOMDetailPage.ClickCheckbox(1);
       _bOMDetailPage.ClickBOMDeleteItemButton();
       _bOMDetailPage.ClickYesDeleteButton();
-      _bOMListPage.WaitUntilToastPopupIsVisible();
-      _bOMListPage.WaitUntilToastPopupIsInvisible();
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
       _bOMDetailPage.ClickCheckbox(0);
       _bOMDetailPage.WaitUntilCheckboxChecked();
+    }
+
+    public void SelectAllItemsInBOM()
+    {
+      _bOMDetailPage.WaitUntilCheckBoxClickable();
+      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.WaitUntilBOmDeleteItemButtonClickable();
     }
 
     public string ValidateProjectHasNoBom()
     {
       _bOMListPage.ClickProjectNameBreadCrumb();
       _projectDetailPage.WaitUntilCreateNewBomButtonIsVisible();
-      return _projectDetailPage.ReturnTextTotalBomsCount();
+      return _projectDetailPage.ReturnTotalBomsCount();
     }
   }
 }

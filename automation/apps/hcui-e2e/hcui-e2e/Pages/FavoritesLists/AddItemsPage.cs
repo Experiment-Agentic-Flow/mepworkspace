@@ -12,7 +12,7 @@ namespace hcui_e2e.Pages.Takeoff
 
     #region By locators
 
-    private By _byAddSearchItem = By.Id("add-search-item");
+    private By _byAddSearchItem = By.Id("buttonAddItem");
     private By _byAddToListButtonDisabled = By.CssSelector(".theme-button-primary action-item btn-disabled");
     private By _byAssemblyDescription = By.CssSelector("[data-test-field='name']");
     private By _byBeginYourSearchImg = By.Id("beginYourSearchImg");

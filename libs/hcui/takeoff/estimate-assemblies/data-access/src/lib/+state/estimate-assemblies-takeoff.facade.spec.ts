@@ -18,7 +18,7 @@ describe('EstimateAssembliesTakeoffFacade', () => {
   const initialState: EstimateAssembliesTakeoffState = {
     isDisplayTakeoffEstimateAssembliesPanel: false,
   };
-  
+
 
   let store: MockStore<EstimateAssembliesTakeoffPartialState>;
 
@@ -44,7 +44,7 @@ describe('EstimateAssembliesTakeoffFacade', () => {
   describe('takeoffContentSelected', () => {
     it('should dispatch the contentSelected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       const subject = TestBed.inject(EstimateAssembliesTakeoffContainerFacade);
@@ -57,11 +57,25 @@ describe('EstimateAssembliesTakeoffFacade', () => {
   describe('loadEstimateAssemblies', () => {
     it('should dispatch the refreshEstimateAssemblies action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(EstimateAssembliesTakeoffFacade);
       subject.loadEstimateAssemblies();
 
       expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffActions.refreshEstimateAssemblies());
+    });
+  });
+
+  describe('takeoffRecommendedEstimateAssembly', () => {
+    it('should dispatch the recommendedContentSelected action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(EstimateAssembliesTakeoffFacade);
+      const content = {id: 'id', description: "test"}
+      const annotationGroup = {id: 'id', annotations: []};
+
+      subject.takeoffRecommendedEstimateAssembly(<any>content, <any>annotationGroup);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffActions.recommendedContentSelected(<any>{content, annotationGroup}));
     });
   });
 });
