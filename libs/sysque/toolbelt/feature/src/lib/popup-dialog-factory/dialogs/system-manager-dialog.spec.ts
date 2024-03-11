@@ -37,8 +37,8 @@ describe('AddFamilyInformationDialog', () => {
         expect(config.width).toBe(875);
       });
   
-      it('should set height to 895', () => {
-        expect(config.height).toBe(895);
+      it('should set height to 920', () => {
+        expect(config.height).toBe(920);
       });
   
       it('should set componentTitle to an empty string', () => {
