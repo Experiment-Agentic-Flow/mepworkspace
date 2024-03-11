@@ -5,7 +5,7 @@
         [ngClass]="{
           'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true,
           'hide-dropdown': hideDropdown
-        }" [ngModel]="selectedContacts" [items]="sortedContacts$ | async" [addTag]="addTag" [multiple]="true"
+        }" [ngModel]="selectedContacts" [items]="sortedContacts$ | async" [addTag]="true" [multiple]="true"
         [searchFn]="searchContactFn" [hideSelected]="true" [placeholder]="placeholder"
         notFoundText="{{ t('noContactsFound') }}" clearAllText="" (change)="onSelectionChanged($event)"
         formControlName="selectedContactsFormControl" (add)="onAdd($event)" 
