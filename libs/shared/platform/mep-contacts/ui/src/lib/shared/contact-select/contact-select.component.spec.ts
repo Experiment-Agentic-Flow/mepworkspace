@@ -878,7 +878,7 @@ describe('ContactSelectComponent', () => {
       fixture.detectChanges();
       component.onAddTag(event);
   
-      expect(event.preventDefault).toHaveBeenCalled();
+      expect(event.preventDefault).not.toHaveBeenCalled();
       expect(component.selectedContacts.length).toBe(0);
     });
   });

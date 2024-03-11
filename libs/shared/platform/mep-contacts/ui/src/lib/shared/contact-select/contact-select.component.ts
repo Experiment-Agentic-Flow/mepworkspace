@@ -51,20 +51,19 @@ export class ContactSelectComponent implements OnInit {
   }
 
   onAddTag(event: KeyboardEvent) {
-    if (event.key === ',' || event.key === 'Enter') {
+    const inputValue = (event.target as HTMLInputElement).value.trim();
+  
+    if ((event.key === ',' || event.key === 'Enter') && inputValue !== '') {
       event.preventDefault();
-      const inputValue = (event.target as HTMLInputElement).value;
-
-      if (inputValue !== '') {
-        const newItem = inputValue.split(',').map(item => item.trim());
-        const newContact = newItem.map((item) => ({ id: item, email: item } as Contact));
-
-        this.selectedContacts = this.selectedContacts.concat(newContact);
-        this.contactSelectForm.get('selectedContactsFormControl').setValue(this.selectedContacts);
-
-        this.onSelectionChanged(this.selectedContacts);
-        (event.target as HTMLInputElement).value = '';
-      }
+  
+      const newItem = inputValue.split(',').map(item => item.trim());
+      const newContact = newItem.map((item) => ({ id: item, email: item } as Contact));
+  
+      this.selectedContacts = this.selectedContacts.concat(newContact);
+      this.contactSelectForm.get('selectedContactsFormControl').setValue(this.selectedContacts);
+  
+      this.onSelectionChanged(this.selectedContacts);
+      (event.target as HTMLInputElement).value = '';
     }
   }
 
