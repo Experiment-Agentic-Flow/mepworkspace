@@ -11,6 +11,7 @@ export class NavigationFacade {
   topbarElements$ = this.store.select(navigationQuery.getTopbarElements);
   activeMenu$ = this.store.select(navigationQuery.getActiveMenu);
   isSidebarExpanded$ = this.store.select(navigationQuery.getIsSidebarExpanded);
+  isSidebarExpandedOverride$ = this.store.select(navigationQuery.getIsSidebarExpandedOverride);
   isSidebarShown$ = this.store.select(navigationQuery.getIsSidebarShown);
   title$ = this.store.select(navigationQuery.getTitle);
   homeRoute$ = this.store.select(navigationQuery.getHomeRoute);

@@ -1,15 +1,20 @@
-import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, NgZone, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component,  ElementRef,  EventEmitter,  HostListener,  Inject,  Input,  NgZone, Output,  QueryList,  ViewChild,  ViewChildren} from '@angular/core';
 import { Observable } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
+import { CATEGORY_SCOPE_FACADE_TOKEN, ICategoryScopeFacade,} from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { MenuItemsFittingsConfig } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-items-fittings-config';
+import { MenuItemProperties } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-item-properties';
 import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
+import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -25,6 +30,7 @@ export class CategoryScopeComponent {
   @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
   @Input() key: string;
+  @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
   windowName: string;
   fittings: Item[];
   defaultItems: any;
@@ -39,15 +45,19 @@ export class CategoryScopeComponent {
   downloadProgress = 10;
   dialogTitle = '';
   dialogBody = '';
-  borderColor = '';
+  buttonOkOrYes = '';
+  isButtonNoDisabled = true;
+  rightClickOption = '';
+  itemName = '';
   dockedState = new SysqueElectricalState();
   targetWidth: number = window.innerWidth - 300;
   targetHeight: number;
-  imageContainerWidth:number;
-  // this one can be any, 
-  // because will be used in the clearTimeout-browser-function 
-  tooltipTimeout: any; 
+  imageContainerWidth: number;
+  // this one can be any,
+  // because will be used in the clearTimeout-browser-function
+  tooltipTimeout: any;
   showTooltip: boolean = true;
+  copiedItemNameList: string[] = [];
 
   constructor(@Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade, private zone: NgZone) {}
 
@@ -83,8 +93,8 @@ export class CategoryScopeComponent {
     this.showTooltip = false;
   }
 
-  updateMenuItems(item: Item){
-    if(this.isMenuUpdated || !item){
+  updateMenuItems(item: Item) {
+    if (this.isMenuUpdated || !item) {
       return;
     }
     switch (this.key) {
@@ -123,15 +133,29 @@ export class CategoryScopeComponent {
       case GlobalConstants.SetAsDefault:
       case GlobalConstants.RemoveDefault: {
         this.setRemoveDefaultLogic($event, item, i);
+        this.updateManageDest();
         break;
       }
       case GlobalConstants.Enable:
       case GlobalConstants.Disable: {
         this.enableDisableFittingLogic($event, item, i);
+        this.updateManageDest();
+        break;
+      }
+      case GlobalConstants.Copy: {
+        this.setStyle(GlobalConstants.Copy, item);
+        this.copiedItemListChanged.emit(item);
+        break;
+      }
+      case  GlobalConstants.Delete: {
+        this.deleteItemlogic(item.name);
         break;
       }
     }
-    if(this.key === 'src'){
+  }
+
+  updateManageDest(){
+    if (this.key === 'src') {
       this.categoryFacade.getLocalStorageUpdateForManageDest();
     }
   }
@@ -140,16 +164,17 @@ export class CategoryScopeComponent {
 
   downloadFittingLogic(item: Item, i: number) {
     this.setDialogProperties(item.description);
+
     this.downloadProgress = 10;
     const intervalId = setInterval(() => {
       this.zone.run(() => {
         this.downloadProgress = (this.downloadProgress || 0) + 20;
         if (this.downloadProgress >= 100) {
-          clearInterval(intervalId); 
+          clearInterval(intervalId);
           this.isError = !this.categoryFacade.downloadFitting(item.id);
           if (!this.isError) {
             this.updateTootltip(item.description, i);
-          }else{
+          } else {
             this.setErrorDialogMessages();
           }
           this.isLoading = false;
@@ -163,10 +188,10 @@ export class CategoryScopeComponent {
     this.loadingMessage = itemDescription;
     this.showClose = false;
     this.alertType = AlertType.Info;
-    this.alertMessage = "<strong>Downloading</strong>" + "  " + itemDescription;
+    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemDescription;
   }
 
-  updateTootltip(itemDescription: string, i: number){
+  updateTootltip(itemDescription: string, i: number) {
     this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittings.length; index++) {
       if (this.fittings[index].description === itemDescription) {
@@ -176,33 +201,40 @@ export class CategoryScopeComponent {
     }
   }
 
-  setErrorDialogMessages(){
+  setErrorDialogMessages() {
     this.dialogTitle = GlobalConstants.TitleForUnableToDownloadLatestFitting;
     this.dialogBody = GlobalConstants.BodyForUnableToDownloadLatestFitting;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
   }
 
   //#endregion
 
   //#region Set/Remove default & enable/disable logic
 
-  setRemoveDefaultLogic($event, item: Item, i: number){
-    if(!item.name || !this.defaultCategory || !this.selectedSystem){
+  setRemoveDefaultLogic($event, item: Item, i: number) {
+    if (!item.name || !this.defaultCategory || !this.selectedSystem) {
+      this.caseErrorDefault();
       return;
     }
-    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem };
+    const menuItemProperties: MenuItemProperties = {
+      categoryName: this.defaultCategory,
+      systemName: this.selectedSystem,
+      itemName: item.name
+    };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(item.name, menuItemsFittingsConfig, isDefault);
+    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(menuItemProperties, isDefault);
     switch (result) {
       case FittingDefaultReturnCodes.SetAsDefault:
       case FittingDefaultReturnCodes.RemoveAsDefault: {
         this.casesSetOrRemoveDefault(item, i, isDefault);
         break;
       }
-      case FittingDefaultReturnCodes.NotAvailable:{
-        this.caseNotAvailable(item.name);
+      case FittingDefaultReturnCodes.NotAvailable: {
+        this.caseNotAvailableDefault(item.name);
         break;
       }
-      case FittingDefaultReturnCodes.NoSystemDef:{
+      case FittingDefaultReturnCodes.NoSystemDef: {
         this.caseNoSystemDefDefault();
         break;
       }
@@ -213,53 +245,64 @@ export class CategoryScopeComponent {
     }
   }
 
-  casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean){
+  casesSetOrRemoveDefault(item: Item, i: number, isDefault: boolean) {
     item.isDefault = isDefault;
-    this.updateFittingsList();
+    this.updateItemsList();
   }
 
-  updateFittingsList(){
+  updateItemsList() {
     this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.defaultCategory);
     for (let index = 0; index < this.fittingsList.length; index++) {
       this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(this.fittingsList[index]);
     }
   }
 
-  caseNotAvailable(itemName: string){
+  caseNotAvailableDefault(itemName: string) {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = itemName + GlobalConstants.BodyForUnavailableDefaultPosition;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
   }
 
-  caseNoSystemDefDefault(){
+  caseNoSystemDefDefault() {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForNoSystemDef;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
   }
 
-  caseErrorDefault(){
+  caseErrorDefault() {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForErrorDefaultPosition;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
   }
 
   //#endregion
 
   //#region Enable/Disable logic
 
-  enableDisableFittingLogic($event, item: Item, i: number){
-    if(!item.name || !this.defaultCategory || !this.selectedSystem){
+  enableDisableFittingLogic($event, item: Item, i: number) {
+    if (!item.name || !this.defaultCategory || !this.selectedSystem) {
+      this.caseErrorEnableDisable();
       return;
     }
-    const menuItemsFittingsConfig: MenuItemsFittingsConfig = {selectedCategory: this.defaultCategory, selectedSystem: this.selectedSystem };
-    const result: FittingEnableDisableReturnCodes =  this.categoryFacade.enableDisableFitting(menuItemsFittingsConfig, item.name);
+    const menuItemProperties: MenuItemProperties = {
+      categoryName: this.defaultCategory,
+      systemName: this.selectedSystem,
+      itemName: item.name
+    };
+    const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(menuItemProperties);
     switch (result) {
       case FittingEnableDisableReturnCodes.Enable:
       case FittingEnableDisableReturnCodes.Disable: {
         this.casesEnableOrDisable();
         break;
       }
-      case FittingEnableDisableReturnCodes.NoSystemDef:{
+      case FittingEnableDisableReturnCodes.NoSystemDef: {
         this.caseNoSystemDefEnableDisable();
         break;
       }
@@ -270,30 +313,159 @@ export class CategoryScopeComponent {
     }
   }
 
-  casesEnableOrDisable(){
-    this.updateFittingsList();
+  casesEnableOrDisable() {
+    this.updateItemsList();
   }
 
-  caseNoSystemDefEnableDisable(){
+  caseNoSystemDefEnableDisable() {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
     this.dialogBody = GlobalConstants.BodyForNoSystemDef;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
   }
 
-  caseErrorEnableDisable(){
+  caseErrorEnableDisable() {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
     this.dialogBody = GlobalConstants.BodyForErrorDisableEnablePosition;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
   }
 
   //#endregion
+
+  //#region Copy logic
+
+  setStyle(value: string, item: Item) {
+    this.copiedItemNameList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
+    const img = document.getElementById('s_' + item.displayPosition + '-src');
+    const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
+    if (value == GlobalConstants.Copy) {
+      this.copiedItemNameList.push('s_' + item.displayPosition);
+      img.style.opacity = '0.5';
+      img.style.border = '2px solid rgba(0, 0, 0, 0.22)';
+      divElement.style.backgroundColor = '#f3f3f3';
+    }
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, this.copiedItemNameList);
+  }
+
+  resetStyle(item: Item, cancel: boolean) {
+    const itemIdList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
+    if (cancel) {
+      this.cancelClick(itemIdList, item);
+      } else {
+      this.replaceItems(itemIdList);
+    }
+  }
+
+   replaceItems(itemIdList: string[]) {
+    itemIdList.forEach((element) => {
+      const img = document.getElementById(element + '-src');
+      const divElement = document.getElementById(element + '-src-d');
+      this.setImgStyle(img, divElement);
+    });
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, []);
+  }
+
+   setImgStyle(img: HTMLElement, divElement: HTMLElement) {
+    img.style.border = 'none';
+    divElement.style.backgroundColor = 'transparent';
+    img.style.opacity = 'unset';
+  }
+
+   cancelClick(itemIdList: string[], item: Item) {
+    const fIndex = itemIdList.findIndex((element) => element === 's_' + item.displayPosition);
+    itemIdList.splice(fIndex, 1);
+    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, itemIdList);
+    const img = document.getElementById('s_' + item.displayPosition + '-src');
+    const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
+    this.setImgStyle(img, divElement);
+  }
+
+  //#endregion
+
+  //#region Delete logic
+
+  deleteItemlogic(itemName: string) {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
+    this.dialogBody = GlobalConstants.BodyForDeleteFitting;
+    this.buttonOkOrYes = 'YES';
+    this.isButtonNoDisabled = false;
+    this.rightClickOption = GlobalConstants.Delete;
+    this.itemName = itemName;
+  }
+
+  responsesOfDelete(response: DeleteItemReturnCodes){
+    switch (response) {
+      case DeleteItemReturnCodes.Success: {
+        this.updateItemsList();
+        this.isError = false;
+        break;
+      }
+      case DeleteItemReturnCodes.NotAvailable: {
+        this.caseNotAvailableDelete();
+        break;
+      }
+      case DeleteItemReturnCodes.Error: {
+        this.caseErrorDelete();
+        break;
+      }
+    }
+  }
+
+  caseNotAvailableDelete() {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForUnableDelete + this.defaultCategory + ' is required.';
+    this.dialogBody = GlobalConstants.BodyForUnableDelete + this.defaultCategory;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
+
+  caseErrorDelete() {
+    this.isError = true;
+    this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
+    this.dialogBody = GlobalConstants.BodyForErrorDelete;
+    this.buttonOkOrYes = 'OK';
+    this.isButtonNoDisabled = true;
+  }
+
+  deleteItemYes(){
+    if (!this.itemName || !this.defaultCategory || !this.selectedSystem) {
+      this.caseErrorDelete();
+      return;
+    }
+    const menuItemProperties: MenuItemProperties = {
+      categoryName: this.defaultCategory,
+      systemName: this.selectedSystem,
+      itemName: this.itemName
+    };
+    this.responsesOfDelete(this.categoryFacade.deleteItem(menuItemProperties));
+    this.updateManageDest();
+    this.rightClickOption = '';
+  }
+
+  //#endregion 
 
   handleComplete(e) {
     alert('Completed');
   }
 
-  onOkClick(){
+  onOkClick() {
+    if (this.buttonOkOrYes === 'OK') {
+      this.isError = false;
+      return;
+    }
+    if(this.rightClickOption === GlobalConstants.Delete) {
+      this.deleteItemYes();
+    }
+    this.isButtonNoDisabled = true;
+  }
+
+  onNoClick() {
     this.isError = false;
+    this.isButtonNoDisabled = true;
   }
 
   onCategoryChanged(e: any) {
@@ -303,11 +475,10 @@ export class CategoryScopeComponent {
 
   tooltipMouseEnter(i: number) {
     for (let index = 0; index < this.fittingsList.length; index++) {
-      if(index !== i){
+      if (index !== i) {
         this.fittingsList[index].tooltipVisible = false;
-      }
-      else{
-        // Cancel any existing timeout to prevent 
+      } else {
+        // Cancel any existing timeout to prevent
         // multiple tooltips from being scheduled
         if (this.tooltipTimeout) {
           clearTimeout(this.tooltipTimeout);
@@ -328,5 +499,4 @@ export class CategoryScopeComponent {
       }
     }
   }
-
 }
