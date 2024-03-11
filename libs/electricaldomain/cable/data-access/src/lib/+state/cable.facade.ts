@@ -62,6 +62,8 @@ export class CableFacade {
 
   thermalInsulation$ = this.store.pipe(select(CableSelectors.thermalInsulation));
 
+  parallelCables$ = this.store.pipe(select(CableSelectors.parallelCables));
+
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
     console.log("Facade dispatching setCableTypeId with value:", typeId);
@@ -160,5 +162,9 @@ export class CableFacade {
 
   updateShouldOverrideCi(shouldOverrideCi: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCi({ shouldOverrideCi }));
   }
+
+  updateParallelCable(noInParallel: number ){ this.store.dispatch(CableActions.setNoInParallel({noInParallel})) }
+
+  updateSpacedMoreThanTwo(isSpacedMoreThanTwo: boolean): void { this.store.dispatch(CableActions.setIsSpacedMoreThanTwo({ isSpacedMoreThanTwo })) }
 
 }
