@@ -17,9 +17,7 @@ import DataSource from 'devextreme/data/data_source';
 export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
 
-  constructor(private wbsTagsGridConfig: WbsTagsGridConfig) { }
-
-  ngOnInit() {
+  constructor(private wbsTagsGridConfig: WbsTagsGridConfig) {
     this.gridOptions = this.wbsTagsGridConfig.getGridOptions();
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
