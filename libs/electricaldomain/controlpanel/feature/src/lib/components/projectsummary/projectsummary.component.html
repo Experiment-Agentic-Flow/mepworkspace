@@ -1,5 +1,8 @@
 <h4>Project</h4>
-<p>Name : {{projectName}}</p>
+<ng-container *ngIf="projectName$ | async; let projectName">
+    <p>Name : {{projectName}}</p></ng-container>
+<ng-container *ngIf="projectRegulation$ | async; let projectRegulation">
+    <p>Regulation : {{projectRegulation}}</p></ng-container>
 <p>Id : {{projectId}}</p>
 <button (click)="refresh()">Refresh</button>
 <a [routerLink]="['/singlelinediagram',projectId]">Single Line Diagram</a>

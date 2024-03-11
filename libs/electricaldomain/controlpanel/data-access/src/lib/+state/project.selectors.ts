@@ -18,3 +18,4 @@ export const fetchedComponents= createSelector(getProjectState, (state: ProjectS
 });
 export const isLoaded = createSelector(getProjectState, (state: ProjectState) => state.loaded);
 export const isRefreshed = createSelector(getProjectState, (state: ProjectState) => state.refreshed);
+export const createdProject = createSelector(getProjectState, (state: ProjectState) => state.createdProjectId);

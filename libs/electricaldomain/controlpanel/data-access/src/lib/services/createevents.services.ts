@@ -2,7 +2,8 @@ import { Inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ControlPanelDataAccessConfig } from "../config/controlpanel.config";
-import { Project } from "../models/project.models";
+import { CreateProjectResponse, Project } from "../models/project.models";
+import { Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 @Injectable({
     providedIn: 'root'
 })
@@ -87,5 +88,15 @@ export class CreateEventService {
         }
         let url = `${this.env.createEvent_URI}/${componentEnd}`;
         return this.httpClient.post(url, body, { responseType: 'text' });
+    }
+
+    createProject(name: string, regulation: Regulation): Observable<CreateProjectResponse> {
+        let body = {
+            name: name,
+            regulation: regulation
+        };
+
+        let url = `${this.env.createEvent_URI}/CreateProject`;
+        return this.httpClient.post<CreateProjectResponse>(url, body);
     }
 }
