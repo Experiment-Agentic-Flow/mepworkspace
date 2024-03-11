@@ -134,7 +134,7 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     this.annotationSettingsService.setFittingTagPathValueToStorage(dataObjName, value);
   }
 
-  loadImageByTabAndState(tabName: string, tagState: TagsState, data: Annotation[], imagePath: string = ''): void {
+  loadImageByTabAndState(tabName: string, tagState: TagsState, data: Annotation[]): void {
     this.annotationSettingsLabelsManager.loadImageByTabAndState(tabName, tagState, data);
   }
 

@@ -96,9 +96,7 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
   onPlacementValueChanged(item: string) {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
     //load image and labels
-    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
-    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
-    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
+    this.loadImage();
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {
@@ -132,6 +130,12 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
     if (this.selectedFittingsPathSubscription) {
       this.selectedFittingsPathSubscription.unsubscribe();
     }
+  }
+
+  loadImage(){
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
   }
 
 }

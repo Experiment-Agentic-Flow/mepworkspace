@@ -27,7 +27,6 @@ export class CableTrayComponent implements OnInit {
   ngOnInit(): void {
     //retrieve data from xml file
     this.cableTrayItemsFromXml = this.annotationSettingsFacade.getCableTrayDataFromXml();
-    console.log('Cable Tray Items', this.cableTrayItemsFromXml);
 
     const data: Annotation[] = [
       this.getSizeDataToLoad(),

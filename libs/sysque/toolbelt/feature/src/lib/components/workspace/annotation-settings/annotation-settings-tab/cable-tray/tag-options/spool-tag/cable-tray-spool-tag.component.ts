@@ -126,28 +126,20 @@ export class CableTraySpoolTagComponent implements OnInit, OnDestroy {
   onPlacementValueChanged(item: string) {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item);
     //load image and labels
-    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
-    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
-    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
+    this.loadImage();
   }
 
   onOffsetValueChanged(item: { label: string, value: number }) {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item.label, item.value);
     //load image and labels
-    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
-    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
-    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
-
+    this.loadImage();
   }
 
   onOccurrenceValueChanged(item: SysqueCheckBoxVM) {
     this.propertiesSelectedValue = item.label;
     this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME, item.label, item.isChecked);
     //load image and labels
-    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
-    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
-    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
-
+    this.loadImage();
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {
@@ -175,5 +167,11 @@ export class CableTraySpoolTagComponent implements OnInit, OnDestroy {
     if (this.selectedPathSubscription) {
       this.selectedPathSubscription.unsubscribe();
     }
+  }
+
+  loadImage() {
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
   }
 }
