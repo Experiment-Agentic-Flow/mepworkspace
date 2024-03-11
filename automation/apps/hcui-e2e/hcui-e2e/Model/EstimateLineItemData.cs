@@ -45,15 +45,15 @@ namespace hcui_e2e.TestData
     public string TotalLaborInFooter { get; set; }
     public string ItemSource { get; set; }
     public string DrawingName { get; set; }
-    public string Equipment { get; set; }
-    public string RentalLength { get; set; }
-    public string RateType { get; set; }
-    public string RentalRate { get; set; }
-    public string Tax { get; set; }
-    public string Overhead { get; set; }
-    public string Markup { get; set; }
-    public string EquipCostInFooter { get; set; }
-    public string TotalCostInFooter { get; set; }
-    public string ProjectTotal { get; set; }
+    //public string Equipment { get; set; }
+    //public string RentalLength { get; set; }
+    //public string RateType { get; set; }
+    //public string RentalRate { get; set; }
+    //public string Tax { get; set; }
+    //public string Overhead { get; set; }
+    //public string Markup { get; set; }
+    //public string EquipCostInFooter { get; set; }
+    //public string TotalCostInFooter { get; set; }
+    //public string ProjectTotal { get; set; }
   }
 }

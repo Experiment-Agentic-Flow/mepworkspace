@@ -4,6 +4,7 @@
     "Equipment": "Mixer",
     "Quantity": "2",
     "RentalLength": "10",
+    "RateType": "Days",
     "RentalRate": "12.50",
     "Tax": "3",
     "Overhead": "5",
@@ -20,7 +21,7 @@
     "Equipment": "Electric Saw",
     "Quantity": "3",
     "RentalLength": "20",
-    "RateType": "Days",
+    "RateType": "Weeks",
     "RentalRate": "16.45",
     "Tax": "6",
     "Overhead": "10.80",
@@ -37,7 +38,4 @@
     "ProjectTotal": "$0.00",
     "TotalCostInFooter": "$0.00"
   }
-
-
-  
 ]
