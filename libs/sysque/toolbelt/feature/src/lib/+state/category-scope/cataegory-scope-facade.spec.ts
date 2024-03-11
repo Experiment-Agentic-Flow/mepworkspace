@@ -6,7 +6,7 @@ import { BehaviorSubject } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { MenuItemsFittingsConfig } from "../../models/menu-items-fittings-config";
+import { MenuItemProperties } from "../../models/menu-item-properties";
 import { GlobalConstants } from '../../constants/global-constants';
 
 describe('CategoryScopeFacade', () => {
@@ -26,7 +26,7 @@ describe('CategoryScopeFacade', () => {
       downloadFitting: jest.fn(),
       setRemoveDefaultFitting: jest.fn(),
       enableDisableFitting: jest.fn(),
-   
+      deleteItem: jest.fn(),
       messageHandler: {
         sendRequest: jest.fn(),
       },
@@ -373,16 +373,28 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
-    const itemName: string = 'name';
-    const menuItemFitting: MenuItemsFittingsConfig = {
-      selectedSystem: 'system',
-      selectedCategory: 'category'
+    const menuItemProperties: MenuItemProperties = {
+      systemName: 'system',
+      categoryName: 'category',
+      itemName: 'item'
     };
     const isDefault: boolean = true;
 
-    facade.setRemoveDefaultFitting(itemName, menuItemFitting, isDefault);
+    facade.setRemoveDefaultFitting(menuItemProperties, isDefault);
 
     expect(backendServiceMock.setRemoveDefaultFitting).toHaveBeenCalled();
+  });
+
+  it('should call backendService.deleteItem when deleteFitting is called', () => {
+    const menuItemProperties: MenuItemProperties = {
+      systemName: 'system',
+      categoryName: 'category',
+      itemName: 'item'
+    };
+
+    facade.deleteItem(menuItemProperties);
+
+    expect(backendServiceMock.deleteItem).toHaveBeenCalled();
   });
 
   it('should send request in backend service when getFittings is called', () => {
@@ -449,13 +461,13 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
-    const itemName: string = 'name';
-    const menuItemFitting: MenuItemsFittingsConfig = {
-      selectedSystem: 'system',
-      selectedCategory: 'category'
+    const menuItemProperties: MenuItemProperties = {
+      systemName: 'system',
+      categoryName: 'category',
+      itemName: 'item'
     };
 
-    facade.enableDisableFitting(menuItemFitting, itemName);
+    facade.enableDisableFitting(menuItemProperties);
 
     expect(backendServiceMock.enableDisableFitting).toHaveBeenCalled();
   });

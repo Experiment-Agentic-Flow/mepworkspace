@@ -7,7 +7,7 @@ import {
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import {
@@ -142,8 +142,9 @@ describe('Orchestration effects', () => {
     it('should dispatch a createProjectFromEstimateCreation action when manageEstimateWithNewProject is dispatched', () => {
       actions$ = hot('a', {
         a: HcuiEstimateActions.manageEstimateWithNewProject({
-          pendingEstimate: <any>{ name: 'test' },
+          pendingEstimate:{ name: 'test' } as HcuiEstimateViewModel,
           pendingEstimateMode: PendingEstimateMode.None,
+          managedEstimatePageFrom: null,
         }),
       });
 
@@ -195,10 +196,11 @@ describe('Orchestration effects', () => {
   });
 
   describe('editEstimateWhenNewProjectWasCreated$', () => {
-    it('should dispatch an editEstimate action when createProjectFromEstimateCreationSuccess is dispatched and mode is edit', () => {
+    it('should dispatch an editEstimate action when createProjectFromEstimateCreationSuccess is dispatched and mode is edit and managedEstimatePageFrom is not AllEstimates', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
+      estimatesFacade.pendingEstimate$ = of({ projectId: null } as HcuiEstimate);
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Edit);
+      estimatesFacade.managedEstimatePageFrom$ = of(null);
 
       actions$ = hot('a', {
         a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
@@ -212,6 +214,26 @@ describe('Orchestration effects', () => {
         })
       );
     });
+
+    it('should dispatch an editEstimateFromAllEstimatesPage action when createProjectFromEstimateCreationSuccess is dispatched and mode is edit and managedEstimatePageFrom is AllEstimates', () => {
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.pendingEstimate$ = of({ projectId: null } as HcuiEstimate);
+      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Edit);
+      estimatesFacade.managedEstimatePageFrom$ = of(ManageEstimatePageFrom.AllEstimates);
+
+      actions$ = hot('a', {
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
+      });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
+        hot('a', {
+          a: HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate:{ projectId: 'test' }as HcuiEstimate}),
+        })
+      );
+    });
+
   });
 
   describe('navigateToDrawings$', () => {
