@@ -1,8 +1,12 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 export interface ToolGroup {
     key: string,
     keyIcon: string,
     apps: string[],
-    items: ToolItem[]
+    items: ToolItem[],
 }
 
 export interface ToolItem {
