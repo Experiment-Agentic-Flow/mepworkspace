@@ -220,7 +220,6 @@ import {
   HcuiTakeoffEstimateFeatureModule,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
-import { StateService as SharedEstimatingContentProviderItemLibraryFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -348,7 +347,6 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
-import { SharedEstimatingContentProviderItemLibraryFeatureStateService } from './module-services/shared-estimating-content-provider-item-library-feature-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
@@ -540,7 +538,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
-    { provide: SharedEstimatingContentProviderItemLibraryFeatureStateServiceInterface, useExisting: SharedEstimatingContentProviderItemLibraryFeatureStateService },
   ],
   imports: [
     AppEndpointModule,

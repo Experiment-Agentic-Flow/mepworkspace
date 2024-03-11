@@ -8,15 +8,10 @@ import {
 import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
-    const stateService = MockService(StateService);
-    stateService.isUKLicense$ = new BehaviorSubject(false);
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [
@@ -31,35 +26,12 @@ describe('ColumnFactory', () => {
       providers: [
         ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: StateService, useFactory: () => stateService },
       ],
     });
   });
 
-  describe('UK Configuration', () => {
-    const columnsUK = ColumnFactory.columns
-      .filter((column) => !['material', 'itemType'].includes(column.dataField))
-      .map((column) => ({ ...column, caption: '' }));
-
-    it(`should provide the correct column definition`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      const stateService = TestBed.inject(StateService);
-      stateService.isUKLicense$ = new BehaviorSubject(true);
-
-      jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
-
-      const subject = TestBed.inject(ColumnFactory);
-      let columns: MEPColumnOptions[];
-      subject.getColumns(undefined).subscribe((result) => (columns = result));
-
-      expect(columns).toEqual(expect.arrayContaining(columnsUK));
-    });
-  });
-
-  describe('NA Elec Configuration', () => {
-    const columnsElecNA = ColumnFactory.columns
-      .filter((column) => !['material'].includes(column.dataField))
-      .map((column) => ({ ...column, caption: '' }));
+  describe('Columns Configuration', () => {
+    const expectedColumns = ColumnFactory.columns.map((column) => ({ ...column, caption: '' }));
 
     it(`should provide the correct column definition`, () => {
       const transloco = TestBed.inject(TranslocoService);
@@ -68,25 +40,9 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns(DiscriminatorIndustry.Electrical).subscribe((result) => (columns = result));
+      subject.getColumns().subscribe((result) => (columns = result));
 
-      expect(columns).toEqual(expect.arrayContaining(columnsElecNA));
-    });
-  });
-
-  describe('NA Mech Configuration', () => {
-    const columnsMechNA = ColumnFactory.columns.map((column) => ({ ...column, caption: '' }));
-
-    it(`should provide the correct column definition`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-
-      jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
-
-      const subject = TestBed.inject(ColumnFactory);
-      let columns: MEPColumnOptions[];
-      subject.getColumns(undefined).subscribe((result) => (columns = result));
-
-      expect(columns).toEqual(expect.arrayContaining(columnsMechNA));
+      expect(columns).toEqual(expect.arrayContaining(expectedColumns));
     });
   });
 
@@ -102,7 +58,7 @@ describe('ColumnFactory', () => {
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
-        subject.getColumns(undefined).subscribe((result) => (columns = result));
+        subject.getColumns().subscribe((result) => (columns = result));
 
         const actualHeading = columns.find((c) => c.dataField === testCase.dataField).caption;
         expect(actualHeading).toEqual(testCase.expectedHeading);
@@ -116,7 +72,7 @@ describe('ColumnFactory', () => {
     jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns(DiscriminatorIndustry.Electrical).subscribe();
+    subject.getColumns().subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -130,7 +86,7 @@ describe('ColumnFactory', () => {
     const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns(DiscriminatorIndustry.Electrical).subscribe();
+    subject.getColumns().subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
