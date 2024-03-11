@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
 import ArrayStore from 'devextreme/data/array_store';
@@ -11,7 +11,7 @@ import DataSource from 'devextreme/data/data_source';
   templateUrl: './company-tags.component.html',
   styleUrls: ['./company-tags.component.scss'],
   standalone: true,
-  imports: [CommonModule, SharedUserInterfaceMepGridModule, WbsTagsGridComponent],
+  imports: [CommonModule, WbsTagsGridComponent],
   providers: [WbsTagsGridConfig, WbsTagsGridColumnDefinition],
 })
 export class CompanyTagsComponent {
