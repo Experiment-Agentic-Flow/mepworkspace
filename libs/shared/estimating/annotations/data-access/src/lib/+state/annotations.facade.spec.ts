@@ -28,7 +28,6 @@ const { GROUP_TYPE } = AnnotationsConstants;
 describe('AnnotationsFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let patch: (group: AnnotationGroup) => void;
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -196,19 +195,51 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  // describe('commitPendingAnnotationGroup', () => {
-  //   it('should dispatch an action to commit a pending annotation group', () => {
-  //     const storeStub = TestBed.inject(Store);
-  //     const dispatchSpy = spyOn(storeStub, 'dispatch');
-  //     const subject = TestBed.inject(AnnotationsFacade);
-  //     const expected = <AnnotationGroup>{ id: 'test' };
-  //     subject.pendingAnnotationGroupsById$ = of({ 'test': expected });
+  describe('commitPendingAnnotationGroup', () => {
+    it('should dispatch commitPendingAnnotationGroup with patched group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
 
-  //     subject.commitPendingAnnotationGroup('test-string', patch);
+      const pendingAnnotationGroup = {
+        id: 'group-id',
+        description: 'original description',
+        customDescription: 'original custom description',
+      } as AnnotationGroup;
+      subject.pendingAnnotationGroupsById$ = of({ 'group-id': pendingAnnotationGroup });
 
-  //     expect(dispatchSpy).toHaveBeenCalledWith('test-string', patch);
-  //   });
-  // });
+      subject.commitPendingAnnotationGroup('group-id', (group) => {
+        group.customDescription = 'patched custom description';
+      });
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.commitPendingAnnotationGroup({
+          id: 'group-id',
+          description: 'original description',
+          customDescription: 'patched custom description',
+        } as AnnotationGroup)
+      );
+    });
+
+    it('should not dispatch if pending group to be patched does not exist', () => {
+      // just error handling, should not happen
+
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      spyOn(console, 'error').and.callThrough();
+
+      subject.pendingAnnotationGroupsById$ = of({
+        // no pending groups
+      });
+
+      subject.commitPendingAnnotationGroup('group-id', (group) => {
+        group.customDescription = 'patched custom description';
+      });
+
+      expect(dispatchSpy).not.toHaveBeenCalled();
+    });
+  });
 
   describe('discardPendingAnnotationGroup', () => {
     it('should dispatch an action to discard a pending annotation group', () => {

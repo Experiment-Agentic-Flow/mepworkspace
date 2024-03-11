@@ -92,11 +92,12 @@ describe('Annotations Reducer', () => {
       expect(result.drawingId).toEqual('test-drawingId');
     });
 
-    it('should change drawingId if it is not equal to the payload', () => {
-      const state = <any>{
+    it('should reset annotations and change drawingId if it is different', () => {
+      const state = {
         ...initialState,
         drawingId: 'different-drawingId',
-      };
+        annotationGroups: [{ id: 'test' } as AnnotationGroup]
+      } as AnnotationsState;
 
       const payload = 'test-drawingId';
 
@@ -105,9 +106,26 @@ describe('Annotations Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.drawingId).toEqual('test-drawingId');
+      expect(result.annotationGroups).toEqual([]);
     });
 
-    //todo 2 more cases for reset on drawingID chahange and non change
+    it('should not reset annotations if drawingId is not different', () => {
+      const state = {
+        ...initialState,
+        drawingId: 'test-drawingId',
+        annotationGroups: [{ id: 'test' } as AnnotationGroup]
+      } as AnnotationsState;
+
+      const payload = 'test-drawingId';
+
+      const action = annotationsActions.loadDrawingAnnotations(payload);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.drawingId).toEqual('test-drawingId');
+      expect(result.annotationGroups).toEqual([{ id: 'test' } as AnnotationGroup]);
+    });
+
   });
 
   describe('loadDrawingAnnotationsSuccess', () => {
@@ -845,23 +863,63 @@ describe('Annotations Reducer', () => {
   });
 
   describe('commitPendingAnnotationGroup', () => {
-    // it('should remove the pending annotation group and add it to persistent if the drawing matches', () => {
-    //   const state = <any>{
-    //     ...initialState,
-    //     pendingAnnotationGroupsById: { 'test-groupId': { id: 'test-groupId' } },
-    //   };
+    it('should remove the pending annotation group and add it to persistent if the drawing matches', () => {
+      const drawingId = 'test-drawing-id';
+      const persistentGroup1 = { id: 'persistent-group-id1', drawingId } as AnnotationGroup;
+      const pendingGroup1 = { id: 'pending-group-id1', drawingId } as AnnotationGroup;
+      const state = {
+        ...initialState,
+        drawingId,
+        annotationGroups: [persistentGroup1],
+        pendingAnnotationGroupsById: { 'pending-group-id1': pendingGroup1 },
+      } as AnnotationsState;
 
-    //   const group = { id: 'test-groupId', drawingId: 'test-drawingId' } as AnnotationGroup;
+      const commitGroup = { id: 'pending-group-id1', drawingId, description: 'committed' } as AnnotationGroup;
+      const action = annotationsActions.commitPendingAnnotationGroup(commitGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
 
-    //   const action = annotationsActions.commitPendingAnnotationGroup('test-groupId');
-    //   const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result.pendingAnnotationGroupsById).toEqual({});
+      expect(result.annotationGroups).toEqual([persistentGroup1, commitGroup]);
+    });
 
-    //   expect(result).toBeDefined();
-    //   //expect(result).toEqual({});
-    // });
-    // it('should remove the pending annotation group and not add it to persistent if the drawing does not match', () => {
+    it('should remove the pending annotation group and not add it to persistent if the drawing does not match', () => {
+      const drawingId = 'test-drawing-id';
+      const persistentGroup1 = { id: 'persistent-group-id1', drawingId: 'not' + drawingId } as AnnotationGroup;
+      const pendingGroup1 = { id: 'pending-group-id1', drawingId } as AnnotationGroup;
+      const state = {
+        ...initialState,
+        drawingId,
+        annotationGroups: [persistentGroup1],
+        pendingAnnotationGroupsById: { 'pending-group-id1': pendingGroup1 },
+      } as AnnotationsState;
 
-    // });
+      const commitGroup = {
+        id: 'pending-group-id1',
+        drawingId: 'not' + drawingId,
+        description: 'committed',
+      } as AnnotationGroup;
+      const action = annotationsActions.commitPendingAnnotationGroup(commitGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.pendingAnnotationGroupsById).toEqual({});
+      expect(result.annotationGroups).toEqual([persistentGroup1]);
+    });
+  });
+
+  describe('commitPendingAnnotationGroup', () => {
+    it('should remove the given pending annotation group by id', () => {
+      const pendingGroup1 = { id: 'pending-group-id1' } as AnnotationGroup;
+      const pendingGroup2 = { id: 'pending-group-id2' } as AnnotationGroup;
+      const state = {
+        ...initialState,
+        pendingAnnotationGroupsById: { 'pending-group-id1': pendingGroup1, 'pending-group-id2': pendingGroup2 },
+      } as AnnotationsState;
+
+      const action = annotationsActions.discardPendingAnnotationGroup('pending-group-id2');
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.pendingAnnotationGroupsById).toEqual({ 'pending-group-id1': pendingGroup1 });
+    });
   });
 
   describe('saveAnnotationGroupsSuccess', () => {
