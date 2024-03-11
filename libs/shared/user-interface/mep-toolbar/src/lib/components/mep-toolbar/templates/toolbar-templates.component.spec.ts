@@ -261,7 +261,7 @@ describe('ToolbarTemplatesComponent', () => {
         component.toolbarItems = [customImageButton];
         fixture.detectChanges();
 
-        const buttonImage = fixture.debugElement.nativeElement.querySelector('#imageButtonId img') as HTMLImageElement;
+        const buttonImage = fixture.debugElement.nativeElement.querySelector('#imageButtonId svg-icon') as HTMLImageElement;
         expect(buttonImage.src).toContain('button-image.svg');
       });
 
