@@ -2,17 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CompanyTagsComponent } from './company-tags.component';
 import { WbsTagsGridConfig } from './configuration/wbs-tags-grid-config';
 import { MockService } from 'ng-mocks';
-import { Component } from '@angular/core';
+import { Component, SimpleChange, SimpleChanges } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TranslocoService } from '@ngneat/transloco';
 
 describe('CompanyTagsComponent', () => {
   @Component({
-    selector: 'mep-wbs-category-grid',
+    selector: 'mep-wbs-tags-grid',
     standalone: true,
   })
-  class WbsCategoryGridComponentStub {}
+  class WbsTagsGridComponentStub  {}
 
   beforeEach(() => {
     const gridConfigStub = MockService(WbsTagsGridConfig, {
@@ -22,12 +22,16 @@ describe('CompanyTagsComponent', () => {
           editing: {
             mode: 'cell',
           },
+          toolbarOptions: {
+            visible: true,
+            items: [],
+          },
           dataSource: <any>{},
         }) as MEPGridOptions,
     });
 
     TestBed.configureTestingModule({
-      imports: [CompanyTagsComponent, WbsCategoryGridComponentStub],
+      imports: [CompanyTagsComponent, WbsTagsGridComponentStub],
       providers: [
         { provide: WbsTagsGridConfig, useValue: gridConfigStub },
         { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
@@ -43,7 +47,7 @@ describe('CompanyTagsComponent', () => {
     })
       .overrideComponent(CompanyTagsComponent, {
         set: {
-          imports: [WbsCategoryGridComponentStub],
+          imports: [WbsTagsGridComponentStub],
           providers: [
             { provide: WbsTagsGridConfig, useValue: gridConfigStub },
             { provide: WbsTagsGridColumnDefinition, useValue: MockService(WbsTagsGridColumnDefinition) },
@@ -79,6 +83,10 @@ describe('CompanyTagsComponent', () => {
       editing: {
         mode: 'cell',
       },
+      toolbarOptions: {
+        visible: true,
+        items: [],
+      },
       dataSource: <any>{},
     });
 
@@ -90,5 +98,10 @@ describe('CompanyTagsComponent', () => {
     expect(wbsCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.columns.length).toEqual(columns.length);
     expect(component.gridOptions.columns).toEqual(columns);
+    expect(component.gridOptions.toolbarOptions.visible).toBeTrue();
+    expect(component.gridOptions.toolbarOptions.items.length).toEqual(0);
+    expect(component.gridOptions.toolbarOptions.items).toEqual(
+       jasmine.objectContaining([])
+    );
   });
 });
