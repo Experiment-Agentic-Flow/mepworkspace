@@ -8,7 +8,8 @@
         }" [ngModel]="selectedContacts" [items]="sortedContacts$ | async" [addTag]="addTag" [multiple]="true"
         [searchFn]="searchContactFn" [hideSelected]="true" [placeholder]="placeholder"
         notFoundText="{{ t('noContactsFound') }}" clearAllText="" (change)="onSelectionChanged($event)"
-        formControlName="selectedContactsFormControl" (add)="onAdd($event)">
+        formControlName="selectedContactsFormControl" (add)="onAdd($event)" 
+        (keydown)="onAddTag($event)" (remove)="onItemRemove($event)">
         <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
           <div class="contact-option text-truncate" [mepNgOptionHighlight]="search">
             {{ getContactFormattedName(item) }}
