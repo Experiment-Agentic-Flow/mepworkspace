@@ -118,8 +118,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       if (data === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
         this.resultInformation = [];
       }
-    });
-    
+    });    
   }
 
   ngOnDestroy(): void {
