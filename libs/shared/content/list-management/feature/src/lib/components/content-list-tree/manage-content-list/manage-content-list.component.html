@@ -3,15 +3,13 @@
     id="manageListPopUp"
     [width]="400"
     [height]="'auto'"
-    [(visible)]="isPopupVisible"
+    [visible]="true"
     [dragEnabled]="false"
     [showCloseButton]="false"
     [hideOnOutsideClick]="false"
     [tabIndex]="-1"
     title="{{ isEditModeEnabled ? t('renameList') : t('createNewList') }}"
     [wrapperAttr]="{ class: 'manage-list-dialog' }"
-    (onHiding)="onClosedPopup($event)"
-    (onShown)="onPopupShown($event)"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeManageListPopUp" type="button" class="btn close-icon-holder" (click)="onClosedPopup()">
@@ -38,20 +36,20 @@
             #listDescription
             id="listDescription"
             class="theme-input input-with-clear"
-            [class.invalid]="manageListForm.get('listDescription').errors && isSubmitted"
+            [class.invalid]="manageListForm.controls.listDescription.errors && isSubmitted"
             name="listDescription"
             formControlName="listDescription"
             [placeholder]="t('listDescriptionPlaceholder')"
           />
           <label
             class="theme-input-error-message"
-            *ngIf="manageListForm.get('listDescription').errors?.isEmpty && isSubmitted"
+            *ngIf="manageListForm.controls.listDescription.errors?.isEmpty && isSubmitted"
           >
             {{ t('noValueValidationMessage') }}
           </label>
           <label
             class="theme-input-error-message"
-            *ngIf="manageListForm.get('listDescription').errors?.listExits && isSubmitted"
+            *ngIf="manageListForm.controls.listDescription.errors?.listExists && isSubmitted"
           >
             {{ t('duplicateValueValidationMessage') }}
           </label>
@@ -64,6 +62,7 @@
             name="addTopLevelList"
             formControlName="addTopLevelList"
             type="checkbox"
+            (change)="onAddTopLevelListChange()"
           />
           <label class="theme-checkbox-label">
             {{ t('addTopLevelListLabel') }}
