@@ -51,11 +51,13 @@ namespace sxui_e2e.Helper
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void CreateBOM(BOMCreation bOMFields, bool assignToProject = false)
+    public void CreateBOM(BOMCreation bOMFields, bool assignToProject = false, bool secondBom = false)
     {
       _projectDetailPage.ClickCreateNewBOMButton();
       _bomListPage.WaitUntilCreateBOMPopUpVisible();
-      _bomListPage.EnterBOMName(_scenarioContext.ScenarioInfo.Title);
+      if (secondBom) _bomListPage.EnterBOMName(_scenarioContext.ScenarioInfo.Title + "2");
+      else _bomListPage.EnterBOMName(_scenarioContext.ScenarioInfo.Title);
+
       if (assignToProject) _bomListPage.EnterAssignToProject(_scenarioContext.ScenarioInfo.Title);
       _bomListPage.EnterBOMFormat(bOMFields.Format);
       if (bOMFields.Format == "Accubid Classic") _bomListPage.EnterCostCode(bOMFields.CostCode);

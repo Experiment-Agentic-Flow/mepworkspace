@@ -44,6 +44,7 @@ namespace sxui_e2e.Pages
     private By _modalAssignToProjectDropDownItem = By.CssSelector(".project-item");
     private By _modalBomDescription = By.Id("newBomDescription");
     private By _modalBomName = By.Id("newBomName");
+    private By _modalBOMNameSearch = By.Id("bomNameSearchField");
     private By _modalButtonCopyItemsToBOMs = By.Id("copyBtn");
     private By _modalCheckbox = By.CssSelector("#allBomsGrid .dx-data-row .dx-checkbox-icon");
     private By _modalCreateBOMButton = By.Id("createBtn");
@@ -71,6 +72,8 @@ namespace sxui_e2e.Pages
     public void ClickBOMDeleteItemButton() => ActionsHelper.Click(_bomDeleteItem);
 
     public void ClickBreadcrumbDropdown() => ActionsHelper.Click(_breadcrumbDropdown);
+
+    public void ClickBreadcrumbProjectName() => ActionsHelper.Click(_breadcrumbProjectName);
 
     public void ClickCheckbox(int index = 0) => ActionsHelper.Click(_checkbox, index: index);
 
@@ -101,6 +104,8 @@ namespace sxui_e2e.Pages
     }
 
     public void EnterBomName(string name) => ActionsHelper.SendKeys(_modalBomName, name);
+
+    public void EnterBOMNameSearch(string name) => ActionsHelper.SendKeys(_modalBOMNameSearch, name);
 
     public void EnterDescription(string description) => ActionsHelper.SendKeys(_modalBomDescription, description);
 

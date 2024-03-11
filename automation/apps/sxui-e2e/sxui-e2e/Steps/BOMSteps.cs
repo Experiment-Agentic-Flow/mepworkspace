@@ -55,10 +55,11 @@ namespace sxui_e2e.Steps
     private SearchHelper _searchHelper;
     private SetUpTearDownHelper _setUpTearDownHelper;
     private Spinners _spinner;
+    private Toast _toast;
 
     public BOMSteps(BomHelper bOMHelper, BOMListPage bOMListPage, PricingHelper pricingHelper, ProjectHelper projectHelper,
       ProjectDetailsPage projectDetailPage, BOMDetailPage bOmDetailPage, ScenarioContext scenarioContext,
-      Spinners spinners, SetUpTearDownHelper setUpTearDownHelper, SearchHelper searchHelper, ProjectsPage projectsPage, BomLine bomLine)
+      Spinners spinners, SetUpTearDownHelper setUpTearDownHelper, SearchHelper searchHelper, ProjectsPage projectsPage, BomLine bomLine, Toast toast)
     {
       _bomHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -97,6 +98,7 @@ namespace sxui_e2e.Steps
       _projectsPage = projectsPage;
       _bomLine = bomLine;
       _bomLines = new List<BomLine>();
+      _toast = toast;
     }
 
     [Then(@"the (.*) BOM is created")]
@@ -183,7 +185,7 @@ namespace sxui_e2e.Steps
     public void ThenTheBOMIsUpdatedWithTheCopiedItems()
     {
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectName());
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnBOMName());
+      Assert.Equal((_scenarioContext.ScenarioInfo.Title + "2"), _bomDetailPage.ReturnBOMName());
       foreach (BomLine bomline in _bomLines)
       {
         for (int i = 0; i < 3; i++)
@@ -248,13 +250,13 @@ namespace sxui_e2e.Steps
     [When(@"the user copies items from a BOM to a BOM")]
     public void WhenTheUserCopiesItemsFromABOMToABOM()
     {
-      _setUpTearDownHelper.SetupProjectAndBOM(_bomFieldsAccubidClassic, _projectFields);
+      _setUpTearDownHelper.SetupProjectAndTwoBoms(_bomFieldsAccubidClassic, _projectFields);
       SelectItemsOpenCopyBOMItemsModal();
+      _bomDetailPage.EnterBOMNameSearch(_scenarioContext.ScenarioInfo.Title);
       _bomDetailPage.ClickCopyBomItemsCheckbox();
       _bomDetailPage.ClickCopyItemsToBOMsButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _bomDetailPage.WaitUntilToastVisible();
-      _bomDetailPage.WaitUntilToastInvisible();
+      WaitForToast();
+      _bomHelper.SelectAllItemsInBOM();
     }
 
     [When(@"the user copies items from a BOM to a new BOM")]
@@ -268,8 +270,7 @@ namespace sxui_e2e.Steps
       _bomDetailPage.EnterAssignToProject(_scenarioContext.ScenarioInfo.Title);
       _bomDetailPage.ClickCreateBOMButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _bomDetailPage.WaitUntilToastVisible();
-      _bomDetailPage.WaitUntilToastInvisible();
+      WaitForToast();
       _bomHelper.SelectAllItemsInBOM();
     }
 
@@ -375,6 +376,12 @@ namespace sxui_e2e.Steps
       _bomDetailPage.ClickKebabMenu();
       _bomDetailPage.ClickCopyItemsToAnotherBomButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    private void WaitForToast()
+    {
+      _toast.WaitForToastSuccessToBeVisible();
+      _toast.WaitForToastSuccessToBeInvisible();
     }
   }
 }
