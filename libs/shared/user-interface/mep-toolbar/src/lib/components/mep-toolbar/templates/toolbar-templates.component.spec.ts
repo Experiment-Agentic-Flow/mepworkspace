@@ -6,6 +6,8 @@ import { ToolbarTemplatesComponent } from './toolbar-templates.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { MockModule } from 'ng-mocks';
 
 @Component({
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
@@ -31,6 +33,7 @@ describe('ToolbarTemplatesComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxToolbarModule, DevextremeTestDoublesModule, RouterTestingModule.withRoutes([]), 
+        MockModule(AngularSvgIconModule),
           TranslocoTestingModule.forRoot({
             translocoConfig: {
               availableLangs: ['en'],
@@ -262,7 +265,7 @@ describe('ToolbarTemplatesComponent', () => {
         fixture.detectChanges();
 
         const buttonImage = fixture.debugElement.nativeElement.querySelector('#imageButtonId svg-icon') as HTMLImageElement;
-        expect(buttonImage.src).toContain('button-image.svg');
+        expect(buttonImage.getAttribute('ng-reflect-src')).toContain('button-image.svg');
       });
 
       it('should style the button for displaying an image', () => {
