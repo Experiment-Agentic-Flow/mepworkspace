@@ -1,3 +1,5 @@
+//TODO UI-UX THIS IS NOT USED NOW, WILL BE DELETED UNTIL RELEASE IF NOT USED UNTIL THEN
+
 import { Component } from '@angular/core';
 import { ContainmentsInfo } from '../../../models/containtment-info';
 
