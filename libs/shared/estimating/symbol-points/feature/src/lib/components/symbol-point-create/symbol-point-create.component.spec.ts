@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { signal } from '@angular/core';
+import { Directive, Input, signal } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -10,6 +10,16 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { SymbolPointCreateComponent } from './symbol-point-create.component';
+
+@Directive({ selector: '[mepUniqueItemName]' })
+class UniqueItemNameStubDirective {
+  @Input('mepUniqueItemName') originalName;
+  @Input('sourceListToCompare') sourceList$;
+
+  validate() {
+    return true;
+  }
+}
 
 describe('SymbolPointCreateComponent', () => {
   let component: SymbolPointCreateComponent;
@@ -39,7 +49,7 @@ describe('SymbolPointCreateComponent', () => {
         ReactiveFormsModule,
         FormsModule,
       ],
-      declarations: [SymbolPointCreateComponent],
+      declarations: [SymbolPointCreateComponent, UniqueItemNameStubDirective],
       providers: [
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: ImageService, useValue: imageService },
