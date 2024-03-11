@@ -6,14 +6,17 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
   Assembly,
-  AssemblyItem,
+  AssemblyItemUi,
   CalculationBaseType,
   ContentList,
   MeasureType,
   TopazItem,
   ListCategories,
   ReplaceAssemblyRequest,
-  AssemblyResponse
+  AssemblyResponse,
+  ItemsRequest,
+  CreateAssemblyRequest,
+  ItemsResponse
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -419,7 +422,21 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const subject = TestBed.inject(AssembliesEffects);
 
-      const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: CalculationBaseType.Count };
+      const item: AssemblyItemUi = {
+        id: '123',
+        quantity: 1,
+        calculationBase: CalculationBaseType.Count,
+        sourceId: '1',
+        source: '1',
+        frequency: 0,
+        itemDescription: 'description',
+        size: '1',
+        price: 0,
+        labor: 0,
+        priceUnit: 0,
+        laborUnit: 0,
+        hasMateria3DImage: false
+      };
 
       const response = cold('a', { a: [item] });
       const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
@@ -537,7 +554,7 @@ describe('AssembliesEffects', () => {
 
         stateService.getItemsDetails = jest.fn().mockReturnValue(of(topazItems));
 
-        actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ topazIds: ['1'] }) });
 
         const effect = TestBed.inject(AssembliesEffects);
         expect(effect.searchForTopazItems$).toBeObservable(
@@ -1160,3 +1177,148 @@ describe('AssembliesEffects', () => {
     });
   });
 });
+// describe('saveAssembly$', () => {
+//   it('should dispatch saveAssemblySuccess action when selectedAssembly exists', () => {
+//     const selectedList: ContentList = { id: '123', description: 'List' };
+//     const selectedAssembly: Assembly = { id: '456', description: 'Assembly' };
+//     const trackingAssemblyItems: AssemblyItemUi[] = [];
+
+//     const action = AssembliesActions.saveAssembly({
+//       name: 'New Assembly',
+//       assemblyItems: [],
+//     });
+
+//     const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [] };
+//     const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+//       description: action.name,
+//       listId: selectedList.id,
+//     };
+
+//     const saveItemsResponse: ItemsResponse = { success: true };
+//     const editAssemblyResponse: AssemblyResponse = { assemblyId: selectedAssembly.id, description: action.name };
+
+//     const expectedActions = [
+//       AssembliesActions.saveAssemblySuccess({
+//         assembly: {
+//           id: editAssemblyResponse.assemblyId,
+//           description: editAssemblyResponse.description,
+//           created: expect.any(Date),
+//           modified: expect.any(Date),
+//         },
+//         itemsResponse: saveItemsResponse,
+//       }),
+//     ];
+
+//     actions$ = hot('-a', { a: action });
+//     const assembliesFacadeStub = {
+//       selectedList$: of(selectedList),
+//       selectedAssembly$: of(selectedAssembly),
+//       trackingAssemblyItems$: of(trackingAssemblyItems),
+//     };
+//     const assembliesServiceStub = {
+//       saveAssemblyItems: jest.fn().mockReturnValue(of(saveItemsResponse)),
+//       editAssembly: jest.fn().mockReturnValue(of(editAssemblyResponse)),
+//     };
+//     const effects = new AssembliesEffects(actions$, assembliesFacadeStub, assembliesServiceStub, toastServiceStub);
+
+//     expect(effects.saveAssembly$).toBeObservable(hot('-a', { a: expectedActions }));
+//     expect(assembliesServiceStub.saveAssemblyItems).toHaveBeenCalledWith(itemsRequest);
+//     expect(assembliesServiceStub.editAssembly).toHaveBeenCalledWith(selectedAssembly.id, replaceAssemblyRequest);
+//   });
+
+//   it('should dispatch saveAssemblySuccess action when selectedAssembly does not exist', () => {
+//     const selectedList: ContentList = { id: '123', description: 'List' };
+//     const trackingAssemblyItems: AssemblyItemUi[] = [];
+
+//     const action = AssembliesActions.saveAssembly({
+//       name: 'New Assembly',
+//       assemblyItems: [],
+//     });
+
+//     const createAssemblyRequest: CreateAssemblyRequest = {
+//       description: action.name,
+//       listId: selectedList.id,
+//     };
+
+//     const createAssemblyResponse: AssemblyResponse = { assemblyId: '789', description: action.name };
+//     const itemsRequest: ItemsRequest = { assemblyId: createAssemblyResponse.assemblyId, Items: [] };
+//     const saveItemsResponse: ItemsResponse = { success: true };
+
+//     const expectedActions = [
+//       AssembliesActions.saveAssemblySuccess({
+//         assembly: {
+//           id: createAssemblyResponse.assemblyId,
+//           description: createAssemblyRequest.description,
+//           created: expect.any(Date),
+//           modified: expect.any(Date),
+//         },
+//         itemsResponse: saveItemsResponse,
+//       }),
+//     ];
+
+//     actions$ = hot('-a', { a: action });
+//     const assembliesFacadeStub = {
+//       selectedList$: of(selectedList),
+//       selectedAssembly$: of(null),
+//       trackingAssemblyItems$: of(trackingAssemblyItems),
+//     };
+//     const assembliesServiceStub = {
+//       createAssembly: jest.fn().mockReturnValue(of(createAssemblyResponse)),
+//       saveAssemblyItems: jest.fn().mockReturnValue(of(saveItemsResponse)),
+//     };
+//     const effects = new AssembliesEffects(actions$, assembliesFacadeStub, assembliesServiceStub, toastServiceStub);
+
+//     expect(effects.saveAssembly$).toBeObservable(hot('-a', { a: expectedActions }));
+//     expect(assembliesServiceStub.createAssembly).toHaveBeenCalledWith(createAssemblyRequest);
+//     expect(assembliesServiceStub.saveAssemblyItems).toHaveBeenCalledWith(itemsRequest);
+//   });
+
+//   it('should dispatch saveAssemblyFailure action when there is an error', () => {
+//     const selectedList: ContentList = { id: '123', description: 'List' };
+//     const selectedAssembly: Assembly = { id: '456', description: 'Assembly' };
+//     const trackingAssemblyItems: AssemblyItemUi[] = [];
+
+//     const action = AssembliesActions.saveAssembly({
+//       name: 'New Assembly',
+//       assemblyItems: [],
+//     });
+
+//     const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, Items: [] };
+//     const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+//       description: action.name,
+//       listId: selectedList.id,
+//     };
+
+//     const saveItemsError = new HttpErrorResponse({
+//       error: 'Error saving assembly items',
+//       status: 500,
+//       statusText: 'Internal Server Error',
+//     });
+//     const editAssemblyError = new HttpErrorResponse({
+//       error: 'Error saving assembly',
+//       status: 500,
+//       statusText: 'Internal Server Error',
+//     });
+
+//     const expectedActions = [
+//       AssembliesActions.saveAssemblyFailure({ error: new Error('Error saving assembly and assembly items') }),
+//     ];
+
+//     actions$ = hot('-a', { a: action });
+//     const assembliesFacadeStub = {
+//       selectedList$: of(selectedList),
+//       selectedAssembly$: of(selectedAssembly),
+//       trackingAssemblyItems$: of(trackingAssemblyItems),
+//     };
+//     const assembliesServiceStub = {
+//       saveAssemblyItems: jest.fn().mockReturnValue(throwError(saveItemsError)),
+//       editAssembly: jest.fn().mockReturnValue(throwError(editAssemblyError)),
+//     };
+//     const effects = new AssembliesEffects(actions$, assembliesFacadeStub, assembliesServiceStub, toastServiceStub);
+
+//     expect(effects.saveAssembly$).toBeObservable(hot('-a', { a: expectedActions }));
+//     expect(assembliesServiceStub.saveAssemblyItems).toHaveBeenCalledWith(itemsRequest);
+//     expect(assembliesServiceStub.editAssembly).toHaveBeenCalledWith(selectedAssembly.id, replaceAssemblyRequest);
+//     expect(toastServiceStub.error).toHaveBeenCalledTimes(2);
+//   });
+// });

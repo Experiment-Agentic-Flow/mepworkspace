@@ -58,6 +58,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
           return;
         }
 
+        //TODO - Replace assemblyItemView with assemblyItemUI
         this.assemblyItemViews = assemblyItems.map((item) => {
           return {
             id: item.id,

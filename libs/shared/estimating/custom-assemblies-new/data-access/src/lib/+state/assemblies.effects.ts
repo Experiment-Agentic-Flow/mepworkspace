@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
@@ -360,18 +360,18 @@ export class AssembliesEffects {
               // Dodgy af error handling - TODO - Improve maybe
               let errorMessage: string;
               if (saveItemsResponse instanceof Error && editAssemblyResponse instanceof Error) {
-                errorMessage = 'Error saving assembly and assembly items';
+                errorMessage = 'Error saving assembly and assembly items'; //TODO - Messages
                 this.toastService.error(errorMessage);
                 // Directly return failure as both requests failed
                 return of(AssembliesActions.saveAssemblyFailure({ error: new Error(errorMessage) }));
               }
 
               if (editAssemblyResponse instanceof HttpErrorResponse) {
-                errorMessage = 'Error saving assembly';
+                errorMessage = 'Error saving assembly'; //TODO - Messages
                 this.toastService.error(errorMessage);
                 return of(AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure(saveItemsResponse));
               } else if (saveItemsResponse instanceof HttpErrorResponse) {
-                errorMessage = 'Error saving assembly items';
+                errorMessage = 'Error saving assembly items'; //TODO - Messages
                 this.toastService.error(errorMessage);
                 const assembly: Assembly = {
                   id: editAssemblyResponse.assemblyId,
@@ -398,7 +398,7 @@ export class AssembliesEffects {
             })            
           );
         } else {
-          // New assembly
+          // New assembly created
           const createAssemblyRequest: CreateAssemblyRequest = {
             description: action.name,
             listId: selectedList.id
@@ -424,6 +424,9 @@ export class AssembliesEffects {
                     { assembly: assembly, itemsResponse: saveItemsResponse as ItemsResponse }));
                 }),
                 catchError((error) => {
+                  this.toastService.error(
+                    this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
+                  );
                   return of(AssembliesActions.saveAssemblyFailure(error));
                 })
               );
@@ -439,8 +442,6 @@ export class AssembliesEffects {
       })
     )
   );
-
-
 
   deleteAssembly$ = createEffect(() =>
     this.actions$.pipe(
