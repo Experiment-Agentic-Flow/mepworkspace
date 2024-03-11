@@ -63,7 +63,7 @@ export class LibraryTakeoffSearchConfigFactory {
         }
 
         if (isItemLibraryNewEnabled) {
-          configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region, industry));
+          configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region));
         } else {
           configs.push(this.itemLibrarySearchConfigFactoryOld.getSearchConfig(isUKLicense, industry));
         }

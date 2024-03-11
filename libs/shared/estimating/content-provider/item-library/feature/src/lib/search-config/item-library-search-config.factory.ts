@@ -8,7 +8,7 @@ import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
 import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/item-library/model';
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
@@ -26,12 +26,11 @@ export class ItemLibrarySearchConfigFactory {
 
   getSearchConfig(
     region: Region,
-    industry: DiscriminatorIndustry,
     sourceFilters: string[] = []
   ): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
-      this.columnFactory.getColumns(industry),
+      this.columnFactory.getColumns(),
     ]).pipe(
       map(([providerName, columns]) => {
         const listCategories = [this.ITEM_LIBRARY_CATEGORY, region];
