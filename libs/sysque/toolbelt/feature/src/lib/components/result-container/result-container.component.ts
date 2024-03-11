@@ -119,7 +119,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
         this.resultInformation = [];
       }
     });
-    this.addFittingState = this.resultContainerFacade.getAddFittingState();
+    
   }
 
   ngOnDestroy(): void {
@@ -171,6 +171,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   itemClick(item: ResultInformation) {
+    this.addFittingState = this.resultContainerFacade.getLocalStorageItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let isCustomContent: string = '';
 
     const itemInfo: ResultItemInformation = {
