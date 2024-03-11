@@ -7,11 +7,12 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service'
 import { Observable, of } from "rxjs";
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
-import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit } from "../../models/annotation-settings";
+import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit, TagsState } from "../../models/annotation-settings";
 import { AnnotationSettingsState } from "./annotation-settings-reducer";
 import { AnnotationSettingsFacade } from "./annotation-settings-facade";
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
+import { AnnotationSettingsLabelsManager } from "../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager";
 describe('AnnotationSettingsEffects', () => {
     let actions$: Observable<any>;
     let store: MockStore<AnnotationSettingsState>;
@@ -19,9 +20,11 @@ describe('AnnotationSettingsEffects', () => {
     let annotationSettingsService: AnnotationSettingsService;
     let facade: AnnotationSettingsFacade;
     let messageService: ReceiveMessageHandler;
+    let annotationsSettingsLabelsManager: AnnotationSettingsLabelsManager;
     let initialState = {
         annotationSettings: new AnnotationSettings()
     };
+    let annotationSettingsLabelsManager: AnnotationSettingsLabelsManager;
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -65,7 +68,10 @@ describe('AnnotationSettingsEffects', () => {
         localStorageService = TestBed.inject(LocalStorageService);
         annotationSettingsService = TestBed.inject(AnnotationSettingsService);
         messageService = TestBed.inject(ReceiveMessageHandler);
-        facade = new AnnotationSettingsFacade(store, localStorageService, annotationSettingsService, messageService);
+        annotationsSettingsLabelsManager = TestBed.inject(AnnotationSettingsLabelsManager);
+        facade = new AnnotationSettingsFacade(store, localStorageService, annotationSettingsService, messageService, annotationsSettingsLabelsManager);
+        annotationSettingsLabelsManager = TestBed.inject(AnnotationSettingsLabelsManager);
+        annotationSettingsLabelsManager.loadImageByTabAndState = jest.fn(() => { });
     });
 
     it('should dispatch GetAnnotationSettingsFromXMLFile action on getAnnotationSettings', () => {
@@ -208,6 +214,19 @@ describe('AnnotationSettingsEffects', () => {
         annotationSettingsService.getActivePropertyByTagName = jest.fn(() => true);
         const result = facade.getActivePropertyByTagName('Conduit', annotations);
         expect(result).toEqual(true);
+    });
+
+    it('should get tags state from storage by tab name', () => {
+        const tabName = 'test';
+        const tagsState = {
+            sizeTag: true,
+            elevationTag: true,
+            itemNumberTag: true,
+            spoolTag: true
+        };
+        annotationSettingsService.getTagsStateFromStorageByTabName = jest.fn(() => tagsState);
+        const result = facade.getTagsStateFromStorageByTabName(tabName);
+        expect(result).toEqual(tagsState);
     });
 
     it('should set default selection to storage by tab name and annotation name', () => {
@@ -372,5 +391,31 @@ describe('AnnotationSettingsEffects', () => {
         facade.setFittingTagPathValueToStorage(dataObjName, value);
         expect(annotationSettingsService.setFittingTagPathValueToStorage).toHaveBeenCalledWith(dataObjName, value);
     });   
+
+   it('should load image by tab and state', () => {
+        const tab = 'test';
+        const state = new TagsState();
+        const data: Annotation[] = [
+            {
+                id: '1',
+                annotationName: 'Cable Tray',
+                annotationID: '1',
+                active: 'true',
+                option: 'test',
+                location: 'test',
+                xOffset: '1',
+                yOffset: '1',
+                tagPath: 'test',
+                showLeader: 'true',
+                horizontal: 'true',
+                showBorder: 'true',
+                fittingTagPath: 'test',
+                ignoreLength: 'true'
+
+            }
+        ];
+        facade.loadImageByTabAndState(tab, state, data);
+        expect(annotationSettingsLabelsManager.loadImageByTabAndState).toHaveBeenCalledWith(tab, state, data);
+    });
 
 });
