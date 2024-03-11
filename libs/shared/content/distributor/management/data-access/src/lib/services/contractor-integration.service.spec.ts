@@ -1,8 +1,8 @@
 import { ErpVendorResponse, Paginated } from "@hcworkspace/shared/content/distributor/management/model";
-import { ContractorIntegrationConfig } from "../config/contractor-integration.config";
 import { TestBed } from "@angular/core/testing";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
 import { ContractorIntegrationService } from "./contractor-integration.service";
+import { CONTRACTOR_INTEGRATION_BASE_URI } from '@hcworkspace/shared/content/distributor/management/tokens';
 
 describe('ContractorIntegrationService', () => {
   let mockErpVendorsResponse: Paginated<ErpVendorResponse>;
@@ -26,13 +26,11 @@ describe('ContractorIntegrationService', () => {
       totalPages: 1
     } as Paginated<ErpVendorResponse>;
 
-    const config: ContractorIntegrationConfig = <any>{ };
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         ContractorIntegrationService,
-        { provide: ContractorIntegrationConfig, useFactory: () => config }
+        { provide: CONTRACTOR_INTEGRATION_BASE_URI, useFactory: () => 'http://contractor-integration' }
       ]
     });
   });
@@ -49,39 +47,35 @@ describe('ContractorIntegrationService', () => {
   it('should get erpVendors', () => {
       let erpVendorsResponse: Paginated<ErpVendorResponse>;
 
-      const configStub = TestBed.inject(ContractorIntegrationConfig);
-      configStub.contractorIntegrationURI = 'http://contractor-integration/v3';
-
+      const contractorIntegrationURI = TestBed.inject(CONTRACTOR_INTEGRATION_BASE_URI);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const service = TestBed.inject(ContractorIntegrationService);
 
       service.getErpVendors(event.pageNumber, event.pageSize).subscribe((result) => erpVendorsResponse = result);
-      const request = httpTestingController.expectOne(`http://contractor-integration/v3/erpVendors?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}`);
+      const request = httpTestingController.expectOne(`${contractorIntegrationURI}/v3/erpVendors?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}`);
 
       request.flush(mockErpVendorsResponse);
 
       expect(erpVendorsResponse).toEqual(mockErpVendorsResponse);
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual(`http://contractor-integration/v3/erpVendors?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}`);
+      expect(request.request.url).toEqual(`${contractorIntegrationURI}/v3/erpVendors?PageNumber=${event.pageNumber}&PageSize=${event.pageSize}`);
     });
   });
 
   it('should get erpVendors with default pageSize and pageNumber', () => {
     let erpVendorsResponse: Paginated<ErpVendorResponse>;
 
-    const configStub = TestBed.inject(ContractorIntegrationConfig);
-    configStub.contractorIntegrationURI = 'http://contractor-integration/v3';
-
+    const contractorIntegrationURI = TestBed.inject(CONTRACTOR_INTEGRATION_BASE_URI);
     const httpTestingController = TestBed.inject(HttpTestingController);
     const service = TestBed.inject(ContractorIntegrationService);
 
     service.getErpVendors().subscribe((result) => erpVendorsResponse = result);
-    const request = httpTestingController.expectOne('http://contractor-integration/v3/erpVendors?PageNumber=1&PageSize=100');
+    const request = httpTestingController.expectOne(`${contractorIntegrationURI}/v3/erpVendors?PageNumber=1&PageSize=100`);
 
     request.flush(mockErpVendorsResponse);
 
     expect(erpVendorsResponse).toEqual(mockErpVendorsResponse);
     expect(request.request.method).toEqual('GET');
-    expect(request.request.url).toEqual('http://contractor-integration/v3/erpVendors?PageNumber=1&PageSize=100');
+    expect(request.request.url).toEqual(`${contractorIntegrationURI}/v3/erpVendors?PageNumber=1&PageSize=100`);
   });
 });

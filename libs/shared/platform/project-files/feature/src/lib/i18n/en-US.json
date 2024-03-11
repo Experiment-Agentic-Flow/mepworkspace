@@ -8,7 +8,6 @@
     }
   },
   "uploadImagesToConnect": {
-    "acceptedImageTypes": "Only PNG, JPG or JPEG files can be uploaded.",
     "toast": {
       "getOrCreateImageFolderError": "Image(s) could not be uploaded to the LiveCount Images folder in the current Trimble Connect project. Please try again."
     }

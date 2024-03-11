@@ -16,3 +16,4 @@ export * from './lib/models/folder-view.model';
 
 export * from './lib/services/recommended-items-search.service';
 export * from './lib/adapters/recommended-items-search.adapter';
+export * from './lib/models/recommended-item.model';

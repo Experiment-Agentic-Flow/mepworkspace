@@ -56,7 +56,6 @@ export class ClipboardRulesService {
   groupTypeAllowsCopy(objectGroup: any): RuleResult {
     const objects = ObjectUtils.getObjectsOfObject(objectGroup);
 
-    //const canCopy = objects.every((obj: any) => obj.groupType && !['legend', 'linkedView'].includes(obj.groupType));
     const canCopy = objects.every(
       (obj: any) =>
         obj.groupType &&

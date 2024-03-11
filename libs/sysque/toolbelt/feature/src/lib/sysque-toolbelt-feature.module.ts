@@ -83,6 +83,9 @@ import { ConduitSettingsSpoolTagComponent } from './components/workspace/annotat
 import { ManageModeDestPanelFrameComponent } from './components/manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
 import { AddFamilyInformation } from './components/add-family-information/add-family-information.component';
 import { AddFamilyInformationWithDiagram } from './components/add-family-information-with-diagram/add-family-information-with-diagram.component';
+import { SystemManagerComponent } from './components/system-manager/system-manager.component';
+import { SystemManagerRowTemplateComponent } from './components/system-manager/system-manager-row-template/system-manager-row-template.component';
+import { AddNewSpecificationComponent } from './components/add-new-specification/add-new-specification.component';
 
 @NgModule({
   imports: [
@@ -110,7 +113,8 @@ import { AddFamilyInformationWithDiagram } from './components/add-family-informa
     DxTooltipModule,
     DxTextBoxModule,
     DxProgressBarModule,
-    DxDataGridModule
+    DxDataGridModule,
+    DxListModule,
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -170,6 +174,9 @@ import { AddFamilyInformationWithDiagram } from './components/add-family-informa
     PanelCircuitFilterComponent,
     AddFamilyInformation,
     AddFamilyInformationWithDiagram,
+    SystemManagerComponent,
+    SystemManagerRowTemplateComponent,
+    AddNewSpecificationComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -224,6 +231,9 @@ import { AddFamilyInformationWithDiagram } from './components/add-family-informa
     PanelCircuitFilterComponent,
     AddFamilyInformation,
     AddFamilyInformationWithDiagram,
+    SystemManagerComponent,
+    SystemManagerRowTemplateComponent,
+    AddNewSpecificationComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

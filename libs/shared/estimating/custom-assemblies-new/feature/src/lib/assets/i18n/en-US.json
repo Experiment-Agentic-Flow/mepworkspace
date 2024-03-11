@@ -13,6 +13,7 @@
     "deleteButtonDisabledTooltip": "Select an assembly to delete",
     "successDelete": "Assembly was deleted",
     "failureDelete": "Assembly was not deleted",
+    "failureDuplicate": "Assembly was not duplicated",
     "successSaveAssembly": "Assembly was saved",
     "failureSaveAssembly": "Assembly was not saved",
     "createAssemblyButton": "Create Assembly",

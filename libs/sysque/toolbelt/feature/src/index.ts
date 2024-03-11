@@ -75,6 +75,7 @@ export * from './lib/+state/add-fitting-panel-frame/add-fitting-panel-frame-faca
 export * from './lib/+state/manage-mode-panel-frame/manage-mode-panel-frame-facade';
 export * from './lib/+state/add-family-information/add-family-information-facade';
 export * from './lib/+state/add-family-information-with-diagram/add-family-information-with-diagram-facade';
+export * from './lib/+state/system-manager/system-manager-facade';
 
 export * from './lib/+state/annotation-settings/annotation-settings-reducer';
 export * from './lib/+state/annotation-settings/annotation-settings-selector';

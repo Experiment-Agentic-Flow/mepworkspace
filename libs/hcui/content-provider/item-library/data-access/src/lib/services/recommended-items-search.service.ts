@@ -49,27 +49,21 @@ export class RecommendedItemsSearchService implements OnDestroy {
       const mappedItems = items.map(item => {
         return {
           id: item.id,
-          sourceId: item.itemId,
-          source: item.catalog,
+          itemId: item.itemId,
+          catalog: item.catalog,
           sortOrder: 1,
-          description: item.itemDescription,
+          itemDescription: item.itemDescription,
           manufacturer: item.manufacturer,
           catalogNumber: item.catalogNumber,
           itemType: item.itemType,
-          size: item.sizeString,
-          annotationGroupId: annotationGroupId
+          sizeString: item.sizeString,
+          measureType: item.measureType,
+          annotationGroupId: annotationGroupId,
+          estimateId: item.estimateId
         }
       });
 
-      //return mappedItems;
-
-      //To fix for now the issue with duplicate items.
-      //Can be removed when bug https://jira.trimble.tools/browse/HON-25478 is complete
-      const distinctItems = mappedItems.filter(
-        (item, i, arr) => arr.findIndex(t => t.sourceId === item.sourceId) === i
-      );
-
-     return distinctItems;
+      return mappedItems;
     }));
   }
 

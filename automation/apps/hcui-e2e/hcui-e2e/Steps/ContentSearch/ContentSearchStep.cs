@@ -522,7 +522,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Count only Assembly item in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreen();
     }
 
     [Given(@"the estimator takeoff a Length only Assembly item in Fullscreen Takeoff")]
@@ -534,13 +534,13 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Length and Count Assembly item in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInFullscreen();
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen();
     }
 
     [Given(@"the estimator takeoff a Count only Assembly item in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphical();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphical();
     }
 
     [Given(@"the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates")]
@@ -560,7 +560,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphical();
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInGraphical();
     }
 
     [Given(@"the estimator takeoff a Count based Trade Service item in Graphical Takeoff")]
@@ -578,7 +578,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Count only Assembly item in Graphical Takeoff without Annotations")]
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInGraphicalTakeoffWithoutAnnotations()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphicalWithoutAnnotations();
     }
 
     [Given(@"the estimator takeoff a Length only Assembly item in Graphical Takeoff without Annotations")]
@@ -590,7 +590,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff without Annotations")]
     public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoffWithoutAnnotations()
     {
-      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphicalWithoutAnnotations();
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInGraphicalWithoutAnnotations();
     }
 
     [Given(@"the estimator takeoff a Length based Trade Service item in Graphical Takeoff without Annotations")]

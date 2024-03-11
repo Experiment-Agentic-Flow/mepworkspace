@@ -24,7 +24,7 @@
               </div>
 
               <input
-                id="bomName"
+                id="newBomName"
                 [placeholder]="t('createBomDialog.bomNamePlaceholder')"
                 name="bomName"
                 class="theme-input"
@@ -54,7 +54,7 @@
                 class="custom-dropdown"
               >
                 <div *dxTemplate="let data of 'item'">
-                  <div class="project-item" [attr.data-test-assign-project-select-item]="data">{{ data.name }}</div>
+                  <div class="project-item" [attr.data-test-assign-project-select-item]="data.name">{{ data.name }}</div>
                 </div>
               </dx-select-box>
             </div>
@@ -71,7 +71,7 @@
           <label class="theme-input-label"> {{ addBomForm.get('bomDescription').value?.length || 0 }} / 100 </label>
         </div>
         <textarea
-          id="bomDescription"
+          id="newBomDescription"
           [placeholder]="t('createBomDialog.bomDescriptionPlaceholder')"
           class="theme-input"
           maxlength="100"

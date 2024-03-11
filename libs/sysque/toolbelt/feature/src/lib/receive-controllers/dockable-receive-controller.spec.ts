@@ -1,0 +1,43 @@
+import { DockableReceiveController } from './dockable-receive-controller';
+import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../constants/global-constants';
+import { PanelCircuitDataReturnCodes } from '../models/panelcircuitdata-return-codes';
+
+describe('DockableReceiveController', () => {
+  let controller: DockableReceiveController;
+ let localStorageService: LocalStorageService = <LocalStorageService><unknown>{
+    updateDispatchLocalStorage: jest.fn(),
+ }
+
+  beforeEach(() => {
+    controller = new DockableReceiveController(localStorageService);
+  });
+
+  describe('UpdateSelectionChangesStatus', () => {
+    it('should update the element selection status in local storage', () => {
+      const response = true;
+      const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+      controller.UpdateSelectionChangesStatus(response);
+
+      expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(
+        GlobalConstants.ELEMENT_SELECTION_STATUS,
+        JSON.stringify(response)
+      );
+    });
+  });
+
+  describe('ApplyPanelDataStatus', () => {
+    it('should update the dockable panel data response in local storage', () => {
+      const response: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
+      const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+      controller.ApplyPanelDataStatus(response);
+
+      expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(
+        GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
+        response
+      );
+    });
+  });
+});
