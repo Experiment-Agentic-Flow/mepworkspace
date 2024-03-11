@@ -121,7 +121,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();  
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
     countedCount: number;
@@ -310,7 +310,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return undefined;
       }
       return {
-        id: 'featureSnackbar',
+        id: 'automateTakeoff',
         type: 'snack-feature',
         okBtnText: this.translocoService.translate('automateTakeoff.toast.reviewBtn'),
         icon: 'stars',
@@ -331,10 +331,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
-  readonly isAddImageNoProjectPopupVisible$ = this.sharedGraphicalTakeoffFacade.showAddImageNoProjectPopup$;
-
-  isOpenFilesBrowser = false;
-  isEstimateLinkedToProject: boolean;
+  isOpenAddImage = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -510,7 +507,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (this.isFilterAndViewsPanelOpen && !this.activeDrawing.isDigitalDrawing) {
           this.closeFilterAndViewsPanel();
         }
-
       });
 
     this.stateService.selectedEstimateId$
@@ -700,12 +696,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.drawResults$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
       this.canvasManager.drawSearchResults(action.resultsToDraw);
     });
-
-    this.estimateFacade.isEstimateLinkedToProject$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isEstimateLinkedToProject) => {
-        this.isEstimateLinkedToProject = isEstimateLinkedToProject;
-      });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -938,9 +928,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.addImage) {
-      this.isEstimateLinkedToProject
-        ? (this.isOpenFilesBrowser = true)
-        : this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
+      this.isOpenAddImage = true;
       return;
     }
 
@@ -1070,10 +1058,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onFilterAndViewsPanelClose() {
     this.closeFilterAndViewsPanel();
-  }
-
-  onCloseAddImageNoProjectPopup() {
-    this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(false);
   }
 
   closeFilterAndViewsPanel() {

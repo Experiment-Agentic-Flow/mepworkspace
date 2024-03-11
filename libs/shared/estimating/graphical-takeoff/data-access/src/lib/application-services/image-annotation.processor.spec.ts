@@ -89,6 +89,10 @@ describe('ImageAnnotationProcessor', () => {
       { name: 'test-file-name.jpeg' },
     ].forEach((fileWithAcceptedExtension) => {
       it(`should upload file if extension is accepted (${fileWithAcceptedExtension.name})`, async () => {
+        const clock = jasmine.clock();
+        const baseTime = new Date();
+        clock.mockDate(baseTime);
+
         const file = fileWithAcceptedExtension as File;
         projectFilesFacade.uploadFileToFolderByName = jasmine
           .createSpy('projectFilesFacade.uploadFileToFolderByName')
@@ -97,7 +101,26 @@ describe('ImageAnnotationProcessor', () => {
         await subject.createImageAnnotation(file);
 
         expect(mepToastService.warning).not.toHaveBeenCalled();
-        expect(projectFilesFacade.uploadFileToFolderByName).toHaveBeenCalledWith(file, subject.IMAGES_FOLDER_NAME);
+        expect(projectFilesFacade.uploadFileToFolderByName).toHaveBeenCalledTimes(1);
+
+        const uploadFileToFolderByNameArgs = (
+          projectFilesFacade.uploadFileToFolderByName as jasmine.Spy
+        ).calls.mostRecent().args;
+        expect(uploadFileToFolderByNameArgs.length).toBe(2);
+
+        const fileArg = uploadFileToFolderByNameArgs[0];
+        expect(fileArg).toBeInstanceOf(File);
+
+        const imageFileName =
+          file.name.substring(0, file.name.lastIndexOf('.')) +
+          ' ' +
+          baseTime.getTime() +
+          file.name.substring(file.name.lastIndexOf('.'));
+
+        expect(fileArg.name).toEqual(imageFileName);
+
+        const folderArg = uploadFileToFolderByNameArgs[1];
+        expect(folderArg).toEqual(subject.IMAGES_FOLDER_NAME);
       });
     });
 
@@ -131,7 +154,7 @@ describe('ImageAnnotationProcessor', () => {
 
       await subject.createImageAnnotation(file);
 
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
+      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledOnceWith({
         drawingId: 'test-drawing-id',
         estimateId: 'test-estimate-id',
         estimateLineItemId: null,

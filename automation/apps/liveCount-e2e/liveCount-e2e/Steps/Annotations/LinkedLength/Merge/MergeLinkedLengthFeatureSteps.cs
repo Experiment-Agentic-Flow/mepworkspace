@@ -1,18 +1,16 @@
 using liveCount_e2e.Helper;
+using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
 using liveCount_e2e.TestData.LinkedLength.Merge;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using System.IO;
 using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
-using System.Threading;
-using liveCount_e2e.TestData.GeneralDrawData;
-using liveCount_e2e.TestData.UnlinkedLength.BasicDraw;
-using MEP.automation.core.Helpers;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
 {
@@ -106,8 +104,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
 
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-
-      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricUnlinkedLength();
+      // commented out pending Linked Length Data Refactor
+      //var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricUnlinkedLength();
       var expectedDefaulMergeData = MergeLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
 
       MergeLinkedLengthData expectedMergeData;
@@ -125,8 +123,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           return;
       }
-
-      Assert.Equal(expectedBasicUnlinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      // commented out pending Linked Length Data Refactor
+      //Assert.Equal(expectedBasicUnlinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
       Assert.Equal(expectedDefaulMergeData.TotalSegmentsCancelMerge, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal(expectedDefaulMergeData.TotalCountCancelMerge, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedMergeData.TotalLengthCancelMergeUnlinked, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());

@@ -198,7 +198,6 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
-  ProfilesConfig,
   ProjectsConfig,
   ProjectsStateService as ProjectsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/platform/projects/data-access';
@@ -270,7 +269,6 @@ import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { myContentDataAccessConfig } from './module-configs/my-content-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { profilesConfig } from './module-configs/profiles.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
@@ -475,10 +473,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     {
       provide: ProjectsConfig,
       useValue: projectsConfig,
-    },
-    {
-      provide: ProfilesConfig,
-      useValue: profilesConfig,
     },
     {
       provide: MepEmailConfig,

@@ -16,7 +16,7 @@ const getContentListTreeStatesByCategory = createSelector(
   (state) => state.contentListTreeStatesByCategory
 );
 
-export const contentListManagementQuery = {
+export const ContentListQuery = {
   getLists,
   getSelectedList,
   getExpandedListIds,
