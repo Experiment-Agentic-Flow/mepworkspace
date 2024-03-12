@@ -9,7 +9,7 @@
   },
   "uploadImagesToConnect": {
     "toast": {
-      "getOrCreateImageFolderError": "Image(s) could not be uploaded to the LiveCount Images folder in the current Trimble Connect project. Please try again."
+      "getOrCreateImageFolderError": "Image(s) could not be uploaded to the \"Images\" folder in the current Trimble Connect project. Please try again."
     }
   }
 }

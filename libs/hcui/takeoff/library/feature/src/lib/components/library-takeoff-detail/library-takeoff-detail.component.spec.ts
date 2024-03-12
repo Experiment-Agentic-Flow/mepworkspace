@@ -1,9 +1,9 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
@@ -16,7 +16,7 @@ import { of } from 'rxjs';
 import { LibraryTakeoffDetailComponent } from './library-takeoff-detail.component';
 
 describe('LibraryTakeoffDetailComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
 
     const libraryTakeoffDetailFacade = MockService(LibraryTakeoffDetailFacade, {
@@ -24,16 +24,18 @@ describe('LibraryTakeoffDetailComponent', () => {
       selectedSize$: of(''),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        StoreModule.forRoot({}), FormsModule, ReactiveFormsModule
+        StoreModule.forRoot({}),
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [
         LibraryTakeoffDetailComponent,
@@ -42,13 +44,11 @@ describe('LibraryTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockComponent(TakeoffMeasureComponent),
       ],
-      providers: [
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-      ],
+      providers: [{ provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade }],
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffDetailFacade, { useFactory: () => libraryTakeoffDetailFacade });
-  }));
+  });
 
   const setupFixture = () => {
     const fixture = TestBed.createComponent(LibraryTakeoffDetailComponent);
