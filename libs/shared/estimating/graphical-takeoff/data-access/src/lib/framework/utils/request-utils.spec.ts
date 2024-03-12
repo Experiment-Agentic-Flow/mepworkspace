@@ -102,6 +102,32 @@ describe('RequestUtils', () => {
       expect(result2).not.toBe(result3);
     }));
 
+    it('should launch another only if called after in progress rejects', fakeAsync(() => {
+      const deferred1 = defer<void>();
+
+      const func1 = createSpy(() => deferred1.promise);
+      const func2 = createSpy(() => Promise.resolve());
+      const func3 = createSpy(() => Promise.resolve());
+
+      const result1 = requestUtils.honorInProgress('test-tag', func1);
+      const result2 = requestUtils.honorInProgress('test-tag', func2);
+
+      expect(func1).toHaveBeenCalled();
+      expect(func2).not.toHaveBeenCalled();
+
+      tick(300);
+      expect(func2).not.toHaveBeenCalled();
+
+      deferred1.reject();
+      tick(300);
+      expect(func2).not.toHaveBeenCalled();
+
+      const result3 = requestUtils.honorInProgress('test-tag', func3);
+
+      expect(result1).toBe(result2);
+      expect(result2).not.toBe(result3);
+    }));
+
     it('should ignore multiple funcs while one is in progress', fakeAsync(() => {
       const func1 = createSpy(() => Promise.resolve());
       const func2 = createSpy(() => Promise.resolve());

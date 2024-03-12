@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { StateService } from '@hcworkspace/livecount/quantity-takeoff/feature';
-import { Observable, of } from 'rxjs';
-import { MockService } from '../services/mock.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { MEP_GRID_VIEWS_FEATURE_KEY, MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { StateService } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Observable, of } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { MockService } from '../services/mock.service';
 
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
@@ -29,6 +30,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   isGridViewUpdated$: Observable<boolean> = this.mepGridViewsFacade.isGridViewUpdated$;
   isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
   activeDrawing$: Observable<Drawing> = of(this.mockService.loadDrawings()[0]);
+  model3DProperties$: Observable<string[]> = this.modelsFacade.model3DProperties$;
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
   showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
@@ -37,9 +39,10 @@ export class QuantityTakeoffFeatureStateService extends StateService {
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private mockService: MockService,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private mepGridViewsFacade: MepGridViewsFacade
+    private mepGridViewsFacade: MepGridViewsFacade,
+    private mockService: MockService,
+    private modelsFacade: ModelsFacade
   ) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;

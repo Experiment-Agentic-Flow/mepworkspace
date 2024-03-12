@@ -14,12 +14,13 @@ import { ElectricalSettingsInformation } from 'libs/sysque/toolbelt/feature/src/
 import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
-import { MenuItemsFittingsConfig } from '../../../../feature/src/lib/models/menu-items-fittings-config';
+import { MenuItemProperties } from '../../../../feature/src/lib/models/menu-item-properties';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
 import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-enable-disable-return-codes';
 import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
 import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
+import { DeleteItemReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/delete-item-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -203,13 +204,18 @@ export class BackendService {
     return result as boolean;
   }
 
-  setRemoveDefaultFitting(itemName: string, menuItemFitting: MenuItemsFittingsConfig, isDefault: boolean): FittingDefaultReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [itemName, menuItemFitting, isDefault]);
+  setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes {
+    const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [menuItemFitting, isDefault]);
     return result as FittingDefaultReturnCodes;
   }
 
-  enableDisableFitting(menuItemFitting: MenuItemsFittingsConfig, itemName: string): FittingEnableDisableReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.EnableDisableFitting, [menuItemFitting, itemName]);
+  enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes {
+    const result = this.messageHandler.sendRequest(GlobalConstants.EnableDisableFitting, [menuItemFitting]);
     return result as FittingEnableDisableReturnCodes;
+  }
+
+  deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes{
+    const result = this.messageHandler.sendRequest(GlobalConstants.DeleteItem, [menuItemProperties]);
+    return result as DeleteItemReturnCodes;
   }
 }

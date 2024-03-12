@@ -25,7 +25,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
     private By _byDescription = By.Id("itemDescriptionTextArea");
     private By _byEstimateTakeoffAuditTrail = By.Id("estimateTakeoffAuditTrail");
-    private By _byFavoritesFirstItem = By.ClassName("dx-treelist-text-content");
+    private By _byFavoritesFirstItem = By.CssSelector(".dx-treelist-text-content");
     private By _byFavoritesTakeoff = By.Id("favoritesTakeoff");
     private By _byFirstDataRowAssembliesName = By.CssSelector("[data-test-field='name']");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row='0']");
@@ -77,7 +77,17 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
 
-    public void ClickFavoritesFirstItem() => ActionsHelper.Click(_byFavoritesFirstItem);
+    public void ClickFavoritesFirstItem(int index)
+    {
+      if (index == 0)
+      {
+        ActionsHelper.Click(_byFavoritesFirstItem);
+      }
+      else
+      {
+        ActionsHelper.Click(_byFavoritesFirstItem, index: index);
+      }
+    }
 
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesTakeoff);
 

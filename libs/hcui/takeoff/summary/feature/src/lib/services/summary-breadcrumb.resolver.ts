@@ -5,7 +5,7 @@ import { TRANSLOCO_SCOPE, TranslocoService, ProviderScope } from '@ngneat/transl
 import { combineLatest, zip } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
 import {
-  ProjectNameBreadcrumbResolver,
+  MainPageBreadcrumbResolver,
   EstimateNameBreadcrumbResolver,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { featureScopeName } from '../transloco.scope';
@@ -17,7 +17,7 @@ import cloneDeep from 'lodash/cloneDeep';
 export class SummaryBreadcrumbResolver {
   breadcrumbsData: BreadcrumbData[] = [];
   constructor(
-    private projectResolver: ProjectNameBreadcrumbResolver,
+    private projectResolver: MainPageBreadcrumbResolver,
     private estimateNameBreadCrumb: EstimateNameBreadcrumbResolver,
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) private scopes: ProviderScope[]

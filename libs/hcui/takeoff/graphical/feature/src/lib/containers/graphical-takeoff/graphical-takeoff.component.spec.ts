@@ -131,6 +131,7 @@ describe('GraphicalTakeoffComponent', () => {
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
       isPrimaryDrawingDetachable$: isCanvasDetachableSubject.asObservable(),
       featureSaveEditedAssembly$: of(false),
+      featureRecommendedTakeoff$: of(false),
       isLineItemReplaced$: of(false),
       updateDescriptionsByTakeoffIds: () => {},
       updateScale: () => {},
@@ -325,6 +326,31 @@ describe('GraphicalTakeoffComponent', () => {
 
       fixture.componentInstance.ngOnInit();
       expect(results[0]).toBe(true);
+    });
+  });
+
+  describe('showRecommendedTakeoff$', () => {
+    [
+      {industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: true, expected: true},
+      {industry: DiscriminatorIndustry.Electrical, showRecommendedTakeoff: false, expected: false},
+      {industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false},
+    ].forEach((testCase) => {
+      it(`should return ${testCase.expected} if the recommmendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
+        stateService.featureRecommendedTakeoff$ = of(testCase.showRecommendedTakeoff);
+        stateService.selectedEstimate$ = of(<any>{ industry: testCase.industry });
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const results = [];
+        component.showRecommendedTakeoff$.subscribe((result) => {
+          results.push(result);
+        });
+
+        fixture.componentInstance.ngOnInit();
+        expect(results[0]).toBe(testCase.expected);
+      });
     });
   });
 
@@ -863,50 +889,6 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
 
       expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
-    });
-
-    it('should set AuditTrail as active tab when drawing has scale and active tab is not AuditTrail and open bottom panel', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
-
-      createComponent();
-      component.activeBottomPanel = TakeoffBottomPanelType.Assemblies;
-      fixture.detectChanges();
-
-      const drawing = {
-        id: 'id',
-        isDigitalDrawing: true,
-        name: 'name',
-        scaleId: 'scaleId',
-      } as Drawing;
-
-      selectedDrawingSubject.next(drawing);
-
-      expect(component.activeBottomPanel).toEqual(TakeoffBottomPanelType.AuditTrail);
-      expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
-      expect(component.isBottomPanelOpen).toEqual(true);
-    });
-
-    it('should set AuditTrail as active tab when drawing is not digital and open bottom panel', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
-
-      createComponent();
-      component.activeBottomPanel = TakeoffBottomPanelType.Assemblies;
-      fixture.detectChanges();
-
-      const drawing = {
-        id: 'id',
-        isDigitalDrawing: false,
-        name: 'name',
-        scaleId: null,
-      } as Drawing;
-
-      selectedDrawingSubject.next(drawing);
-
-      expect(component.activeBottomPanel).toEqual(TakeoffBottomPanelType.AuditTrail);
-      expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
-      expect(component.isBottomPanelOpen).toEqual(true);
     });
 
     it('should close the bottom panel for drawing without scale', () => {
@@ -1689,6 +1671,14 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnDestroy();
 
       expect(disconnectTakeoffHubSpy).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
+    });
+  });
+
+  describe('onInit', () => {
+    it('should set AuditTrail as active panel', () => {
+      createComponent();
+
+      expect(component.activeBottomPanel).toEqual(TakeoffBottomPanelType.AuditTrail);
     });
   });
 

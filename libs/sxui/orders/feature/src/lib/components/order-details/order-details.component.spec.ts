@@ -306,6 +306,7 @@ describe('OrderDetailsComponent', () => {
     isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
 
     expect(component.tabs.length).toEqual(2);
+    expect(component['setupTabsCompleted']).toBeTrue();
   });
 
   [true, false].forEach((isQuote) =>
@@ -326,6 +327,7 @@ describe('OrderDetailsComponent', () => {
     component.tabs = getTabValues();
     fixture.detectChanges();
     isLoadOrderSuccessSubject$.next({ success: true, orderResponse: mockOrder });
+    component.setupTabs();
 
     expect(component.tabs[0].label).toEqual(isQuote ? 'QUOTE DETAILS' : 'ORDER DETAILS');
   }));
@@ -2866,18 +2868,16 @@ describe('OrderDetailsComponent', () => {
       component.tabs = getTabValues();
     })
 
-    it('should set selectedTab to 0 when order detail and order delivery froms are invalid', () => {
-      fixture.detectChanges();
+    it('should make first tab active when order detail and order delivery forms are invalid', () => {
       component["changeTab"](false, false);
-
-      expect(component.selectedTab).toEqual(0);
+      expect(component.tabs[0].active).toEqual(true);
+      expect(component.tabs[1].active).toEqual(false);
     });
 
-    it('should set selectedTab to 1 when order detail is invalid and order delivery is valid', () => {
-      fixture.detectChanges();
+    it('should make second tab active when order delivery is invalid and order detail is valid', () => {
       component["changeTab"](false, true);
-
-      expect(component.selectedTab).toEqual(1);
+      expect(component.tabs[0].active).toEqual(false);
+      expect(component.tabs[1].active).toEqual(true);
     });
   });
 

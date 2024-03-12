@@ -61,6 +61,7 @@
     "size": "Dimension",
     "itemType": "Type d'article",
     "manufacturer": "Fabricant",
-    "source": "Articles recommandés"
+    "source": "Articles recommandés",
+    "unlinkedAnnotations": "Annotations dissociées"
   }
 }
