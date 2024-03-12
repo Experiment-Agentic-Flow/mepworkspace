@@ -36,16 +36,14 @@ export class AutoRenameApiService implements AutoRenameApi {
   }
 
   constructor(private store: Store, private actions$: Actions) {
-    // This could be replaced with a status e.g. awaitingSnapshot
     this.isAutoRenameSnapshotPanelOpen$ = this.store.select(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen);
 
-    // The event streams below are being used as a mechanism to propagate feature events without having to
-    // go through the component heirachy. For example when the "cancel" button is clicked in the panel we
-    // would need to propagate that event up to the container expose via an output.
+    // The event streams below are being used as a mechanism to propagate feature level events without having to go through the component heirachy
+    // For example when the "cancel" button is clicked in the panel we would need to propagate that event up to the container expose via an output.
     //
-    // We could however declare state to represent these.
-    // For example a "autoRenameStatus" that would have values such as: "started", "awaitingSnapshot", "completed" etc.
-    // The consumer would subscribe to this rename status and react accordngly and avoid the need to use the action stream.
+    // We could however declare a slice of state e.g. "autoRenameStatus" that would hold values such as: "started", "awaitingSnapshot", "completed" etc.
+    // The consumer would subscribe to this status and react accordngly just as it does to the individual event streams. The main difference being the consumer
+    // would need some additional filtering for specific statuses.
     this.autoRenameCancelled$ = this.actions$.pipe(
       ofType(AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked)
     );
