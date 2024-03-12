@@ -1,6 +1,7 @@
 import * as HcuiProjectsActions from './projects.actions';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { reducer } from './projects.reducer';
+import { HcuiProjectsState, reducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {
   describe('CreateProjectFromEstimateCreationSuccess ', () => {
@@ -43,6 +44,75 @@ describe('Projects Reducer', () => {
         ])
       );
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
+    });
+  });
+
+  describe('getProject ', () => {
+    it('should set isProjectDeleted on false', () => {
+      const initialState = {
+        isProjectDeleted: true,
+      } as HcuiProjectsState;
+
+      const action = ProjectsActions.getProject('id');
+      const newState = reducer(initialState, action);
+
+      expect(newState.isProjectDeleted).toBeFalse();
+    });
+  });
+
+  describe('getProjectFailure ', () => {
+    it('should set hasProjectDeletedError on true if PROJECT_DELETED error is received when retrieving the project from Connect', () => {
+      const initialState = {
+        hasProjectDeletedError: false,
+      } as HcuiProjectsState;
+
+      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'PROJECT_DELETED' } } });
+      const newState = reducer(initialState, action);
+
+      expect(newState.hasProjectDeletedError).toBeTrue();
+    });
+
+    it('should set hasProjectDeletedError on false if other error than PROJECT_DELETED is received when retrieving the project from Connect', () => {
+      const initialState = {
+        hasProjectDeletedError: true,
+      } as HcuiProjectsState;
+
+      const action = ProjectsActions.getProjectFailure({
+        errorMessage: { error: { errorcode: 'USER_NOT_IN_PROJECT' } },
+      });
+      const newState = reducer(initialState, action);
+
+      expect(newState.hasProjectDeletedError).toBeFalse();
+    });
+  });
+
+  describe('setProjectDeletedError ', () => {
+    [true, false].forEach((isProjectDeleted) => {
+      it(`should set isProjectDeleted on  ${isProjectDeleted}`, () => {
+        const initialState = {
+          isProjectDeleted: !isProjectDeleted,
+        } as HcuiProjectsState;
+
+        const action = HcuiProjectsActions.setProjectDeletedError(isProjectDeleted);
+        const newState = reducer(initialState, action);
+
+        expect(newState.isProjectDeleted).toBe(isProjectDeleted);
+      });
+    });
+  });
+
+  describe('resetSelectedProject ', () => {
+    it('should set isProjectDeleted and hasProjectDeletedError on false', () => {
+      const initialState = {
+        isProjectDeleted: true,
+        hasProjectDeletedError: true,
+      } as HcuiProjectsState;
+
+      const action = ProjectsActions.resetSelectedProject();
+      const newState = reducer(initialState, action);
+
+      expect(newState.isProjectDeleted).toBeFalse();
+      expect(newState.hasProjectDeletedError).toBeFalse();
     });
   });
 });
