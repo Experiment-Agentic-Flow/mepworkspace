@@ -39,13 +39,18 @@ export class FabricExtensionsConnectImageCache {
     return this.cachedImagesByConnectFileId.get(connectFileId);
   }
 
+  storeImageInCache(connectFileId: string, img: HTMLImageElement) {
+    this.cachedImagesByConnectFileId.set(connectFileId, img);
+    this.removeFromCacheLater(connectFileId);
+  }
+
   private async _cacheImageUrl(connectFileId: string) {
     await this.requestUtils.honorInProgress(
       `FabricExtensionsConnectImageCache._cacheImageUrl.${connectFileId}`,
       async () => {
         const img = await this.loadImageFromConnectFileId(connectFileId).catch(() => null);
-        this.cachedImagesByConnectFileId.set(connectFileId, img);
-        this.removeFromCacheLater(connectFileId);
+
+        this.storeImageInCache(connectFileId, img);
       }
     );
   }

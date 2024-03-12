@@ -3,7 +3,7 @@ import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-manageme
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import {
   MEPToolbarItem,
   createToolbarItem,
@@ -101,19 +101,31 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.isManageListPopUpVisible = false;
   }
 
-  onListAdded(e: ContentList) {
-    this.contentListTreeFacade.listAdded(this.categories, e);
+  onListAdded(e: listAddedEvent) {
+    const contentList = {
+      description: e.description,
+      parentId: e.isRootList ? null : this.selectedList?.id,
+    } as ContentList;
+    this.contentListTreeFacade.listAdded(this.categories, contentList);
     this.contentListTreeFacade.listAddedSuccess$.pipe(take(1)).subscribe(() => {
+      this.isManageListPopUpVisible = false;
       this.toastService.success(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listCreatedSuccess`)
       );
     });
+
+    this.contentListTreeFacade.listAddedFailure$.pipe(take(1)).subscribe(() => {
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listCreatedFailure`)
+      );
+    });
   }
 
-  onListEdited(e: ContentList) {
-    this.contentListTreeFacade.listRenamed(e.id, e.description);
+  onListEdited(e: listEditedEvent) {
+    this.contentListTreeFacade.listRenamed(this.selectedList.id, e.description);
 
     this.contentListTreeFacade.listRenamedSuccess$.pipe(take(1)).subscribe(() => {
+      this.isManageListPopUpVisible = false;
       this.toastService.success(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listRenamedSuccess`)
       );

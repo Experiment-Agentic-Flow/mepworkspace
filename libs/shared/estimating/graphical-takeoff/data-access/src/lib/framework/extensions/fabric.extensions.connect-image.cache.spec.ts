@@ -330,4 +330,44 @@ describe('FabricExtensionsConnectImageCache', () => {
       expect(result2).toBeUndefined();
     }
   }));
+  describe('storeImageInCache', () => {
+    it('happy', fakeAsync(() => {
+      const fileId1 = 'connect-file-id-1';
+      const image1 = document.createElement('img');
+
+      const fileId2 = 'connect-file-id-2';
+      const image2 = document.createElement('img');
+
+      {
+        const result1 = cache.getImageFromCache(fileId1);
+        expect(result1).toBeUndefined();
+        const result2 = cache.getImageFromCache(fileId2);
+        expect(result2).toBeUndefined();
+      }
+
+      cache.storeImageInCache(fileId1, image1);
+      {
+        const result1 = cache.getImageFromCache(fileId1);
+        expect(result1).toBe(image1);
+        const result2 = cache.getImageFromCache(fileId2);
+        expect(result2).toBeUndefined();
+      }
+
+      cache.storeImageInCache(fileId2, image2);
+      {
+        const result1 = cache.getImageFromCache(fileId1);
+        expect(result1).toBe(image1);
+        const result2 = cache.getImageFromCache(fileId2);
+        expect(result2).toBe(image2);
+      }
+
+      tick(cache.CACHE_REMOVAL_TIMEOUT_MS);
+      {
+        const result1 = cache.getImageFromCache(fileId1);
+        expect(result1).toBeUndefined();
+        const result2 = cache.getImageFromCache(fileId2);
+        expect(result2).toBeUndefined();
+      }
+    }));
+  });
 });
