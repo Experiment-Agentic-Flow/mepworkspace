@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
@@ -99,9 +99,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   ]);
 
   constructor(
-    @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
-    private cdr: ChangeDetectorRef
-  ) {}
+    @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade) {}
 
   ngOnInit(): void {
     this.subscribeToLocalStorageUpdates();
@@ -118,8 +116,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       if (data === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
         this.resultInformation = [];
       }
-    });
-    this.addFittingState = this.resultContainerFacade.getAddFittingState();
+    });    
   }
 
   ngOnDestroy(): void {
@@ -171,6 +168,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   itemClick(item: ResultInformation) {
+    this.addFittingState = this.resultContainerFacade.getLocalStorageItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE);
     let isCustomContent: string = '';
 
     const itemInfo: ResultItemInformation = {

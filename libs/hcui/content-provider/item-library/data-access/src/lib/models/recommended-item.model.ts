@@ -13,4 +13,8 @@ export class RecommendedItemViewModel {
   measureType: ItemMeasureType;
   estimateId: string;
   annotationGroupId: string;
+  unitPrice: number;
+  priceQuantity: number;
+  labor: number;
+  laborQuantity: number;
 }

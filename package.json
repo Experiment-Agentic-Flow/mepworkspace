@@ -1,4 +1,4 @@
-{
+  {
   "name": "hcworkspace",
   "version": "1.0.0",
   "license": "MIT",
@@ -132,6 +132,7 @@
     "trimble-connect-workspace-api": "0.1.10",
     "ts-key-enum": "2.0.0",
     "tslib": "2.6.2",
+    "vectortracer": "^0.1.2",
     "zone.js": "0.13.1"
   },
   "devDependencies": {

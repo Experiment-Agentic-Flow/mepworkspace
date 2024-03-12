@@ -4,7 +4,8 @@ import {
   CompanySymbolPointsIds,
   DefaultSymbolPointIds,
   SymbolPointIds,
-  SymbolPoints,
+  SymbolPointResponse,
+  SymbolPoints
 } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SYMBOL_POINTS_BASE_URI } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { Observable } from 'rxjs';
@@ -43,6 +44,14 @@ export class SymbolPointsService {
     return this.http.post<CompanySymbolPointsIds>(this.symbolPointsBaseUri + '/CompanySetting', {
       chosenSymbolPointIds: selectedIds,
       areDefaultSymbolPointIds,
+    });
+  }
+
+  createCompanySymbolPoint(name: string, content: string): Observable<SymbolPointResponse> {
+    return this.http.put<SymbolPointResponse>(this.symbolPointsBaseUri, {
+      name,
+      content,
+      fileType: 'svg',
     });
   }
 }

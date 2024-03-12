@@ -138,6 +138,19 @@ namespace liveCount_e2e.Hooks
     [AfterScenario]
     public void AfterScenarioActions()
     {
+      CloseOtherTabs();
+
+      if (_scenarioContext.TestError is Exception error)
+      {
+        CreateScreenshot();
+        _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
+      }
+
+      DeleteAllProjects();
+    }
+
+    private void CloseOtherTabs()
+    {
       try
       {
         if (_scenarioContext.ScenarioInfo.Tags.Contains("secondaryDrawingWindow"))
@@ -148,39 +161,42 @@ namespace liveCount_e2e.Hooks
       }
       catch (Exception e)
       {
-        _specFlowOutputHelper.WriteLine("Failed to close secondary drawing tabs after scenario run: " + e.Message);
+        _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to close secondary drawing tabs:\n{e}");
       }
+    }
 
-      if (_scenarioContext.TestError is Exception error)
-      {
-        CreateScreenshot();
-        _specFlowOutputHelper.WriteLine("An error was encountered: " + error.Message);
-        _specFlowOutputHelper.WriteLine("Error was of type: " + error.GetType().Name);
-      }
-
+    private void DeleteAllProjects()
+    {
       try
       {
         _projectHelper.DeleteAllProjects();
       }
       catch (Exception e)
       {
-        _specFlowOutputHelper.WriteLine("Failed to delete all projects after scenario run: " + e.Message);
+        _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all projects:\n{e}");
       }
     }
 
     private void CreateScreenshot()
     {
-      string scenarioTitle = _scenarioContext.ScenarioInfo.Title
-        .Replace(' ', '_')
-        .Replace("/", string.Empty);
-      string imperialOrMetricValue = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().LastOrDefault().Value.ToString()
-        .Replace(" ", string.Empty)
-        .Replace("/", string.Empty);
-      string fileName = $"{scenarioTitle}_{imperialOrMetricValue}.png";
+      try
+      {
+        string scenarioTitle = _scenarioContext.ScenarioInfo.Title
+          .Replace(' ', '_')
+          .Replace("/", string.Empty);
+        string imperialOrMetricValue = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().LastOrDefault().Value.ToString()
+          .Replace(" ", string.Empty)
+          .Replace("/", string.Empty);
+        string fileName = $"{scenarioTitle}_{imperialOrMetricValue}.png";
 
-      Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
-      ss.SaveAsFile(fileName);
-      _specFlowOutputHelper.AddAttachment(fileName);
+        Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+        ss.SaveAsFile(fileName);
+        _specFlowOutputHelper.AddAttachment(fileName);
+      }
+      catch (Exception e)
+      {
+        _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to create screenshot:\n{e}");
+      }
     }
   }
 }

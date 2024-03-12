@@ -1,4 +1,4 @@
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -63,6 +63,7 @@ describe('HcuiEstimatesReducer', () => {
       pendingEstimate: undefined,
       pendingEstimateMode: undefined,
       isSpinnerVisible: false,
+      managedEstimatePageFrom :null,
     };
 
     const result = reducer(
@@ -70,12 +71,15 @@ describe('HcuiEstimatesReducer', () => {
       HcuiEstimateActions.manageEstimateWithNewProject({
         pendingEstimate: <any>{ id: 'test' },
         pendingEstimateMode: PendingEstimateMode.Create,
+        managedEstimatePageFrom: ManageEstimatePageFrom.AllEstimates,
       })
     );
 
     expect(result.isSpinnerVisible).toEqual(true);
     expect(result.pendingEstimate).toEqual(<any>{ id: 'test' });
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.Create);
+    expect(result.managedEstimatePageFrom).toEqual(ManageEstimatePageFrom.AllEstimates);
+
   });
 
   it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on createEstimateSuccess', () => {
@@ -94,12 +98,13 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
   });
 
-  it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on failedProjectCreationFromManageEstimate', () => {
+  it('should set pendingEstimate to null, stop the spinner, pendingEstimateMode to none and managedEstimatePageFrom to null on failedProjectCreationFromManageEstimate', () => {
     const state = {
       loadedEstimates: [],
       pendingEstimate: {},
       pendingEstimateMode: PendingEstimateMode.Create,
       isSpinnerVisible: true,
+      manageEstimatePageFrom : ManageEstimatePageFrom.AllEstimates,
     };
 
     const result = reducer(<any>state, HcuiEstimateActions.failedProjectCreationFromManageEstimate());
@@ -107,15 +112,17 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.isSpinnerVisible).toEqual(false);
     expect(result.pendingEstimate).toEqual(null);
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+    expect(result.managedEstimatePageFrom).toBeNull();
   });
 
-  it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on editEstimateSuccess', () => {
+  it('should set pendingEstimate to null, stop the spinner, pendingEstimateMode to none and managedEstimatePageFrom to null on editEstimateSuccess', () => {
     const state = {
       loadedEstimates: [{ id: 'test', projectId: 'project-id' }],
       pendingEstimate: {},
       pendingEstimateMode: PendingEstimateMode.Create,
       isSpinnerVisible: true,
       allEstimatesInfo: [],
+      managedEstimatePageFrom : ManageEstimatePageFrom.AllEstimates,
     };
 
     const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'test', projectId: 'project-id' } }));
@@ -123,6 +130,7 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.isSpinnerVisible).toEqual(false);
     expect(result.pendingEstimate).toEqual(null);
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+    expect(result.managedEstimatePageFrom).toBeNull();
   });
 
   it('should update allEstimatesInfo list on editEstimateSuccess', () => {
@@ -375,19 +383,22 @@ describe('HcuiEstimatesReducer', () => {
   });
 
   describe('editEstimateFromAllEstimatesPage', () => {
-    it('editEstimateFromAllEstimatesPage should set isActionResultSuccessfull on false', () => {
+    it('editEstimateFromAllEstimatesPage should set isActionResultSuccessfull on false and managedEstimatePageFrom  to be AllEstimates', () => {
       const state = {
         isActionResultSuccessfull: true,
+        managedEstimatePageFrom : null,
       } as HcuiEstimatesState;
 
       const result = reducer(state, HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate: { id: 'test' } as Estimate}));
 
       expect(result.isActionResultSuccessfull).toBeFalse();
+      expect(result.managedEstimatePageFrom).toEqual(ManageEstimatePageFrom.AllEstimates);
     });
 
     it('editEstimateFromAllEstimatesPageSuccess should set isActionResultSuccessfull true and update the allEstimatesInfo list containing all estimates after project name was added after an estimated was successfully edited', () => {
       const state = {
         isActionResultSuccessfull: false,
+        managedEstimatePageFrom : ManageEstimatePageFrom.AllEstimates,
         allEstimatesInfo: [
           {
             id: 'id1',
@@ -454,17 +465,19 @@ describe('HcuiEstimatesReducer', () => {
 
       expect(result.allEstimatesInfo).toEqual(expectedAllEstimatesInfo);
       expect(result.isActionResultSuccessfull).toBeTrue();
+      expect(result.managedEstimatePageFrom).toBeNull();
     });
   });
 
   describe('editEstimateSuccess', () => {
-    it('should set pendingEstimate to null, stop the spinner and pendingEstimateMode to none on createEstimateSuccess', () => {
+    it('should set pendingEstimate to null, stop the spinner, pendingEstimateMode to none and managedEstimatePageFrom to null on createEstimateSuccess', () => {
       const state = {
         loadedEstimates: [],
         pendingEstimate: {},
         pendingEstimateMode: PendingEstimateMode.Create,
         isSpinnerVisible: true,
         allEstimatesInfo: [],
+        managedEstimatePageFrom : ManageEstimatePageFrom.AllEstimates,
       };
 
       const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: <any>{ id: 'test' } }));
@@ -472,6 +485,7 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.isSpinnerVisible).toEqual(false);
       expect(result.pendingEstimate).toEqual(null);
       expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
+      expect(result.managedEstimatePageFrom).toBeNull();
     });
   });
 
@@ -505,4 +519,24 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.managedEstimate).toBeNull;
     });
   });
+
+  describe('editEstimateFromAllEstimatesPageFailure', () => {
+    it('should set isActionResultSuccessfull to false, managedEstimatePageFrom to null, estimateLaborChangeSaving to false, isSpinnerVisible  to false and isActionResultSuccessfull to false', () => {
+      const state = {
+        isActionResultSuccessfull: true,
+        isSpinnerVisible: true,
+        estimateLaborChangeSaving: true,
+        managedEstimatePageFrom: ManageEstimatePageFrom.AllEstimates,
+      } as HcuiEstimatesState;
+
+      const result = reducer(state, HcuiEstimateActions.editEstimateFromAllEstimatesPageFailure({ error: 'error' }));
+      
+      expect(result.isSpinnerVisible).toBeFalsy();
+      expect(result.isActionResultSuccessfull).toBeFalsy();
+      expect(result.estimateLaborChangeSaving).toBeFalsy();
+      expect(result.managedEstimatePageFrom).toBeNull();
+    });
+  });
+
+
 });

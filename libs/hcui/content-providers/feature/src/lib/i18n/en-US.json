@@ -62,6 +62,7 @@
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
     "source": "Source",
+    "unlinkedAnnotations": "Unlinked Annotations"
     "beginYourSearchTextTitle": "Select an Annotation",
     "beginYourSearchTextMessage": "Select an annotation to show the items recommended for the selected annotation",
     "nothingToSearchForTextTitle": "No Recommended Items Found",
