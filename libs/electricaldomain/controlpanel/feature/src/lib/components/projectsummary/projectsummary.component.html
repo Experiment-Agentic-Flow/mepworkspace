@@ -5,6 +5,7 @@
     <p>Regulation : {{projectRegulation}}</p></ng-container>
 <p>Id : {{projectId}}</p>
 <button (click)="refresh()">Refresh</button>
+<button (click)="requestCalculation()">Request Calculation</button>
 <a [routerLink]="['/singlelinediagram',projectId]">Single Line Diagram</a>
 
 <h4>Components</h4>
@@ -13,6 +14,7 @@
         <th>Name</th>
         <th>Type</th>
         <th>Id</th>
+        <th></th>
         <th></th>
         <th></th>
     </tr>
@@ -36,5 +38,6 @@
         <td>{{component.Id}}</td>
         <td><button (click)="navigateTo(component)">Edit</button></td>
         <td><button (click)="delete(component)">Delete</button></td>
+        <td><button (click)="seeCalcs(component)">Calculations</button></td>
     </tr>
 </table>

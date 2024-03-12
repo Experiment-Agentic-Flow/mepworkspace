@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { ProjectFacade, Project, initializeProject, deleteComponent, ViewComponent, addComponent } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { ProjectFacade, Project, initializeProject, deleteComponent, ViewComponent, addComponent, requestCalculate, initializeProjectCalculation, ComponentCalculationDictionary, IComponentCalculationDictionary } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 @Component({
@@ -17,13 +17,15 @@ export class ProjectSummaryComponent implements OnInit {
     this.projectRegulation$ = of('');
     this.isLoaded$ = of(false);
     this.isRefreshed$ = of(false);
-    this.components$ = of([]);
+    this.components$ = new BehaviorSubject(<ViewComponent[]>[]);
+    this.componentCalculations$ = new BehaviorSubject(new ComponentCalculationDictionary);
   }
 
   public projectId: string;
   isLoaded$: Observable<boolean>;
   isRefreshed$: Observable<boolean>;
-  components$: Observable<ViewComponent[]>;
+  components$: BehaviorSubject<ViewComponent[]>;
+  componentCalculations$: BehaviorSubject<IComponentCalculationDictionary>;
   projectName$: Observable<string>;
   projectRegulation$: Observable<string>;
 
@@ -38,9 +40,10 @@ export class ProjectSummaryComponent implements OnInit {
 
   initializeProject(prjId: string): void {
     this.store.dispatch(initializeProject({projectId: prjId}));
+    this.store.dispatch(initializeProjectCalculation({projectId: prjId}))
     this.projectFacade.fetchedComponents$.pipe().subscribe((components => {
       if(components !== null && components !== undefined){
-        this.components$ = of(components);
+        this.components$.next(components);
       }
     }));
     this.projectFacade.fetchedProject$.pipe().subscribe((project => {
@@ -49,6 +52,11 @@ export class ProjectSummaryComponent implements OnInit {
         this.projectRegulation$ = of(Regulation[project.Regulation!]);
       }
     }));
+    this.projectFacade.fetchedComponentCalculations$.pipe().subscribe((calcs => {
+      if (calcs !== null && calcs !== undefined){
+        this.componentCalculations$.next(calcs);
+      }
+    }))
   }
 
   navigateTo(component: ViewComponent): void{
@@ -68,11 +76,25 @@ export class ProjectSummaryComponent implements OnInit {
 
   refresh(): void{
     this.store.dispatch(initializeProject({projectId: this.projectId}));
+    this.store.dispatch(initializeProjectCalculation({projectId: this.projectId}));
+  }
+
+  requestCalculation(): void{
+    const networkIds = <string[]>[];
+    this.components$.getValue().forEach(p => networkIds.push());
+    this.store.dispatch(requestCalculate({projectId: this.projectId, networkIds: networkIds}))
   }
 
   delete(component: ViewComponent): void{
     if (component.Id != null){
       this.store.dispatch(deleteComponent({projectId: this.projectId, componentId: component.Id}));
+    }
+  }
+
+  seeCalcs(component: ViewComponent): void{
+    const compCalcs = this.componentCalculations$.getValue();
+    if (component.Id != null && compCalcs[component.Id] !== undefined){
+      alert(JSON.stringify(compCalcs[component.Id]));
     }
   }
 
