@@ -38,10 +38,6 @@ export class SymbolPointCreateComponent {
           this.imageToSvgConverter.imageDataToSvg(imageData).then((svgImage) => {
             this.svgSymbolContent = svgImage;
             this.createSymbolGraphicalElement.nativeElement.innerHTML = svgImage;
-
-            // var mySVG64 = window.btoa(svgImage);
-            // this.createSymbolGraphicalElement.nativeElement.style.backgroundImage =
-            //   "url('data:image/svg+xml;base64," + mySVG64 + "')";
           });
         });
       }
